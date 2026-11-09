@@ -1,0 +1,2367 @@
+{
+ "lowpoly_9750bf6006a340988972e718f2c262f7": {
+  "gate": {
+   "ratio_vs_sah": 0.9372483995517533,
+   "ci_upper": 0.9462816762295281,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.9620777851880321,
+   "ratio_vs_best_fixed": 0.9608258478310759
+  },
+  "bar": {
+   "unit": "lowpoly_9750bf6006a340988972e718f2c262f7",
+   "ratio_vs_sah": 0.9372483995517533,
+   "ci_upper": 0.9462816762295281,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "bvh-index",
+   "ratio_vs_best_member": 0.962077785188032,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 4183292.0309033394,
+   "pooled_sah": 4463376.01953125,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 3,
+   "beta": 1.0,
+   "lam": 0.5
+  },
+  "arms": {
+   "constant_plane": 136,
+   "static_plane": 134,
+   "constant_vs_sah": 0.9754612676870161,
+   "static_vs_bvh_index": 1.017437621763807,
+   "best_fixed_vs_bvh_index": 1.00130298051388,
+   "oracle_sah_vs_sah": 0.9259961106540866,
+   "oracle_joined_vs_sah": 0.9347320083517288,
+   "oracle_joined_vs_plain": 0.9594947302865309,
+   "gated_vs_plain": 0.9620777851880321,
+   "gated_vs_sah": 0.9372483995517533,
+   "rejected_pick_fraction": 0.0
+  },
+  "per_shell": {
+   "0": 0.9157209217068191,
+   "1": 0.9409171123060711,
+   "2": 0.952923380051149,
+   "3": 0.9762366149731081,
+   "4": 0.9950898109401648,
+   "5": 0.9980126758031854
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9629147463748817,
+   "ratio_vs_plain": 0.9724536693743359,
+   "knn": {
+    "k": 5,
+    "beta": 1.0,
+    "lam": 0.5
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "lowpoly",
+  "measure": {
+   "dir": "03_measure/lowpoly_9750bf6006a340988972e718f2c262f7",
+   "triangles": 576,
+   "category": "lowpoly",
+   "views": 1440,
+   "datagen_seconds": 0.0,
+   "datagen_cached": true,
+   "poses_seconds": 0.1,
+   "panel_seconds": 6.3,
+   "tool_seconds": 8.5,
+   "seconds": 14.9,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/lowpoly_9750bf6006a340988972e718f2c262f7_3ac083f9_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 1.9384578386905105e-09,
+   "rejected_cells": 48960
+  }
+ },
+ "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b": {
+  "gate": {
+   "ratio_vs_sah": 1.0023027410979592,
+   "ci_upper": 1.0107365610296746,
+   "panel_beaten_fraction": 0.625,
+   "ratio_vs_bvh_index": 0.8134335875155975,
+   "ratio_vs_best_fixed": 1.0023978358650985
+  },
+  "bar": {
+   "unit": "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+   "ratio_vs_sah": 1.0023027410979592,
+   "ci_upper": 1.0107365610296746,
+   "panel_beaten": 5,
+   "panel_members": 8,
+   "panel_beaten_fraction": 0.625,
+   "best_member": "uniform-grid",
+   "ratio_vs_best_member": 1.317245562875498,
+   "rank_among_panel": 4,
+   "panel_beaten_names": [
+    "flatbvh-sah",
+    "bvh-index",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 6457758.877048254,
+   "pooled_sah": 6442922.494628906,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 3,
+   "beta": 1.0,
+   "lam": 8.0
+  },
+  "arms": {
+   "constant_plane": 0,
+   "static_plane": 38,
+   "constant_vs_sah": 1.0,
+   "static_vs_bvh_index": 0.8114877730293388,
+   "best_fixed_vs_bvh_index": 0.8114877730293388,
+   "oracle_sah_vs_sah": 0.9804074586955082,
+   "oracle_joined_vs_sah": 0.992215702995619,
+   "oracle_joined_vs_plain": 0.8052473028188152,
+   "gated_vs_plain": 0.8134335875155975,
+   "gated_vs_sah": 1.0023027410979592,
+   "rejected_pick_fraction": 0.0
+  },
+  "per_shell": {
+   "0": 1.0023879169659191,
+   "1": 1.0042914192914338,
+   "2": 0.9991114270870612,
+   "3": 1.0000608784076768,
+   "4": 0.999551346321651,
+   "5": 1.0002299151017324
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.974089434854715,
+   "ratio_vs_plain": 0.8598055742954588,
+   "knn": {
+    "k": 1,
+    "beta": 0.5,
+    "lam": 8.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "lowpoly",
+  "measure": {
+   "dir": "03_measure/lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+   "triangles": 1296,
+   "category": "lowpoly",
+   "views": 1440,
+   "datagen_seconds": 0.0,
+   "datagen_cached": true,
+   "poses_seconds": 0.1,
+   "panel_seconds": 14.5,
+   "tool_seconds": 9.9,
+   "seconds": 24.5,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/lowpoly_100ca2e9ec8143f5aebaa95f4feee42b_d0bdcde1_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 5.102096523046384e-10,
+   "rejected_cells": 66240
+  }
+ },
+ "lowpoly_08f98aacb6dd4fe2944db7d93624d12b": {
+  "gate": {
+   "ratio_vs_sah": 0.9731018746785693,
+   "ci_upper": 0.9795041651146692,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.9976330357690095,
+   "ratio_vs_best_fixed": 1.0010734294323214
+  },
+  "bar": {
+   "unit": "lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+   "ratio_vs_sah": 0.9731018746785693,
+   "ci_upper": 0.9795041651146692,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "bvh-index",
+   "ratio_vs_best_member": 0.9976330357690096,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 4634617.22713995,
+   "pooled_sah": 4762725.617675781,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 3,
+   "beta": 0.5,
+   "lam": 0.5
+  },
+  "arms": {
+   "constant_plane": 74,
+   "static_plane": 74,
+   "constant_vs_sah": 0.9848581631923417,
+   "static_vs_bvh_index": 0.9965632953965596,
+   "best_fixed_vs_bvh_index": 0.9965632953965596,
+   "oracle_sah_vs_sah": 0.9792354128310542,
+   "oracle_joined_vs_sah": 0.9682820295179038,
+   "oracle_joined_vs_plain": 0.992691685963102,
+   "gated_vs_plain": 0.9976330357690095,
+   "gated_vs_sah": 0.9731018746785692,
+   "rejected_pick_fraction": 0.032407407407407406
+  },
+  "per_shell": {
+   "0": 0.9656258054923456,
+   "1": 0.9735990626788169,
+   "2": 0.9789243077919354,
+   "3": 0.9894548504257078,
+   "4": 0.9970614189042745,
+   "5": 0.9983641201128802
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.972149510661635,
+   "ratio_vs_plain": 0.9911195934414859,
+   "knn": {
+    "k": 9,
+    "beta": 2.0,
+    "lam": 8.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "lowpoly",
+  "measure": {
+   "dir": "03_measure/lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+   "triangles": 1864,
+   "category": "lowpoly",
+   "views": 1440,
+   "datagen_seconds": 0.0,
+   "datagen_cached": true,
+   "poses_seconds": 0.1,
+   "panel_seconds": 20.0,
+   "tool_seconds": 7.7,
+   "seconds": 27.9,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/lowpoly_08f98aacb6dd4fe2944db7d93624d12b_08bf65b7_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 5.048727880208048e-09,
+   "rejected_cells": 69120
+  }
+ },
+ "thin_de99909c8ede482dbd0e081936c97247": {
+  "gate": {
+   "ratio_vs_sah": 0.8896789530754942,
+   "ci_upper": 0.8980605036466331,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.8989371365357842,
+   "ratio_vs_best_fixed": 1.0012862503422617
+  },
+  "bar": {
+   "unit": "thin_de99909c8ede482dbd0e081936c97247",
+   "ratio_vs_sah": 0.8896789530754942,
+   "ci_upper": 0.8980605036466331,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "tinybvh",
+   "ratio_vs_best_member": 0.9189179657141909,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 4015575.219009638,
+   "pooled_sah": 4513510.4130859375,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 5,
+   "beta": 0.5,
+   "lam": 0.0
+  },
+  "arms": {
+   "constant_plane": 110,
+   "static_plane": 110,
+   "constant_vs_sah": 0.9090989532006978,
+   "static_vs_bvh_index": 0.8977823636632458,
+   "best_fixed_vs_bvh_index": 0.8977823636632458,
+   "oracle_sah_vs_sah": 0.8979255653005603,
+   "oracle_joined_vs_sah": 0.878059438515599,
+   "oracle_joined_vs_plain": 0.887196706900689,
+   "gated_vs_plain": 0.8989371365357842,
+   "gated_vs_sah": 0.8896789530754942,
+   "rejected_pick_fraction": 0.0
+  },
+  "per_shell": {
+   "0": 0.8658513591221594,
+   "1": 0.8769428943872608,
+   "2": 0.9084392316913215,
+   "3": 0.9468584855310167,
+   "4": 0.9760170426171867,
+   "5": 0.9943515455190691
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.8709423720043478,
+   "ratio_vs_plain": 0.9038949201682477,
+   "knn": {
+    "k": 1,
+    "beta": 0.5,
+    "lam": 8.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "thin",
+  "measure": {
+   "dir": "03_measure/thin_de99909c8ede482dbd0e081936c97247",
+   "triangles": 2000,
+   "category": "thin",
+   "views": 1440,
+   "datagen_seconds": 27.3,
+   "datagen_cached": false,
+   "poses_seconds": 0.1,
+   "panel_seconds": 15.3,
+   "tool_seconds": 7.9,
+   "seconds": 50.5,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/thin_de99909c8ede482dbd0e081936c97247_d0312b6a_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 3.861374553437713e-09,
+   "rejected_cells": 54720
+  }
+ },
+ "lowpoly_c789ae2785584256873929f3fd2621a2": {
+  "gate": {
+   "ratio_vs_sah": 0.9651024983576019,
+   "ci_upper": 0.9680716062286633,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.9797502319395403,
+   "ratio_vs_best_fixed": 0.9797502319395403
+  },
+  "bar": {
+   "unit": "lowpoly_c789ae2785584256873929f3fd2621a2",
+   "ratio_vs_sah": 0.9651024983576019,
+   "ci_upper": 0.9680716062286633,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "bvh-index",
+   "ratio_vs_best_member": 0.9797502319395401,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 8128081.67548871,
+   "pooled_sah": 8421988.016113281,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 1,
+   "beta": 0.5,
+   "lam": 0.0
+  },
+  "arms": {
+   "constant_plane": 75,
+   "static_plane": 0,
+   "constant_vs_sah": 0.996267108070731,
+   "static_vs_bvh_index": 1.0,
+   "best_fixed_vs_bvh_index": 1.0,
+   "oracle_sah_vs_sah": 0.970057863306884,
+   "oracle_joined_vs_sah": 0.9582183754812069,
+   "oracle_joined_vs_plain": 0.9727616260698774,
+   "gated_vs_plain": 0.9797502319395403,
+   "gated_vs_sah": 0.9651024983576019,
+   "rejected_pick_fraction": 0.25
+  },
+  "per_shell": {
+   "0": 0.9603326365901741,
+   "1": 0.9636493040598423,
+   "2": 0.9718885767478359,
+   "3": 0.9860485181472691,
+   "4": 0.9966390832857338,
+   "5": 0.9991603759015737
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9647335155684074,
+   "ratio_vs_plain": 0.9933637256362398,
+   "knn": {
+    "k": 5,
+    "beta": 0.5,
+    "lam": 0.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "lowpoly",
+  "measure": {
+   "dir": "03_measure/lowpoly_c789ae2785584256873929f3fd2621a2",
+   "triangles": 2276,
+   "category": "lowpoly",
+   "views": 1440,
+   "datagen_seconds": 31.4,
+   "datagen_cached": false,
+   "poses_seconds": 0.2,
+   "panel_seconds": 24.5,
+   "tool_seconds": 14.1,
+   "seconds": 70.2,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/lowpoly_c789ae2785584256873929f3fd2621a2_9a0aa33d_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 2.328026438291886e-09,
+   "rejected_cells": 41760
+  }
+ },
+ "clutter_1060361948a049489e30ecfd98d0fcb0": {
+  "gate": {
+   "ratio_vs_sah": 0.8618371942293718,
+   "ci_upper": 0.8711169831395347,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.8854527343064864,
+   "ratio_vs_best_fixed": 0.9202342505883435
+  },
+  "bar": {
+   "unit": "clutter_1060361948a049489e30ecfd98d0fcb0",
+   "ratio_vs_sah": 0.8618371942293718,
+   "ci_upper": 0.8711169831395347,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "tinybvh",
+   "ratio_vs_best_member": 0.9003986158894979,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 5181754.43766737,
+   "pooled_sah": 6012451.623535156,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 3,
+   "beta": 1.0,
+   "lam": 0.0
+  },
+  "arms": {
+   "constant_plane": 68,
+   "static_plane": 68,
+   "constant_vs_sah": 0.963419377986525,
+   "static_vs_bvh_index": 0.9622036277614968,
+   "best_fixed_vs_bvh_index": 0.9622036277614968,
+   "oracle_sah_vs_sah": 0.86684752362578,
+   "oracle_joined_vs_sah": 0.8586479461221713,
+   "oracle_joined_vs_plain": 0.8821760963569867,
+   "gated_vs_plain": 0.8854527343064864,
+   "gated_vs_sah": 0.8618371942293717,
+   "rejected_pick_fraction": 0.0
+  },
+  "per_shell": {
+   "0": 0.8185875685186332,
+   "1": 0.8663864037583814,
+   "2": 0.9066310951154936,
+   "3": 0.9435362150599842,
+   "4": 0.980098660875964,
+   "5": 0.9931480890583937
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9152943458662708,
+   "ratio_vs_plain": 0.9215419080473879,
+   "knn": {
+    "k": 9,
+    "beta": 1.0,
+    "lam": 0.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "clutter",
+  "measure": {
+   "dir": "03_measure/clutter_1060361948a049489e30ecfd98d0fcb0",
+   "triangles": 3008,
+   "category": "clutter",
+   "views": 1440,
+   "datagen_seconds": 43.7,
+   "datagen_cached": false,
+   "poses_seconds": 1.7,
+   "panel_seconds": 24.5,
+   "tool_seconds": 13.1,
+   "seconds": 83.0,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/clutter_1060361948a049489e30ecfd98d0fcb0_6c1277cb_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 2.176513635987476e-09,
+   "rejected_cells": 31680
+  }
+ },
+ "uneven_detail_scene": {
+  "gate": {
+   "ratio_vs_sah": 0.9330511190530345,
+   "ci_upper": 0.9352655439249273,
+   "panel_beaten_fraction": 0.625,
+   "ratio_vs_bvh_index": 1.0,
+   "ratio_vs_best_fixed": 1.0
+  },
+  "bar": {
+   "unit": "uneven_detail_scene",
+   "ratio_vs_sah": 0.9330511190530345,
+   "ci_upper": 0.9352655439249273,
+   "panel_beaten": 5,
+   "panel_members": 8,
+   "panel_beaten_fraction": 0.625,
+   "best_member": "uniform-grid",
+   "ratio_vs_best_member": 1.8596411902710226,
+   "rank_among_panel": 3,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 10319246.512434721,
+   "pooled_sah": 11059679.69140625,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 1,
+   "beta": 0.5,
+   "lam": 8.0
+  },
+  "arms": {
+   "constant_plane": 52,
+   "static_plane": 0,
+   "constant_vs_sah": 1.0019558644534532,
+   "static_vs_bvh_index": 1.0,
+   "best_fixed_vs_bvh_index": 1.0,
+   "oracle_sah_vs_sah": 0.9997251611287465,
+   "oracle_joined_vs_sah": 1.0168398022860212,
+   "oracle_joined_vs_plain": 1.089800742448093,
+   "gated_vs_plain": 1.0,
+   "gated_vs_sah": 0.9330511190530345,
+   "rejected_pick_fraction": 1.0
+  },
+  "per_shell": {
+   "0": 0.9245184563678926,
+   "1": 0.9315592490705383,
+   "2": 0.9424687332810627,
+   "3": 0.9565670053786093,
+   "4": 0.9777818445048378,
+   "5": 0.9934557786759409
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9628605105648784,
+   "ratio_vs_plain": 1.0015563519173363,
+   "knn": {
+    "k": 1,
+    "beta": 0.5,
+    "lam": 2.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "generated",
+  "measure": {
+   "dir": "03_measure/uneven_detail_scene",
+   "triangles": 5776,
+   "category": "generated",
+   "views": 1440,
+   "datagen_seconds": 37.5,
+   "datagen_cached": false,
+   "poses_seconds": 1.0,
+   "panel_seconds": 50.7,
+   "tool_seconds": 6.4,
+   "seconds": 95.7,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/uneven_detail_scene_0eda51c6_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 1.7812251673632318e-10,
+   "rejected_cells": 164160
+  }
+ },
+ "thin_718f759b61924936997ef0dc0ba0d7a2": {
+  "gate": {
+   "ratio_vs_sah": 0.9612983113774826,
+   "ci_upper": 0.9630871104540324,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.991098881160246,
+   "ratio_vs_best_fixed": 0.9952390516938042
+  },
+  "bar": {
+   "unit": "thin_718f759b61924936997ef0dc0ba0d7a2",
+   "ratio_vs_sah": 0.9612983113774826,
+   "ci_upper": 0.9630871104540324,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "bvh-index",
+   "ratio_vs_best_member": 0.9910988811602459,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 9646878.864455462,
+   "pooled_sah": 10035260.387207031,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 3,
+   "beta": 1.0,
+   "lam": 0.5
+  },
+  "arms": {
+   "constant_plane": 22,
+   "static_plane": 24,
+   "constant_vs_sah": 0.9953857550162452,
+   "static_vs_bvh_index": 0.9958400240359219,
+   "best_fixed_vs_bvh_index": 0.9958400240359219,
+   "oracle_sah_vs_sah": 0.9888734764493508,
+   "oracle_joined_vs_sah": 0.9606712424372668,
+   "oracle_joined_vs_plain": 0.9904523728727532,
+   "gated_vs_plain": 0.991098881160246,
+   "gated_vs_sah": 0.9612983113774827,
+   "rejected_pick_fraction": 0.21296296296296297
+  },
+  "per_shell": {
+   "0": 0.9555257318348612,
+   "1": 0.9635423115296743,
+   "2": 0.9660587934109895,
+   "3": 0.9770806459327243,
+   "4": 0.9913171363987956,
+   "5": 0.9981783121289625
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9612957197490652,
+   "ratio_vs_plain": 0.9910837683289196,
+   "knn": {
+    "k": 3,
+    "beta": 2.0,
+    "lam": 0.5
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "thin",
+  "measure": {
+   "dir": "03_measure/thin_718f759b61924936997ef0dc0ba0d7a2",
+   "triangles": 6208,
+   "category": "thin",
+   "views": 1440,
+   "datagen_seconds": 94.2,
+   "datagen_cached": false,
+   "poses_seconds": 3.2,
+   "panel_seconds": 65.6,
+   "tool_seconds": 17.3,
+   "seconds": 180.4,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/thin_718f759b61924936997ef0dc0ba0d7a2_43d77575_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 6.725257239992288e-09,
+   "rejected_cells": 47520
+  }
+ },
+ "architecture_d541383370f147bfbbd4930152b15c14": {
+  "gate": {
+   "ratio_vs_sah": 0.7818005900560389,
+   "ci_upper": 0.7852229646624729,
+   "panel_beaten_fraction": 0.875,
+   "ratio_vs_bvh_index": 0.9844490820869043,
+   "ratio_vs_best_fixed": 0.9950005472403278
+  },
+  "bar": {
+   "unit": "architecture_d541383370f147bfbbd4930152b15c14",
+   "ratio_vs_sah": 0.7818005900560389,
+   "ci_upper": 0.7852229646624729,
+   "panel_beaten": 7,
+   "panel_members": 8,
+   "panel_beaten_fraction": 0.875,
+   "best_member": "tinybvh",
+   "ratio_vs_best_member": 1.000317560220735,
+   "rank_among_panel": 2,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 19683742.98598194,
+   "pooled_sah": 25177447.083496094,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 5,
+   "beta": 0.5,
+   "lam": 0.0
+  },
+  "arms": {
+   "constant_plane": 112,
+   "static_plane": 42,
+   "constant_vs_sah": 0.9762672741312715,
+   "static_vs_bvh_index": 0.9893955182409814,
+   "best_fixed_vs_bvh_index": 0.9893955182409814,
+   "oracle_sah_vs_sah": 0.9632365277977963,
+   "oracle_joined_vs_sah": 0.7792299242002931,
+   "oracle_joined_vs_plain": 0.9812120806389268,
+   "gated_vs_plain": 0.9844490820869043,
+   "gated_vs_sah": 0.7818005900560389,
+   "rejected_pick_fraction": 0.35648148148148145
+  },
+  "per_shell": {
+   "0": 0.8001555566640661,
+   "1": 0.7620249389243559,
+   "2": 0.7563443740479908,
+   "3": 0.7863426383374593,
+   "4": 0.8572765920579141,
+   "5": 0.9389064613243742
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.7776488436512589,
+   "ratio_vs_plain": 0.9519186516604754,
+   "knn": {
+    "k": 1,
+    "beta": 0.5,
+    "lam": 0.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "architecture",
+  "measure": {
+   "dir": "03_measure/architecture_d541383370f147bfbbd4930152b15c14",
+   "triangles": 10816,
+   "category": "architecture",
+   "views": 1440,
+   "datagen_seconds": 121.9,
+   "datagen_cached": false,
+   "poses_seconds": 0.3,
+   "panel_seconds": 90.9,
+   "tool_seconds": 20.7,
+   "seconds": 233.8,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/architecture_d541383370f147bfbbd4930152b15c14_7ffff643_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 1.464824039842938e-09,
+   "rejected_cells": 72000
+  }
+ },
+ "interior_64566aa3646e4b5e87ec45e7e2775def": {
+  "gate": {
+   "ratio_vs_sah": 0.940348236583831,
+   "ci_upper": 0.9484793597213594,
+   "panel_beaten_fraction": 0.875,
+   "ratio_vs_bvh_index": 0.9747689482726843,
+   "ratio_vs_best_fixed": 1.0028837948309257
+  },
+  "bar": {
+   "unit": "interior_64566aa3646e4b5e87ec45e7e2775def",
+   "ratio_vs_sah": 0.940348236583831,
+   "ci_upper": 0.9484793597213594,
+   "panel_beaten": 7,
+   "panel_members": 8,
+   "panel_beaten_fraction": 0.875,
+   "best_member": "tinybvh",
+   "ratio_vs_best_member": 1.0123400292315463,
+   "rank_among_panel": 2,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 9584558.062489271,
+   "pooled_sah": 10192562.382324219,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 3,
+   "beta": 1.0,
+   "lam": 8.0
+  },
+  "arms": {
+   "constant_plane": 123,
+   "static_plane": 0,
+   "constant_vs_sah": 0.9376442629052179,
+   "static_vs_bvh_index": 1.0,
+   "best_fixed_vs_bvh_index": 0.9719659977525301,
+   "oracle_sah_vs_sah": 0.9008247844005994,
+   "oracle_joined_vs_sah": 0.934149795096057,
+   "oracle_joined_vs_plain": 0.9683436176824796,
+   "gated_vs_plain": 0.9747689482726843,
+   "gated_vs_sah": 0.940348236583831,
+   "rejected_pick_fraction": 0.47685185185185186
+  },
+  "per_shell": {
+   "0": 0.9511040853655514,
+   "1": 0.9258878007928677,
+   "2": 0.9278544644594968,
+   "3": 0.9487128578946049,
+   "4": 0.9770753595287324,
+   "5": 0.9917811902941653
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9095445486205632,
+   "ratio_vs_plain": 0.9505958621731367,
+   "knn": {
+    "k": 3,
+    "beta": 1.0,
+    "lam": 2.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "interior",
+  "measure": {
+   "dir": "03_measure/interior_64566aa3646e4b5e87ec45e7e2775def",
+   "triangles": 11757,
+   "category": "interior",
+   "views": 1440,
+   "datagen_seconds": 117.2,
+   "datagen_cached": false,
+   "poses_seconds": 0.3,
+   "panel_seconds": 149.2,
+   "tool_seconds": 16.6,
+   "seconds": 283.3,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/interior_64566aa3646e4b5e87ec45e7e2775def_53d3b168_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 5.187629881220346e-09,
+   "rejected_cells": 103680
+  }
+ },
+ "organic_ce566539ee7c4e2dabe5767154a1cbfc": {
+  "gate": {
+   "ratio_vs_sah": 0.9415111723279899,
+   "ci_upper": 0.944615755035159,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.9906383878735894,
+   "ratio_vs_best_fixed": 0.9872684976073911
+  },
+  "bar": {
+   "unit": "organic_ce566539ee7c4e2dabe5767154a1cbfc",
+   "ratio_vs_sah": 0.9415111723279899,
+   "ci_upper": 0.944615755035159,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "bvh-index",
+   "ratio_vs_best_member": 0.9906383878735894,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 8108883.653111696,
+   "pooled_sah": 8612626.054199219,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 5,
+   "beta": 1.0,
+   "lam": 0.0
+  },
+  "arms": {
+   "constant_plane": 82,
+   "static_plane": 82,
+   "constant_vs_sah": 0.9878996652650077,
+   "static_vs_bvh_index": 1.0034133473055862,
+   "best_fixed_vs_bvh_index": 1.0034133473055862,
+   "oracle_sah_vs_sah": 0.9674522074851214,
+   "oracle_joined_vs_sah": 0.9348810922892514,
+   "oracle_joined_vs_plain": 0.9836623561555499,
+   "gated_vs_plain": 0.9906383878735894,
+   "gated_vs_sah": 0.9415111723279899,
+   "rejected_pick_fraction": 0.30092592592592593
+  },
+  "per_shell": {
+   "0": 0.9321835091915773,
+   "1": 0.9425208623453789,
+   "2": 0.95637779746146,
+   "3": 0.9715791117879595,
+   "4": 0.9884378512695925,
+   "5": 0.9965203885449585
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9471897730868587,
+   "ratio_vs_plain": 0.9961461613967656,
+   "knn": {
+    "k": 1,
+    "beta": 0.5,
+    "lam": 0.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "organic",
+  "measure": {
+   "dir": "03_measure/organic_ce566539ee7c4e2dabe5767154a1cbfc",
+   "triangles": 13332,
+   "category": "organic",
+   "views": 1440,
+   "datagen_seconds": 200.5,
+   "datagen_cached": false,
+   "poses_seconds": 2.5,
+   "panel_seconds": 115.6,
+   "tool_seconds": 17.0,
+   "seconds": 335.6,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/organic_ce566539ee7c4e2dabe5767154a1cbfc_98e27aea_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 3.742155696428995e-09,
+   "rejected_cells": 57600
+  }
+ },
+ "interior_e6113364a9ce4495876a15af3e021606": {
+  "gate": {
+   "ratio_vs_sah": 0.9416439303235884,
+   "ci_upper": 0.9460489572604193,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.9564680515759587,
+   "ratio_vs_best_fixed": 0.9990620682088077
+  },
+  "bar": {
+   "unit": "interior_e6113364a9ce4495876a15af3e021606",
+   "ratio_vs_sah": 0.9416439303235884,
+   "ci_upper": 0.9460489572604193,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "tinybvh",
+   "ratio_vs_best_member": 0.9682429121714958,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 12946996.473330736,
+   "pooled_sah": 13749354.778808594,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 1,
+   "beta": 0.5,
+   "lam": 8.0
+  },
+  "arms": {
+   "constant_plane": 72,
+   "static_plane": 72,
+   "constant_vs_sah": 0.9638184953938016,
+   "static_vs_bvh_index": 0.9573659955790188,
+   "best_fixed_vs_bvh_index": 0.9573659955790188,
+   "oracle_sah_vs_sah": 0.9522192860065121,
+   "oracle_joined_vs_sah": 0.9286500987410263,
+   "oracle_joined_vs_plain": 0.9432696605747993,
+   "gated_vs_plain": 0.9564680515759587,
+   "gated_vs_sah": 0.9416439303235884,
+   "rejected_pick_fraction": 0.0
+  },
+  "per_shell": {
+   "0": 0.9310944694321464,
+   "1": 0.9506710894112042,
+   "2": 0.949868476259633,
+   "3": 0.963546224830501,
+   "4": 0.9779687861196429,
+   "5": 0.9941501379073668
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9369146495403669,
+   "ratio_vs_plain": 0.9305178573878125,
+   "knn": {
+    "k": 3,
+    "beta": 2.0,
+    "lam": 0.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "interior",
+  "measure": {
+   "dir": "03_measure/interior_e6113364a9ce4495876a15af3e021606",
+   "triangles": 13518,
+   "category": "interior",
+   "views": 1440,
+   "datagen_seconds": 175.4,
+   "datagen_cached": false,
+   "poses_seconds": 0.3,
+   "panel_seconds": 147.8,
+   "tool_seconds": 17.6,
+   "seconds": 341.0,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/interior_e6113364a9ce4495876a15af3e021606_bc35dc96_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 4.806111064681318e-09,
+   "rejected_cells": 59040
+  }
+ },
+ "clutter_cbc1a5745e7b4c2a959eae202d4e08a3": {
+  "gate": {
+   "ratio_vs_sah": 0.9653213481984271,
+   "ci_upper": 0.9672251240719607,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.9974675986152367,
+   "ratio_vs_best_fixed": 0.993917549383685
+  },
+  "bar": {
+   "unit": "clutter_cbc1a5745e7b4c2a959eae202d4e08a3",
+   "ratio_vs_sah": 0.9653213481984271,
+   "ci_upper": 0.9672251240719607,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "bvh-index",
+   "ratio_vs_best_member": 0.9974675986152366,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 11323480.467332125,
+   "pooled_sah": 11730270.431152344,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 5,
+   "beta": 0.5,
+   "lam": 8.0
+  },
+  "arms": {
+   "constant_plane": 121,
+   "static_plane": 27,
+   "constant_vs_sah": 1.0076470824557138,
+   "static_vs_bvh_index": 1.0035717743727868,
+   "best_fixed_vs_bvh_index": 1.0035717743727868,
+   "oracle_sah_vs_sah": 0.99724323640198,
+   "oracle_joined_vs_sah": 0.9634666253992715,
+   "oracle_joined_vs_plain": 0.9955511115303678,
+   "gated_vs_plain": 0.9974675986152367,
+   "gated_vs_sah": 0.9653213481984271,
+   "rejected_pick_fraction": 0.19444444444444445
+  },
+  "per_shell": {
+   "0": 0.9632131234608513,
+   "1": 0.9633510658444765,
+   "2": 0.9676040660370061,
+   "3": 0.9759815741170517,
+   "4": 0.9888664436768243,
+   "5": 0.996636402903262
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9498168010948403,
+   "ratio_vs_plain": 0.9864427357891744,
+   "knn": {
+    "k": 1,
+    "beta": 0.5,
+    "lam": 2.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "clutter",
+  "measure": {
+   "dir": "03_measure/clutter_cbc1a5745e7b4c2a959eae202d4e08a3",
+   "triangles": 16062,
+   "category": "clutter",
+   "views": 1440,
+   "datagen_seconds": 165.4,
+   "datagen_cached": false,
+   "poses_seconds": 0.6,
+   "panel_seconds": 156.6,
+   "tool_seconds": 17.7,
+   "seconds": 340.2,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/clutter_cbc1a5745e7b4c2a959eae202d4e08a3_5301264f_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 1.8557571035415776e-09,
+   "rejected_cells": 87840
+  }
+ },
+ "clutter_ddc4513b011945ca996952bd1ff3204a": {
+  "gate": {
+   "ratio_vs_sah": 0.7379550428635184,
+   "ci_upper": 0.7420773056079749,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.986715911575992,
+   "ratio_vs_best_fixed": 0.986715911575992
+  },
+  "bar": {
+   "unit": "clutter_ddc4513b011945ca996952bd1ff3204a",
+   "ratio_vs_sah": 0.7379550428635184,
+   "ci_upper": 0.7420773056079749,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "bvh-index",
+   "ratio_vs_best_member": 0.986715911575992,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 26176023.478646994,
+   "pooled_sah": 35471027.30957031,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 3,
+   "beta": 1.0,
+   "lam": 2.0
+  },
+  "arms": {
+   "constant_plane": 43,
+   "static_plane": 0,
+   "constant_vs_sah": 0.9964419423393704,
+   "static_vs_bvh_index": 1.0,
+   "best_fixed_vs_bvh_index": 1.0,
+   "oracle_sah_vs_sah": 0.9544118529037292,
+   "oracle_joined_vs_sah": 0.7357458708256046,
+   "oracle_joined_vs_plain": 0.9837620389487924,
+   "gated_vs_plain": 0.986715911575992,
+   "gated_vs_sah": 0.7379550428635185,
+   "rejected_pick_fraction": 0.2361111111111111
+  },
+  "per_shell": {
+   "0": 0.7353311869438762,
+   "1": 0.7297310844370802,
+   "2": 0.7433455288761451,
+   "3": 0.7668258482776314,
+   "4": 0.8259226856992024,
+   "5": 0.9173317301074388
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.7613545073043907,
+   "ratio_vs_plain": 0.9732861327397989,
+   "knn": {
+    "k": 5,
+    "beta": 1.0,
+    "lam": 0.5
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "clutter",
+  "measure": {
+   "dir": "03_measure/clutter_ddc4513b011945ca996952bd1ff3204a",
+   "triangles": 20408,
+   "category": "clutter",
+   "views": 1440,
+   "datagen_seconds": 262.4,
+   "datagen_cached": false,
+   "poses_seconds": 0.3,
+   "panel_seconds": 159.7,
+   "tool_seconds": 36.8,
+   "seconds": 459.2,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/clutter_ddc4513b011945ca996952bd1ff3204a_ee0d9138_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 1.1550735923293587e-09,
+   "rejected_cells": 59040
+  }
+ },
+ "organic_fa01dd548d3e4164bce483005d5c1f49": {
+  "gate": {
+   "ratio_vs_sah": 0.9195851240792496,
+   "ci_upper": 0.9256950988354525,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.963180281724172,
+   "ratio_vs_best_fixed": 0.9886851490708194
+  },
+  "bar": {
+   "unit": "organic_fa01dd548d3e4164bce483005d5c1f49",
+   "ratio_vs_sah": 0.9195851240792496,
+   "ci_upper": 0.9256950988354525,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "bvh-index",
+   "ratio_vs_best_member": 0.963180281724172,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 7572475.655344963,
+   "pooled_sah": 8234665.238769531,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 5,
+   "beta": 1.0,
+   "lam": 0.5
+  },
+  "arms": {
+   "constant_plane": 77,
+   "static_plane": 32,
+   "constant_vs_sah": 0.9919201092718078,
+   "static_vs_bvh_index": 0.9742032462299881,
+   "best_fixed_vs_bvh_index": 0.9742032462299881,
+   "oracle_sah_vs_sah": 0.9583501243513362,
+   "oracle_joined_vs_sah": 0.9144079373009127,
+   "oracle_joined_vs_plain": 0.9577576578809579,
+   "gated_vs_plain": 0.963180281724172,
+   "gated_vs_sah": 0.9195851240792496,
+   "rejected_pick_fraction": 0.037037037037037035
+  },
+  "per_shell": {
+   "0": 0.9137518127946372,
+   "1": 0.9107777824463938,
+   "2": 0.9297979688432212,
+   "3": 0.9619105040693359,
+   "4": 0.9859272706465432,
+   "5": 0.9977110609277723
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9321142889374695,
+   "ratio_vs_plain": 0.979906061787779,
+   "knn": {
+    "k": 3,
+    "beta": 2.0,
+    "lam": 0.5
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "organic",
+  "measure": {
+   "dir": "03_measure/organic_fa01dd548d3e4164bce483005d5c1f49",
+   "triangles": 24148,
+   "category": "organic",
+   "views": 1440,
+   "datagen_seconds": 294.9,
+   "datagen_cached": false,
+   "poses_seconds": 0.4,
+   "panel_seconds": 214.8,
+   "tool_seconds": 14.9,
+   "seconds": 525.0,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/organic_fa01dd548d3e4164bce483005d5c1f49_97f04573_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 1.4047769614222716e-09,
+   "rejected_cells": 47520
+  }
+ },
+ "interior_8160094ef724462d80ad46660461f5d1": {
+  "gate": {
+   "ratio_vs_sah": 0.7808749538883164,
+   "ci_upper": 0.7937921528676738,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.8478604890194036,
+   "ratio_vs_best_fixed": 0.9469979129440558
+  },
+  "bar": {
+   "unit": "interior_8160094ef724462d80ad46660461f5d1",
+   "ratio_vs_sah": 0.7808749538883164,
+   "ci_upper": 0.7937921528676738,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "tinybvh",
+   "ratio_vs_best_member": 0.8900143686759153,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 8215122.449210167,
+   "pooled_sah": 10520407.151367188,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 5,
+   "beta": 1.0,
+   "lam": 2.0
+  },
+  "arms": {
+   "constant_plane": 119,
+   "static_plane": 52,
+   "constant_vs_sah": 0.8245793820819611,
+   "static_vs_bvh_index": 0.9112532114502843,
+   "best_fixed_vs_bvh_index": 0.8953139995668513,
+   "oracle_sah_vs_sah": 0.8178956857638172,
+   "oracle_joined_vs_sah": 0.7748689125889823,
+   "oracle_joined_vs_plain": 0.8413392334870453,
+   "gated_vs_plain": 0.8478604890194036,
+   "gated_vs_sah": 0.7808749538883164,
+   "rejected_pick_fraction": 0.0
+  },
+  "per_shell": {
+   "0": 0.7338221615767789,
+   "1": 0.8021602796837287,
+   "2": 0.8128546339013385,
+   "3": 0.8478714234935694,
+   "4": 0.9213100886626634,
+   "5": 0.9734329698406085
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.8062241683344112,
+   "ratio_vs_plain": 0.8448916596092405,
+   "knn": {
+    "k": 3,
+    "beta": 0.5,
+    "lam": 8.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "interior",
+  "measure": {
+   "dir": "03_measure/interior_8160094ef724462d80ad46660461f5d1",
+   "triangles": 25292,
+   "category": "interior",
+   "views": 1440,
+   "datagen_seconds": 208.2,
+   "datagen_cached": false,
+   "poses_seconds": 0.3,
+   "panel_seconds": 234.1,
+   "tool_seconds": 10.4,
+   "seconds": 452.9,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/interior_8160094ef724462d80ad46660461f5d1_e82a74bd_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 5.075873943383158e-09,
+   "rejected_cells": 109440
+  }
+ },
+ "architecture_c0fb4f8dfd284602971dce611ebf04ec": {
+  "gate": {
+   "ratio_vs_sah": 0.9548152051630684,
+   "ci_upper": 0.9567215998865316,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.995282090071139,
+   "ratio_vs_best_fixed": 0.995282090071139
+  },
+  "bar": {
+   "unit": "architecture_c0fb4f8dfd284602971dce611ebf04ec",
+   "ratio_vs_sah": 0.9548152051630684,
+   "ci_upper": 0.9567215998865316,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "bvh-index",
+   "ratio_vs_best_member": 0.995282090071139,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 9595394.4505682,
+   "pooled_sah": 10049478.0546875,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 3,
+   "beta": 1.0,
+   "lam": 0.5
+  },
+  "arms": {
+   "constant_plane": 0,
+   "static_plane": 0,
+   "constant_vs_sah": 1.0,
+   "static_vs_bvh_index": 1.0,
+   "best_fixed_vs_bvh_index": 1.0,
+   "oracle_sah_vs_sah": 0.9775402825141748,
+   "oracle_joined_vs_sah": 0.9494985509204016,
+   "oracle_joined_vs_plain": 0.9897401059068595,
+   "gated_vs_plain": 0.995282090071139,
+   "gated_vs_sah": 0.9548152051630684,
+   "rejected_pick_fraction": 0.39351851851851855
+  },
+  "per_shell": {
+   "0": 0.9492793392290028,
+   "1": 0.9548050813507513,
+   "2": 0.9621254160253949,
+   "3": 0.9751808545872672,
+   "4": 0.9926507442604566,
+   "5": 0.9989698841965586
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9540574159841665,
+   "ratio_vs_plain": 0.9889071059442479,
+   "knn": {
+    "k": 3,
+    "beta": 0.5,
+    "lam": 0.5
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "architecture",
+  "measure": {
+   "dir": "03_measure/architecture_c0fb4f8dfd284602971dce611ebf04ec",
+   "triangles": 29561,
+   "category": "architecture",
+   "views": 1440,
+   "datagen_seconds": 371.1,
+   "datagen_cached": false,
+   "poses_seconds": 0.2,
+   "panel_seconds": 313.8,
+   "tool_seconds": 17.4,
+   "seconds": 702.4,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/architecture_c0fb4f8dfd284602971dce611ebf04ec_5c4ccf59_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 3.5737326431473093e-09,
+   "rejected_cells": 51840
+  }
+ },
+ "architecture_870f1367c3bd4f5fb2256513cd40402f": {
+  "gate": {
+   "ratio_vs_sah": 0.8885103762713759,
+   "ci_upper": 0.894855489533919,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.9651074124424576,
+   "ratio_vs_best_fixed": 0.9779128528766288
+  },
+  "bar": {
+   "unit": "architecture_870f1367c3bd4f5fb2256513cd40402f",
+   "ratio_vs_sah": 0.8885103762713759,
+   "ci_upper": 0.894855489533919,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "tinybvh",
+   "ratio_vs_best_member": 0.9813751615536018,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 13515093.282399654,
+   "pooled_sah": 15210957.174316406,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 1,
+   "beta": 0.5,
+   "lam": 0.0
+  },
+  "arms": {
+   "constant_plane": 53,
+   "static_plane": 53,
+   "constant_vs_sah": 0.9748013505819587,
+   "static_vs_bvh_index": 0.9869053357909116,
+   "best_fixed_vs_bvh_index": 0.9869053357909116,
+   "oracle_sah_vs_sah": 0.9282821759349732,
+   "oracle_joined_vs_sah": 0.882892215657973,
+   "oracle_joined_vs_plain": 0.9590049193291624,
+   "gated_vs_plain": 0.9651074124424576,
+   "gated_vs_sah": 0.8885103762713759,
+   "rejected_pick_fraction": 0.013888888888888888
+  },
+  "per_shell": {
+   "0": 0.8860938780404983,
+   "1": 0.8821477545589126,
+   "2": 0.889439447034951,
+   "3": 0.910985600960488,
+   "4": 0.9501651492879903,
+   "5": 0.9831144937321187
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.8467600069058031,
+   "ratio_vs_plain": 0.9495265480868199,
+   "knn": {
+    "k": 3,
+    "beta": 2.0,
+    "lam": 2.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "architecture",
+  "measure": {
+   "dir": "03_measure/architecture_870f1367c3bd4f5fb2256513cd40402f",
+   "triangles": 32462,
+   "category": "architecture",
+   "views": 1440,
+   "datagen_seconds": 363.3,
+   "datagen_cached": false,
+   "poses_seconds": 0.2,
+   "panel_seconds": 329.1,
+   "tool_seconds": 24.1,
+   "seconds": 716.7,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/architecture_870f1367c3bd4f5fb2256513cd40402f_d2c18f7e_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 4.668252007178353e-09,
+   "rejected_cells": 76320
+  }
+ },
+ "thin_5c833c5c09034a46b928f6fbef3f9999": {
+  "gate": {
+   "ratio_vs_sah": 0.9554575396136269,
+   "ci_upper": 0.9599398154510163,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.9714448084568235,
+   "ratio_vs_best_fixed": 0.9789598758042255
+  },
+  "bar": {
+   "unit": "thin_5c833c5c09034a46b928f6fbef3f9999",
+   "ratio_vs_sah": 0.9554575396136269,
+   "ci_upper": 0.9599398154510163,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "bvh-index",
+   "ratio_vs_best_member": 0.9714448084568235,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 8285860.036021233,
+   "pooled_sah": 8672138.41796875,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 1,
+   "beta": 0.5,
+   "lam": 0.0
+  },
+  "arms": {
+   "constant_plane": 81,
+   "static_plane": 81,
+   "constant_vs_sah": 0.9916972708421353,
+   "static_vs_bvh_index": 0.9923234163798303,
+   "best_fixed_vs_bvh_index": 0.9923234163798303,
+   "oracle_sah_vs_sah": 0.9606295482303671,
+   "oracle_joined_vs_sah": 0.9459794620932794,
+   "oracle_joined_vs_plain": 0.9618081382548005,
+   "gated_vs_plain": 0.9714448084568235,
+   "gated_vs_sah": 0.9554575396136268,
+   "rejected_pick_fraction": 0.009259259259259259
+  },
+  "per_shell": {
+   "0": 0.9447814933379071,
+   "1": 0.9614120838287694,
+   "2": 0.9665926146981546,
+   "3": 0.9808738214054212,
+   "4": 0.9913594670595858,
+   "5": 0.9976895833014287
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9645961364093432,
+   "ratio_vs_plain": 0.9727785366317121,
+   "knn": {
+    "k": 3,
+    "beta": 2.0,
+    "lam": 0.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "thin",
+  "measure": {
+   "dir": "03_measure/thin_5c833c5c09034a46b928f6fbef3f9999",
+   "triangles": 43420,
+   "category": "thin",
+   "views": 1440,
+   "datagen_seconds": 572.4,
+   "datagen_cached": false,
+   "poses_seconds": 0.3,
+   "panel_seconds": 510.0,
+   "tool_seconds": 25.3,
+   "seconds": 1107.9,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/thin_5c833c5c09034a46b928f6fbef3f9999_fa93e09a_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 4.672755515855442e-09,
+   "rejected_cells": 54720
+  }
+ },
+ "interior_3791a3b9092f42de8fd2cd197fa8d34c": {
+  "gate": {
+   "ratio_vs_sah": 0.8901791367172481,
+   "ci_upper": 0.90193087761778,
+   "panel_beaten_fraction": 0.875,
+   "ratio_vs_bvh_index": 0.9132782108662393,
+   "ratio_vs_best_fixed": 0.9456006472153208
+  },
+  "bar": {
+   "unit": "interior_3791a3b9092f42de8fd2cd197fa8d34c",
+   "ratio_vs_sah": 0.8901791367172481,
+   "ci_upper": 0.90193087761778,
+   "panel_beaten": 7,
+   "panel_members": 8,
+   "panel_beaten_fraction": 0.875,
+   "best_member": "uniform-grid",
+   "ratio_vs_best_member": 2.3962857857307824,
+   "rank_among_panel": 2,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 11036924.880647898,
+   "pooled_sah": 12398543.647460938,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 3,
+   "beta": 0.5,
+   "lam": 8.0
+  },
+  "arms": {
+   "constant_plane": 73,
+   "static_plane": 134,
+   "constant_vs_sah": 0.9850642120309918,
+   "static_vs_bvh_index": 0.9658180898624942,
+   "best_fixed_vs_bvh_index": 0.9658180898624942,
+   "oracle_sah_vs_sah": 0.8513963866548323,
+   "oracle_joined_vs_sah": 0.8469324767428653,
+   "oracle_joined_vs_plain": 0.8689093522643664,
+   "gated_vs_plain": 0.9132782108662393,
+   "gated_vs_sah": 0.8901791367172481,
+   "rejected_pick_fraction": 0.0
+  },
+  "per_shell": {
+   "0": 0.834151724863561,
+   "1": 0.9150972989295555,
+   "2": 0.9339644981026884,
+   "3": 0.949305025732652,
+   "4": 0.9733582423660673,
+   "5": 0.9945138264356802
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.8689767348885924,
+   "ratio_vs_plain": 0.9022418549443761,
+   "knn": {
+    "k": 3,
+    "beta": 0.5,
+    "lam": 0.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "interior",
+  "measure": {
+   "dir": "03_measure/interior_3791a3b9092f42de8fd2cd197fa8d34c",
+   "triangles": 45114,
+   "category": "interior",
+   "views": 1440,
+   "datagen_seconds": 477.0,
+   "datagen_cached": false,
+   "poses_seconds": 0.2,
+   "panel_seconds": 410.6,
+   "tool_seconds": 22.9,
+   "seconds": 910.8,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/interior_3791a3b9092f42de8fd2cd197fa8d34c_aaae6aba_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 3.355215882905327e-09,
+   "rejected_cells": 74880
+  }
+ },
+ "clutter_17364d5099134979b6e54df14195d851": {
+  "gate": {
+   "ratio_vs_sah": 0.8123419715957636,
+   "ci_upper": 0.8318080264892578,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.9685279071235464,
+   "ratio_vs_best_fixed": 0.9985837624137441
+  },
+  "bar": {
+   "unit": "clutter_17364d5099134979b6e54df14195d851",
+   "ratio_vs_sah": 0.8123419715957636,
+   "ci_upper": 0.8318080264892578,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "tinybvh",
+   "ratio_vs_best_member": 0.9818115105169049,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 18400190.997289658,
+   "pooled_sah": 22650794.419921875,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 5,
+   "beta": 0.5,
+   "lam": 8.0
+  },
+  "arms": {
+   "constant_plane": 86,
+   "static_plane": 86,
+   "constant_vs_sah": 0.9714624542284922,
+   "static_vs_bvh_index": 0.9699015181084581,
+   "best_fixed_vs_bvh_index": 0.9699015181084581,
+   "oracle_sah_vs_sah": 0.9704548440764137,
+   "oracle_joined_vs_sah": 0.8102470870172966,
+   "oracle_joined_vs_plain": 0.9660302469663808,
+   "gated_vs_plain": 0.9685279071235464,
+   "gated_vs_sah": 0.8123419715957637,
+   "rejected_pick_fraction": 0.0
+  },
+  "per_shell": {
+   "0": 0.7884156065572154,
+   "1": 0.8263010986030463,
+   "2": 0.8355853271742,
+   "3": 0.852896633234109,
+   "4": 0.9012752667308677,
+   "5": 0.9559326700119755
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.8030860484296086,
+   "ratio_vs_plain": 0.9667292192146729,
+   "knn": {
+    "k": 1,
+    "beta": 0.5,
+    "lam": 0.5
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "clutter",
+  "measure": {
+   "dir": "03_measure/clutter_17364d5099134979b6e54df14195d851",
+   "triangles": 51120,
+   "category": "clutter",
+   "views": 1440,
+   "datagen_seconds": 533.7,
+   "datagen_cached": false,
+   "poses_seconds": 0.2,
+   "panel_seconds": 309.9,
+   "tool_seconds": 33.3,
+   "seconds": 877.1,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/clutter_17364d5099134979b6e54df14195d851_8a0352db_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 3.428828332374678e-10,
+   "rejected_cells": 14400
+  }
+ },
+ "thin_84d49dc0a9214b17ad48eda985f80dea": {
+  "gate": {
+   "ratio_vs_sah": 0.9780445742942772,
+   "ci_upper": 0.9793049061494828,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.9931333532839391,
+   "ratio_vs_best_fixed": 0.9931333532839391
+  },
+  "bar": {
+   "unit": "thin_84d49dc0a9214b17ad48eda985f80dea",
+   "ratio_vs_sah": 0.9780445742942772,
+   "ci_upper": 0.9793049061494828,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "bvh-index",
+   "ratio_vs_best_member": 0.9931333532839391,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 8917399.240901947,
+   "pooled_sah": 9117579.58203125,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 15,
+   "beta": 1.0,
+   "lam": 0.5
+  },
+  "arms": {
+   "constant_plane": 0,
+   "static_plane": 0,
+   "constant_vs_sah": 1.0,
+   "static_vs_bvh_index": 1.0,
+   "best_fixed_vs_bvh_index": 1.0,
+   "oracle_sah_vs_sah": 0.9772832743234388,
+   "oracle_joined_vs_sah": 0.9629986074478594,
+   "oracle_joined_vs_plain": 0.9778552648406145,
+   "gated_vs_plain": 0.9931333532839391,
+   "gated_vs_sah": 0.978044574294277,
+   "rejected_pick_fraction": 0.023148148148148147
+  },
+  "per_shell": {
+   "0": 0.9755648486280076,
+   "1": 0.9769966901106155,
+   "2": 0.9823219412245279,
+   "3": 0.9899081393754153,
+   "4": 0.9950247499558721,
+   "5": 0.9995439843640237
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9803244435022044,
+   "ratio_vs_plain": 0.9948444951828452,
+   "knn": {
+    "k": 3,
+    "beta": 1.0,
+    "lam": 0.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "thin",
+  "measure": {
+   "dir": "03_measure/thin_84d49dc0a9214b17ad48eda985f80dea",
+   "triangles": 73598,
+   "category": "thin",
+   "views": 1440,
+   "datagen_seconds": 884.7,
+   "datagen_cached": false,
+   "poses_seconds": 0.2,
+   "panel_seconds": 442.6,
+   "tool_seconds": 14.4,
+   "seconds": 1341.9,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/thin_84d49dc0a9214b17ad48eda985f80dea_0792fd0d_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 4.678990528361737e-09,
+   "rejected_cells": 38880
+  }
+ },
+ "architecture_db92d31d66a24188a6ce2edf806f36a8": {
+  "gate": {
+   "ratio_vs_sah": 0.11854068272758198,
+   "ci_upper": 0.12372637304098318,
+   "panel_beaten_fraction": 0.875,
+   "ratio_vs_bvh_index": 0.9442642598340709,
+   "ratio_vs_best_fixed": 0.9935252007546139
+  },
+  "bar": {
+   "unit": "architecture_db92d31d66a24188a6ce2edf806f36a8",
+   "ratio_vs_sah": 0.11854068272758198,
+   "ci_upper": 0.12372637304098318,
+   "panel_beaten": 7,
+   "panel_members": 8,
+   "panel_beaten_fraction": 0.875,
+   "best_member": "tinybvh",
+   "ratio_vs_best_member": 1.0399086216949858,
+   "rank_among_panel": 2,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 24540020.762754917,
+   "pooled_sah": 207017710.69726562,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 3,
+   "beta": 1.0,
+   "lam": 8.0
+  },
+  "arms": {
+   "constant_plane": 135,
+   "static_plane": 54,
+   "constant_vs_sah": 0.2500086476221357,
+   "static_vs_bvh_index": 0.9504180257499982,
+   "best_fixed_vs_bvh_index": 0.9504180257499982,
+   "oracle_sah_vs_sah": 0.24644799105223658,
+   "oracle_joined_vs_sah": 0.11694373521681334,
+   "oracle_joined_vs_plain": 0.9315433911453423,
+   "gated_vs_plain": 0.9442642598340709,
+   "gated_vs_sah": 0.11854068272758198,
+   "rejected_pick_fraction": 0.0
+  },
+  "per_shell": {
+   "0": 0.1712041209330169,
+   "1": 0.08549492927864114,
+   "2": 0.07488461568071421,
+   "3": 0.07994120027611241,
+   "4": 0.11393327332752155,
+   "5": 0.2368122271068865
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.06721347574671026,
+   "ratio_vs_plain": 0.8961359174408082,
+   "knn": {
+    "k": 1,
+    "beta": 0.5,
+    "lam": 0.5
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "architecture",
+  "measure": {
+   "dir": "03_measure/architecture_db92d31d66a24188a6ce2edf806f36a8",
+   "triangles": 82574,
+   "category": "architecture",
+   "views": 1440,
+   "datagen_seconds": 601.3,
+   "datagen_cached": false,
+   "poses_seconds": 0.2,
+   "panel_seconds": 612.4,
+   "tool_seconds": 11.5,
+   "seconds": 1225.4,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/architecture_db92d31d66a24188a6ce2edf806f36a8_f40c509e_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 3.047673224898517e-11,
+   "rejected_cells": 126720
+  }
+ },
+ "organic_cefd12d475764ecd9b21c6abdb77d7eb": {
+  "gate": {
+   "ratio_vs_sah": 0.9556583793912191,
+   "ci_upper": 0.9588605324748167,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.98100644787795,
+   "ratio_vs_best_fixed": 0.9544653729455522
+  },
+  "bar": {
+   "unit": "organic_cefd12d475764ecd9b21c6abdb77d7eb",
+   "ratio_vs_sah": 0.9556583793912191,
+   "ci_upper": 0.9588605324748167,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "bvh-index",
+   "ratio_vs_best_member": 0.98100644787795,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 12724109.663238049,
+   "pooled_sah": 13314495.993164062,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 3,
+   "beta": 1.0,
+   "lam": 0.0
+  },
+  "arms": {
+   "constant_plane": 72,
+   "static_plane": 72,
+   "constant_vs_sah": 1.0283804064240354,
+   "static_vs_bvh_index": 1.02780726853452,
+   "best_fixed_vs_bvh_index": 1.02780726853452,
+   "oracle_sah_vs_sah": 0.9735853601674815,
+   "oracle_joined_vs_sah": 0.9489115674804413,
+   "oracle_joined_vs_plain": 0.974080682217517,
+   "gated_vs_plain": 0.98100644787795,
+   "gated_vs_sah": 0.9556583793912191,
+   "rejected_pick_fraction": 0.023148148148148147
+  },
+  "per_shell": {
+   "0": 0.950205699852432,
+   "1": 0.9552297633994983,
+   "2": 0.9668621271305569,
+   "3": 0.9788096911633584,
+   "4": 0.9901960149942541,
+   "5": 0.9951236966060234
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9495399385567059,
+   "ratio_vs_plain": 0.9595862844962415,
+   "knn": {
+    "k": 3,
+    "beta": 2.0,
+    "lam": 0.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "organic",
+  "measure": {
+   "dir": "03_measure/organic_cefd12d475764ecd9b21c6abdb77d7eb",
+   "triangles": 86328,
+   "category": "organic",
+   "views": 1440,
+   "datagen_seconds": 922.1,
+   "datagen_cached": false,
+   "poses_seconds": 1.4,
+   "panel_seconds": 749.1,
+   "tool_seconds": 19.6,
+   "seconds": 1692.1,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/organic_cefd12d475764ecd9b21c6abdb77d7eb_89fc4a6e_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 5.492046373234416e-09,
+   "rejected_cells": 63360
+  }
+ },
+ "organic_8a41705977b44e3f9fe3393b9dccc226": {
+  "gate": {
+   "ratio_vs_sah": 0.9830849261216635,
+   "ci_upper": 0.9840317996934582,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.9985950050896132,
+   "ratio_vs_best_fixed": 0.9982780984385828
+  },
+  "bar": {
+   "unit": "organic_8a41705977b44e3f9fe3393b9dccc226",
+   "ratio_vs_sah": 0.9830849261216635,
+   "ci_upper": 0.9840317996934582,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "bvh-index",
+   "ratio_vs_best_member": 0.9985950050896132,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 10959424.453716278,
+   "pooled_sah": 11147993.588867188,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 5,
+   "beta": 1.0,
+   "lam": 8.0
+  },
+  "arms": {
+   "constant_plane": 130,
+   "static_plane": 130,
+   "constant_vs_sah": 0.9991493689850134,
+   "static_vs_bvh_index": 1.000317453274319,
+   "best_fixed_vs_bvh_index": 1.000317453274319,
+   "oracle_sah_vs_sah": 0.9922025052147672,
+   "oracle_joined_vs_sah": 0.977794359726165,
+   "oracle_joined_vs_plain": 0.9932209697074595,
+   "gated_vs_plain": 0.9985950050896132,
+   "gated_vs_sah": 0.9830849261216635,
+   "rejected_pick_fraction": 0.2824074074074074
+  },
+  "per_shell": {
+   "0": 0.9819699653250649,
+   "1": 0.9825423181301048,
+   "2": 0.9838442454819888,
+   "3": 0.9892922651382768,
+   "4": 0.9913848214277418,
+   "5": 0.9990969480967239
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9749702470151523,
+   "ratio_vs_plain": 0.9913790878451328,
+   "knn": {
+    "k": 3,
+    "beta": 1.0,
+    "lam": 8.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "organic",
+  "measure": {
+   "dir": "03_measure/organic_8a41705977b44e3f9fe3393b9dccc226",
+   "triangles": 100000,
+   "category": "organic",
+   "views": 1440,
+   "datagen_seconds": 1250.1,
+   "datagen_cached": false,
+   "poses_seconds": 0.9,
+   "panel_seconds": 855.2,
+   "tool_seconds": 21.9,
+   "seconds": 2128.1,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/organic_8a41705977b44e3f9fe3393b9dccc226_d6ceed43_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 3.4611375987481097e-09,
+   "rejected_cells": 46080
+  }
+ }
+}

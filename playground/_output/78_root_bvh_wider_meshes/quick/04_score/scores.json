@@ -1,0 +1,284 @@
+{
+ "lowpoly_9750bf6006a340988972e718f2c262f7": {
+  "gate": {
+   "ratio_vs_sah": 0.9372483995517533,
+   "ci_upper": 0.9462816762295281,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.9620777851880321,
+   "ratio_vs_best_fixed": 0.9608258478310759
+  },
+  "bar": {
+   "unit": "lowpoly_9750bf6006a340988972e718f2c262f7",
+   "ratio_vs_sah": 0.9372483995517533,
+   "ci_upper": 0.9462816762295281,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "bvh-index",
+   "ratio_vs_best_member": 0.962077785188032,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 4183292.0309033394,
+   "pooled_sah": 4463376.01953125,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 3,
+   "beta": 1.0,
+   "lam": 0.5
+  },
+  "arms": {
+   "constant_plane": 136,
+   "static_plane": 134,
+   "constant_vs_sah": 0.9754612676870161,
+   "static_vs_bvh_index": 1.017437621763807,
+   "best_fixed_vs_bvh_index": 1.00130298051388,
+   "oracle_sah_vs_sah": 0.9259961106540866,
+   "oracle_joined_vs_sah": 0.9347320083517288,
+   "oracle_joined_vs_plain": 0.9594947302865309,
+   "gated_vs_plain": 0.9620777851880321,
+   "gated_vs_sah": 0.9372483995517533,
+   "rejected_pick_fraction": 0.0
+  },
+  "per_shell": {
+   "0": 0.9157209217068191,
+   "1": 0.9409171123060711,
+   "2": 0.952923380051149,
+   "3": 0.9762366149731081,
+   "4": 0.9950898109401648,
+   "5": 0.9980126758031854
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9629147463748817,
+   "ratio_vs_plain": 0.9724536693743359,
+   "knn": {
+    "k": 5,
+    "beta": 1.0,
+    "lam": 0.5
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "lowpoly",
+  "measure": {
+   "dir": "03_measure/lowpoly_9750bf6006a340988972e718f2c262f7",
+   "triangles": 576,
+   "category": "lowpoly",
+   "views": 1440,
+   "datagen_seconds": 13.9,
+   "datagen_cached": false,
+   "poses_seconds": 0.2,
+   "panel_seconds": 7.1,
+   "tool_seconds": 8.1,
+   "seconds": 29.4,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/lowpoly_9750bf6006a340988972e718f2c262f7_3ac083f9_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 1.9384578386905105e-09,
+   "rejected_cells": 48960
+  }
+ },
+ "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b": {
+  "gate": {
+   "ratio_vs_sah": 1.0023027410979592,
+   "ci_upper": 1.0107365610296746,
+   "panel_beaten_fraction": 0.625,
+   "ratio_vs_bvh_index": 0.8134335875155975,
+   "ratio_vs_best_fixed": 1.0023978358650985
+  },
+  "bar": {
+   "unit": "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+   "ratio_vs_sah": 1.0023027410979592,
+   "ci_upper": 1.0107365610296746,
+   "panel_beaten": 5,
+   "panel_members": 8,
+   "panel_beaten_fraction": 0.625,
+   "best_member": "uniform-grid",
+   "ratio_vs_best_member": 1.317245562875498,
+   "rank_among_panel": 4,
+   "panel_beaten_names": [
+    "flatbvh-sah",
+    "bvh-index",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 6457758.877048254,
+   "pooled_sah": 6442922.494628906,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 3,
+   "beta": 1.0,
+   "lam": 8.0
+  },
+  "arms": {
+   "constant_plane": 0,
+   "static_plane": 38,
+   "constant_vs_sah": 1.0,
+   "static_vs_bvh_index": 0.8114877730293388,
+   "best_fixed_vs_bvh_index": 0.8114877730293388,
+   "oracle_sah_vs_sah": 0.9804074586955082,
+   "oracle_joined_vs_sah": 0.992215702995619,
+   "oracle_joined_vs_plain": 0.8052473028188152,
+   "gated_vs_plain": 0.8134335875155975,
+   "gated_vs_sah": 1.0023027410979592,
+   "rejected_pick_fraction": 0.0
+  },
+  "per_shell": {
+   "0": 1.0023879169659191,
+   "1": 1.0042914192914338,
+   "2": 0.9991114270870612,
+   "3": 1.0000608784076768,
+   "4": 0.999551346321651,
+   "5": 1.0002299151017324
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.974089434854715,
+   "ratio_vs_plain": 0.8598055742954588,
+   "knn": {
+    "k": 1,
+    "beta": 0.5,
+    "lam": 8.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "lowpoly",
+  "measure": {
+   "dir": "03_measure/lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+   "triangles": 1296,
+   "category": "lowpoly",
+   "views": 1440,
+   "datagen_seconds": 20.4,
+   "datagen_cached": false,
+   "poses_seconds": 0.1,
+   "panel_seconds": 14.1,
+   "tool_seconds": 9.7,
+   "seconds": 44.3,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/lowpoly_100ca2e9ec8143f5aebaa95f4feee42b_d0bdcde1_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 5.102096523046384e-10,
+   "rejected_cells": 66240
+  }
+ },
+ "lowpoly_08f98aacb6dd4fe2944db7d93624d12b": {
+  "gate": {
+   "ratio_vs_sah": 0.9731018746785693,
+   "ci_upper": 0.9795041651146692,
+   "panel_beaten_fraction": 1.0,
+   "ratio_vs_bvh_index": 0.9976330357690095,
+   "ratio_vs_best_fixed": 1.0010734294323214
+  },
+  "bar": {
+   "unit": "lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+   "ratio_vs_sah": 0.9731018746785693,
+   "ci_upper": 0.9795041651146692,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "bvh-index",
+   "ratio_vs_best_member": 0.9976330357690096,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 4634617.22713995,
+   "pooled_sah": 4762725.617675781,
+   "rows": 216,
+   "directions": 36
+  },
+  "knn": {
+   "k": 3,
+   "beta": 0.5,
+   "lam": 0.5
+  },
+  "arms": {
+   "constant_plane": 74,
+   "static_plane": 74,
+   "constant_vs_sah": 0.9848581631923417,
+   "static_vs_bvh_index": 0.9965632953965596,
+   "best_fixed_vs_bvh_index": 0.9965632953965596,
+   "oracle_sah_vs_sah": 0.9792354128310542,
+   "oracle_joined_vs_sah": 0.9682820295179038,
+   "oracle_joined_vs_plain": 0.992691685963102,
+   "gated_vs_plain": 0.9976330357690095,
+   "gated_vs_sah": 0.9731018746785692,
+   "rejected_pick_fraction": 0.032407407407407406
+  },
+  "per_shell": {
+   "0": 0.9656258054923456,
+   "1": 0.9735990626788169,
+   "2": 0.9789243077919354,
+   "3": 0.9894548504257078,
+   "4": 0.9970614189042745,
+   "5": 0.9983641201128802
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.972149510661635,
+   "ratio_vs_plain": 0.9911195934414859,
+   "knn": {
+    "k": 9,
+    "beta": 2.0,
+    "lam": 8.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rejected_mismatch_vs_dataset": 0,
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "category": "lowpoly",
+  "measure": {
+   "dir": "03_measure/lowpoly_08f98aacb6dd4fe2944db7d93624d12b",
+   "triangles": 1864,
+   "category": "lowpoly",
+   "views": 1440,
+   "datagen_seconds": 24.0,
+   "datagen_cached": false,
+   "poses_seconds": 0.7,
+   "panel_seconds": 22.8,
+   "tool_seconds": 16.8,
+   "seconds": 64.3,
+   "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/lowpoly_08f98aacb6dd4fe2944db7d93624d12b_08bf65b7_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+   "parity_error_plain": 0.0,
+   "parity_error_sah": 5.048727880208048e-09,
+   "rejected_cells": 69120
+  }
+ }
+}

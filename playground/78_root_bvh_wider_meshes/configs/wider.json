@@ -1,0 +1,43 @@
+{
+  "_comment": "Fixed before any run: .ignore/implementation/plan_root_bvh_wider_meshes.md sections 2 to 4. The 24 meshes are in configs/meshes.json (copied from the Objaverse manifest, not committed). pins: sha256 of the imported files of other ideas; an empty pin is not recorded yet and the flow ends INCOMPLETE until the orchestrator fills it.",
+  "meshes_file": "configs/meshes.json",
+  "attribution": "configs/ATTRIBUTION.md",
+  "scene": {
+    "name": "uneven_detail_scene",
+    "category": "generated",
+    "diagonal_source": "external/3d/bunny.obj.txt",
+    "floor_cells": 20,
+    "floor_side_in_diagonals": 40,
+    "wall_height_in_diagonals": 2,
+    "walls": 4,
+    "triangles_before_bunny": 808,
+    "bunny_faces": "computed by prepare from diagonal_source; the scene has 808 + bunny faces triangles"
+  },
+  "directions": 240,
+  "shells": "0.4,0.6,1,2,4,8",
+  "datagen_seed": 1337,
+  "rays": 64,
+  "planes": 153,
+  "bucket": 4,
+  "bins": 16,
+  "ct": 1.0,
+  "ci": 1.2,
+  "tool": "build-variants/x75/bin/nosp_x75_root_bvh.exe",
+  "parity_tolerance": 1e-6,
+  "sah_parity_tolerance": 0.001,
+  "min_free_gb": 5,
+  "max_projected_seconds": 7200,
+  "min_meshes": 20,
+  "quick_meshes": 3,
+  "knn_grid": {
+    "k": [1, 3, 5, 9, 15],
+    "beta": [0.5, 1.0, 2.0, "same_shell"],
+    "lam": [0.0, 0.5, 2.0, 8.0]
+  },
+  "pins": {
+    "playground/72_baseline_panel/scripts/baseline_panel.py": "bd82332af41efdb0f1b1589b57901b2658748c50f5d547a08ee112347e809a65",
+    "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+    "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+    "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6"
+  }
+}
