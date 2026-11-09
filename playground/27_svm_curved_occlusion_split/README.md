@@ -6,7 +6,7 @@
 
 **Current status:** **FAIL** (full run 2026-11-05).
 
-**Integrity check (2026-11-08):** REVIEW: verdict-is-not-trivial: baseline 'planar depth oracle (exact max-S depth cut at the same budget, same views)' is nested in the model's choices
+**Integrity check (2026-11-09):** REVIEW: verdict-is-not-trivial: baseline 'planar depth oracle (exact max-S depth cut at the same budget, same views)' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

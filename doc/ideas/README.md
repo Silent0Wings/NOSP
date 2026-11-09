@@ -4,21 +4,21 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 71 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 72 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
-| PASS | 11 |
+| PASS | 12 |
 | FAIL | 59 |
 | INCOMPLETE | 1 |
 
-**1 of the 71 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 72 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
-- **Integrity** is `playground/_shared/integrity.py`, last checked 2026-11-08.
+- **Integrity** is `playground/_shared/integrity.py`, last checked 2026-11-09.
 - **A PASS only means that idea's own gate held.** Read the gate before citing it.
 - **Graduated** ideas held their win under a harder confirmation; a frozen copy with their full-run data is in [`winning_ideas/`](../../winning_ideas/README.md).
 
@@ -68,7 +68,7 @@ Models that map a camera pose to partition parameters, from depth budgets to who
 | 60 | [rollback_vs_sah](../../playground/60_rollback_vs_sah/README.md) | Idea 43's learned rollback, gated against SAH instead of its own no-rollback tree. | **FAIL** (0/3 units) | REVIEW | [folder](../../playground/60_rollback_vs_sah/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
 | 61 | [hybrid_root_confirm](../../playground/61_hybrid_root_confirm/README.md) | Idea 47 re-run with 256 held-out views and a 120-epoch control, the same gate. | **PASS** (3/3 units), [graduated](../../winning_ideas/61_hybrid_root_confirm/GRADUATION.md) | OK | [folder](../../playground/61_hybrid_root_confirm/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
 | 67 | [model_tree_bucket_table](../../playground/67_model_tree_bucket_table/README.md) | Store idea 09's model-built trees in a table of view directions, removing per-view inference. | **FAIL** (1/3 units) | OK | [folder](../../playground/67_model_tree_bucket_table/) | [plan](../../.ignore/implementation/plan_merge_ideas_66_70.md) |
-| 68 | [model_tree_onion_cache](../../playground/68_model_tree_onion_cache/README.md) | A nearest-neighbour cache in front of idea 09's model reuses a stored tree on a confident hit. | **FAIL** (0/3 units) | BROKEN | [folder](../../playground/68_model_tree_onion_cache/) | [plan](../../.ignore/implementation/plan_merge_ideas_66_70.md) |
+| 68 | [model_tree_onion_cache](../../playground/68_model_tree_onion_cache/README.md) | A nearest-neighbour cache in front of idea 09's model reuses a stored tree on a confident hit. | **FAIL** (0/3 units) | REVIEW | [folder](../../playground/68_model_tree_onion_cache/) | [plan](../../.ignore/implementation/plan_merge_ideas_66_70.md) |
 
 ## Model 1 on the high-depth-complexity mesh
 
@@ -94,6 +94,7 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 |---|---|---|---|---|---|---|
 | 65 | [structure_bucket_table](../../playground/65_structure_bucket_table/README.md) | A table of view directions picks a whole structure per view, merging ideas 14 and 57, on the bunny and two dragons. | **FAIL** (2/6 units) | OK | [folder](../../playground/65_structure_bucket_table/) | [plan](../../.ignore/implementation/plan_structure_bucket_table.md) |
 | 71 | [structure_kmeans_swap](../../playground/71_structure_kmeans_swap/README.md) | K-means on camera position picks one of several prebuilt structures per view, then swaps, with no model. | **FAIL** (1/3 units) | REVIEW | [folder](../../playground/71_structure_kmeans_swap/) | [plan](../../.ignore/implementation/plan_merge_ideas_66_70.md) |
+| 72 | [baseline_panel](../../playground/72_baseline_panel/README.md) | Measures a panel of partitioners, LBVH included, on ten varied meshes on the same views and rays. | **PASS** (9/9 units) | REVIEW | [folder](../../playground/72_baseline_panel/) | [plan](../../.ignore/implementation/plan_baseline_panel.md) |
 | 10 | [partitioner_gradient_whole_view](../../playground/10_partitioner_gradient_whole_view/README.md) | Variant A: the cell is the whole view. | **FAIL** (0/2 units) | REVIEW | [folder](../../playground/10_partitioner_gradient_whole_view/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_whole_view.md) |
 | 11 | [partitioner_gradient_mesh_chunks](../../playground/11_partitioner_gradient_mesh_chunks/README.md) | Variant B: each K x K x K mesh chunk picks its own structure. | **FAIL** (2/6 units) | OK | [folder](../../playground/11_partitioner_gradient_mesh_chunks/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_mesh_chunks.md) |
 | 12 | [partitioner_gradient_frustum_cells](../../playground/12_partitioner_gradient_frustum_cells/README.md) | Variant C: screen tiles times view-depth slices. | **FAIL** (0/24 units) | OK | [folder](../../playground/12_partitioner_gradient_frustum_cells/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_frustum_cells.md) |

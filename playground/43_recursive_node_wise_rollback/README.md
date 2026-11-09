@@ -6,7 +6,7 @@
 
 **Current status:** **PASS** (3/3 units, full run 2026-11-07).
 
-**Integrity check (2026-11-08):** REVIEW: verdict-is-not-trivial: baseline 'the same model's tree with no rollback' is nested in the model's choices
+**Integrity check (2026-11-09):** REVIEW: verdict-is-not-trivial: baseline 'the same model's tree with no rollback' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

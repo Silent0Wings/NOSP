@@ -6,7 +6,7 @@
 
 **Current status:** **FAIL** (0/6 units, full run 2026-11-05).
 
-**Integrity check (2026-11-08):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+**Integrity check (2026-11-09):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

@@ -6,7 +6,7 @@
 
 **Current status:** **FAIL** (0/2 units, full run 2026-11-05).
 
-**Integrity check (2026-11-08):** REVIEW: stage-dirs-match-flow: 3 stage folder(s) match no stage of the current flow (quick/99_selftest_gain, quick/99_selftest_nothing, quick/99_selftest_partial); stale output of an older flow, delete by hand
+**Integrity check (2026-11-09):** REVIEW: stage-dirs-match-flow: 3 stage folder(s) match no stage of the current flow (quick/99_selftest_gain, quick/99_selftest_nothing, quick/99_selftest_partial); stale output of an older flow, delete by hand
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

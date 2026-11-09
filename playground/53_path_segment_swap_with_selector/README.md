@@ -6,7 +6,7 @@
 
 **Current status:** **FAIL** (full run 2026-11-06).
 
-**Integrity check (2026-11-08):** OK
+**Integrity check (2026-11-09):** OK
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

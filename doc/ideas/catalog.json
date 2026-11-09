@@ -353,6 +353,14 @@
       "gate_note": "Declared by the owner on 2026-11-08 (owner_decisions.md, round 12) before any code or run."
     },
     {
+      "id": "72_baseline_panel", "family": "gradient",
+      "one_line": "Measures a panel of partitioners, LBVH included, on ten varied meshes on the same views and rays.",
+      "abstract": "Most ideas ran on the bunny against one SAH, and the audit found one of the SAH baselines weak. This idea measures a panel of partitioners, including a new LBVH, on up to ten varied meshes, on the same views and rays and with the same counted cost. Its gate only checks that the measurement is sound: every member measured on every view, and the default SAH tree reproducing the dataset's recorded cost. Which member is best per mesh is reported, never gated, and an importable module lets future ideas compare against the whole panel.",
+      "plans": ["plan_baseline_panel.md"],
+      "backlog": ["mesh-and-baseline-diversity"],
+      "gate_note": "Declared by the owner on 2026-11-08 (owner_decisions.md, round 13) before any code or run. A measurement check, not a performance claim: which member is best per mesh is reported, never gated. Counted cost only; the meshes are not timed, because spp_build_timer has no mesh option. Octree and kdtree cannot be counted and are reported as not measured."
+    },
+    {
       "id": "10_partitioner_gradient_whole_view", "family": "gradient",
       "one_line": "Variant A: the cell is the whole view.",
       "abstract": "Variant A of the partitioner gradient. For every camera pose, orientation and depth level, it records which cached structure is cheapest for the whole mesh, under two separate workloads: ray traversal and frustum culling. A tournament then compares the per-view oracle with the single best global structure, after switching overhead, to decide whether there is anything to learn.",
