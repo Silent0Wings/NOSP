@@ -393,6 +393,22 @@
       "gate_note": "Declared by the owner on 2026-11-09 (owner_decisions.md, round 15) before any code or run: round 14's win bar, on idea 72's nine meshes. Counted cost only; nothing is timed."
     },
     {
+      "id": "77_root_bvh_timing", "family": "gradient",
+      "one_line": "Measured traversal time of idea 75's root split over bvh-index, against the default SAH and plain bvh-index.",
+      "abstract": "Idea 75 passed on counted cost, and a counted gain can vanish in real time. This idea times real traversal of the default SAH tree, plain bvh-index and idea 75's per-view pick with one kernel, on the held-out views of four meshes, in interleaved rounds with an A/A control of the same tree against itself. It also reports the memory for the prebuilt trees, the build time, and how well counted differences predict time differences.",
+      "plans": ["plan_root_bvh_timing.md"],
+      "backlog": ["time-root-bvh-idea"],
+      "gate_note": "Declared by the owner on 2026-11-09 (owner_decisions.md, round 17) before any code or run. Timing needs a quiet machine: a noisy A/A control ends the run as INCOMPLETE."
+    },
+    {
+      "id": "78_root_bvh_wider_meshes", "family": "gradient",
+      "one_line": "Idea 75's recipe re-tested on 24 Objaverse meshes and one uneven-detail scene, under the stricter win bar.",
+      "abstract": "Idea 75 passed on nine meshes. This idea repeats its recipe on 24 meshes from Objaverse 1.0, four in each of six categories, and one generated scene with a detailed object in a large simple enclosure, on the same views and rays as the baseline panel. The bar is stricter: it must also beat bvh-index and the better of two fixed-plane arms on every mesh.",
+      "plans": ["plan_root_bvh_wider_meshes.md"],
+      "backlog": ["wider-mesh-root-bvh-idea"],
+      "gate_note": "Declared by the owner on 2026-11-09 (owner_decisions.md, rounds 16 and 17) before any code or run. Counted cost only. Meshes are CC0 or CC-BY and are not committed; credit is in configs/ATTRIBUTION.md."
+    },
+    {
       "id": "10_partitioner_gradient_whole_view", "family": "gradient",
       "one_line": "Variant A: the cell is the whole view.",
       "abstract": "Variant A of the partitioner gradient. For every camera pose, orientation and depth level, it records which cached structure is cheapest for the whole mesh, under two separate workloads: ray traversal and frustum culling. A tournament then compares the per-view oracle with the single best global structure, after switching overhead, to decide whether there is anything to learn.",
