@@ -35,7 +35,7 @@ The owner's suspicion is **partly right**. There are real flaws, and they change
 | 51 | Bad loss (interleaved), genuine negative (cap_holdout) | high / medium | Pointwise MSE cannot resolve near-ties; same-size classifier gets eta 0.72-0.76. Interleaved 2 of 3 split is noise | Retrain with a listwise loss |
 | 54 | Genuine negative; undertrained members | medium-high | Vote adds nothing; disagreement is a weak signal; 40 views cannot resolve 1 % | Random-sweep control |
 | 55 | Partly real; bad data (proxy) and bad test | high | Policy adds at most 0.2 % in time. See the panel below for the "11 %" | Timer with a mesh option |
-| 57 | Bad implementation and bad test; not a genuine negative | high | **Real gain over SAH: 0.7-1.7 %**, CI upper below 1 on all 4 meshes. Cube map ignores distance and resolves ties by rounding; two of six paths are one pose, 33 % of the cost. Switching adds 0.2-0.6 % on moving paths | Rebuild the table from shell-matched labels (seconds) |
+| 57 | Bad implementation and bad test; not a genuine negative | high | **Real gain over SAH: 0.7-1.7 %**, CI upper below 1 on all 4 meshes. Cube map ignores distance and resolves ties by rounding; two of six paths are one pose, 33 % of the cost. Switching adds 0.2-0.6 % on moving paths (point estimates only: the auditor's bootstrap job never finished, so this switching counterfactual has no CI) | Rebuild the table from shell-matched labels (seconds) |
 | 58 | Bad test: no statistical power | high | Timing noise is 10-15 x the effect. With inference, the classifier path is 2.4-3.4 % slower than SAH | A/A timing control |
 
 ## Flaws shared across ideas
@@ -61,6 +61,8 @@ Exploratory, on idea 65's recorded sidecars against the datasets' `sahCost` on t
 | bvh-index | 1.052 | 1.030 | 1.028 |
 | flatbvh-sah (bucket 8, depth 12) | 1.059 | 1.048 | 1.262 |
 | uniform-grid | 1.152 | 1.330 | 1.791 |
+
+**Correction from idea 72 (2026-11-09).** The table above ran the other structures at bucket 8, depth 12. With the default SAH's own leaf 4 and depth 48, on 1440 views per mesh, bvh-index beats the default SAH: 0.988 on the bunny, 0.984 on dragon_res4, 0.983 on dragon_res3. So "default SAH strongest on the dragons" holds only at those weaker settings. It also weakens the claim that our methods beat every structure on the dragons: idea 69's 0.989 on dragon_res3, on different views, is no better than bvh-index's 0.983. Panel table: `playground/_output/72_baseline_panel/full/03_score/panel_table.md`.
 
 ## Room for gain per mesh (best root split per view / default SAH)
 

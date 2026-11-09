@@ -467,3 +467,12 @@ Asked as multiple choice; the choices are the owner's. Idea 71 is `71_structure_
 2. **Cost:** the counted composite decides. A time-priced line is reported on the bunny only, from idea 55's recorded times; the dragons cannot be timed yet.
 3. **Structures:** the default SAH tree (the dataset's `sahCost`, leaf 4, depth 48) plus idea 65's seven entrants. The best single structure is chosen on the training views and may be the default SAH.
 4. **Known before building:** a ceiling measured from recorded data shows almost no room on unseen dragon views (0.999 and 1.000 of the default SAH). The owner chose to build it anyway. [ambigious] [need revision]
+
+## Owner decisions, round 13 (2026-11-08): idea 68's record re-run and idea 72, the baseline panel (declared before any code or run)
+
+Set by the owner's goal of 2026-11-08.
+
+1. **Idea 68:** one re-run is authorised, to record the model provenance that integrity requires. Its purpose is the record, not a different result. Gates, thresholds, view counts and seed counts are unchanged, and the new flow-written verdict is final.
+2. **Idea 72 gate:** for every mesh measured, at least 8 meshes: every countable panel member has a counted cost on every view, on the same poses and rays; the default SAH tree counted here reproduces the dataset's sahCost (pooled ratio within 0.001 of 1, worst view within 0.01 of 1); and the LBVH tool's own flatbvh-sah column equals nosp_structsel's within 1e-6 of the pooled cost. A measurement check, not a performance claim.
+3. **Panel:** default SAH (leaf 4, depth 48), flatbvh-sah, tinybvh, bvh-index, uniform-grid, rtree, octree, kdtree, pca-oriented and LBVH. **Meshes:** bunny, dragon_res4, dragon_res3, high_depth_complexity, ellipsoid_cluster, suzane_lvl_1, curved_torus, elongated_diagonal, crytek_sponza and rungholt; hairball is left out because it has no licence file.
+4. [ambigious] [need revision] Choices taken by the main session on the conservative side: octree and kdtree cannot be counted without an engine edit, so they are reported as not measured and left out of the gate's countable set; the at-least-8 floor allows sponza and rungholt to be skipped when projected over 2 hours; the disk stop before each mesh reuses the owner's 5 GB; the tool is a standalone CMake project because adding it to the root `CMakeLists.txt` would be an edit outside the folder.
