@@ -1,0 +1,57 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 74: An Averaged Soft Classifier
+
+package "Stage 1: build" {
+    rectangle "<b>nosp_x74_avgcost</b>\nstandalone CMake project in cpp/\nbuild-variants/x74/bin\n(never in build/bin)" as tool
+}
+
+package "Stage 2: per mesh, cheapest first" {
+    rectangle "<b>Guards</b>\nfree disk >= 5 GB, else INCOMPLETE\ntime projected by triangles\n> 7200 s: mesh skipped, with evidence" as guards
+    rectangle "<b>Averaged costs</b>\n153 trees built once per mesh,\ntraced on every view at jitters 5, 6, 7, 8\nparity with costVector at jitter 0" as measure
+}
+
+package "Stage 3: train (seeds 1337, 7, 42)" {
+    rectangle "<b>Soft target</b>\nr = log(c_bar / min c_bar)\np ~ exp(-r / tau), tau on the inner cap" as soft
+    rectangle "<b>Prior-residual head</b>\nlog p_constant + f(x), width 40\n8000 Adam steps, weight decay 1e-4\ntarget-centred pose features" as head
+}
+
+package "Stages 4 and 5" {
+    rectangle "<b>Score</b>\nnosp_pred_eval root mode on the cap views\nprediction provenance recorded" as score
+    rectangle "<b>Gate</b>\nevery mesh, at least 8, worst of 3 seeds:\nratio < 1, CI upper < 1,\nbeats more than half of the panel" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nidea 69 recipe, hard CE, soft on one grid,\nbest constant, oracle, per-shell ratios,\nnot-charged row" as report #FEF3C7
+
+tool --> measure
+guards --> measure
+measure --> soft
+soft --> head
+head --> score
+score --> gate
+score ..> report
+
+@enduml

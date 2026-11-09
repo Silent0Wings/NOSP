@@ -1,0 +1,265 @@
+{
+ "high_depth_complexity": {
+  "bar": {
+   "unit": "high_depth_complexity",
+   "ratio_vs_sah": 0.9443381313955698,
+   "ci_upper": 0.9513589530959772,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "default-sah",
+   "ratio_vs_best_member": 0.9443381245383986,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 7241400.863298893,
+   "pooled_sah": 7668228.8076171875,
+   "rows": 216,
+   "directions": 36
+  },
+  "arms": {
+   "static_plane": 72,
+   "pooled": {
+    "plain-bvh-index": 36112.48918208149,
+    "static-root": 37738.64288564302,
+    "oracle-joined": 30048.855848605985,
+    "gated-knn": 33525.00399675413
+   },
+   "ratio_vs_plain": {
+    "plain-bvh-index": 1.0,
+    "static-root": 1.045030230271925,
+    "oracle-joined": 0.8320904077561013,
+    "gated-knn": 0.9283492984302164
+   },
+   "ratio_vs_sah": {
+    "plain-bvh-index": 1.017222863196417,
+    "static-root": 1.0630286429640186,
+    "oracle-joined": 0.8464213870159355,
+    "gated-knn": 0.9443381313955698
+   },
+   "rejected_pick_fraction": 0.0
+  },
+  "knn": {
+   "k": 1,
+   "beta": 0.5,
+   "lam": 0.0
+  },
+  "per_shell": {
+   "0": 0.976383484032055,
+   "1": 0.9308101173553711,
+   "2": 0.8751530749361638,
+   "3": 0.9290634417196891,
+   "4": 0.9729047271874635,
+   "5": 0.9925395765141912
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9511707492555321,
+   "ratio_vs_plain": 0.9203352745338123,
+   "knn": {
+    "k": 5,
+    "beta": 0.5,
+    "lam": 0.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "measure": {
+   "dir": "02_measure/high_depth_complexity",
+   "triangles": 192,
+   "views": 1440,
+   "seconds": 14.6,
+   "parity_error": 0.0,
+   "rejected_cells": 5760,
+   "rejected_mismatch_vs_dataset": 0
+  }
+ },
+ "elongated_diagonal": {
+  "bar": {
+   "unit": "elongated_diagonal",
+   "ratio_vs_sah": 0.9852799986711192,
+   "ci_upper": 0.9887012727485078,
+   "panel_beaten": 7,
+   "panel_members": 8,
+   "panel_beaten_fraction": 0.875,
+   "best_member": "tinybvh",
+   "ratio_vs_best_member": 1.0174904120907322,
+   "rank_among_panel": 2,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 4142537.6254701614,
+   "pooled_sah": 4204426.793457031,
+   "rows": 216,
+   "directions": 36
+  },
+  "arms": {
+   "static_plane": 24,
+   "pooled": {
+    "plain-bvh-index": 19229.937159190576,
+    "static-root": 19371.451970107024,
+    "oracle-joined": 19065.37048820875,
+    "gated-knn": 19178.41493273223
+   },
+   "ratio_vs_plain": {
+    "plain-bvh-index": 1.0,
+    "static-root": 1.0073590885786547,
+    "oracle-joined": 0.9914421628308248,
+    "gated-knn": 0.9973207282981826
+   },
+   "ratio_vs_sah": {
+    "plain-bvh-index": 0.9879269233202346,
+    "static-root": 0.995197165058186,
+    "oracle-joined": 0.9794724055754157,
+    "gated-knn": 0.9852799986711192
+   },
+   "rejected_pick_fraction": 0.004629629629629629
+  },
+  "knn": {
+   "k": 3,
+   "beta": 1.0,
+   "lam": 8.0
+  },
+  "per_shell": {
+   "0": 0.9831052689350203,
+   "1": 0.9829320511264681,
+   "2": 0.9866119178000572,
+   "3": 0.9926885153166684,
+   "4": 0.9958695880278775,
+   "5": 1.0003071646314203
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9765093058372772,
+   "ratio_vs_plain": 0.9824551899669979,
+   "knn": {
+    "k": 3,
+    "beta": 0.5,
+    "lam": 8.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "measure": {
+   "dir": "02_measure/elongated_diagonal",
+   "triangles": 260,
+   "views": 1440,
+   "seconds": 6.3,
+   "parity_error": 0.0,
+   "rejected_cells": 24480,
+   "rejected_mismatch_vs_dataset": 0
+  }
+ },
+ "ellipsoid_cluster": {
+  "bar": {
+   "unit": "ellipsoid_cluster",
+   "ratio_vs_sah": 0.9810827356593987,
+   "ci_upper": 0.9834302687870092,
+   "panel_beaten": 8,
+   "panel_members": 8,
+   "panel_beaten_fraction": 1.0,
+   "best_member": "tinybvh",
+   "ratio_vs_best_member": 0.9870924985059131,
+   "rank_among_panel": 1,
+   "panel_beaten_names": [
+    "default-sah",
+    "flatbvh-sah",
+    "tinybvh",
+    "bvh-index",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented",
+    "lbvh"
+   ],
+   "pooled_cost": 7484173.663269281,
+   "pooled_sah": 7628483.7060546875,
+   "rows": 216,
+   "directions": 36
+  },
+  "arms": {
+   "static_plane": 0,
+   "pooled": {
+    "plain-bvh-index": 35198.85029942128,
+    "static-root": 35198.85029942128,
+    "oracle-joined": 34114.5799232931,
+    "gated-knn": 34648.95214476519
+   },
+   "ratio_vs_plain": {
+    "plain-bvh-index": 1.0,
+    "static-root": 1.0,
+    "oracle-joined": 0.9691958581912544,
+    "gated-knn": 0.984377383068528
+   },
+   "ratio_vs_sah": {
+    "plain-bvh-index": 0.9966530647028287,
+    "static-root": 0.9966530647028287,
+    "oracle-joined": 0.9659520223636018,
+    "gated-knn": 0.9810827356593987
+   },
+   "rejected_pick_fraction": 0.05092592592592592
+  },
+  "knn": {
+   "k": 15,
+   "beta": 0.5,
+   "lam": 8.0
+  },
+  "per_shell": {
+   "0": 0.9885619279194012,
+   "1": 0.9753881465991834,
+   "2": 0.965787194564484,
+   "3": 0.9784348057279639,
+   "4": 0.9901468676086361,
+   "5": 0.9977299791069285
+  },
+  "interleaved": {
+   "ratio_vs_sah": 0.9692548600613877,
+   "ratio_vs_plain": 0.975507066079392,
+   "knn": {
+    "k": 1,
+    "beta": 0.5,
+    "lam": 0.0
+   },
+   "rows": {
+    "train": 1296,
+    "held": 144
+   }
+  },
+  "rows": {
+   "train": 1224,
+   "cap": 216
+  },
+  "measure": {
+   "dir": "02_measure/ellipsoid_cluster",
+   "triangles": 720,
+   "views": 1440,
+   "seconds": 11.4,
+   "parity_error": 0.0,
+   "rejected_cells": 25920,
+   "rejected_mismatch_vs_dataset": 0
+  }
+ }
+}
