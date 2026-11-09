@@ -102,7 +102,7 @@ it) and the training venv (`tools/training/.venv`).
 
 ## Latest result
 
-**Current verdict: full run 2026-10-18, PASS 3/3 seeds** under the declared gate (pooled depth-2 model cost / pooled depth-2 heuristic cost < 1.0): seed 1337 0.9601, seed 42 0.9821, seed 7 0.9449. Depth-2 / depth-1 is 0.5930 (reported, not gated). The table below is the earlier one-seed run of 2026-10-09, kept for its latency measurement.
+**Current verdict: full run 2026-11-05, PASS 3/3 seeds** under the declared gate (`verdict.json`; pooled depth-2 model cost / pooled depth-2 heuristic cost < 1.0): ratio vs heuristic seed 1337 0.9367, seed 42 0.9344, seed 7 0.9322. Depth-2 / depth-1 is 0.5771 (reported, not gated). The full run of 2026-10-18 also passed 3/3 (seed 1337 0.9601, seed 42 0.9821, seed 7 0.9449). The table below is the earlier one-seed run of 2026-10-09, kept for its latency measurement.
 
 **Full run 2026-10-09 (re-run after the audit fixes)** — `verdict.json` (mode
 `full`), canonical Stanford Bunny (SHA-256 verified, 4968 triangles), 48 views /

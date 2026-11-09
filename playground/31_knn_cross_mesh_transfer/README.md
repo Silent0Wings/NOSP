@@ -32,7 +32,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: FAIL (full run 2026-10-28, measured, 0/5 held-out meshes).** See Results below.
+**Status: FAIL (full run 2026-11-05, measured, 0/5 held-out meshes).** See Results below.
 
 **Idea:** Borrow labelled poses from geometrically similar meshes. A two-level kNN (family variant E, cross-mesh transfer) first picks the nearest training meshes by a 24D descriptor, then the nearest labelled poses inside them. The winning plane bin is borrowed in AABB-normalised coordinates (axis, t) and re-measured on the held-out mesh. No neural training.
 
@@ -91,7 +91,7 @@ Quick runs write their report under the stage folder, not `reports/`, so the tra
 
 ## Results
 
-**Full run 2026-10-28** (MSVC `build/bin`, `run_all.bat`, 80 views × rays 32, seed 1337, k_mesh 2, k 5; evidence copied to `.ignore/benchmark_results/knn_cross_mesh_transfer/`). **Verdict: FAIL (exit 4), 0 / 5 held-out meshes pass.**
+**Full run 2026-11-05** (`verdict.json` finished 2026-11-05 UTC; an earlier version of this heading said 2026-10-28, a date that is not in `verdict.json`) (MSVC `build/bin`, `run_all.bat`, 80 views × rays 32, seed 1337, k_mesh 2, k 5; evidence in `.ignore/benchmark_results/recert_2026-11-05/`). **Verdict: FAIL (exit 4), 0 / 5 held-out meshes pass.**
 
 | Held-out mesh | Zero-shot pooled η | Cost ratio (C_pred / C_opt) |
 |---|---:|---:|
@@ -104,7 +104,7 @@ Quick runs write their report under the stage folder, not `reports/`, so the tra
 - Mean over folds: mean η -40.13, pooled η -36.14, cost ratio 1.736, worse than idea 17's ResMLP (mean η -13.76, pooled -4.08, cost ratio 1.192).
 - Descriptor parity (dims 0..7 vs `geometry_descriptors`, abs 1e-5): passed. Id audit: 0 target entries in every zero-shot index.
 - Dragon tessellation sanity (not gated): zero-shot pooled η 0.248, cost ratio 1.017, so the transfer path itself works on near-duplicate shapes.
-- `check_integrity.bat 31`: launcher / verdict-matches-gate / verdict-is-legitimate OK; `verdict-is-not-trivial` REVIEW (80 views < 256), as expected.
+- `playground\check_integrity.bat 31`: launcher / verdict-matches-gate / verdict-is-legitimate OK; `verdict-is-not-trivial` REVIEW (80 views < 256), as expected.
 
 Conclusion: kNN lookup does not transfer across distinct shapes with this 24D descriptor; few-shot arms are in the report.
 

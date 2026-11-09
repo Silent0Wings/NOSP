@@ -38,7 +38,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 - **Backlog entry:** `cross-mesh-generalization` in `.ignore/todo/todo.md` (§Phase 5)
 - **Plan:** `.ignore/implementation/plan_cross_mesh_generalization.md`
-- **Gate:** Mean LOMO efficiency ratio $\eta \ge 0.20$ and cost ratio $\le 1.05$ across 5 held-out meshes
+- **Gate:** Mean LOMO efficiency ratio $\eta \ge 0.20$ across 5 held-out meshes (folds >= 5). The decision uses only this; the cost ratio $\le 1.05$ is reported per fold.
 - **Latest Full Result:** `FAIL` (mean $\eta = -13.7643$, pooled $\eta = -4.0758$, cost ratio $= 1.1916$, regression rate $= 81.8\%$)
 
 ---

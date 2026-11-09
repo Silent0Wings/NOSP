@@ -33,9 +33,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT (2026-11-08).** `run_all.bat` runs the whole flow. Quick runs prove the wiring and are never a result.
+**Status: FAIL 2/6 (full run 2026-11-08).** `run_all.bat` runs the whole flow. Quick runs prove the wiring and are never a result.
 
-**Outcome (2026-11-08):** **FAIL 2/6** (full run 2026-11-08): table / best single 0.948 and 0.859 on the bunny pass; 0.971, 0.997, 0.996 and 0.995 on the dragons fail the <= 0.97 gate. It beats the best single structure by 3 % only on the bunny. Counted cost flatters the grid, so the bunny's cap_holdout pass should be read with care. Details: `.ignore/implementation/plan_structure_bucket_table.md`.
+**Outcome (2026-11-08):** **FAIL 2/6** (full run 2026-11-08): table / best single 0.948 and 0.859 on the bunny pass; 0.971, 0.997, 0.996 and 0.995 on the dragons fail the <= 0.97 gate. It beats the best single structure on the bunny by 5 % (interleaved) and 14 % (cap_holdout), and by 3 % on dragon_res4's interleaved split. Counted cost flatters the grid, so the bunny's cap_holdout pass should be read with care. Details: `.ignore/implementation/plan_structure_bucket_table.md`.
 
 ## Idea
 

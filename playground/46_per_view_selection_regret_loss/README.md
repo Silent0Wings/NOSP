@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, no full run yet (2026-11-04).** The flow, its tests and the quick smoke run work. The full run is tracked by `per-view-selection-regret-loss-run`. Nothing below is a result of this idea.
+**Status: full run done 2026-11-07, FAIL 0/6 units.** The flow, its tests and the quick smoke run were built on 2026-11-04. The result is in Results below.
 
 ## Idea
 
@@ -97,4 +97,4 @@ Tests: `tools\training\.venv\Scripts\python.exe -m pytest playground\46_per_view
 
 ## Results
 
-None. The full flow has not run.
+Full run, 2026-11-07: **FAIL**, 0/6 units (`verdict.json`). On the interleaved folds the regret arm reached 0.9451-0.9459 of the global best (passes 0.985) but 1.0015-1.0024 of the CE arm (fails 1.0). On the cap fold it reached 1.0 of both (fails 0.985 against the global best, passes 1.0 against CE).

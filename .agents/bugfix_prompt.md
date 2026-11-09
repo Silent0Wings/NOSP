@@ -72,7 +72,7 @@ verify zero performance or allocation regressions, and update the task backlog.
    ```
 3. If the bug touches rendering or partitioning, run the interactive demo to verify visually:
    ```powershell
-   .\build\bin\Release\nosp_evaluator_demo.exe
+   .\build\examples\spatial_indexing\nosp_evaluator_demo.exe
    ```
 
 ### Stage 4: Documentation

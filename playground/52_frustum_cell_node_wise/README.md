@@ -33,7 +33,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, no full run yet (2026-11-04).** The flow, its C++ tool and its tests exist; `--quick` proves the wiring only. There is no result yet. The gate below is provisional: its thresholds await owner confirmation.
+**Status: full run done 2026-11-05, FAIL at the pre-check.** The flow, its C++ tool and its tests were built on 2026-11-04; `--quick` proves the wiring only. The result is in Results below. The gate below is provisional: its thresholds await owner confirmation.
 
 ## Idea
 
@@ -51,7 +51,7 @@ Applies idea 09's recursion to the frustum cells of ideas 12 and 25, so each cel
 These points came from checking the proposal against the repository on 2026-11-02:
 
 - **Both base ideas failed by a wide margin.** Idea 25 scored 0/24, with best W_ray net gain -13.63 % pooled and -7.74 % at its best level, and best W_cull -78.55 % pooled. Per-cell depth must overcome that overhead before it can show a gain, so the oracle pre-check comes first.
-- Both verdicts have BROKEN integrity, so the pre-check re-measures here and does not reuse their numbers.
+- Both verdicts had BROKEN integrity when this idea was built, so the pre-check re-measures here and does not reuse their numbers. Both are OK as of 2026-11-09.
 
 ## What the plan left open, and what was chosen
 
@@ -114,4 +114,4 @@ Tests: `ctest --test-dir build -L fcn` runs the C++ suite and `tests/` (pytest).
 
 ## Results
 
-None. The idea has not had a full run.
+Full run, 2026-11-05: **FAIL** at the pre-check, so no model was trained. The best oracle per-cell depth net gain on the training views was -11.28 % (configuration C_T4_S2_uniform_exact, ray workload). That is below the 1 % bar on all 48 ranked configuration x workload rows. Against plain SAH the same oracle was -7.51 %. The verdict has no passed/total.

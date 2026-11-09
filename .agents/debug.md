@@ -13,7 +13,7 @@ The NOSP engine strictly forbids dynamic heap allocations inside `SpatialIndex::
 ### Diagnosing Unintended Allocations
 - Run tests equipped with the test-only global allocation guard:
   ```cpp
-  #include "nosp/benchmark/AllocGuard.hpp"
+  #include "../NoAllocTestHarness.hpp"   // tests/NoAllocTestHarness.hpp, from tests/<module>/
 
   NOSP_EXPECT_NO_ALLOC({
       spatialIndex->Query(frustum, visibleIds);
@@ -53,7 +53,7 @@ Raylib GPU resources require an initialized window context unless using headless
 - When executing in headless CI or benchmark runs, ensure windowing is disabled or hidden:
   ```powershell
   # Run Google Benchmark headless
-  .\build\bin\Release\nosp_benchmark.exe --benchmark_format=json
+  .\build\bin\nosp_benchmark.exe --benchmark_format=json
   ```
 - All rendering and gizmo classes must guard native Raylib calls:
   ```cpp
@@ -61,21 +61,23 @@ Raylib GPU resources require an initialized window context unless using headless
   ```
 
 ### Interactive Visual Debugging
-- Launch the interactive evaluator or partition demo:
+- Launch the interactive app (the evaluator demo is `.\build\examples\spatial_indexing\nosp_evaluator_demo.exe`, with its own keys listed in `CMakeLists.txt`):
   ```powershell
-  .\build\bin\Release\nosp_evaluator_demo.exe
+  .\build\bin\nosp_app.exe
   ```
-  - `TAB`: Toggle active backend (Brute Force $\to$ Grid $\to$ Octree $\to$ BVH $\to$ NOSP)
-  - `H` / `F1`: Toggle real-time telemetry HUD
-  - `G`: Toggle wireframe bounding box and split plane gizmos
-  - `SPACE`: Pause/resume camera orbit path
+  Keys come from `src/render/AppShellState.cpp`:
+  - `TAB`: Next backend
+  - `H`: Toggle HUD
+  - `G`: Toggle gizmos
+  - `M`: Animate / manual camera
+  - `C`: Camera mode, `V`: next viewpoint, `R`: restart replay / reset camera
 
 ---
 
 ## 4. RenderDoc GPU Capture Hook
 
 RenderDoc can be triggered programmatically to inspect instanced mesh draws and shader bindings:
-- Press `F12` during an active interactive session to capture a single frame.
+- Press `F9` (`CaptureFrame` in `src/render/AppShellState.cpp`) during an active interactive session to capture a single frame.
 - Captures are saved to `.ignore/benchmark_results/captures/`.
 - Open `.rdc` captures in the RenderDoc desktop application to verify instance buffer layout.
 

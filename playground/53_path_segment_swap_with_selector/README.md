@@ -33,7 +33,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PRE-CHECK BUILT, later stages not built (2026-11-04), no full run yet.** The flow reads idea 26's recorded Gate 1 and stops there. Everything after the pre-check is declared but not implemented, because the pre-check blocks it today; see [What is not built](#what-is-not-built). `--quick` proves the wiring only. The gate below is provisional: its thresholds await owner confirmation.
+**Status: FAIL at the pre-check (full run 2026-11-06).** The flow reads idea 26's recorded Gate 1 and stops there, because idea 26 does not pass at the headline lambda. Everything after the pre-check is declared but not implemented, because the pre-check blocks it today; see [What is not built](#what-is-not-built). `--quick` proves the wiring only. The gate below is provisional: its thresholds await owner confirmation.
 
 ## Idea
 
@@ -126,4 +126,4 @@ playground\53_path_segment_swap_with_selector\run_all.bat --quick    rem wiring 
 
 ## Results
 
-None yet: this idea has no full run. Idea 26's recorded full run, which the pre-check reads, passes Gate 1 only at lambda 0. At the headline lambda x1 its oracle schedule beats the best single tree (R1 10.91 %, R2 9.96 %) but loses to the whole-path tree (R1 -4.60 %, R2 -5.01 %), against a 1 % requirement over both. Those are idea 26's numbers, not this idea's.
+Full run 2026-11-06: FAIL, exit 4, at the pre-check. No selector was trained and no ratio against Model 5 exists, so this idea has no measured result. Idea 26's recorded full run, which the pre-check reads, passes Gate 1 only at lambda 0. At the headline lambda x1 its oracle schedule beats the best single tree (R1 10.91 %, R2 9.96 %) but loses to the whole-path tree (R1 -4.60 %, R2 -5.01 %), against a 1 % requirement over both. Those are idea 26's numbers, not this idea's.

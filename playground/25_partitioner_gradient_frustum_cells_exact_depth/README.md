@@ -32,6 +32,8 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
+**Outcome (2026-11-05):** FAIL 0/24; see the card above.
+
 **What:** idea 12 (variant C: screen tile x view-depth slice, Gate 1) with one change. The frustum cells' depth slices span the mesh's **exact vertex-depth extent** along the view axis (`--slice-range exact`), not its bounding sphere's entry and exit.
 
 **Why:** measured before this run (findings §6.48): on the bunny, the mesh fills a median 72 % of the bounding-sphere depth range over 200 view directions (min 50 %). Idea 12's slices therefore spend about 28 % of their depth on empty space. The question is whether tight slices turn idea 12's NOTHING TO LEARN into a measurable net gain. Owner decision 2026-10-18 (oracle-integrity `tight-obb-depth-intervals`).
@@ -73,9 +75,11 @@ supplies C's rows.
 04_gate1_decision  gate1_summary.md, gate1_rows.json, cell_maps.md (T x T x S winner maps)
 ```
 
-Outputs: `playground/_output/12_partitioner_gradient_frustum_cells/<mode>/`.
+Outputs: `playground/_output/25_partitioner_gradient_frustum_cells_exact_depth/<mode>/`.
 
-## Latest result (full, 2026-10-09)
+## Earlier result (full, 2026-10-09)
+
+The 2026-11-05 verdict (the current one) has best pooled net gains of -13.63 % on W_ray (C_T4_S2_uniform; best level -7.74 %) and -78.55 % on W_cull (C_T2_S2_log; best level -50.18 %). The numbers below are from the earlier run.
 
 Parameters: radius scales 0.4, 0.6, 1, 2, 4, 8 × 1024 directions = 6144 poses, 64 × 64 rays,
 look offset 0, bucket of 6 slots (bruteforce, flatbvh-sah-leaf4/8/16, pca-oriented ×2 — the
@@ -102,5 +106,5 @@ poses. Collection: ~1 h wall on 12 threads (Σ 3388 s over the 12 configurations
   W_cull row is flagged. Slots never disagreed on a closest hit (0 mismatches).
 - Layout suite: 444,400 checks, 0 failures.
 
-Report: `playground/_output/12_partitioner_gradient_frustum_cells/full/04_gate1_decision/gate1_summary.md`
+Report: `playground/_output/25_partitioner_gradient_frustum_cells_exact_depth/full/04_gate1_decision/gate1_summary.md`
 (+ `gate1_rows.json`, `cell_maps.md`, `03_tournament/tournament.md`).

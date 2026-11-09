@@ -33,7 +33,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, no full run yet (2026-11-04).** The flow, its C++ tool and its tests exist; `--quick` proves the wiring only. There is no result yet. The gate below is provisional: its thresholds await owner confirmation.
+**Status: full run done (2026-11-05), FAIL at the pre-check ("nothing to learn").** The oracle stop policy gained 0.566 % at a node cap of 15 on training views, below the 2 % needed. The flow stopped there, so no model was trained and the adaptive vs fixed-depth gate was not measured. The flow was built 2026-11-04. Its gate is provisional, awaiting owner confirmation. Full result in [Results](#results) below.
 
 ## Idea
 
@@ -106,4 +106,4 @@ Tests: `ctest --test-dir build -L x39` runs the C++ suite and `tests/` (pytest).
 
 ## Results
 
-None. The idea has not had a full run.
+Full run, 2026-11-05: **FAIL, exit 4, stopped at the pre-check.** The oracle stop policy gained 0.382 % at a node cap of 7 and 0.566 % at a node cap of 15, against the 2 % needed at cap 15. The verdict is `playground/_output/39_recursive_node_wise_adaptive_depth/full/verdict.json`. No `reports/` summary exists, because the flow stopped before the summary stage.

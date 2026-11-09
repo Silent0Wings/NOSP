@@ -3,6 +3,8 @@
 
 > **Core Philosophy**: **"The best design is not a neural network predicting an arbitrary tree. It is a view-conditioned parameter predictor wrapped around a deterministic, parameterized partition builder."**
 
+> **Implementation note (2026-11-09):** this is a design document. The nearest code is `ViewParameterPredictor` (`include/nosp/neural/ViewParameterPredictor.hpp`, trained by `tools/training/view_parameter_predictor.py`, model file `assets/neural/nosp_view_param_predictor.onnx`) and the recursive node-wise predictor `RecursivePredictor` (`include/nosp/neural/RecursivePredictor.hpp`; training in `tools/training/train_recursive_predictor.py`, model code in `tools/training/nosp_train/models_recursive.py`). The sizes and loss weights below are the design values, not the values the code uses; check those files before quoting them.
+
 ---
 
 ## 1. System Paradigm: Parameter Proposal vs. Direct Topology Prediction

@@ -37,9 +37,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 **Outcome (2026-11-09):** old verdict none; new verdict **FAIL 8/9**: worst-seed cost / default SAH 0.9105 to 0.9951 on eight meshes, and 1.0037 on curved_torus (CI upper 1.0072). Averaged soft labels barely differ from hard labels on the cap. The unchanged idea 69 recipe, reported on the same views, does worse: 1.0135 on curved_torus and 1.0017 on the bunny at its worst seed. Path: `playground/_output/74_averaged_soft_classifier/full/verdict.json`. Details: `.ignore/implementation/plan_enhance_top_ideas.md`.
 
-**Status: BUILT, not yet run.** `run_all.bat` runs the whole flow. Quick runs prove the wiring and are never a result. Nothing here has been compiled or tested by its author.
+**Status: RUN (2026-11-09), FAIL 8/9.** `run_all.bat` runs the whole flow. Quick runs prove the wiring and are never a result.
 
-**Outcome:** none yet. The plan states the expected outcome before any run: the "every mesh" rule makes FAIL likely (curved_torus's cap oracle is 0.9959, elongated_diagonal's 0.9928).
+**Prediction (before the run):** the plan expected FAIL, because the "every mesh" rule makes FAIL likely (curved_torus's cap oracle is 0.9959, elongated_diagonal's 0.9928).
 
 ## Idea
 

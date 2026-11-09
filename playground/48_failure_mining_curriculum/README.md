@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, not yet run in full (2026-11-04).** The flow, its tests and a `--quick` wiring run exist. There is no full run, so nothing below is a result of this idea. Numbers quoted from other ideas are their recorded outputs.
+**Status: full run done 2026-11-05, FAIL 0/3 units.** The flow, its tests and a `--quick` wiring run were built on 2026-11-04. The result is in Results below. Numbers quoted from other ideas are their recorded outputs.
 
 ## Idea
 
@@ -79,7 +79,7 @@ Added when the flow was built:
 
 The plan leaves these open. They are in `configs/curriculum.json` and were fixed before any full run:
 
-- **A weight is in proportion to hardness - 1, the cost above the label tree, not to hardness.** The plan's `weights(hardness, cap)` gives no formula. Idea 47's recorded control (`playground/_output/47_hybrid_global_local_split/full/`, the `seed*_H0_views.csv` files) has model / label cost of 0.994-1.092 per view, so weights in proportion to hardness would run about 0.96-1.05, nearly the uniform recipe, and a FAIL would say little. The excess runs about 2.1-2.2 x its mean at the top on the same rows. Sizing the formula read another idea's held-out rows; no number of this idea and no threshold was involved. A view at or below its label tree gets weight 0. This choice can shape the result, and the owner may prefer another.
+- **A weight is in proportion to hardness - 1, the cost above the label tree, not to hardness.** The plan's `weights(hardness, cap)` gives no formula. Idea 47's recorded control (`playground/_output/47_hybrid_global_local_split/full/08_score_arms/`, the `seed*_H0_views.csv` files) has model / label cost of 0.994-1.092 per view, so weights in proportion to hardness would run about 0.96-1.05, nearly the uniform recipe, and a FAIL would say little. The excess runs about 2.1-2.2 x its mean at the top on the same rows. Sizing the formula read another idea's held-out rows; no number of this idea and no threshold was involved. A view at or below its label tree gets weight 0. This choice can shape the result, and the owner may prefer another.
 - **Cap 3.0.** A view counts for at most 3 uniform views. On those recorded rows the cap would not bind, so it only guards against an outlier. Weight the cap removes goes to the views below it, in proportion, so the mean stays 1. The flow stops with ERROR if too few views are hard to hold that under the cap.
 - **5 folds**, re-cut per seed, with each fold model trained at that seed. Five is a common default, and the plan's signature takes a seed.
 - **Depth 2 for both arms, labels at depth 3.** Idea 09's gate is at depth 2 and its labeler at depth 3. So hardness compares a depth-2 tree with a depth-3 label tree, SAH below both, and most views sit above 1.0 partly for that reason. The differences between views are what set the weights.
@@ -110,4 +110,4 @@ Python only: no C++ target. Needs `nosp_hier_datagen.exe`, `nosp_pred_eval.exe` 
 
 ## Results
 
-None. The idea has not had a full run.
+Full run, 2026-11-05: **FAIL**, 0/3 seeds. The curriculum's pooled cost was 1.0032, 1.0008 and 1.0000 of the control's (bar 0.99). Its worst-decile cost was 1.0054, 1.0025 and 1.0018 of the control's (bar 0.97). Both arms cost 1.017-1.024 x SAH, reported and not gated.

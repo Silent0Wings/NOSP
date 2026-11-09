@@ -90,7 +90,9 @@ UV sphereToLambertEqualArea(const Vec3& p) {
 
 ## 6. Practical Implementation: Raylib 2D Telemetry Radar
 
-In the NOSP engine HUD (`TelemetryOverlayHud.cpp`), a 2D camera radar mini-map can render all sampled viewpoints alongside the active camera's current trajectory:
+In the NOSP engine HUD, a 2D camera radar mini-map can render all sampled viewpoints alongside the active camera's current trajectory:
+
+> **Implementation note (2026-11-09):** the engine's radar is `ViewpointRadar` (`include/nosp/render/ViewpointRadar.hpp`, `src/render/ViewpointRadar.cpp`), not `TelemetryOverlayHUD`. It projects with a Lambert **azimuthal** equal-area map onto a unit disc ([-1, 1]), not the Lambert cylindrical rectangle recommended in section 5. Both are area-preserving, so the density argument above holds for either. The code below is a sketch of the rectangular version.
 
 ```cpp
 #include "raylib.h"

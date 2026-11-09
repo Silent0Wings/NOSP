@@ -13,6 +13,7 @@ Ranked by impact. Each has the problem, what we already know, search terms, and 
 - **Problem:** `cmake --build build` fails: `OverlayLayout.hpp:473` uses an undeclared `kShellRowNames`, and `MeshAssetExample.cpp:38-201` uses an undeclared `MeshAssetBadgeLines` / `kMeshAssetBadgeW`. This looks like an agent's half-finished overlay edit. Until fixed, every test run risks using stale binaries.
 - **Search:** not an online problem. Find the agent or edit that owns these files and finish or revert it.
 - **Solution:**
+- **Note (2026-11-09):** the symbols named here now exist: `MeshAssetBadgeLines` is declared at `include/nosp/render/example/OverlayLayout.hpp:260`, and `kShellRowNames` no longer appears in `include/` or `src/`. Whether the full build is clean was not re-run for this note. `owner_decisions.md` does not answer this item.
 
 ### P2. Measuring real GPU time per draw pass in raylib (OpenGL 3.3)
 - **Backlog entry:** `gpu-timer-queries-demo` (todo.md, 2026-10-07).
@@ -51,11 +52,13 @@ Ranked by impact. Each has the problem, what we already know, search terms, and 
 
 ### P4. An ODR violation that only fails in unoptimised builds
 - **Problem:** `BackendTypeToString` / `CalculateSpeedupFactor` are defined `inline` in `ReportExporter.hpp:194,229` and again out of line in `AutomatedReportExporter.cpp:908,938`. Builds without a build type fail to link `nosp_app` with "multiple definition"; Release (-O3) hides it.
+- **Note (2026-11-09):** `ReportExporter.hpp` no longer exists. `include/nosp/benchmark/AutomatedReportExporter.hpp` now only declares both functions (lines 384 and 395), and `src/benchmark/AutomatedReportExporter.cpp` defines each once (lines 1075 and 1105). The unoptimised link was not re-run for this note.
 - **Search:** `C++ inline function and non-inline definition same name multiple definition only in debug`, `ODR violation detection GCC -fno-inline` / `-Wodr` / `-flto`.
 - **Solution:**
 
 ### P5. Timing-budget tests flake under `ctest -j 8`
 - **Problem:** `orbit_rig` (`test_orbit_rig.cpp:483`, `ms < 5.0`) and `optimal_slice_evaluator` (`:568`) fail intermittently under parallel load, and pass alone.
+- **Note (2026-11-09):** the owner accepted `RUN_SERIAL` with no fixture (`owner_decisions.md`, Round 8, 2026-11-05, `test-suite-load-flakiness`), but kept the entry open until `induced-load-rerun` is green. The induced-load test was not green on 2026-11-05 (same file, "Goal progress"), so this stays open.
 - **Search:** `CTest RUN_SERIAL vs RESOURCE_LOCK performance tests`, `best practice wall-clock assertions in unit tests`, `ctest label exclude perf tests`.
 - **Solution:**
 
@@ -233,7 +236,7 @@ Source: `.ignore/benchmark_results/neural_index_demo_bunny_instances.md` and `_r
 1. **Mouse feel of the legacy demos:** keep the legacy profile (current), or switch to the examples' feel (left-drag only, faster, multiplicative zoom)? It is a one-line change per demo.
 2. **The four entries ticked too early** (`demo-scenedraw-helper-migration`, `invariant-not-applicable-status`, `example-hud-overlay-layout`, `neural-index-demo-bunny-instances`): untick them now, or wait for `followup-backlog-tick-correction`? The HUD entry's done condition is not met.
 3. **Missing backlog entries:** should these get entries?
-   - the `nosp_app` link failure: `ReportExporter.hpp:194,229` (inline) vs `AutomatedReportExporter.cpp:908,938`; it only fails in builds without a build type;
+   - the `nosp_app` link failure: `ReportExporter.hpp:194,229` (inline; that header has since been renamed, see P4) vs `AutomatedReportExporter.cpp:908,938`; it only fails in builds without a build type;
    - the orbit allocation guard (audit W5).
 4. **Older build trees** (`build-b` … `build-f`, `build_bench`, `build-bench`, `build-tracy`, `build-metric`, `build_test`, `build_meshtest`, `build-guardtest`, `build-w1-*`): keep or delete? They were not covered by any audit.
 5. **`.dsh/` contents other than `sessions/`**, and committing the deletion of the 4 tracked `.dsh/sessions` files: no git command has been run.

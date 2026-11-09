@@ -89,3 +89,15 @@ node .ignore/scripts/critical-path.mjs --check .ignore/todo/todo.md
 Model: a node is an entry with a bold or backticked lowercase id; `Depends on: X` on entry O gives `X -> O`, `Blocks: Y` gives `O -> Y`. A Depends/Blocks line belongs to the nearest entry above it with a smaller indent. Entries sharing an id (mirrored into a `todo_*.md` file) are merged. "Superseded/VOID" means the uppercase word in the first 120 characters of an entry's text; check the flagged list in the scrape report, since this is a heuristic. Milestones (M2/M3/M4) are not machine-readable, so chains are computed overall and per root.
 
 Exit codes: `0` ok, `1` `--strict` violation or drift, `2` usage / IO error or markers missing for `--check`.
+
+### 8. `recertify_all.py` (Python)
+Re-runs every idea's full flow, one at a time, after a change that stales their verdicts. Reads each earlier verdict from `<out>/verdicts_before/`, appends one JSON line per idea to `<out>/results.jsonl` and rewrites `<out>/report.md`, so a stopped run resumes where it left off. It is a heavy run: start it only when the machine is free.
+```bash
+python .ignore/scripts/recertify_all.py [--only 09,23] [--exclude 56] [--dry-run]
+```
+
+### 9. `induced_load_ctest.py` (Python)
+Clean-builds a variant tree, then runs ctest 3 times with every core saturated (the `induced-load-rerun` check). It works in a variant tree on purpose, so `build/` is never relinked. Exit code `0` means all 3 runs were green, `1` means a run was red or the build failed.
+```bash
+python .ignore/scripts/induced_load_ctest.py --build-dir build-variants/gcc --cmake-bin DIR --out DIR [--jobs 1]
+```

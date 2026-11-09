@@ -33,7 +33,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, no full run yet (2026-11-04).** Flow, `spp_build_timer` and tests exist. Nothing below is a result. The gate is proposed and awaits owner confirmation.
+**Status: FAIL 0/3 (full run 2026-11-08, on a valid timing).** The policy / best single structure ratio was 1.00045 at each of the three budgets, and the gate needs <= 0.985. The verdict still marks the gate's thresholds provisional.
 
 **Outcome (2026-11-08, passing-ideas review):** old verdict FAIL 0/3 -> new verdict **FAIL 0/3**, on a valid timing. The policy / best single structure ratio was 1.00045 at each of the 3 budgets, and the gate needs <= 0.985. Details: `.ignore/review/passing_ideas_2026-11-07.md`.
 
@@ -113,4 +113,4 @@ Under that wrapper, exit 4 is a gate FAIL or the wrapper's own preflight failing
 
 ## Results
 
-None. The idea has no full run.
+Full run 2026-11-08: FAIL 0/3 on a valid timing (`playground/_output/55_speed_quality_pareto_policy/full/verdict.json`). Policy / best single structure: 1.00045 at budgets 0.1x, 1x and 10x (gate <= 0.985). The outcome line above has the review.

@@ -21,7 +21,7 @@
 | **Google Benchmark** | FetchContent (`nosp_benchmark`) | v1.8.3 | Headless microbenchmark runner and metrics collection. |
 | **Tracy Profiler** | FetchContent (opt-in, `NOSP_ENABLE_TRACY=ON`) | v0.11.1 | Zero-overhead CPU/GPU frame profiling and timeline inspection. |
 
-**Pin notes** (these mirror `scripts/setup_dependencies.ps1`; a pin change must be made in both places):
+**Pin notes** (these mirror `scripts/setup/setup_dependencies.ps1`; `scripts/setup_dependencies.ps1` is a thin wrapper; a pin change must be made in both places):
 
 - The header-only libraries (Octree, bvh, sparse_spatial_hash, Indexicon) are pinned to the upstream HEADs they were restored at on 2026-10-11. Their original revisions were never recorded, so they are not verified originals.
 - **Indexicon local patch (not upstream):** upstream HEAD redefines `FixedVector` when `rtree_mbr.hpp` and `kdtree.hpp` are both included. The script wraps `FixedVector` in `rtree_mbr.hpp` with the `FIXED_VECTOR_DEFINED` guard. The patch is re-applied after every fresh clone and is recorded in `external/Indexicon-Spatial-Library-main/VENDOR.md`.
@@ -37,6 +37,9 @@
 |---|---|---|---|---|
 | **Stanford Bunny** | `external/3d/bunny.obj.txt` | ASCII OBJ | 2,503 / 4,968 | **Canonical project mesh**. Loaded directly as OBJ (ignores `.txt` extension). Center $\approx (-0.016, 0.110, -0.005)$, $R \approx 0.1247$. SHA-256: `e4bfe098950c61c4...` |
 | **Stanford Dragon** | `external/3d/dragon_res{1..4}.obj.txt` | ASCII OBJ | 5,205 / 11,102 (res4) up to 437,645 / 871,414 (res1) | High depth-complexity stress test. Git-ignored: install with `python scripts/fetch_dragon.py` (npm `stanford-dragon@1.1.1`, SHA-256 pinned); see `external/3d/DRAGON.md`. |
+| **Test meshes** | `assets/models/`, `assets/canonical/` | OBJ | 192 to 3,936 triangles | In the repository; see `assets/models/README`. |
+| **Crytek Sponza, Rungholt** | `external/downloads/crytek_sponza/`, `external/downloads/rungholt/` | OBJ | 262,267 / 6,704,264 triangles | McGuire Computer Graphics Archive; licence in each `unpacked/copyright.txt`. Full record: `external/dependency.md` section 6. |
+| **Objaverse 1.0 meshes** | `external/downloads/objaverse/` | OBJ | Selected per category | `tools/meshes/fetch_objaverse.py` (own venv `build/objaverse_venv`); CC0 and CC-BY only, recorded in `manifest.json` and `ATTRIBUTION.md`. |
 | **Diagonal Band Scene** | Procedural / `SceneGenerator` | Multi-instance | Variable ($1\text{k} - 100\text{k}$) | Synthetic non-orthogonal scene designed to test PCA-oriented splits. |
 
 ---
@@ -67,7 +70,8 @@ Taken on the owner's main machine, from the libraries as they sit in `external/`
 ## 4. Python Machine Learning Environment (`tools/training/`)
 
 - Python version: $\ge 3.9$ (owner decision 2026-11-05: 3.9.13 is what the venv, CTest and every recorded run on the main machine use; training numbers aren't verified on newer versions)
-- Core packages:
+- Exact versions are pinned in `tools/training/requirements.lock` (torch 2.8.0, numpy 2.0.2, onnx 1.19.1, onnxruntime 1.19.2, pytest 8.4.2). Never install into this venv; other environments are listed in `external/dependency.md` section 4.
+- Minimum versions:
   - `torch >= 2.0.0`
   - `onnx >= 1.14.0`
   - `onnxruntime >= 1.16.0`

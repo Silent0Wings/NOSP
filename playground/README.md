@@ -6,7 +6,10 @@ everything inside that folder.
 
 ```
 playground/
-  _shared/                  env.bat (paths + build/venv checks), flow_common.py (helpers)
+  _shared/                  env.bat (paths + build/venv checks), flow_common.py (helpers),
+                            pipeline.py (flow engine), stages.py (reusable stages),
+                            gate_spec.py (declared gates), integrity.py (checker),
+                            compare_all.py, predict_onnx.py and others
   NN_idea_name/
     run_all.bat             A-to-Z entry point
     README.md               idea, status, results
@@ -27,6 +30,9 @@ outputs live under `playground/_output/<idea_name>/<mode>/` (`full/` or `quick/`
 
 Compare all ideas: `compare_all.bat` (read verdicts) or
 `compare_all.bat --run [--quick]` (run every flow first).
+
+Check every idea's integrity: `check_integrity.bat`. Run one idea with a hardware
+preflight and CPU load record: `run_measured.bat <idea folder> [args]`.
 
 Review every idea's verdict, gate, stage plots and reports in the browser, and record
 keep / omit decisions: `scripts\viewer.bat` (see `tools/viewer/README.md`).

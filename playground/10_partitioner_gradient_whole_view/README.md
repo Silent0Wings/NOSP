@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: FAIL (full run 2026-10-18, measured, 0/2 workloads).** Output: `playground/_output/10_partitioner_gradient_whole_view/full/`.
+**Status: FAIL (full run 2026-11-05, measured, 0/2 workloads).** Output: `playground/_output/10_partitioner_gradient_whole_view/full/`.
 
 Idea 10 is variant A of the "partitioner gradient": **the cell IS the whole view**.
 For every (camera pose, orientation, depth level) the tool records which cached spatial

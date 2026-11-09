@@ -74,7 +74,7 @@ The plan must include:
    - Feature Name (`<kebab-case-id>`)
    - Plan Status: `🟡 Planned`
    - Target Files (exact `.hpp`, `.cpp`, `.py`, `.json`, test files)
-   - Architectural References (cite specific sections of `architectural_solution.md`)
+   - Architectural References (cite specific sections of `.ignore/architectural_solution.md`)
 2. **Problem Statement & Scope:**
    - Problem statement and performance goals
    - Non-goals and explicit boundaries

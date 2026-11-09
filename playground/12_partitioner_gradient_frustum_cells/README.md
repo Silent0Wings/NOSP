@@ -32,7 +32,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 <!-- idea-card:end -->
 
 **Status: DONE — Gate 1 rows complete (24/24); verdict FAIL (exit 4), NOTHING TO LEARN.**
-Full run 2026-10-18: no (T, S, spacing) configuration reaches +1 % net oracle gain on any
+Full run 2026-11-05: no (T, S, spacing) configuration reaches +1 % net oracle gain on any
 depth level of either workload. The decomposition's restarts and per-cell re-queries cost
 more than per-cell structure choice saves.
 
@@ -85,7 +85,7 @@ supplies C's rows.
 
 Outputs: `playground/_output/12_partitioner_gradient_frustum_cells/<mode>/`.
 
-## Latest result (full, 2026-10-09)
+## Latest result (full, 2026-11-05)
 
 Parameters: radius scales 0.4, 0.6, 1, 2, 4, 8 × 1024 directions = 6144 poses, 64 × 64 rays,
 look offset 0, bucket of 6 slots (bruteforce, flatbvh-sah-leaf4/8/16, pca-oriented ×2 — the

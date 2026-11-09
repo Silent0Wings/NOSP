@@ -37,7 +37,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 - **Axis:** argmax of the mean softmax over the 4 members.
 - **Offset:** the mean of the members' offsets.
 
-**Why:** after the seeding fix, single 3-band models pass interleaved on 16/16 seeds but cap_holdout (> 0.514) on only 15/16. Only the initialization differs between those seeds, so averaging members targets that variance directly (owner decision 2026-10-18, entry `model1-hdc-next-step`).
+**Why:** after the seeding fix, single 3-band models pass cap_holdout (> 0.514) on 15/16 seeds. On the current 2026-11-05 verdicts, interleaved also passes on only 15/16 (idea 21's seed 1337 fails at 0.846), not 16/16. Only the initialization differs between those seeds, so averaging members targets that variance directly (owner decision 2026-10-18, entry `model1-hdc-next-step`).
 
 **Gate (declared before the first run):** for every ensemble, the interleaved run passes `nosp_eval` (mean eta >= 0.85) AND the cap_holdout pooled eta is > 0.514. These are idea 21's criteria, applied to ensembles.
 

@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, NOT RUN (2026-11-08).** `run_all.bat` runs the whole flow. Nothing here is a result yet. Quick runs prove the wiring and are never a result.
+**Status: RUN (2026-11-08), FAIL 2/3.** `run_all.bat` runs the whole flow. The result is in the outcome below. Quick runs prove the wiring and are never a result.
 
 ## Idea
 

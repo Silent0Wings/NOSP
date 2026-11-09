@@ -17,8 +17,9 @@ The canonical asset (not stored here)
 -------------------------------------
 The Stanford Bunny is the canonical target mesh, but it lives at
 `external/3d/bunny.obj.txt` rather than in this directory, because `external/*`
-is not version-controlled. `scripts/setup_dependencies.ps1` downloads it on
-demand and verifies its SHA-256 before use.
+is not version-controlled. `scripts/setup/setup_dependencies.ps1` restores it
+from the pinned copy in `assets/canonical/` (or downloads it) and verifies its
+SHA-256 before use.
 
   Source URL : https://graphics.stanford.edu/~mdfisher/Data/Meshes/bunny.obj
   Origin     : a decimated variant of the Stanford 3D Scanning Repository
@@ -30,12 +31,12 @@ demand and verifies its SHA-256 before use.
 
 Generated meshes in this directory
 ----------------------------------
-Both meshes here are generated in-repo by `scripts/generate_test_meshes.py` and
-carry no third-party licence. Re-running that script reproduces them byte for
-byte (no randomness, no clock, no environment input).
+All four meshes here are generated in-repo by `scripts/generate_test_meshes.py`
+and carry no third-party licence. Re-running that script reproduces them byte
+for byte (no randomness, no clock, no environment input).
 
 They exist so benchmarks can CONTRAST against the bunny rather than only
-measuring it:
+measuring it. The first two are described and measured in detail below:
 
   elongated_diagonal.obj.txt
       A long thin beam lying along the (1, 0, 1) diagonal. Its long axis is
@@ -48,8 +49,20 @@ measuring it:
       every plate, so the view direction has genuinely high depth complexity --
       the condition the >= 15% traversal-reduction criterion is scoped to.
 
-Verified geometry
------------------
+  curved_torus.obj.txt
+      A closed torus, major radius 0.45, tube radius 0.15, 24 x 16 quads.
+      384 vertices, 768 triangles (counted from the file, 2026-11-09).
+
+  ellipsoid_cluster.obj.txt
+      A triaxial ellipsoid with semi-axes 0.55, 0.28 and 0.20, 16 latitude
+      bands by 24 longitude steps. 362 vertices, 720 triangles (counted from
+      the file, 2026-11-09).
+
+These two carry a generated-by comment header, and the sections below
+(verified geometry, AABB) do not cover them.
+
+Verified geometry (elongated_diagonal and high_depth_complexity only)
+---------------------------------------------------------------------
 Every figure below was measured by independently parsing the committed files
 (not by trusting the generator), and each mesh was confirmed to be a closed
 manifold: every undirected edge has exactly two incident triangles, every face

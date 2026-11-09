@@ -34,9 +34,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, NOT RUN. Implementation only (2026-11-02). No run exists; nothing below is a result. Nothing has been compiled.**
+**Status: full run done (2026-11-06), INCOMPLETE (exit 3), not a FAIL.** The flow stopped at `inputs_check`: idea 34 ended at Gate 0 ("NOTHING TO LEARN") and wrote no ONNX model, so there was nothing to gate. See [Result](#result) below.
 
-The flow has never been executed in this folder. No gate was fitted, no benchmark was run, and no verdict exists.
+The flow was built on 2026-11-02. Its only run so far is the full run above. No gate was fitted, no benchmark was run, and no result exists.
 
 ## Idea
 
@@ -118,22 +118,26 @@ This idea reads idea 34's outputs and never edits idea 34. It needs these files 
 
 If any file is missing, the flow ends **INCOMPLETE** (exit 3) and names `directional-scene-buckets-run`. If idea 34's `verdict.json` says Gate 0 ended the flow (no ONNX exists), the flow ends INCOMPLETE "no model to gate". That is not a FAIL. The sha256 of each input is recorded in the flow's parameters at import, so re-running idea 34 invalidates this flow's resume state.
 
-Idea 34 has not been run either (`playground/_output/34_directional_scene_buckets/` does not exist yet), so this flow cannot produce a result until idea 34's full run exists.
+Idea 34 has run only through Gate 0 (`playground/_output/34_directional_scene_buckets/full/` exists, with no model), so this flow cannot produce a result until idea 34 has a full run with trained models.
 
 ## Stages
 
 | # | Stage | What it does |
 |---|---|---|
-| 01 | `build_check` | `kbg_fit.exe` and `kbg_bench.exe` exist; `scenes.json` and `configs/gate.json` exist |
+| 01 | `build_check` | `kbg_fit.exe` and `kbg_bench.exe` exist; idea 34's `configs/scenes.json` and this folder's `configs/gate.json` exist |
 | 02 | `inputs_check` | idea 34's inputs for this mode exist (read only); Gate 0 end -> INCOMPLETE "no model to gate" |
 | 03 | `fit` | `kbg_fit --train train.nospdsb --config configs/gate.json --grid full\|quick --out-dir <stage>`: writes `gate.nospkbg`, `gate_k1.nospkbg`, `calibration.csv`, `calibration_k1.csv`, `clusters.csv`, `calibration.json`. Never receives `heldout.nospdsb` |
 | 04 | `bench` | `kbg_bench` over E0, E2, G, C1, C2 with the deployed ONNX files. Exit 2 and 5 are StepFailed. Writes `bench.csv`, `bench.json`, `bench.md`, `bench_timing.json` |
 | 05 | `summary` | the one deciding stage: parity, ONNX calls after scene start (must be 0), cross-check of E0 and E2 against idea 34's `bench.csv` (1e-9 relative), `ctx.decide_gate(GATE_SPEC.evaluate(rows, expected=...))`, and `reports/summary.md` |
 
-Outputs: `playground/_output/35_kmeans_bucket_gate/<mode>/`. The full run also copies `summary.md`, `bench.csv`, `bench.md`, `calibration.csv` and `clusters.csv` to `.ignore/benchmark_results/kmeans_bucket_gate/`.
+Outputs: `playground/_output/35_kmeans_bucket_gate/<mode>/`. A completed full run also copies `summary.md`, `bench.csv`, `bench.md`, `calibration.csv` and `clusters.csv` to `.ignore/benchmark_results/kmeans_bucket_gate/`. That copy does not exist yet, because the 2026-11-06 run stopped at `inputs_check`.
 
 ## Decisions made while building (flagged for the owner)
 
 1. **Quick mode** reads idea 34's quick outputs and the same gate formula on one scene. It never states a verdict in its report.
 2. **Tier counts** come from the `tier` column of the per-face rows of `bench.csv` and are reconciled with the per-scene `t0`, `t1`, `t2` counts. A mismatch fails the stage.
 3. **Stale-input guard:** the digests are computed at import for both modes, so every `run_flow.py` import hashes idea 34's full-mode files (including the `--describe-gate` call from the integrity check).
+
+## Result
+
+Full run, 2026-11-06: **INCOMPLETE, exit 3.** The `build_check` and `inputs_check` stages ran. Idea 34's verdict says Gate 0 ended its flow with no model, so this flow had no model to gate. The verdict says this is not a FAIL of idea 35. No fit, bench or summary stage ran, and no `reports/summary.md` was written. The verdict is `playground/_output/35_kmeans_bucket_gate/full/verdict.json`.

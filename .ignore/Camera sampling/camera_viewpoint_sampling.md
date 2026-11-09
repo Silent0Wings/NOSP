@@ -3,7 +3,7 @@
 
 > **Core Problem**: How to distribute $N$ camera training viewpoints across a bounding sphere such that points are non-collinear, evenly distributed, and maximally spaced apart (Tammes & Thomson problem).
 >
-> **Design intent note:** this method (**Fibonacci seed + repulsion relaxation**, §3) is the deliberate **upgrade** over the latitude-ring viewpoint layout drawn in panel ② of the author's model/view figure. It is the one place where the specification intentionally overrides the figure; the panel's *concept* (sphere around the object, every viewpoint measured) still stands. See [design_intent.md](file:///c:/Users/silent/Github/NOSP-/.ignore/design_intent.md) §2.
+> **Design intent note:** this method (**Fibonacci seed + repulsion relaxation**, §3) is the deliberate **upgrade** over the latitude-ring viewpoint layout drawn in panel ② of the author's model/view figure. It is the one place where the specification intentionally overrides the figure; the panel's *concept* (sphere around the object, every viewpoint measured) still stands. See [design_intent.md](../design_intent.md) §2.
 
 ---
 

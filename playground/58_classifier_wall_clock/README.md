@@ -44,7 +44,7 @@ Idea 56 passed its gate on the **proxy** cost Ct * boxTests + Ci * triTests (Ct 
 Nothing is retrained. Idea 56's full run is read from `playground/_output/56_classifier_vs_sah/full/`: its dataset, gate views, constant cell, trained graphs and picks. The graphs are run again, and the run is refused unless they pick exactly what idea 56 picked.
 
 - **Plan:** [`plan_classifier_wall_clock.md`](../../.ignore/implementation/plan_classifier_wall_clock.md)
-- **Backlog:** this build could not edit `todo.md`. The owner should add an entry `classifier-wall-clock-idea` with a `**Playground:**` line and a high-priority full-run sub-task.
+- **Backlog:** `classifier-wall-clock-idea` in `.ignore/todo/todo.md` (closed 2026-11-07).
 - **Rules:** [`../PLAYGROUND_RULES.md`](../PLAYGROUND_RULES.md)
 
 ## Gate (declared before any code or run; rule 4)
@@ -97,7 +97,7 @@ No existing binary could time a named tree on named rays. `nosp_cost_basis_audit
 
 ## Build
 
-`cpp/CMakeLists.txt` declares `cwc_arm_timer` (it links `nosp_core` and compiles `src/tools/PowerStatusWin.cpp` in place). It is not wired yet, because this build could not edit the root `CMakeLists.txt`. The one edit needed outside the folder, modelled on idea 55's block:
+`cpp/CMakeLists.txt` declares `cwc_arm_timer` (it links `nosp_core` and compiles `src/tools/PowerStatusWin.cpp` in place). The root `CMakeLists.txt` wires it with the one block outside the folder, modelled on idea 55's block:
 
 ```cmake
 # Playground idea 58 (classifier-wall-clock): all of its code lives under the idea folder
@@ -136,4 +136,4 @@ The tool tests run only where `cwc_arm_timer.exe` is built (`build/bin`, or the 
 
 ## Results
 
-None. The idea has not had a full run.
+Full run 2026-11-07: FAIL 0/3 (`playground/_output/58_classifier_wall_clock/full/verdict.json`; summary in `04_summary/gate_summary.md`). The wall-clock ratios are in the status line above. The classifier line is closed, and idea 56 stays a proxy-only PASS.

@@ -39,13 +39,11 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 **Outcome (2026-11-09):** old verdict none; new verdict **FAIL 20/25** under round 16's stricter bar. Cost / default SAH on the cap is below 1 on 24 of 25 meshes (0.119 to 0.983), and the CI upper end is below 1 on those 24. Five meshes fail: lowpoly_100ca2e9 (1.0023 vs SAH), and four that beat SAH but not a stronger check, namely lowpoly_08f98aac, thin_de99909c and interior_64566aa3, which miss the best fixed plane by 0.1 to 0.3 %, and uneven_detail_scene, which ties plain bvh-index because every pick was a rejected plane. Counted cost only. Path: `playground/_output/78_root_bvh_wider_meshes/full/verdict.json`. Details: `.ignore/implementation/plan_root_bvh_wider_meshes.md`.
 
-**Outcome:** none yet. The flow has not been run.
-
-**Status: BUILT, not yet run.** `run_all.bat` runs the whole flow. Quick runs prove the wiring and are never a result.
+**Status: RUN (2026-11-09), FAIL 20/25.** `run_all.bat` runs the whole flow. Quick runs prove the wiring and are never a result.
 
 ## Idea
 
-Idea 75 showed a root split over two bvh-index subtrees, picked per view by a kNN lookup, on nine meshes. This idea asks whether the gain holds on a wider and more varied mesh set. It uses the same counted-cost recipe as idea 72 (240 directions by 6 distance shells, seed 1337, 64 rays, cap_holdout split) and the same joined trees as idea 75, on 24 Objaverse 1.0 meshes spread over seven categories, plus one generated uneven-detail scene. Plan: `.ignore/implementation/plan_root_bvh_wider_meshes.md`.
+Idea 75 showed a root split over two bvh-index subtrees, picked per view by a kNN lookup, on nine meshes. This idea asks whether the gain holds on a wider and more varied mesh set. It uses the same counted-cost recipe as idea 72 (240 directions by 6 distance shells, seed 1337, 64 rays, cap_holdout split) and the same joined trees as idea 75, on 24 Objaverse 1.0 meshes in six categories (four each), plus one generated uneven-detail scene. Plan: `.ignore/implementation/plan_root_bvh_wider_meshes.md`.
 
 ## Gate (declared before any run; rule 4)
 
@@ -57,7 +55,7 @@ Interleaved is reported, not gated.
 
 ## How it works
 
-1. **pins**: the four imported files (idea 72's `baseline_panel.py`, idea 75's `root_core.py`, idea 73's `bar_core.py`, idea 76's `knn_core.py`) are checked against sha256 pins in `configs/wider.json`. Empty pins are not recorded yet, so the flow ends INCOMPLETE until they are filled.
+1. **pins**: the four imported files (idea 72's `baseline_panel.py`, idea 75's `root_core.py`, idea 73's `bar_core.py`, idea 76's `knn_core.py`) are checked against sha256 pins in `configs/wider.json`. The four pins are filled; an empty pin would end the flow INCOMPLETE.
 2. **prepare**: each manifest mesh's sha256 is verified (a missing file is recorded and skipped; a mismatch stops the flow). The uneven-detail scene is generated from the bunny (`external/3d/bunny.obj.txt`) and its bounding-box diagonal D. The bunny is translated so its bbox centre is at x = 0, z = 0 and its minimum y is 0, then placed inside a floor of 20 x 20 quads of side 40 D, with four walls of 2 D height, open on top. The scene has 808 + the bunny's faces triangles. Its sha256 is recorded.
 3. **measure**, per mesh, cheapest first: disk stop below 5 GB; skip, with the evidence, when the projected time exceeds 2 hours (datagen, tool and panel projected separately by linear scaling in triangles). Generate the dataset through the shared cache, dump the poses, count idea 72's panel at both configs with `panel_run`, count the joined trees with idea 75's tool (`--rays 64 --bucket 4 --bins 16 --ct 1 --ci 1.2`), and check parity: plain bvh-index against the panel within 1e-6, default SAH against sahCost within 0.001.
 4. **score**: the gated arm picks one joined tree per view with idea 76's kNN, tuned on an inner cap of the training views; a rejected plane costs plain bvh-index. Two fixed-plane arms are chosen on training views only. Oracles, per-shell ratios and interleaved ratios are reported.

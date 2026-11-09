@@ -38,6 +38,8 @@ flowchart TD
     MLP --> Compare
 ```
 
+> **Implementation note (2026-11-09):** the C++ below is a sketch, and the helper names in it (`GenerateCandidateSplits`, `EvaluateViewCandidates`, `BuildWithSplit`, `TraceRaySet`) are not in the repo. The real code is `OptimalSliceEvaluator` (`include/nosp/spatial/OptimalSliceEvaluator.hpp`, with `CandidateSplit` and `EvaluationResult`), the dataset writer `BatchDataCollector` (`BatchDataCollector.hpp`), and `HeadroomEvaluator.hpp` for the default-SAH headroom. The cost `Ct*boxTests + Ci*triTests` with Ct = 1, Ci = 1.2 and the 0.02 offset step match the frozen contracts in `.ignore/architectural_solution.md`. The frozen network input is the raw pose with an in-graph Fourier encoding, not the yaw/pitch features in Step 4, and the dataset is a binary pose record, not the CSV in Step 3.
+
 ---
 
 ## 1. Step 1: Define Search Space for One View

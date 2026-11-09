@@ -53,7 +53,7 @@ Execution Protocol:
    - Guarantee zero dynamic heap allocations in per-frame update, query, or render loops.
    - Encapsulate native and Raylib resources using RAII.
 5. Execute verification checks:
-   - Compile via CMake (`cmake --build build --config Release`).
+   - Compile via CMake (`cmake --preset release`, then `cmake --build build`; `build/` is the canonical MSVC tree and other builds go in `build-variants/`).
    - Run unit tests or Google Benchmark microbenchmarks.
    - Verify that mathematical bounds and acceptance criteria are satisfied.
 6. Update documentation:

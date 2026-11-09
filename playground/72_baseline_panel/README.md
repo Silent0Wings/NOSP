@@ -38,9 +38,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 **Outcome (2026-11-09):** old verdict none; new verdict **PASS 9/9: every countable member was measured on every view, default SAH reproduced the dataset's sahCost, and the two tools agreed. Rungholt was skipped: projected 117178 s against the 7200 s limit.** Cheapest tree on the bunny and both dragons: bvh-index, 0.984-0.988 x the default SAH. The panel table is in `playground/_output/72_baseline_panel/full/03_score/panel_table.md`. Details: `.ignore/implementation/plan_baseline_panel.md`.
 
-**Status: BUILT, not yet run.** `run_all.bat` runs the whole flow. Quick runs prove the wiring and are never a result.
+**Status: RUN (2026-11-09), PASS 9/9.** `run_all.bat` runs the whole flow. Quick runs prove the wiring and are never a result.
 
-**Outcome:** none yet. This is a measurement check, not a performance claim.
+This is a measurement check, not a performance claim.
 
 ## Idea
 

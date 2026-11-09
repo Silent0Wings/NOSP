@@ -1,9 +1,9 @@
 # Neural Optimal Spatial Partitioning (NOSP)
 ## Architecture, Model & View Specification
 
-> **Design intent authority:** this document is the specification-level reading of the author's model/view figure. The figure and its panel descriptions are authoritative; see [design_intent.md](file:///c:/Users/silent/Github/NOSP-/.ignore/design_intent.md). **Exception:** the figure's latitude-ring viewpoint layout is superseded by the Fibonacci lattice + repulsion relaxation (§3.1 below and `Camera sampling/camera_viewpoint_sampling.md`).
+> **Design intent authority:** this document is the specification-level reading of the author's model/view figure. The figure and its panel descriptions are authoritative; see [design_intent.md](design_intent.md). **Exception:** the figure's latitude-ring viewpoint layout is superseded by the Fibonacci lattice + repulsion relaxation (§3.1 below and `Camera sampling/camera_viewpoint_sampling.md`).
 
-> **Source Origin:** Abstracted from the core blueprints and specifications in [C:\Users\silent\Github\NOSP](file:///c:/Users/silent/Github/NOSP/.ignore/architectural_solution.md).  
+> **Source Origin:** Abstracted from the core blueprints and specifications in [architectural_solution.md](architectural_solution.md).  
 > **Core Premise:** Traditional spatial partitions (BVH, Octrees, k-d Trees, Uniform Grids) use static geometric heuristics (SAH, spatial median) that are **view-agnostic**. NOSP replaces or augments static splitting with a **data-driven, view-dependent** neural partitioning engine.
 
 ---

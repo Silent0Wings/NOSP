@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, NOT RUN.** The code and tests are written. No full run has been made, so there is no result. Quick runs prove the wiring only and are never a result.
+**Status: RUN (2026-11-08), PASS 3/3.** The code and tests are written. The result is in the outcome below. Quick runs prove the wiring only and are never a result.
 
 ## Idea
 

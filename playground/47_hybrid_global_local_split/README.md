@@ -35,7 +35,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: built 2026-11-04, no full run.** The flow and the tests exist and a `--quick` run proves the wiring. Nothing below is a result. The full run waits for the owner to confirm the gate (`hybrid-global-local-split-run`).
+**Status: full run done 2026-11-07, PASS 3/3 units.** The flow and the tests were built on 2026-11-04, and a `--quick` run proved the wiring. The result is in Results below and in the review.
 
 ## Idea
 
@@ -81,7 +81,7 @@ The plan leaves these open:
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Also declared as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
+Thresholds confirmed by the owner (`.ignore/owner_decisions.md`: "Idea 47: PASS confirmed as written"). Also declared as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed: pooled H1 (fixed root + node-wise below) cost / pooled H0 (fully node-wise) cost on the held-out views <= 1.0, and pooled H1 cost / pooled depth-2 heuristic cost < 1.0
 
@@ -105,7 +105,7 @@ Tests: `ctest --test-dir build -L hgl` (the C++ suite and pytest in `tests/`).
 
 ## Results
 
-None. The idea has not had a full run.
+Full run, 2026-11-07: **PASS**, 3/3 seeds (`verdict.json`). H1 / H0 was 0.9900, 0.9920 and 0.9894 for seeds 1337, 7 and 42 (bar 1.0). H1 / depth-2 heuristic was 0.9843, 0.9822 and 0.9817 (bar below 1.0). H1 / SAH was 1.008-1.011 and is reported, not gated. See the review below.
 
 ## Review 2026-11-07
 
@@ -115,4 +115,4 @@ From the review of the ideas whose full run passed (`.ignore/review/passing_idea
 - Bug found and fixed (commit 65042951): H0, declared as idea 09's recipe, trained 60 epochs while idea 09 uses 120. Idea 47 is re-run with 120; the card shows the new verdict.
 - Confirmation with 256 held-out views: idea 61.
 
-**Outcome (2026-11-07):** re-run with H0 at 120 epochs, **PASS 3/3** again. Confirmation idea 61 (256 held-out views) **PASSED 3/3**. This PASS holds; H1 still loses to SAH (1.010-1.011, reported).
+**Outcome (2026-11-07):** re-run with H0 at 120 epochs, **PASS 3/3** again. Confirmation idea 61 (256 held-out views) **PASSED 3/3**. This PASS holds; H1 still loses to SAH (1.008-1.011, reported).

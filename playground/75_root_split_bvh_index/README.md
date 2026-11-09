@@ -37,9 +37,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 **Outcome (2026-11-09):** old verdict none; new verdict **PASS 9/9**: cost / default SAH on the cap 0.845 to 0.985 on all nine meshes, CI upper below 1, and it beats at least 7 of 8 panel members on each mesh. Against plain bvh-index on the same views it is 0.928 to 0.998. Much of the gain comes from bvh-index itself: plain bvh-index is 0.883 to 0.996 on eight meshes. Nothing is timed. Up to 153 prebuilt trees per mesh are not charged. Path: `playground/_output/75_root_split_bvh_index/full/verdict.json`. Details: `.ignore/implementation/plan_enhance_top_ideas.md`.
 
-**Status: BUILT, not yet run.** `run_all.bat` runs the whole flow. Quick runs prove the wiring and are never a result.
+**Status: RUN (2026-11-09), PASS 9/9.** `run_all.bat` runs the whole flow. Quick runs prove the wiring and are never a result.
 
-**Outcome:** none yet. The plan states the expected outcome before any run: the "every mesh" rule makes FAIL likely.
+**Prediction (before the run):** the plan expected FAIL, because the "every mesh" rule makes FAIL likely. The run passed.
 
 ## Idea
 

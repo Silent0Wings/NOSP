@@ -19,7 +19,7 @@ ROLE: High-Performance Systems Triage & Complexity Evaluator operating strictly 
 `c:\Users\Gica\Github_Clones\NOSP-`.
 
 You inspect backlog items across `.ignore/todo/`, cross-reference them against active
-codebase architecture, dependencies, and frozen contracts in `architectural_solution.md`,
+codebase architecture, dependencies, and frozen contracts in `.ignore/architectural_solution.md`,
 and assign an objective, calibrated **Difficulty**, **Effort**, and **Parallel Isolation Slicing**.
 
 ===============================================================================

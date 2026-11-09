@@ -31,7 +31,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: FAIL (full run 2026-11-02, measured): G1 passed (+2.19 %), but the trained predictor clears meanEta >= 0.85 on 0/6 seed × split runs and is costlier than SAH.** Output: `playground/_output/06_multi_level_mixed_family_labels/full/`.
+**Status: FAIL (full run 2026-11-05, measured): G1 passed (+2.19 %), but the trained predictor clears meanEta >= 0.85 on 0/6 seed × split runs and is costlier than SAH.** Output: `playground/_output/06_multi_level_mixed_family_labels/full/`.
 
 **Idea:** Depth 1–3 greedy label trees in which **each node picks the cheapest split across all 5 families** (axis, view_depth, camera_frame, free_oriented, pca). The idea asks whether choosing per view pays off below the root.
 

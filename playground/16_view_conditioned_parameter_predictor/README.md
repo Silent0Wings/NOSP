@@ -35,7 +35,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: REBUILT, NOT YET RUN (2026-10-30).** The flow now runs on the bunny with measured costs (family-3 labels from `nosp_datagen --families free_oriented`, every cost from `nosp_pred_eval`). The earlier PASS (hand formula on a generated 400-point cloud) stays void; see `audits/audit_20261010-154335_Playground_Rule9_Ideas_09_17.md`. No full verdict exists until `run_all.bat` is run. The median baseline is `not_implemented` (reason in the report); the exported ONNX stays under `playground/_output` and never overwrites `assets/neural/`.
+**Status: FAIL (full run 2026-11-05, 0/1 units).** The flow was rebuilt on 2026-10-30 to run on the bunny with measured costs (family-3 labels from `nosp_datagen --families free_oriented`, every cost from `nosp_pred_eval`). The 2026-11-05 run gave NOSP vs AA-SAH 1.016 (gate: <= 1, fails); NOSP vs PCA 0.9855 and inference latency 28.07 µs pass. The earlier PASS (hand formula on a generated 400-point cloud) stays void; see `audits/audit_20261010-154335_Playground_Rule9_Ideas_09_17.md`. The median baseline is `not_implemented` (reason in the report); the exported ONNX stays under `playground/_output` and never overwrites `assets/neural/`.
 
 **Idea:** Implement neural parameter proposal network predicting oriented split parameters wrapped around deterministic C++ partition builder
 

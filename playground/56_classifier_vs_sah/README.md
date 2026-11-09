@@ -36,7 +36,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, no full run yet (2026-11-05).** `run_all.bat` runs the whole flow and collects a new dataset. Quick runs prove the wiring and are never a result.
+**Status: PASS 3/3 (full run 2026-11-06).** `run_all.bat` runs the whole flow and collected a new dataset. Quick runs prove the wiring and are never a result. Idea 62 re-checked the result on fresh ray grids and passed 3/3 (see Review 2026-11-07).
 
 ## Idea
 
@@ -99,7 +99,7 @@ tools\training\.venv\Scripts\python.exe -B -m pytest playground\56_classifier_vs
 
 ## Results
 
-None. The idea has not had a full run.
+Full run 2026-11-06: PASS 3/3 (`playground/_output/56_classifier_vs_sah/full/verdict.json`). Classifier / SAH on the unseen-direction split (`cap_holdout`): 0.99459, 0.99641 and 0.99773 for seeds 1337, 7 and 42, each with its CI upper bound below 1. Interleaved views, reported only: 0.98916, 0.98937 and 0.98919.
 
 ## Review 2026-11-07
 

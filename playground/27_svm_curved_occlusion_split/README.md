@@ -102,4 +102,4 @@ build trees.
 
 ## Status
 
-Not run in full. Smoke runs only (wiring; never a verdict, rule 5). See the backlog entry.
+Full run (2026-11-05): FAIL. The flow stopped early at gate G1c: the curved fit did not beat the planar depth oracle by the required margin on every mesh (bunny failed), so G2c was never reached. See the card above.

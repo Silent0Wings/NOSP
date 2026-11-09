@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: FAIL (full run 2026-10-18, measured): G1 not met, so the flow stops before training.** The per-view depth choice gains 0.318 % over the best fixed depth (D = 3), on 0 shells where 2 are required: NOTHING TO LEARN. An earlier "G1 FAILED" result, measured on broken D >= 2 trees, was withdrawn (see below) and is not this result. Output: `playground/_output/08_depth_and_plane_predictor/full/`.
+**Status: FAIL (full run 2026-11-05, measured): G1 not met, so the flow stops before training.** The per-view depth choice gains 0.318 % over the best fixed depth (D = 3), on 0 shells where 2 are required: NOTHING TO LEARN. An earlier "G1 FAILED" result, measured on broken D >= 2 trees, was withdrawn (see below) and is not this result. Output: `playground/_output/08_depth_and_plane_predictor/full/`.
 
 **Idea:** Alternative research approach ("Model 3"): per camera view, predict the **split depth budget** (symmetric D ∈ {0..3}) **and the split plane at every node of that budget**, instead of one root plane. New ONNX contract `nosp_model3_depth_plane.onnx` (`depth_logits`, `node_axis_logits [7×3]`, `node_offset [7]`, `node_present [7]`) on the same 7-D pose input; Model 1/2 contracts untouched.
 
@@ -53,7 +53,7 @@ G1 runs *before* any training by design (plan §5): a depth head that cannot bea
 
 ## Result
 
-The current verdict is the 2026-10-18 full run above. Anything below it is earlier history.
+The current verdict is the 2026-11-05 full run above (`playground/_output/08_depth_and_plane_predictor/full/verdict.json`). Anything below it is earlier history.
 
 ### Withdrawn: the first "G1 FAILS" result (2026-10-09)
 
@@ -91,9 +91,9 @@ Best single shell: 0.702 % (λ = 0.005); 0 of 6 shells reach 1.0 %. What this sm
 
 `DepthPlaneLabeler` once derived the λ grid before setting `label.valid = true`, so every λ got budget 0. The ordering is fixed and commented, and `label_argmin_with_lambda` now checks every one of 64 real bunny labels.
 
-### Known issue in the shared launcher pattern (not fixed here)
+### Launcher exit codes (fixed)
 
-`run_all.bat` for ideas **07, 09 and 12–17** wraps the flow call in `if exist (...)` and ends the block with `exit /b %errorlevel%`. That value is expanded when the block is parsed, so these launchers return **0 on a FAIL**. This was reproduced with a minimal `.bat`. Ideas 10 and 11 do not use the pattern. This idea's launcher uses a `goto` label instead.
+The launchers for ideas **07, 09 and 12–17** once wrapped the flow call in `if exist (...)` and ended the block with `exit /b %errorlevel%`. That value is expanded when the block is parsed, so those launchers returned **0 on a FAIL**. Checked on 2026-11-09: all of them now use a `goto` label, as this idea's launcher does, so the flow's exit code reaches the caller.
 
 ## Implemented
 
@@ -108,7 +108,7 @@ Best single shell: 0.702 % (λ = 0.005); 0 of 6 shells reach 1.0 %. What this sm
 | Python reader | `tools/training/nosp_depthplane_schema.py` |
 | flow | `scripts/run_flow.py` |
 
-**Not implemented** (declared as stages in the flow, which the gate stops before): `train_model3.py`, `export_model3_onnx.py`, `nosp_eval --depthplane`, and the runtime `DepthPlanePredictor`. Their ONNX and CSV contracts are frozen in `.ignore/implementation/depthplane_frozen_contract.md` §4/§5.
+**Not run** (the gate stops the flow before these stages): `train_model3.py`, `export_model3_onnx.py` and `predict_model3.py` exist in `tools/training/`, and the flow declares them after G1. The flow does not call a `nosp_eval --depthplane` mode. The runtime `DepthPlanePredictor` (`src/neural/DepthPlanePredictor.cpp`) exists, but this flow does not use it. The ONNX and CSV contracts are frozen in `.ignore/implementation/depthplane_frozen_contract.md` §4/§5.
 
 ## Layout
 

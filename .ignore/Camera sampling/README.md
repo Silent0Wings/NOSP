@@ -6,7 +6,7 @@ This directory contains the mathematics, algorithms, and visualization tools for
 
 ### Core Specifications
 
-1. [camera_viewpoint_sampling.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Camera%20sampling/camera_viewpoint_sampling.md)
+1. [camera_viewpoint_sampling.md](camera_viewpoint_sampling.md)
    - **Theoretical Basis**: Tammes and Thomson packing/energy problems on $S^2$.
    - **Sampling Techniques**:
      - Fast deterministic Fibonacci Sphere Lattice ($\mathcal{O}(N)$).
@@ -15,7 +15,7 @@ This directory contains the mathematics, algorithms, and visualization tools for
    - **Engine Integration**: Tight circumscribed bounding sphere fitting, Raylib `Camera3D` generation, and 7D pose serialization.
    - **Splitting Strategy**: Interleaved stratified train/val splits for interpolation validation.
 
-2. [spherical_to_2d_projection.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Camera%20sampling/spherical_to_2d_projection.md)
+2. [spherical_to_2d_projection.md](spherical_to_2d_projection.md)
    - **Coordinate Mapping**: Polar $Y$-up coordinate transformation from 3D unit sphere to 2D $(u, v)$ rectangle.
    - **Distortion Analysis**: Why standard equirectangular projection falsely distorts polar spacing when evaluating point density.
    - **Lambert Cylindrical Equal-Area**: Exact area-preserving 2D rectangular projection formula using $p.y$ directly.

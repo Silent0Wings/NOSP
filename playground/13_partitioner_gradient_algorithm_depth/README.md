@@ -36,7 +36,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: GATE D BUILT, later stages not built (2026-11-04), no full run yet.** The flow collects every (algorithm, split depth) pair, runs Gate D and stops there unless a workload clears it. Everything after Gate D is declared but not implemented; see [What is not built](#what-is-not-built). `--quick` proves the wiring only. The card above is generated from `doc/ideas/catalog.json` and still says not implemented. The gate below is provisional: the owner has not confirmed it.
+**Status: full run 2026-11-05, FAIL (exit 4).** Gate D was built on 2026-11-04. It clears on neither workload, so the flow stops before training, as designed. W_ray: 0 of 6 depth levels reach 1 % (pooled 0.000 %). W_cull: 1 of 6 levels reaches 1 % (best level 6.345 %, pooled 1.058 %), and Gate D needs two. The stages after Gate D are declared but not built; see [What is not built](#what-is-not-built). `--quick` proves the wiring only. The gate below is provisional: the owner has not confirmed it.
 
 ## Idea
 
@@ -81,7 +81,7 @@ Plan section 1.2 extends a ladder when an end rung wins on more than 5 % of cell
 
 ## What the plan left open, and what was chosen
 
-- **Phase 1 has no gate survivor.** The plan starts Phase 2 "only after Phase 1's Gate 1", on its survivors. Ideas 10, 11, 12 and 25 all ended FAIL on 2026-11-02. Gate D runs here anyway because its question does not need a Phase 1 model, and it can close Phase 2 with a measurement instead of a dependency. **Implementer's choice; the owner may overrule it.**
+- **Phase 1 has no gate survivor.** The plan starts Phase 2 "only after Phase 1's Gate 1", on its survivors. Ideas 10, 11, 12 and 25 all ended FAIL (ideas 10, 11 and 12 in their full runs of 2026-11-05). Gate D runs here anyway because its question does not need a Phase 1 model, and it can close Phase 2 with a measurement instead of a dependency. **Implementer's choice; the owner may overrule it.**
 - **Variant A only (whole view).** The tracker lists variant A and variant B k2/k4 as tournament survivors on `W_cull`. Only A is measured: B's best pooled `W_cull` gain (0.83 %) does not beat A's (0.84 %), it adds dispatch overhead, and the cull bound above is per pose, so it does not carry over to chunk cells. Gate D's answer holds for variant A only. **Implementer's choice.**
 - **Both workloads, and either can clear Gate D.** The plan reports per workload and allows both unless the owner narrows them. `W_ray` was nothing to learn in Phase 1, but depth is a different question. Letting either clear makes a FAIL harder to reach. **Implementer's choice.**
 - **`seed x split` as the gate's unit.** The plan says "3 seeds" and lists three splits. Requiring every combination is the stricter reading. Nothing evaluates it yet.
@@ -126,4 +126,4 @@ No build is needed: the flow drives `build\bin\nosp_partitioner_gradient.exe` as
 
 ## Results
 
-None yet: this idea has no full run. Two neighbouring ideas suggest little headroom, but neither is this idea's measurement: idea 39's oracle stop gain was 0.566 % and idea 52's oracle per-cell depth net gain was -11.28 %, both at their own pre-checks.
+Full run 2026-11-05 (`playground/_output/13_partitioner_gradient_algorithm_depth/full/verdict.json`): FAIL. Gate D clears on neither workload, so nothing was trained. Against SAH (pooled), W_ray has a pair oracle of 0.000 % and best fixed rungs of 0.000 %. W_cull has a pair oracle of 24.269 % and best fixed rungs of 23.460 %, with 1 of 6 levels reaching 1 %. Two neighbouring ideas suggest little headroom, but neither is this idea's measurement: idea 39's oracle stop gain was 0.566 % and idea 52's oracle per-cell depth net gain was -11.28 %, both at their own pre-checks.

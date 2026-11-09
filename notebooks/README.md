@@ -19,7 +19,9 @@ This directory contains standalone, reproducible PyTorch Jupyter notebooks imple
 To launch and run these notebooks:
 
 ```powershell
-# Activate training environment (Python 3.10+ with torch, onnx, onnxruntime)
+# Activate a training environment with torch, onnx, onnxruntime
+# (the repo's own training venv, tools/training/.venv, is Python 3.9.13 and pinned by
+# tools/training/requirements.lock; the commands below make a separate venv)
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install torch onnx onnxruntime numpy matplotlib jupyterlab
@@ -33,3 +35,5 @@ When exporting `.onnx` models from the notebooks, save the resulting graphs dire
 - `assets/neural/nosp_model1_general.onnx`
 - `assets/neural/nosp_model2_lut.onnx`
 - `assets/neural/nosp_model3_tree.onnx`
+
+As of 2026-11-09 `assets/neural/` holds only `nosp_model2_lut.onnx` and `nosp_view_param_predictor.onnx`. The Model 1 and Model 3 files above are not checked in.

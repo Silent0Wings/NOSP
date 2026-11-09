@@ -33,7 +33,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, not yet run in full (2026-11-04).** The flow, its tests and a `--quick` wiring run exist. There is no full run, so nothing below is a result of this idea. Numbers quoted from other ideas are their recorded outputs.
+**Status: full run done 2026-11-05, FAIL 3/15 units.** The flow, its tests and a `--quick` wiring run were built on 2026-11-04. The result is in Results below. Numbers quoted from other ideas are their recorded outputs.
 
 ## Idea
 
@@ -114,4 +114,4 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\50_leave_one_mesh_o
 
 ## Results
 
-None. The idea has not been run in full. Quick runs prove wiring and are not results (rule 5).
+Full run, 2026-11-05: **FAIL**, 3 of 15 held-out mesh x seed units pass. The passes are bunny seed 1337 (0.968 x heuristic) and high_depth_complexity seeds 1337 (0.942) and 42 (0.895). Every elongated_diagonal and curved_torus unit failed, at 1.41-5.65 x heuristic. Model / SAH ran 1.02-1.84 (reported, not gated). Quick runs prove wiring and are not results (rule 5).

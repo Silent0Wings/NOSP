@@ -21,7 +21,7 @@ Paths below are the real locations. The **Root wrapper** column is the old path,
 
 | Script | Purpose | Usage (real path) | Root wrapper |
 |---|---|---|---|
-| **`setup_dependencies`** (`setup_dependencies.ps1`, `setup_dependencies.bat`) | Verifies toolchain and fetches C++20 spatial libraries (`Octree`, `sparse_spatial_hash`, `bvh`) | `.\scripts\setup\setup_dependencies.ps1` or `scripts\setup\setup_dependencies.bat` | `scripts\setup_dependencies.ps1`, `scripts\setup_dependencies.bat` |
+| **`setup_dependencies`** (`setup_dependencies.ps1`, `setup_dependencies.bat`) | Verifies toolchain and fetches C++20 spatial libraries (`Octree`, `sparse_spatial_hash`, `bvh`, `Indexicon-Spatial-Library-main`, `tinybvh`) at pinned commits; raylib is not fetched here (CMake FetchContent gets it, see `external/dependency.md`) | `.\scripts\setup\setup_dependencies.ps1` or `scripts\setup\setup_dependencies.bat` | `scripts\setup_dependencies.ps1`, `scripts\setup_dependencies.bat` |
 
 ### `run/`: execution
 
@@ -29,6 +29,8 @@ Paths below are the real locations. The **Root wrapper** column is the old path,
 |---|---|---|---|
 | **`run_app`** (`run_app.ps1`, `run_app.bat`) | Automatically builds (if needed) and launches the interactive Raylib 3D application | `.\scripts\run\run_app.ps1` or double-click `scripts\run\run_app.bat` | `scripts\run_app.ps1`, `scripts\run_app.bat` |
 | **`run_benchmarks`** (`run_benchmarks.ps1`, `run_benchmarks.bat`) | Builds and runs headless Google Benchmark microbenchmarks, exporting JSON metrics | `.\scripts\run\run_benchmarks.ps1` or `scripts\run\run_benchmarks.bat` | `scripts\run_benchmarks.ps1`, `scripts\run_benchmarks.bat` |
+
+`run/run_cross_gpu.ps1` (no `.bat`, no root wrapper) is the cross-GPU transfer benchmark runner. It repeats the `nosp_neural_index_demo` bench on this machine, writes `.ignore/benchmark_results/cross_gpu/<Machine>.md`, opens a window for every run and refuses to start without `-Approved`. It does not build. Usage: `.\scripts\run\run_cross_gpu.ps1 -Machine <id> -Approved` (see its header for `-ExpectGpu`).
 
 ### `dashboard/`: demonstrator dashboard
 
@@ -85,7 +87,7 @@ Wrapper rules:
 
 - `.bat` wrappers use `call "%~dp0<folder>\<name>.bat" %*` and return the real script's exit code.
 - `.ps1` wrappers use `& "$PSScriptRoot\<folder>\<name>.ps1" @args` and return `$LASTEXITCODE`. Parameters and switches with plain values work through them (`-BuildType Debug`, `-NoBenchmarks`, `-Port 8231`).
-- A switch with an explicit value, such as `-CheckOnnxRuntime:$false`, does **not** survive `@args` forwarding (the value is dropped). Call the real path for that form: `.\scripts\setup\setup_dependencies.ps1 -CheckOnnxRuntime:$false`. The CI workflows already do.
+- A switch with an explicit value, such as `-CheckOnnxRuntime:$false`, does **not** survive `@args` forwarding (the value is dropped). Call the real path for that form: `.\scripts\setup\setup_dependencies.ps1 -CheckOnnxRuntime:$false`.
 - The `dashboard.hta` launcher has no root wrapper, because nothing references it by path. Double-click `scripts\dashboard\dashboard.hta` to use it.
 
 ---
