@@ -476,3 +476,20 @@ Set by the owner's goal of 2026-11-08.
 2. **Idea 72 gate:** for every mesh measured, at least 8 meshes: every countable panel member has a counted cost on every view, on the same poses and rays; the default SAH tree counted here reproduces the dataset's sahCost (pooled ratio within 0.001 of 1, worst view within 0.01 of 1); and the LBVH tool's own flatbvh-sah column equals nosp_structsel's within 1e-6 of the pooled cost. A measurement check, not a performance claim.
 3. **Panel:** default SAH (leaf 4, depth 48), flatbvh-sah, tinybvh, bvh-index, uniform-grid, rtree, octree, kdtree, pca-oriented and LBVH. **Meshes:** bunny, dragon_res4, dragon_res3, high_depth_complexity, ellipsoid_cluster, suzane_lvl_1, curved_torus, elongated_diagonal, crytek_sponza and rungholt; hairball is left out because it has no licence file.
 4. [ambigious] [need revision] Choices taken by the main session on the conservative side: octree and kdtree cannot be counted without an engine edit, so they are reported as not measured and left out of the gate's countable set; the at-least-8 floor allows sponza and rungholt to be skipped when projected over 2 hours; the disk stop before each mesh reuses the owner's 5 GB; the tool is a standalone CMake project because adding it to the root `CMakeLists.txt` would be an edit outside the folder.
+
+## Owner decisions, round 14 (2026-11-09): what counts as a win against the baseline panel
+
+Asked as multiple choice; the choice is the owner's.
+
+1. **Win bar for new gates:** for every mesh: pooled cost / pooled default SAH cost < 1, the upper end of its 95 % CI < 1, and the pooled cost is below that of more than half of the measured panel members on that mesh, on the same views and rays. A method does not have to beat the best member.
+2. **Scope:** new gates only. Recorded verdicts stand, and no existing gate changes. The panel module is `playground/72_baseline_panel/scripts/baseline_panel.py`.
+3. **CI:** the GitHub check is dropped; verification is the local run.
+
+## Owner decisions, round 15 (2026-11-09): enhancing the top leads, ideas 73-76 (declared before any code or run)
+
+Set by the owner's goal of 2026-11-09, after audit `.ignore/audit/audit_2026-11-09_013620.md`. Recipes are in `.ignore/implementation/plan_enhance_top_ideas.md`.
+
+1. **Gate for ideas 73, 74, 75 and 76 (round 14's bar):** for every mesh measured, at least 8 meshes, taking the worst of 3 seeds where the idea has seeds: on the held-out unseen directions (cap_holdout), pooled cost / pooled default SAH cost < 1, the upper end of its 95 % bootstrap CI over whole directions < 1, and the pooled cost is below that of more than half of the measured panel members on that mesh, on the same views and rays. Interleaved is reported, not gated.
+2. **Item 4 is merged into idea 74**, because idea 51's listwise loss equals the classifier's existing loss.
+3. **Idea 74 adds its own ray tool**, because idea 62's tool refuses every mesh but the bunny. Idea 62 stays unedited.
+4. [ambigious] [need revision] The audit found that the bar's panel clause does not bind (any ratio below 1 already beats at least 5 of 8 members on the cap of all nine meshes), that the bar has no fixed-plane check, and that the cap has only 36 directions. The gate is kept as the owner set it. Every summary reports the best constant, the rank against every member and the oracle.
