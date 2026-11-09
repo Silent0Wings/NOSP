@@ -1,0 +1,52 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 72: A Baseline Panel on Varied Meshes
+
+package "Stage 1: build" {
+    rectangle "<b>nosp_x72_lbvh</b>\nstandalone CMake project in cpp/\nbuild-variants/x72/bin\n(never in build/bin)" as lbvh
+}
+
+package "Stage 2: per mesh, cheapest first (10 meshes)" {
+    rectangle "<b>Guards</b>\nfree disk >= 5 GB, else INCOMPLETE\ntime projected by triangles\n> 7200 s: mesh skipped, with evidence" as guards
+    rectangle "<b>Views</b>\nshared dataset cache and poses\n240 directions x 6 shells, 64 x 64 rays" as views
+    rectangle "<b>Panel, same views and rays</b>\nnosp_structsel at config A and B\nnosp_x72_lbvh at config A and B\ncounted composite, Ct 1.0, Ci 1.2" as panel
+}
+
+package "Stages 3 and 4" {
+    rectangle "<b>Score</b>\nfour row criteria per mesh\npanel ratios to the default SAH\npanel_costs.csv, panel_table.md" as score
+    rectangle "<b>Gate</b>\nevery mesh measured, at least 8:\nno missing view, default SAH matches sahCost,\ntool and structsel flatbvh-sah agree" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nbest member per mesh\noctree, kdtree: not measured" as report #FEF3C7
+
+lbvh --> panel
+guards --> views
+views --> panel
+panel --> score
+score --> gate
+score ..> report
+
+@enduml

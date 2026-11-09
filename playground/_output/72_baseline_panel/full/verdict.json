@@ -1,0 +1,318 @@
+{
+  "idea": "72_baseline_panel",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "for every mesh measured, at least 8 meshes: every countable panel member has a counted cost on every view, on the same poses and rays; the default SAH tree counted here reproduces the dataset's sahCost (pooled ratio within 0.001 of 1, worst view within 0.01 of 1); and the LBVH tool's own flatbvh-sah column equals nosp_structsel's within 1e-6 of the pooled cost.",
+  "passed": 9,
+  "total": 9,
+  "key_metrics": {
+    "meshes_measured": 9,
+    "meshes_skipped": 1,
+    "panel_ratio_flatbvh_sah_high_depth_complexity": 1.028853589,
+    "panel_ratio_tinybvh_high_depth_complexity": 1.0,
+    "panel_ratio_bvh_index_high_depth_complexity": 1.033991369,
+    "panel_ratio_uniform_grid_high_depth_complexity": 6.161353469,
+    "panel_ratio_rtree_high_depth_complexity": 3.62119735,
+    "panel_ratio_pca_oriented_high_depth_complexity": 2.069906586,
+    "panel_ratio_lbvh_high_depth_complexity": 1.229499465,
+    "members_missing_views_high_depth_complexity": 0.0,
+    "default_sah_pooled_error_high_depth_complexity": 6e-09,
+    "default_sah_worst_view_error_high_depth_complexity": 5.6e-08,
+    "flatbvh_tool_pooled_error_high_depth_complexity": 0.0,
+    "panel_ratio_flatbvh_sah_elongated_diagonal": 1.089571592,
+    "panel_ratio_tinybvh_elongated_diagonal": 0.970881466,
+    "panel_ratio_bvh_index_elongated_diagonal": 0.994174161,
+    "panel_ratio_uniform_grid_elongated_diagonal": 1.526612659,
+    "panel_ratio_rtree_elongated_diagonal": 3.734413178,
+    "panel_ratio_pca_oriented_elongated_diagonal": 1.135906649,
+    "panel_ratio_lbvh_elongated_diagonal": 1.231396457,
+    "members_missing_views_elongated_diagonal": 0.0,
+    "default_sah_pooled_error_elongated_diagonal": 6e-09,
+    "default_sah_worst_view_error_elongated_diagonal": 5.6e-08,
+    "flatbvh_tool_pooled_error_elongated_diagonal": 0.0,
+    "panel_ratio_flatbvh_sah_ellipsoid_cluster": 1.0908357,
+    "panel_ratio_tinybvh_ellipsoid_cluster": 0.986320867,
+    "panel_ratio_bvh_index_ellipsoid_cluster": 0.992777685,
+    "panel_ratio_uniform_grid_ellipsoid_cluster": 1.112169948,
+    "panel_ratio_rtree_ellipsoid_cluster": 5.013106458,
+    "panel_ratio_pca_oriented_ellipsoid_cluster": 1.249260229,
+    "panel_ratio_lbvh_ellipsoid_cluster": 1.045801365,
+    "members_missing_views_ellipsoid_cluster": 0.0,
+    "default_sah_pooled_error_ellipsoid_cluster": 2e-09,
+    "default_sah_worst_view_error_ellipsoid_cluster": 5.6e-08,
+    "flatbvh_tool_pooled_error_ellipsoid_cluster": 0.0,
+    "panel_ratio_flatbvh_sah_curved_torus": 1.104078121,
+    "panel_ratio_tinybvh_curved_torus": 1.052728098,
+    "panel_ratio_bvh_index_curved_torus": 0.967627405,
+    "panel_ratio_uniform_grid_curved_torus": 0.94657549,
+    "panel_ratio_rtree_curved_torus": 3.950523427,
+    "panel_ratio_pca_oriented_curved_torus": 1.138378379,
+    "panel_ratio_lbvh_curved_torus": 1.111322688,
+    "members_missing_views_curved_torus": 0.0,
+    "default_sah_pooled_error_curved_torus": 3e-09,
+    "default_sah_worst_view_error_curved_torus": 5.6e-08,
+    "flatbvh_tool_pooled_error_curved_torus": 0.0,
+    "panel_ratio_flatbvh_sah_suzane_lvl_1": 1.064950811,
+    "panel_ratio_tinybvh_suzane_lvl_1": 0.981423859,
+    "panel_ratio_bvh_index_suzane_lvl_1": 0.973324089,
+    "panel_ratio_uniform_grid_suzane_lvl_1": 1.006174599,
+    "panel_ratio_rtree_suzane_lvl_1": 6.88120058,
+    "panel_ratio_pca_oriented_suzane_lvl_1": 1.333986851,
+    "panel_ratio_lbvh_suzane_lvl_1": 1.079273266,
+    "members_missing_views_suzane_lvl_1": 0.0,
+    "default_sah_pooled_error_suzane_lvl_1": 4e-09,
+    "default_sah_worst_view_error_suzane_lvl_1": 5.6e-08,
+    "flatbvh_tool_pooled_error_suzane_lvl_1": 0.0,
+    "panel_ratio_flatbvh_sah_bunny": 1.059301273,
+    "panel_ratio_tinybvh_bunny": 0.996948412,
+    "panel_ratio_bvh_index_bunny": 0.987654041,
+    "panel_ratio_uniform_grid_bunny": 1.006958825,
+    "panel_ratio_rtree_bunny": 5.878180843,
+    "panel_ratio_pca_oriented_bunny": 1.46572188,
+    "panel_ratio_lbvh_bunny": 1.13261385,
+    "members_missing_views_bunny": 0.0,
+    "default_sah_pooled_error_bunny": 7e-09,
+    "default_sah_worst_view_error_bunny": 5.3e-08,
+    "flatbvh_tool_pooled_error_bunny": 0.0,
+    "panel_ratio_flatbvh_sah_dragon_res4": 1.052658804,
+    "panel_ratio_tinybvh_dragon_res4": 1.013038294,
+    "panel_ratio_bvh_index_dragon_res4": 0.984204508,
+    "panel_ratio_uniform_grid_dragon_res4": 1.127406852,
+    "panel_ratio_rtree_dragon_res4": 6.079618563,
+    "panel_ratio_pca_oriented_dragon_res4": 1.511498158,
+    "panel_ratio_lbvh_dragon_res4": 1.17358167,
+    "members_missing_views_dragon_res4": 0.0,
+    "default_sah_pooled_error_dragon_res4": 5e-09,
+    "default_sah_worst_view_error_dragon_res4": 5.2e-08,
+    "flatbvh_tool_pooled_error_dragon_res4": 0.0,
+    "panel_ratio_flatbvh_sah_dragon_res3": 1.290532711,
+    "panel_ratio_tinybvh_dragon_res3": 1.017422754,
+    "panel_ratio_bvh_index_dragon_res3": 0.983474168,
+    "panel_ratio_uniform_grid_dragon_res3": 1.467432343,
+    "panel_ratio_rtree_dragon_res3": 6.640439955,
+    "panel_ratio_pca_oriented_dragon_res3": 1.588617565,
+    "panel_ratio_lbvh_dragon_res3": 1.197933027,
+    "members_missing_views_dragon_res3": 0.0,
+    "default_sah_pooled_error_dragon_res3": 5e-09,
+    "default_sah_worst_view_error_dragon_res3": 5.2e-08,
+    "flatbvh_tool_pooled_error_dragon_res3": 0.0,
+    "panel_ratio_flatbvh_sah_crytek_sponza": 1.775062882,
+    "panel_ratio_tinybvh_crytek_sponza": 0.936549114,
+    "panel_ratio_bvh_index_crytek_sponza": 0.937900164,
+    "panel_ratio_uniform_grid_crytek_sponza": 0.472489621,
+    "panel_ratio_rtree_crytek_sponza": 9.801178601,
+    "panel_ratio_pca_oriented_crytek_sponza": 2.952909638,
+    "panel_ratio_lbvh_crytek_sponza": 1.642484309,
+    "members_missing_views_crytek_sponza": 0.0,
+    "default_sah_pooled_error_crytek_sponza": 3e-09,
+    "default_sah_worst_view_error_crytek_sponza": 5.7e-08,
+    "flatbvh_tool_pooled_error_crytek_sponza": 0.0
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "04_summary/gate_summary.md",
+  "detail": "every mesh must satisfy members_missing_views == 0 and default_sah_pooled_error <= 0.001 and default_sah_worst_view_error <= 0.01 and flatbvh_tool_pooled_error <= 1e-06: 9/9 pass; Gate declared before any code or run (plan_baseline_panel.md section 2; owner_decisions.md round 13)",
+  "finished_utc": "2026-11-09T05:41:18+00:00",
+  "provenance": {
+    "flow_sha256": "d5ad983f8f2542862e92e0e34b8fb8ad48e06dff09e4888677da9b19fe7922a4",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/nosp_struct_schema.py": "60438a5397e825548e35bdbadd2d17f0cda05c7f449b9199a36ad1b5a6e75c52",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "45d2c21964ed9532747053d4698c8cb7548c19d4",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "measure"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/high_depth_complexity_8c44b131_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "c5623b6aa53911b8f7909fe1ed57068ab6ef620c8088aa5edb4fe72900a12d50",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "measure"
+      },
+      {
+        "path": "build/bin/nosp_structsel.exe",
+        "sha256": "bbe89e9d701482a2df6dacf2fc2f985325047d174460b1bc3b00c6fe04f523b1",
+        "stage": "measure"
+      },
+      {
+        "path": "build-variants/x72/bin/nosp_x72_lbvh.exe",
+        "sha256": "267fe83933bd76aef44fbe95090e0d6315c174ca29779e00dc7739d000c968f2",
+        "stage": "measure"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/elongated_diagonal_27054315_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "f0cde55a9685f2c0974b0abe9e6875db6e84f97029fbd7432643ba4efca653d6",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "measure"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/ellipsoid_cluster_df22af44_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "c2e765bf0d2f695e2a98c2bbb1fce3d4e97f769e3d55af2d7f4ae21a889d10eb",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "measure"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/curved_torus_14ceb731_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "ba6b73fe4a69dccba891c67e2825eb32e828634bdca1422d426e177c7489a0c8",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "measure"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/suzane_lvl_1_07449af5_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "00345babcb0434ffb0e6eef9694d23f3705cc9fa9a8a0fe1e849f21ed0f189c8",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "measure"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "36432aff7007e687b059e283b2f28922678261f7c743387f1807095fd7ea705b",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "measure"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/dragon_res4_11a9ab79_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "a8cd331ba443f788292e7aa56b9a588f9653418e44b11ca893437c87d4158b36",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "measure"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/dragon_res3_125311bc_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "7bdb32f0304c36f6e421ca5d034353f70aee46db87e110f7a2feaddd3281b3f4",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "measure"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/crytek_sponza_dc9d77fa_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "a800d197d6f8f88f5a64de745a33d29c461f9f119ca2e124383d84381ba0bf45",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "measure"
+      }
+    ],
+    "stages": [
+      {
+        "name": "build",
+        "status": "ran",
+        "code_sha256": "28427962fcb285a93f0ca72d03d7e5a75a76b7aeb78897c4724e96fbd5caf068",
+        "finished_utc": "2026-11-09T03:59:00+00:00"
+      },
+      {
+        "name": "measure",
+        "status": "ran",
+        "code_sha256": "28427962fcb285a93f0ca72d03d7e5a75a76b7aeb78897c4724e96fbd5caf068",
+        "finished_utc": "2026-11-09T05:41:06+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "28427962fcb285a93f0ca72d03d7e5a75a76b7aeb78897c4724e96fbd5caf068",
+        "finished_utc": "2026-11-09T05:41:07+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "28427962fcb285a93f0ca72d03d7e5a75a76b7aeb78897c4724e96fbd5caf068",
+        "finished_utc": "2026-11-09T05:41:07+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "members_missing_views",
+          "op": "==",
+          "threshold": 0
+        },
+        {
+          "metric": "default_sah_pooled_error",
+          "op": "<=",
+          "threshold": 0.001
+        },
+        {
+          "metric": "default_sah_worst_view_error",
+          "op": "<=",
+          "threshold": 0.01
+        },
+        {
+          "metric": "flatbvh_tool_pooled_error",
+          "op": "<=",
+          "threshold": 1e-06
+        }
+      ],
+      "quantifier_phrase": "for every mesh measured",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 8,
+      "baseline": "none: a measurement check. The default SAH tree is the reference the panel ratios are taken against",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 240,
+      "min_seeds_full": 1,
+      "notes": "counted composite (node tests x 1.0 + triangle tests x 1.2); each error is the absolute difference from 1 of a ratio; which member is best per mesh is reported, never gated; octree and kdtree are not measured (nosp_structsel records them as Uncounted)",
+      "describe": "every mesh: members_missing_views == 0 and default_sah_pooled_error <= 0.001 and default_sah_worst_view_error <= 0.01 and flatbvh_tool_pooled_error <= 1e-06"
+    },
+    "units": {
+      "views": 240,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

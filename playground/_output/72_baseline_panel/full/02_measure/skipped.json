@@ -1,0 +1,18 @@
+[
+ {
+  "mesh": "rungholt",
+  "triangles": 6704264,
+  "panel_seconds": 55199.9,
+  "datagen_seconds": 61978.4,
+  "total": 117178.3,
+  "previous_mesh": "crytek_sponza",
+  "previous_triangles": 262000,
+  "previous_panel_seconds": 2157.2,
+  "datagen_basis_mesh": "crytek_sponza",
+  "datagen_basis_triangles": 262000,
+  "datagen_basis_seconds": 2422.1,
+  "projected_seconds": 117178.3,
+  "max_projected_seconds": 7200.0,
+  "reason": "projected 117178 s exceeds 7200 s: panel 55200 s from crytek_sponza (2157.2 s for 262000 triangles) + datagen 61978 s from crytek_sponza (2422.1 s for 262000 triangles)"
+ }
+]

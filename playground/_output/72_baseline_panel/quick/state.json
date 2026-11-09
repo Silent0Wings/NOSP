@@ -1,0 +1,168 @@
+{
+  "fingerprint": "d00f96bdec49ce09",
+  "stages": {
+    "build": {
+      "outputs": {
+        "lbvh_tool": "build-variants/x72/bin/nosp_x72_lbvh.exe"
+      },
+      "seconds": 2.3,
+      "metrics": {},
+      "code_sha256": "28427962fcb285a93f0ca72d03d7e5a75a76b7aeb78897c4724e96fbd5caf068",
+      "finished_utc": "2026-11-09T03:56:54+00:00",
+      "binaries": []
+    },
+    "measure": {
+      "outputs": {
+        "measured": {
+          "high_depth_complexity": {
+            "dir": "02_measure/high_depth_complexity",
+            "triangles": 192,
+            "datagen_seconds": 0.2,
+            "datagen_cached": false,
+            "poses_seconds": 0.1,
+            "panel_seconds": 0.7,
+            "seconds": 1.0,
+            "views": 60,
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/high_depth_complexity_8c44b131_v10_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+          },
+          "elongated_diagonal": {
+            "dir": "02_measure/elongated_diagonal",
+            "triangles": 260,
+            "datagen_seconds": 0.2,
+            "datagen_cached": false,
+            "poses_seconds": 0.1,
+            "panel_seconds": 0.1,
+            "seconds": 0.4,
+            "views": 60,
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/elongated_diagonal_27054315_v10_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+          },
+          "ellipsoid_cluster": {
+            "dir": "02_measure/ellipsoid_cluster",
+            "triangles": 720,
+            "datagen_seconds": 0.3,
+            "datagen_cached": false,
+            "poses_seconds": 0.1,
+            "panel_seconds": 0.2,
+            "seconds": 0.6,
+            "views": 60,
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/ellipsoid_cluster_df22af44_v10_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+          }
+        },
+        "skipped": []
+      },
+      "seconds": 2.0,
+      "metrics": {
+        "meshes_measured": 3,
+        "meshes_skipped": 0
+      },
+      "code_sha256": "28427962fcb285a93f0ca72d03d7e5a75a76b7aeb78897c4724e96fbd5caf068",
+      "finished_utc": "2026-11-09T03:56:56+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "stage": "measure"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/high_depth_complexity_8c44b131_v10_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "e435074eea1c23bb80b875656378a1d1897d02f28c2c745d4ffbfb2064fccfd2",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "generated",
+          "stage": "measure"
+        },
+        {
+          "path": "build/bin/nosp_structsel.exe",
+          "sha256": "bbe89e9d701482a2df6dacf2fc2f985325047d174460b1bc3b00c6fe04f523b1",
+          "stage": "measure"
+        },
+        {
+          "path": "build-variants/x72/bin/nosp_x72_lbvh.exe",
+          "sha256": "267fe83933bd76aef44fbe95090e0d6315c174ca29779e00dc7739d000c968f2",
+          "stage": "measure"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/elongated_diagonal_27054315_v10_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "4e700d5e9b174873ce721e4cf8daf1436340ba943c8074bb673d9df8c783d2fe",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "generated",
+          "stage": "measure"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/ellipsoid_cluster_df22af44_v10_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "b85caac49c449e71ac8296eb303021fdc99046a2d9d073df9c66fdcaeb337384",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "generated",
+          "stage": "measure"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\quick\\03_score\\scores.json",
+        "panel_table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\quick\\03_score\\panel_table.md",
+        "panel_costs": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\quick\\03_score\\panel_costs.csv"
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "panel_ratio_flatbvh_sah_high_depth_complexity": 1.029121774,
+        "panel_ratio_tinybvh_high_depth_complexity": 1.0,
+        "panel_ratio_bvh_index_high_depth_complexity": 1.030483836,
+        "panel_ratio_uniform_grid_high_depth_complexity": 6.140709186,
+        "panel_ratio_rtree_high_depth_complexity": 3.613500863,
+        "panel_ratio_pca_oriented_high_depth_complexity": 2.080407304,
+        "panel_ratio_lbvh_high_depth_complexity": 1.226287338,
+        "members_missing_views_high_depth_complexity": 0.0,
+        "default_sah_pooled_error_high_depth_complexity": 0.0,
+        "default_sah_worst_view_error_high_depth_complexity": 5.3e-08,
+        "flatbvh_tool_pooled_error_high_depth_complexity": 0.0,
+        "panel_ratio_flatbvh_sah_elongated_diagonal": 1.092666148,
+        "panel_ratio_tinybvh_elongated_diagonal": 0.965689027,
+        "panel_ratio_bvh_index_elongated_diagonal": 0.991412787,
+        "panel_ratio_uniform_grid_elongated_diagonal": 1.468896635,
+        "panel_ratio_rtree_elongated_diagonal": 3.626980372,
+        "panel_ratio_pca_oriented_elongated_diagonal": 1.136031578,
+        "panel_ratio_lbvh_elongated_diagonal": 1.214895026,
+        "members_missing_views_elongated_diagonal": 0.0,
+        "default_sah_pooled_error_elongated_diagonal": 7e-09,
+        "default_sah_worst_view_error_elongated_diagonal": 5.3e-08,
+        "flatbvh_tool_pooled_error_elongated_diagonal": 0.0,
+        "panel_ratio_flatbvh_sah_ellipsoid_cluster": 1.091465465,
+        "panel_ratio_tinybvh_ellipsoid_cluster": 0.984471943,
+        "panel_ratio_bvh_index_ellipsoid_cluster": 0.991455495,
+        "panel_ratio_uniform_grid_ellipsoid_cluster": 1.10037381,
+        "panel_ratio_rtree_ellipsoid_cluster": 4.994994208,
+        "panel_ratio_pca_oriented_ellipsoid_cluster": 1.250124544,
+        "panel_ratio_lbvh_ellipsoid_cluster": 1.049524919,
+        "members_missing_views_ellipsoid_cluster": 0.0,
+        "default_sah_pooled_error_ellipsoid_cluster": 8e-09,
+        "default_sah_worst_view_error_ellipsoid_cluster": 5.6e-08,
+        "flatbvh_tool_pooled_error_ellipsoid_cluster": 0.0
+      },
+      "code_sha256": "28427962fcb285a93f0ca72d03d7e5a75a76b7aeb78897c4724e96fbd5caf068",
+      "finished_utc": "2026-11-09T03:56:56+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 3,
+          "total": 3,
+          "report": "04_summary/gate_summary.md",
+          "detail": "every mesh must satisfy members_missing_views == 0 and default_sah_pooled_error <= 0.001 and default_sah_worst_view_error <= 0.01 and flatbvh_tool_pooled_error <= 1e-06: 3/3 pass; Gate declared before any code or run (plan_baseline_panel.md section 2; owner_decisions.md round 13)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "28427962fcb285a93f0ca72d03d7e5a75a76b7aeb78897c4724e96fbd5caf068",
+      "finished_utc": "2026-11-09T03:56:56+00:00",
+      "binaries": []
+    }
+  }
+}
