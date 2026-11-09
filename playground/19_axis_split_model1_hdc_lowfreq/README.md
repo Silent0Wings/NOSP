@@ -33,6 +33,8 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
+**Outcome (2026-11-05):** FAIL 2/3; see the card above.
+
 **What:** idea 18 with ONE change: the pose's Fourier encoding uses 3 bands instead of 6, in both split configs.
 
 **Why:** idea 18 learns the per-view root axis split on `high_depth_complexity` for interleaved views (pooled eta 0.887 / 0.881 / 0.887, which passes) but not for unseen view regions (cap_holdout 0.645 / 0.440 / 0.457). High-frequency bands are a common cause of that kind of extrapolation failure.

@@ -33,7 +33,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: built 2026-11-04, no full run.** The flow and the tests exist and a `--quick` run proves the wiring. Nothing below is a result. The full run waits for the owner to confirm the gate (`recursive-node-wise-rollback-run`).
+**Status: full run done 2026-11-07, PASS 3/3 units.** The flow and the tests were built on 2026-11-04, and a `--quick` run proved the wiring. The result is in Results below.
 
 ## Idea
 
@@ -99,7 +99,7 @@ The head trains on the views the base model trained on, and its trees there may 
 
 Views, rays, epochs and held-out views are the control's (idea 09): 240, 64, 60, 60. The oracle is offline: it traces up to 26 trees per view on the rays it is scored on, so it cannot lose and only indicates what the learned arm could gain.
 
-**A related result.** Idea 42's full run (2026-11-04, FAIL) picked the best of 27 trees by measured cost and reached 0.985-0.991 against the greedy tree, on a different search space: other axes at depth 2. It does not predict this idea's oracle, but it is a recent sign that measured selection over idea 09's trees has little headroom, and the learned arm here has to clear 0.99 without tracing. The gate stays as declared.
+**A related result.** Idea 42's full run (2026-11-05, FAIL) picked the best of 27 trees by measured cost and reached 0.985-0.991 against the greedy tree, on a different search space: other axes at depth 2. It does not predict this idea's oracle, but it is a recent sign that measured selection over idea 09's trees has little headroom, and the learned arm here has to clear 0.99 without tracing. The gate stays as declared.
 
 ## Gate (declared before any result; rule 4)
 
@@ -127,7 +127,7 @@ Tests: `tools\training\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 
 ## Results
 
-None. The idea has not had a full run.
+Full run, 2026-11-07: **PASS**, 3/3 seeds. The learned rollback head's trees cost 0.9756, 0.9766 and 0.9791 of the no-rollback tree on seeds 1337, 7 and 42 (bar 0.99). The oracle reached 0.9742, 0.9751 and 0.9768 on the same seeds. The review below covers the confirmation against SAH.
 
 ## Review 2026-11-07
 

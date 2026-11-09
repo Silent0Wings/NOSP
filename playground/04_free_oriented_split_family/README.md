@@ -31,7 +31,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: FAIL (full run 2026-11-02, measured): G1 missed narrowly (mean +0.969 % < 1 %); the flow stops before training.** Output: `playground/_output/04_free_oriented_split_family/full/`.
+**Status: FAIL (full run 2026-11-05, measured): G1 missed narrowly (mean +0.969 % < 1 %); the flow stops before training.** Output: `playground/_output/04_free_oriented_split_family/full/`.
 
 **Idea:** Score root planes along 21 icosphere-hemisphere normals (family 3: 21 × 25 offsets; the three world axes are among the 21), and train a pose → (normal, t) predictor.
 

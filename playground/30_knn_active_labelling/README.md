@@ -36,7 +36,7 @@ Plan: [`.ignore/implementation/plan_knn_active_labelling.md`](../../.ignore/impl
 Family: kNN variant D (A lookup · B warm-start · C confidence gate · **D active labelling / data reduction** · E cross-mesh) ·
 Rules: [`../PLAYGROUND_RULES.md`](../PLAYGROUND_RULES.md)
 
-**Status: Implemented 2026-10-16; NOT RUN YET (owner rule: no collection or training in implementation sessions; see the todo run entry). No result exists.**
+**Status: full run done (2026-11-05), FAIL 0/5 units.** It was implemented 2026-10-16. The full result is in [Result](#result) below.
 
 ## Idea
 
@@ -78,7 +78,7 @@ Non-goals: no new model architecture, no change to the datagen format.
 - A unit with no non-flat test views has NaN values and fails. Non-flat means headroom > 0.5 % (D4).
 - **Units (D6, 2026-10-16).** The five units are DISJOINT SEEDED SUBSETS of one master multi-shell
   pool, not separately generated pools. `nosp_datagen --seed` never changes the poses; it is
-  provenance only. Evidence: `src/spatial/BatchDataCollector.cpp:192-204` (`OrbitParamsFor` ignores
+  provenance only. Evidence: `src/spatial/BatchDataCollector.cpp:421` (`OrbitParamsFor` ignores
   `config.seed`), so per-seed pools would be byte-identical. The master is 6670 views per shell x 3
   shells = 20010 poses; the partition (`partition_seed` 20261016, `split_partition_order`) cuts it into
   five disjoint units of 4002 poses. The test set is a separate dataset (200 views per shell, 600
@@ -151,4 +151,4 @@ A full run also copies the summary to `.ignore/benchmark_results/knn_active_labe
 
 ## Result
 
-None. The flow has not been run. The status line above is the only statement of its state.
+Full run, 2026-11-05: **FAIL, 0/5 pool subsets pass** (exit 4). The gate needs at least 4 of 5. Mean gap to full-pool was 13.66 pp (limit 2 pp), and mean lead over fibonacci-uniform was -5.19 pp (needs at least 5 pp). The summary is `playground/_output/30_knn_active_labelling/full/09_gate/active_labelling_summary.md`.

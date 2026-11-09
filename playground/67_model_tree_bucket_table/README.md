@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, NOT RUN (2026-11-08).** The code and the tests are written. No full run has been made, so this idea has no result. Quick runs prove the wiring and are never a result.
+**Status: RUN (2026-11-08), FAIL 1/3.** The code and the tests are written. The result is in the outcome below. Quick runs prove the wiring and are never a result.
 
 ## Idea
 
@@ -67,7 +67,7 @@ Reported, not gated: each seed's ratio, the model's own tree per view against SA
 - Memory and build time of the trees are not counted.
 - The table can only use one tree per cell. It cannot choose a tree for each view.
 - SAH is outside the candidate set, because empty trees are left out. A tree that the tool refuses to split is degenerate: SAH from that node down.
-- The view directions come from `nosp_datagen --dump-poses` with the same count and seed as the dataset. The flow checks the count, not that the two lists match view by view. This is not yet checked by a run.
+- The view directions come from `nosp_datagen --dump-poses` with the same count and seed as the dataset. The flow checks the count, not that the two lists match view by view.
 - The bootstrap seed (20261108) is the one idea 65 uses. It is fixed in the config.
 - The Ct and Ci of every dataset must be 1.0 and 1.2, as in idea 60.
 - `--dataset` is refused: this flow needs one dataset per mesh.

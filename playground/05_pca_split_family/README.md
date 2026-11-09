@@ -31,7 +31,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: FAIL (full run 2026-11-02, measured): G1 not met; the flow stops before training.** Output: `playground/_output/05_pca_split_family/full/` (verdict.json, `02_audit/pca_audit.md`).
+**Status: FAIL (full run 2026-11-05, measured): G1 not met; the flow stops before training.** Output: `playground/_output/05_pca_split_family/full/` (verdict.json, `02_audit/pca_audit.md`).
 
 **Idea:** Score root planes along the mesh's principal axes (family 4: 3 PCA axes × 25 offsets) under the shared metric, and train a pose → (pcaAxis, t) predictor.
 

@@ -72,7 +72,8 @@ prove the wiring; only `"mode": "full"` results go into READMEs and `todo.md`.
 
 ## 6. Compare
 
-`playground/compare_all.bat` reads every idea's `reports/verdict.json` and
+`playground/compare_all.bat` reads every idea's
+`_output/<idea>/full/verdict.json` and `quick/verdict.json` and
 prints one table (idea, verdict, passed/total, key metrics, mode, age).
 `compare_all.bat --run [args]` runs every `run_all.bat` first (args such as
 `--quick` are forwarded). Its exit code is 1 if any idea reports `ERROR`,
@@ -119,7 +120,7 @@ if __name__ == "__main__":
   parameter or any flow code re-runs everything. (Resuming outputs made by
   older code is how replaced fake stages republished their numbers.) Flags every flow gets:
   `--quick`, `--dataset P`, `--from STAGE`, `--only STAGE` (developer mode,
-  leaves verdict.json untouched), `--force`, `--list`.
+  leaves verdict.json untouched), `--force`, `--list`, `--describe-gate`.
 - **Datasets are shared:** `S.datagen()` caches by parameters in
   `playground/_cache/datasets/`, so ideas with the same datagen settings
   generate once.

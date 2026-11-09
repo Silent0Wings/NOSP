@@ -33,9 +33,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, NOT RUN. Implementation only (2026-10-30). No full run exists; nothing below is a result.**
+**Status: full run done (2026-11-06), FAIL at Gate 0 ("NOTHING TO LEARN", exit 4).** The direct-optimized buckets (E1) improved the pooled mean ray composite on S01-S07 by 1.05 %, below the 5 % pre-check. So no model was trained, and the held-out gate was never reached. Full result in [Result](#result) below.
 
-The flow has never been executed in this folder: no variants were collected, no model was trained, and `dsb_bench` has only been smoke-tested (one scene, tiny pose sets, the committed fixture model) outside the output tree.
+The flow was built on 2026-10-30. Before the full run, `dsb_bench` had only been smoke-tested (one scene, tiny pose sets, the committed fixture model) outside the output tree.
 
 ## Idea
 
@@ -67,7 +67,7 @@ Per (scene, entrant): `C_ray` and `C_cull` (mean over the P_E poses, served tree
 
 - Units: one row per held-out scene. Each row carries the pooled ray reduction (ratio of sums, `1 - sum E2 / sum E0` over S08-S10) plus that scene's ray and cull ratios; a scene passes when all three criteria hold; the gate needs every scene to pass (`GateSpec`, quantifier `every`, `min_units = 3`).
 - Reported, not gated: E1 vs E0 (headroom), how much of that headroom E2 recovers, **E2 vs E3** (if E2 is within 1 % of E3 the verdict carries a REVIEW note "model adds nothing over the fixed heuristic"), train-scene numbers S01-S07, E2 per seed, scene-start time, memory (7 trees vs 1), the scripted paths.
-- The gate wording differs from the plan's sentence in two places only: it names "the mean over the three training seeds", and it says "on every held-out scene" (the quantifier `GateSpec` needs to quote). Meaning is unchanged. Owner confirmation requested before the first full run.
+- The gate wording differs from the plan's sentence in two places only: it names "the mean over the three training seeds", and it says "on every held-out scene" (the quantifier `GateSpec` needs to quote). Meaning is unchanged. Owner confirmation was requested before the first full run.
 - Integrity C6 will show REVIEW "baseline nested in the model's choices": Model D can output `{Sah, alpha 0, leaf 4}`, which is the static tree. This is declared on purpose.
 
 ## Run
@@ -82,7 +82,7 @@ Needs `build\bin\dsb_collect.exe` and `build\bin\dsb_bench.exe` (`cmake --build 
 
 Stages: `build_check` -> `collect_train_variants` -> `collect_benchmark` (S01-S07 in `benchmark.nospdsb`, S08-S10 in `heldout.nospdsb`, which training never opens) -> `gate0` -> `train` (3 seeds; rows whose scene id ends in `@E` are ignored by the trainer) -> `export` -> `bench` -> `summary`.
 
-Outputs: `playground/_output/34_directional_scene_buckets/<mode>/`; the full run copies the summary and the bench CSVs to `.ignore/benchmark_results/directional_scene_buckets/` (acceptance 6).
+Outputs: `playground/_output/34_directional_scene_buckets/<mode>/`. The full run is meant to copy the summary and the bench CSVs to `.ignore/benchmark_results/directional_scene_buckets/` (acceptance 6). That folder did not exist when this was checked, and the run stopped at Gate 0, so no summary was written.
 
 ## Decisions made while building (flagged for the owner)
 
@@ -95,3 +95,7 @@ Outputs: `playground/_output/34_directional_scene_buckets/<mode>/`; the full run
 7. **Pose seeds:** `P_L` uses seed 1001 and `P_E` seed 2002 (`DsbCollect.hpp`), not the plan's original 1 and 2. They are still disjoint.
 8. **No `dsb_scene_start` tool:** the plan listed one, but `dsb_bench` already exercises `RunSceneStart` end to end, so it was dropped from the build.
 9. **Held-out layout seeds** are 9000008-9000109, above the variants' floor of 9,000,000 and checked by `dsb_collect`'s test (changed 2026-11-02, before any collection).
+
+## Result
+
+Full run, 2026-11-06: **FAIL, exit 4, at Gate 0 ("NOTHING TO LEARN").** E1 (direct-optimized buckets) improved the pooled mean ray composite on S01-S07 by 1.05 %, against the 5 % needed. Per scene the improvement ranged from -3.5 % (S04) to +2.9 % (S05). No model was trained, so E2 and the held-out gate on S08-S10 were not measured. The verdict is `playground/_output/34_directional_scene_buckets/full/verdict.json`.

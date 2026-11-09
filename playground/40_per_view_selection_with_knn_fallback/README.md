@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, not run (2026-11-04).** The flow, unit tests and a quick smoke run exist. No full run has happened, and nothing below is a result of this idea.
+**Status: full run done 2026-11-07, FAIL 0/6 units.** The flow, unit tests and a quick smoke run were built on 2026-11-04. The result is in Results below.
 
 ## Idea
 
@@ -55,7 +55,7 @@ These points came from checking the proposal against the repository on 2026-11-0
 - **Idea 29's gate FAILED on 2026-11-03: no threshold was feasible on its calibration set, so its signal is not calibrated.** The plan wanted that signal calibrated first, and it is not. This flow uses none of idea 29's thresholds. It computes the same three signals on the sidecar's entrant costs, because idea 29 works on plane-bin cost vectors, and fits its own thresholds with idea 29's unchanged `fit_gate.py`. A tier with no feasible threshold never fires, and the report says so.
 - **The safe default is uniform-grid, not the axis-split baseline.** Costs here are on idea 14's scale, where the global best is uniform-grid. Axis-split is not one of the entrants that win.
 - **A same-mesh firing rate says little about idea 17.** To serve as that diagnostic, the selector must also run on other meshes, so that arm is reported and not gated.
-- **Idea 46's full run (2026-11-04) leaves little room on interleaved views.** Its plain CE selector reaches 0.9575-0.9580 of the global best against an oracle of 0.9565, so a fallback has about 0.1 % to win there and the gate's second criterion is hard to meet. On the cap fold, always using flatbvh-sah already gives 0.919 of the global best, so that fold's global-best criterion is easy for any tier that fires. The default entrant is picked on the training views, though, and there it is uniform-grid.
+- **Idea 46's full run (2026-11-04) leaves little room on interleaved views.** Its plain CE selector reaches 0.9575-0.9580 of the global best against an oracle of 0.9565, so a fallback has about 0.1 % to win there and the gate's second criterion is hard to meet. On the cap fold, always using flatbvh-sah already gives 0.919 of the global best, so that fold's global-best criterion is easy for any tier that fires. The default entrant is picked on the training views, though, and there it is uniform-grid. Idea 46's verdict of 2026-11-07 (`playground/_output/46_per_view_selection_regret_loss/full/verdict.json`) is later and differs: its regret arm reaches 0.9451-0.9459 of the global best on interleaved views and 1.0015-1.0024 of its CE arm, so the figures above are from the 2026-11-04 run.
 - **An infeasible tier can decide a unit.** If neither tier is feasible, the policy is the default entrant: its ratio to the global best is about 1.0, which fails the 0.985 criterion. `fit_gate.py` needs at least 99 accepted non-flat views.
 
 ## Gate (declared before any result; rule 4)
@@ -101,4 +101,4 @@ playground\40_per_view_selection_with_knn_fallback\run_all.bat            rem fu
 
 ## Results
 
-None. The idea has not had a full run. A quick run never reaches a tier: its calibration folds are smaller than the 99 views `fit_gate.py` needs, so it only proves the wiring. The tests cover the tiers on fixtures.
+Full run, 2026-11-07: **FAIL**, 0/6 units (`verdict.json`). The policy chose the global best entrant on every held-out view, so the selector and kNN tiers never fired in the scored result. A quick run never reaches a tier: its calibration folds are smaller than the 99 views `fit_gate.py` needs, so it only proves the wiring. The tests cover the tiers on fixtures.

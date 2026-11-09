@@ -33,7 +33,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: built 2026-11-04, no full run.** The flow, the `x41_memory_tree` tool and the tests exist and a `--quick` run proves the wiring. Nothing below is a result. The full run waits for the owner to confirm the gate (`recursive-node-wise-with-memory-run`).
+**Status: full run done 2026-11-05, stopped at the pre-check (FAIL).** The flow, the `x41_memory_tree` tool and the tests were built on 2026-11-04. The result is in Results below.
 
 ## Idea
 
@@ -120,4 +120,4 @@ Tests: `ctest --test-dir build -L x41` runs the C++ suite and `tests/` (pytest).
 
 ## Results
 
-None. The idea has not had a full run.
+Full run, 2026-11-05: **FAIL**, stopped at the pre-check. The measured-residual upper bound (M3 / M0) was 0.99576, 0.99956 and 0.99509 on seeds 1337, 7 and 42, none under the 0.99 bar. The flow stops there by its own rule, so M1 and M2 were not trained and the verdict has no passed/total.

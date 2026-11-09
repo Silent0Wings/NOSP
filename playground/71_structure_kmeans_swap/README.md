@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, NOT RUN (2026-11-08).** The flow and its tests are written. Nothing has been run, so no number exists for this idea. Quick runs prove the wiring and are never a result.
+**Status: RUN (2026-11-08), FAIL 1/3.** The flow and its tests are written. The result is in the outcome below. Quick runs prove the wiring and are never a result.
 
 ## Idea
 

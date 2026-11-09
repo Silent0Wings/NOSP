@@ -37,9 +37,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 **Outcome (2026-11-09):** old verdict none; new verdict **FAIL 8/9**: passes eight meshes and fails curved_torus at 1.0045 (CI upper 1.0078). Cost / default SAH on the cap: 0.955 to 0.996 on the other eight, and 0.9187 on crytek_sponza. Path: `playground/_output/73_direction_distance_table/full/verdict.json`. Details: `.ignore/implementation/plan_enhance_top_ideas.md`.
 
-**Outcome:** none yet. This is a counted-cost comparison, not a timing claim.
+This is a counted-cost comparison, not a timing claim.
 
-**Status: BUILT, not yet run.** `run_all.bat` runs the whole flow. Quick runs (the three cheapest meshes) prove the wiring and never decide.
+**Status: RUN (2026-11-09), FAIL 8/9.** `run_all.bat` runs the whole flow. Quick runs (the three cheapest meshes) prove the wiring and never decide.
 
 ## Idea
 

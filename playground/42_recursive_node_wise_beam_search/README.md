@@ -33,7 +33,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: built 2026-11-04, no full run.** The flow and the tests exist and a `--quick` run proves the wiring. Nothing below is a result. The full run waits for the owner to confirm the gate.
+**Status: full run done 2026-11-05, FAIL 0/3 units.** The flow and the tests were built on 2026-11-04, and a `--quick` run proved the wiring. The result is in Results below.
 
 ## Idea
 
@@ -120,4 +120,4 @@ Tests: `tools\training\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 
 ## Results
 
-None. The idea has not had a full run.
+Full run, 2026-11-05: **FAIL**, 0/3 seeds. The beam's best tree (B1, k = 3, chosen by measured cost) cost 0.9848, 0.9905 and 0.9880 of the greedy tree on seeds 1337, 7 and 42, against a bar of 0.98. Parity found no mismatches, and the k = 3 beam traced 27 trees per view.

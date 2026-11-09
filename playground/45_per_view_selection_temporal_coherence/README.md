@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, not run (2026-11-04).** The flow, unit tests and a quick smoke run exist. No full run has happened, and nothing below is a result of this idea.
+**Status: full run done 2026-11-07, FAIL (stopped at the pre-check).** The flow, unit tests and a quick smoke run were built on 2026-11-04. The result is in Results below.
 
 ## Idea
 
@@ -82,7 +82,7 @@ All are stated in `configs/paths.json`, recorded before the first full run. They
 
 | Choice | Value | Why |
 |---|---|---|
-| Selector arm | `ce` | As in ideas 40 and 44. Idea 46 measured CE cheaper than regret on every seed x split. |
+| Selector arm | `ce` | As in ideas 40 and 44. Idea 46 measured CE cheaper than regret on every seed x split. Its verdict of 2026-11-07 gives regret / CE 1.0 on the cap fold, so the two tie there. |
 | Training views | every orbit view | The paths are the test here, so holding orbit views back would only weaken the selector. |
 | Frames, held-out runs, seed block | 720, 32, from 20000 | Idea 26's. |
 | Tuning set | the three nominal paths | The plan says one path set, scored on held-out perturbed runs. |
@@ -113,4 +113,4 @@ playground\45_per_view_selection_temporal_coherence\run_all.bat --quick    rem s
 
 ## Results
 
-None. The idea has been built, but no full run has happened.
+Full run, 2026-11-07: **FAIL**, stopped at the pre-check. The raw selector switched on 0.00245 of the held-out frames, below the 5 % bar, so the flow reported "nothing to learn" and scored no schedule. The verdict has no passed/total.

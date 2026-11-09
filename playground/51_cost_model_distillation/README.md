@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, no full run yet (2026-11-04).** `run_all.bat` runs the whole flow. Quick runs prove the wiring and are never a result.
+**Status: full run done 2026-11-05, FAIL 2/6 units.** `run_all.bat` runs the whole flow. The result is in Results below. Quick runs prove the wiring and are never a result.
 
 ## Idea
 
@@ -130,4 +130,4 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\51_cost_model_disti
 
 ## Results
 
-None. The idea has not had a full run.
+Full run, 2026-11-05: **FAIL**, 2 of 6 seed x split units. Speedup passed on all six (about 5,300-6,300 x). The surrogate's eta passed on interleaved seeds 1337 (0.560) and 7 (0.5245). It missed on interleaved seed 42 (0.498) and on all three cap_holdout splits (-0.242 to 0.099). The classifier's eta was 0.72-0.76 on the interleaved folds and 0.16-0.18 on cap_holdout, reported and not gated.

@@ -36,9 +36,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: declared, flow written, NOT RUN.**
+**Status: full run done (2026-11-05), FAIL 0/6 units.** The full result is in [Results](#results) below.
 
-Smoke runs (`run_all.bat --quick`) prove the wiring only (PLAYGROUND_RULES rule 5). No number in this folder is a result yet.
+Smoke runs (`run_all.bat --quick`) prove the wiring only (PLAYGROUND_RULES rule 5).
 
 - **Idea:** a variant of [idea 32](../32_onion_knn_prototype_solver/README.md). Idea 32 keeps as many anchors as its lossless rule needs. This one clusters the anchors' measured cost vectors with k-medoids at a fixed budget K, then answers queries with the same plane cache: a hit reuses a plane with no inference, a miss falls through to ONNX.
 - **Plan:** [`.ignore/implementation/plan_onion_kmedoids_prototype_solver.md`](../../.ignore/implementation/plan_onion_kmedoids_prototype_solver.md)
@@ -99,7 +99,7 @@ This is idea 32's gate without the lossless criterion, which a fixed K cannot pr
 ```bat
 playground\36_onion_kmedoids_prototype_solver\run_all.bat --quick    rem smoke run: wiring only, never a verdict
 playground\36_onion_kmedoids_prototype_solver\run_all.bat --list     rem stages and resume status
-playground\36_onion_kmedoids_prototype_solver\run_all.bat            rem full run
+playground\36_onion_kmedoids_prototype_solver\run_all.bat            rem full run (done 2026-11-05, see Results)
 ```
 
 Requires `build\bin\nosp_onion_kmedoids.exe` and `build\bin\nosp_knn_prototype.exe`. Tests: `ctest -L onionkm`.
@@ -108,4 +108,4 @@ Requires `build\bin\nosp_onion_kmedoids.exe` and `build\bin\nosp_knn_prototype.e
 
 ## Results
 
-None yet.
+Full run, 2026-11-05: **FAIL, 0/6 units pass** (exit 4). The worst unit had a non-flat hit rate of 0.0 (limit 0.35), and the worst path skip gain was -80.33 pp (limit 10 pp). The chosen solvers had a mean of 368.5 prototypes. The summary is `playground/_output/36_onion_kmedoids_prototype_solver/full/06_gate/reports/kmedoids_prototype_summary.md`.

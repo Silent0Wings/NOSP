@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, not yet run in full (2026-11-04).** The flow, its tests and a `--quick` wiring run exist. There is no full run, so nothing below is a result of this idea. Numbers quoted from other ideas are their recorded outputs.
+**Status: full run done 2026-11-05, FAIL 0/5 units.** The flow, its tests and a `--quick` wiring run were built on 2026-11-04. The result is in Results below. Numbers quoted from other ideas are their recorded outputs.
 
 ## Idea
 
@@ -72,7 +72,7 @@ The plan does not settle these, and each could shape the result. They are record
 
 - **Idea 17 already is this idea, for a root predictor, and failed** (LOMO eta_pooled -4.08, cost ratio 1.19, 0/5 folds). What is new here is the base: idea 09's node model already receives `g_local`.
 - **Five meshes give four training meshes per fold**, too few to learn an embedding. v1 uses hand-built descriptors only. The model sees four descriptor values, so a descriptor can act as a mesh name during training.
-- **The control has already failed.** Idea 50's full run on 2026-11-04 ended FAIL, 3/15 units, with up to 5.65 x heuristic on `elongated_diagonal`. This gate also asks every mesh to beat its heuristic, so a descriptor would have to fix that as well as add a gain.
+- **The control has already failed.** Idea 50's full run on 2026-11-05 ended FAIL, 3/15 units, with up to 5.65 x heuristic on `elongated_diagonal`. This gate also asks every mesh to beat its heuristic, so a descriptor would have to fix that as well as add a gain.
 - **A gain has to be read against the seed noise.** Idea 50's recorded full run has bunny at 0.968-1.250 x heuristic by seed, and its total cost over all folds moves by 21.5% between seeds, against this gate's 1% gain. The report prints the spread of this run's own control next to every gain and says when a gain is inside it. The arms share starting weights, which may reduce the noise in a seed's paired ratio; that is not measured yet. The spread decides nothing, and the gate is unchanged.
 - **The all-folds ratio is mostly bunny.** It sums raw costs, and in idea 50's recorded full run bunny is 70.9% of that sum. The report shows each mesh's share and each mesh's own ratio.
 - **Two tools, two meanings of cost.** The gate is `nosp_recursive_eval`: the arm's depth-2 tree and the heuristic's, stopped at depth 2. The SAH lines are `nosp_pred_eval`: the predicted levels with SAH below them, against plain SAH, as a forensic run because a held-out mesh is by design not what the model trained on. The two do not compare, and the report names the scorer of every table. **A PASS here does not mean beating SAH.** Idea 50's arm measured 1.02-1.84 x SAH that way.
@@ -93,7 +93,8 @@ At 240 views the integrity check will report REVIEW (240 < 256), as it does for 
 
 ## Depends on
 
-- Idea 50 built and run (imports `lomo_protocol.py`): done 2026-11-04, FAIL 3/15, integrity REVIEW at 240 views.
+- Idea 50 built and run (imports `lomo_protocol.py`): done 2026-11-05, FAIL 3/15, integrity REVIEW at 240 views.
+- `geometry_descriptors.py` is the repository's `scripts/geometry_descriptors.py`, not a file in this folder.
 
 ## Run
 
@@ -110,4 +111,4 @@ tools\training\.venv\Scripts\python.exe -m pytest playground\49_mesh_embedding_c
 
 ## Results
 
-None. The idea has not been run in full. Quick runs prove wiring and are not results (rule 5).
+Full run, 2026-11-05: **FAIL**, 0/5 held-out meshes. Only high_depth_complexity passed the heuristic bar, at 0.823 (pooled over seeds). The other four meshes were 1.10-2.45 x heuristic. The no-descriptor criterion failed for every mesh: the all-folds conditioned / no-descriptor ratio was 1.236, so the descriptor made the model worse, and the change (-0.236) lies inside the no-descriptor seed spread of 0.215. Quick runs prove wiring and are not results (rule 5).

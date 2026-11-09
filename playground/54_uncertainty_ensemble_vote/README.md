@@ -35,7 +35,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: built 2026-11-04, no full run.** The flow and the tests exist and a `--quick` run proves the wiring. Nothing below is a result. The full run waits for the owner to confirm the gate (`uncertainty-ensemble-vote-run`).
+**Status: FAIL 0/3 (full run 2026-11-05).** Every ensemble missed the 0.99 member ratio (0.9929, 0.9908 and 0.9969). The heuristic ratio and the sweep rate passed. The flow and the tests exist, and a `--quick` run proves only the wiring.
 
 ## Idea
 
@@ -107,7 +107,7 @@ Proposed. Thresholds are the agent's and await owner confirmation. Also declared
 ```bat
 cmake --build build --target uev_node_sweep
 playground\54_uncertainty_ensemble_vote\run_all.bat --quick    rem smoke run, never a verdict
-playground\54_uncertainty_ensemble_vote\run_all.bat            rem full run: 9 models; deferred, see the backlog
+playground\54_uncertainty_ensemble_vote\run_all.bat            rem full run: 9 models; run 2026-11-05
 ```
 
 ## Tests
@@ -119,4 +119,9 @@ ctest --test-dir build -L uev
 
 ## Results
 
-None. The idea has been built and smoke-tested, not run.
+Full run 2026-11-05: FAIL 0/3 (`playground/_output/54_uncertainty_ensemble_vote/full/verdict.json`).
+
+- Vote-plus-sweep / mean member, gate <= 0.99: E1 0.9929, E2 0.9908, E3 0.9969. All three fail.
+- Vote-plus-sweep / depth-2 heuristic, gate < 1: 0.9873, 0.9883, 0.9935. Pass.
+- Sweep rate, gate <= 0.2: 0.158, 0.167, 0.067. Pass.
+- Vote-plus-sweep / SAH, reported only: 1.0139, 1.0150, 1.0203. The verdict's detail gives the member spread (training noise) as 0.0037, 0.0071 and 0.0023.

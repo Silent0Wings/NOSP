@@ -36,7 +36,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: IMPLEMENTED, full run pending (2026-11-04).** The tools, unit tests and flow exist, and `run_all.bat --quick` runs end to end. That smoke run proves the wiring only (rule 5). No full run has happened, so nothing below is a result. The gate has not been confirmed by the owner, so its first verdict will be provisional.
+**Status: full run done (2026-11-05), FAIL 0/6 scenes.** The tools, unit tests and flow were implemented 2026-11-04, and `run_all.bat --quick` runs end to end. That smoke run proves the wiring only (rule 5). The full result is in [Results](#results) below. The owner has not confirmed the gate, so this verdict is provisional.
 
 ## Idea
 
@@ -87,7 +87,7 @@ ctest --test-dir build -L pivb
 | `bench` | `pivb_bench`: all seven entrants on identical frames along four scripted paths. A parity miss is an `ERROR` | `02_bench/bench/`: `bench.csv`, `bench.json`, `bench.md`, `bench_timing.json` |
 | `gate` | the one deciding stage | `03_gate/reports/summary.md` |
 
-Full runs also copy the summary, CSVs and bucket files to `.ignore/benchmark_results/per_instance_view_bucket/`. Quick runs never publish.
+Full runs also copy the summary, CSVs and bucket files to `.ignore/benchmark_results/per_instance_view_bucket/`. That folder did not exist when the 2026-11-05 run was checked. Quick runs never publish.
 
 The report states next to the verdict how to read it: E1 beating E0 but not C1 is a FAIL that points at one generally better tree; E1 within 1 % of C2 means the angle mapping adds nothing (`REVIEW`, never changes the verdict); a near-zero view-table ceiling means the mesh has no view dependence to exploit.
 
@@ -95,4 +95,4 @@ The report states next to the verdict how to read it: E1 beating E0 but not C1 i
 
 ## Results
 
-None. The run is tracked by `per-instance-view-bucket-run`, which asks the owner first.
+Full run, 2026-11-05: **FAIL, 0/6 held-out scenes pass** (exit 4). Pooled over the six scenes, E1 cost 2.60 % more ray work than the shared SAH tree (E0), against the 5 % reduction needed. Against the best single variant (C1), E1 was 1.95 % better, which meets the 1 % bar. The verdict is provisional because the owner has not confirmed the gate. The report is `playground/_output/37_per_instance_view_bucket/full/03_gate/reports/summary.md`. The verdict also carries a REVIEW: the view-table ceiling is below 1 % on bunny and curved_torus.

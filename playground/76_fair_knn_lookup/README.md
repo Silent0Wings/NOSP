@@ -37,9 +37,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 **Outcome (2026-11-09):** old verdict none; new verdict **FAIL 8/9**: cost / default SAH 0.9179 to 0.9950 on eight meshes, and 1.0020 on curved_torus (CI upper 1.0052). Against the classifier on the same views, the lookup is 0.989 to 1.003 per mesh, with no model. Path: `playground/_output/76_fair_knn_lookup/full/verdict.json`. Details: `.ignore/implementation/plan_enhance_top_ideas.md`.
 
-**Status: BUILT, not yet run.** `run_all.bat` runs the whole flow. Quick runs prove the wiring and are never a result.
+**Status: RUN (2026-11-09), FAIL 8/9.** `run_all.bat` runs the whole flow. Quick runs prove the wiring and are never a result.
 
-**Outcome:** none yet. The plan states the expected result before any run: the "every mesh" rule makes FAIL likely, because the measured cap oracle is below 1 on every mesh (curved_torus 0.9959, elongated_diagonal 0.9928) and selectors capture 17 to 40 % of it.
+**Prediction (before the run):** the plan expected FAIL, because the "every mesh" rule makes FAIL likely. The measured cap oracle is below 1 on every mesh (curved_torus 0.9959, elongated_diagonal 0.9928) and selectors capture 17 to 40 % of it.
 
 ## Idea
 

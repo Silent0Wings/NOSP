@@ -33,7 +33,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, no full run yet (2026-11-04).** The flow, its C++ tool and its tests exist; `--quick` proves the wiring only. There is no result yet. The gate below is provisional: its thresholds await owner confirmation.
+**Status: full run done (2026-11-05), FAIL at the pre-check ("nothing to learn").** The label-tree oracle gain of per-view family choice was 0.011 % on training views, below the 2 % needed. The flow stopped there, so no model was trained and the A1 vs A0 gate was not measured. The flow was built 2026-11-04. Its gate is provisional, awaiting owner confirmation. Full result in [Results](#results) below.
 
 ## Idea
 
@@ -102,4 +102,4 @@ Tests: `ctest --test-dir build -L x38` runs the C++ suite and `tests/` (pytest).
 
 ## Results
 
-None. The idea has not had a full run.
+Full run, 2026-11-05: **FAIL, exit 4, stopped at the pre-check.** The label-tree oracle gain of per-view family choice was 0.011 %, against the 2 % needed. On the training views, the axis family was best on 177 views, the camera-frame family on 1, the pca family on 2, and the view-depth family on none. The verdict is `playground/_output/38_recursive_node_wise_with_view_selection/full/verdict.json`. No `reports/` summary exists, because the flow stopped before the summary stage.

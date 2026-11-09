@@ -35,9 +35,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: flow written, not run: full run pending owner gate confirmation and a quiet machine.**
+**Status: full run done (2026-11-05), FAIL 0/6 units.** The gate numbers were still PROPOSED (owner confirmation pending, see Gate). The full result is in [Results](#results) below.
 
-Smoke runs (`run_all.bat --quick`) prove the wiring only (PLAYGROUND_RULES rule 5). No number in this folder is a result yet.
+Smoke runs (`run_all.bat --quick`) prove the wiring only (PLAYGROUND_RULES rule 5).
 
 - **Idea:** kNN as a *validity signal*, not as the planner. Three cheap signals computed from neighbours' measured cost vectors (`s_dist`, `s_margin`, `s_agree`) decide whether a proposed split plane can be accepted or must be re-inferred.
 - **Plan:** [`.ignore/implementation/plan_knn_confidence_gate.md`](../../.ignore/implementation/plan_knn_confidence_gate.md) (family C, backlog idea 29)
@@ -64,7 +64,7 @@ Per unit (one seed x one split) the criteria are:
 
 Flat poses (headroom < 0.5 %, `flat_live`) are excluded from the gate's precision and coverage (plan D5). All-pose numbers are reported next to them.
 
-Owner confirmation of these numbers is still required before the full run (plan Stage 0 Item 1).
+Owner confirmation of these numbers was still pending when the full run was made (plan Stage 0 Item 1).
 
 ---
 
@@ -133,7 +133,7 @@ verdict.json, state.json    (mode root)
 ```bat
 playground\29_knn_confidence_gate\run_all.bat --quick    rem smoke run: wiring only, never a verdict
 playground\29_knn_confidence_gate\run_all.bat --list     rem stages and resume status
-playground\29_knn_confidence_gate\run_all.bat            rem full run (not yet authorised, see Status)
+playground\29_knn_confidence_gate\run_all.bat            rem full run (done 2026-11-05, see Results)
 ```
 
 Requires `build\bin\nosp_knn_confidence.exe` and `build\bin\nosp_validity_heatmap.exe`. If either is missing the flow stops INCOMPLETE (exit 3) in stage 01, before any dataset is generated.
@@ -148,4 +148,4 @@ python -m pytest tools\training\tests\test_knn_fit_gate.py
 
 ## Results
 
-None yet. The first full result goes here, with its verdict and `reports/` link, once the owner has confirmed the gate numbers and the run is done on a quiet machine.
+Full run, 2026-11-05: **FAIL, 0/6 units pass** (exit 4). Every seed x split must meet all three criteria, and none did. The summary is `playground/_output/29_knn_confidence_gate/full/07_gate/reports/knn_confidence_summary.md`. Parity mismatches (G1): 0.

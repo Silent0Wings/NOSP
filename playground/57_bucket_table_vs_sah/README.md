@@ -35,14 +35,14 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, no full run yet (2026-11-06).** `run_all.bat` runs the whole flow and collects three new datasets. Quick runs prove the wiring and are never a result.
+**Status: FAIL 2/3 (full run 2026-11-06).** `run_all.bat` runs the whole flow and collects three new datasets. Quick runs prove the wiring and are never a result.
 
 ## Idea
 
 The bucket-table lead (`.ignore/benchmark_results/buckets_table_2026-11-05/`) cached 10 axis-plane trees on the bunny and switched between them by camera direction, with no inference and no rebuild. On the six replay paths it measured 0.987-0.998 x SAH (mean of per-frame ratios). That was one mesh and one seed, with no CI and no gate, so it is a lead and not a verdict. This idea runs the same recipe, untuned, on three meshes the lead never saw, and gates them against SAH and against the best single tree.
 
 - **Plan:** [`plan_bucket_table_vs_sah.md`](../../.ignore/implementation/plan_bucket_table_vs_sah.md)
-- **Backlog:** `cached-partition-buckets` in `.ignore/todo/todo.md` (the lead's entry; this idea has no entry of its own yet)
+- **Backlog:** `cached-partition-buckets` in `.ignore/todo/todo.md` (the lead's entry; this idea's own entry is `bucket-table-vs-sah-idea`)
 - **Rules:** [`../PLAYGROUND_RULES.md`](../PLAYGROUND_RULES.md)
 
 ## Gate (declared before any run; rule 4)
@@ -114,4 +114,4 @@ tools\training\.venv\Scripts\python.exe -B -m pytest playground\57_bucket_table_
 
 ## Results
 
-None. The idea has not had a full run.
+Full run 2026-11-06: FAIL 2/3 (`playground/_output/57_bucket_table_vs_sah/full/verdict.json`). dragon_res4 and dragon_res3 passed all three criteria. Suzanne failed the single-tree criterion: bucket / best single was 1.00164 (CI upper 1.00323), so its table was slightly worse than one tree. Bunny is reported only: bucket / SAH 0.9931.

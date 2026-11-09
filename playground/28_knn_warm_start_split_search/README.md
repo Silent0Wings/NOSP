@@ -36,7 +36,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: code complete, not yet run.** Smoke runs (`run_all.bat --quick`) prove the wiring only (PLAYGROUND_RULES rule 5). No number in this folder is a result yet. The gate is PROPOSED: owner confirmation pending (plan Stage 0 Item 1).
+**Status: full run done (2026-11-05), FAIL 0/6 units.** Smoke runs (`run_all.bat --quick`) prove the wiring only (PLAYGROUND_RULES rule 5). The full result is in [Results](#results) below. The gate is PROPOSED: owner confirmation pending (plan Stage 0 Item 1).
 
 - **Plan:** [`.ignore/implementation/plan_knn_warm_start_split_search.md`](../../.ignore/implementation/plan_knn_warm_start_split_search.md), backlog idea 28, kNN family variant B.
 - **Rules:** [`../PLAYGROUND_RULES.md`](../PLAYGROUND_RULES.md)
@@ -94,7 +94,7 @@ Requires `build\bin\nosp_knn_warm_start.exe`. Without it the flow stops INCOMPLE
 
 Exit codes: 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 environment missing.
 
-## Open points (read before the first full run)
+## Open points (written before the first full run; the run is done, see Results)
 
 - **held_out_seed split replaced by a spatial cap (owner decision 2026-10-16).** The datagen seed is provenance only (plan_knn_active_labelling D6: `OrbitParamsFor` ignores `config.seed`), so a seed s → s+1 split would query poses the index already holds. The `cap` split holds out a 30° direction cap instead; its size (about 7 % of a uniform sphere) and axis are flow params (`cap_deg`, `cap_axis`) and have not been checked against the real pose distribution yet.
 - **Gate units.** For the same reason the three seed datasets probably hold identical poses, so the 3 seeds × 2 splits = 6 units are not 6 independent samples; the first full run should confirm or refute this (compare the seed datasets' poses).
@@ -103,4 +103,4 @@ Exit codes: 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 environment missing.
 
 ## Results
 
-None yet. The first full result goes here, with its verdict and `reports/` link, once the owner has confirmed the gate and the run is done on a quiet machine.
+Full run, 2026-11-05: **FAIL, 0/6 units pass** (exit 4). Every seed x split must pass all four criteria, and none did. The summary is `playground/_output/28_knn_warm_start_split_search/full/06_gate/reports/warm_start_summary.md`.

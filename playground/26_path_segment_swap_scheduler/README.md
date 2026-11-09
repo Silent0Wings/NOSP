@@ -34,9 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: NOT RUN YET — implementation only (2026-10-16); run is tracked by the todo entry `path-segment-swap-scheduler-run`.**
-
-No data has been collected, no tool has been run and no model has been trained in this folder. Nothing in this README is a result.
+**Status: FAIL (full run 2026-11-05, stopped at Gate 1).** The flow ran the headline path (bunny great circle) through Gate 1 and stopped. Gate 1 passed only at lambda 0 (the free-swap control), not at the headline lambda 1, so no model was trained and Gate 2 was not run. The numbers are in `_output/26_path_segment_swap_scheduler/full/verdict.json`. The earlier text in this section, written 2026-10-16 before any run, is out of date. Run tracking: todo entry `path-segment-swap-scheduler-run`.
 
 ## Idea
 
@@ -174,4 +172,4 @@ The export and training commands use the flow's interpreter (`fc.PY`, which the 
 
 ## Latest result
 
-None. **NOT RUN YET.** Implementation only (2026-10-16). When a run exists, its numbers go here with the mode, the power state and the verdict, and only full-mode results count.
+Full run 2026-11-05: **FAIL**, exit 4, stopped at Gate 1. At the headline lambda 1 (great circle, H = 8, K = 5, N = 64), the oracle beats the best single tree by 10.90 % (R1) and 9.96 % (R2), but is 4.60 % (R1) and 5.01 % (R2) worse than the whole-path tree. Lambda 0 is the only passing lambda, and it cannot authorize training. When a run exists, its numbers go here with the mode, the power state and the verdict, and only full-mode results count.

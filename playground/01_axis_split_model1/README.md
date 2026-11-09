@@ -33,6 +33,8 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 **Status: CLOSED 2026-10-09 — M2 FAIL. Frozen: do not modify; re-run to reproduce.**
 
+**Re-run 2026-11-05:** FAIL 0/6 (`playground/_output/01_axis_split_model1/full/verdict.json`). The figures under "Result" are from the 2026-10-09 run.
+
 **Idea:** from a camera pose, predict ONE root split plane: which world axis
 (X/Y/Z) and where along it. SAH builds everything below that plane.
 
@@ -47,7 +49,7 @@ run_all.bat --dataset P     skip generation, use an existing .nospds
 
 Steps: dataset → headroom audit → train → export predictions → `nosp_eval`
 (M2 gate) → summary → diagnostics (kNN baseline, alternative encoding).
-Results: `reports/m2_gate_summary.md` and `reports/verdict.json`. Everything is written inside this folder.
+Results: `playground/_output/01_axis_split_model1/full/` (`verdict.json`, `07_summary/m2_gate_summary.md`). The `reports/verdict.json` in this folder is an old 2026-10-09 ERROR record; do not cite it.
 
 **Gate:** M2, mean eta >= 0.85 (`nosp_eval`) on every seed x split.
 Exit code: **0 PASS / 4 FAIL / 1 ERROR** (see `../PLAYGROUND_RULES.md`). The
@@ -73,7 +75,7 @@ Exit code: **0 PASS / 4 FAIL / 1 ERROR** (see `../PLAYGROUND_RULES.md`). The
 | `docs/` | snapshot copies of the two plans (originals in `.ignore/implementation/`) |
 | `docs/reference_2026-10-09/` | the original full-run results, architecture write-up, run manifest |
 | `data/`, `runs/` | generated, git-ignored |
-| `reports/` | generated results |
+| `reports/` | old 2026-10-09 output (an ERROR verdict); current results are under `playground/_output/` |
 
 Shared engine code (`tools/training/nosp_train/`, `dataset_preprocessor.py`,
 the C++ tools in `build/bin/`) is used in place, not copied: it is shared by

@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: FAIL (full run 2026-10-18, measured, 2/6 pairs).** Only k2/W_cull and k4/W_cull survive. Output: `playground/_output/11_partitioner_gradient_mesh_chunks/full/`.
+**Status: FAIL (full run 2026-11-05, measured, 2/6 pairs).** Only k2/W_cull and k4/W_cull survive. Output: `playground/_output/11_partitioner_gradient_mesh_chunks/full/`.
 
 > **VOID (2026-10-16): this PASS contradicts the declared gate.** The gate says "for every K in {2,3,4} and both workloads"; only 3 of the 6 pairs survived (k2/W_ray, k2/W_cull, k4/W_cull), so under the declared gate the 2026-10-09 full result is a **FAIL**. It came from the old any-pair decision code (since replaced by `GateSpec(every, K x workload)`), and its verdict also predates the integrity check (no provenance). Do not cite the text below as a result.
 
@@ -73,6 +73,8 @@ Evaluated over 384 poses across 6 depth levels:
 **Gate 1 Verdict (2026-10-09, VOID — see the banner above):** ~~PASS (exit 0)~~ — a FAIL under the declared "every pair" gate
 - 3/6 pairs survive (cleared $\ge 1\%$ net gain: k2/W_ray, k2/W_cull, k4/W_cull).
 - Workload recommendation: `W_cull`.
+
+**Current run (2026-11-05, `verdict.json`):** FAIL, 2/6 pairs survive, k2/W_cull and k4/W_cull. Pooled net oracle gains: k2 W_ray 0.0072 %, k2 W_cull 0.8274 %, k3 W_ray 0.0144 %, k3 W_cull 0.8039 %, k4 W_ray 0.0151 %, k4 W_cull 0.8101 %. The table above is the 2026-10-18 run, so its k2/W_ray "KEPT" row does not hold for the current run.
 
 ## What is implemented here
 

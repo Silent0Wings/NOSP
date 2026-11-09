@@ -37,9 +37,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: declared, flow written, NOT RUN; gate pending owner confirmation.**
+**Status: full run done (2026-11-05), FAIL 0/6 units.** The gate was still pending owner confirmation when the run was made. The full result is in [Results](#results) below.
 
-Smoke runs (`run_all.bat --quick`) prove the wiring only (PLAYGROUND_RULES rule 5). No number in this folder is a result yet.
+Smoke runs (`run_all.bat --quick`) prove the wiring only (PLAYGROUND_RULES rule 5).
 
 - **Idea:** condense the training anchors into a small set of outcome-space prototypes (lossless at rho >= 0.97), give each prototype a plane bin, and answer a query from the prototypes with a calibrated hit rule. A hit reuses the plane with no inference; a miss falls through to ONNX.
 - **Plan:** [`.ignore/implementation/plan_onion_knn_prototype_solver.md`](../../.ignore/implementation/plan_onion_knn_prototype_solver.md) (family A, lookup; backlog idea 32)
@@ -70,7 +70,7 @@ Flat views (headroom < 0.5 %) are excluded from the precision and hit-rate crite
 
 **Missing radius-map baseline is INCOMPLETE.** If `nosp_validity_heatmap.exe` is not built, the flow still measures the paths (without `--radius-map`), writes the report, and ends INCOMPLETE (exit 3). The radius_map arm is the baseline of the path criteria, so it cannot be replaced by a constant or a stand-in.
 
-Owner confirmation is still required before the full run (plan Stage 0 Item 1). Two readings of the path sentence were chosen for the declaration and are open for the owner:
+Owner confirmation was still pending when the full run was made (plan Stage 0 Item 1). Two readings of the path sentence were chosen for the declaration and are open for the owner:
 
 1. "on the scripted paths" is read as **every path** (a strict conjunction across the four paths), not the mean over paths.
 2. The path replay runs for **every unit** (each seed x split with its own thresholds), so that the gate is evaluated per unit. Idea 29 ran its paths on the first unit only.
@@ -138,7 +138,7 @@ verdict.json, state.json    (mode root)
 ```bat
 playground\32_onion_knn_prototype_solver\run_all.bat --quick    rem smoke run: wiring only, never a verdict
 playground\32_onion_knn_prototype_solver\run_all.bat --list     rem stages and resume status
-playground\32_onion_knn_prototype_solver\run_all.bat            rem full run (not yet authorised, see Status)
+playground\32_onion_knn_prototype_solver\run_all.bat            rem full run (done 2026-11-05, see Results)
 ```
 
 Requires `build\bin\nosp_knn_prototype.exe`. Without it the flow stops INCOMPLETE (exit 3) in stage 01, before any dataset is generated. `build\bin\nosp_validity_heatmap.exe` is optional; without it the gate ends INCOMPLETE (exit 3) in stage 06.
@@ -153,4 +153,4 @@ python -m pytest tests\playground\test_onion_knn_prototype_solver.py
 
 ## Results
 
-None yet. The first full result goes here, with its verdict and `reports/` link, once the owner has confirmed the gate and the run is done on a quiet machine.
+Full run, 2026-11-05: **FAIL, 0/6 units pass** (exit 4). The worst unit had a non-flat hit rate of 0.0 (limit 0.35), and the worst path skip gain was -80.33 pp (limit 10 pp). The summary is `playground/_output/32_onion_knn_prototype_solver/full/06_gate/reports/knn_prototype_summary.md`. The copy to `.ignore/benchmark_results/onion_knn_prototype_solver/` named in Stage 06 was not present when this was checked.

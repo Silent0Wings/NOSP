@@ -1,5 +1,15 @@
 # 09 recursive-node-wise-predictor — FROZEN INTERFACE CONTRACT
 
+> **Note, 2026-11-09:** this file is a verbatim copy of
+> `playground/09_recursive_node_wise_predictor/CONTRACT.md`, kept as the interface
+> contract for idea 59, which reuses idea 09's flow. Read "09" below as idea 09.
+> The only change in idea 59 is the view count: the full run uses 1024 views with
+> 256 held out (idea 09: 240 and 60), and the gate it declares is "for every seed:
+> pooled depth-2 model cost / pooled depth-2 heuristic cost (longest axis,
+> t = 0.5) on the held-out views < 1.0", not the depth-2 versus depth-1 gate in
+> section 0 and section 5. Current status is
+> `_output/59_recursive_node_wise_confirm/full/verdict.json`.
+
 Backlog entry: `recursive-node-wise-predictor` (`.ignore/todo/todo.md`).
 Spec: `.ignore/Spatial partitioning/view_conditioned_parameter_predictor.md` §4.2.
 Rules: `playground/PLAYGROUND_RULES.md`, `.agents/AGENTS.md`.

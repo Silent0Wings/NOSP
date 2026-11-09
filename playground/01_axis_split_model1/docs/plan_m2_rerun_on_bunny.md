@@ -2,6 +2,7 @@
 
 **Feature Name:** `m2-rerun-on-bunny`
 **Plan Status:** 🟢 Completed (2026-10-09) — measured, unconfounded result: **M2 FAIL**. See `.ignore/benchmark_results/m2_gate_bunny_summary.md`.
+**Note, 2026-11-09 (the plan below is the record as written):** `tools/training/tests/test_m2_bunny_artifacts.py`, listed under Target Files as new, is not in the repo. Idea 01's flow (`playground/01_axis_split_model1/scripts/run_flow.py`) was later re-run in full on 2026-11-05 and its verdict is still FAIL, 0/6 units. Current status: `playground/_output/01_axis_split_model1/full/verdict.json`.
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry A4
 **Depends on:** `bunny-ground-truth-dataset`, `dataset-fingerprint-chain`, `headroom-ceiling-precheck`
 **Interacts with:** `model1-offset-head-systematic-low-bias` (this plan decides whether that bias was dataset drift)

@@ -9,12 +9,12 @@
 
 | Tool / Library | Version / Branch | Purpose in NOSP | Source / Repository | License |
 |---|---|---|---|---|
-| **Raylib** | `v5.5` (master) | Windowing, input polling, immediate-mode rendering, OpenGL 3.3 pipeline, camera rig, instanced mesh submission (`DrawMeshInstanced`), and telemetry HUD. | [github.com/raysan5/raylib](https://github.com/raysan5/raylib)<br>[raylib.com](https://www.raylib.com/) | zlib/libpng |
+| **Raylib** | commit `debc1f6b` (6.5-dev), fetched by CMake FetchContent | Windowing, input polling, immediate-mode rendering, OpenGL 3.3 pipeline, camera rig, instanced mesh submission (`DrawMeshInstanced`), and telemetry HUD. | [github.com/raysan5/raylib](https://github.com/raysan5/raylib)<br>[raylib.com](https://www.raylib.com/) | zlib/libpng |
 | **Raylib-Gaussian-Splat-Demo** | `main` | Reference Raylib implementation of 3D Gaussian Splatting rendering and math (`external/Raylib-Gaussian-Splat-Demo-main`). | [github.com/Raiju-Deeq/Raylib-Gaussian-Splat-Demo](https://github.com/Raiju-Deeq/Raylib-Gaussian-Splat-Demo/tree/main) | None published (read-only reference) |
 | **splatview** | `master` | Projection convention cross-check and counting-sort design for NOSP-GS (`external/splatview-master`, git-ignored). | local copy | MIT |
 | **maya-gaussian-splatting-viewport-plugin** | `master` | PLY field semantics and 3σ splat fragment form adapted (with attribution) for NOSP-GS (`external/maya-gaussian-splatting-viewport-plugin-master`, git-ignored). | local copy | MIT, © 2026 chordee |
-| **raymath** | Built-in (Raylib) | Vector3, Matrix, Quaternion, and Ray math operations. | Bundled in `external/raylib/src/raymath.h` | zlib/libpng |
-| **GLFW** | `v3.4` (vendored) | Desktop window creation, context management, and input polling. | Bundled in `external/raylib/src/external/glfw` | zlib |
+| **raymath** | Built-in (Raylib) | Vector3, Matrix, Quaternion, and Ray math operations. | Bundled in raylib (`build/_deps/raylib-src/src/raymath.h`) | zlib/libpng |
+| **GLFW** | `v3.4` (vendored) | Desktop window creation, context management, and input polling. | Bundled in raylib (`build/_deps/raylib-src/src/external/glfw`) | zlib |
 | **OpenGL** | `3.3 Core` | Desktop rasterization, VAO/VBO buffer management, instancing shaders. | Khronos Group Standard | Specification |
 
 ---
@@ -23,9 +23,9 @@
 
 | Framework / Runtime | Version | Purpose in NOSP | Source / Repository | License |
 |---|---|---|---|---|
-| **Microsoft ONNX Runtime C++** | `v1.30.0 x64` | Real-time C++ inference engine (`onnxruntime_cxx_api.h`). Executes Model 1 (Generalizer) and Model 2 (Learned LUT) forward passes in $< 0.1\text{ ms}$. | [github.com/microsoft/onnxruntime](https://github.com/microsoft/onnxruntime)<br>[onnxruntime.ai](https://onnxruntime.ai/) | MIT |
-| **PyTorch** | `2.x+` (Python) | Offline training of Model 1 (Fourier ResMLP) and Model 2 (memorized LUT); dataset preprocessing; ONNX graph exporter. | [pytorch.org](https://pytorch.org/) | Modified BSD |
-| **LibTorch** | `2.x+` (C++ Frontend) | C++ native training architecture (`torch::nn::Module`, `torch::optim::Adam`) for on-the-fly retraining without Python. | [docs.pytorch.org/tutorials/advanced/cpp_frontend.html](https://docs.pytorch.org/tutorials/advanced/cpp_frontend.html) | Modified BSD |
+| **Microsoft ONNX Runtime C++** | `v1.30.0 x64` | Real-time C++ inference engine (`onnxruntime_cxx_api.h`). Executes Model 1 (Generalizer) and Model 2 (Learned LUT) forward passes. Recorded cost is tens of microseconds per pick (see the root `README.md`), not a guaranteed bound. | [github.com/microsoft/onnxruntime](https://github.com/microsoft/onnxruntime)<br>[onnxruntime.ai](https://onnxruntime.ai/) | MIT |
+| **PyTorch** | `2.8.0` (Python, `tools/training/requirements.lock`) | Offline training of Model 1 (Fourier ResMLP) and Model 2 (memorized LUT); dataset preprocessing; ONNX graph exporter. | [pytorch.org](https://pytorch.org/) | Modified BSD |
+| **LibTorch** | Not used (checked 2026-11-09: no `torch::` in `src/` or `include/`) | Considered for C++ native training (`torch::nn::Module`, `torch::optim::Adam`). Training is done in Python, in `tools/training/`. | [docs.pytorch.org/tutorials/advanced/cpp_frontend.html](https://docs.pytorch.org/tutorials/advanced/cpp_frontend.html) | Modified BSD |
 | **ONNX** | `opset 17` | Standard neural network exchange format (`.onnx`) bridging Python training and C++ engine execution. | [onnx.ai](https://onnx.ai/) | Apache 2.0 |
 
 ---
@@ -37,8 +37,8 @@
 | **Indexicon Spatial Library** | Panagiotis Simatis (`psimatis`) | Single-file header-only templates: $k$-d tree (`kdtree.hpp`), Quadtree (`quadtree.hpp`), MX-CIF Quadtree (`mxcif_quadtree.hpp`), Octtree (`octtree.hpp`), R-tree MBR (`rtree_mbr.hpp`), R-tree Point (`rtree_point.hpp`). Used for clean parameter experiments and coordinate-transformed oriented partitioning. | [github.com/psimatis/Indexicon-Spatial-Library](https://github.com/psimatis/Indexicon-Spatial-Library)<br>[arXiv:2606.04676](https://arxiv.org/abs/2606.04676) | MIT |
 | **attcs/Octree** (OrthoTree) | Attila Csébfalvi et al. (`attcs`) | $N$-dimensional OrthoTree, Octree, Quadtree, loose BVH, KD-tree, R*-tree, and Morton/Z-order curve indexing (`orthotree.h`). | [github.com/attcs/Octree](https://github.com/attcs/Octree) | MIT |
 | **madmann91/bvh** | Quentin Avril (`madmann91`) | Modern C++20 header-only Bounding Volume Hierarchy with binned Surface Area Heuristic (SAH) builder, ray traversal, and primitive intersection. Default NOSP static BVH benchmark backend. | [github.com/madmann91/bvh](https://github.com/madmann91/bvh) | MIT |
-| **queelius/sparse_spatial_hash** | Alex Townley (`queelius`) | C++20 header-only sparse spatial hashing library for $\mathcal{O}(1)$ uniform grid spatial subdivision. | [github.com/queelius/sparse_spatial_hash](https://github.com/queelius/sparse_spatial_hash) | MIT |
-| **tinybvh** | Jacco Bikker (`jbikker`) | Single-header BVH builder (binned SAH, spatial splits SBVH, wide BVHs / CWBVH). Benchmark reference for ray-tracing partition parameters. | [github.com/jbikker/tinybvh](https://github.com/jbikker/tinybvh) | Apache 2.0 |
+| **queelius/sparse_spatial_hash** | Alex Townley (`queelius`) | C++20 header-only sparse spatial hashing library for $\mathcal{O}(1)$ uniform grid spatial subdivision. | [github.com/queelius/sparse_spatial_hash](https://github.com/queelius/sparse_spatial_hash) | Boost 1.0 |
+| **tinybvh** | Jacco Bikker (`jbikker`) | Single-header BVH builder (binned SAH, spatial splits SBVH, wide BVHs / CWBVH). Benchmark reference for ray-tracing partition parameters. | [github.com/jbikker/tinybvh](https://github.com/jbikker/tinybvh) | MIT |
 
 ---
 
@@ -46,12 +46,12 @@
 
 | Tool | Version | Purpose in NOSP | Source / Website |
 |---|---|---|---|
-| **CMake** | `4.4.2+` | Cross-platform build configuration, dependency discovery, and build script generator (`CMakeLists.txt`). | [cmake.org](https://cmake.org/) |
-| **Ninja** | `1.12+` | High-speed multi-threaded build executor. | [ninja-build.org](https://ninja-build.org/) |
-| **GCC / MinGW-w64** | `16.1.0` (MSYS2 UCRT64) | Modern C++20 compiler (`-std=c++20`, concepts, `std::span`, designated initializers). | [msys2.org](https://www.msys2.org/) |
-| **Node.js** | `v24.19+` (ESM) | Scripting runtime executing repository backlog audit and maintenance tools in `.ignore/scripts/` (`check-orphan-references.js`, `check-orphaned-plans.js`, `prepare-git-commit.js`). | [nodejs.org](https://nodejs.org/) |
-| **Python** | `3.12+` | Runtime environment for PyTorch training, model evaluation, and ONNX validation scripts in `tools/training/`. | [python.org](https://www.python.org/) |
-| **Git** | `2.40+` | Local version control management (strictly offline, zero remote publishing). | [git-scm.com](https://git-scm.com/) |
+| **CMake** | `3.25+` (canonical machine: VS-bundled `3.31.6`) | Cross-platform build configuration, dependency discovery, and build script generator (`CMakeLists.txt`). | [cmake.org](https://cmake.org/) |
+| **Ninja** | VS-bundled | High-speed multi-threaded build executor. | [ninja-build.org](https://ninja-build.org/) |
+| **MSVC / GCC** | MSVC `19.44` (canonical `build/`); MinGW-Builds GCC `14.2.0` (`gcc` preset) | Modern C++20 compiler (`-std=c++20`, concepts, `std::span`, designated initializers). | [msys2.org](https://www.msys2.org/) |
+| **Node.js** | `v24.14.0` (ESM) | Scripting runtime executing repository backlog audit and maintenance tools in `.ignore/scripts/` (`check-orphan-references.js`, `check-orphaned-plans.js`, `prepare-git-commit.js`). | [nodejs.org](https://nodejs.org/) |
+| **Python** | `3.9.13` (`tools/training/.venv`) | Runtime environment for PyTorch training, model evaluation, and ONNX validation scripts in `tools/training/`. | [python.org](https://www.python.org/) |
+| **Git** | `2.49.0` | Local version control management (strictly offline, zero remote publishing). | [git-scm.com](https://git-scm.com/) |
 
 ---
 
