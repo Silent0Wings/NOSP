@@ -128,14 +128,15 @@ def _axes(trees: Mapping[int, O.Tree], views: Sequence[int]) -> List[int]:
 
 
 def _score_tree(ctx: Context, name: str, rows: Sequence[Sequence[float]], graph: Path, hier: Path,
-                dataset: Path) -> Tuple[Dict[int, float], Dict[int, float], int]:
+                dataset: Path) -> Tuple[Dict[int, float], Dict[int, float], int, Dict[str, Any]]:
     """Fingerprinted tree CSV -> nosp_pred_eval tree mode. Returns ({view: pred_cost}, {view: sah_cost_rebuilt},
-    degenerate views). The tool's own eta gate decides nothing here, so no --required-eta is passed."""
+    degenerate views, the prediction provenance as a dict). The tool's own eta gate decides nothing here, so no
+    --required-eta is passed."""
     exe = S.require_binary("nosp_pred_eval.exe", "measured-prediction-evaluator")
     sha = po.sha256_file(dataset)
     pred = ctx.stage_dir / f"{name}.csv"
-    po.write_predictions_csv(pred, "tree", rows, onnx=graph, model_sha256=po.sha256_file(graph),
-                             train_sha256=sha, eval_sha256=sha)
+    prov = po.write_predictions_csv(pred, "tree", rows, onnx=graph, model_sha256=po.sha256_file(graph),
+                                    train_sha256=sha, eval_sha256=sha)
     prefix = ctx.stage_dir / name
     proc = fc.run([exe, "--labels", dataset, "--hier", hier, "--predictions", pred, "--out", prefix,
                    "--split-name", name], log=ctx.stage_dir / f"{name}.log", ok_codes=(0, 1, 3))
@@ -146,7 +147,7 @@ def _score_tree(ctx: Context, name: str, rows: Sequence[Sequence[float]], graph:
         views = list(csv.DictReader(f))
     pred_cost = {int(r["view_id"]): float(r["pred_cost"]) for r in views}
     sah_cost = {int(r["view_id"]): float(r["sah_cost_rebuilt"]) for r in views}
-    return pred_cost, sah_cost, sum(int(r["degenerate"]) > 0 for r in views)
+    return pred_cost, sah_cost, sum(int(r["degenerate"]) > 0 for r in views), prov.__dict__
 
 
 def _same_views(got: Mapping[int, float], views: Sequence[int], name: str) -> None:
@@ -268,6 +269,7 @@ def cache() -> Stage:
             trees = pickle.load(f)
         results: Dict[str, Any] = {}
         arrays: Dict[str, Dict[str, Any]] = {}
+        provenance: List[Dict[str, Any]] = []
         for mesh in MESHES:
             ds = Path(ctx.out["datasets"][mesh])
             hier = Path(ctx.out["hiers"][mesh])
@@ -298,8 +300,9 @@ def cache() -> Stage:
                     picked = OC.pick_trees(hit, source, [tree_of[int(v)] for v in cache_fit],
                                            [tree_of[int(v)] for v in calib])
                     rows = O.rows_of(_retarget(t, int(v)) for t, v in zip(picked, calib))
-                    cal_cost, _, _ = _score_tree(ctx, f"{tag}_cal{k}", rows, graph, hier, ds)
+                    cal_cost, _, _, cal_prov = _score_tree(ctx, f"{tag}_cal{k}", rows, graph, hier, ds)
                     _same_views(cal_cost, calib, f"{tag} calibration {k}")
+                    provenance.append(cal_prov)
                     pooled.append(float(sum(cal_cost.values())))
                 index, d_max = OC.choose_d_max(candidates, pooled)
 
@@ -309,11 +312,13 @@ def cache() -> Stage:
                 picked = OC.pick_trees(hit, source, [tree_of[int(v)] for v in train_views],
                                        [tree_of[int(v)] for v in heldout])
                 merged_rows = O.rows_of(_retarget(t, int(v)) for t, v in zip(picked, heldout))
-                merged, sah, degenerate = _score_tree(ctx, f"{tag}_merged", merged_rows, graph, hier, ds)
+                merged, sah, degenerate, merged_prov = _score_tree(ctx, f"{tag}_merged", merged_rows, graph, hier, ds)
                 _same_views(merged, heldout, f"{tag} merged")
+                provenance.append(merged_prov)
                 model_rows = O.rows_of(_retarget(tree_of[int(v)], int(v)) for v in heldout)
-                model, model_sah, model_degenerate = _score_tree(ctx, f"{tag}_model", model_rows, graph, hier, ds)
+                model, model_sah, model_degenerate, model_prov = _score_tree(ctx, f"{tag}_model", model_rows, graph, hier, ds)
                 _same_views(model, heldout, f"{tag} model")
+                provenance.append(model_prov)
                 if any(abs(model_sah[v] - sah[v]) > 1e-9 * max(1.0, abs(sah[v])) for v in sah):
                     raise fc.StepFailed(f"{tag}: the merged and model arms were not scored against the same SAH trees")
 
@@ -346,7 +351,7 @@ def cache() -> Stage:
                 ctx.metrics[f"{key}_{mesh}"] = round(float(results[mesh][key]), 6)
         path = ctx.stage_dir / "scores.json"
         path.write_text(json.dumps(results, indent=1), encoding="utf-8")
-        return {"scores": str(path)}
+        return {"scores": str(path), "prediction_provenance": provenance}
     return Stage("cache", fn, "d_max on calibration views; merged and model-only held-out scores; cell-cluster CI")
 
 

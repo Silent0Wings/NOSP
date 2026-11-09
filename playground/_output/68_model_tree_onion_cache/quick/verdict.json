@@ -41,16 +41,16 @@
   "dataset": null,
   "report": "06_summary/gate_summary.md",
   "detail": "every mesh must satisfy ratio_vs_sah < 1 and ratio_vs_sah_ci_upper < 1: 0/3 pass; Gate declared in .ignore/implementation/plan_merge_ideas_66_70.md (owner round 11), before any run",
-  "finished_utc": "2026-11-08T21:58:01+00:00",
+  "finished_utc": "2026-11-09T02:26:47+00:00",
   "provenance": {
-    "flow_sha256": "019e16d771cc6c0dffda660b7f5b18eb5dd73302fd4624988ed896bb4e360610",
+    "flow_sha256": "acd277444ccca3ff2f81b2af9f141b9812f8f48dcd3128a5021e66ed7858f85e",
     "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {
       "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
       "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "1aa5cf569c6074c2c63448e02b937a235d3f3de9",
+    "git_commit": "45d2c21964ed9532747053d4698c8cb7548c19d4",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -124,38 +124,38 @@
       {
         "name": "datasets",
         "status": "ran",
-        "code_sha256": "761f20fb81e961607d7d50bcd55e4299f6ad8d7bf0d90f35dd08e50f80cda90b",
-        "finished_utc": "2026-11-08T21:55:21+00:00"
+        "code_sha256": "a4a325d5896b3ae6cbbaa9f503d6bab53431220724e7828989a435ad811b6ce3",
+        "finished_utc": "2026-11-09T02:23:46+00:00"
       },
       {
         "name": "labels",
         "status": "ran",
-        "code_sha256": "761f20fb81e961607d7d50bcd55e4299f6ad8d7bf0d90f35dd08e50f80cda90b",
-        "finished_utc": "2026-11-08T21:56:14+00:00"
+        "code_sha256": "a4a325d5896b3ae6cbbaa9f503d6bab53431220724e7828989a435ad811b6ce3",
+        "finished_utc": "2026-11-09T02:24:39+00:00"
       },
       {
         "name": "train",
         "status": "ran",
-        "code_sha256": "761f20fb81e961607d7d50bcd55e4299f6ad8d7bf0d90f35dd08e50f80cda90b",
-        "finished_utc": "2026-11-08T21:57:31+00:00"
+        "code_sha256": "a4a325d5896b3ae6cbbaa9f503d6bab53431220724e7828989a435ad811b6ce3",
+        "finished_utc": "2026-11-09T02:26:15+00:00"
       },
       {
         "name": "rollouts",
         "status": "ran",
-        "code_sha256": "761f20fb81e961607d7d50bcd55e4299f6ad8d7bf0d90f35dd08e50f80cda90b",
-        "finished_utc": "2026-11-08T21:57:33+00:00"
+        "code_sha256": "a4a325d5896b3ae6cbbaa9f503d6bab53431220724e7828989a435ad811b6ce3",
+        "finished_utc": "2026-11-09T02:26:17+00:00"
       },
       {
         "name": "cache",
         "status": "ran",
-        "code_sha256": "761f20fb81e961607d7d50bcd55e4299f6ad8d7bf0d90f35dd08e50f80cda90b",
-        "finished_utc": "2026-11-08T21:57:53+00:00"
+        "code_sha256": "a4a325d5896b3ae6cbbaa9f503d6bab53431220724e7828989a435ad811b6ce3",
+        "finished_utc": "2026-11-09T02:26:37+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "761f20fb81e961607d7d50bcd55e4299f6ad8d7bf0d90f35dd08e50f80cda90b",
-        "finished_utc": "2026-11-08T21:57:53+00:00"
+        "code_sha256": "a4a325d5896b3ae6cbbaa9f503d6bab53431220724e7828989a435ad811b6ce3",
+        "finished_utc": "2026-11-09T02:26:37+00:00"
       }
     ],
     "gate_spec": {
@@ -189,6 +189,979 @@
       "views": 30,
       "seeds": 3
     },
-    "predictions": []
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed1337_cal0.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "12cea96ac0a3ebba21c78ff49fa8b0de997d40de101548750cec1e8b1d40d6f2",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed1337_cal1.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "12cea96ac0a3ebba21c78ff49fa8b0de997d40de101548750cec1e8b1d40d6f2",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed1337_cal2.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "12cea96ac0a3ebba21c78ff49fa8b0de997d40de101548750cec1e8b1d40d6f2",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed1337_cal3.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "12cea96ac0a3ebba21c78ff49fa8b0de997d40de101548750cec1e8b1d40d6f2",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed1337_cal4.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "12cea96ac0a3ebba21c78ff49fa8b0de997d40de101548750cec1e8b1d40d6f2",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed1337_cal5.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "12cea96ac0a3ebba21c78ff49fa8b0de997d40de101548750cec1e8b1d40d6f2",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed1337_cal6.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "12cea96ac0a3ebba21c78ff49fa8b0de997d40de101548750cec1e8b1d40d6f2",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed1337_cal7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "12cea96ac0a3ebba21c78ff49fa8b0de997d40de101548750cec1e8b1d40d6f2",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed1337_cal8.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "12cea96ac0a3ebba21c78ff49fa8b0de997d40de101548750cec1e8b1d40d6f2",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed1337_cal9.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "12cea96ac0a3ebba21c78ff49fa8b0de997d40de101548750cec1e8b1d40d6f2",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed1337_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 18,
+        "model_sha256": "12cea96ac0a3ebba21c78ff49fa8b0de997d40de101548750cec1e8b1d40d6f2",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed1337_model.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 18,
+        "model_sha256": "12cea96ac0a3ebba21c78ff49fa8b0de997d40de101548750cec1e8b1d40d6f2",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed7_cal0.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "dd4571745a9557a2828aab6021e54725831d0827032118961d9fcbf4aae51012",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed7_cal1.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "dd4571745a9557a2828aab6021e54725831d0827032118961d9fcbf4aae51012",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed7_cal2.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "dd4571745a9557a2828aab6021e54725831d0827032118961d9fcbf4aae51012",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed7_cal3.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "dd4571745a9557a2828aab6021e54725831d0827032118961d9fcbf4aae51012",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed7_cal4.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "dd4571745a9557a2828aab6021e54725831d0827032118961d9fcbf4aae51012",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed7_cal5.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "dd4571745a9557a2828aab6021e54725831d0827032118961d9fcbf4aae51012",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed7_cal6.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "dd4571745a9557a2828aab6021e54725831d0827032118961d9fcbf4aae51012",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed7_cal7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "dd4571745a9557a2828aab6021e54725831d0827032118961d9fcbf4aae51012",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed7_cal8.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "dd4571745a9557a2828aab6021e54725831d0827032118961d9fcbf4aae51012",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed7_cal9.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "dd4571745a9557a2828aab6021e54725831d0827032118961d9fcbf4aae51012",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed7_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 18,
+        "model_sha256": "dd4571745a9557a2828aab6021e54725831d0827032118961d9fcbf4aae51012",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed7_model.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 18,
+        "model_sha256": "dd4571745a9557a2828aab6021e54725831d0827032118961d9fcbf4aae51012",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed42_cal0.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "a031589c44985e34fee8aa701d76700fa20a6f6c54b56b0c63550afd08bc32d0",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed42_cal1.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "a031589c44985e34fee8aa701d76700fa20a6f6c54b56b0c63550afd08bc32d0",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed42_cal2.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "a031589c44985e34fee8aa701d76700fa20a6f6c54b56b0c63550afd08bc32d0",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed42_cal3.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "a031589c44985e34fee8aa701d76700fa20a6f6c54b56b0c63550afd08bc32d0",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed42_cal4.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "a031589c44985e34fee8aa701d76700fa20a6f6c54b56b0c63550afd08bc32d0",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed42_cal5.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "a031589c44985e34fee8aa701d76700fa20a6f6c54b56b0c63550afd08bc32d0",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed42_cal6.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "a031589c44985e34fee8aa701d76700fa20a6f6c54b56b0c63550afd08bc32d0",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed42_cal7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "a031589c44985e34fee8aa701d76700fa20a6f6c54b56b0c63550afd08bc32d0",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed42_cal8.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "a031589c44985e34fee8aa701d76700fa20a6f6c54b56b0c63550afd08bc32d0",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed42_cal9.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "a031589c44985e34fee8aa701d76700fa20a6f6c54b56b0c63550afd08bc32d0",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed42_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 18,
+        "model_sha256": "a031589c44985e34fee8aa701d76700fa20a6f6c54b56b0c63550afd08bc32d0",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\bunny_seed42_model.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\bunny\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 18,
+        "model_sha256": "a031589c44985e34fee8aa701d76700fa20a6f6c54b56b0c63550afd08bc32d0",
+        "train_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218",
+        "eval_dataset_sha256": "1a5c12e2f9b649319a5ae8ddc507275c896976a4f622574b59c5cc9d9185b218"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed1337_cal0.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "38ef652fb821396f9ae9cf24f9b70284acfbfdece92d939f66fd1d1b8b77f36b",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed1337_cal1.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "38ef652fb821396f9ae9cf24f9b70284acfbfdece92d939f66fd1d1b8b77f36b",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed1337_cal2.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "38ef652fb821396f9ae9cf24f9b70284acfbfdece92d939f66fd1d1b8b77f36b",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed1337_cal3.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "38ef652fb821396f9ae9cf24f9b70284acfbfdece92d939f66fd1d1b8b77f36b",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed1337_cal4.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "38ef652fb821396f9ae9cf24f9b70284acfbfdece92d939f66fd1d1b8b77f36b",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed1337_cal5.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "38ef652fb821396f9ae9cf24f9b70284acfbfdece92d939f66fd1d1b8b77f36b",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed1337_cal6.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "38ef652fb821396f9ae9cf24f9b70284acfbfdece92d939f66fd1d1b8b77f36b",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed1337_cal7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "38ef652fb821396f9ae9cf24f9b70284acfbfdece92d939f66fd1d1b8b77f36b",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed1337_cal8.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "38ef652fb821396f9ae9cf24f9b70284acfbfdece92d939f66fd1d1b8b77f36b",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed1337_cal9.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "38ef652fb821396f9ae9cf24f9b70284acfbfdece92d939f66fd1d1b8b77f36b",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed1337_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 18,
+        "model_sha256": "38ef652fb821396f9ae9cf24f9b70284acfbfdece92d939f66fd1d1b8b77f36b",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed1337_model.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 18,
+        "model_sha256": "38ef652fb821396f9ae9cf24f9b70284acfbfdece92d939f66fd1d1b8b77f36b",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed7_cal0.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "03ee2f79740444ce590d863073fd628c822e722ef55ddc9f836f57af24e80b4e",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed7_cal1.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "03ee2f79740444ce590d863073fd628c822e722ef55ddc9f836f57af24e80b4e",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed7_cal2.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "03ee2f79740444ce590d863073fd628c822e722ef55ddc9f836f57af24e80b4e",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed7_cal3.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "03ee2f79740444ce590d863073fd628c822e722ef55ddc9f836f57af24e80b4e",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed7_cal4.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "03ee2f79740444ce590d863073fd628c822e722ef55ddc9f836f57af24e80b4e",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed7_cal5.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "03ee2f79740444ce590d863073fd628c822e722ef55ddc9f836f57af24e80b4e",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed7_cal6.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "03ee2f79740444ce590d863073fd628c822e722ef55ddc9f836f57af24e80b4e",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed7_cal7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "03ee2f79740444ce590d863073fd628c822e722ef55ddc9f836f57af24e80b4e",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed7_cal8.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "03ee2f79740444ce590d863073fd628c822e722ef55ddc9f836f57af24e80b4e",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed7_cal9.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "03ee2f79740444ce590d863073fd628c822e722ef55ddc9f836f57af24e80b4e",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed7_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 18,
+        "model_sha256": "03ee2f79740444ce590d863073fd628c822e722ef55ddc9f836f57af24e80b4e",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed7_model.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 18,
+        "model_sha256": "03ee2f79740444ce590d863073fd628c822e722ef55ddc9f836f57af24e80b4e",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed42_cal0.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "95400bc2faae8a96839871f226257295beb710d4f057911751292b6c7077e094",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed42_cal1.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "95400bc2faae8a96839871f226257295beb710d4f057911751292b6c7077e094",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed42_cal2.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "95400bc2faae8a96839871f226257295beb710d4f057911751292b6c7077e094",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed42_cal3.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "95400bc2faae8a96839871f226257295beb710d4f057911751292b6c7077e094",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed42_cal4.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "95400bc2faae8a96839871f226257295beb710d4f057911751292b6c7077e094",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed42_cal5.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "95400bc2faae8a96839871f226257295beb710d4f057911751292b6c7077e094",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed42_cal6.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "95400bc2faae8a96839871f226257295beb710d4f057911751292b6c7077e094",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed42_cal7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "95400bc2faae8a96839871f226257295beb710d4f057911751292b6c7077e094",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed42_cal8.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "95400bc2faae8a96839871f226257295beb710d4f057911751292b6c7077e094",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed42_cal9.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "95400bc2faae8a96839871f226257295beb710d4f057911751292b6c7077e094",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed42_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 18,
+        "model_sha256": "95400bc2faae8a96839871f226257295beb710d4f057911751292b6c7077e094",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res4_seed42_model.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res4\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 18,
+        "model_sha256": "95400bc2faae8a96839871f226257295beb710d4f057911751292b6c7077e094",
+        "train_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e",
+        "eval_dataset_sha256": "6ba2b1a3aecd474af0b2a2a3008a4d5709076c8c14ec4171929798d9f7c1504e"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed1337_cal0.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "c062d99b23580826f4b467248aab11a04f1db02980b6ac02c14b337cb315d571",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed1337_cal1.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "c062d99b23580826f4b467248aab11a04f1db02980b6ac02c14b337cb315d571",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed1337_cal2.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "c062d99b23580826f4b467248aab11a04f1db02980b6ac02c14b337cb315d571",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed1337_cal3.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "c062d99b23580826f4b467248aab11a04f1db02980b6ac02c14b337cb315d571",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed1337_cal4.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "c062d99b23580826f4b467248aab11a04f1db02980b6ac02c14b337cb315d571",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed1337_cal5.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "c062d99b23580826f4b467248aab11a04f1db02980b6ac02c14b337cb315d571",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed1337_cal6.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "c062d99b23580826f4b467248aab11a04f1db02980b6ac02c14b337cb315d571",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed1337_cal7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "c062d99b23580826f4b467248aab11a04f1db02980b6ac02c14b337cb315d571",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed1337_cal8.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "c062d99b23580826f4b467248aab11a04f1db02980b6ac02c14b337cb315d571",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed1337_cal9.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "c062d99b23580826f4b467248aab11a04f1db02980b6ac02c14b337cb315d571",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed1337_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 18,
+        "model_sha256": "c062d99b23580826f4b467248aab11a04f1db02980b6ac02c14b337cb315d571",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed1337_model.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": 18,
+        "model_sha256": "c062d99b23580826f4b467248aab11a04f1db02980b6ac02c14b337cb315d571",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed7_cal0.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "4480c2c440e4f9fb081e33778f1516cbcda8baacc9f988ed202b4cd62655013f",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed7_cal1.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "4480c2c440e4f9fb081e33778f1516cbcda8baacc9f988ed202b4cd62655013f",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed7_cal2.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "4480c2c440e4f9fb081e33778f1516cbcda8baacc9f988ed202b4cd62655013f",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed7_cal3.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "4480c2c440e4f9fb081e33778f1516cbcda8baacc9f988ed202b4cd62655013f",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed7_cal4.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "4480c2c440e4f9fb081e33778f1516cbcda8baacc9f988ed202b4cd62655013f",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed7_cal5.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "4480c2c440e4f9fb081e33778f1516cbcda8baacc9f988ed202b4cd62655013f",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed7_cal6.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "4480c2c440e4f9fb081e33778f1516cbcda8baacc9f988ed202b4cd62655013f",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed7_cal7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "4480c2c440e4f9fb081e33778f1516cbcda8baacc9f988ed202b4cd62655013f",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed7_cal8.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "4480c2c440e4f9fb081e33778f1516cbcda8baacc9f988ed202b4cd62655013f",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed7_cal9.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "4480c2c440e4f9fb081e33778f1516cbcda8baacc9f988ed202b4cd62655013f",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed7_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 18,
+        "model_sha256": "4480c2c440e4f9fb081e33778f1516cbcda8baacc9f988ed202b4cd62655013f",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed7_model.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": 18,
+        "model_sha256": "4480c2c440e4f9fb081e33778f1516cbcda8baacc9f988ed202b4cd62655013f",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed42_cal0.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "45cae2b79ce233e0961e33f6639d5f90347c70249fc2277d2a779e19474ebed8",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed42_cal1.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "45cae2b79ce233e0961e33f6639d5f90347c70249fc2277d2a779e19474ebed8",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed42_cal2.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "45cae2b79ce233e0961e33f6639d5f90347c70249fc2277d2a779e19474ebed8",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed42_cal3.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "45cae2b79ce233e0961e33f6639d5f90347c70249fc2277d2a779e19474ebed8",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed42_cal4.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "45cae2b79ce233e0961e33f6639d5f90347c70249fc2277d2a779e19474ebed8",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed42_cal5.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "45cae2b79ce233e0961e33f6639d5f90347c70249fc2277d2a779e19474ebed8",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed42_cal6.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "45cae2b79ce233e0961e33f6639d5f90347c70249fc2277d2a779e19474ebed8",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed42_cal7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "45cae2b79ce233e0961e33f6639d5f90347c70249fc2277d2a779e19474ebed8",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed42_cal8.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "45cae2b79ce233e0961e33f6639d5f90347c70249fc2277d2a779e19474ebed8",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed42_cal9.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 9,
+        "model_sha256": "45cae2b79ce233e0961e33f6639d5f90347c70249fc2277d2a779e19474ebed8",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed42_merged.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 18,
+        "model_sha256": "45cae2b79ce233e0961e33f6639d5f90347c70249fc2277d2a779e19474ebed8",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\05_cache\\dragon_res3_seed42_model.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\68_model_tree_onion_cache\\quick\\03_train\\dragon_res3\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": 18,
+        "model_sha256": "45cae2b79ce233e0961e33f6639d5f90347c70249fc2277d2a779e19474ebed8",
+        "train_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b",
+        "eval_dataset_sha256": "f25bc7a3525df6f931b03bc4383ecc6f166b196b7f78ddcd50883088c699e41b"
+      }
+    ]
   }
 }
