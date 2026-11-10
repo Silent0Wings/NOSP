@@ -4,7 +4,7 @@
 
 **Abstract:** A camera far from a mesh sees about one side of it. This idea prebuilds a bucket of incomplete partitions, one per ball of camera positions, each leaving out the triangle groups that cannot be seen from that ball. The runtime keeps a partition while the camera stays in its ball and swaps when it leaves. An exact back-face test removes what it can prove hidden. A network, trained on measured from-region visibility, predicts which further groups each partition may leave out, and that sum must beat the back-face test alone. Up to 10 % of the visible mesh may go missing on a far view.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: PASS (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** OK
 
@@ -39,7 +39,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, NOT RUN (2026-11-09). This idea is still open: it needs its run.** The flow, tool, trainer and tests are written and audited, and the tool compiles. None of it has been executed, including its self-check and unit tests. There is no verdict, and every statement about gains below is an expectation, not a result. To run it: build with `cpp\build_tool.bat`, then `run_all.bat`.
+**Status: QUICK RUN ONLY (2026-11-10). This idea is still open: it needs its full run.** The unit tests and self-check pass, and `run_all.bat --quick` ran every stage on one mesh, one seed and 50 training steps. A quick run checks the wiring and is never a verdict, so the PASS in its `verdict.json` says nothing about the idea. Every statement about gains below is an expectation, not a result. To run it in full: `run_all.bat`.
 
 ## Idea
 
