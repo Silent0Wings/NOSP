@@ -1,0 +1,297 @@
+{
+ "_comment": "Fixed before any run: .ignore/implementation/plan_root_bvh_tree_library.md. The gated meshes are idea 80's four; the reported meshes are idea 81's 26.",
+ "cap_views": 216,
+ "rays": 64,
+ "bucket": 4,
+ "bins": 16,
+ "ct": 1.0,
+ "ci": 1.2,
+ "warmup": 20,
+ "repeats": 50,
+ "quick_repeats": 5,
+ "order_seed": 20261114,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "min_free_gb": 5,
+ "fit_predict_repeats": 3,
+ "picks_match_tolerance": 1e-09,
+ "parity_float32_tolerance": 1e-06,
+ "parity_same_code_tolerance": 1e-09,
+ "library_sizes": [
+  4,
+  8,
+  16
+ ],
+ "gated_size": 8,
+ "knn_repeats": 200,
+ "quick_knn_repeats": 20,
+ "gated_meshes": [
+  "bunny",
+  "dragon_res4",
+  "dragon_res3",
+  "crytek_sponza"
+ ],
+ "quick_meshes": [
+  "bunny"
+ ],
+ "meshes": {
+  "bunny": {
+   "source": "75",
+   "path": null,
+   "sha256": null,
+   "triangles": 4968,
+   "category": "idea-80-mesh",
+   "role": "gated"
+  },
+  "dragon_res4": {
+   "source": "75",
+   "path": "external/3d/dragon_res4.obj.txt",
+   "sha256": "11a9ab798e58bed0fca93b9f64968fde9fc98961293a8c33762cc8f026456313",
+   "triangles": 11102,
+   "category": "idea-80-mesh",
+   "role": "gated"
+  },
+  "dragon_res3": {
+   "source": "75",
+   "path": "external/3d/dragon_res3.obj.txt",
+   "sha256": "125311bc4a43e5c7c0ff1693e692727283674d8d06af5a72c11d54507baf9eed",
+   "triangles": 47794,
+   "category": "idea-80-mesh",
+   "role": "gated"
+  },
+  "crytek_sponza": {
+   "source": "75",
+   "path": "external/downloads/crytek_sponza/unpacked/sponza.obj",
+   "sha256": "dc9d77fa783772e92f47e67ddef8344858fa14e224711b5dd7d39f7db7042493",
+   "triangles": 262000,
+   "category": "idea-80-mesh",
+   "role": "gated"
+  },
+  "high_depth_complexity": {
+   "source": "75",
+   "path": "assets/models/high_depth_complexity.obj.txt",
+   "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8",
+   "triangles": 192,
+   "category": "test-mesh",
+   "role": "reported"
+  },
+  "curved_torus": {
+   "source": "75",
+   "path": "assets/models/curved_torus.obj.txt",
+   "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c",
+   "triangles": 768,
+   "category": "test-mesh",
+   "role": "reported"
+  },
+  "suzane_lvl_1": {
+   "source": "75",
+   "path": "assets/canonical/suzane_lvl_1.obj",
+   "sha256": "07449af5bf9dd0712e545fac4f7fa52f68b89a6f71b92a0b29d17dcfabb68d49",
+   "triangles": 1968,
+   "category": "test-mesh",
+   "role": "reported"
+  },
+  "lowpoly_9750bf6006a340988972e718f2c262f7": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/lowpoly_9750bf6006a340988972e718f2c262f7.obj",
+   "sha256": "3ac083f9e134ea75ee0f15716d84805919c4188e1b4bf60bdb60e733565c385d",
+   "triangles": 576,
+   "category": "lowpoly",
+   "role": "reported"
+  },
+  "lowpoly_08f98aacb6dd4fe2944db7d93624d12b": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/lowpoly_08f98aacb6dd4fe2944db7d93624d12b.obj",
+   "sha256": "08bf65b742552d59f3c4e2e72ad96e8ad15efe8acb28e9712884705c6743066e",
+   "triangles": 1864,
+   "category": "lowpoly",
+   "role": "reported"
+  },
+  "thin_de99909c8ede482dbd0e081936c97247": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/thin_de99909c8ede482dbd0e081936c97247.obj",
+   "sha256": "d0312b6a44859bd71f3b677460df3a5bee2789d41d238e7b89e45f8f7ee5638d",
+   "triangles": 2000,
+   "category": "thin",
+   "role": "reported"
+  },
+  "lowpoly_c789ae2785584256873929f3fd2621a2": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/lowpoly_c789ae2785584256873929f3fd2621a2.obj",
+   "sha256": "9a0aa33d27526d0bf9225f0503c0dbc3621675e0187fbe0934d040e368e3ca84",
+   "triangles": 2276,
+   "category": "lowpoly",
+   "role": "reported"
+  },
+  "clutter_1060361948a049489e30ecfd98d0fcb0": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/clutter_1060361948a049489e30ecfd98d0fcb0.obj",
+   "sha256": "6c1277cb4afbfb506050140cac0d03aa07ffe70bb7e6fb38e00442d0b0eba453",
+   "triangles": 3008,
+   "category": "clutter",
+   "role": "reported"
+  },
+  "uneven_detail_scene": {
+   "source": "78",
+   "path": "playground/_output/78_root_bvh_wider_meshes/full/02_prepare/uneven_detail_scene/uneven_detail_scene.obj",
+   "sha256": "0eda51c6af6ae097b8e03e5121b8031d73d5be9c3b250cda255fc0dab87269c3",
+   "triangles": 5776,
+   "category": "generated",
+   "role": "reported"
+  },
+  "thin_718f759b61924936997ef0dc0ba0d7a2": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/thin_718f759b61924936997ef0dc0ba0d7a2.obj",
+   "sha256": "43d77575cf24caecd03dcae1e1f7c400f20c2b4dca7ff9b149c9165b1794aca2",
+   "triangles": 6208,
+   "category": "thin",
+   "role": "reported"
+  },
+  "architecture_d541383370f147bfbbd4930152b15c14": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/architecture_d541383370f147bfbbd4930152b15c14.obj",
+   "sha256": "7ffff643d300f226787792e2addd3527ee1bce1d1261371cefdd43f389ef4869",
+   "triangles": 10816,
+   "category": "architecture",
+   "role": "reported"
+  },
+  "interior_64566aa3646e4b5e87ec45e7e2775def": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/interior_64566aa3646e4b5e87ec45e7e2775def.obj",
+   "sha256": "53d3b168591bfe81d04433a6f2baed58dbffd502fa7fbde59189b518abf6cb65",
+   "triangles": 11757,
+   "category": "interior",
+   "role": "reported"
+  },
+  "organic_ce566539ee7c4e2dabe5767154a1cbfc": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/organic_ce566539ee7c4e2dabe5767154a1cbfc.obj",
+   "sha256": "98e27aeaa07ba68261d890439eb7352d991ca891953be6a334d4f1d1d4735f3d",
+   "triangles": 13332,
+   "category": "organic",
+   "role": "reported"
+  },
+  "interior_e6113364a9ce4495876a15af3e021606": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/interior_e6113364a9ce4495876a15af3e021606.obj",
+   "sha256": "bc35dc963003fdca5d610322b6aa8e68da365ac205816bc6fb9d856b372bc825",
+   "triangles": 13518,
+   "category": "interior",
+   "role": "reported"
+  },
+  "clutter_cbc1a5745e7b4c2a959eae202d4e08a3": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/clutter_cbc1a5745e7b4c2a959eae202d4e08a3.obj",
+   "sha256": "5301264f5d214d4e4395c753646c5930bfd360c0c201569e9958282a338f2c6f",
+   "triangles": 16062,
+   "category": "clutter",
+   "role": "reported"
+  },
+  "clutter_ddc4513b011945ca996952bd1ff3204a": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/clutter_ddc4513b011945ca996952bd1ff3204a.obj",
+   "sha256": "ee0d9138e50505529907e44de3e1a5f449262253c2449ba4fff2ca6e6f146b6b",
+   "triangles": 20408,
+   "category": "clutter",
+   "role": "reported"
+  },
+  "organic_fa01dd548d3e4164bce483005d5c1f49": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/organic_fa01dd548d3e4164bce483005d5c1f49.obj",
+   "sha256": "97f04573b22e5b67aaaba5821106958c528f36e25efde6903dccc71d5d13ce9d",
+   "triangles": 24148,
+   "category": "organic",
+   "role": "reported"
+  },
+  "interior_8160094ef724462d80ad46660461f5d1": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/interior_8160094ef724462d80ad46660461f5d1.obj",
+   "sha256": "e82a74bd4e8b5ccd7bea798998d40d53140729b61a91840a8011ddd9ecc2122d",
+   "triangles": 25292,
+   "category": "interior",
+   "role": "reported"
+  },
+  "architecture_c0fb4f8dfd284602971dce611ebf04ec": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/architecture_c0fb4f8dfd284602971dce611ebf04ec.obj",
+   "sha256": "5c4ccf597a036b05abaccfa2e21488fe82e08f67e3463bb4ef266aad470e1a0f",
+   "triangles": 29561,
+   "category": "architecture",
+   "role": "reported"
+  },
+  "architecture_870f1367c3bd4f5fb2256513cd40402f": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/architecture_870f1367c3bd4f5fb2256513cd40402f.obj",
+   "sha256": "d2c18f7e5974c7e5d0046e286e3e213489aa00038c93870ba406ee6387f7a417",
+   "triangles": 32462,
+   "category": "architecture",
+   "role": "reported"
+  },
+  "thin_5c833c5c09034a46b928f6fbef3f9999": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/thin_5c833c5c09034a46b928f6fbef3f9999.obj",
+   "sha256": "fa93e09a128a914864e7dc6395d285b55d109d22f7267b380702d3fb0d693742",
+   "triangles": 43420,
+   "category": "thin",
+   "role": "reported"
+  },
+  "interior_3791a3b9092f42de8fd2cd197fa8d34c": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/interior_3791a3b9092f42de8fd2cd197fa8d34c.obj",
+   "sha256": "aaae6aba2dc8affd31113af61e9d351be182f10ffc25c06ab7f92a9a45974c55",
+   "triangles": 45114,
+   "category": "interior",
+   "role": "reported"
+  },
+  "clutter_17364d5099134979b6e54df14195d851": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/clutter_17364d5099134979b6e54df14195d851.obj",
+   "sha256": "8a0352dbe6ee862b3fbbee10f129c22ee6327c16023685c0af1ce56b5596f3e8",
+   "triangles": 51120,
+   "category": "clutter",
+   "role": "reported"
+  },
+  "thin_84d49dc0a9214b17ad48eda985f80dea": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/thin_84d49dc0a9214b17ad48eda985f80dea.obj",
+   "sha256": "0792fd0d43db4ac42b56493ae1e84f91de4d29e79e11d68c4ee00d13ffc2489d",
+   "triangles": 73598,
+   "category": "thin",
+   "role": "reported"
+  },
+  "architecture_db92d31d66a24188a6ce2edf806f36a8": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/architecture_db92d31d66a24188a6ce2edf806f36a8.obj",
+   "sha256": "f40c509e5d67e8adc9df929ab25bc70f31d72aee23ac6c8dfd690207d70739f8",
+   "triangles": 82574,
+   "category": "architecture",
+   "role": "reported"
+  },
+  "organic_cefd12d475764ecd9b21c6abdb77d7eb": {
+   "source": "78",
+   "path": "external/downloads/objaverse/meshes/organic_cefd12d475764ecd9b21c6abdb77d7eb.obj",
+   "sha256": "89fc4a6eb01155758d5a7655975b6468bae47f15f809b611538f15ad69b9b699",
+   "triangles": 86328,
+   "category": "organic",
+   "role": "reported"
+  }
+ },
+ "pins": {
+  "build-variants/x80/bin/nosp_x80_timer.exe": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+  "playground/80_root_bvh_retime/scripts/run_flow.py": "77caf43f41ccd1ab1b8e03ce52f8ebe0f639b619d2cb3dc38a741bec64fcdaf2",
+  "playground/80_root_bvh_retime/scripts/retime_core.py": "6a8ff7201627cfc21f63270c8bea84fb51c0df8b7e974b50b12b5d5579f1c073",
+  "playground/78_root_bvh_wider_meshes/scripts/run_flow.py": "b44fce655940353d80aed6d013407345d0797bd0fa879a72c1505f31e69e2c66",
+  "playground/78_root_bvh_wider_meshes/scripts/wider_core.py": "130122cf6446a5d3cf92a49e6012fde2ce07d86adfd8dd5cb339294b327af650",
+  "playground/77_root_bvh_timing/scripts/timing_core.py": "be3e85319705e7e979c602addaca219f28d04614c6efeeeb07afccffd9a2b0cf",
+  "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+  "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6",
+  "playground/56_classifier_vs_sah/scripts/classifier_core.py": "1a6034337ab47667a3757a9244d29889dcb44f7242671c8426b5e8f48e40edd9",
+  "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+  "playground/81_root_bvh_time_wider/scripts/sweep_core.py": "ef2de847fb4d9ee9c3d894edd36f79a0135feaae23f9be080835d86d7be01fb6",
+  "playground/72_baseline_panel/scripts/baseline_panel.py": "bd82332af41efdb0f1b1589b57901b2658748c50f5d547a08ee112347e809a65",
+  "playground/69_classifier_onion_cache/scripts/cache_core.py": "6ded01f3e06bb639ede56fd2a3cb36782e956a15d571c681a5495cdf1079e1ce",
+  "playground/80_root_bvh_retime/configs/timing.json": "62e6bf36737406dc684dac2326aa62ad76a6617553de522c92fb7c58030dc9cd",
+  "playground/78_root_bvh_wider_meshes/configs/meshes.json": "6f726a08c31d7de51129560892b85916c330ff5e7fa88cfb3203433d848b9412",
+  "playground/78_root_bvh_wider_meshes/configs/wider.json": "8859eb2a4cc220ddb7b6da1fe564bb12729c8ad2151f2545868cf62bc6ee9adb"
+ }
+}

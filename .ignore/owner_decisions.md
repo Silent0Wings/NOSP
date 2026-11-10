@@ -552,6 +552,83 @@ The owner asked to schedule as many tests and variations as useful while the mac
 1. **Idea 81:** the 26 meshes of ideas 75 and 78, other than idea 80's four, whose recorded counted pick / default SAH is below 0.98, timed against the default SAH.
 2. **Idea 82:** idea 80's four meshes under three other order seeds at 64 rays per side, and at 32 and 128 rays per side, against the default SAH and plain bvh-index.
 
+## Owner decisions, round 22 (2026-11-09): idea 83, a small tree library (declared before any code or run)
+
+Asked as multiple choice; the choices are the owner's. The recipe is in `.ignore/implementation/plan_root_bvh_tree_library.md`.
+
+1. **Idea 83 gate (idea 80's bar):** for every mesh (bunny, dragon_res4, dragon_res3, crytek_sponza), on the held-out unseen directions (cap_holdout): pooled median traversal time of the per-view pick from a library of 8 joined trees chosen on training views only / pooled median traversal time of the default SAH tree < 1, the upper end of its 95 % bootstrap CI over whole directions < 1, and the same two conditions against plain bvh-index, with every arm traced from its own copy of its tree and two arms of one tree never timed back to back. An A/A control of two separate copies of the default SAH tree must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, the verdict is INCOMPLETE, recorded BLOCKED.
+2. **Library size:** K = 8 is gated. K = 4 and K = 16 are timed in the same rounds and reported.
+3. **Meshes:** idea 80's four are gated. Idea 81's 26 are timed and reported beside the gate.
+4. **Per-frame budget (`run-per-frame-budget`):** the C++ pick time and the cost of a tree swap are measured in the same idea and reported, not gated.
+5. [ambigious] [need revision] Choices taken by the main session on the conservative side: plain bvh-index is always in the library as the fallback and is not counted in K; when two arms use the same tree on a view, that tree is timed once and both arms take that time, so a library pick that falls back to plain bvh-index reads exactly 1 against it on that view; a reported mesh with a failed A/A control is flagged and does not block the verdict; the C++ pick is checked against the Python pick and the number of agreeing views is reported.
+
+## Owner decisions, round 23 (2026-11-10): idea 84, why the gain vanishes at 32 rays (declared before any code or run)
+
+Asked as multiple choice; the choices are the owner's. The recipe is in `.ignore/implementation/plan_root_bvh_low_ray_twins.md`.
+
+1. **Idea 84 gate (the gain returns when every tree is timed as two copies):** for every mesh (bunny, dragon_res4, dragon_res3), at 32 rays per side on the held-out unseen directions (cap_holdout), with the default SAH tree, plain bvh-index and the picked tree each timed as two separate copies: pooled median traversal time of idea 75's per-view pick / pooled median traversal time of the default SAH tree < 1, and the upper end of its 95 % bootstrap CI over whole directions < 1, with two arms of one tree never timed back to back. An A/A control of the two copies of each of the three trees must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, the verdict is INCOMPLETE, recorded BLOCKED.
+2. **Against plain bvh-index:** timed in the same rounds and reported, not gated.
+3. **Ray densities:** 32 rays per side is gated; 16, 64 and 128 are reported.
+4. **Idea 82's verdict stands as FAIL 17/20**, whatever idea 84 finds.
+5. [ambigious] [need revision] Choices taken by the main session: on a view with a rejected plane the pick takes plain bvh-index's two times; the time of a tree on a view is the sum of its two copies' medians; idea 82's one-twin design is timed again at 32 rays in the same session, as a reported unit only; a reported unit with a failed control is flagged and does not block the verdict.
+
+## Owner decisions, round 24 (2026-11-10): the scene-type idea and idea 79's audit decisions (asked before any code)
+
+Asked as multiple choice; the choices are the owner's. Items 3 to 5 change round 19, which is allowed because idea 79 has never run.
+
+1. **Scene-type idea, claim:** each of architecture, clutter and interior must show a lower median time of the per-view pick / default SAH than the single-object types (organic, thin, low-poly) pooled, with the upper end of the CI of that comparison below 1, resampling meshes. Against plain bvh-index is reported, not gated.
+2. **Scene-type idea, meshes:** 8 new meshes per type, 48 in all, none used in ideas 75, 78 or 81. Fetching, cost recording and timing wait for the owner.
+3. **Idea 79, meshes with nothing removable:** a mesh is gated only if at least 50 % of its triangles are in closed components, read from `prepare` before any label run. The others are reported beside the gate. The floor of 8 meshes becomes 5, and fewer than 5 ends INCOMPLETE.
+4. **Idea 79, gated arm:** the exact back-face triangles plus the groups the network calls hidden, with a share-aware label and view-relative inputs.
+5. **Idea 79, far shells:** cost stays at 64 x 64. Holes are measured on 256 x 256 and labels on 128 x 128. A view with under 50 hit rays is left out and counted. The back-face tolerance is the larger of 0.1 % and one ray.
+
+## Owner decisions, round 25 (2026-11-10): the open questions across the backlog
+
+Asked as multiple choice after the owner asked for every open question. The choices are the owner's. Recorded verdicts are unchanged by anything here.
+
+**Direction**
+1. **Idea 75's graduation:** wait for ideas 83, 84 and the scene-type idea.
+2. **`run-proxy-vs-time`:** closed. The counted proxy holds at 64 rays; r falls to 0.69-0.83 at 32 rays on single objects.
+3. **`nosp_datagen --seed`:** left as it is.
+4. **Compressed wide BVHs:** after idea 83 has reported, as their own line of work.
+
+**Rules for new gates**
+5. Several seeds: keep worst-of-seeds and require the CI as well.
+6. Leave-one-mesh-out is optional, reported where cheap.
+7. The bunny is one mesh of the panel, with no special weight.
+8. A rejected candidate is priced as the tree a deployed builder falls back to, and each gate names that tree.
+9. "P99 inference latency" means warm runs only, with a declared warm-up and sample size. The cold start is a separate column.
+
+**Older ideas (notes only, no re-run)**
+10. Idea 09: the flow's gate is accepted and the README is corrected, saying the gate moved.
+11. Idea 10: the pooled gate is right, the FAIL stands, and the README is corrected. Idea 12's "at least one workload" reading is treated the same way.
+12. Idea 15: the verdict stands. The card notes that its latency criterion keeps the best of 5 runs.
+13. Idea 55: the FAIL stands, with a note that a train-best baseline gives about 0.92 on the cap.
+14. Ideas 26 and 53: idea 53 is marked as not tested. No new work.
+15. Ideas 45 and 39: the pre-check defects are recorded. No new runs.
+16. Ideas 38-55 and 13: agent-proposed gates are accepted as run and recorded as such. Idea 32 reads as idea 36 does.
+17. The audit's cheap checks (ideas 15, 26, 28, 29, 32, 34, 37, 51, 58) become run entries, each run one at a time when allowed.
+
+**Reopened main-session choices**
+18. Idea 79's recipe is confirmed: 32 directions per shell, 64 label poses per entry, groups of at most 64 triangles.
+19. Idea 83 is confirmed: plain bvh-index is a free fallback, and a tree shared by two arms is timed once.
+20. Idea 84 is confirmed: a tree's time is the sum of its two copies' medians, and idea 82's one-twin design is re-timed as a reported unit.
+21. New ideas should count octree and kdtree, never skip a mesh on projected time (a long mesh runs, or the run ends INCOMPLETE), time a rejected pick as its own copy, and add a closed scene with interior cameras. Each of these is a new backlog entry. Settled by the owner by multiple choice on 2026-11-10: idea 83 reuses plain bvh-index's measured time on such views. Idea 84 cannot time a separate copy, because four plain copies on a view have no legal order in idea 80's tool. The separate-copy rule applies to ideas after these, and idea 85 already follows it.
+
+**Repository rules and housekeeping**
+22. Parallel editors share one tree with disjoint files; `.agents/AGENTS.md` is corrected.
+23. The reservation tag is `[currently being worked on , avoid edits ]`; the prompts are corrected.
+24. Agents never commit, including in `bugfix_prompt.md`. Audits go in `.ignore/audit/`.
+25. Ideas 32 and 36's identical numbers get a read-only independence check.
+26. Cleanup: delete idea 01's old `reports/verdict.json`, fix idea 40's README, remove dead benchmark-folder links, fix the ONNX name references.
+27. Old build trees: list what exists, then ask per folder. Nothing is deleted before that.
+28. The eight 2026-11-02 commits were the owner's or a tool of the owner's. Closed.
+29. The legacy demos keep their mouse feel.
+30. The four early-ticked entries are re-checked against their done conditions.
+31. `orbit-generator-reconciliation` stays open. The `nosp_app` link failure and the orbit allocation guard get backlog entries.
+
+Not asked, because they are not choices: `open_questions.md` P2, P3 and P6-P9 need research, and the `[needs human supervision]` visual reviews need the owner's eyes.
+
 ## Owner decisions, round 26 (2026-11-10): idea 79, the audit decisions in full (amends round 19 before any run)
 
 Asked as multiple choice; the choices are the owner's. Idea 79 has never run, so round 19 can still change. Round 24 items 3 and 4 and round 25 item 18 stand. Item 3 below replaces the ray counts of round 24 item 5, whose tolerance stands.

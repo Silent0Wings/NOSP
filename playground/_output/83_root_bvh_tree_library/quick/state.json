@@ -1,0 +1,235 @@
+{
+  "fingerprint": "e33083e13f30ac63",
+  "stages": {
+    "build": {
+      "outputs": {
+        "tool": "build-variants/x80/bin/nosp_x80_timer.exe",
+        "frame_tool": "build-variants/x83/bin/nosp_x83_frame.exe",
+        "pin_digests": {
+          "build-variants/x80/bin/nosp_x80_timer.exe": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "playground/80_root_bvh_retime/scripts/run_flow.py": "77caf43f41ccd1ab1b8e03ce52f8ebe0f639b619d2cb3dc38a741bec64fcdaf2",
+          "playground/80_root_bvh_retime/scripts/retime_core.py": "6a8ff7201627cfc21f63270c8bea84fb51c0df8b7e974b50b12b5d5579f1c073",
+          "playground/78_root_bvh_wider_meshes/scripts/run_flow.py": "b44fce655940353d80aed6d013407345d0797bd0fa879a72c1505f31e69e2c66",
+          "playground/78_root_bvh_wider_meshes/scripts/wider_core.py": "130122cf6446a5d3cf92a49e6012fde2ce07d86adfd8dd5cb339294b327af650",
+          "playground/77_root_bvh_timing/scripts/timing_core.py": "be3e85319705e7e979c602addaca219f28d04614c6efeeeb07afccffd9a2b0cf",
+          "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+          "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6",
+          "playground/56_classifier_vs_sah/scripts/classifier_core.py": "1a6034337ab47667a3757a9244d29889dcb44f7242671c8426b5e8f48e40edd9",
+          "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+          "playground/81_root_bvh_time_wider/scripts/sweep_core.py": "ef2de847fb4d9ee9c3d894edd36f79a0135feaae23f9be080835d86d7be01fb6",
+          "playground/72_baseline_panel/scripts/baseline_panel.py": "bd82332af41efdb0f1b1589b57901b2658748c50f5d547a08ee112347e809a65",
+          "playground/69_classifier_onion_cache/scripts/cache_core.py": "6ded01f3e06bb639ede56fd2a3cb36782e956a15d571c681a5495cdf1079e1ce",
+          "playground/80_root_bvh_retime/configs/timing.json": "62e6bf36737406dc684dac2326aa62ad76a6617553de522c92fb7c58030dc9cd",
+          "playground/78_root_bvh_wider_meshes/configs/meshes.json": "6f726a08c31d7de51129560892b85916c330ff5e7fa88cfb3203433d848b9412",
+          "playground/78_root_bvh_wider_meshes/configs/wider.json": "8859eb2a4cc220ddb7b6da1fe564bb12729c8ad2151f2545868cf62bc6ee9adb"
+        }
+      },
+      "seconds": 5.9,
+      "metrics": {},
+      "code_sha256": "94b25f38ef90dc604675547e6f94a597a461e7b7ceb2099155f3ad44cbb6a1fe",
+      "finished_utc": "2026-11-10T05:20:56+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "stage": "build"
+        },
+        {
+          "path": "build-variants/x83/bin/nosp_x83_frame.exe",
+          "sha256": "35cb2409ab8981e3edf06d71c8314904fbc8d780ca8cdd87065c79b0a38f962e",
+          "stage": "build"
+        }
+      ]
+    },
+    "library": {
+      "outputs": {
+        "chosen": {
+          "bunny": {
+            "dir": "02_library/bunny",
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\full\\02_measure\\bunny\\poses.csv",
+            "source": "75",
+            "library": [
+              28,
+              55,
+              134,
+              16,
+              40,
+              87,
+              32,
+              4,
+              72,
+              130,
+              73,
+              127,
+              37,
+              125,
+              11,
+              86
+            ],
+            "train_cost_curve": [
+              66506560.025552034,
+              65925254.02250719,
+              65687371.22300792,
+              65501398.0235312,
+              65425036.823210716,
+              65350396.822607756,
+              65307456.82298899,
+              65269027.62350583,
+              65235352.8237896,
+              65205878.82343578,
+              65182026.42339039,
+              65166645.623024225,
+              65151395.222993374,
+              65138905.62337232,
+              65129592.42338395,
+              65120633.22346187,
+              65113682.023374796
+            ],
+            "sizes": {
+              "lib4": {
+                "planes": [
+                  28,
+                  55,
+                  134,
+                  16
+                ],
+                "knn": {
+                  "k": 1,
+                  "beta": 0.5,
+                  "lam": 2.0
+                }
+              },
+              "lib8": {
+                "planes": [
+                  28,
+                  55,
+                  134,
+                  16,
+                  40,
+                  87,
+                  32,
+                  4
+                ],
+                "knn": {
+                  "k": 1,
+                  "beta": 0.5,
+                  "lam": 0.5
+                },
+                "python_fit_predict_ns_per_view": 182913.42592592066
+              },
+              "lib16": {
+                "planes": [
+                  28,
+                  55,
+                  134,
+                  16,
+                  40,
+                  87,
+                  32,
+                  4,
+                  72,
+                  130,
+                  73,
+                  127,
+                  37,
+                  125,
+                  11,
+                  86
+                ],
+                "knn": {
+                  "k": 1,
+                  "beta": 0.5,
+                  "lam": 0.5
+                }
+              }
+            },
+            "recorded_ratio": 0.9743181239310671,
+            "full_knn": {
+              "k": 1,
+              "beta": 0.5,
+              "lam": 0.5
+            }
+          }
+        }
+      },
+      "seconds": 9.4,
+      "metrics": {},
+      "code_sha256": "94b25f38ef90dc604675547e6f94a597a461e7b7ceb2099155f3ad44cbb6a1fe",
+      "finished_utc": "2026-11-10T05:21:05+00:00",
+      "binaries": []
+    },
+    "time": {
+      "outputs": {
+        "measured": {
+          "bunny": {
+            "dir": "03_time/bunny",
+            "seconds": 34.4,
+            "repeats": 5,
+            "parity": {
+              "sah": 5.1794520450343384e-08,
+              "sah_b": 5.1794520450343384e-08,
+              "plain": 0.0,
+              "pick": 0.0,
+              "lib4": 0.0,
+              "lib8": 0.0,
+              "lib16": 0.0
+            },
+            "views": 216,
+            "timed_rows": 1023
+          }
+        }
+      },
+      "seconds": 34.4,
+      "metrics": {
+        "seconds_bunny": 34.4
+      },
+      "code_sha256": "94b25f38ef90dc604675547e6f94a597a461e7b7ceb2099155f3ad44cbb6a1fe",
+      "finished_utc": "2026-11-10T05:21:40+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "stage": "time"
+        }
+      ]
+    },
+    "frame": {
+      "outputs": {
+        "frames": {
+          "bunny": {
+            "dir": "04_frame/bunny",
+            "knn_ns_per_query": 8598.611,
+            "knn_agree": 216,
+            "views": 216,
+            "swapped_from": [
+              28,
+              87
+            ]
+          }
+        }
+      },
+      "seconds": 22.2,
+      "metrics": {},
+      "code_sha256": "94b25f38ef90dc604675547e6f94a597a461e7b7ceb2099155f3ad44cbb6a1fe",
+      "finished_utc": "2026-11-10T05:22:02+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x83/bin/nosp_x83_frame.exe",
+          "sha256": "35cb2409ab8981e3edf06d71c8314904fbc8d780ca8cdd87065c79b0a38f962e",
+          "stage": "frame"
+        }
+      ]
+    },
+    "time_reported": {
+      "outputs": {
+        "measured_reported": {},
+        "failed_reported": {}
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "94b25f38ef90dc604675547e6f94a597a461e7b7ceb2099155f3ad44cbb6a1fe",
+      "finished_utc": "2026-11-10T05:22:02+00:00",
+      "binaries": []
+    }
+  }
+}
