@@ -1,0 +1,41 @@
+{
+ "bunny__rays32": {
+  "ratio_vs_sah": 0.9974242428637314,
+  "ci_lower_vs_sah": 0.987829978695177,
+  "ci_upper_vs_sah": 1.0054317867062572,
+  "ratio_vs_plain": 0.9853034722659988,
+  "ci_lower_vs_plain": 0.976453071484371,
+  "ci_upper_vs_plain": 0.9935428968014076,
+  "aa_ratio": 0.9991124080138534,
+  "aa_ci_lower": 0.9955262646381791,
+  "aa_ci_upper": 1.0022666625361245,
+  "aa_half_width": 0.0033701989489727247,
+  "counted_ratio_vs_sah": 0.974966596424458,
+  "counted_ratio_vs_plain": 0.9808032998851091,
+  "delta_pearson_r": 0.3390147040964157,
+  "delta_slope_ns_per_cost": 7.79874701256012,
+  "fit_predict_ms_per_view": 0.09334907407407485,
+  "usable_tree_bytes": 18297432,
+  "distinct_picked_trees": 25,
+  "distinct_picked_bytes": 3778120,
+  "sah_tree_bytes": 150472,
+  "plain_tree_bytes": 151272,
+  "median_build_ns": 3385400.0,
+  "sah_ns_per_ray": 155.8670609085648,
+  "plain_ns_per_ray": 157.78446903935185,
+  "pick_ns_per_ray": 155.46558521412038,
+  "break_even_rays_vs_sah": 8432390.91891925,
+  "break_even_rays_vs_plain": 1459926.5229089584,
+  "rejected_picks": 12,
+  "views": 216,
+  "directions": 36,
+  "repeats": 5,
+  "knn": {
+   "k": 1,
+   "beta": 0.5,
+   "lam": 0.5
+  },
+  "parity": {},
+  "category": "idea-80-mesh"
+ }
+}

@@ -4,18 +4,18 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 79 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 82 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
-| PASS | 14 |
-| FAIL | 63 |
+| PASS | 16 |
+| FAIL | 64 |
 | INCOMPLETE | 1 |
 | NOT RUN | 1 |
 
-**0 of the 78 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 81 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -102,6 +102,9 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 76 | [fair_knn_lookup](../../playground/76_fair_knn_lookup/README.md) | A nearest-neighbour lookup over measured cost vectors, compared directly with the classifier, with no model. | **FAIL** (8/9 units) | REVIEW | [folder](../../playground/76_fair_knn_lookup/) | [plan](../../.ignore/implementation/plan_enhance_top_ideas.md) |
 | 77 | [root_bvh_timing](../../playground/77_root_bvh_timing/README.md) | Measured traversal time of idea 75's root split over bvh-index, against the default SAH and plain bvh-index. | **PASS** (4/4 units) | OK | [folder](../../playground/77_root_bvh_timing/) | [plan](../../.ignore/implementation/plan_root_bvh_timing.md) |
 | 78 | [root_bvh_wider_meshes](../../playground/78_root_bvh_wider_meshes/README.md) | Idea 75's recipe re-tested on 24 Objaverse meshes and one uneven-detail scene, under the stricter win bar. | **FAIL** (20/25 units) | REVIEW | [folder](../../playground/78_root_bvh_wider_meshes/) | [plan](../../.ignore/implementation/plan_root_bvh_wider_meshes.md) |
+| 80 | [root_bvh_retime](../../playground/80_root_bvh_retime/README.md) | Idea 75's traversal time measured again, with every arm on its own tree copy and a clean A/A control. | **PASS** (4/4 units) | OK | [folder](../../playground/80_root_bvh_retime/) | [plan](../../.ignore/implementation/plan_root_bvh_retime.md) |
+| 81 | [root_bvh_time_wider](../../playground/81_root_bvh_time_wider/README.md) | Idea 75's traversal time on 26 more meshes where counted cost predicted a gain. | **PASS** (26/26 units) | OK | [folder](../../playground/81_root_bvh_time_wider/) | [plan](../../.ignore/implementation/plan_root_bvh_timing_sweep.md) |
+| 82 | [root_bvh_time_robust](../../playground/82_root_bvh_time_robust/README.md) | Idea 80's timing repeated under other arm-order seeds and ray densities. | **FAIL** (17/20 units) | OK | [folder](../../playground/82_root_bvh_time_robust/) | [plan](../../.ignore/implementation/plan_root_bvh_timing_sweep.md) |
 | 10 | [partitioner_gradient_whole_view](../../playground/10_partitioner_gradient_whole_view/README.md) | Variant A: the cell is the whole view. | **FAIL** (0/2 units) | REVIEW | [folder](../../playground/10_partitioner_gradient_whole_view/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_whole_view.md) |
 | 11 | [partitioner_gradient_mesh_chunks](../../playground/11_partitioner_gradient_mesh_chunks/README.md) | Variant B: each K x K x K mesh chunk picks its own structure. | **FAIL** (2/6 units) | OK | [folder](../../playground/11_partitioner_gradient_mesh_chunks/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_mesh_chunks.md) |
 | 12 | [partitioner_gradient_frustum_cells](../../playground/12_partitioner_gradient_frustum_cells/README.md) | Variant C: screen tiles times view-depth slices. | **FAIL** (0/24 units) | OK | [folder](../../playground/12_partitioner_gradient_frustum_cells/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_frustum_cells.md) |
@@ -149,7 +152,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 
 | # | Idea and document | What it tests | Status | Integrity | Folder | Plan |
 |---|---|---|---|---|---|---|
-| 79 | [view_culled_imposter_buckets](../../playground/79_view_culled_imposter_buckets/README.md) | Prebuilt partitions that leave out what a ball of far camera positions cannot see, swapped as the camera moves, with a network choosing what to remove. | Not run | not checked | [folder](../../playground/79_view_culled_imposter_buckets/) | [plan](../../.ignore/implementation/plan_view_culled_imposter_buckets.md) |
+| 79 | [view_culled_imposter_buckets](../../playground/79_view_culled_imposter_buckets/README.md) | Prebuilt partitions that leave out what a ball of far camera positions cannot see, swapped as the camera moves, with a network choosing what to remove. | Not run | OK | [folder](../../playground/79_view_culled_imposter_buckets/) | [plan](../../.ignore/implementation/plan_view_culled_imposter_buckets.md) |
 | 27 | [svm_curved_occlusion_split](../../playground/27_svm_curved_occlusion_split/README.md) | A curved visibility surface instead of a planar near/far cut. | **FAIL** | REVIEW | [folder](../../playground/27_svm_curved_occlusion_split/) | [plan](../../.ignore/implementation/plan_svm_curved_occlusion_split.md) |
 | 33 | [gaussian_splat_view_culling](../../playground/33_gaussian_splat_view_culling/README.md) | Predict a per-view depth cutoff that skips hidden Gaussian splats. | **FAIL** (0/2 units) | REVIEW | [folder](../../playground/33_gaussian_splat_view_culling/) | [plan](../../.ignore/implementation/plan_gaussian_splat_view_culling.md) |
 

@@ -1,0 +1,89 @@
+{
+  "fingerprint": "5809145ad0171013",
+  "stages": {
+    "build": {
+      "outputs": {
+        "tool": "build-variants/x80/bin/nosp_x80_timer.exe",
+        "pin_digests": {
+          "playground/77_root_bvh_timing/scripts/timing_core.py": "be3e85319705e7e979c602addaca219f28d04614c6efeeeb07afccffd9a2b0cf",
+          "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+          "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6",
+          "playground/56_classifier_vs_sah/scripts/classifier_core.py": "1a6034337ab47667a3757a9244d29889dcb44f7242671c8426b5e8f48e40edd9"
+        }
+      },
+      "seconds": 1.9,
+      "metrics": {},
+      "code_sha256": "0312cd736daf906f114c40ca9dad8f6ff9b30f3b608e8c6d82a0fd540be0786c",
+      "finished_utc": "2026-11-10T03:31:04+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "stage": "build"
+        }
+      ]
+    },
+    "picks": {
+      "outputs": {
+        "picked": {
+          "bunny": {
+            "dir": "02_picks/bunny",
+            "cap_views": 216,
+            "knn": {
+              "k": 1,
+              "beta": 0.5,
+              "lam": 0.5
+            },
+            "fit_predict_ms_per_view": 0.09118657407407459,
+            "distinct_planes": 26,
+            "rejected_picks": 12,
+            "recomputed": {
+              "bar.ratio_vs_sah": 0.9743181239310671,
+              "arms.ratio_vs_plain.gated-knn": 0.9806068532411857
+            },
+            "stored": {
+              "bar.ratio_vs_sah": 0.9743181239310671,
+              "arms.ratio_vs_plain.gated-knn": 0.9806068532411858
+            }
+          }
+        }
+      },
+      "seconds": 1.2,
+      "metrics": {},
+      "code_sha256": "0312cd736daf906f114c40ca9dad8f6ff9b30f3b608e8c6d82a0fd540be0786c",
+      "finished_utc": "2026-11-10T03:31:05+00:00",
+      "binaries": []
+    },
+    "time": {
+      "outputs": {
+        "measured": {
+          "bunny": {
+            "dir": "03_time/bunny",
+            "seconds": 14.1,
+            "repeats": 5,
+            "parity": {
+              "sah": 5.1794520450343384e-08,
+              "sah_b": 5.1794520450343384e-08,
+              "plain": 0.0,
+              "pick": 0.0
+            },
+            "views": 216
+          }
+        }
+      },
+      "seconds": 14.1,
+      "metrics": {
+        "seconds_bunny": 14.1
+      },
+      "code_sha256": "0312cd736daf906f114c40ca9dad8f6ff9b30f3b608e8c6d82a0fd540be0786c",
+      "finished_utc": "2026-11-10T03:31:19+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "stage": "time"
+        }
+      ]
+    }
+  }
+}

@@ -417,6 +417,30 @@
       "gate_note": "Declared by the owner on 2026-11-09 (owner_decisions.md, round 19) before any code or run. Built and audited, never run: the idea is open until its run. Counted cost only, camera rays only, far shells 2, 4 and 8."
     },
     {
+      "id": "80_root_bvh_retime", "family": "gradient",
+      "one_line": "Idea 75's traversal time measured again, with every arm on its own tree copy and a clean A/A control.",
+      "abstract": "Idea 77 timed idea 75's per-view root split and passed, but its self-against-self control read about 1 % away from 1, more than one mesh's margin. This idea repeats that recipe with a fresh deep copy of the tree for every arm and an arm order in which two arms of one tree are never timed back to back. The control must now also have a ratio within 0.25 % of 1.",
+      "plans": ["plan_root_bvh_retime.md"],
+      "backlog": ["retime-root-bvh-clean"],
+      "gate_note": "Declared by the owner on 2026-11-09 (owner_decisions.md, round 18) before any code or run. Timing needs a quiet machine: a noisy or biased A/A control ends the run as INCOMPLETE."
+    },
+    {
+      "id": "81_root_bvh_time_wider", "family": "gradient",
+      "one_line": "Idea 75's traversal time on 26 more meshes where counted cost predicted a gain.",
+      "abstract": "Ideas 77 and 80 timed four meshes. This idea times the other meshes of ideas 75 and 78 whose recorded counted cost is below 0.98 of the default SAH, including architecture, interior and clutter scenes, to see whether the counted gain carries into real time.",
+      "plans": ["plan_root_bvh_timing_sweep.md"],
+      "backlog": ["root-bvh-practical"],
+      "gate_note": "Declared by the main session on 2026-11-09 (owner_decisions.md, round 21) before any code or run. The mesh set is fixed by recorded counted costs. Timing needs a quiet machine."
+    },
+    {
+      "id": "82_root_bvh_time_robust", "family": "gradient",
+      "one_line": "Idea 80's timing repeated under other arm-order seeds and ray densities.",
+      "abstract": "Idea 80 timed four meshes with one arm-order seed at 64 rays per side. This idea repeats it under three other seeds and at 32 and 128 rays per side, to see whether the result depends on one seed or one density.",
+      "plans": ["plan_root_bvh_timing_sweep.md"],
+      "backlog": ["root-bvh-practical"],
+      "gate_note": "Declared by the main session on 2026-11-09 (owner_decisions.md, round 21) before any code or run. Picks come from 64-ray costs at every density. Timing needs a quiet machine."
+    },
+    {
       "id": "10_partitioner_gradient_whole_view", "family": "gradient",
       "one_line": "Variant A: the cell is the whole view.",
       "abstract": "Variant A of the partitioner gradient. For every camera pose, orientation and depth level, it records which cached structure is cheapest for the whole mesh, under two separate workloads: ray traversal and frustum culling. A tournament then compares the per-view oracle with the single best global structure, after switching overhead, to decide whether there is anything to learn.",

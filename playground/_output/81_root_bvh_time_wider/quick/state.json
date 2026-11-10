@@ -1,0 +1,116 @@
+{
+  "fingerprint": "f811bbe65f0c7daa",
+  "stages": {
+    "build": {
+      "outputs": {
+        "tool": "build-variants/x80/bin/nosp_x80_timer.exe",
+        "pin_digests": {
+          "build-variants/x80/bin/nosp_x80_timer.exe": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "playground/80_root_bvh_retime/scripts/run_flow.py": "77caf43f41ccd1ab1b8e03ce52f8ebe0f639b619d2cb3dc38a741bec64fcdaf2",
+          "playground/80_root_bvh_retime/scripts/retime_core.py": "6a8ff7201627cfc21f63270c8bea84fb51c0df8b7e974b50b12b5d5579f1c073",
+          "playground/78_root_bvh_wider_meshes/scripts/run_flow.py": "b44fce655940353d80aed6d013407345d0797bd0fa879a72c1505f31e69e2c66",
+          "playground/78_root_bvh_wider_meshes/scripts/wider_core.py": "130122cf6446a5d3cf92a49e6012fde2ce07d86adfd8dd5cb339294b327af650",
+          "playground/77_root_bvh_timing/scripts/timing_core.py": "be3e85319705e7e979c602addaca219f28d04614c6efeeeb07afccffd9a2b0cf",
+          "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+          "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6",
+          "playground/56_classifier_vs_sah/scripts/classifier_core.py": "1a6034337ab47667a3757a9244d29889dcb44f7242671c8426b5e8f48e40edd9",
+          "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0be0ce8a315296f4386348769b0c7290918b3a7673b2c04f409de346df6e2fd7",
+      "finished_utc": "2026-11-10T03:55:50+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "stage": "build"
+        }
+      ]
+    },
+    "picks": {
+      "outputs": {
+        "picked": {
+          "high_depth_complexity": {
+            "dir": "02_picks/high_depth_complexity",
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\full\\02_measure\\high_depth_complexity\\poses.csv",
+            "knn": {
+              "k": 1,
+              "beta": 0.5,
+              "lam": 0.0
+            },
+            "fit_predict_ms_per_view": 0.09273981481481451,
+            "rejected_picks": 0,
+            "recorded_ratio": 0.9443381313955698
+          },
+          "lowpoly_9750bf6006a340988972e718f2c262f7": {
+            "dir": "02_picks/lowpoly_9750bf6006a340988972e718f2c262f7",
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\78_root_bvh_wider_meshes\\full\\03_measure\\lowpoly_9750bf6006a340988972e718f2c262f7\\poses.csv",
+            "knn": {
+              "k": 3,
+              "beta": 1.0,
+              "lam": 0.5
+            },
+            "fit_predict_ms_per_view": 0.08634583333333445,
+            "rejected_picks": 0,
+            "recorded_ratio": 0.9372483995517533
+          }
+        }
+      },
+      "seconds": 2.3,
+      "metrics": {},
+      "code_sha256": "0be0ce8a315296f4386348769b0c7290918b3a7673b2c04f409de346df6e2fd7",
+      "finished_utc": "2026-11-10T03:55:52+00:00",
+      "binaries": []
+    },
+    "time": {
+      "outputs": {
+        "measured": {
+          "high_depth_complexity": {
+            "dir": "03_time/high_depth_complexity",
+            "seconds": 6.6,
+            "repeats": 5,
+            "parity": {
+              "sah": 5.300905958627311e-08,
+              "sah_b": 5.300905958627311e-08,
+              "plain": 0.0,
+              "pick": 0.0
+            },
+            "views": 216,
+            "rays": 64,
+            "seed": 20261110
+          },
+          "lowpoly_9750bf6006a340988972e718f2c262f7": {
+            "dir": "03_time/lowpoly_9750bf6006a340988972e718f2c262f7",
+            "seconds": 5.0,
+            "repeats": 5,
+            "parity": {
+              "sah": 5.360697796774616e-08,
+              "sah_b": 5.360697796774616e-08,
+              "plain": 0.0,
+              "pick": 0.0
+            },
+            "views": 216,
+            "rays": 64,
+            "seed": 20261110
+          }
+        }
+      },
+      "seconds": 11.7,
+      "metrics": {
+        "seconds_high_depth_complexity": 6.6,
+        "seconds_lowpoly_9750bf6006a340988972e718f2c262f7": 5.0
+      },
+      "code_sha256": "0be0ce8a315296f4386348769b0c7290918b3a7673b2c04f409de346df6e2fd7",
+      "finished_utc": "2026-11-10T03:56:04+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "stage": "time"
+        }
+      ]
+    }
+  }
+}

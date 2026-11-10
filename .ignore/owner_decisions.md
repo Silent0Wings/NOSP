@@ -531,3 +531,23 @@ Asked as multiple choice; the choices are the owner's. The recipe is in `.ignore
 4. **Workload:** counted ray cost decides. The culling workload is reported.
 5. **Meshes:** idea 72's nine, every mesh, at least 8. Triangles outside closed components are never removed, in any arm.
 6. [ambigious] [need revision] Choices taken by the main session on the conservative side: 32 directions per shell, so 96 entries per mesh and one fallback tree; a pre-check on training views that ends the flow as FAIL "NOTHING TO LEARN" if the measured-label oracle does not beat plain bvh-index on every measured mesh; the 64 label poses per entry and groups of at most 64 triangles.
+
+## Owner decisions, round 18 addendum (2026-11-09): idea 80's gate (declared before any code or run)
+
+Asked by MCQ. The A/A control must have a ratio within 0.25 % of 1, as well as idea 77's half-width limit. The gate:
+
+for every mesh (bunny, dragon_res4, dragon_res3, crytek_sponza), on the held-out unseen directions (cap_holdout): pooled median traversal time of idea 75's per-view pick / pooled median traversal time of the default SAH tree < 1, the upper end of its 95 % bootstrap CI over whole directions < 1, and the same two conditions against plain bvh-index, with every arm traced from its own copy of its tree and two arms of one tree never timed back to back. An A/A control of two separate copies of the default SAH tree must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, the verdict is INCOMPLETE, recorded BLOCKED.
+
+## Owner decisions, round 20 (2026-11-09): after idea 80's timing result
+
+Asked by MCQ after idea 80's full run (PASS 4/4 with a clean A/A control).
+
+1. **Idea 75 is not graduated yet.** First check idea 78's 0.119 mesh, test scene types under their own gate, and try a small tree library. Then decide, with a claim that matches where it wins. Backlog: `root-bvh-practical`.
+2. **Commit:** idea 80 is committed on its own, without idea 79's unfinished lines in the shared files.
+
+## Owner decisions, round 21 (2026-11-09): timed tests during a rare quiet window
+
+The owner asked to schedule as many tests and variations as useful while the machine was quiet. The main session declared two gates before any code or run, in `plan_root_bvh_timing_sweep.md`:
+
+1. **Idea 81:** the 26 meshes of ideas 75 and 78, other than idea 80's four, whose recorded counted pick / default SAH is below 0.98, timed against the default SAH.
+2. **Idea 82:** idea 80's four meshes under three other order seeds at 64 rays per side, and at 32 and 128 rays per side, against the default SAH and plain bvh-index.

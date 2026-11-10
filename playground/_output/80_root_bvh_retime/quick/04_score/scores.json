@@ -1,0 +1,45 @@
+{
+ "bunny": {
+  "ratio_vs_sah": 0.9791796712341182,
+  "ci_lower_vs_sah": 0.9737958077033556,
+  "ci_upper_vs_sah": 0.9831450646741201,
+  "ratio_vs_plain": 0.983149910184103,
+  "ci_lower_vs_plain": 0.9788560526203839,
+  "ci_upper_vs_plain": 0.9872517840923504,
+  "aa_ratio": 0.998521873845214,
+  "aa_ci_lower": 0.9921873941269406,
+  "aa_ci_upper": 1.0028717612838232,
+  "aa_half_width": 0.005342183578441295,
+  "counted_ratio_vs_sah": 0.9743181139397517,
+  "counted_ratio_vs_plain": 0.9806068532411857,
+  "delta_pearson_r": 0.6129726483234414,
+  "delta_slope_ns_per_cost": 9.966414314894887,
+  "fit_predict_ms_per_view": 0.09118657407407459,
+  "usable_tree_bytes": 18297432,
+  "distinct_picked_trees": 25,
+  "distinct_picked_bytes": 3778120,
+  "sah_tree_bytes": 150472,
+  "plain_tree_bytes": 151272,
+  "median_build_ns": 3246200.0,
+  "sah_ns_per_ray": 144.6758128978588,
+  "plain_ns_per_ray": 144.09157081886573,
+  "pick_ns_per_ray": 141.66361490885416,
+  "break_even_rays_vs_sah": 1077684.8042026202,
+  "break_even_rays_vs_plain": 1337009.4517015025,
+  "rejected_picks": 12,
+  "views": 216,
+  "directions": 36,
+  "repeats": 5,
+  "knn": {
+   "k": 1,
+   "beta": 0.5,
+   "lam": 0.5
+  },
+  "parity": {
+   "sah": 5.1794520450343384e-08,
+   "sah_b": 5.1794520450343384e-08,
+   "plain": 0.0,
+   "pick": 0.0
+  }
+ }
+}

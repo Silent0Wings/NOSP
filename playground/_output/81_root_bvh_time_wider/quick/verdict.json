@@ -1,0 +1,126 @@
+{
+  "idea": "81_root_bvh_time_wider",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "for every mesh in the pre-listed set of 26 meshes (the meshes of ideas 75 and 78, other than idea 80's four, whose recorded counted pick / default SAH is below 0.98), on the held-out unseen directions (cap_holdout): pooled median traversal time of the per-view pick / pooled median traversal time of the default SAH tree < 1, and the upper end of its 95 % bootstrap CI over whole directions < 1. An A/A control of two separate copies of the default SAH tree must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1 on every mesh; if it does not, the verdict is INCOMPLETE, recorded BLOCKED.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "seconds_high_depth_complexity": 6.6,
+    "seconds_lowpoly_9750bf6006a340988972e718f2c262f7": 5.0,
+    "ratio_vs_sah_high_depth_complexity": 0.963631677,
+    "ci_upper_vs_sah_high_depth_complexity": 0.97652836,
+    "aa_ratio_high_depth_complexity": 1.004986896,
+    "aa_half_width_high_depth_complexity": 0.009079909,
+    "ratio_vs_sah_lowpoly_9750bf6006a340988972e718f2c262f7": 0.982742417,
+    "ci_upper_vs_sah_lowpoly_9750bf6006a340988972e718f2c262f7": 0.992488572,
+    "aa_ratio_lowpoly_9750bf6006a340988972e718f2c262f7": 1.003012086,
+    "aa_half_width_lowpoly_9750bf6006a340988972e718f2c262f7": 0.006774441
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "high_depth_complexity: the A/A control's CI half-width is 0.908 %, above 0.500 %; the machine was too noisy, BLOCKED; lowpoly_9750bf6006a340988972e718f2c262f7: the A/A control's CI half-width is 0.677 %, above 0.500 %; the machine was too noisy, BLOCKED",
+  "finished_utc": "2026-11-10T03:56:12+00:00",
+  "provenance": {
+    "flow_sha256": "37920f961541f18739a9c052ca5c43980a38b7250f176489f426f2f2789e77ca",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {},
+    "git_commit": "2fb32be309ce7099b0637303e434dac8a4c85a71",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+        "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+        "stage": "build"
+      },
+      {
+        "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+        "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+        "stage": "time"
+      }
+    ],
+    "stages": [
+      {
+        "name": "build",
+        "status": "ran",
+        "code_sha256": "0be0ce8a315296f4386348769b0c7290918b3a7673b2c04f409de346df6e2fd7",
+        "finished_utc": "2026-11-10T03:55:50+00:00"
+      },
+      {
+        "name": "picks",
+        "status": "ran",
+        "code_sha256": "0be0ce8a315296f4386348769b0c7290918b3a7673b2c04f409de346df6e2fd7",
+        "finished_utc": "2026-11-10T03:55:52+00:00"
+      },
+      {
+        "name": "time",
+        "status": "ran",
+        "code_sha256": "0be0ce8a315296f4386348769b0c7290918b3a7673b2c04f409de346df6e2fd7",
+        "finished_utc": "2026-11-10T03:56:04+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "0be0ce8a315296f4386348769b0c7290918b3a7673b2c04f409de346df6e2fd7",
+        "finished_utc": "2026-11-10T03:56:04+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "ratio_vs_sah",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_sah",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every mesh in the pre-listed set of 26 meshes",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 26,
+      "baseline": "default SAH tree, timed on the same cap views and rays in the same rounds",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "pooled median traversal time of the per-view pick over the default SAH; the A/A control is checked before the gate; pick against plain bvh-index, counted against time and memory are reported beside it, never gated",
+      "describe": "every mesh: ratio_vs_sah < 1 and ci_upper_vs_sah < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

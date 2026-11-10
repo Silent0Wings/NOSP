@@ -19,7 +19,7 @@ Traditional spatial partitioning techniques (such as Bounding Volume Hierarchies
 
 The repository is now also a **research programme**: 78 numbered ideas in `playground/`, each a separate experiment with a declared gate and a recorded verdict. The neural pipeline above is one line of that work. Many ideas test cheaper alternatives, such as better static splits, and several of them compare against the default surface area heuristic (SAH). A pass on one gate is not a general win. Two examples, as ratios of counted cost to the default SAH (lower is better):
 
-- **Idea 75** (root split over bvh-index subtrees) is the current lead. It passes 9 of 9 on idea 72's nine meshes (0.845 to 0.985). Its timing (idea 77) passes 4 of 4 on real single-thread traversal: 0.811 to 0.994 of the default SAH's time, with prebuilt trees. The timing control shows a bias of about 1 %, larger than the margin on one mesh.
+- **Idea 75** (root split over bvh-index subtrees) is the current lead. It passes 9 of 9 on idea 72's nine meshes (0.845 to 0.985). Its timing (idea 80, with a clean control) passes 4 of 4 on real single-thread traversal: 0.816 to 0.983 of the default SAH's time, with prebuilt trees. Idea 81 extends this to 26 more meshes (PASS 26/26). Idea 82 is FAIL 17/20: at 32 rays per side the gain against the SAH is gone on three single-object meshes.
 - **Idea 78** (idea 75 on 24 Objaverse meshes and a generated scene) fails 20 of 25 under the stricter round 16 bar, though it beat SAH on 24 of 25.
 
 The status of every idea is in the [index](doc/ideas/README.md); the authority is each idea's `verdict.json`.
