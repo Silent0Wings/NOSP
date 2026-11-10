@@ -10,12 +10,11 @@ This index covers all 78 ideas. Project overview: [root README](../../README.md)
 
 | Status | Ideas |
 |---|---|
-| PASS | 13 |
+| PASS | 14 |
 | FAIL | 63 |
 | INCOMPLETE | 1 |
-| NOT RUN | 1 |
 
-**0 of the 77 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 78 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -100,7 +99,7 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 74 | [averaged_soft_classifier](../../playground/74_averaged_soft_classifier/README.md) | Idea 56's classifier retrained on costs averaged over ray grids, with soft targets and a fallback to the best fixed plane. | **FAIL** (8/9 units) | REVIEW | [folder](../../playground/74_averaged_soft_classifier/) | [plan](../../.ignore/implementation/plan_enhance_top_ideas.md) |
 | 75 | [root_split_bvh_index](../../playground/75_root_split_bvh_index/README.md) | A root split chosen per view, with bvh-index subtrees below it, counted on all 153 planes. | **PASS** (9/9 units) | OK | [folder](../../playground/75_root_split_bvh_index/) | [plan](../../.ignore/implementation/plan_enhance_top_ideas.md) |
 | 76 | [fair_knn_lookup](../../playground/76_fair_knn_lookup/README.md) | A nearest-neighbour lookup over measured cost vectors, compared directly with the classifier, with no model. | **FAIL** (8/9 units) | REVIEW | [folder](../../playground/76_fair_knn_lookup/) | [plan](../../.ignore/implementation/plan_enhance_top_ideas.md) |
-| 77 | [root_bvh_timing](../../playground/77_root_bvh_timing/README.md) | Measured traversal time of idea 75's root split over bvh-index, against the default SAH and plain bvh-index. | Not run | OK | [folder](../../playground/77_root_bvh_timing/) | [plan](../../.ignore/implementation/plan_root_bvh_timing.md) |
+| 77 | [root_bvh_timing](../../playground/77_root_bvh_timing/README.md) | Measured traversal time of idea 75's root split over bvh-index, against the default SAH and plain bvh-index. | **PASS** (4/4 units) | OK | [folder](../../playground/77_root_bvh_timing/) | [plan](../../.ignore/implementation/plan_root_bvh_timing.md) |
 | 78 | [root_bvh_wider_meshes](../../playground/78_root_bvh_wider_meshes/README.md) | Idea 75's recipe re-tested on 24 Objaverse meshes and one uneven-detail scene, under the stricter win bar. | **FAIL** (20/25 units) | REVIEW | [folder](../../playground/78_root_bvh_wider_meshes/) | [plan](../../.ignore/implementation/plan_root_bvh_wider_meshes.md) |
 | 10 | [partitioner_gradient_whole_view](../../playground/10_partitioner_gradient_whole_view/README.md) | Variant A: the cell is the whole view. | **FAIL** (0/2 units) | REVIEW | [folder](../../playground/10_partitioner_gradient_whole_view/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_whole_view.md) |
 | 11 | [partitioner_gradient_mesh_chunks](../../playground/11_partitioner_gradient_mesh_chunks/README.md) | Variant B: each K x K x K mesh chunk picks its own structure. | **FAIL** (2/6 units) | OK | [folder](../../playground/11_partitioner_gradient_mesh_chunks/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_mesh_chunks.md) |

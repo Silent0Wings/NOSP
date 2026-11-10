@@ -1,0 +1,88 @@
+{
+  "fingerprint": "68229ebdfec419f9",
+  "stages": {
+    "build": {
+      "outputs": {
+        "tool": "build-variants/x77/bin/nosp_x77_timer.exe",
+        "pin_digests": {
+          "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+          "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6",
+          "playground/56_classifier_vs_sah/scripts/classifier_core.py": "1a6034337ab47667a3757a9244d29889dcb44f7242671c8426b5e8f48e40edd9"
+        }
+      },
+      "seconds": 3.2,
+      "metrics": {},
+      "code_sha256": "997afdc10097cfe14483e080f116d7a5efaa556d4ed91100e356de48390cfe78",
+      "finished_utc": "2026-11-10T02:34:50+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x77/bin/nosp_x77_timer.exe",
+          "sha256": "02172c7a2e72217e7f19708952a922f4a6e8c0a8985675cba745a6a4611f4d8e",
+          "stage": "build"
+        }
+      ]
+    },
+    "picks": {
+      "outputs": {
+        "picked": {
+          "bunny": {
+            "dir": "02_picks/bunny",
+            "cap_views": 216,
+            "knn": {
+              "k": 1,
+              "beta": 0.5,
+              "lam": 0.5
+            },
+            "fit_predict_ms_per_view": 0.12994166666666393,
+            "distinct_planes": 26,
+            "rejected_picks": 12,
+            "recomputed": {
+              "bar.ratio_vs_sah": 0.9743181239310671,
+              "arms.ratio_vs_plain.gated-knn": 0.9806068532411857
+            },
+            "stored": {
+              "bar.ratio_vs_sah": 0.9743181239310671,
+              "arms.ratio_vs_plain.gated-knn": 0.9806068532411858
+            }
+          }
+        }
+      },
+      "seconds": 1.6,
+      "metrics": {},
+      "code_sha256": "997afdc10097cfe14483e080f116d7a5efaa556d4ed91100e356de48390cfe78",
+      "finished_utc": "2026-11-10T02:34:51+00:00",
+      "binaries": []
+    },
+    "time": {
+      "outputs": {
+        "measured": {
+          "bunny": {
+            "dir": "03_time/bunny",
+            "seconds": 18.8,
+            "repeats": 5,
+            "parity": {
+              "sah": 5.1794520450343384e-08,
+              "sah_b": 5.1794520450343384e-08,
+              "plain": 0.0,
+              "pick": 0.0
+            },
+            "views": 216
+          }
+        }
+      },
+      "seconds": 18.8,
+      "metrics": {
+        "seconds_bunny": 18.8
+      },
+      "code_sha256": "997afdc10097cfe14483e080f116d7a5efaa556d4ed91100e356de48390cfe78",
+      "finished_utc": "2026-11-10T02:35:10+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x77/bin/nosp_x77_timer.exe",
+          "sha256": "02172c7a2e72217e7f19708952a922f4a6e8c0a8985675cba745a6a4611f4d8e",
+          "stage": "time"
+        }
+      ]
+    }
+  }
+}

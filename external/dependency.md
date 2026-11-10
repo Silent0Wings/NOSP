@@ -82,7 +82,7 @@ Do not delete or rebuild these. `build/` must not be rebuilt without re-running 
 | `build-variants/x72/bin/nosp_x72_lbvh.exe` | `playground/72_baseline_panel/cpp/` |
 | `build-variants/x74/bin/nosp_x74_avgcost.exe` | `playground/74_averaged_soft_classifier/cpp/` |
 | `build-variants/x75/bin/nosp_x75_root_bvh.exe` | `playground/75_root_split_bvh_index/cpp/` |
-| `build-variants/x77/bin/nosp_x77_timer.exe` | `playground/77_root_bvh_timing/cpp/` (no verdict records it yet) |
+| `build-variants/x77/bin/nosp_x77_timer.exe` | `playground/77_root_bvh_timing/cpp/` (idea 77's verdict records it) |
 
 ## 8. Inconsistencies
 
