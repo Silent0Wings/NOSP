@@ -490,7 +490,7 @@ void CheckNoHoles(Check& chk) {
     std::mt19937 rng(kSeed);
     std::uniform_real_distribution<double> unit(-1.0, 1.0);
     std::size_t mismatches = 0;
-    std::size_t holes = 0;
+    std::size_t overfullViews = 0;
     for (std::uint32_t e = 0; e < 64; ++e) {
         double x = 0.0;
         double y = 0.0;
@@ -503,15 +503,324 @@ void CheckNoHoles(Check& chk) {
         const Vector3 eye{ 6.0f + 2.0f * static_cast<float>(x), 2.0f * static_cast<float>(y),
                            2.0f * static_cast<float>(z) };
         const std::vector<Ray> rays = ViewRays(eye, Vector3{ 0.0f, 0.0f, 0.0f });
+        std::size_t viewHits = 0;
+        std::size_t viewHoles = 0;
         for (const Ray& ray : rays) {
             const spatial::RayHit rf = spatial::TraverseCountedTree<true>(full, tris, ray, fullScratch);
             const spatial::RayHit rk = spatial::TraverseCountedTree<true>(kept, tris, ray, keptScratch);
             if (rf.t != rk.t) ++mismatches;
-            if (rf.t >= 0.0f && removeTri[rf.prim] != 0) ++holes;
+            if (rf.t >= 0.0f) ++viewHits;
+            if (rf.t >= 0.0f && removeTri[rf.prim] != 0) ++viewHoles;
+        }
+        // A view may hold one hole, or 0.1 % of its hits when that is larger, from a float tie on a shared edge (plan 4).
+        if (static_cast<double>(viewHoles) > std::max(1.0, 0.001 * static_cast<double>(viewHits))) ++overfullViews;
+    }
+    chk.Expect(overfullViews == 0,
+               "no holes: a view holds more back-face holes than one ray or 0.1 % of its hits");
+    chk.Expect(mismatches == 0, "no holes: kept-tree closest-hit t differs from the full tree");
+}
+
+// ---- measured-arm, label, field-of-view and covering checks (round 26) -----------------------------------------
+
+constexpr float kFullFovy = 45.0f;
+constexpr float kShellDistance = 6.0f;
+constexpr std::uint32_t kDirections = 32;
+
+/// The icosphere with the inputs MeasureArm and ComputeLabels need: one shell of 32 entries, the full-mesh tree.
+struct Fixture {
+    std::vector<Triangle> tris;
+    std::vector<BoundingBox> boxes;
+    Topology topo;
+    Groups groups;
+    Bucket bucket;
+    CountedTree full;
+    float meshRadius = 0.0f;
+    bool treeOk = false;
+    std::string why;
+};
+
+Fixture MakeFixture() {
+    Fixture f;
+    f.tris = Icosphere(kIcoSubdivisions);
+    spatial::ComputeTriangleBounds(f.tris, f.boxes);
+    f.topo = AnalyseTopology(f.tris);
+    f.groups = BuildGroups(f.tris, f.topo, kMaxGroup);
+    const float shells[] = { kShellDistance };
+    f.bucket = BuildBucket(Vector3{ 0.0f, 0.0f, 0.0f }, shells, kDirections, 0.01f);
+    f.meshRadius = MeshRadiusAround(f.tris, Vector3{ 0.0f, 0.0f, 0.0f });
+    const std::vector<std::uint8_t> none(f.tris.size(), 0);
+    f.treeOk = BuildKeptTree(f.boxes, f.tris, none, TreeParams{}, f.full, f.why);
+    return f;
+}
+
+/// MeasureInputs over a fixture, with the hole grids at MeshRadiusAround and small stress and path counts.
+MeasureInputs MakeInputs(const Fixture& f) {
+    MeasureInputs in;
+    in.tris = f.tris;
+    in.boxes = f.boxes;
+    in.topo = &f.topo;
+    in.groups = &f.groups;
+    in.bucket = &f.bucket;
+    in.full = &f.full;
+    in.rays = kRayGrid;
+    in.fovy = kFullFovy;
+    in.rigTarget = Vector3{ 0.0f, 0.0f, 0.0f };
+    in.meshRadius = f.meshRadius;
+    in.threads = 1;
+    in.stressPoses = 1;
+    in.pathFrames = 2;
+    return in;
+}
+
+Camera3D MakeCamera(Vector3 eye, Vector3 target, float fovy) {
+    Camera3D cam{};
+    cam.position = eye;
+    cam.target = target;
+    cam.up = Vector3{ 0.0f, 1.0f, 0.0f };
+    cam.fovy = fovy;
+    cam.projection = 0;
+    return cam;
+}
+
+/// Rays of GenerateRayGrid for \p cam with jitter 0, at kRayGrid resolution.
+std::vector<Ray> GridRays(const Camera3D& cam) {
+    std::vector<Ray> rays;
+    nosp::camera::ViewpointMetricProfiler::GenerateRayGrid(cam, kRayGrid, 1.0f, rays, 0);
+    return rays;
+}
+
+/// Closest full-mesh triangle per ray, or -1 on a miss.
+std::vector<std::int32_t> ClosestPrims(const CountedTree& full, std::span<const Triangle> tris,
+                                       std::span<const Ray> rays) {
+    spatial::CountedScratch scratch;
+    scratch.Reserve(full);
+    std::vector<std::int32_t> out(rays.size(), -1);
+    for (std::size_t k = 0; k < rays.size(); ++k) {
+        const spatial::RayHit hit = spatial::TraverseCountedTree<true>(full, tris, rays[k], scratch);
+        if (hit.t >= 0.0f) out[k] = static_cast<std::int32_t>(hit.prim);
+    }
+    return out;
+}
+
+std::uint32_t HitCount(const std::vector<std::int32_t>& prims) noexcept {
+    std::uint32_t hits = 0;
+    for (const std::int32_t p : prims) hits += p >= 0 ? 1u : 0u;
+    return hits;
+}
+
+/// A view from \p eye at \p target: the cost grid at kFullFovy, the hole grid at TightFovy, both traced on the full mesh.
+ViewData MakeView(std::uint32_t id, Vector3 eye, Vector3 target, const Fixture& f) {
+    ViewData v;
+    v.view = id;
+    v.camera = MakeCamera(eye, target, kFullFovy);
+    v.rays = GridRays(v.camera);
+    const float fovy = TightFovy(eye, target, f.meshRadius, kFullFovy);
+    v.holeRays = GridRays(MakeCamera(eye, target, fovy));
+    v.fullPrim = ClosestPrims(f.full, f.tris, v.holeRays);
+    v.hitRays = HitCount(v.fullPrim);
+    return v;
+}
+
+ArmSpec MakeArm(const char* name, ArmKind kind, std::vector<std::uint8_t> removeGroup) {
+    ArmSpec arm;
+    arm.name = name;
+    arm.kind = kind;
+    arm.removeGroup = std::move(removeGroup);
+    return arm;
+}
+
+/// [CODE-01] A group-mask arm on the closed icosphere: removing one visible group makes holes, and exactly the hole rays
+/// whose closest triangle lies in that group.
+void CheckGroupMaskHoles(Check& chk, const Fixture& f) {
+    const std::size_t entries = f.bucket.entries.size();
+    const std::size_t groups = f.groups.desc.size();
+    const Vector3 origin{ 0.0f, 0.0f, 0.0f };
+    // Entry 0's ball misses the mesh bounds, so the ball veto keeps its groups. Its centre is the eye, so the view uses entry 0.
+    const std::vector<ViewData> views = { MakeView(0, f.bucket.entries[0].centre, origin, f) };
+    const ViewData& view = views[0];
+
+    std::int32_t firstHit = -1;
+    for (const std::int32_t p : view.fullPrim) {
+        if (p >= 0) {
+            firstHit = p;
+            break;
         }
     }
-    chk.Expect(holes == 0, "no holes: the full-mesh closest triangle was removed by the back-face rule");
-    chk.Expect(mismatches == 0, "no holes: kept-tree closest-hit t differs from the full tree");
+    chk.Expect(firstHit >= 0, "group mask: the view sees the closed icosphere");
+    if (firstHit < 0) return;
+    const std::uint32_t group = f.groups.groupOf[static_cast<std::size_t>(firstHit)];
+
+    std::vector<std::uint8_t> removeGroup(entries * groups, 0);
+    removeGroup[group] = 1; // entry 0, row 0
+    const ArmSpec arm = MakeArm("group", ArmKind::GroupMask, std::move(removeGroup));
+    const MeasureInputs in = MakeInputs(f);
+    const ArmResult result = MeasureArm(in, views, arm);
+    const ViewRow& row = result.views[0];
+
+    std::uint32_t expected = 0;
+    for (const std::int32_t p : view.fullPrim) {
+        if (p >= 0 && f.groups.groupOf[static_cast<std::size_t>(p)] == group) ++expected;
+    }
+    chk.Expect(row.entry == 0, "group mask: the view uses the tree of entry 0");
+    chk.Expect(row.holes > 0, "group mask: removing a visible group makes holes");
+    chk.Expect(row.holes == expected, "group mask: holes equal the hole rays whose closest triangle is in the removed group");
+}
+
+/// The back-face arms on the closed icosphere. A BackfaceGroupMask arm removes at least the triangles a Backface arm
+/// removes for each entry. A Backface arm leaves at most one hole per view, the exact-edge view included ([GFX-03]).
+void CheckBackfaceArms(Check& chk, const Fixture& f) {
+    const std::size_t entries = f.bucket.entries.size();
+    const std::size_t groups = f.groups.desc.size();
+    const Vector3 origin{ 0.0f, 0.0f, 0.0f };
+
+    std::vector<ViewData> views;
+    for (std::size_t e = 0; e < entries; e += 8) {
+        views.push_back(MakeView(static_cast<std::uint32_t>(views.size()), f.bucket.entries[e].centre, origin, f));
+    }
+
+    // [GFX-03] One ray aimed exactly through the midpoint of a shared edge (edge v0-v1 of triangle 0, which a closed
+    // mesh shares with its neighbour), from a radial eye on the shell. The view's hole grid is that single ray.
+    const Vector3 a = f.tris[0].v0;
+    const Vector3 b = f.tris[0].v1;
+    const Vector3 mid{ 0.5f * (a.x + b.x), 0.5f * (a.y + b.y), 0.5f * (a.z + b.z) };
+    const float midLen = std::sqrt(mid.x * mid.x + mid.y * mid.y + mid.z * mid.z);
+    const float scale = kShellDistance / midLen;
+    const Vector3 eye{ mid.x * scale, mid.y * scale, mid.z * scale };
+    ViewData edge = MakeView(static_cast<std::uint32_t>(views.size()), eye, origin, f);
+    edge.holeRays = { Ray{ eye, Vector3{ mid.x - eye.x, mid.y - eye.y, mid.z - eye.z } } };
+    edge.fullPrim = ClosestPrims(f.full, f.tris, edge.holeRays);
+    edge.hitRays = HitCount(edge.fullPrim);
+    views.push_back(edge);
+
+    std::vector<std::uint8_t> mask(entries * groups, 0);
+    for (std::size_t e = 0; e < entries; ++e) {
+        for (std::size_t g = 0; g < groups; ++g) mask[e * groups + g] = (e + g) % 2 == 0 ? 1 : 0;
+    }
+    const MeasureInputs in = MakeInputs(f);
+    const ArmSpec backface = MakeArm("backface", ArmKind::Backface, {});
+    const ArmSpec masked = MakeArm("backface+mask", ArmKind::BackfaceGroupMask, std::move(mask));
+    const ArmResult rb = MeasureArm(in, views, backface);
+    const ArmResult rm = MeasureArm(in, views, masked);
+
+    bool oneHole = rb.views.size() == views.size();
+    for (const ViewRow& row : rb.views) oneHole = oneHole && row.holes <= 1;
+    chk.Expect(oneHole, "backface arm: at most one hole per view on the closed icosphere, the exact-edge view included");
+
+    bool moreRemoved = rb.entries.size() == entries && rm.entries.size() == entries;
+    for (std::size_t e = 0; moreRemoved && e < entries; ++e) {
+        moreRemoved = rm.entries[e].removedTriangles >= rb.entries[e].removedTriangles;
+    }
+    chk.Expect(moreRemoved, "backface+mask arm: removes at least as many triangles per entry as the backface arm");
+}
+
+/// AddGroupRemoval sets every triangle of the removed group and leaves the triangles of other groups as they were.
+void CheckAddGroupRemoval(Check& chk, const Fixture& f) {
+    const std::size_t n = f.tris.size();
+    const std::size_t groups = f.groups.desc.size();
+    const std::uint32_t target = static_cast<std::uint32_t>(groups / 2);
+    std::vector<std::uint8_t> prior(n, 0);
+    for (std::size_t t = 0; t < n; ++t) prior[t] = static_cast<std::uint8_t>(t % 3 == 0 ? 1 : 0);
+    std::vector<std::uint8_t> removeGroup(groups, 0);
+    removeGroup[target] = 1;
+
+    std::vector<std::uint8_t> out = prior;
+    AddGroupRemoval(f.groups, removeGroup, out);
+    bool inGroup = true;
+    bool others = true;
+    for (std::size_t t = 0; t < n; ++t) {
+        if (f.groups.groupOf[t] == target) {
+            inGroup = inGroup && out[t] == 1;
+        } else {
+            others = others && out[t] == prior[t];
+        }
+    }
+    chk.Expect(inGroup, "add group removal: every triangle of the removed group is set");
+    chk.Expect(others, "add group removal: triangles of other groups keep their previous value");
+}
+
+/// ComputeLabels on the closed icosphere with a small budget: for every entry, the removed groups' shareMax sum is within
+/// the budget, and every removed group has a finite share.
+void CheckLabelBudget(Check& chk, const Fixture& f) {
+    const std::size_t entries = f.bucket.entries.size();
+    const std::size_t groups = f.groups.desc.size();
+    LabelParams params;
+    params.rigTarget = Vector3{ 0.0f, 0.0f, 0.0f };
+    params.fovy = kFullFovy;
+    params.meshRadius = f.meshRadius;
+    params.posesPerEntry = 4;
+    params.rays = 16;
+    params.seed = kSeed;
+    params.budget = 0.02f;
+    const LabelResult r = ComputeLabels(f.full, f.tris, f.groups, f.bucket, params);
+    chk.Expect(r.entryCount == entries && r.groupCount == groups && r.measuredRemove.size() == entries * groups &&
+                   r.shareMax.size() == entries * groups,
+               "labels: sizes match the entries and the groups");
+
+    bool within = true;
+    for (std::size_t e = 0; e < entries; ++e) {
+        double sum = 0.0;
+        for (std::size_t g = 0; g < groups; ++g) {
+            const std::size_t i = e * groups + g;
+            if (r.measuredRemove[i] == 0) continue;
+            if (!std::isfinite(r.shareMax[i])) within = false;
+            sum += static_cast<double>(r.shareMax[i]);
+        }
+        if (sum > static_cast<double>(params.budget) + 1e-6) within = false;
+    }
+    chk.Expect(within, "labels: the removed groups' shareMax sums stay within the budget for every entry");
+}
+
+/// MeshRadiusAround covers every vertex, TightFovy is below fullFovy for a far eye, equals fullFovy when the eye is inside
+/// the radius or the field is capped, and a far hole grid holds more full-mesh hits than the full-frame grid.
+void CheckFieldOfView(Check& chk, const Fixture& f) {
+    const Vector3 origin{ 0.0f, 0.0f, 0.0f };
+    const Vector3 offset{ 0.3f, -0.2f, 0.1f };
+    const float radius = MeshRadiusAround(f.tris, origin);
+    const float offsetRadius = MeshRadiusAround(f.tris, offset);
+    bool covers = true;
+    for (const Triangle& t : f.tris) {
+        for (const Vector3 v : { t.v0, t.v1, t.v2 }) {
+            covers = covers && DistD(v, origin) <= static_cast<double>(radius) &&
+                     DistD(v, offset) <= static_cast<double>(offsetRadius);
+        }
+    }
+    chk.Expect(covers, "MeshRadiusAround: at least every vertex distance from the target");
+
+    const Vector3 farEye{ 0.0f, 0.0f, 20.0f };
+    const Vector3 innerEye{ 0.0f, 0.0f, 0.5f };
+    const Vector3 nearEye{ 0.0f, 0.0f, 1.5f };
+    const float farFovy = TightFovy(farEye, origin, radius, kFullFovy);
+    chk.Expect(farFovy > 0.0f && farFovy < kFullFovy, "TightFovy: a far eye gives a field of view below fullFovy");
+    chk.Expect(TightFovy(innerEye, origin, radius, kFullFovy) == kFullFovy,
+               "TightFovy: an eye inside the mesh radius gives fullFovy");
+    chk.Expect(TightFovy(nearEye, origin, 1.0f, kFullFovy) == kFullFovy, "TightFovy: a capped field of view gives fullFovy");
+
+    const std::vector<Ray> fullFrame = GridRays(MakeCamera(farEye, origin, kFullFovy));
+    const std::vector<Ray> holeGrid = GridRays(MakeCamera(farEye, origin, farFovy));
+    const std::vector<std::int32_t> fullHits = ClosestPrims(f.full, f.tris, fullFrame);
+    const std::vector<std::int32_t> holeHits = ClosestPrims(f.full, f.tris, holeGrid);
+    chk.Expect(HitCount(holeHits) > HitCount(fullHits),
+               "TightFovy: a far hole grid holds more full-mesh hits than the full-frame grid from the same eye");
+}
+
+/// [GFX-04] Every direction of a second lattice, 199999 points not nested in the 32-point one, lies within the covering
+/// radius of its nearest bucket direction.
+void CheckCoveringProbe(Check& chk, const Fixture& f) {
+    std::vector<D3> dirs;
+    for (std::uint32_t j = 0; j < f.bucket.directions; ++j) {
+        dirs.push_back(ToD(FibonacciDirection(j, f.bucket.directions)));
+    }
+    const std::uint32_t probes = 199999;
+    const double limit = f.bucket.coveringRadius + 1e-6;
+    std::size_t outside = 0;
+    for (std::uint32_t k = 0; k < probes; ++k) {
+        const D3 d = ToD(FibonacciDirection(k, probes));
+        double best = -1.0;
+        for (const D3& u : dirs) best = std::max(best, Dot3(d, u));
+        if (std::acos(std::clamp(best, -1.0, 1.0)) > limit) ++outside;
+    }
+    chk.Expect(outside == 0,
+               "covering: every direction of FibonacciDirection(k, 199999) lies within coveringRadius of a bucket direction");
 }
 
 } // namespace
@@ -527,6 +836,16 @@ int RunSelfCheck() {
         CheckVeto(chk);
         CheckKeptTreeParity(chk);
         CheckNoHoles(chk);
+        const Fixture fixture = MakeFixture();
+        chk.Expect(fixture.treeOk, "fixture: full tree failed: " + fixture.why);
+        CheckCoveringProbe(chk, fixture);
+        CheckAddGroupRemoval(chk, fixture);
+        if (fixture.treeOk) {
+            CheckGroupMaskHoles(chk, fixture);
+            CheckBackfaceArms(chk, fixture);
+            CheckLabelBudget(chk, fixture);
+            CheckFieldOfView(chk, fixture);
+        }
     } catch (const std::exception& e) {
         std::fprintf(stderr, "[x79_buckets] self-check FAILED: exception: %s\n", e.what());
         return 2;

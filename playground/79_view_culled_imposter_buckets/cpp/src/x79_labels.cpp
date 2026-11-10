@@ -91,7 +91,7 @@ void ProcessEntry(std::size_t e, const CountedTree& full, std::span<const Triang
         camera.position = eye;
         camera.target = params.rigTarget;
         camera.up = (std::fabs(d.y) > 1.0f - 1e-3f) ? Vector3{ 1.0f, 0.0f, 0.0f } : Vector3{ 0.0f, 1.0f, 0.0f };
-        camera.fovy = params.fovy;
+        camera.fovy = TightFovy(eye, params.rigTarget, params.meshRadius, params.fovy);
         camera.projection = CAMERA_PERSPECTIVE;
         ++traced;
 
@@ -174,6 +174,9 @@ LabelResult ComputeLabels(const CountedTree& full, std::span<const Triangle> tri
                           const Bucket& bucket, const LabelParams& params) {
     if (groups.groupOf.size() != tris.size()) {
         throw std::runtime_error("ComputeLabels: groupOf does not match the triangle count");
+    }
+    if (!(params.meshRadius > 0.0f)) {
+        throw std::runtime_error("ComputeLabels: meshRadius must be > 0 (MeshRadiusAround of the mesh)");
     }
 
     LabelResult res;

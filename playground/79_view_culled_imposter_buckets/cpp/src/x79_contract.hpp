@@ -87,11 +87,19 @@ struct Bucket {
 /// (x, z) = sqrt(1 - y * y) * (cos azimuth, sin azimuth). Computed in double.
 [[nodiscard]] Vector3 FibonacciDirection(std::uint32_t i, std::uint32_t n) noexcept;
 
-/// Entries at target + d * direction for every shell distance d. coveringRadius is the largest angle, over the 65536
-/// directions FibonacciDirection(k, 65536), to the nearest of the n lattice directions. Each entry's radius is
-/// 2 d sin(coveringRadius / 2) * (1 + margin). Computed in double, stored as float.
+/// Entries at target + d * direction for every shell distance d. coveringRadius is the largest angle, over the N = 2^20
+/// directions FibonacciDirection(k, N), to the nearest of the n lattice directions, plus the sampling bound
+/// 2 * sqrt(pi / N). Each entry's radius is 2 d sin(coveringRadius / 2) * (1 + margin). Computed in double, stored as float.
 [[nodiscard]] Bucket BuildBucket(Vector3 target, std::span<const float> shellDistances, std::uint32_t directions,
                                  float margin);
+
+/// The largest distance from \p target to any triangle vertex, computed in double and rounded up to the next float.
+[[nodiscard]] float MeshRadiusAround(std::span<const Triangle> tris, Vector3 target) noexcept;
+
+/// The vertical field of view, in degrees, of the hole and label grid: 2 * asin(meshRadius / distance(eye, target))
+/// * 1.02, in double, capped at \p fullFovy. Returns \p fullFovy when the eye is not outside the mesh radius. With
+/// aspect 1 the square grid then holds the mesh's bounding disc as seen from the eye.
+[[nodiscard]] float TightFovy(Vector3 eye, Vector3 target, float meshRadius, float fullFovy) noexcept;
 
 /// True when the squared distance from \p eye to the centre is at most radius * radius.
 [[nodiscard]] bool EntryContains(const BucketEntry& entry, Vector3 eye) noexcept;
@@ -109,6 +117,11 @@ void MarkBackfaceRemoval(std::span<const Triangle> tris, std::span<const std::ui
 /// removeTri[t] = 1 when removeGroup[groupOf[t]] != 0 and the group is removable, else 0.
 void MarkGroupRemoval(const Groups& groups, std::span<const std::uint8_t> removeGroup,
                       std::span<std::uint8_t> removeTri) noexcept;
+
+/// removeTri[t] = 1 when removeGroup[groupOf[t]] != 0 and the group is removable; any other entry is left unchanged.
+/// Called after MarkBackfaceRemoval, it gives the union of the back-face triangles and the removed groups.
+void AddGroupRemoval(const Groups& groups, std::span<const std::uint8_t> removeGroup,
+                     std::span<std::uint8_t> removeTri) noexcept;
 
 /// Clears removeTri for every triangle of a component whose bounding box meets the ball (closest point on the box to
 /// the centre within radius). A camera could be inside such a component, so its back faces are not provably hidden.
@@ -137,6 +150,7 @@ struct TreeParams {
 struct LabelParams {
     Vector3 rigTarget{};
     float fovy = 45.0f;
+    float meshRadius = 0.0f;          ///< MeshRadiusAround(tris, rigTarget); each pose traces at TightFovy
     std::uint32_t posesPerEntry = 64; ///< attempts per entry; a rejected attempt is not retried
     std::uint32_t rays = 64;
     std::uint32_t seed = 0;
@@ -157,7 +171,8 @@ struct LabelResult {
 
 /// Measured from-region visibility. For entry e, attempt a: a std::mt19937 seeded with seed + e * 65537 + a draws
 /// x, y, z = 2 * (draw / 2^32) - 1 until x*x + y*y + z*z <= 1, and eye = centre + radius * (x, y, z). Camera: eye, the
-/// rig target, up (0, 1, 0) (or (1, 0, 0) when the view direction is within 1e-3 of it), params.fovy, perspective.
+/// rig target, up (0, 1, 0) (or (1, 0, 0) when the view direction is within 1e-3 of it), perspective, and fovy
+/// TightFovy(eye, rigTarget, params.meshRadius, params.fovy), so a pose's grid is aimed at the mesh's bounding disc.
 /// Rays: ViewpointMetricProfiler::GenerateRayGrid(camera, rays, 1.0f, out, 0), traced on \p full with
 /// TraverseCountedTree<false> and one CountedScratch per worker. Entries run on params.threads workers.
 /// measuredRemove: over the removable groups with finite shareMax, ascending (shareMax, group id), set while the
@@ -171,9 +186,10 @@ struct LabelResult {
 struct ViewData {
     std::uint32_t view = 0;     ///< row number in the poses file
     Camera3D camera{};
-    std::vector<Ray> rays;
-    std::vector<std::int32_t> fullPrim; ///< per ray, the closest triangle of the full mesh, or -1 on a miss
-    std::uint32_t hitRays = 0;
+    std::vector<Ray> rays;              ///< the cost grid: the recipe's full-frame rays
+    std::vector<Ray> holeRays;          ///< the hole grid: same eye and ray count, at TightFovy
+    std::vector<std::int32_t> fullPrim; ///< per hole ray, the closest triangle of the full mesh, or -1 on a miss
+    std::uint32_t hitRays = 0;          ///< hole rays that hit the full mesh
 };
 
 struct MeasureInputs {
@@ -187,28 +203,29 @@ struct MeasureInputs {
     std::uint32_t rays = 64;
     float fovy = 45.0f;
     Vector3 rigTarget{};
+    float meshRadius = 0.0f;         ///< MeshRadiusAround(tris, rigTarget); the hole grids use TightFovy
     std::uint32_t threads = 1;
     std::uint32_t stressPoses = 16;  ///< per entry
     std::uint32_t stressSeed = 0;
     std::uint32_t pathFrames = 240;  ///< per shell
 };
 
-enum class ArmKind { Plain, Backface, GroupMask, ViewExact };
+enum class ArmKind { Plain, Backface, GroupMask, BackfaceGroupMask, ViewExact };
 
 struct ArmSpec {
     std::string name;
     ArmKind kind = ArmKind::Plain;
-    std::vector<std::uint8_t> removeGroup; ///< entries x groups, only for GroupMask
+    std::vector<std::uint8_t> removeGroup; ///< entries x groups, only for GroupMask and BackfaceGroupMask
 };
 
 struct ViewRow {
     std::uint32_t view = 0;
-    std::int32_t entry = -1;     ///< the tree used; -1 the fallback tree, -2 a ViewExact per-view tree
-    double cost = 0;             ///< CompositeTraversalCost over the rays (Ct, Ci from params)
+    std::int32_t entry = -1;     ///< the tree used; -1 the fallback tree (also an entry that kept all or nothing), -2 a ViewExact per-view tree
+    double cost = 0;             ///< CompositeTraversalCost over the cost grid (Ct, Ci from params)
     std::uint64_t boxTests = 0;
     std::uint64_t triTests = 0;
-    std::uint32_t hitRays = 0;   ///< copied from the view
-    std::uint32_t holes = 0;     ///< rays with fullPrim >= 0 whose triangle this tree removed
+    std::uint32_t hitRays = 0;   ///< copied from the view: hits of the hole grid
+    std::uint32_t holes = 0;     ///< hole rays with fullPrim >= 0 whose triangle this tree removed
     std::uint64_t cullNodeTests = 0;
     std::uint64_t cullObjectTests = 0;
     std::uint64_t cullVisible = 0;
@@ -226,9 +243,9 @@ struct EntryRow {
 struct StressRow {
     std::int32_t entry = 0;
     std::uint32_t poses = 0;
-    double cost = 0;             ///< summed over the poses
-    std::uint32_t hitRays = 0;   ///< summed
-    std::uint32_t holes = 0;     ///< summed
+    double cost = 0;             ///< summed over the poses, on the cost grid
+    std::uint32_t hitRays = 0;   ///< summed, hole grid
+    std::uint32_t holes = 0;     ///< summed, hole grid
     float worstHoleShare = 0;    ///< NaN when no pose had a hit ray
 };
 
@@ -249,14 +266,17 @@ struct ArmResult {
     std::vector<PathRow> paths;      ///< Plain and ViewExact: empty
 };
 
-/// Camera, rays and full-mesh answer for each row of \p poses named in \p viewRows, in \p viewRows order. Rays are
-/// GenerateRayGrid(pose.camera, rays, 1.0f, out, 0), jitter 0, the same call idea 75 makes.
+/// Camera, both ray grids and the full-mesh answer on the hole grid for each row of \p poses named in \p viewRows, in
+/// \p viewRows order. The cost grid is GenerateRayGrid(pose.camera, rays, 1.0f, out, 0), jitter 0, the same call idea 75
+/// makes. The hole grid is the same call on a copy of the camera with fovy TightFovy(eye, rigTarget, meshRadius, fovy).
 [[nodiscard]] std::vector<ViewData> PrepareViews(const MeasureInputs& in, std::span<const camera::OrbitPose> poses,
                                                  std::span<const std::uint32_t> viewRows);
 
-/// Count one arm, as plan section 4. Per entry the removal is MarkBackfaceRemoval or MarkGroupRemoval, then always
-/// ApplyBallVeto, then BuildKeptTree. If an entry keeps every triangle or nothing, it uses the full tree, with
-/// removedTriangles 0 (nothing kept is reported the same way). A view uses FindEntry(eye); -1 traces the full tree.
+/// Count one arm, as plan section 4. Per entry the removal is MarkBackfaceRemoval, MarkGroupRemoval, or for
+/// BackfaceGroupMask MarkBackfaceRemoval then AddGroupRemoval, then always ApplyBallVeto, then BuildKeptTree. If an
+/// entry keeps every triangle or nothing, it uses the full tree, with removedTriangles 0 (nothing kept is reported the
+/// same way), and its views report entry -1. A view uses FindEntry(eye); -1 traces the full tree. Cost is counted on
+/// the cost grid and holes on the hole grid; stress poses and path frames do the same.
 /// ViewExact builds one tree per view with MarkBackfaceRemoval(centre = eye, radius = 0) and ApplyBallVeto(eye, 0).
 /// Culling: Frustum from render::MakeFrustumFromCamera(camera, 1.0f, 0.01f, 1.0e5f), QueryCountedTree<true> over the
 /// tree used. Stress poses and paths are described in plan section 12. Throws std::runtime_error on an internal

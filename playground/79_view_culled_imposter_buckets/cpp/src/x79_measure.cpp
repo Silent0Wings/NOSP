@@ -1,7 +1,8 @@
-// Idea 79 (view-culled imposter buckets): the full-mesh answer per view, the measured arms (per-view trees, cost,
-// holes and frustum culling), the stress poses and the scripted paths, and the normal-cone baseline.
-// The contract is x79_contract.hpp; the plan is .ignore/implementation/plan_view_culled_imposter_buckets.md, sections 4, 7
-// and 12.
+// Idea 79 (view-culled imposter buckets): the full-mesh answer per view on its hole grid (TightFovy), the measured arms
+// (per-view trees, cost on the cost grid, holes on the hole grid, and frustum culling), the stress poses and the scripted
+// paths, and the normal-cone baseline.
+// The contract is x79_contract.hpp; the plan is .ignore/implementation/plan_view_culled_imposter_buckets.md, sections 3,
+// 4, 7 and 12.
 
 #include "x79_contract.hpp"
 
@@ -98,6 +99,7 @@ void RequireInputs(const MeasureInputs& in) {
     if (in.topo->closedTriangle.size() != in.tris.size()) {
         throw std::runtime_error("Topology: closedTriangle size differs from the triangle count");
     }
+    if (!(in.meshRadius > 0.0f)) throw std::runtime_error("MeasureInputs: meshRadius must be positive");
 }
 
 // Per-worker buffers. Each worker owns one of these for the whole section; nothing here is shared.
@@ -106,16 +108,25 @@ struct TraceBuffers {
 
     spatial::CountedScratch scratch;      // the arm's tree
     spatial::CountedScratch fullScratch;  // the full-mesh tree
+    const CountedTree* scratchTree = nullptr;  // the tree `scratch` was last reserved for, see EnsureReserved
+    const CountedTree* fullTree = nullptr;     // the tree `fullScratch` was last reserved for
     spatial::CullScratch cull;
     std::vector<std::uint32_t> visible;
-    std::vector<Ray> rays;
+    std::vector<Ray> rays;      // the cost grid
+    std::vector<Ray> holeRays;  // the hole grid
     std::vector<std::int32_t> fullPrim;
 };
 
-void EnsureReserved(spatial::CountedScratch& scratch, const CountedTree& tree) {
-    if (scratch.IsReservedFor(tree)) return;
-    scratch.Reserve(tree);
-    if (!scratch.IsReservedFor(tree)) throw std::runtime_error("CountedScratch is not reserved for the tree");
+// Reserves \p scratch for \p tree unless it already is. \p last remembers the tree the scratch was last reserved for,
+// so the O(nodes) IsReservedFor scan runs once per tree rather than once per ray grid. Only the address is remembered:
+// a caller must clear \p last when the tree object at that address is rebuilt in place (ViewExact does).
+void EnsureReserved(spatial::CountedScratch& scratch, const CountedTree*& last, const CountedTree& tree) {
+    if (last == &tree) return;
+    if (!scratch.IsReservedFor(tree)) {
+        scratch.Reserve(tree);
+        if (!scratch.IsReservedFor(tree)) throw std::runtime_error("CountedScratch is not reserved for the tree");
+    }
+    last = &tree;
 }
 
 void EnsureCullReserved(spatial::CullScratch& scratch, const CountedTree& tree, std::size_t objectCount) {
@@ -190,7 +201,7 @@ ViewRow MeasureOneView(const MeasureInputs& in, const ViewData& v, const Counted
     row.entry = entry;
     row.hitRays = v.hitRays;
 
-    EnsureReserved(buf.scratch, tree);
+    EnsureReserved(buf.scratch, buf.scratchTree, tree);
     spatial::TraversalStats stats{};
     row.cost = TraceCost(tree, in.tris, v.rays, buf.scratch, in.params, stats);
     row.boxTests = stats.boxTests;
@@ -221,7 +232,8 @@ EntryTrees BuildEntries(const MeasureInputs& in, const ArmSpec& arm) {
     const std::size_t triCount = in.tris.size();
     const std::size_t entryCount = in.bucket->entries.size();
     const std::size_t groupCount = in.groups->desc.size();
-    if (arm.kind == ArmKind::GroupMask && arm.removeGroup.size() != entryCount * groupCount) {
+    const bool usesGroups = arm.kind == ArmKind::GroupMask || arm.kind == ArmKind::BackfaceGroupMask;
+    if (usesGroups && arm.removeGroup.size() != entryCount * groupCount) {
         throw std::runtime_error("ArmSpec '" + arm.name + "': removeGroup is not entries x groups");
     }
 
@@ -240,10 +252,16 @@ EntryTrees BuildEntries(const MeasureInputs& in, const ArmSpec& arm) {
             mask.assign(triCount, 0);
             if (arm.kind == ArmKind::Backface) {
                 MarkBackfaceRemoval(in.tris, in.topo->closedTriangle, be.centre, be.radius, mask);
-            } else {
+            } else if (arm.kind == ArmKind::GroupMask) {
                 MarkGroupRemoval(*in.groups, std::span<const std::uint8_t>(arm.removeGroup).subspan(e * groupCount, groupCount),
                                  mask);
+            } else {
+                // BackfaceGroupMask: the back-face triangles, then the union with the groups the mask names.
+                MarkBackfaceRemoval(in.tris, in.topo->closedTriangle, be.centre, be.radius, mask);
+                AddGroupRemoval(*in.groups, std::span<const std::uint8_t>(arm.removeGroup).subspan(e * groupCount, groupCount),
+                                mask);
             }
+            // The open-part veto applies to every arm, after the removal is complete.
             ApplyBallVeto(*in.topo, be.centre, be.radius, mask);
             const std::size_t removed = CountOnes(mask);
 
@@ -313,16 +331,21 @@ struct PoseResult {
     std::uint32_t holes = 0;
 };
 
-// One pose: the cost on \p tree, and the full-mesh hits and holes against \p removal (none when empty).
+// One pose: the cost on \p tree over the cost grid of \p camera, and the full-mesh hits and holes against \p removal on
+// the hole grid (the same eye at TightFovy, as PrepareViews makes it). \p removal is empty when there are no holes to count.
 PoseResult EvaluatePose(const MeasureInputs& in, const Camera3D& camera, const CountedTree& tree,
                         std::span<const std::uint8_t> removal, TraceBuffers& buf) {
     camera::ViewpointMetricProfiler::GenerateRayGrid(camera, in.rays, 1.0f, buf.rays, 0);
-    EnsureReserved(buf.scratch, tree);
+    EnsureReserved(buf.scratch, buf.scratchTree, tree);
     spatial::TraversalStats stats{};
     PoseResult result;
     result.cost = TraceCost(tree, in.tris, buf.rays, buf.scratch, in.params, stats);
-    EnsureReserved(buf.fullScratch, *in.full);
-    result.hits = TraceFull(*in.full, in.tris, buf.rays, buf.fullScratch, buf.fullPrim);
+
+    const float holeFovy = TightFovy(camera.position, in.rigTarget, in.meshRadius, in.fovy);
+    const Camera3D holeCamera = MakeLabelCamera(camera.position, in.rigTarget, holeFovy);
+    camera::ViewpointMetricProfiler::GenerateRayGrid(holeCamera, in.rays, 1.0f, buf.holeRays, 0);
+    EnsureReserved(buf.fullScratch, buf.fullTree, *in.full);
+    result.hits = TraceFull(*in.full, in.tris, buf.holeRays, buf.fullScratch, buf.fullPrim);
     if (!removal.empty()) result.holes = CountHoles(buf.fullPrim, removal);
     return result;
 }
@@ -412,7 +435,8 @@ std::vector<ViewData> PrepareViews(const MeasureInputs& in, std::span<const came
     std::vector<ViewData> views(viewRows.size());
     RunWorkers(in.threads, views.size(), [&](ClaimPool& pool) {
         spatial::CountedScratch scratch;
-        EnsureReserved(scratch, *in.full);
+        const CountedTree* reserved = nullptr;
+        EnsureReserved(scratch, reserved, *in.full);
         std::size_t i = 0;
         while (pool.Claim(i)) {
             const camera::OrbitPose& pose = poses[viewRows[i]];
@@ -420,7 +444,11 @@ std::vector<ViewData> PrepareViews(const MeasureInputs& in, std::span<const came
             v.view = viewRows[i];
             v.camera = pose.camera;
             camera::ViewpointMetricProfiler::GenerateRayGrid(pose.camera, in.rays, 1.0f, v.rays, 0);
-            v.hitRays = TraceFull(*in.full, in.tris, v.rays, scratch, v.fullPrim);
+            // The hole grid: the same eye and ray count, aimed at the mesh's bounding disc by TightFovy.
+            Camera3D holeCamera = pose.camera;
+            holeCamera.fovy = TightFovy(pose.camera.position, in.rigTarget, in.meshRadius, pose.camera.fovy);
+            camera::ViewpointMetricProfiler::GenerateRayGrid(holeCamera, in.rays, 1.0f, v.holeRays, 0);
+            v.hitRays = TraceFull(*in.full, in.tris, v.holeRays, scratch, v.fullPrim);
         }
     });
     return views;
@@ -462,6 +490,7 @@ ArmResult MeasureArm(const MeasureInputs& in, std::span<const ViewData> views, c
                 } else {
                     std::string why;
                     owned = CountedTree{};
+                    buf.scratchTree = nullptr; // the same object now holds a different tree
                     if (!BuildKeptTree(in.boxes, in.tris, removeTri, in.params, owned, why)) {
                         throw std::runtime_error("view " + std::to_string(v.view) + ": BuildKeptTree: " + why);
                     }
@@ -487,7 +516,9 @@ ArmResult MeasureArm(const MeasureInputs& in, std::span<const ViewData> views, c
                 result.views[i] = MeasureOneView(in, v, *in.full, {}, -1, buf);
             } else {
                 const auto ei = static_cast<std::size_t>(e);
-                result.views[i] = MeasureOneView(in, v, *eb.tree[ei], eb.masks[ei], e, buf);
+                // An entry that kept all or nothing traces the full tree with a zeroed mask: reported as the fallback (-1).
+                const std::int32_t reported = eb.fallback[ei] != 0 ? -1 : e;
+                result.views[i] = MeasureOneView(in, v, *eb.tree[ei], eb.masks[ei], reported, buf);
             }
         }
     });

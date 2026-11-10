@@ -551,3 +551,18 @@ The owner asked to schedule as many tests and variations as useful while the mac
 
 1. **Idea 81:** the 26 meshes of ideas 75 and 78, other than idea 80's four, whose recorded counted pick / default SAH is below 0.98, timed against the default SAH.
 2. **Idea 82:** idea 80's four meshes under three other order seeds at 64 rays per side, and at 32 and 128 rays per side, against the default SAH and plain bvh-index.
+
+## Owner decisions, round 26 (2026-11-10): idea 79, the audit decisions in full (amends round 19 before any run)
+
+Asked as multiple choice; the choices are the owner's. Idea 79 has never run, so round 19 can still change. Round 24 items 3 and 4 and round 25 item 18 stand. Item 3 below replaces the ray counts of round 24 item 5, whose tolerance stands.
+
+1. **Meshes:** as round 24 item 3: a mesh is gated only if at least 50 % of its triangles are in closed components, read from `prepare` before any label run. The others are reported beside the gate. The floor is 5 gated meshes, and fewer ends INCOMPLETE.
+2. **Gated arm:** as round 24 item 4: the exact back-face triangles plus the groups the network calls hidden, on view-relative inputs. The label is a soft target: the group's measured maximum share of hit rays, clipped to the budget.
+3. **Far views:** cost stays on 64 x 64 full-frame rays. Labels and the hole check use a 64 x 64 grid aimed tightly at the mesh's bounding disc from the same eye. No minimum hit count. The back-face tolerance is the larger of 0.1 % and one ray.
+4. **A back-face hole above that tolerance:** report it and treat that mesh as open, beside the gate. The flow continues.
+5. **Cap rejection:** calibration uses only entries whose whole ball is below the cap. Training keeps pose-level rejection.
+6. **Label-stage skip:** projected from counted work, not wall clock. A skipped mesh is a missing unit and ends the run INCOMPLETE.
+7. **Pre-check:** kept, on gated meshes only. The oracle has the same shape as the gated arm: the back-face triangles plus the measured groups.
+8. **Training:** calibration-ring AUC and removed fraction per seed are reported, with early stopping on the ring. No sweep.
+9. **Reporting:** the far-shell "culling" columns are renamed as tree size. Two reported-only arms with no network are added: the nearest labelled entry, and a thresholded back-face margin.
+10. **Commit:** this goal ends with one title-only commit of idea 79, as a one-off exception to round 25 item 24.

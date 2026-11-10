@@ -177,6 +177,13 @@ def test_arm_cost_follows_the_row_order_and_rejects_a_missing_row():
         BC.arm_cost(arm, [-1])
 
 
+def test_view_positions_index_the_arm_and_reject_an_absent_view():
+    arm = make_arm([0, 2, 4])
+    assert BC.view_positions(arm, [4, 0]).tolist() == [2, 0]
+    with pytest.raises(ValueError):
+        BC.view_positions(arm, [3])
+
+
 # -- poses, shells and the cap -----------------------------------------------------------------------
 
 def test_pose_frame_reads_1440_rows_with_the_comment_line_skipped(tmp_path):
@@ -234,40 +241,49 @@ def feature_fixture():
 def test_features_shape_and_hand_values():
     bucket, groups = feature_fixture()
     x = BC.features(bucket, groups, [1.0, 1.0, 1.0], 2.0)
-    assert x.shape == (6, BC.FEATURE_DIM) == (6, 33)
+    assert x.shape == (6, BC.FEATURE_DIM) == (6, 10)
     assert x.dtype == np.float32
-    # row 0 = entry 0, group 0: d = unit(3, 4, 0) = (0.6, 0.8, 0)
-    assert x[0, :3] == pytest.approx([0.6, 0.8, 0.0], abs=1e-6)
-    assert x[0, 3] == pytest.approx(math.log(5.0 / 2.0), rel=1e-5)  # log(dist / unit), dist 5
-    assert x[0, 4] == pytest.approx(0.2, rel=1e-5)  # radius / dist = 1 / 5
-    assert x[0, 5:8] == pytest.approx([0.5, 0.0, 0.0], abs=1e-6)  # ((2, 1, 1) - (1, 1, 1)) / 2
-    assert x[0, 8:11] == pytest.approx([0.0, 0.0, 1.0], abs=1e-6)  # normal
-    assert x[0, 11] == pytest.approx(0.1, rel=1e-5)  # cone
-    assert x[0, 12] == pytest.approx(math.log(2.0), rel=1e-5)  # log1p(2 / mean 2)
-    assert x[0, 13] == pytest.approx(1.0, rel=1e-5)  # 64 / 64
-    assert x[0, 14] == pytest.approx(0.0, abs=1e-6)  # dot(d, normal) = 0.6 * 0 + 0.8 * 0 + 0 * 1
-    # Fourier block: k = 0, i = 0 gives sin and cos of 0.6 pi; k = 0, i = 1 gives 0.8 pi; k = 1, i = 0 gives 1.2 pi
-    assert x[0, 15] == pytest.approx(math.sin(0.6 * math.pi), rel=1e-5)  # 0.9510565
-    assert x[0, 16] == pytest.approx(math.cos(0.6 * math.pi), rel=1e-5)  # -0.3090170
-    assert x[0, 17] == pytest.approx(math.sin(0.8 * math.pi), rel=1e-5)  # 0.5877853
-    assert x[0, 18] == pytest.approx(math.cos(0.8 * math.pi), rel=1e-5)  # -0.8090170
-    assert x[0, 21] == pytest.approx(math.sin(1.2 * math.pi), rel=1e-5)  # -0.5877853
-    assert x[0, 23] == pytest.approx(math.sin(1.6 * math.pi), rel=1e-5)  # -0.9510565
-    # row 1 = entry 0, group 1: centroid (1, 2, 1) gives (0, 1, 0) / 2; dot = 0.6 * 0.6 + 0.8 * 0 + 0 * 0.8 = 0.36
-    assert x[1, 5:8] == pytest.approx([0.0, 0.5, 0.0], abs=1e-6)
-    assert x[1, 8:11] == pytest.approx([0.6, 0.0, 0.8], abs=1e-6)
-    assert x[1, 12] == pytest.approx(math.log(1.5), rel=1e-5)  # log1p(1 / 2)
-    assert x[1, 13] == pytest.approx(0.5, rel=1e-5)  # 32 / 64
-    assert x[1, 14] == pytest.approx(0.36, rel=1e-5)
-    # row 2 = entry 0, group 2: dot = d . (1, 0, 0) = 0.6
-    assert x[2, 14] == pytest.approx(0.6, rel=1e-5)
-    assert x[2, 13] == pytest.approx(1.0 / 64.0, rel=1e-5)
-    # row 3 = entry 1, group 0: d = (0, 0, 1), dot with normal (0, 0, 1) = 1
-    assert x[3, :3] == pytest.approx([0.0, 0.0, 1.0], abs=1e-6)
-    assert x[3, 3] == pytest.approx(math.log(5.0), rel=1e-5)  # dist 10 / unit 2
-    assert x[3, 4] == pytest.approx(0.2, rel=1e-5)  # radius 2 / dist 10
-    assert x[3, 5:8] == pytest.approx([0.5, 0.0, 0.0], abs=1e-6)  # (centroid - rig_centre) / 2 = ((2, 1, 1) - (1, 1, 1)) / 2
-    assert x[3, 14] == pytest.approx(1.0, rel=1e-5)
+    # columns: margin, depth / unit, lateral / unit, d.n, cone, log1p(area / mean), triangles / 64, log(dist / unit),
+    # radius / dist, d.y. Rows are entry-major: row e * 3 + g.
+    # row 0 = entry 0, group 0: d = (0.6, 0.8, 0), margin = (dot((0, 0, 1), (2, 4, 0)) + 1) / 5 = 0.2,
+    # v = (1, 0, 0), depth = 0.6, v - depth d = (0.64, -0.48, 0) has norm 0.8
+    assert x[0] == pytest.approx([0.2, 0.3, 0.4, 0.0, 0.1, math.log(2.0), 1.0, math.log(2.5), 0.2, 0.8],
+                                 rel=1e-5, abs=1e-6)
+    # row 1 = entry 0, group 1: margin = (dot((0.6, 0, 0.8), (3, 3, 0)) + 1) / 5 = 0.56, v = (0, 1, 0),
+    # depth = 0.8, v - depth d = (-0.48, 0.36, 0) has norm 0.6, dot(d, normal) = 0.36
+    assert x[1] == pytest.approx([0.56, 0.4, 0.3, 0.36, 0.2, math.log(1.5), 0.5, math.log(2.5), 0.2, 0.8],
+                                 rel=1e-5, abs=1e-6)
+    # row 2 = entry 0, group 2: margin = (dot((1, 0, 0), (3, 4, -2)) + 1) / 5 = 0.8, v = (0, 0, 2), depth 0
+    assert x[2] == pytest.approx([0.8, 0.0, 1.0, 0.6, 0.0, math.log(2.5), 1.0 / 64.0, math.log(2.5), 0.2, 0.8],
+                                 rel=1e-5, abs=1e-6)
+    # row 3 = entry 1, group 0: d = (0, 0, 1), margin = (dot((0, 0, 1), (-1, 0, 10)) + 2) / 10 = 1.2
+    assert x[3] == pytest.approx([1.2, 0.0, 0.5, 1.0, 0.1, math.log(2.0), 1.0, math.log(5.0), 0.2, 0.0],
+                                 rel=1e-5, abs=1e-6)
+    # row 4 = entry 1, group 1: margin = (dot((0.6, 0, 0.8), (0, -1, 10)) + 2) / 10 = 1.0
+    assert x[4] == pytest.approx([1.0, 0.0, 0.5, 0.8, 0.2, math.log(1.5), 0.5, math.log(5.0), 0.2, 0.0],
+                                 rel=1e-5, abs=1e-6)
+    # row 5 = entry 1, group 2: margin = (dot((1, 0, 0), (0, 0, 8)) + 2) / 10 = 0.2, depth = 2 so lateral is 0
+    assert x[5] == pytest.approx([0.2, 1.0, 0.0, 0.0, 0.0, math.log(2.5), 1.0 / 64.0, math.log(5.0), 0.2, 0.0],
+                                 rel=1e-5, abs=1e-6)
+
+
+def test_features_column_zero_is_group_margin():
+    bucket, groups = feature_fixture()
+    x = BC.features(bucket, groups, [1.0, 1.0, 1.0], 2.0)
+    margin = BC.group_margin(bucket, groups, [1.0, 1.0, 1.0])
+    assert margin.dtype == np.float64 and margin.shape == (2, 3)
+    assert x[:, 0] == pytest.approx(margin.reshape(-1), rel=1e-6)
+    np.testing.assert_allclose(margin, [[0.2, 0.56, 0.8], [1.2, 1.0, 0.2]], rtol=1e-12)
+
+
+def test_ball_top_y_adds_the_ball_angle_and_stops_at_the_pole():
+    bucket = BC.BucketTable(centre=np.array([[0.0, 0.0, 5.0], [0.0, 3.0, 4.0], [0.0, 4.0, 0.0]]),
+                            radius=np.array([0.0, 3.0, 4.0]), shell=np.zeros(3, np.int64),
+                            direction=np.arange(3, dtype=np.int64))
+    top = BC.ball_top_y(bucket, [0.0, 0.0, 0.0])
+    assert top[0] == pytest.approx(0.0, abs=1e-9)  # a zero radius leaves d.y = 0
+    assert top[1] == pytest.approx(0.96)  # asin(0.6) + asin(3 / 5) = 2 asin(0.6), whose sine is 0.96
+    assert top[2] == pytest.approx(1.0)  # d.y = 1 and the ball reaches past the pole, so the angle stops at pi / 2
 
 
 def test_features_rejects_a_centre_at_the_rig_centre():
@@ -277,13 +293,21 @@ def test_features_rejects_a_centre_at_the_rig_centre():
         BC.features(bucket, groups, [1.0, 1.0, 1.0], 2.0)
 
 
+
 # -- training rules --------------------------------------------------------------------------------
 
-def test_visible_labels_are_one_above_zero_and_nan_stays_nan():
-    out = BC.visible_labels(np.array([0.0, 0.3, np.nan, 2.0]))
+def test_visible_labels_clip_to_the_budget_and_nan_stays_nan():
+    out = BC.visible_labels(np.array([0.0, 0.05, 0.1, 0.2, np.nan]), 0.1)
     assert out.dtype == np.float32
-    assert out[0] == 0.0 and out[1] == 1.0 and out[3] == 1.0
-    assert math.isnan(out[2])
+    assert out[0] == 0.0 and out[1] == pytest.approx(0.5) and out[2] == 1.0 and out[3] == 1.0
+    assert math.isnan(out[4])
+
+
+def test_visible_labels_rejects_a_budget_that_is_not_positive():
+    share = np.array([0.1])
+    for budget in (0.0, -0.1, math.nan, math.inf):
+        with pytest.raises(ValueError):
+            BC.visible_labels(share, budget)
 
 
 def test_trainable_mask_needs_a_finite_share_and_a_removable_group():
@@ -294,29 +318,110 @@ def test_trainable_mask_needs_a_finite_share_and_a_removable_group():
     assert m.tolist() == [[True, False], [False, False]]
 
 
-def test_inner_entries_split_by_centre_y_with_the_stated_rules():
-    centre = np.zeros((6, 3))
-    centre[:, 1] = [0.1, 0.9, 0.5, 0.9, 0.3, 0.7]
-    bucket = BC.BucketTable(centre=centre, radius=np.ones(6), shell=np.zeros(6, np.int64),
-                            direction=np.arange(6, dtype=np.int64))
-    traced = np.array([5, 3, 4, 2, 0, 7])  # entry 4 was never traced, so it is left out
-    # usable entries by (-y, index): 1 (0.9), 3 (0.9), 5 (0.7), 2 (0.5), 0 (0.1); n = 5
-    fit, cal = BC.inner_entries(bucket, traced, 0.5)  # floor(2.5) = 2
-    assert cal.tolist() == [1, 3] and fit.tolist() == [0, 2, 5]
-    fit, cal = BC.inner_entries(bucket, traced, 0.25)  # floor(1.25) = 1; the tie at 0.9 goes to the lower index
-    assert cal.tolist() == [1] and fit.tolist() == [0, 2, 3, 5]
-    fit, cal = BC.inner_entries(bucket, traced, 0.01)  # floor(0.05) = 0, raised to at least 1
-    assert cal.tolist() == [1] and fit.tolist() == [0, 2, 3, 5]
-    fit, cal = BC.inner_entries(bucket, traced, 0.99)  # floor(4.95) = 4, leaves one entry for the fit
-    assert cal.tolist() == [1, 2, 3, 5] and fit.tolist() == [0]
+def on_sphere(dy: float, dist: float = 10.0, rig=(0.0, 0.0, 0.0)) -> np.ndarray:
+    """A centre at distance dist from rig whose unit direction has y = dy (the direction lies in the xy plane)."""
+    return np.asarray(rig, np.float64) + dist * np.array([math.sqrt(1.0 - dy * dy), dy, 0.0])
 
 
-def test_inner_entries_needs_two_traced_entries():
-    centre = np.zeros((3, 3))
-    bucket = BC.BucketTable(centre=centre, radius=np.ones(3), shell=np.zeros(3, np.int64),
+def cap_fixture():
+    """Rig at the origin, cap at y >= 0.5, radius 0 so each ball is its centre. Entries 0 to 3 are on shell 0, 4 to 7
+    on shell 1. Entry 3 and entry 7 lie in the cap; entry 4 was never traced and entry 5 has 2 traced poses."""
+    dys = [0.10, 0.40, 0.30, 0.60, 0.20, 0.45, 0.35, 0.55]
+    centre = np.stack([on_sphere(dy) for dy in dys])
+    bucket = BC.BucketTable(centre=centre, radius=np.zeros(8), shell=np.array([0, 0, 0, 0, 1, 1, 1, 1], np.int64),
+                            direction=np.arange(8, dtype=np.int64))
+    traced = np.array([5, 3, 4, 9, 0, 2, 7, 8])
+    return bucket, traced
+
+
+def test_inner_entries_calibrates_below_the_cap_on_every_shell_and_drops_untraced_entries():
+    bucket, traced = cap_fixture()
+    rig = [0.0, 0.0, 0.0]
+    # min_traced 3: entries 4 and 5 are out. Shell 0 candidates below the cap: 0 (0.10), 1 (0.40), 2 (0.30); floor(1.5) = 1
+    # takes entry 1. Shell 1 candidates: 6 (0.35) alone, since 4 and 5 are out and 7 is in the cap
+    fit, cal = BC.inner_entries(bucket, traced, 0.5, rig, 0.5, 3)
+    assert cal.tolist() == [1, 6] and fit.tolist() == [0, 2, 3, 7]
+    assert (BC.ball_top_y(bucket, rig)[cal] < 0.5).all()  # no calibration entry reaches the cap
+    assert not set(fit.tolist()) & {4, 5} and 4 not in cal and 5 not in cal  # under min_traced: in neither set
+    # fraction 0.99: floor(2.97) = 2 on shell 0, so entries 1 and 2 are calibration; shell 1 still gives one
+    fit, cal = BC.inner_entries(bucket, traced, 0.99, rig, 0.5, 3)
+    assert cal.tolist() == [1, 2, 6] and fit.tolist() == [0, 3, 7]
+
+
+def test_inner_entries_ranks_on_rig_relative_y_not_world_y():
+    rig = [0.0, 10.0, 0.0]
+    # world y: entry 0 is 14, entry 1 is 11, entry 2 is 15. Rig-relative d.y: 0.4, 0.1, 0.05, so entry 0 ranks first
+    centre = np.stack([on_sphere(0.4, 10.0, rig), on_sphere(0.1, 10.0, rig), on_sphere(0.05, 100.0, rig)])
+    bucket = BC.BucketTable(centre=centre, radius=np.zeros(3), shell=np.zeros(3, np.int64),
                             direction=np.arange(3, dtype=np.int64))
+    fit, cal = BC.inner_entries(bucket, np.array([5, 5, 5]), 0.34, rig, 0.5, 1)  # floor(1.02) = 1
+    assert cal.tolist() == [0] and fit.tolist() == [1, 2]
+
+
+def test_inner_entries_raises_when_a_shell_has_no_candidate():
+    bucket, traced = cap_fixture()
+    traced[6] = 0  # shell 1 now has no usable entry below the cap
     with pytest.raises(ValueError):
-        BC.inner_entries(bucket, np.array([4, 0, 0]), 0.5)
+        BC.inner_entries(bucket, traced, 0.5, [0.0, 0.0, 0.0], 0.5, 3)
+    with pytest.raises(ValueError):
+        BC.inner_entries(bucket, traced, 0.0, [0.0, 0.0, 0.0], 0.5, 3)
+
+
+def test_nearest_entry_mask_copies_the_nearest_source_on_the_same_shell():
+    centre = np.stack([on_sphere(0.10), on_sphere(0.40), on_sphere(0.15), on_sphere(0.60), on_sphere(0.20)])
+    bucket = BC.BucketTable(centre=centre, radius=np.zeros(5), shell=np.array([0, 0, 0, 0, 1], np.int64),
+                            direction=np.arange(5, dtype=np.int64))
+    traced = np.array([5, 5, 0, 9, 0])  # entries 0 and 1 are sources; entry 2 is not traced; entry 4 is alone on shell 1
+    removal = np.array([[True, False, False], [False, True, True], [False, False, True], [True, True, False],
+                        [True, True, True]])
+    out = BC.nearest_entry_mask(bucket, traced, removal, [0.0, 0.0, 0.0], 0.5, 3)
+    assert out.dtype == bool and out.shape == (5, 3)
+    assert out[0].tolist() == removal[0].tolist()  # a source keeps its own row
+    assert out[1].tolist() == removal[1].tolist()
+    assert out[2].tolist() == removal[0].tolist()  # 0.15 is nearest to the source at 0.10
+    assert out[3].tolist() == removal[1].tolist()  # 0.60 is nearest to the source at 0.40
+    assert not out[4].any()  # shell 1 has no source, so every group is kept
+
+
+def test_ring_auc_on_a_hand_computed_case():
+    probs = np.array([[0.1, 0.4, 0.35, 0.8]])
+    share = np.array([[0.0, 0.0, 0.3, 0.5]])  # positives: cells 2 and 3
+    everything = np.ones((1, 4), bool)
+    # pairs (positive, negative): 0.35 beats 0.1 and loses to 0.4; 0.8 beats both. 3 of 4 pairs, so 0.75
+    assert BC.ring_auc(probs, share, everything) == pytest.approx(0.75)
+    # cell 3 is not removable, so the only positive is cell 2, which beats 0.1 and loses to 0.4: one half
+    not_last = np.array([[True, True, True, False]])
+    assert BC.ring_auc(probs, share, not_last) == pytest.approx(0.5)
+
+
+def test_ring_auc_gives_one_half_for_ties_and_nan_with_one_class():
+    assert BC.ring_auc(np.array([[0.5, 0.5]]), np.array([[0.0, 0.2]]), np.ones((1, 2), bool)) == pytest.approx(0.5)
+    assert math.isnan(BC.ring_auc(np.array([[0.1, 0.9]]), np.zeros((1, 2)), np.ones((1, 2), bool)))
+
+
+def test_removed_fraction_counts_only_removable_cells():
+    mask = np.array([[True, False], [True, True]])
+    removable = np.array([[True, True], [False, True]])
+    # removable cells: three. Removed among them: (0, 0) and (1, 1). The removed cell at (1, 0) is not removable
+    assert BC.removed_fraction(mask, removable) == pytest.approx(2.0 / 3.0)
+    assert math.isnan(BC.removed_fraction(mask, np.zeros((2, 2), bool)))
+
+
+def test_hole_allowance_is_at_least_one_ray_where_there_are_hit_rays():
+    out = BC.hole_allowance(np.array([0, 10, 3]), 0.25)
+    assert out.dtype == np.float64
+    assert out.tolist() == pytest.approx([0.0, 2.5, 1.0])  # 0.25 x 3 = 0.75 is raised to one ray
+
+
+def test_label_work_is_entries_poses_rays_squared_times_log_triangles():
+    assert BC.label_work(2, 64, 64, 8) == pytest.approx(2 * 64 * 64 ** 2 * 3.0)  # log2(8) = 3
+    assert BC.label_work(1, 1, 2, 1) == pytest.approx(4.0)  # log2(max(1, 2)) = 1
+
+
+def test_is_gated_is_true_at_exactly_the_threshold():
+    assert BC.is_gated(5, 10, 0.5) is True
+    assert BC.is_gated(4, 10, 0.5) is False
+    assert BC.is_gated(0, 0, 0.0) is False  # a mesh with no triangles is never gated
 
 
 def test_calibrate_threshold_on_a_hand_computed_case():

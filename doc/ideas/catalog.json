@@ -411,10 +411,10 @@
     {
       "id": "79_view_culled_imposter_buckets", "family": "culling",
       "one_line": "Prebuilt partitions that leave out what a ball of far camera positions cannot see, swapped as the camera moves, with a network choosing what to remove.",
-      "abstract": "A camera far from a mesh sees about one side of it. This idea prebuilds a bucket of incomplete partitions, one per ball of camera positions, each leaving out the triangle groups that cannot be seen from that ball. The runtime keeps a partition while the camera stays in its ball and swaps when it leaves. A network, trained on measured from-region visibility, predicts which groups each partition may leave out, and must beat an exact back-face test. Up to 10 % of the visible mesh may go missing on a far view.",
+      "abstract": "A camera far from a mesh sees about one side of it. This idea prebuilds a bucket of incomplete partitions, one per ball of camera positions, each leaving out the triangle groups that cannot be seen from that ball. The runtime keeps a partition while the camera stays in its ball and swaps when it leaves. An exact back-face test removes what it can prove hidden. A network, trained on measured from-region visibility, predicts which further groups each partition may leave out, and that sum must beat the back-face test alone. Up to 10 % of the visible mesh may go missing on a far view.",
       "plans": ["plan_view_culled_imposter_buckets.md"],
       "backlog": ["view-culled-imposter-buckets"],
-      "gate_note": "Declared by the owner on 2026-11-09 (owner_decisions.md, round 19) before any code or run. Built and audited, never run: the idea is open until its run. Counted cost only, camera rays only, far shells 2, 4 and 8."
+      "gate_note": "Declared by the owner on 2026-11-09 (owner_decisions.md, round 19) before any code or run and amended before any run by rounds 24 and 26. Built and audited, unit tests and self-check pass, no flow stage run: the idea is open until its run. Counted cost only, camera rays only, far shells 2, 4 and 8."
     },
     {
       "id": "80_root_bvh_retime", "family": "gradient",

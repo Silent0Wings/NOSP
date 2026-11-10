@@ -16,7 +16,7 @@ namespace nosp::x79 {
 
 namespace {
 
-constexpr std::uint32_t kCoverSamples = 65536;
+constexpr std::uint32_t kCoverSamples = 1u << 20;
 
 // pi * (3 - sqrt(5)): the golden angle in radians.
 const double kGoldenAngle = std::numbers::pi_v<double> * (3.0 - std::sqrt(5.0));
@@ -69,6 +69,8 @@ Bucket BuildBucket(Vector3 target, std::span<const float> shellDistances, std::u
         best = std::clamp(best, -1.0, 1.0);
         covering = std::max(covering, std::acos(best));
     }
+    // Sampling bound: the true maximum can exceed the sampled one by about the spacing of the samples, 2 sqrt(pi / N).
+    covering += 2.0 * std::sqrt(std::numbers::pi_v<double> / static_cast<double>(kCoverSamples));
     bucket.coveringRadius = covering;
 
     // Entries ordered shell, then direction.
@@ -92,6 +94,44 @@ Bucket BuildBucket(Vector3 target, std::span<const float> shellDistances, std::u
         }
     }
     return bucket;
+}
+
+float MeshRadiusAround(std::span<const Triangle> tris, Vector3 target) noexcept {
+    const double tx = static_cast<double>(target.x);
+    const double ty = static_cast<double>(target.y);
+    const double tz = static_cast<double>(target.z);
+    double largest2 = 0.0;
+    for (const Triangle& t : tris) {
+        for (const Vector3* v : { &t.v0, &t.v1, &t.v2 }) {
+            const double dx = static_cast<double>(v->x) - tx;
+            const double dy = static_cast<double>(v->y) - ty;
+            const double dz = static_cast<double>(v->z) - tz;
+            largest2 = std::max(largest2, dx * dx + dy * dy + dz * dz);
+        }
+    }
+    // Round up: the float must not be smaller than the double distance it bounds.
+    const double largest = std::sqrt(largest2);
+    float radius = static_cast<float>(largest);
+    if (static_cast<double>(radius) < largest) {
+        radius = std::nextafter(radius, std::numeric_limits<float>::infinity());
+    }
+    return radius;
+}
+
+float TightFovy(Vector3 eye, Vector3 target, float meshRadius, float fullFovy) noexcept {
+    const double dx = static_cast<double>(eye.x) - static_cast<double>(target.x);
+    const double dy = static_cast<double>(eye.y) - static_cast<double>(target.y);
+    const double dz = static_cast<double>(eye.z) - static_cast<double>(target.z);
+    const double distance = std::sqrt(dx * dx + dy * dy + dz * dz);
+    const double radius = static_cast<double>(meshRadius);
+    // The negated test also takes the full field of view for a NaN distance.
+    if (!(distance > radius)) {
+        return fullFovy;
+    }
+    // Full angle in radians, widened by 2 %, then converted to degrees and capped at the full field of view.
+    const double fullAngle = 2.0 * std::asin(radius / distance) * 1.02;
+    const double degrees = fullAngle * 180.0 / std::numbers::pi_v<double>;
+    return static_cast<float>(std::min(degrees, static_cast<double>(fullFovy)));
 }
 
 bool EntryContains(const BucketEntry& entry, Vector3 eye) noexcept {

@@ -2,7 +2,7 @@
 
 **Feature:** `view-culled-imposter-buckets`
 
-**Plan Status:** 🟠 Built and audited 2026-11-09; **never run, still open**. The tool compiles. No test, self-check, quick run or flow has been executed (owner: no running), so nothing below is verified at run time. The run is the backlog item `run-view-culled-imposter-buckets`.
+**Plan Status:** 🟠 Built and audited 2026-11-09; amended by owner round 26 on 2026-11-10 before any run; **never run, still open**. No flow stage has been executed, so nothing below is verified on a real mesh. The run is the backlog item `run-view-culled-imposter-buckets`.
 
 **Source:** the owner's idea of 2026-11-09, owner round 19. Backlog: `view-culled-imposter-buckets`. Folder: `playground/79_view_culled_imposter_buckets/`.
 
@@ -39,9 +39,11 @@ This differs from the nearest ideas:
 
 ## 2. Gate (declared before any code or run)
 
-for every mesh measured, at least 8 meshes, taking the worst of 3 seeds: on the held-out unseen directions (cap_holdout) at distance shells 2, 4 and 8: pooled cost of the network arm / pooled default SAH cost < 1, the upper end of its 95 % bootstrap CI over whole directions < 1, pooled cost below more than half of the measured panel members, pooled cost below bvh-index, below the better of the two fixed-plane arms (the best constant over SAH trees and the best static root over bvh-index, each chosen on training views only) and below the exact back-face arm, and on every one of those views at most 10 % of the rays that hit the full mesh land on a removed triangle, on the same views and rays.
+Amended before any run by owner rounds 24 and 26. Round 19's text stays in `owner_decisions.md`.
 
-GateSpec: every `mesh`, minimum 8 units, `model_scored=True`. Row criteria, each the worst of 3 seeds:
+for every gated mesh, at least 5 gated meshes, taking the worst of 3 seeds: on the held-out unseen directions (cap_holdout) at distance shells 2, 4 and 8: pooled cost of the network arm (the exact back-face triangles plus the groups the network calls hidden) / pooled default SAH cost < 1, the upper end of its 95 % bootstrap CI over whole directions < 1, pooled cost below more than half of the measured panel members, pooled cost below bvh-index, below the better of the two fixed-plane arms (the best constant over SAH trees and the best static root over bvh-index, each chosen on training views only) and below the exact back-face arm, and on every one of those views at most 10 % of the rays that hit the full mesh, on a 64 x 64 grid aimed at the mesh's bounding disc, land on a removed triangle. A mesh is gated when at least 50 % of its triangles are in closed components, read before any label run; a gated mesh whose exact back-face arm has holes above the larger of 0.1 % and one ray on a view is treated as open; every other mesh is reported beside the gate, and fewer than 5 gated meshes ends the run INCOMPLETE.
+
+GateSpec: every `mesh`, minimum 5 units, `model_scored=True`. Row criteria, each the worst of 3 seeds:
 
 | Criterion | Must be |
 |---|---|
@@ -53,9 +55,11 @@ GateSpec: every `mesh`, minimum 8 units, `model_scored=True`. Row criteria, each
 | `ratio_vs_backface` | `< 1` |
 | `worst_view_hole_share` | `<= 0.10` |
 
-A **hole** is a ray whose closest triangle in the full mesh was removed from the tree being traced. The hole share of a view is holes / rays that hit the full mesh. A view with no such rays is left out and counted.
+A **hole** is a ray of the hole grid whose closest triangle in the full mesh was removed from the tree being traced. The hole share of a view is holes / rays of the hole grid that hit the full mesh. A view with no such rays is left out and counted.
 
-**Pre-check (rule 4), on training views only.** Before any training, the measured-label oracle (arm `measured`, section 4) must cost less than plain bvh-index on every measured mesh, at least 8 meshes. If not, the flow ends FAIL "NOTHING TO LEARN" (exit 4) and no model is trained. [ambigious] [need revision]
+**Pre-check (rule 4), on training views only.** Before any training, the measured-label oracle (arm `measured`, section 4) must cost less than plain bvh-index on every gated mesh. If not, the flow ends FAIL "NOTHING TO LEARN" (exit 4) and no model is trained.
+
+**Meshes beside the gate.** They get no labels and no training. Their closed share and their `plain`, `backface` and `view_exact` costs are reported. A gated mesh demoted by its back-face holes is reported with its hole share and its full results.
 
 **Prediction (before any code):** FAIL is the likely outcome. Section 8 gives the reasons.
 
@@ -63,19 +67,21 @@ A **hole** is a ray whose closest triangle in the full mesh was removed from the
 
 | Item | Value |
 |---|---|
-| Meshes | idea 72's nine, by its panel configuration, cheapest first |
+| Meshes | idea 72's nine, by its panel configuration, cheapest first; gated as section 2 says |
 | Views | idea 72's recipe: 240 directions x 6 shells, seed 1337, 64 x 64 rays, jitter 0. Gated views are `cap_holdout` at shells 2, 4, 8: 36 directions x 3 = 108 views per mesh. Training uses the other directions only |
-| Bucket | 32 directions x shells 2, 4, 8 = 96 entries per mesh, plus one full-mesh bvh-index fallback tree. [ambigious] [need revision] |
+| Cost rays | the recipe's 64 x 64 full-frame grid, so parity with idea 72 holds |
+| Hole and label rays | 64 x 64 from the same eye, at `TightFovy`: `2 asin(R / distance) x 1.02`, capped at the view's fovy, where `R` is the largest vertex distance from the rig target. The square grid holds the bounding disc, so a far view has up to about 3200 hit rays against 10 to 20 full-frame |
+| Bucket | 32 directions x shells 2, 4, 8 = 96 entries per mesh, plus one full-mesh bvh-index fallback tree (confirmed, round 25) |
 | Entry centres | Fibonacci lattice, independent of the recipe's views, at `shell x fitted radius` |
-| Entry radius | `2 d sin(theta / 2)` with `d` the shell's distance and `theta` the lattice's covering radius, measured by the tool on a dense direction sample, plus a 1 % margin |
+| Entry radius | `2 d sin(theta / 2)` with `d` the shell's distance and `theta` the lattice's covering radius, measured on 2^20 directions plus the sampling bound `2 sqrt(pi / N)`, then a 1 % margin |
 | Lookup | nearest centre among the balls that contain the camera. None contains it: the fallback tree |
 | Groups | per mesh, view-independent: triangles binned by normal into icosahedron face bins, then cut along Morton order into runs of at most 64 |
 | Tree | `BuildCountedBvhIndex`, bucket 4, over the triangles an arm keeps, so the arms differ only in what they remove. Near-first hints from the local copy (`START_HERE` section 8) |
 | Counting | `TraverseCountedTree<true>`, Ct 1.0, Ci 1.2, one kernel for every arm |
 | Parity | full-mesh bvh-index equals idea 72's within 1e-6, default SAH equals `sahCost` within 0.001, as idea 78 does |
 | CI | idea 56's `split_bootstrap_draws` and `ratio_ci`, whole directions, 10000 resamples, seed 20261109, level 0.95 |
-| Limits | stop INCOMPLETE below 5 GB free; skip a mesh, with the evidence, when its projected time exceeds 2 hours |
-| Quick | bunny only, 16 directions per shell, one seed; wiring only, never a verdict. Fewer directions make the balls so large that they reach the mesh and the veto removes nothing |
+| Limits | stop INCOMPLETE below 5 GB free; project a mesh's label time from counted work (entries x poses x rays squared x log2 triangles), and a mesh projected above 2 hours is skipped and ends the run INCOMPLETE |
+| Quick | `curved_torus` only (384 vertices and 768 triangles, as a closed torus has; the bunny is open and would remove nothing), 16 directions per shell, one seed; wiring only, never a verdict. Fewer directions make the balls so large that they reach the mesh and the veto removes nothing |
 
 ## 4. The arms
 
@@ -85,33 +91,37 @@ Every arm is a set of triangles removed per entry. All arms share the open-part 
 
 | Arm | Removes | Role |
 |---|---|---|
-| `net` | groups the network calls hidden, minus vetoed triangles | **gated** |
+| `net` | the exact back-face triangles plus the groups the network calls hidden, minus vetoed triangles | **gated** |
 | `backface` | every triangle back-facing for the whole ball | gated control, no network |
-| `measured` | groups whose hit share across the entry's training poses is within budget | pre-check oracle, reported |
+| `measured` | the back-face triangles plus the groups whose hit share across the entry's training poses is within budget | pre-check oracle, reported |
+| `lookup` | the back-face triangles plus the `measured` groups of the nearest labelled entry on the same shell | reported, no network |
+| `margin` | the back-face triangles plus the groups under a calibrated threshold on the back-face margin | reported, no network |
 | `view_exact` | back faces for the exact view, ball radius 0 | reported ceiling |
 | `plain` | nothing: full-mesh bvh-index | gated baseline |
 | `sah`, panel, fixed-plane arms | nothing | gated baselines, from ideas 72, 75 and 78 |
 
 **Exact back-face test.** With unit normal `n`, vertex `v0`, centre `c` and radius `r`, a triangle faces away from every point in the ball when `dot(n, c - v0) + r < 0`.
 
-**Why `backface` cannot make holes.** A ray from outside a closed component enters it through a front face before it can reach any back face. So a back face of a closed component is never that component's closest hit. A ray exactly on a shared silhouette edge can still report the back triangle through a floating-point tie, so a share up to `backface_hole_tolerance` (0.1 % of a view's hit rays) is allowed. Above that, a hole in this arm is a bug and ends the flow with `StepFailed`. [ambigious] [need revision]
+**Why `backface` cannot make holes.** A ray from outside a closed component enters it through a front face before it can reach any back face. So a back face of a closed component is never that component's closest hit. A ray exactly on a shared silhouette edge can still report the back triangle through a floating-point tie, so a view may hold the larger of 0.1 % of its hit rays and one ray. The closure test does not exclude self-intersection, so a component can pass it and still show a back face first. Above the tolerance the mesh is reported and treated as open, beside the gate, and the flow continues (round 26).
 
-**Why it needs a control.** The network must earn its place: a formula already gives the back-face set. Rule 9 forbids training on formula labels, so the labels are measured.
+**Why it needs a control.** The network must earn its place: a formula already gives the back-face set. Rule 9 forbids training on formula labels, so the labels are measured. Because `net` removes everything `backface` removes and more, `ratio_vs_backface < 1` is easier than a comparison of separate sets. The per-view hole limit is what stops the network from removing too much.
 
 ## 5. The network
 
 | Item | Value |
 |---|---|
-| Input | entry centre and radius (Fourier lift of position), group descriptor (centroid, mean normal, normal-cone half-angle, area, triangle count) |
-| Output | per (entry, group): probability that the group is hit from the ball |
-| Model | small ResMLP per mesh, 3 seeds, in the training venv |
-| Labels | **measured**. For each entry: 64 poses inside the ball on a fresh seed, 64 x 64 rays each, traced on the full mesh with the closest triangle recorded. The label is the group's share of hit rays. Poses in cap directions (y > 0.7) are never traced |
-| Loss | asymmetric binary cross-entropy that charges a wrong removal more, as idea 33 does |
-| Margin | a conformal threshold on an inner holdout of training directions, so the worst calibration view is within the 10 % budget |
+| Input | ten view-relative values per (entry, group), section 12. No absolute-direction lift: an input that names the entry cannot transfer to the unseen cap |
+| Output | per (entry, group): a score in 0 to 1 for how much of the view the group takes up, against the budget |
+| Model | small ResMLP per mesh, 3 seeds, in the training venv. Stopped early on the calibration ring's loss. No sweep |
+| Labels | **measured**. For each entry: 64 poses inside the ball on a fresh seed, 64 x 64 rays each on the hole grid of section 3, traced on the full mesh with the closest triangle recorded. The soft target is the group's maximum per-pose share of hit rays, clipped to the budget and divided by it. Poses in cap directions (y > 0.7) are never traced |
+| Loss | binary cross-entropy on the soft target, with a weight of `1 + (w - 1) x target`, so a false removal of a barely seen group costs little |
+| Margin | a conformal threshold per seed on a calibration ring: per shell, the highest rig-relative directions among the entries whose whole ball is below the cap and that traced at least `min_traced` poses |
 | Deployment | masks are predicted once per entry through the exported ONNX, then trees are built. **No inference per frame**: the runtime only tests balls |
-| Scored | the trees built from the exported model's masks (`model_scored=True`, predictions recorded) |
+| Scored | the trees built from the exported model's masks plus the back-face triangles (`model_scored=True`, predictions recorded) |
 
-Cap entries are predicted from directions no label ever came from, which is the real test of generalisation.
+No calibration entry serves a cap view, because its whole ball is below the cap. An entry centred near the cap can still take labels from the poses of its ball that lie below the cap, for training only (round 26). The gated cap views are served by entries that were never calibrated.
+
+**Known limits.** The ring is used both for early stopping and for `tau`, so `tau` is a little optimistic on the ring. The gated views are the held-out cap, so the gate stays honest. Calibration balls overlap fit balls because every ball overlaps its neighbours ([TRAIN-06]), which has the same effect. `tau` is a minimum over entries, so one mis-ranked group can drive it to about 0 ([MODEL-04]); that is what "every view" asks for, and the removed fraction per seed makes it visible. The sum of per-group maxima is an upper bound on a view's hole share, so it holds the arm below the budget, never above it ([TRAIN-03]). A `tau` of infinity means the ring cannot bound removal, so that seed removes no groups and the failure is reported ([CODE-02]).
 
 ## 6. Flow
 
@@ -129,17 +139,18 @@ Tool arguments follow idea 75's. It is never added to the root `CMakeLists.txt` 
 ## 7. Reported, not gated
 
 - Per mesh: share of triangles in closed components, triangles removed per arm, mean and worst hole share, how many gated views used the fallback.
-- **Culling workload:** triangles submitted and nodes visited with the same trees, against per-view normal-cone cluster culling (`ComputeNormalCone`, `NormalConeBackfacing`).
+- **Tree size:** kept triangles and nodes of the trees. At shells 2, 4 and 8 the frustum clips nothing, so these are tree sizes and not culling. The per-view normal-cone row (`ComputeNormalCone`, `NormalConeBackfacing`) is the only culling comparison.
+- **Calibration ring, per seed:** AUC, removed fraction, the best step and the steps run.
 - **Swaps:** on scripted orbit paths, keep the entry until the camera leaves its ball, then swap. Swap count, fallback frames and held-frame cost.
 - **Stress:** poses at 0.9 x ball radius, to test the ball rather than the recipe's views.
-- **Not charged in the gate:** bytes of all 97 trees, build time, break-even rays against default SAH, the masks.
+- **Not charged in the gate:** bytes of the entry trees (the shared full tree is not counted), build time, break-even rays against default SAH, the masks.
 - Interleaved split, oracle ceilings, near shells 0.4, 0.6 and 1 served by the fallback, the rank against each panel member.
 
 ## 8. Risks
 
 1. **Traversal already skips much of the hidden side.** Near-first closest-hit traversal prunes far subtrees once it has a hit. Removing the back half does not halve ray cost, and the gain is likely to be much smaller. The pre-check and `view_exact` measure this.
 2. **The ball shrinks what can be removed.** For an ideal sphere seen from far away, a triangle is removable when it faces away over the whole view cone, a share of `(1 - sin(a)) / 2` for cone half-angle `a`. Thirty-two directions give a covering radius of roughly 25 degrees, so about 29 %, not half. This is arithmetic on an ideal shape, not a measurement.
-3. **Open meshes.** The veto keeps them free of false removals by back-face logic and leaves them with little to remove. They will then tie bvh-index, which fails the gate under "every mesh". How many of the nine are closed is unknown until `prepare` runs.
+3. **Open meshes.** The veto keeps them free of false removals by back-face logic and leaves them with little to remove, so a mesh under 50 % closed is reported beside the gate. The bunny and dragon_res4 are open. How many of the other seven are closed is unknown until `prepare` runs, and fewer than 5 gated meshes ends the run INCOMPLETE.
 4. **Primary rays only.** A shadow or reflection ray does not start in the ball, so an incomplete mesh is wrong for it. The claim covers camera rays alone.
 5. **Memory.** 97 trees per mesh. Idea 75 carries 153 and is not charged either; both are reported.
 6. **Budget use can raise cost.** A ray through a removed group travels further, and the counted cost includes that.
@@ -165,11 +176,57 @@ Tool arguments follow idea 75's. It is never added to the root `CMakeLists.txt` 
 
 2026-11-09: built by 10 parallel workers against the frozen contract, then audited by the main session, which read every file. The tool compiles under MSVC with `/W4`, with no warnings. Nothing was run: no `--self-check`, no unit test, no quick run, no labels, no training. Audit fixes made after harvest: three missing namespace qualifiers (compile errors); the tool refused `--path-frames 0`, which the pre-check passes; the flow did not report the culling workload, stress poses or swaps of section 7, which owner round 19 requires; a single float tie would have ended a long run as a "bug", so the back-face check now has a tolerance; the per-view tree object is reset before each build.
 
-**Known before the run:** the pre-check is "every measured mesh", and a mesh with nothing removable ties plain bvh-index. So one mostly open mesh ends the full flow as FAIL "NOTHING TO LEARN" before any training. How many of the nine meshes are closed is unknown until `prepare` runs.
+2026-11-10: owner round 26 amended the gate, the arm, the rays and the training before any run, and the audit's findings were worked through (goal `goal_x79_audit_closure.md`) by six parallel workers against the frozen contract. Conformity audit (fable 5.1 medium): REVISE, then PASS after one round. The tool compiles under MSVC, the 62 unit tests pass and `--self-check` passes 56 of 56. No flow stage was run: no prepare, measure, quick run, labels or training.
 
-## 12. Frozen interfaces (build)
+**Audit findings closed without a code change, with the reason:**
 
-The C++ contract is `cpp/src/x79_contract.hpp`. The recipe is `configs/buckets.json`.
+| Finding | Reason |
+|---|---|
+| [TRAIN-03], [TRAIN-06], [MODEL-04] | see "Known limits" in section 5 |
+| [CPP-05] | `build_seconds` is reported only, and the summary labels it as concurrent wall time |
+| [GFX-06] | the normal-cone groups are the declared baseline; the row is reported, never gated |
+| [CODE-07] | the audit requires no change; a long measure stage runs to the end |
+| [INFER-06] | not measured, stated in the README and in the summary's "What this does not say" |
+| [INFER-07] | classification only, no defect found |
+| [INFER-04], the remainder | break-even rays, near shells served by the fallback and a full-tree path baseline need a timed or wider run; the summary says they are not measured |
+| [DATA-05] `MAX_GROUP` | round 25 confirmed groups of at most 64, so the scale is a constant of the recipe |
+| [DATA-05] `_paths.csv` shell | the column is the bucket's shell index, as section 12 defines it |
+| [CODE-05] `cull_object_tests` | unused and harmless; it stays so the CSV columns do not change |
+| [TRAIN-07], deterministic flags | threads are pinned and threads and torch version recorded. Deterministic algorithms are not forced, since the verdict is the worst of 3 seeds |
+
+**Left for the run:** [CPP-H1], the parity check would stop the run if the library lacks the near-first hints. [CODE-H1] and [GFX-L1], the label-pose cap and the gate's cap are measured from different centres, which the audit reads as conservative and unproved. [GFX-L3], whether non-compact groups weaken the inputs. RUN-01 and RUN-02 of the audit, and the quick run's calibration-ring AUC in place of RUN-03.
+
+## 12. Frozen interfaces (build, amended by round 26)
+
+The C++ contract is `cpp/src/x79_contract.hpp`. The recipe is `configs/buckets.json`. Where the tables below and this block differ, this block wins.
+
+### Round 26 amendments
+
+**Tool.** `--arm NAME=backface+mask:PATH` is a `BackfaceGroupMask` arm. `RunLabels` and `RunMeasure` set `meshRadius = MeshRadiusAround(tris, target)`, with no new flag. In `_views.csv` and `_stress.csv`, `hit_rays` and `holes` are on the hole grid and `cost` on the cost grid. `worst_hole_share` of paths and stress is on the hole grid. The columns are unchanged. A view of an entry that kept all or nothing reports entry -1.
+
+**`scripts/bucket_core.py`.** These replace or add to the table below:
+
+| Function | Meaning |
+|---|---|
+| `FEATURE_DIM = 10` | |
+| `features(bucket, groups, rig_centre, unit_radius) -> np.ndarray` | float32 (E * G, 10), row-major. With d = unit(centre - rig), dist = norm(centre - rig), v = centroid - rig, depth = dot(v, d): margin = (dot(normal, centre - centroid) + radius) / dist, depth / unit_radius, norm(v - depth d) / unit_radius, dot(d, normal), cone, log1p(area / mean area), triangles / MAX_GROUP, log(dist / unit_radius), radius / dist, d.y |
+| `group_margin(bucket, groups, rig_centre) -> np.ndarray` | float64 (E, G), the margin column of `features` |
+| `visible_labels(share_max, budget) -> np.ndarray` | float32: clip(share_max, 0, budget) / budget; NaN stays NaN. ValueError unless budget > 0 |
+| `ball_top_y(bucket, rig_centre) -> np.ndarray` | float64 (E,), the largest unit-direction y over each ball: sin(min(pi / 2, asin(d.y) + asin(min(1, radius / dist)))) |
+| `inner_entries(bucket, traced, fraction, rig_centre, cap_min_y, min_traced) -> Tuple[np.ndarray, np.ndarray]` | `(fit_entries, calibration_entries)`, ascending. usable = traced >= min_traced. Per shell, candidates are the usable entries with `ball_top_y < cap_min_y`. Calibration takes the top floor(fraction x candidates), at least 1, by rig-relative d.y (ties: lower index first). Fit is every other usable entry. ValueError when a shell has no candidate, when fit is empty or when fraction is outside (0, 1] |
+| `nearest_entry_mask(bucket, traced, measured_remove, rig_centre, cap_min_y, min_traced) -> np.ndarray` | bool (E, G). A source is a usable entry with `ball_top_y < cap_min_y`. Each entry takes the row of the source on its shell with the largest dot(d, d_source), ties by lower index; a source takes its own row. An entry on a shell with no source keeps every group (all False) |
+| `ring_auc(probs, share_max, removable) -> float` | AUC of probs against share_max > 0 over removable finite cells, ties at one half. NaN when one class is empty |
+| `removed_fraction(mask, removable) -> float` | removed cells / removable cells, over mask's shape; NaN when none are removable |
+| `hole_allowance(hit_rays, share) -> np.ndarray` | float64: max(1, share x hit_rays) where hit_rays > 0, else 0 |
+| `label_work(entries, poses, rays, triangles) -> float` | entries x poses x rays squared x log2(max(triangles, 2)) |
+| `is_gated(closed_triangles, triangles, min_share) -> bool` | triangles > 0 and closed_triangles / triangles >= min_share |
+| `view_positions(arm, rows) -> np.ndarray` | index into `arm.view` of each requested view; ValueError when one is absent (the public name of `_positions`) |
+
+`calibrate_threshold` and `mask_from_probs` are unchanged and still return and use `math.inf`; the flow handles an infinite `tau`.
+
+**`scripts/train_masks.py`.** `make_weights(visible, false_removal_weight)` is float32 `1 + (w - 1) x clip(visible, 0, 1)`. `train_visibility(features, visible, weights, *, seed, cfg, out_dir, ring_features=None, ring_visible=None, ring_weights=None)` takes the three ring arrays together or not at all. With a ring it computes the weighted BCE on the ring every `cfg["eval_every"]` steps, keeps the best state, stops after `cfg["patience_evals"]` evaluations with no improvement, and exports the best state. It calls `torch.set_num_threads(int(cfg["threads"]))`. It also returns `best_step`, `steps_run` and `ring_loss`, which is NaN with no ring, and `best_step` is then `steps_run`.
+
+**`configs/buckets.json`.** `min_meshes` 5, new `min_closed_share` 0.5, `quick_mesh` `curved_torus`, `stress_seed` 90261110 (so stress poses share no stream with the label poses), and under `train`: `min_traced` 16, `eval_every` 100, `patience_evals` 5, `threads` 4.
 
 ### Tool command line
 

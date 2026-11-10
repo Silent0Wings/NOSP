@@ -2,15 +2,18 @@
 Idea 79 (view-culled imposter buckets): the pure rules of the flow. Files and arrays in, numbers out.
 No torch, no pipeline, no other idea's code. Plan: .ignore/implementation/plan_view_culled_imposter_buckets.md (section 12).
 
-    FEATURE_DIM                            length of a feature row (33)
+    FEATURE_DIM                            length of a feature row (10)
     BucketTable, GroupTable, ArmViews      tables read from the tool's CSV files
     read_bucket_csv, read_groups_csv       bucket.csv and groups.csv (header checked)
     read_views_csv, read_label_poses_csv   _views.csv (per arm, sorted by view) and label_poses.csv
     read_float_matrix, read_mask, write_mask   flat float32 and uint8 files, entries x groups, row-major
     arm_cost, hole_share, worst_hole_share     cost and hole share of one arm over view rows
+    view_positions                         index of each requested view in an arm (ValueError when absent)
     pose_frame, far_rows, cap_min_y        the pose file, the far shells and the cap's lowest direction
-    features                               the network's input rows, one per (entry, group)
+    group_margin, features                 the back-face margin, and the network's input rows, one per (entry, group)
+    ball_top_y, nearest_entry_mask         the highest direction a ball reaches, and the nearest-entry label copy
     visible_labels, trainable_mask, inner_entries, calibrate_threshold, mask_from_probs   the training rules
+    ring_auc, removed_fraction, hole_allowance, label_work, is_gated   the diagnostics, the allowance and the gate
     worst_of_seeds                         the worst of several seeds, per key
 """
 from __future__ import annotations
@@ -23,7 +26,7 @@ from typing import Any, Dict, List, Mapping, Sequence, Tuple
 
 import numpy as np
 
-FEATURE_DIM = 33
+FEATURE_DIM = 10
 VIEWS_PER_SHELL = 240
 POSE_ROWS = 1440  # 6 shells x 240 directions
 MAX_GROUP = 64  # the recipe's --max-group; triangles / MAX_GROUP is a scale, not a measurement
@@ -176,7 +179,7 @@ def write_mask(path: Path, mask: np.ndarray) -> None:
 
 # -- arm costs and hole shares -------------------------------------------------------------------
 
-def _positions(arm: ArmViews, rows: Sequence[int]) -> np.ndarray:
+def view_positions(arm: ArmViews, rows: Sequence[int]) -> np.ndarray:
     """Index into arm.view of each requested view. ValueError when a requested view is absent."""
     wanted = np.asarray(rows, np.int64).reshape(-1)
     pos = np.searchsorted(arm.view, wanted)
@@ -189,7 +192,7 @@ def _positions(arm: ArmViews, rows: Sequence[int]) -> np.ndarray:
 
 def arm_cost(arm: ArmViews, rows: Sequence[int]) -> np.ndarray:
     """float64 cost of each requested view, in the order of `rows`."""
-    return np.asarray(arm.cost, np.float64)[_positions(arm, rows)]
+    return np.asarray(arm.cost, np.float64)[view_positions(arm, rows)]
 
 
 def hole_share(holes: Sequence[float], hit_rays: Sequence[float]) -> np.ndarray:
@@ -203,8 +206,8 @@ def hole_share(holes: Sequence[float], hit_rays: Sequence[float]) -> np.ndarray:
 
 def worst_hole_share(arm: ArmViews, rows: Sequence[int]) -> Tuple[float, int]:
     """(largest finite hole share over rows, number of rows left out for having no hit ray). NaN when all are left out."""
-    pos = _positions(arm, rows)
-    hit = np.asarray(arm.hit_rays)[pos]
+    pos = view_positions(arm, rows)
+    hit =np.asarray(arm.hit_rays)[pos]
     shares = hole_share(np.asarray(arm.holes)[pos], hit)
     finite = shares[np.isfinite(shares)]
     worst = float(finite.max()) if finite.size else math.nan
@@ -253,22 +256,49 @@ def cap_min_y(key_direction: np.ndarray, cap_rows: Sequence[int]) -> float:
 
 # -- the network's input -------------------------------------------------------------------------
 
-def features(bucket: BucketTable, groups: GroupTable, rig_centre: Sequence[float],
-             unit_radius: float) -> np.ndarray:
-    """float32 (E * G, FEATURE_DIM), row e * G + g. Per row: d (3), log(dist / unit_radius), radius / dist,
-    (centroid - rig_centre) / unit_radius (3), normal (3), cone, log1p(area / mean area), triangles / 64,
-    dot(d, normal), then sin and cos of 2^k pi d_i for k = 0, 1, 2 and i = 0, 1, 2 (18). d is unit(centre - rig_centre)."""
+def _rig_frame(bucket: BucketTable, rig_centre: Sequence[float]) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """(centre (E, 3), radius (E,), dist (E,), d (E, 3)) with d = unit(centre - rig_centre). ValueError when an entry
+    centre coincides with the rig centre."""
     rig = np.asarray(rig_centre, np.float64).reshape(3)
-    unit = float(unit_radius)
-    if not (math.isfinite(unit) and unit > 0.0):
-        raise ValueError(f"unit_radius must be a finite positive length, got {unit_radius!r}")
     centre = np.asarray(bucket.centre, np.float64).reshape(-1, 3)
     radius = np.asarray(bucket.radius, np.float64)
     delta = centre - rig
     dist = np.linalg.norm(delta, axis=1)
     if not (dist > 0.0).all():
         raise ValueError("an entry centre coincides with the rig centre")
-    d = delta / dist[:, None]
+    return centre, radius, dist, delta / dist[:, None]
+
+
+def group_margin(bucket: BucketTable, groups: GroupTable, rig_centre: Sequence[float]) -> np.ndarray:
+    """float64 (E, G): (dot(normal, centre - centroid) + radius) / dist. Below 0 when the whole ball lies behind the
+    group's plane, which is the back-face condition of section 3 read per ball."""
+    centre, radius, dist, _ = _rig_frame(bucket, rig_centre)
+    centroid = np.asarray(groups.centroid, np.float64).reshape(-1, 3)
+    normal = np.asarray(groups.normal, np.float64).reshape(-1, 3)
+    side = np.sum(normal[None, :, :] * (centre[:, None, :] - centroid[None, :, :]), axis=2)
+    return (side + radius[:, None]) / dist[:, None]
+
+
+def ball_top_y(bucket: BucketTable, rig_centre: Sequence[float]) -> np.ndarray:
+    """float64 (E,): the largest y of a unit direction from the rig centre that reaches the ball. The ball spans
+    asin(radius / dist) either side of the centre's elevation asin(d.y), and the result stops at the pole."""
+    _, radius, dist, d = _rig_frame(bucket, rig_centre)
+    spread = np.arcsin(np.minimum(1.0, radius / dist))
+    angle = np.minimum(np.pi / 2, np.arcsin(np.clip(d[:, 1], -1.0, 1.0)) + spread)
+    return np.sin(angle)
+
+
+def features(bucket: BucketTable, groups: GroupTable, rig_centre: Sequence[float],
+             unit_radius: float) -> np.ndarray:
+    """float32 (E * G, FEATURE_DIM), row e * G + g. With d = unit(centre - rig_centre), dist = norm(centre - rig_centre),
+    v = centroid - rig_centre and depth = dot(v, d), per row: margin (group_margin), depth / unit_radius,
+    norm(v - depth d) / unit_radius, dot(d, normal), cone, log1p(area / mean area), triangles / 64, log(dist / unit_radius),
+    radius / dist, d.y. Every column is relative to the rig's view: no absolute direction and no Fourier lift."""
+    rig = np.asarray(rig_centre, np.float64).reshape(3)
+    unit = float(unit_radius)
+    if not (math.isfinite(unit) and unit > 0.0):
+        raise ValueError(f"unit_radius must be a finite positive length, got {unit_radius!r}")
+    centre, radius, dist, d = _rig_frame(bucket, rig)
     centroid = np.asarray(groups.centroid, np.float64).reshape(-1, 3)
     normal = np.asarray(groups.normal, np.float64).reshape(-1, 3)
     cone = np.asarray(groups.cone, np.float64)
@@ -279,42 +309,43 @@ def features(bucket: BucketTable, groups: GroupTable, rig_centre: Sequence[float
         raise ValueError("the mean group area must be positive")
     e_count, g_count = centre.shape[0], centroid.shape[0]
 
+    margin = group_margin(bucket, groups, rig)
+    v = centroid - rig
+    depth = d @ v.T
+    lateral = np.linalg.norm(v[None, :, :] - depth[:, :, None] * d[:, None, :], axis=2)
+    dot_dn = d @ normal.T
+
     def per_group(values: np.ndarray) -> np.ndarray:
-        return np.broadcast_to(values, (e_count, g_count, values.shape[-1]))
+        return np.broadcast_to(values[None, :], (e_count, g_count))
 
     def per_entry(values: np.ndarray) -> np.ndarray:
-        return np.broadcast_to(values[:, None, None], (e_count, g_count, 1))
+        return np.broadcast_to(values[:, None], (e_count, g_count))
 
-    d_block = np.broadcast_to(d[:, None, :], (e_count, g_count, 3))
-    normal_block = np.broadcast_to(normal[None, :, :], (e_count, g_count, 3))
-    fourier: List[np.ndarray] = []
-    for k in range(3):
-        for i in range(3):
-            angle = (2.0 ** k) * math.pi * d[:, i]
-            fourier.append(np.sin(angle))
-            fourier.append(np.cos(angle))
-    fourier_block = np.broadcast_to(np.stack(fourier, axis=1)[:, None, :], (e_count, g_count, 18))
-    block = np.concatenate([
-        d_block,
+    block = np.stack([
+        margin,
+        depth / unit,
+        lateral / unit,
+        dot_dn,
+        per_group(cone),
+        per_group(np.log1p(area / mean_area)),
+        per_group(triangles / MAX_GROUP),
         per_entry(np.log(dist / unit)),
         per_entry(radius / dist),
-        per_group((centroid - rig) / unit),
-        normal_block,
-        np.broadcast_to(cone[None, :, None], (e_count, g_count, 1)),
-        np.broadcast_to(np.log1p(area / mean_area)[None, :, None], (e_count, g_count, 1)),
-        np.broadcast_to((triangles / MAX_GROUP)[None, :, None], (e_count, g_count, 1)),
-        np.sum(d_block * normal_block, axis=2, keepdims=True),
-        fourier_block,
+        per_entry(d[:, 1]),
     ], axis=2)
     return block.reshape(e_count * g_count, FEATURE_DIM).astype(np.float32)
 
 
 # -- training rules ------------------------------------------------------------------------------
 
-def visible_labels(share_max: np.ndarray) -> np.ndarray:
-    """float32: 1.0 where share_max is above 0, 0.0 otherwise; NaN stays NaN."""
+def visible_labels(share_max: np.ndarray, budget: float) -> np.ndarray:
+    """float32 (E, G): share_max clipped to [0, budget] and divided by budget, so 1.0 is a group that takes the whole
+    budget and 0.0 one that is never hit. NaN stays NaN. ValueError unless budget is finite and above 0."""
+    b = float(budget)
+    if not (math.isfinite(b) and b > 0.0):
+        raise ValueError(f"budget must be a finite positive share, got {budget!r}")
     s = np.asarray(share_max, np.float64)
-    out = np.where(s > 0.0, 1.0, 0.0).astype(np.float32)
+    out = (np.clip(s, 0.0, b) / b).astype(np.float32)
     out[np.isnan(s)] = np.nan
     return out
 
@@ -324,26 +355,117 @@ def trainable_mask(share_max: np.ndarray, removable: np.ndarray) -> np.ndarray:
     return np.isfinite(np.asarray(share_max, np.float64)) & np.asarray(removable, bool)
 
 
-def inner_entries(bucket: BucketTable, traced: np.ndarray, fraction: float) -> Tuple[np.ndarray, np.ndarray]:
-    """(fit_entries, calibration_entries), both ascending, over the entries with traced > 0. Calibration is the top
-    `fraction` by centre y (ties: the lower index first), taken as floor(fraction x count), at least 1 and leaving at
-    least 1 for the fit. ValueError when fewer than two entries are traced or fraction is outside (0, 1]."""
+def inner_entries(bucket: BucketTable, traced: np.ndarray, fraction: float, rig_centre: Sequence[float],
+                  cap_min_y: float, min_traced: int) -> Tuple[np.ndarray, np.ndarray]:
+    """(fit_entries, calibration_entries), both ascending. Usable entries are those with traced >= min_traced. Per shell,
+    the candidates are the usable entries whose ball_top_y is below cap_min_y, so their labels never came from the cap.
+    Calibration takes the top floor(fraction x candidates), at least 1, by rig-relative d.y (ties: lower index first).
+    Fit is every other usable entry. ValueError when a shell has no candidate, when fit is empty or when fraction is
+    outside (0, 1]."""
     if not (0.0 < float(fraction) <= 1.0):
         raise ValueError(f"fraction must be in (0, 1], got {fraction!r}")
     t = np.asarray(traced, np.int64).reshape(-1)
-    y = np.asarray(bucket.centre, np.float64).reshape(-1, 3)[:, 1]
-    if t.shape != y.shape:
-        raise ValueError(f"traced has {t.size} entries, the bucket has {y.size}")
-    usable = np.flatnonzero(t > 0)
-    if usable.size < 2:
-        raise ValueError("at least two traced entries are needed to split a fit from a calibration")
-    if not np.isfinite(y[usable]).all():
-        raise ValueError("a traced entry has a non-finite centre y")
-    order = sorted(usable.tolist(), key=lambda e: (-float(y[e]), e))
-    size = min(max(int(math.floor(float(fraction) * usable.size)), 1), usable.size - 1)
-    calibration = np.sort(np.asarray(order[:size], np.int64))
-    fit = np.sort(np.asarray(order[size:], np.int64))
-    return fit, calibration
+    shell = np.asarray(bucket.shell, np.int64).reshape(-1)
+    if t.shape != shell.shape:
+        raise ValueError(f"traced has {t.size} entries, the bucket has {shell.size}")
+    _, _, _, d = _rig_frame(bucket, rig_centre)
+    top = ball_top_y(bucket, rig_centre)
+    usable = t >= int(min_traced)
+    below_cap = top < float(cap_min_y)
+    calibration: List[int] = []
+    for s in np.unique(shell):
+        cand = np.flatnonzero(usable & below_cap & (shell == s))
+        if cand.size == 0:
+            raise ValueError(f"shell {int(s)} has no entry below the cap with at least {int(min_traced)} traced poses")
+        order = sorted(cand.tolist(), key=lambda e: (-float(d[e, 1]), e))
+        size = min(max(int(math.floor(float(fraction) * cand.size)), 1), cand.size)
+        calibration.extend(order[:size])
+    calibration_arr = np.sort(np.asarray(calibration, np.int64))
+    in_calibration = np.zeros(shell.size, bool)
+    in_calibration[calibration_arr] = True
+    fit = np.flatnonzero(usable & ~in_calibration)
+    if fit.size == 0:
+        raise ValueError("no entry is left for the fit")
+    return fit.astype(np.int64), calibration_arr
+
+
+def nearest_entry_mask(bucket: BucketTable, traced: np.ndarray, measured_remove: np.ndarray,
+                       rig_centre: Sequence[float], cap_min_y: float, min_traced: int) -> np.ndarray:
+    """bool (E, G): the nearest-entry baseline. A source is a usable entry (traced >= min_traced) whose ball_top_y is
+    below cap_min_y, and it keeps its own row. Every other entry takes the row of the source on its shell with the
+    largest dot(d, d_source), ties by lower index. An entry on a shell with no source keeps every group (all False)."""
+    t = np.asarray(traced, np.int64).reshape(-1)
+    removal = np.asarray(measured_remove, bool)
+    shell = np.asarray(bucket.shell, np.int64).reshape(-1)
+    if t.shape != shell.shape or removal.ndim != 2 or removal.shape[0] != shell.size:
+        raise ValueError(f"traced {t.shape}, measured_remove {removal.shape} and the bucket of {shell.size} entries differ")
+    _, _, _, d = _rig_frame(bucket, rig_centre)
+    source = (t >= int(min_traced)) & (ball_top_y(bucket, rig_centre) < float(cap_min_y))
+    out = np.zeros(removal.shape, bool)
+    for e in range(shell.size):
+        if source[e]:
+            out[e] = removal[e]
+            continue
+        cand = np.flatnonzero(source & (shell == shell[e]))
+        if cand.size == 0:
+            continue
+        best = cand[int(np.argmax(d[cand] @ d[e]))]
+        out[e] = removal[best]
+    return out
+
+
+def ring_auc(probs: np.ndarray, share_max: np.ndarray, removable: np.ndarray) -> float:
+    """AUC of probs for the class share_max > 0, over the removable cells whose share_max is finite. Ties count one
+    half. NaN when one class is empty. ValueError when a counted cell has a non-finite prob."""
+    p = np.asarray(probs, np.float64)
+    s = np.asarray(share_max, np.float64)
+    if p.shape != s.shape:
+        raise ValueError(f"probs {p.shape} and share_max {s.shape} differ")
+    rem = np.broadcast_to(np.asarray(removable, bool), s.shape)
+    cells = rem & np.isfinite(s)
+    scores = p[cells]
+    if not np.isfinite(scores).all():
+        raise ValueError("a counted cell has a non-finite prob")
+    positive = s[cells] > 0.0
+    n_pos = int(np.count_nonzero(positive))
+    n_neg = int(positive.size - n_pos)
+    if n_pos == 0 or n_neg == 0:
+        return math.nan
+    _, inverse, counts = np.unique(scores, return_inverse=True, return_counts=True)
+    upto = np.cumsum(counts)
+    average_rank = (upto - counts + 1 + upto) / 2.0
+    ranks = average_rank[inverse]
+    u = float(ranks[positive].sum()) - n_pos * (n_pos + 1) / 2.0
+    return u / (n_pos * n_neg)
+
+
+def removed_fraction(mask: np.ndarray, removable: np.ndarray) -> float:
+    """Removed cells over removable cells, both counted over mask's shape. NaN when no cell is removable."""
+    m = np.asarray(mask, bool)
+    rem = np.broadcast_to(np.asarray(removable, bool), m.shape)
+    total = int(np.count_nonzero(rem))
+    if total == 0:
+        return math.nan
+    return float(np.count_nonzero(m & rem)) / total
+
+
+def hole_allowance(hit_rays: np.ndarray, share: float) -> np.ndarray:
+    """float64: max(1, share x hit_rays) where hit_rays > 0, else 0. A view with hit rays may always leave at least
+    one ray unhit, so a small view is not rejected for a single hole."""
+    hit = np.asarray(hit_rays, np.float64)
+    allowance = np.maximum(1.0, float(share) * hit)
+    return np.where(hit > 0.0, allowance, 0.0)
+
+
+def label_work(entries: int, poses: int, rays: int, triangles: int) -> float:
+    """entries x poses x rays^2 x log2(max(triangles, 2)): a relative size of a labels run, to choose its scale.
+    It is a count of work units, not a time."""
+    return float(entries) * float(poses) * float(rays) ** 2 * math.log2(max(int(triangles), 2))
+
+
+def is_gated(closed_triangles: int, triangles: int, min_share: float) -> bool:
+    """True when the mesh has triangles and at least min_share of them lie in closed components."""
+    return bool(triangles > 0 and closed_triangles / triangles >= min_share)
 
 
 def calibrate_threshold(probs: np.ndarray, share_max: np.ndarray, removable: np.ndarray, budget: float) -> float:
