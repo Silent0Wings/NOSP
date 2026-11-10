@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 75 picks one of 153 prebuilt trees per view, which costs 17-564 MB per mesh. This idea keeps at most 8 joined trees per mesh, chosen by greedy coverage of the recorded costs on training views only, plus plain bvh-index as the fallback, and times the pick inside that library. Libraries of 4 and 16 trees, 26 more meshes, memory, and the C++ pick and tree-swap cost per frame are reported beside the gate.
 
-**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
+**Current status:** **PASS** (4/4 units, full run 2026-11-10).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -36,7 +36,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: built, never run.** `run_all.bat` runs the whole flow. Quick runs (the bunny only, 5 timed rounds) prove the wiring and are never a result.
+**Status: full run done.** `run_all.bat` runs the whole flow. Quick runs (the bunny only, 5 timed rounds) prove the wiring and are never a result.
+
+**Outcome (2026-11-10):** PASS 4/4 under a clean control (full run 2026-11-10). Time of the 8-tree pick / default SAH: bunny 0.980, dragon_res4 0.977, dragon_res3 0.986, crytek_sponza 0.815; / plain bvh-index: 0.981, 0.988, 0.997, 0.967; every CI upper below 1; A/A ratio 1.0003-1.0011, half-width at most 0.21 %. Against the full 153-tree pick the 8-tree library reads 0.998-1.001 on these four, at 7-11 % of the memory (bunny 1.30 of 17.59 MB, sponza 63.47 of 571.43 MB, plain bvh-index counted in both). A first run the same day ended INCOMPLETE because other projects' jobs ran during it. The wrapper's `hardware_run.md` is marked LOAD_INVALID because of two samples near the end, while reported meshes were being timed; the four gated meshes were timed first, at 0.9-3.3 % foreign load. Three reported meshes have a failed control and say nothing: uneven_detail_scene, interior_64566aa3 and architecture_c0fb4f8d.
 
 ## Idea
 

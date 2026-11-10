@@ -1,6 +1,6 @@
 # Plan: why idea 75's gain vanishes at 32 rays per side (idea 84)
 
-**Plan Status:** GATE DECLARED 2026-11-10, before any code or run. Not built, not run.
+**Plan Status:** DONE 2026-11-10: PASS 3/3.
 
 **Source:** the owner's goal of 2026-11-09 (`doc/NEXT_SESSION.md` section 1, work item 2). Backlog: `root-bvh-practical`. Folder, once built: `playground/84_root_bvh_low_ray_twins/`.
 
@@ -60,6 +60,8 @@ A new folder that calls existing code by path, pinned by sha256, and edits no ot
 - Traversal only, single thread, one laptop, three single-object meshes.
 
 ## 7. Execution log
+
+2026-11-10, full run: PASS 3/3 (full run 2026-11-10, 947 s). With every tree timed as two copies at 32 rays per side, the pick / default SAH is bunny 0.979, dragon_res4 0.972, dragon_res3 0.981, every CI upper below 1, and all nine A/A controls clean (ratio 0.998-1.001, half-width at most 0.32 %). Idea 82's one-twin design, re-timed in the same session, again loses the gain: 0.996, 0.999, 1.000, with CI uppers above 1. So idea 82's three failures at 32 rays came from the measurement's asymmetry, not from the picks: the one-twin design reads 1.8-2.8 % higher than the symmetric one on the same day. The symmetric design keeps the gain at 16, 64 and 128 rays too (reported, 0.970-0.990). Idea 82's FAIL 17/20 stands as recorded. Which part of the processor causes the asymmetry is not shown. Reported units with a failed control: bunny 128 rays, dragon_res4 16 rays, dragon_res3 64 rays. Foreign load during the run 1.3-7.8 %, end sample 10.1 %.
 
 2026-11-10: built. An independent read-only audit found no S0 and one S1, fixed before any run: the only counted parity check sits on the 64-ray units, which are reported, so a parity failure would have been flagged and the gated 32-ray units would still have decided. A parity failure now ends the flow INCOMPLETE. Known limit, as in ideas 80 to 82: a view with a rejected plane has four arms of two trees, so only alternating orders are legal.
 

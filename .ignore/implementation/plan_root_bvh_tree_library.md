@@ -1,6 +1,6 @@
 # Plan: a small tree library for idea 75's root split (idea 83)
 
-**Plan Status:** GATE DECLARED 2026-11-09, before any code or run. Not built, not run.
+**Plan Status:** DONE 2026-11-10: PASS 4/4.
 
 **Source:** the owner's goal of 2026-11-09 (`doc/NEXT_SESSION.md` section 1, work item 1). Backlog: `root-bvh-practical` and `run-per-frame-budget`. Folder, once built: `playground/83_root_bvh_tree_library/`.
 
@@ -56,6 +56,10 @@ A new folder that calls existing code by path, pinned by sha256, and edits no ot
 Traversal only, single thread, one laptop. The library is chosen per mesh, so it does not transfer between meshes. The swap cost is a cache effect measured on one machine. The picks come from 64-ray costs. Four gated meshes is a small sample, and the 26 reported meshes are a selected set: those where counted cost predicted a gain.
 
 ## 7. Execution log
+
+2026-11-10, full run 2 (`--from time`, 1796 s): PASS 4/4 under a clean control (full run 2026-11-10). Time of the 8-tree pick / default SAH: bunny 0.980, dragon_res4 0.977, dragon_res3 0.986, crytek_sponza 0.815; / plain bvh-index: 0.981, 0.988, 0.997, 0.967; every CI upper below 1; A/A ratio 1.0003-1.0011, half-width at most 0.21 %. Against the full 153-tree pick the 8-tree library reads 0.998-1.001 on these four, at 7-11 % of the memory (bunny 1.30 of 17.59 MB, sponza 63.47 of 571.43 MB, plain bvh-index counted in both). A first run the same day ended INCOMPLETE because other projects' jobs ran during it. The wrapper recorded foreign load of 0.9-3.5 % for the first 12 samples, and 7.4 % and 15.1 % for the last two, which is why `hardware_run.md` is marked LOAD_INVALID; the four gated meshes were timed in the first five minutes. Reported meshes with a failed control: uneven_detail_scene, interior_64566aa3, architecture_c0fb4f8d.
+
+2026-11-10, full run 1: INCOMPLETE, recorded BLOCKED, so no result. It took 2121 s, under `playground\run_measured.bat`. The machine read quiet at the start, then other projects' builds and tests ran during it (up to 88.5 % foreign CPU load at one sample, `hardware_run.md`, marked LOAD_INVALID). The A/A control failed on the bunny (half-width 1.363 %, ratio 1.0104) and dragon_res4 (0.908 %, 1.0069), and on 6 reported meshes. An INCOMPLETE may be run again; it needs `run_all.bat --from time` on a machine with nothing else running.
 
 2026-11-10: built. An independent read-only audit, before any run, found one blocker and no leakage, and all of its findings were fixed before any run:
 
