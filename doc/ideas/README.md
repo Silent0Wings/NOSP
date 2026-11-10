@@ -4,7 +4,7 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 78 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 79 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
@@ -13,6 +13,7 @@ This index covers all 78 ideas. Project overview: [root README](../../README.md)
 | PASS | 14 |
 | FAIL | 63 |
 | INCOMPLETE | 1 |
+| NOT RUN | 1 |
 
 **0 of the 78 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
@@ -148,6 +149,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 
 | # | Idea and document | What it tests | Status | Integrity | Folder | Plan |
 |---|---|---|---|---|---|---|
+| 79 | [view_culled_imposter_buckets](../../playground/79_view_culled_imposter_buckets/README.md) | Prebuilt partitions that leave out what a ball of far camera positions cannot see, swapped as the camera moves, with a network choosing what to remove. | Not run | not checked | [folder](../../playground/79_view_culled_imposter_buckets/) | [plan](../../.ignore/implementation/plan_view_culled_imposter_buckets.md) |
 | 27 | [svm_curved_occlusion_split](../../playground/27_svm_curved_occlusion_split/README.md) | A curved visibility surface instead of a planar near/far cut. | **FAIL** | REVIEW | [folder](../../playground/27_svm_curved_occlusion_split/) | [plan](../../.ignore/implementation/plan_svm_curved_occlusion_split.md) |
 | 33 | [gaussian_splat_view_culling](../../playground/33_gaussian_splat_view_culling/README.md) | Predict a per-view depth cutoff that skips hidden Gaussian splats. | **FAIL** (0/2 units) | REVIEW | [folder](../../playground/33_gaussian_splat_view_culling/) | [plan](../../.ignore/implementation/plan_gaussian_splat_view_culling.md) |
 
