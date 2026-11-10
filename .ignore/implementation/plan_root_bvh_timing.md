@@ -1,6 +1,6 @@
 # Plan: time idea 75's root split over bvh-index (idea 77)
 
-**Plan Status:** BLOCKED 2026-11-09: the machine was not quiet; no run was made.
+**Plan Status:** DONE 2026-11-09: full run PASS 4/4; see the execution log for a caveat on the A/A control.
 
 **Source:** the owner's goal of 2026-11-09, owner rounds 16 and 17, audit [F-15]. Backlog: `time-root-bvh-idea`, `run-proxy-vs-time`, `run-per-frame-budget`. Folder: `playground/77_root_bvh_timing/`.
 
@@ -44,3 +44,7 @@ Traversal only: no shading or GPU. A per-view pick assumes the trees are prebuil
 ## 7. Execution log
 
 BLOCKED 2026-11-09: the machine was not quiet. First check (10:26 local): InkKitab `test_versioning_bench.exe`, ShapeSense `pytest` and `importlinter`, and MSBuild processes were running. Second check (14:31 local, after idea 78's run): two Python jobs at about 1 core each, six MSBuild processes and OneDrive sync, 3.38 of 16 logical cores busy. The goal says to record BLOCKED rather than time on a busy machine. The idea is built, audited (PASS), compiles with no warnings, and passes its 47 tests. Neither a quick nor a full run was made, and there is no verdict. To finish: close other heavy programs and run `playground/77_root_bvh_timing/run_all.bat`.
+
+DONE 2026-11-09 (later that day): the owner cleared the machine. Quick run, bunny, wiring proven, INCOMPLETE on the A/A check (1.086 %, 5 rounds, the load may have risen during it). Full run: PASS 4/4 (full run 2026-11-09, local time 21:38-21:42, 0.66 of 16 cores busy just before it). Time of the pick / default SAH: bunny 0.984, dragon_res4 0.979, dragon_res3 0.994, crytek_sponza 0.811. Time of the pick / plain bvh-index: 0.983, 0.989, 0.996, 0.961. Every CI upper is below 1 and the A/A half-width is 0.05-0.11 %.
+
+**Caveat:** the A/A ratio itself is 0.989-0.994, about 1 % away from 1, and the gate limits only its half-width. The best explanation, not proven, is a warm cache: `sah_b` is usually traced right after the same tree, and on views whose plane was rejected `pick` follows the same `plain` tree and also runs faster (0.981-0.991 of it). If so, `sah_b` is the biased arm and pick / sah compares like with like. dragon_res3's margin (0.4-0.6 %) is smaller than that bias, so it is the weakest of the four. Leaving out the rejected views, all four stay below 1 against both baselines (pick / SAH 0.805-0.995, pick / plain 0.959-0.997; point estimates from `timing.csv`, no CI). A later timing idea should keep the A/A arm from following itself.

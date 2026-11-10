@@ -511,3 +511,12 @@ Set by the owner's goal of 2026-11-09. Recipes are in `.ignore/implementation/pl
 2. **Idea 78 gate:** for every mesh measured, at least 20 meshes, on the held-out unseen directions (cap_holdout): pooled cost / pooled default SAH cost < 1, the upper end of its 95 % bootstrap CI over whole directions < 1, pooled cost below more than half of the measured panel members, and pooled cost below both bvh-index and the better of the two fixed-plane arms (the best constant over SAH trees and the best static root over bvh-index, each chosen on training views only), on the same views and rays. Interleaved is reported, not gated.
 3. **Meshes:** 24 from Objaverse 1.0, CC0 and CC-BY only, four per category, plus one generated uneven-detail scene.
 4. [ambigious] [need revision] Choices taken by the main session on the conservative side: a rejected pick is timed as plain bvh-index, matching how it is priced; the A/A control traces the same tree object twice; the uneven-detail scene is open on top, because orbit cameras are exterior and a closed box would hide its contents.
+
+## Owner decisions, round 18 (2026-11-09): after idea 77's timing result
+
+Asked by MCQ after idea 77's full run.
+
+1. **Idea 75 is not graduated yet.** Idea 77 passed 4/4, but its A/A ratio is 0.989-0.994 rather than 1, and that bias is larger than dragon_res3's margin. Idea 78 is FAIL 20/25.
+2. **Re-time cleanly first:** build a new timing idea whose control arm never follows itself, with its gate declared before any code or run. Graduation is decided after that. Backlog: `retime-root-bvh-clean`.
+3. **Idea 77's verdict stands as PASS.** Its gate limits only the A/A half-width, and no threshold or verdict is changed.
+4. **Commit of idea 77's results:** only docs and run outputs changed, so no local build was run for it.

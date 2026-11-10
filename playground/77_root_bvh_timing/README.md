@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 75 passed on counted cost, and a counted gain can vanish in real time. This idea times real traversal of the default SAH tree, plain bvh-index and idea 75's per-view pick with one kernel, on the held-out views of four meshes, in interleaved rounds with an A/A control of the same tree against itself. It also reports the memory for the prebuilt trees, the build time, and how well counted differences predict time differences.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (4/4 units, full run 2026-11-10).
 
 **Integrity check (2026-11-09):** OK
 
@@ -36,11 +36,13 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Outcome (2026-11-09):** BLOCKED 2026-11-09: the machine was not quiet. First check (10:26 local): InkKitab `test_versioning_bench.exe`, ShapeSense `pytest` and `importlinter`, and MSBuild processes were running. Second check (14:31 local, after idea 78's run): two Python jobs at about 1 core each, six MSBuild processes and OneDrive sync, 3.38 of 16 logical cores busy. The goal says to record BLOCKED rather than time on a busy machine. The idea is built, audited (PASS), compiles with no warnings, and passes its 47 tests. Neither a quick nor a full run was made, and there is no verdict. To finish: close other heavy programs and run `playground/77_root_bvh_timing/run_all.bat`. Details: `.ignore/implementation/plan_root_bvh_timing.md`.
+**Outcome (2026-11-09):** PASS 4/4 (full run 2026-11-09, local time 21:38-21:42, 0.66 of 16 cores busy just before it). Time of the pick / default SAH: bunny 0.984, dragon_res4 0.979, dragon_res3 0.994, crytek_sponza 0.811. Time of the pick / plain bvh-index: 0.983, 0.989, 0.996, 0.961. Every CI upper is below 1 and the A/A half-width is 0.05-0.11 %.
 
-**Status: BUILT, not yet run.** `run_all.bat` runs the whole flow. Quick runs (bunny only, 5 timed rounds) prove the wiring and are never a result.
+**Caveat:** the A/A ratio itself is 0.989-0.994, about 1 % away from 1, and the gate limits only its half-width. The best explanation, not proven, is a warm cache: `sah_b` is usually traced right after the same tree, and on views whose plane was rejected `pick` follows the same `plain` tree and also runs faster (0.981-0.991 of it). If so, `sah_b` is the biased arm and pick / sah compares like with like. dragon_res3's margin (0.4-0.6 %) is smaller than that bias, so it is the weakest of the four. Leaving out the rejected views, all four stay below 1 against both baselines (pick / SAH 0.805-0.995, pick / plain 0.959-0.997; point estimates from `timing.csv`, no CI). A later timing idea should keep the A/A arm from following itself.
 
-**Outcome:** none yet.
+Two earlier checks that day found the machine busy, so no run was made then. A quick run ended INCOMPLETE with an A/A half-width of 1.086 %; it had 5 rounds and is never a result.
+
+**Status: full run done.** `run_all.bat` runs the whole flow. Quick runs (bunny only, 5 timed rounds) prove the wiring and are never a result.
 
 ## Idea
 

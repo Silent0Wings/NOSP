@@ -12,7 +12,7 @@ There are 78 ideas so far.
 
 ## 2. Where things stand
 
-Verdicts of full runs: **13 PASS, 63 FAIL, 1 INCOMPLETE, and 1 with no full verdict** (idea 77). See the [ideas index](ideas/README.md).
+Verdicts of full runs: **14 PASS, 63 FAIL and 1 INCOMPLETE**. See the [ideas index](ideas/README.md).
 
 ### The current lead: idea 75
 
@@ -21,7 +21,8 @@ Verdicts of full runs: **13 PASS, 63 FAIL, 1 INCOMPLETE, and 1 with no full verd
 - On idea 72's nine meshes, on unseen directions, it costs 0.845-0.985 x the default SAH: **PASS 9/9**.
 - It beats plain `bvh-index` on all nine (0.928-0.998), but much of the margin over SAH is `bvh-index` itself.
 - On a wider set ([idea 78](../playground/78_root_bvh_wider_meshes/README.md), 24 Objaverse meshes plus one generated scene), it beats SAH on 24 of 25 but is **FAIL 20/25** under the stricter round 16 bar. Three meshes miss the fixed-plane check by 0.1-0.3 %, and the generated scene only ties `bvh-index`.
-- **It has never been timed.** All of this is counted cost. [Idea 77](../playground/77_root_bvh_timing/README.md), the timing test, is built and audited but BLOCKED: the machine was busy.
+- **It held up in time.** [Idea 77](../playground/77_root_bvh_timing/README.md) timed real single-thread traversal on four meshes: **PASS 4/4**, 0.811-0.994 x the default SAH and 0.961-0.996 x plain `bvh-index`. The self-against-self control reads 0.989-0.994 rather than 1, probably a warm-cache effect, and dragon_res3's margin is smaller than that. See the idea's notes.
+- **Cost not charged:** those times assume the 153 trees per mesh are prebuilt (17-564 MB). Compared with the default SAH, a joined tree pays back its build after 1.4-37 million rays.
 
 ### What the evidence says overall
 
@@ -168,8 +169,8 @@ Exit codes: 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 environment missing.
 
 In priority order. Details are in the backlog.
 
-1. **Time idea 75.** Close other heavy programs, confirm AC power, and run `playground\77_root_bvh_timing\run_all.bat`. Backlog: `time-root-bvh-idea`, `run-proxy-vs-time`, `run-per-frame-budget`. A win that doesn't survive timing isn't a win.
-2. **Decide on graduating idea 75** once timing is in (owner).
+1. **Check the timing control.** Time idea 75 again in a new idea whose A/A arm never follows itself, to settle idea 77's 1 % control bias, and do `run-per-frame-budget`. `run-proxy-vs-time` is covered by idea 77's report, for the owner to close.
+2. **Decide on graduating idea 75** (owner). Timing passed 4/4; the wider mesh test failed 20/25.
 3. **Understand idea 78's five failures**, especially why the generated scene's picks were all rejected planes.
 4. **Try a bigger jump.** Compressed wide BVHs are reported at 1.9-2.1 x on incoherent GPU traversal, far above the tree-quality gains here. Those are others' numbers and we haven't measured them.
 5. **Other leads:** make `nosp_datagen --seed` real (an engine edit, for the owner to approve), and test a mesh held out entirely.
