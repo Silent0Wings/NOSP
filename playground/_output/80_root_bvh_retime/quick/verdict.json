@@ -1,0 +1,133 @@
+{
+  "idea": "80_root_bvh_retime",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "for every mesh (bunny, dragon_res4, dragon_res3, crytek_sponza), on the held-out unseen directions (cap_holdout): pooled median traversal time of idea 75's per-view pick / pooled median traversal time of the default SAH tree < 1, the upper end of its 95 % bootstrap CI over whole directions < 1, and the same two conditions against plain bvh-index, with every arm traced from its own copy of its tree and two arms of one tree never timed back to back. An A/A control of two separate copies of the default SAH tree must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, the verdict is INCOMPLETE, recorded BLOCKED.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "seconds_bunny": 14.1,
+    "ratio_vs_sah_bunny": 0.979179671,
+    "ci_upper_vs_sah_bunny": 0.983145065,
+    "ratio_vs_plain_bunny": 0.98314991,
+    "ci_upper_vs_plain_bunny": 0.987251784,
+    "aa_half_width_bunny": 0.005342184,
+    "aa_ratio_bunny": 0.998521874
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "bunny: the A/A control's CI half-width is 0.534 %, above 0.500 %; the machine was too noisy, BLOCKED",
+  "finished_utc": "2026-11-10T03:31:27+00:00",
+  "provenance": {
+    "flow_sha256": "b4cf4609213dfa16045be2d7d401f1336b728dceb4fdc43e93746f6dde5b76e6",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {},
+    "git_commit": "2fb32be309ce7099b0637303e434dac8a4c85a71",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+        "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+        "stage": "build"
+      },
+      {
+        "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+        "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+        "stage": "time"
+      }
+    ],
+    "stages": [
+      {
+        "name": "build",
+        "status": "ran",
+        "code_sha256": "0312cd736daf906f114c40ca9dad8f6ff9b30f3b608e8c6d82a0fd540be0786c",
+        "finished_utc": "2026-11-10T03:31:04+00:00"
+      },
+      {
+        "name": "picks",
+        "status": "ran",
+        "code_sha256": "0312cd736daf906f114c40ca9dad8f6ff9b30f3b608e8c6d82a0fd540be0786c",
+        "finished_utc": "2026-11-10T03:31:05+00:00"
+      },
+      {
+        "name": "time",
+        "status": "ran",
+        "code_sha256": "0312cd736daf906f114c40ca9dad8f6ff9b30f3b608e8c6d82a0fd540be0786c",
+        "finished_utc": "2026-11-10T03:31:19+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "0312cd736daf906f114c40ca9dad8f6ff9b30f3b608e8c6d82a0fd540be0786c",
+        "finished_utc": "2026-11-10T03:31:19+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "ratio_vs_sah",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_sah",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ratio_vs_plain",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_plain",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every mesh (bunny, dragon_res4, dragon_res3, crytek_sponza)",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 4,
+      "baseline": "default SAH tree and plain bvh-index, timed on the same cap views and rays in the same rounds",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "pooled median traversal time (ns, one thread, uncounted kernel) of idea 75's per-view pick over that of each baseline; the A/A control (two copies of one tree) is checked before the gate and ends the flow INCOMPLETE when its CI half-width exceeds 0.5 % or its ratio is more than 0.25 % from 1; counted-vs-time correlation, build time, break-even rays and bytes are reported beside the gate, never gated",
+      "describe": "every mesh: ratio_vs_sah < 1 and ci_upper_vs_sah < 1 and ratio_vs_plain < 1 and ci_upper_vs_plain < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

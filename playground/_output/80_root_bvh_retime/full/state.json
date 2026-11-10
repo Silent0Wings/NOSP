@@ -1,0 +1,239 @@
+{
+  "fingerprint": "da4bce186bfc5395",
+  "stages": {
+    "build": {
+      "outputs": {
+        "tool": "build-variants/x80/bin/nosp_x80_timer.exe",
+        "pin_digests": {
+          "playground/77_root_bvh_timing/scripts/timing_core.py": "be3e85319705e7e979c602addaca219f28d04614c6efeeeb07afccffd9a2b0cf",
+          "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+          "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6",
+          "playground/56_classifier_vs_sah/scripts/classifier_core.py": "1a6034337ab47667a3757a9244d29889dcb44f7242671c8426b5e8f48e40edd9"
+        }
+      },
+      "seconds": 1.9,
+      "metrics": {},
+      "code_sha256": "0312cd736daf906f114c40ca9dad8f6ff9b30f3b608e8c6d82a0fd540be0786c",
+      "finished_utc": "2026-11-10T03:33:42+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "stage": "build"
+        }
+      ]
+    },
+    "picks": {
+      "outputs": {
+        "picked": {
+          "bunny": {
+            "dir": "02_picks/bunny",
+            "cap_views": 216,
+            "knn": {
+              "k": 1,
+              "beta": 0.5,
+              "lam": 0.5
+            },
+            "fit_predict_ms_per_view": 0.09125925925926007,
+            "distinct_planes": 26,
+            "rejected_picks": 12,
+            "recomputed": {
+              "bar.ratio_vs_sah": 0.9743181239310671,
+              "arms.ratio_vs_plain.gated-knn": 0.9806068532411857
+            },
+            "stored": {
+              "bar.ratio_vs_sah": 0.9743181239310671,
+              "arms.ratio_vs_plain.gated-knn": 0.9806068532411858
+            }
+          },
+          "dragon_res4": {
+            "dir": "02_picks/dragon_res4",
+            "cap_views": 216,
+            "knn": {
+              "k": 9,
+              "beta": 2.0,
+              "lam": 2.0
+            },
+            "fit_predict_ms_per_view": 0.09291481481481183,
+            "distinct_planes": 12,
+            "rejected_picks": 0,
+            "recomputed": {
+              "bar.ratio_vs_sah": 0.9672231478596048,
+              "arms.ratio_vs_plain.gated-knn": 0.9797813991272181
+            },
+            "stored": {
+              "bar.ratio_vs_sah": 0.9672231478596048,
+              "arms.ratio_vs_plain.gated-knn": 0.9797813991272181
+            }
+          },
+          "dragon_res3": {
+            "dir": "02_picks/dragon_res3",
+            "cap_views": 216,
+            "knn": {
+              "k": 3,
+              "beta": 1.0,
+              "lam": 0.5
+            },
+            "fit_predict_ms_per_view": 0.08842546296296118,
+            "distinct_planes": 34,
+            "rejected_picks": 12,
+            "recomputed": {
+              "bar.ratio_vs_sah": 0.9760577743806381,
+              "arms.ratio_vs_plain.gated-knn": 0.9880698191464178
+            },
+            "stored": {
+              "bar.ratio_vs_sah": 0.9760577743806381,
+              "arms.ratio_vs_plain.gated-knn": 0.9880698191464179
+            }
+          },
+          "crytek_sponza": {
+            "dir": "02_picks/crytek_sponza",
+            "cap_views": 216,
+            "knn": {
+              "k": 1,
+              "beta": 0.5,
+              "lam": 0.5
+            },
+            "fit_predict_ms_per_view": 0.09883518518518487,
+            "distinct_planes": 3,
+            "rejected_picks": 81,
+            "recomputed": {
+              "bar.ratio_vs_sah": 0.8452228207848924,
+              "arms.ratio_vs_plain.gated-knn": 0.9569400401160894
+            },
+            "stored": {
+              "bar.ratio_vs_sah": 0.8452228207848924,
+              "arms.ratio_vs_plain.gated-knn": 0.9569400401160895
+            }
+          }
+        }
+      },
+      "seconds": 4.7,
+      "metrics": {},
+      "code_sha256": "0312cd736daf906f114c40ca9dad8f6ff9b30f3b608e8c6d82a0fd540be0786c",
+      "finished_utc": "2026-11-10T03:33:46+00:00",
+      "binaries": []
+    },
+    "time": {
+      "outputs": {
+        "measured": {
+          "bunny": {
+            "dir": "03_time/bunny",
+            "seconds": 38.6,
+            "repeats": 50,
+            "parity": {
+              "sah": 5.1794520450343384e-08,
+              "sah_b": 5.1794520450343384e-08,
+              "plain": 0.0,
+              "pick": 0.0
+            },
+            "views": 216
+          },
+          "dragon_res4": {
+            "dir": "03_time/dragon_res4",
+            "seconds": 35.8,
+            "repeats": 50,
+            "parity": {
+              "sah": 5.195669983137918e-08,
+              "sah_b": 5.195669983137918e-08,
+              "plain": 0.0,
+              "pick": 0.0
+            },
+            "views": 216
+          },
+          "dragon_res3": {
+            "dir": "03_time/dragon_res3",
+            "seconds": 46.9,
+            "repeats": 50,
+            "parity": {
+              "sah": 5.09414199711955e-08,
+              "sah_b": 5.09414199711955e-08,
+              "plain": 0.0,
+              "pick": 0.0
+            },
+            "views": 216
+          },
+          "crytek_sponza": {
+            "dir": "03_time/crytek_sponza",
+            "seconds": 88.2,
+            "repeats": 50,
+            "parity": {
+              "sah": 5.210887032980338e-08,
+              "sah_b": 5.210887032980338e-08,
+              "plain": 0.0,
+              "pick": 0.0
+            },
+            "views": 216
+          }
+        }
+      },
+      "seconds": 209.5,
+      "metrics": {
+        "seconds_bunny": 38.6,
+        "seconds_dragon_res4": 35.8,
+        "seconds_dragon_res3": 46.9,
+        "seconds_crytek_sponza": 88.2
+      },
+      "code_sha256": "0312cd736daf906f114c40ca9dad8f6ff9b30f3b608e8c6d82a0fd540be0786c",
+      "finished_utc": "2026-11-10T03:37:16+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+          "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "stage": "time"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\80_root_bvh_retime\\full\\04_score\\scores.json"
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "ratio_vs_sah_bunny": 0.981994027,
+        "ci_upper_vs_sah_bunny": 0.984106896,
+        "ratio_vs_plain_bunny": 0.983287182,
+        "ci_upper_vs_plain_bunny": 0.986896586,
+        "aa_half_width_bunny": 0.001244829,
+        "aa_ratio_bunny": 1.000234481,
+        "ratio_vs_sah_dragon_res4": 0.978172281,
+        "ci_upper_vs_sah_dragon_res4": 0.981097412,
+        "ratio_vs_plain_dragon_res4": 0.987295737,
+        "ci_upper_vs_plain_dragon_res4": 0.989190943,
+        "aa_half_width_dragon_res4": 0.000666513,
+        "aa_ratio_dragon_res4": 1.000030962,
+        "ratio_vs_sah_dragon_res3": 0.982578473,
+        "ci_upper_vs_sah_dragon_res3": 0.984813191,
+        "ratio_vs_plain_dragon_res3": 0.994948571,
+        "ci_upper_vs_plain_dragon_res3": 0.99684007,
+        "aa_half_width_dragon_res3": 0.001080549,
+        "aa_ratio_dragon_res3": 0.999191642,
+        "ratio_vs_sah_crytek_sponza": 0.816043782,
+        "ci_upper_vs_sah_crytek_sponza": 0.819766378,
+        "ratio_vs_plain_crytek_sponza": 0.966263607,
+        "ci_upper_vs_plain_crytek_sponza": 0.970090486,
+        "aa_half_width_crytek_sponza": 0.001179411,
+        "aa_ratio_crytek_sponza": 1.000050585
+      },
+      "code_sha256": "0312cd736daf906f114c40ca9dad8f6ff9b30f3b608e8c6d82a0fd540be0786c",
+      "finished_utc": "2026-11-10T03:37:16+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 4,
+          "total": 4,
+          "report": "05_summary/gate_summary.md",
+          "detail": "every mesh must satisfy ratio_vs_sah < 1 and ci_upper_vs_sah < 1 and ratio_vs_plain < 1 and ci_upper_vs_plain < 1: 4/4 pass; Gate declared before any code or run (plan_root_bvh_retime.md section 2)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0312cd736daf906f114c40ca9dad8f6ff9b30f3b608e8c6d82a0fd540be0786c",
+      "finished_utc": "2026-11-10T03:37:16+00:00",
+      "binaries": []
+    }
+  }
+}

@@ -1,0 +1,166 @@
+{
+ "_comment": "Fixed before any run: .ignore/implementation/plan_root_bvh_timing_sweep.md.",
+ "cap_views": 216,
+ "bucket": 4,
+ "bins": 16,
+ "ct": 1.0,
+ "ci": 1.2,
+ "warmup": 20,
+ "repeats": 50,
+ "quick_repeats": 5,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "min_free_gb": 5,
+ "fit_predict_repeats": 3,
+ "picks_match_tolerance": 1e-09,
+ "parity_float32_tolerance": 1e-06,
+ "parity_same_code_tolerance": 1e-09,
+ "meshes": {
+  "bunny": {
+   "source": "75",
+   "path": null,
+   "sha256": null,
+   "triangles": 4968,
+   "category": "idea-80-mesh"
+  },
+  "dragon_res4": {
+   "source": "75",
+   "path": "external/3d/dragon_res4.obj.txt",
+   "sha256": "11a9ab798e58bed0fca93b9f64968fde9fc98961293a8c33762cc8f026456313",
+   "triangles": 11102,
+   "category": "idea-80-mesh"
+  },
+  "dragon_res3": {
+   "source": "75",
+   "path": "external/3d/dragon_res3.obj.txt",
+   "sha256": "125311bc4a43e5c7c0ff1693e692727283674d8d06af5a72c11d54507baf9eed",
+   "triangles": 47794,
+   "category": "idea-80-mesh"
+  },
+  "crytek_sponza": {
+   "source": "75",
+   "path": "external/downloads/crytek_sponza/unpacked/sponza.obj",
+   "sha256": "dc9d77fa783772e92f47e67ddef8344858fa14e224711b5dd7d39f7db7042493",
+   "triangles": 262000,
+   "category": "idea-80-mesh"
+  }
+ },
+ "units": {
+  "bunny__seed1": {
+   "mesh": "bunny",
+   "rays": 64,
+   "seed": 20261111
+  },
+  "bunny__seed2": {
+   "mesh": "bunny",
+   "rays": 64,
+   "seed": 20261112
+  },
+  "bunny__seed3": {
+   "mesh": "bunny",
+   "rays": 64,
+   "seed": 20261113
+  },
+  "bunny__rays32": {
+   "mesh": "bunny",
+   "rays": 32,
+   "seed": 20261110
+  },
+  "bunny__rays128": {
+   "mesh": "bunny",
+   "rays": 128,
+   "seed": 20261110
+  },
+  "dragon_res4__seed1": {
+   "mesh": "dragon_res4",
+   "rays": 64,
+   "seed": 20261111
+  },
+  "dragon_res4__seed2": {
+   "mesh": "dragon_res4",
+   "rays": 64,
+   "seed": 20261112
+  },
+  "dragon_res4__seed3": {
+   "mesh": "dragon_res4",
+   "rays": 64,
+   "seed": 20261113
+  },
+  "dragon_res4__rays32": {
+   "mesh": "dragon_res4",
+   "rays": 32,
+   "seed": 20261110
+  },
+  "dragon_res4__rays128": {
+   "mesh": "dragon_res4",
+   "rays": 128,
+   "seed": 20261110
+  },
+  "dragon_res3__seed1": {
+   "mesh": "dragon_res3",
+   "rays": 64,
+   "seed": 20261111
+  },
+  "dragon_res3__seed2": {
+   "mesh": "dragon_res3",
+   "rays": 64,
+   "seed": 20261112
+  },
+  "dragon_res3__seed3": {
+   "mesh": "dragon_res3",
+   "rays": 64,
+   "seed": 20261113
+  },
+  "dragon_res3__rays32": {
+   "mesh": "dragon_res3",
+   "rays": 32,
+   "seed": 20261110
+  },
+  "dragon_res3__rays128": {
+   "mesh": "dragon_res3",
+   "rays": 128,
+   "seed": 20261110
+  },
+  "crytek_sponza__seed1": {
+   "mesh": "crytek_sponza",
+   "rays": 64,
+   "seed": 20261111
+  },
+  "crytek_sponza__seed2": {
+   "mesh": "crytek_sponza",
+   "rays": 64,
+   "seed": 20261112
+  },
+  "crytek_sponza__seed3": {
+   "mesh": "crytek_sponza",
+   "rays": 64,
+   "seed": 20261113
+  },
+  "crytek_sponza__rays32": {
+   "mesh": "crytek_sponza",
+   "rays": 32,
+   "seed": 20261110
+  },
+  "crytek_sponza__rays128": {
+   "mesh": "crytek_sponza",
+   "rays": 128,
+   "seed": 20261110
+  }
+ },
+ "quick_units": [
+  "bunny__rays32"
+ ],
+ "pins": {
+  "build-variants/x80/bin/nosp_x80_timer.exe": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+  "playground/80_root_bvh_retime/scripts/run_flow.py": "77caf43f41ccd1ab1b8e03ce52f8ebe0f639b619d2cb3dc38a741bec64fcdaf2",
+  "playground/80_root_bvh_retime/scripts/retime_core.py": "6a8ff7201627cfc21f63270c8bea84fb51c0df8b7e974b50b12b5d5579f1c073",
+  "playground/78_root_bvh_wider_meshes/scripts/run_flow.py": "b44fce655940353d80aed6d013407345d0797bd0fa879a72c1505f31e69e2c66",
+  "playground/78_root_bvh_wider_meshes/scripts/wider_core.py": "130122cf6446a5d3cf92a49e6012fde2ce07d86adfd8dd5cb339294b327af650",
+  "playground/77_root_bvh_timing/scripts/timing_core.py": "be3e85319705e7e979c602addaca219f28d04614c6efeeeb07afccffd9a2b0cf",
+  "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+  "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6",
+  "playground/56_classifier_vs_sah/scripts/classifier_core.py": "1a6034337ab47667a3757a9244d29889dcb44f7242671c8426b5e8f48e40edd9",
+  "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+  "playground/81_root_bvh_time_wider/scripts/sweep_core.py": "ef2de847fb4d9ee9c3d894edd36f79a0135feaae23f9be080835d86d7be01fb6"
+ }
+}

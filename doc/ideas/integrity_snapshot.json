@@ -78,6 +78,10 @@
   "75_root_split_bvh_index": "OK",
   "76_fair_knn_lookup": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
   "77_root_bvh_timing": "OK",
-  "78_root_bvh_wider_meshes": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)"
+  "78_root_bvh_wider_meshes": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
+  "79_view_culled_imposter_buckets": "OK",
+  "80_root_bvh_retime": "OK",
+  "81_root_bvh_time_wider": "OK",
+  "82_root_bvh_time_robust": "OK"
  }
 }
