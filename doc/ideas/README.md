@@ -10,12 +10,12 @@ This index covers all 85 ideas. Project overview: [root README](../../README.md)
 
 | Status | Ideas |
 |---|---|
-| PASS | 16 |
+| PASS | 18 |
 | FAIL | 64 |
 | INCOMPLETE | 1 |
-| NOT RUN | 4 |
+| NOT RUN | 2 |
 
-**0 of the 81 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 83 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -105,8 +105,8 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 80 | [root_bvh_retime](../../playground/80_root_bvh_retime/README.md) | Idea 75's traversal time measured again, with every arm on its own tree copy and a clean A/A control. | **PASS** (4/4 units) | OK | [folder](../../playground/80_root_bvh_retime/) | [plan](../../.ignore/implementation/plan_root_bvh_retime.md) |
 | 81 | [root_bvh_time_wider](../../playground/81_root_bvh_time_wider/README.md) | Idea 75's traversal time on 26 more meshes where counted cost predicted a gain. | **PASS** (26/26 units) | OK | [folder](../../playground/81_root_bvh_time_wider/) | [plan](../../.ignore/implementation/plan_root_bvh_timing_sweep.md) |
 | 82 | [root_bvh_time_robust](../../playground/82_root_bvh_time_robust/README.md) | Idea 80's timing repeated under other arm-order seeds and ray densities. | **FAIL** (17/20 units) | OK | [folder](../../playground/82_root_bvh_time_robust/) | [plan](../../.ignore/implementation/plan_root_bvh_timing_sweep.md) |
-| 83 | [root_bvh_tree_library](../../playground/83_root_bvh_tree_library/README.md) | Idea 75's per-view pick from a library of 8 trees per mesh in place of 153, in time. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/83_root_bvh_tree_library/) | [plan](../../.ignore/implementation/plan_root_bvh_tree_library.md) |
-| 84 | [root_bvh_low_ray_twins](../../playground/84_root_bvh_low_ray_twins/README.md) | Idea 75's pick at 32 rays per side with every tree timed as two copies, to explain idea 82's failures. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/84_root_bvh_low_ray_twins/) | [plan](../../.ignore/implementation/plan_root_bvh_low_ray_twins.md) |
+| 83 | [root_bvh_tree_library](../../playground/83_root_bvh_tree_library/README.md) | Idea 75's per-view pick from a library of 8 trees per mesh in place of 153, in time. | **PASS** (4/4 units) | not checked | [folder](../../playground/83_root_bvh_tree_library/) | [plan](../../.ignore/implementation/plan_root_bvh_tree_library.md) |
+| 84 | [root_bvh_low_ray_twins](../../playground/84_root_bvh_low_ray_twins/README.md) | Idea 75's pick at 32 rays per side with every tree timed as two copies, to explain idea 82's failures. | **PASS** (3/3 units) | not checked | [folder](../../playground/84_root_bvh_low_ray_twins/) | [plan](../../.ignore/implementation/plan_root_bvh_low_ray_twins.md) |
 | 85 | [root_bvh_scene_type](../../playground/85_root_bvh_scene_type/README.md) | Whether architecture, clutter and interior scenes gain more from idea 75's pick than single objects, on 48 new meshes. | Not run | not checked | [folder](../../playground/85_root_bvh_scene_type/) | [plan](../../.ignore/implementation/plan_root_bvh_scene_type.md) |
 | 10 | [partitioner_gradient_whole_view](../../playground/10_partitioner_gradient_whole_view/README.md) | Variant A: the cell is the whole view. | **FAIL** (0/2 units) | REVIEW | [folder](../../playground/10_partitioner_gradient_whole_view/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_whole_view.md) |
 | 11 | [partitioner_gradient_mesh_chunks](../../playground/11_partitioner_gradient_mesh_chunks/README.md) | Variant B: each K x K x K mesh chunk picks its own structure. | **FAIL** (2/6 units) | OK | [folder](../../playground/11_partitioner_gradient_mesh_chunks/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_mesh_chunks.md) |

@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 82 lost idea 75's gain against the default SAH at 32 rays per side on three single-object meshes, although counted cost still shows it. In those timings only the SAH tree is traced as two copies, so its branch pattern is replayed twice per round. This idea times every tree as two copies. If the gain returns, the failures were the measurement's asymmetry.
 
-**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
+**Current status:** **PASS** (3/3 units, full run 2026-11-10).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -34,7 +34,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: built, never run.** `run_all.bat` runs the whole flow. Quick runs (the bunny at 32 rays, 5 timed rounds) prove the wiring and are never a result.
+**Status: full run done.** `run_all.bat` runs the whole flow. Quick runs (the bunny at 32 rays, 5 timed rounds) prove the wiring and are never a result.
+
+**Outcome (2026-11-10):** PASS 3/3 (full run 2026-11-10, 947 s). With every tree timed as two copies at 32 rays per side, the pick / default SAH is bunny 0.979, dragon_res4 0.972, dragon_res3 0.981, every CI upper below 1, and all nine A/A controls clean (ratio 0.998-1.001, half-width at most 0.32 %). Idea 82's one-twin design, re-timed in the same session, again loses the gain: 0.996, 0.999, 1.000, with CI uppers above 1. So idea 82's three failures at 32 rays came from the measurement's asymmetry, not from the picks: the one-twin design reads 1.8-2.8 % higher than the symmetric one on the same day. The symmetric design keeps the gain at 16, 64 and 128 rays too (reported, 0.970-0.990). Idea 82's FAIL 17/20 stands as recorded. Which part of the processor causes the asymmetry is not shown. Three reported units have a failed control and say nothing: bunny at 128 rays, dragon_res4 at 16 and dragon_res3 at 64. The wrapper's `hardware_run.md` is marked LOAD_INVALID because of its end sample (10.1 %, after the timing); every sample during the run read 1.3-7.8 %, below the 8 % limit.
 
 ## Idea
 

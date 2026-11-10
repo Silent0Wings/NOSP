@@ -1,7 +1,7 @@
 {
  "_comment": "Fixed before any run: .ignore/implementation/plan_root_bvh_scene_type.md. manifest_sha256 is filled after the fetch and before any measurement; empty ends the flow INCOMPLETE.",
  "manifest": "external/downloads/objaverse/manifest.json",
- "manifest_sha256": "",
+ "manifest_sha256": "3036f669059d57b5ea0661f7eed616a4a09f88bdbb352c0ae1d9d2c47d04cc65",
  "mesh_dir": "external/downloads/objaverse/meshes",
  "per_category": 8,
  "scene_categories": [

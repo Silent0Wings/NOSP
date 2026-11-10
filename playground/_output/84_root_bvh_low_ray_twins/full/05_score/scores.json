@@ -1,0 +1,593 @@
+{
+ "bunny__sym16": {
+  "mesh": "bunny",
+  "design": "sym",
+  "rays": 16,
+  "ratio_vs_sah": 0.9747538840741967,
+  "ci_lower_vs_sah": 0.9702118351184773,
+  "ci_upper_vs_sah": 0.9786422832706878,
+  "ratio_vs_plain": 0.9861325252621093,
+  "ci_upper_vs_plain": 0.9905568476028438,
+  "plain_vs_sah": 0.9884613468307537,
+  "plain_ci_lower_vs_sah": 0.9825248969184213,
+  "plain_ci_upper_vs_sah": 0.9940271650401409,
+  "counted_ratio_vs_sah": 0.9734915575394826,
+  "counted_plain_vs_sah": 0.9936714515136121,
+  "controls": {
+   "sah": {
+    "ratio": 0.9994784494125231,
+    "ci_lower": 0.9974225977388034,
+    "ci_upper": 1.001091172716906,
+    "half_width": 0.001834287489051345
+   },
+   "plain": {
+    "ratio": 1.0006525208065158,
+    "ci_lower": 0.9977151191405377,
+    "ci_upper": 1.0048163285233818,
+    "half_width": 0.0035506046914220435
+   },
+   "pick": {
+    "ratio": 1.001832662821422,
+    "ci_lower": 0.9993197986371957,
+    "ci_upper": 1.0054729185641809,
+    "half_width": 0.0030765599634925977
+   }
+  },
+  "rejected_picks": 12,
+  "views": 216,
+  "repeats": 50,
+  "parity": {},
+  "control_problems": []
+ },
+ "bunny__onetwin32": {
+  "mesh": "bunny",
+  "design": "onetwin",
+  "rays": 32,
+  "ratio_vs_sah": 0.9964136405682364,
+  "ci_lower_vs_sah": 0.9919909036591171,
+  "ci_upper_vs_sah": 1.000672075859587,
+  "ratio_vs_plain": 0.9838292227133281,
+  "ci_upper_vs_plain": 0.9873648184129155,
+  "plain_vs_sah": 1.0127912625122086,
+  "plain_ci_lower_vs_sah": 1.006935246496097,
+  "plain_ci_upper_vs_sah": 1.018691214591764,
+  "counted_ratio_vs_sah": 0.974966596424458,
+  "counted_plain_vs_sah": 0.9940490580921427,
+  "controls": {
+   "sah": {
+    "ratio": 1.0008035718899702,
+    "ci_lower": 0.9994029799061486,
+    "ci_upper": 1.0025612826441372,
+    "half_width": 0.001579151368994336
+   }
+  },
+  "rejected_picks": 12,
+  "views": 216,
+  "repeats": 50,
+  "parity": {},
+  "control_problems": []
+ },
+ "bunny__sym32": {
+  "mesh": "bunny",
+  "design": "sym",
+  "rays": 32,
+  "ratio_vs_sah": 0.9790411660638906,
+  "ci_lower_vs_sah": 0.9770128141513681,
+  "ci_upper_vs_sah": 0.9810686187911253,
+  "ratio_vs_plain": 0.9858950958767028,
+  "ci_upper_vs_plain": 0.990076083456883,
+  "plain_vs_sah": 0.9930480130781892,
+  "plain_ci_lower_vs_sah": 0.9889980760629764,
+  "plain_ci_upper_vs_sah": 0.9971546739933786,
+  "counted_ratio_vs_sah": 0.974966596424458,
+  "counted_plain_vs_sah": 0.9940490580921427,
+  "controls": {
+   "sah": {
+    "ratio": 0.9995718033933881,
+    "ci_lower": 0.9978471280893053,
+    "ci_upper": 1.0012649037315837,
+    "half_width": 0.0017088878211392045
+   },
+   "plain": {
+    "ratio": 1.0006795777030837,
+    "ci_lower": 0.998841593246474,
+    "ci_upper": 1.0029565014378514,
+    "half_width": 0.0020574540956886933
+   },
+   "pick": {
+    "ratio": 1.0014129050315284,
+    "ci_lower": 0.9987533046310204,
+    "ci_upper": 1.0042665563440056,
+    "half_width": 0.0027566258564926116
+   }
+  },
+  "rejected_picks": 12,
+  "views": 216,
+  "repeats": 50,
+  "parity": {},
+  "control_problems": []
+ },
+ "bunny__sym64": {
+  "mesh": "bunny",
+  "design": "sym",
+  "rays": 64,
+  "ratio_vs_sah": 0.9760155558657363,
+  "ci_lower_vs_sah": 0.974054497702277,
+  "ci_upper_vs_sah": 0.9780360235722737,
+  "ratio_vs_plain": 0.9836476391892602,
+  "ci_upper_vs_plain": 0.9873158620520195,
+  "plain_vs_sah": 0.992241039352451,
+  "plain_ci_lower_vs_sah": 0.9880273596520717,
+  "plain_ci_upper_vs_sah": 0.9968673255838483,
+  "counted_ratio_vs_sah": 0.9743181139397517,
+  "counted_plain_vs_sah": 0.9935868903213882,
+  "controls": {
+   "sah": {
+    "ratio": 0.9985699757193794,
+    "ci_lower": 0.9966607817341971,
+    "ci_upper": 1.0002940942134146,
+    "half_width": 0.0018166562396087493
+   },
+   "plain": {
+    "ratio": 0.9999877082764272,
+    "ci_lower": 0.9977028872984641,
+    "ci_upper": 1.0023638009079212,
+    "half_width": 0.0023304568047285423
+   },
+   "pick": {
+    "ratio": 0.999324489055215,
+    "ci_lower": 0.9980869717189704,
+    "ci_upper": 1.0008485585353553,
+    "half_width": 0.0013807934081924156
+   }
+  },
+  "rejected_picks": 12,
+  "views": 216,
+  "repeats": 50,
+  "parity": {
+   "sah": 5.1794520450343384e-08,
+   "sah_b": 5.1794520450343384e-08,
+   "plain": 0.0,
+   "plain_b": 0.0,
+   "pick": 0.0,
+   "pick_b": 0.0
+  },
+  "control_problems": []
+ },
+ "bunny__sym128": {
+  "mesh": "bunny",
+  "design": "sym",
+  "rays": 128,
+  "ratio_vs_sah": 0.9763931343056239,
+  "ci_lower_vs_sah": 0.9743312788347589,
+  "ci_upper_vs_sah": 0.9783466976245931,
+  "ratio_vs_plain": 0.9792693424241617,
+  "ci_upper_vs_plain": 0.985071125430505,
+  "plain_vs_sah": 0.9970629039489608,
+  "plain_ci_lower_vs_sah": 0.9915524332148802,
+  "plain_ci_upper_vs_sah": 1.0042944070026651,
+  "counted_ratio_vs_sah": 0.97441655568216,
+  "counted_plain_vs_sah": 0.9938818075776775,
+  "controls": {
+   "sah": {
+    "ratio": 0.997332124320673,
+    "ci_lower": 0.9914791946889085,
+    "ci_upper": 1.0011434626120999,
+    "half_width": 0.004832133961595653
+   },
+   "plain": {
+    "ratio": 1.0016496403566515,
+    "ci_lower": 0.9979357976709295,
+    "ci_upper": 1.00753539424324,
+    "half_width": 0.004799798286155177
+   },
+   "pick": {
+    "ratio": 1.0011937996012696,
+    "ci_lower": 0.9988790614167911,
+    "ci_upper": 1.0043230029704877,
+    "half_width": 0.002721970776848326
+   }
+  },
+  "rejected_picks": 12,
+  "views": 216,
+  "repeats": 50,
+  "parity": {},
+  "control_problems": [
+   "bunny__sym128 (sah copies): the A/A control's ratio is 0.997332, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ]
+ },
+ "dragon_res4__sym16": {
+  "mesh": "dragon_res4",
+  "design": "sym",
+  "rays": 16,
+  "ratio_vs_sah": 0.9724373697986218,
+  "ci_lower_vs_sah": 0.9669139795520298,
+  "ci_upper_vs_sah": 0.9781069793004787,
+  "ratio_vs_plain": 0.9856335749499994,
+  "ci_upper_vs_plain": 0.9943381966951299,
+  "plain_vs_sah": 0.9866114492375658,
+  "plain_ci_lower_vs_sah": 0.9810428260807165,
+  "plain_ci_upper_vs_sah": 0.9946916617226096,
+  "counted_ratio_vs_sah": 0.9657331527194382,
+  "counted_plain_vs_sah": 0.9881406855136524,
+  "controls": {
+   "sah": {
+    "ratio": 1.0019689001836802,
+    "ci_lower": 0.9977990444565691,
+    "ci_upper": 1.0074196478822495,
+    "half_width": 0.004810301712840193
+   },
+   "plain": {
+    "ratio": 0.9984979250999262,
+    "ci_lower": 0.9920271388987967,
+    "ci_upper": 1.0044716955222888,
+    "half_width": 0.006222278311746043
+   },
+   "pick": {
+    "ratio": 1.0016492578339746,
+    "ci_lower": 0.9978319015667432,
+    "ci_upper": 1.006386909654621,
+    "half_width": 0.004277504043938896
+   }
+  },
+  "rejected_picks": 0,
+  "views": 216,
+  "repeats": 50,
+  "parity": {},
+  "control_problems": [
+   "dragon_res4__sym16 (plain copies): the A/A control's CI half-width is 0.622 %, above 0.500 %; the machine was too noisy, BLOCKED"
+  ]
+ },
+ "dragon_res4__onetwin32": {
+  "mesh": "dragon_res4",
+  "design": "onetwin",
+  "rays": 32,
+  "ratio_vs_sah": 0.9990247672877359,
+  "ci_lower_vs_sah": 0.9936810952257316,
+  "ci_upper_vs_sah": 1.0046977220902709,
+  "ratio_vs_plain": 0.9949767027864941,
+  "ci_upper_vs_plain": 0.9999192768049099,
+  "plain_vs_sah": 1.0040685017949718,
+  "plain_ci_lower_vs_sah": 1.0008174804895997,
+  "plain_ci_upper_vs_sah": 1.007135188635198,
+  "counted_ratio_vs_sah": 0.9681019223613138,
+  "counted_plain_vs_sah": 0.9879124727042621,
+  "controls": {
+   "sah": {
+    "ratio": 1.0001871963720135,
+    "ci_lower": 0.9970390077967298,
+    "ci_upper": 1.0034905054830006,
+    "half_width": 0.0032257488431353676
+   }
+  },
+  "rejected_picks": 0,
+  "views": 216,
+  "repeats": 50,
+  "parity": {},
+  "control_problems": []
+ },
+ "dragon_res4__sym32": {
+  "mesh": "dragon_res4",
+  "design": "sym",
+  "rays": 32,
+  "ratio_vs_sah": 0.9716757611408283,
+  "ci_lower_vs_sah": 0.9678848497028862,
+  "ci_upper_vs_sah": 0.9752954529532397,
+  "ratio_vs_plain": 0.9897712589848927,
+  "ci_upper_vs_plain": 0.9919106538754766,
+  "plain_vs_sah": 0.9817174951487042,
+  "plain_ci_lower_vs_sah": 0.9789128417874648,
+  "plain_ci_upper_vs_sah": 0.9843070396756437,
+  "counted_ratio_vs_sah": 0.9681019223613138,
+  "counted_plain_vs_sah": 0.9879124727042621,
+  "controls": {
+   "sah": {
+    "ratio": 0.9998362894776232,
+    "ci_lower": 0.9984576199594888,
+    "ci_upper": 1.001356004251403,
+    "half_width": 0.0014491921459570678
+   },
+   "plain": {
+    "ratio": 0.9998713548557189,
+    "ci_lower": 0.9987515135440568,
+    "ci_upper": 1.001039153700836,
+    "half_width": 0.0011438200783896457
+   },
+   "pick": {
+    "ratio": 0.9997833851604394,
+    "ci_lower": 0.998447906824783,
+    "ci_upper": 1.001088056744945,
+    "half_width": 0.0013200749600809636
+   }
+  },
+  "rejected_picks": 0,
+  "views": 216,
+  "repeats": 50,
+  "parity": {},
+  "control_problems": []
+ },
+ "dragon_res4__sym64": {
+  "mesh": "dragon_res4",
+  "design": "sym",
+  "rays": 64,
+  "ratio_vs_sah": 0.9700616278251655,
+  "ci_lower_vs_sah": 0.9671021593903025,
+  "ci_upper_vs_sah": 0.9729041785111293,
+  "ratio_vs_plain": 0.9868061350522377,
+  "ci_upper_vs_plain": 0.9884561227465728,
+  "plain_vs_sah": 0.9830316141820644,
+  "plain_ci_lower_vs_sah": 0.9811748834611822,
+  "plain_ci_upper_vs_sah": 0.984880554207519,
+  "counted_ratio_vs_sah": 0.967223145847596,
+  "counted_plain_vs_sah": 0.9871825967600438,
+  "controls": {
+   "sah": {
+    "ratio": 1.0003915640743892,
+    "ci_lower": 0.999023140502259,
+    "ci_upper": 1.0018718298631228,
+    "half_width": 0.0014243446804318993
+   },
+   "plain": {
+    "ratio": 1.0008200170563548,
+    "ci_lower": 0.9994201601702046,
+    "ci_upper": 1.0022701465447985,
+    "half_width": 0.0014249931872969412
+   },
+   "pick": {
+    "ratio": 1.0010641907710944,
+    "ci_lower": 0.9998004707723743,
+    "ci_upper": 1.0024145158275664,
+    "half_width": 0.0013070225275960135
+   }
+  },
+  "rejected_picks": 0,
+  "views": 216,
+  "repeats": 50,
+  "parity": {
+   "sah": 5.195669983137918e-08,
+   "sah_b": 5.195669983137918e-08,
+   "plain": 0.0,
+   "plain_b": 0.0,
+   "pick": 0.0,
+   "pick_b": 0.0
+  },
+  "control_problems": []
+ },
+ "dragon_res4__sym128": {
+  "mesh": "dragon_res4",
+  "design": "sym",
+  "rays": 128,
+  "ratio_vs_sah": 0.9713514928195093,
+  "ci_lower_vs_sah": 0.9683938821279588,
+  "ci_upper_vs_sah": 0.9740747465827091,
+  "ratio_vs_plain": 0.9872811647968546,
+  "ci_upper_vs_plain": 0.989096200510846,
+  "plain_vs_sah": 0.9838651110288091,
+  "plain_ci_lower_vs_sah": 0.9823325916625257,
+  "plain_ci_upper_vs_sah": 0.9852896357492819,
+  "counted_ratio_vs_sah": 0.9670724748144067,
+  "counted_plain_vs_sah": 0.9871169271284166,
+  "controls": {
+   "sah": {
+    "ratio": 0.9996508899550015,
+    "ci_lower": 0.9982543420735391,
+    "ci_upper": 1.0007781177405075,
+    "half_width": 0.0012618878334841876
+   },
+   "plain": {
+    "ratio": 0.9998908997779871,
+    "ci_lower": 0.9988150896957515,
+    "ci_upper": 1.0009703350951389,
+    "half_width": 0.0010776226996936922
+   },
+   "pick": {
+    "ratio": 1.0008030627944335,
+    "ci_lower": 0.9991967059577403,
+    "ci_upper": 1.0028618811657535,
+    "half_width": 0.0018325876040065636
+   }
+  },
+  "rejected_picks": 0,
+  "views": 216,
+  "repeats": 50,
+  "parity": {},
+  "control_problems": []
+ },
+ "dragon_res3__sym16": {
+  "mesh": "dragon_res3",
+  "design": "sym",
+  "rays": 16,
+  "ratio_vs_sah": 0.9894867571857866,
+  "ci_lower_vs_sah": 0.9849420640090821,
+  "ci_upper_vs_sah": 0.9944629287423544,
+  "ratio_vs_plain": 1.0070503863163096,
+  "ci_upper_vs_plain": 1.0112812482602622,
+  "plain_vs_sah": 0.9825593343002738,
+  "plain_ci_lower_vs_sah": 0.9786034875512029,
+  "plain_ci_upper_vs_sah": 0.9864413274469614,
+  "counted_ratio_vs_sah": 0.9782876718107317,
+  "counted_plain_vs_sah": 0.9874735012965781,
+  "controls": {
+   "sah": {
+    "ratio": 0.9997200831412627,
+    "ci_lower": 0.9986146833244101,
+    "ci_upper": 1.0008326713732718,
+    "half_width": 0.001108994024430876
+   },
+   "plain": {
+    "ratio": 0.9997029943023397,
+    "ci_lower": 0.9984745364286008,
+    "ci_upper": 1.000895110101901,
+    "half_width": 0.0012102868366500874
+   },
+   "pick": {
+    "ratio": 1.000428364096695,
+    "ci_lower": 0.9990131793122559,
+    "ci_upper": 1.0017922861994657,
+    "half_width": 0.0013895534436049184
+   }
+  },
+  "rejected_picks": 12,
+  "views": 216,
+  "repeats": 50,
+  "parity": {},
+  "control_problems": []
+ },
+ "dragon_res3__onetwin32": {
+  "mesh": "dragon_res3",
+  "design": "onetwin",
+  "rays": 32,
+  "ratio_vs_sah": 0.999879838928275,
+  "ci_lower_vs_sah": 0.9967977845603817,
+  "ci_upper_vs_sah": 1.0031361339265654,
+  "ratio_vs_plain": 0.9982771969226691,
+  "ci_upper_vs_plain": 1.0009668263525415,
+  "plain_vs_sah": 1.0016054078071164,
+  "plain_ci_lower_vs_sah": 0.9992423441918324,
+  "plain_ci_upper_vs_sah": 1.0039459689971246,
+  "counted_ratio_vs_sah": 0.9764839792513745,
+  "counted_plain_vs_sah": 0.987683868540523,
+  "controls": {
+   "sah": {
+    "ratio": 0.9995151640478074,
+    "ci_lower": 0.9984790556637922,
+    "ci_upper": 1.00050296152229,
+    "half_width": 0.0010119529292488827
+   }
+  },
+  "rejected_picks": 12,
+  "views": 216,
+  "repeats": 50,
+  "parity": {},
+  "control_problems": []
+ },
+ "dragon_res3__sym32": {
+  "mesh": "dragon_res3",
+  "design": "sym",
+  "rays": 32,
+  "ratio_vs_sah": 0.9804641109686001,
+  "ci_lower_vs_sah": 0.9774918448370989,
+  "ci_upper_vs_sah": 0.9834049223255487,
+  "ratio_vs_plain": 0.9962745178225807,
+  "ci_upper_vs_plain": 0.9992299767905188,
+  "plain_vs_sah": 0.9841304715004302,
+  "plain_ci_lower_vs_sah": 0.9814373070261149,
+  "plain_ci_upper_vs_sah": 0.9868412423743804,
+  "counted_ratio_vs_sah": 0.9764839792513745,
+  "counted_plain_vs_sah": 0.987683868540523,
+  "controls": {
+   "sah": {
+    "ratio": 0.9983809084316698,
+    "ci_lower": 0.9954879582688556,
+    "ci_upper": 1.0010273980758477,
+    "half_width": 0.0027697199034960596
+   },
+   "plain": {
+    "ratio": 0.9977726912934061,
+    "ci_lower": 0.9945569055953065,
+    "ci_upper": 1.0009595121120813,
+    "half_width": 0.0032013032583874113
+   },
+   "pick": {
+    "ratio": 0.9982739250771568,
+    "ci_lower": 0.9957257321170385,
+    "ci_upper": 1.000900565319039,
+    "half_width": 0.0025874166010002586
+   }
+  },
+  "rejected_picks": 12,
+  "views": 216,
+  "repeats": 50,
+  "parity": {},
+  "control_problems": []
+ },
+ "dragon_res3__sym64": {
+  "mesh": "dragon_res3",
+  "design": "sym",
+  "rays": 64,
+  "ratio_vs_sah": 0.9796421945406218,
+  "ci_lower_vs_sah": 0.9761121368962488,
+  "ci_upper_vs_sah": 0.9832355749143857,
+  "ratio_vs_plain": 0.9948848187253594,
+  "ci_upper_vs_plain": 0.9979638420770349,
+  "plain_vs_sah": 0.9846790061544348,
+  "plain_ci_lower_vs_sah": 0.9818562147997394,
+  "plain_ci_upper_vs_sah": 0.9875140578686583,
+  "counted_ratio_vs_sah": 0.9760577703478129,
+  "counted_plain_vs_sah": 0.9878429149784355,
+  "controls": {
+   "sah": {
+    "ratio": 1.0018964743541008,
+    "ci_lower": 0.997717427170875,
+    "ci_upper": 1.0063616388681045,
+    "half_width": 0.0043221058486147546
+   },
+   "plain": {
+    "ratio": 1.0007260832206941,
+    "ci_lower": 0.9972638722954024,
+    "ci_upper": 1.004516514281267,
+    "half_width": 0.0036263209929323637
+   },
+   "pick": {
+    "ratio": 0.9979515007081161,
+    "ci_lower": 0.9928741936065931,
+    "ci_upper": 1.0030897044198341,
+    "half_width": 0.005107755406620507
+   }
+  },
+  "rejected_picks": 12,
+  "views": 216,
+  "repeats": 50,
+  "parity": {
+   "sah": 5.09414199711955e-08,
+   "sah_b": 5.09414199711955e-08,
+   "plain": 0.0,
+   "plain_b": 0.0,
+   "pick": 0.0,
+   "pick_b": 0.0
+  },
+  "control_problems": [
+   "dragon_res3__sym64 (pick copies): the A/A control's CI half-width is 0.511 %, above 0.500 %; the machine was too noisy, BLOCKED"
+  ]
+ },
+ "dragon_res3__sym128": {
+  "mesh": "dragon_res3",
+  "design": "sym",
+  "rays": 128,
+  "ratio_vs_sah": 0.9789815817984832,
+  "ci_lower_vs_sah": 0.9769257154207793,
+  "ci_upper_vs_sah": 0.9810666115414797,
+  "ratio_vs_plain": 0.9943504771090979,
+  "ci_upper_vs_plain": 0.9957637230145263,
+  "plain_vs_sah": 0.9845437844458053,
+  "plain_ci_lower_vs_sah": 0.9831540644389026,
+  "plain_ci_upper_vs_sah": 0.9860204908832128,
+  "counted_ratio_vs_sah": 0.9762538576299198,
+  "counted_plain_vs_sah": 0.9877504294577676,
+  "controls": {
+   "sah": {
+    "ratio": 0.9993955381523453,
+    "ci_lower": 0.9982167017668679,
+    "ci_upper": 1.0005700382184994,
+    "half_width": 0.0011766682258157468
+   },
+   "plain": {
+    "ratio": 1.000102967472805,
+    "ci_lower": 0.9987475250333596,
+    "ci_upper": 1.0014268290143507,
+    "half_width": 0.0013396519904955162
+   },
+   "pick": {
+    "ratio": 1.0005987529123648,
+    "ci_lower": 0.9994904740938455,
+    "ci_upper": 1.0017389542140254,
+    "half_width": 0.0011242400600899316
+   }
+  },
+  "rejected_picks": 12,
+  "views": 216,
+  "repeats": 50,
+  "parity": {},
+  "control_problems": []
+ }
+}

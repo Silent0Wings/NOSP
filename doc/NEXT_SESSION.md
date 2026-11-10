@@ -2,6 +2,8 @@
 
 Written 2026-11-09, at the end of the session that timed idea 75. Read this first, then `doc/START_HERE.md`. A linked source wins if it disagrees with this file. Paths are from the repository root.
 
+**To resume, read [RESUME_CONTEXT.md](RESUME_CONTEXT.md) first: it has the current goal prompt and state.**
+
 **Update 2026-11-10. This overrides section 1 and the proposals in section 8.** The three work items are now built, not run:
 
 | Work item | Idea | State | What is left |
