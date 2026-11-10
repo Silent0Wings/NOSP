@@ -520,3 +520,14 @@ Asked by MCQ after idea 77's full run.
 2. **Re-time cleanly first:** build a new timing idea whose control arm never follows itself, with its gate declared before any code or run. Graduation is decided after that. Backlog: `retime-root-bvh-clean`.
 3. **Idea 77's verdict stands as PASS.** Its gate limits only the A/A half-width, and no threshold or verdict is changed.
 4. **Commit of idea 77's results:** only docs and run outputs changed, so no local build was run for it.
+
+## Owner decisions, round 19 (2026-11-09): idea 79, view-culled imposter buckets (declared before any code or run)
+
+Asked as multiple choice; the choices are the owner's. The recipe is in `.ignore/implementation/plan_view_culled_imposter_buckets.md`.
+
+1. **Idea 79 gate:** for every mesh measured, at least 8 meshes, taking the worst of 3 seeds: on the held-out unseen directions (cap_holdout) at distance shells 2, 4 and 8: pooled cost of the network arm / pooled default SAH cost < 1, the upper end of its 95 % bootstrap CI over whole directions < 1, pooled cost below more than half of the measured panel members, pooled cost below bvh-index, below the better of the two fixed-plane arms (the best constant over SAH trees and the best static root over bvh-index, each chosen on training views only) and below the exact back-face arm, and on every one of those views at most 10 % of the rays that hit the full mesh land on a removed triangle, on the same views and rays.
+2. **The network** predicts which triangle groups each bucket entry may leave out, from measured from-region visibility, and must beat the exact back-face arm.
+3. **Purpose and budget:** the idea is an imposter for far distance, so up to 10 % of the visible mesh may go missing, measured per view as the share of hit rays whose closest triangle was removed. Shells 2, 4 and 8 are gated; nearer shells use the full mesh and are reported only.
+4. **Workload:** counted ray cost decides. The culling workload is reported.
+5. **Meshes:** idea 72's nine, every mesh, at least 8. Triangles outside closed components are never removed, in any arm.
+6. [ambigious] [need revision] Choices taken by the main session on the conservative side: 32 directions per shell, so 96 entries per mesh and one fallback tree; a pre-check on training views that ends the flow as FAIL "NOTHING TO LEARN" if the measured-label oracle does not beat plain bvh-index on every measured mesh; the 64 label poses per entry and groups of at most 64 triangles.
