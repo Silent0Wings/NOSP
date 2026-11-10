@@ -2,6 +2,16 @@
 
 Written 2026-11-09, at the end of the session that timed idea 75. Read this first, then `doc/START_HERE.md`. A linked source wins if it disagrees with this file. Paths are from the repository root.
 
+**Update 2026-11-10. This overrides section 1 and the proposals in section 8.** The three work items are now built, not run:
+
+| Work item | Idea | State | What is left |
+|---|---|---|---|
+| Small tree library | 83 | Built, audited, quick run proved the wiring | Full run on a quiet machine on AC power |
+| Why 32 rays fails | 84 | Built, audited, quick run proved the wiring | Full run on a quiet machine on AC power, after idea 83 |
+| Scene type | 85 | Built, audited, never run | The owner allows the fetch; pin the manifest sha256 in `configs/scene.json`; quick run; full run |
+
+Run entries are under `root-bvh-practical` in `.ignore/todo/todo.md`. The owner's answers to every open question are rounds 24 to 26 of `.ignore/owner_decisions.md`; the work they still need is the backlog entry `round-25-followups`. Idea 79's audit entries belong to a separate goal, `.ignore/implementation/goal_x79_audit_closure.md`, so check whether that session has finished before touching idea 79. Ideas 83, 84 and 85 are uncommitted. Run each idea's unit tests on their own: several ideas have a module named `run_flow`, so one pytest process over two ideas fails on the name clash.
+
 ## 1. Goal prompt to paste
 
 Clear any old goal first, then paste this.

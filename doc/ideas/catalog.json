@@ -441,6 +441,30 @@
       "gate_note": "Declared by the main session on 2026-11-09 (owner_decisions.md, round 21) before any code or run. Picks come from 64-ray costs at every density. Timing needs a quiet machine."
     },
     {
+      "id": "83_root_bvh_tree_library", "family": "gradient",
+      "one_line": "Idea 75's per-view pick from a library of 8 trees per mesh in place of 153, in time.",
+      "abstract": "Idea 75 picks one of 153 prebuilt trees per view, which costs 17-564 MB per mesh. This idea keeps at most 8 joined trees per mesh, chosen by greedy coverage of the recorded costs on training views only, plus plain bvh-index as the fallback, and times the pick inside that library. Libraries of 4 and 16 trees, 26 more meshes, memory, and the C++ pick and tree-swap cost per frame are reported beside the gate.",
+      "plans": ["plan_root_bvh_tree_library.md"],
+      "backlog": ["root-bvh-practical"],
+      "gate_note": "Declared by the owner on 2026-11-09 (owner_decisions.md, round 22) before any code or run. Gated on idea 80's four meshes at 8 trees. Timing needs a quiet machine: a noisy or biased A/A control ends the run as INCOMPLETE."
+    },
+    {
+      "id": "84_root_bvh_low_ray_twins", "family": "gradient",
+      "one_line": "Idea 75's pick at 32 rays per side with every tree timed as two copies, to explain idea 82's failures.",
+      "abstract": "Idea 82 lost idea 75's gain against the default SAH at 32 rays per side on three single-object meshes, although counted cost still shows it. In those timings only the SAH tree is traced as two copies, so its branch pattern is replayed twice per round. This idea times every tree as two copies. If the gain returns, the failures were the measurement's asymmetry.",
+      "plans": ["plan_root_bvh_low_ray_twins.md"],
+      "backlog": ["root-bvh-practical"],
+      "gate_note": "Declared by the owner on 2026-11-10 (owner_decisions.md, round 23) before any code or run. Gated at 32 rays against the default SAH only. Idea 82's verdict stands. Timing needs a quiet machine."
+    },
+    {
+      "id": "85_root_bvh_scene_type", "family": "gradient",
+      "one_line": "Whether architecture, clutter and interior scenes gain more from idea 75's pick than single objects, on 48 new meshes.",
+      "abstract": "Idea 81 suggests scenes gain most from idea 75's pick, but on 3-4 meshes per type, chosen because counted cost predicted a gain. This idea fetches 8 new meshes per type and asks, in time, whether each scene type's median gain against the default SAH beats the single-object median, with a CI that resamples meshes. The same statistic against plain bvh-index is reported.",
+      "plans": ["plan_root_bvh_scene_type.md"],
+      "backlog": ["root-bvh-practical"],
+      "gate_note": "Declared by the owner on 2026-11-10 (owner_decisions.md, round 24) before any code or run. The meshes are fetched outside the flow, and the manifest is pinned before any measurement. Timing needs a quiet machine."
+    },
+    {
       "id": "10_partitioner_gradient_whole_view", "family": "gradient",
       "one_line": "Variant A: the cell is the whole view.",
       "abstract": "Variant A of the partitioner gradient. For every camera pose, orientation and depth level, it records which cached structure is cheapest for the whole mesh, under two separate workloads: ray traversal and frustum culling. A tournament then compares the per-view oracle with the single best global structure, after switching overhead, to decide whether there is anything to learn.",

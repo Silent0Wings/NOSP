@@ -1,0 +1,46 @@
+{
+ "bunny__sym32": {
+  "mesh": "bunny",
+  "design": "sym",
+  "rays": 32,
+  "ratio_vs_sah": 0.958169300807752,
+  "ci_lower_vs_sah": 0.9375429414298966,
+  "ci_upper_vs_sah": 0.9731747599567393,
+  "ratio_vs_plain": 0.9742107600479697,
+  "ci_upper_vs_plain": 0.9883332438041936,
+  "plain_vs_sah": 0.983533892358746,
+  "plain_ci_lower_vs_sah": 0.9588839386540775,
+  "plain_ci_upper_vs_sah": 1.007232199003304,
+  "counted_ratio_vs_sah": 0.974966596424458,
+  "counted_plain_vs_sah": 0.9940490580921427,
+  "controls": {
+   "sah": {
+    "ratio": 1.0191379752441783,
+    "ci_lower": 0.9939045439154643,
+    "ci_upper": 1.051170847411271,
+    "half_width": 0.028633151747903374
+   },
+   "plain": {
+    "ratio": 0.9706396387366062,
+    "ci_lower": 0.9431848126612515,
+    "ci_upper": 0.9904825635993035,
+    "half_width": 0.023648875469026
+   },
+   "pick": {
+    "ratio": 0.9982260488503729,
+    "ci_lower": 0.9885239016936541,
+    "ci_upper": 1.0093778499494845,
+    "half_width": 0.010426974127915212
+   }
+  },
+  "rejected_picks": 12,
+  "views": 216,
+  "repeats": 5,
+  "parity": {},
+  "control_problems": [
+   "bunny__sym32 (sah copies): the A/A control's CI half-width is 2.863 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "bunny__sym32 (plain copies): the A/A control's CI half-width is 2.365 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "bunny__sym32 (pick copies): the A/A control's CI half-width is 1.043 %, above 0.500 %; the machine was too noisy, BLOCKED"
+  ]
+ }
+}
