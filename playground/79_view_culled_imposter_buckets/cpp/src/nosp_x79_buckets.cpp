@@ -9,7 +9,7 @@
 //                    --cap-min-y Y --fovy F --budget B --threads T
 //   nosp_x79_buckets --mode measure --poses CSV --view-rows FILE --out PREFIX [geometry as above]
 //                    --rays M --fovy F --threads T --stress-poses N --stress-seed S --path-frames N
-//                    [--arm NAME=backface | NAME=view_exact | NAME=mask:PATH]...
+//                    [--arm NAME=backface | NAME=view_exact | NAME=mask:PATH | NAME=backface+mask:PATH]...
 //
 // Every file is written here and nowhere else; the x79_*.cpp files hold the in-memory work. The canonical bunny is
 // SHA-256 verified when --mesh is absent, as idea 75's tool does. Exit codes: 0 ok, 1 usage, 2 failure.
@@ -88,7 +88,7 @@ void Usage() {
                  "           --budget B --threads T\n"
                  "  measure: --poses CSV --view-rows FILE --out PREFIX --rays M --fovy F --threads T\n"
                  "           --stress-poses N --stress-seed S --path-frames N\n"
-                 "           [--arm NAME=backface | NAME=view_exact | NAME=mask:PATH]...\n"
+                 "           [--arm NAME=backface | NAME=view_exact | NAME=mask:PATH | NAME=backface+mask:PATH]...\n"
                  "  --mesh OBJ  mesh (default: the canonical bunny, SHA-256 verified)\n");
 }
 
@@ -394,6 +394,7 @@ int RunLabels(const Args& a, std::span<const Triangle> tris, const CountedTree& 
     LabelParams lp;
     lp.rigTarget = a.target;
     lp.fovy = a.fovy;
+    lp.meshRadius = MeshRadiusAround(tris, a.target);
     lp.posesPerEntry = a.posesPerEntry;
     lp.rays = a.rays;
     lp.seed = a.seed;
@@ -468,11 +469,35 @@ bool NameIsValid(const std::string& name) {
     });
 }
 
-// NAME=backface | NAME=view_exact | NAME=mask:PATH. Returns 0 ok, 1 usage, 2 failure (unreadable or missized mask).
+// Reads a mask file (one byte per entry x group, 1 = remove) into spec.removeGroup and sets spec.kind. Shared by
+// NAME=mask:PATH (GroupMask) and NAME=backface+mask:PATH (BackfaceGroupMask). Returns 0 ok, 2 failure.
+int ReadMaskArm(const std::string& path, ArmKind kind, std::size_t entries, std::size_t groupCount, ArmSpec& spec) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) {
+        std::fprintf(stderr, "%s cannot open mask %s\n", kTag, path.c_str());
+        return 2;
+    }
+    const std::string bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    const std::uint64_t expected = static_cast<std::uint64_t>(entries) * static_cast<std::uint64_t>(groupCount);
+    if (static_cast<std::uint64_t>(bytes.size()) != expected) {
+        std::fprintf(stderr, "%s mask %s has %llu bytes, expected %llu\n", kTag, path.c_str(),
+                     static_cast<unsigned long long>(bytes.size()), static_cast<unsigned long long>(expected));
+        return 2;
+    }
+    spec.kind = kind;
+    spec.removeGroup.resize(bytes.size());
+    for (std::size_t i = 0; i < bytes.size(); ++i) spec.removeGroup[i] = static_cast<std::uint8_t>(bytes[i]);
+    return 0;
+}
+
+// NAME=backface | NAME=view_exact | NAME=mask:PATH | NAME=backface+mask:PATH. Returns 0 ok, 1 usage, 2 failure
+// (unreadable or missized mask).
 int ParseArmSpec(const std::string& text, std::size_t entries, std::size_t groupCount, ArmSpec& spec) {
     const std::size_t eq = text.find('=');
     if (eq == std::string::npos || !NameIsValid(text.substr(0, eq))) {
-        std::fprintf(stderr, "%s --arm needs NAME=backface, NAME=view_exact or NAME=mask:PATH (NAME: [A-Za-z0-9_.-]+)\n",
+        std::fprintf(stderr,
+                     "%s --arm needs NAME=backface, NAME=view_exact, NAME=mask:PATH or NAME=backface+mask:PATH "
+                     "(NAME: [A-Za-z0-9_.-]+)\n",
                      kTag);
         return 1;
     }
@@ -486,24 +511,12 @@ int ParseArmSpec(const std::string& text, std::size_t entries, std::size_t group
         spec.kind = ArmKind::ViewExact;
         return 0;
     }
+    if (kind.rfind("backface+mask:", 0) == 0) {
+        return ReadMaskArm(kind.substr(std::string("backface+mask:").size()), ArmKind::BackfaceGroupMask, entries,
+                           groupCount, spec);
+    }
     if (kind.rfind("mask:", 0) == 0) {
-        const std::string path = kind.substr(5);
-        std::ifstream in(path, std::ios::binary);
-        if (!in) {
-            std::fprintf(stderr, "%s cannot open mask %s\n", kTag, path.c_str());
-            return 2;
-        }
-        const std::string bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-        const std::uint64_t expected = static_cast<std::uint64_t>(entries) * static_cast<std::uint64_t>(groupCount);
-        if (static_cast<std::uint64_t>(bytes.size()) != expected) {
-            std::fprintf(stderr, "%s mask %s has %llu bytes, expected %llu\n", kTag, path.c_str(),
-                         static_cast<unsigned long long>(bytes.size()), static_cast<unsigned long long>(expected));
-            return 2;
-        }
-        spec.kind = ArmKind::GroupMask;
-        spec.removeGroup.resize(bytes.size());
-        for (std::size_t i = 0; i < bytes.size(); ++i) spec.removeGroup[i] = static_cast<std::uint8_t>(bytes[i]);
-        return 0;
+        return ReadMaskArm(kind.substr(std::string("mask:").size()), ArmKind::GroupMask, entries, groupCount, spec);
     }
     std::fprintf(stderr, "%s unknown arm kind in --arm %s\n", kTag, text.c_str());
     return 1;
@@ -558,6 +571,7 @@ int RunMeasure(const Args& a, std::span<const Triangle> tris, std::span<const Bo
     in.rays = a.rays;
     in.fovy = a.fovy;
     in.rigTarget = a.target;
+    in.meshRadius = MeshRadiusAround(tris, a.target);
     in.threads = a.threads;
     in.stressPoses = a.stressPoses;
     in.stressSeed = a.stressSeed;

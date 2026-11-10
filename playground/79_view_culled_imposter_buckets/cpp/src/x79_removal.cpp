@@ -85,6 +85,20 @@ void MarkGroupRemoval(const Groups& groups, std::span<const std::uint8_t> remove
     }
 }
 
+void AddGroupRemoval(const Groups& groups, std::span<const std::uint8_t> removeGroup,
+                     std::span<std::uint8_t> removeTri) noexcept {
+    const std::size_t n = groups.groupOf.size();
+    if (removeTri.size() != n) return;
+
+    // Only sets entries: a triangle already marked by MarkBackfaceRemoval stays marked.
+    for (std::size_t t = 0; t < n; ++t) {
+        const std::uint32_t g = groups.groupOf[t];
+        const bool inRange = g < removeGroup.size() && g < groups.desc.size();
+        const bool remove = inRange && removeGroup[g] != 0 && groups.desc[g].removable != 0;
+        if (remove) removeTri[t] = 1;
+    }
+}
+
 void ApplyBallVeto(const Topology& topo, Vector3 centre, float radius, std::span<std::uint8_t> removeTri) noexcept {
     const std::size_t componentCount = topo.componentBox.size();
     const std::size_t n = std::min(removeTri.size(), topo.componentOf.size());
