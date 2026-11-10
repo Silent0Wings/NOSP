@@ -2,7 +2,7 @@
 
 **Feature:** `view-culled-imposter-buckets`
 
-**Plan Status:** 🟠 Built and audited 2026-11-09; amended by owner round 26 on 2026-11-10 before any run; **never run, still open**. No flow stage has been executed, so nothing below is verified on a real mesh. The run is the backlog item `run-view-culled-imposter-buckets`.
+**Plan Status:** 🟠 Built and audited 2026-11-09; amended by owner round 26 on 2026-11-10 before any run; quick run done 2026-11-10; **full run not done, still open**. Only the wiring is verified, on one mesh. The run is the backlog item `run-view-culled-imposter-buckets`.
 
 **Source:** the owner's idea of 2026-11-09, owner round 19. Backlog: `view-culled-imposter-buckets`. Folder: `playground/79_view_culled_imposter_buckets/`.
 
@@ -194,7 +194,9 @@ Tool arguments follow idea 75's. It is never added to the root `CMakeLists.txt` 
 | [CODE-05] `cull_object_tests` | unused and harmless; it stays so the CSV columns do not change |
 | [TRAIN-07], deterministic flags | threads are pinned and threads and torch version recorded. Deterministic algorithms are not forced, since the verdict is the worst of 3 seeds |
 
-**Left for the run:** [CPP-H1], the parity check would stop the run if the library lacks the near-first hints. [CODE-H1] and [GFX-L1], the label-pose cap and the gate's cap are measured from different centres, which the audit reads as conservative and unproved. [GFX-L3], whether non-compact groups weaken the inputs. RUN-01 and RUN-02 of the audit, and the quick run's calibration-ring AUC in place of RUN-03.
+**Left for the run:** [CPP-H1], the parity check would stop the run if the library lacks the near-first hints. [CODE-H1] and [GFX-L1], the label-pose cap and the gate's cap are measured from different centres, which the audit reads as conservative and unproved. [GFX-L3], whether non-compact groups weaken the inputs. RUN-01 and RUN-02 of the audit on the other meshes.
+
+2026-11-10: quick run (owner approved the quick run only): `run_all.bat --quick`, exit 0, 18 s, every stage ran on curved_torus with 16 directions per shell, one seed and 50 training steps. Wiring only, never a result. Parity with idea 72 held (plain vs panel 0, SAH vs sahCost 4.8e-9). All 768 triangles are closed. Aimed grid: 1695 to 1698 mean hit rays per view at each far shell, lowest 940, so the "up to about 3200" of section 3 is about half that on this mesh. Calibration-ring AUC 0.988, removed fraction 0.292, best step 50 of 50, so training had not converged. On the cap's far views against the default SAH: net 0.9275 with a worst hole share of 0.068; back-face alone 0.9567; `margin`, with no network, 0.9277 with a worst hole share of 0.021; `lookup` 0.9117 with 0.223, over the 10 % limit. One mesh and one seed decide nothing, but a no-network arm tying the network at a third of the holes is what the full run should check.
 
 ## 12. Frozen interfaces (build, amended by round 26)
 

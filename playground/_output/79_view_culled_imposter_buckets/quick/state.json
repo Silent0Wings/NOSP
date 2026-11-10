@@ -1,0 +1,251 @@
+{
+  "fingerprint": "033f464b6f4359f6",
+  "stages": {
+    "pins": {
+      "outputs": {
+        "pins": {
+          "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+          "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+          "playground/78_root_bvh_wider_meshes/scripts/wider_core.py": "130122cf6446a5d3cf92a49e6012fde2ce07d86adfd8dd5cb339294b327af650"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "3ef4359461e49ac9c2888c109a34e0fdabdb925fd7e6ed7da761b605a8774e2e",
+      "finished_utc": "2026-11-10T14:12:49+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x79/bin/nosp_x79_buckets.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "3ef4359461e49ac9c2888c109a34e0fdabdb925fd7e6ed7da761b605a8774e2e",
+      "finished_utc": "2026-11-10T14:12:49+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "tool"
+        }
+      ]
+    },
+    "prepare": {
+      "outputs": {
+        "meshes": {
+          "curved_torus": {
+            "dir": "03_prepare/curved_torus",
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\assets\\models\\curved_torus.obj.txt"
+            ],
+            "rig_centre": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "distances": [
+              5.17888689,
+              10.3577738,
+              20.7155476
+            ],
+            "unit_radius": 2.58944345,
+            "fovy": 45.0,
+            "cap_min_y": 0.722545450294373,
+            "triangles": 768,
+            "closed_share": 1.0,
+            "gated": true,
+            "topology": {
+              "triangles": 768,
+              "components": 1,
+              "closed_components": 1,
+              "closed_triangles": 768,
+              "boundary_edges": 0,
+              "non_manifold_edges": 0,
+              "misoriented_edges": 0,
+              "degenerate_triangles": 0,
+              "negative_volume_components": 0,
+              "covering_radius_rad": 0.6857348335953676,
+              "entries": 48,
+              "groups": 24
+            }
+          }
+        },
+        "gated": [
+          "curved_torus"
+        ],
+        "beside": []
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "meshes_prepared": 1,
+        "meshes_gated": 1
+      },
+      "code_sha256": "3ef4359461e49ac9c2888c109a34e0fdabdb925fd7e6ed7da761b605a8774e2e",
+      "finished_utc": "2026-11-10T14:12:49+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "prepare"
+        }
+      ]
+    },
+    "labels": {
+      "outputs": {
+        "measured": [
+          "curved_torus"
+        ],
+        "label_seconds": {
+          "curved_torus": 0.4
+        },
+        "label_threads": 16
+      },
+      "seconds": 0.4,
+      "metrics": {
+        "meshes_measured": 1,
+        "meshes_label_skipped": 0
+      },
+      "code_sha256": "3ef4359461e49ac9c2888c109a34e0fdabdb925fd7e6ed7da761b605a8774e2e",
+      "finished_utc": "2026-11-10T14:12:49+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "labels"
+        }
+      ]
+    },
+    "precheck": {
+      "outputs": {
+        "measured_vs_plain": {
+          "curved_torus": 0.9730591965955451
+        },
+        "precheck_parity": {
+          "curved_torus": {
+            "plain_vs_panel": 0.0,
+            "sah_vs_sahcost": 4.793149432913424e-09
+          }
+        }
+      },
+      "seconds": 0.2,
+      "metrics": {
+        "measured_vs_plain_curved_torus": 0.973059197
+      },
+      "code_sha256": "3ef4359461e49ac9c2888c109a34e0fdabdb925fd7e6ed7da761b605a8774e2e",
+      "finished_utc": "2026-11-10T14:12:50+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "precheck"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "trained": {
+          "curved_torus": {
+            "1337": {
+              "mask": "06_train/curved_torus/net_seed1337.mask",
+              "tau": 0.3095743656158447,
+              "first_loss": 0.8525750637054443,
+              "final_loss": 0.3385244661569595,
+              "ring_auc": 0.9880597014925373,
+              "removed_fraction": 0.2916666666666667,
+              "best_step": 50,
+              "steps_run": 50,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            }
+          }
+        },
+        "reported_masks": {
+          "curved_torus": {
+            "lookup": "06_train/curved_torus/lookup.mask",
+            "margin": "06_train/curved_torus/margin.mask",
+            "margin_tau": 0.3531587473460007
+          }
+        },
+        "prediction_provenance": [
+          {
+            "csv": "06_train/curved_torus/net_seed1337.mask",
+            "onnx": "06_train/curved_torus/visibility_seed1337.onnx",
+            "mode": "group-mask",
+            "rows": 1152,
+            "model_sha256": "9f2a10448969b1fc51537675d5950b3f3dce070964bc4e78a6c0a144be43c409",
+            "train_dataset_sha256": "7e59b79acccb6a4ba775d7e9063c4e335cb3ebb4cf0acb27cb53668414a373e0",
+            "eval_dataset_sha256": "d6d42b73723077e10cbb9fdca9b17593eea81d68a5299afca014acad780973c0"
+          }
+        ]
+      },
+      "seconds": 5.1,
+      "metrics": {},
+      "code_sha256": "3ef4359461e49ac9c2888c109a34e0fdabdb925fd7e6ed7da761b605a8774e2e",
+      "finished_utc": "2026-11-10T14:12:55+00:00",
+      "binaries": []
+    },
+    "measure": {
+      "outputs": {
+        "results": {
+          "curved_torus": "07_measure/curved_torus/measure"
+        },
+        "backface_checks": {
+          "curved_torus": {
+            "worst_share": 0.0006877579144202173,
+            "over_tolerance": false
+          }
+        },
+        "demoted": {}
+      },
+      "seconds": 2.0,
+      "metrics": {},
+      "code_sha256": "3ef4359461e49ac9c2888c109a34e0fdabdb925fd7e6ed7da761b605a8774e2e",
+      "finished_utc": "2026-11-10T14:12:57+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "measure"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\79_view_culled_imposter_buckets\\quick\\08_score\\scores.json"
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "ratio_vs_sah_curved_torus": 0.927495111,
+        "ci_upper_curved_torus": 0.933318212,
+        "panel_beaten_fraction_curved_torus": 1.0,
+        "ratio_vs_bvh_index_curved_torus": 0.942567349,
+        "ratio_vs_best_fixed_curved_torus": 0.942605341,
+        "ratio_vs_backface_curved_torus": 0.969423942,
+        "worst_view_hole_share_curved_torus": 0.067956583
+      },
+      "code_sha256": "3ef4359461e49ac9c2888c109a34e0fdabdb925fd7e6ed7da761b605a8774e2e",
+      "finished_utc": "2026-11-10T14:12:57+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 1,
+          "total": 1,
+          "report": "09_summary/gate_summary.md",
+          "detail": "every mesh must satisfy ratio_vs_sah < 1 and ci_upper < 1 and panel_beaten_fraction > 0.5 and ratio_vs_bvh_index < 1 and ratio_vs_best_fixed < 1 and ratio_vs_backface < 1 and worst_view_hole_share <= 0.1: 1/1 pass; Gate declared before any code or run and amended before any run by owner rounds 24 and 26 (plan_view_culled_imposter_buckets.md section 2)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "3ef4359461e49ac9c2888c109a34e0fdabdb925fd7e6ed7da761b605a8774e2e",
+      "finished_utc": "2026-11-10T14:12:57+00:00",
+      "binaries": []
+    }
+  }
+}
