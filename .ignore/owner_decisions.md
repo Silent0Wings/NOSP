@@ -643,3 +643,13 @@ Asked as multiple choice; the choices are the owner's. Idea 79 has never run, so
 8. **Training:** calibration-ring AUC and removed fraction per seed are reported, with early stopping on the ring. No sweep.
 9. **Reporting:** the far-shell "culling" columns are renamed as tree size. Two reported-only arms with no network are added: the nearest labelled entry, and a thresholded back-face margin.
 10. **Commit:** this goal ends with one title-only commit of idea 79, as a one-off exception to round 25 item 24.
+
+## Owner decisions, round 27 (2026-11-10): after the timing runs of ideas 83 to 85
+
+Asked as multiple choice; the choices are the owner's.
+
+1. **Idea 85:** INCOMPLETE twice, the second time on a quiet machine with 2 of 48 controls just over the limit. Re-time once more. If the same meshes fail again it stays INCOMPLETE, and a new idea with its own declared gate is needed. The gate does not change.
+2. **Idea 75's graduation:** wait for idea 85's verdict.
+3. **Idea 79's full flow:** run it after idea 85, alone.
+4. **Commits:** commit idea 85's notes and outputs, and idea 79's notes as their own commit, title only, no co-author line; then push.
+5. **Next work:** do `round-25-followups`, and plan `compressed-wide-bvh` with a gate asked first.

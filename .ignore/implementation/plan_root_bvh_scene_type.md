@@ -52,4 +52,6 @@ Category labels come from Objaverse tags and are approximate. Exterior orbit vie
 
 ## 7. Execution log
 
+2026-11-10, full runs, no verdict yet. Run 1: costs and picks for all 48 meshes recorded (about 3.5 hours on every core), then INCOMPLETE because other projects' compiler jobs ran during timing (up to 100 % foreign load); 11 of 48 controls failed. Re-timing with `--from time` on a quiet machine (foreign load 0.1-3.5 % at every sample): INCOMPLETE again, with 2 of 48 controls just over the limit: lowpoly_9668b200 (892 triangles, half-width 0.510 %) and clutter_efda3efc (66920 triangles, half-width 0.624 %, ratio 1.0062). Both also failed in run 1, so the cause may be the meshes rather than the machine. Nothing is changed in the gate.
+
 2026-11-10: gate chosen by the owner, recorded as round 24. Built with no mesh fetched and no run. An independent read-only audit found no S0 and no S1, and its minor findings were fixed before any run: the training modules that define the cap split are pinned, a mesh is old by uid as well as by file name, a full run's rows must rest on all their meshes, and the summary gained a table per type and the Pearson and memory columns. Limit: a bootstrap of a median over 8 meshes is coarse.

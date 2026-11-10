@@ -1,0 +1,226 @@
+{
+  "idea": "85_root_bvh_scene_type",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "for every category (architecture, clutter, interior), on 8 new meshes of that category and 24 new single-object meshes (8 each of organic, thin and lowpoly), none used in ideas 75, 78 or 81, on the held-out unseen directions (cap_holdout): the median over the category's meshes of pooled median traversal time of idea 75's per-view pick / pooled median traversal time of the default SAH tree, divided by the same median over the single-object meshes, < 1, and the upper end of its 95 % bootstrap CI over meshes < 1. An A/A control of two separate copies of the default SAH tree must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1 on every mesh; if it does not, the verdict is INCOMPLETE, recorded BLOCKED.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "meshes": 6,
+    "meshes_measured": 6,
+    "seconds_lowpoly_9275fe90ad264391b819e08274d3d1f4": 7.5,
+    "seconds_clutter_fa4a3b8dc76a45c2a4688ef6a8e23345": 11.1,
+    "seconds_architecture_31ef4e67a388429398846816a0556d7e": 3.0,
+    "seconds_interior_f53c680e22044541b7ddcb5f712de4d0": 5.6,
+    "seconds_organic_7a4b19a56ba04d9eb8687c645bdfaddc": 16.9,
+    "seconds_thin_c4809405c7f54c85aa3ed910a8f8b33d": 14.0,
+    "ratio_vs_sah_lowpoly_9275fe90ad264391b819e08274d3d1f4": 0.93825224,
+    "ci_upper_vs_sah_lowpoly_9275fe90ad264391b819e08274d3d1f4": 0.944233096,
+    "aa_ratio_lowpoly_9275fe90ad264391b819e08274d3d1f4": 0.99997388,
+    "aa_half_width_lowpoly_9275fe90ad264391b819e08274d3d1f4": 0.002745819,
+    "ratio_vs_sah_clutter_fa4a3b8dc76a45c2a4688ef6a8e23345": 0.987009022,
+    "ci_upper_vs_sah_clutter_fa4a3b8dc76a45c2a4688ef6a8e23345": 0.993373195,
+    "aa_ratio_clutter_fa4a3b8dc76a45c2a4688ef6a8e23345": 1.002155662,
+    "aa_half_width_clutter_fa4a3b8dc76a45c2a4688ef6a8e23345": 0.002265429,
+    "ratio_vs_sah_architecture_31ef4e67a388429398846816a0556d7e": 1.001533865,
+    "ci_upper_vs_sah_architecture_31ef4e67a388429398846816a0556d7e": 1.004181348,
+    "aa_ratio_architecture_31ef4e67a388429398846816a0556d7e": 1.002090941,
+    "aa_half_width_architecture_31ef4e67a388429398846816a0556d7e": 0.006154062,
+    "ratio_vs_sah_interior_f53c680e22044541b7ddcb5f712de4d0": 0.978939967,
+    "ci_upper_vs_sah_interior_f53c680e22044541b7ddcb5f712de4d0": 0.987290626,
+    "aa_ratio_interior_f53c680e22044541b7ddcb5f712de4d0": 0.998359263,
+    "aa_half_width_interior_f53c680e22044541b7ddcb5f712de4d0": 0.001845908,
+    "ratio_vs_sah_organic_7a4b19a56ba04d9eb8687c645bdfaddc": 0.96899879,
+    "ci_upper_vs_sah_organic_7a4b19a56ba04d9eb8687c645bdfaddc": 0.971334894,
+    "aa_ratio_organic_7a4b19a56ba04d9eb8687c645bdfaddc": 1.002283355,
+    "aa_half_width_organic_7a4b19a56ba04d9eb8687c645bdfaddc": 0.002683361,
+    "ratio_vs_sah_thin_c4809405c7f54c85aa3ed910a8f8b33d": 1.014461564,
+    "ci_upper_vs_sah_thin_c4809405c7f54c85aa3ed910a8f8b33d": 1.020288905,
+    "aa_ratio_thin_c4809405c7f54c85aa3ed910a8f8b33d": 0.997707842,
+    "aa_half_width_thin_c4809405c7f54c85aa3ed910a8f8b33d": 0.007157064
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "architecture_31ef4e67a388429398846816a0556d7e: the A/A control's CI half-width is 0.615 %, above 0.500 %; the machine was too noisy, BLOCKED; thin_c4809405c7f54c85aa3ed910a8f8b33d: the A/A control's CI half-width is 0.716 %, above 0.500 %; the machine was too noisy, BLOCKED",
+  "finished_utc": "2026-11-10T18:08:58+00:00",
+  "provenance": {
+    "flow_sha256": "37c611543718fc7aed47fd66aab5d68e9e67040c14118121937efec4a7bd140d",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "ed3cb395e6766f522c185cbe28df9f66a7c74c9d",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+        "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+        "stage": "build"
+      },
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "measure"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/lowpoly_9275fe90ad264391b819e08274d3d1f4_d912fed3_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "fbc6a639915293aa954c78ef02246ba3573f41283b2d1e49a950930994024561",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "measure"
+      },
+      {
+        "path": "build-variants/x75/bin/nosp_x75_root_bvh.exe",
+        "sha256": "57f5203c34a2d99ee46b42fbbf03ea5fd55cfb58357223a22939ab467f2bfb4c",
+        "stage": "measure"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/clutter_fa4a3b8dc76a45c2a4688ef6a8e23345_1bde799d_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "d4d3773be7022c0c8b672133c56448fbb305547db1f499bf88524eb75454cb72",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "measure"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/architecture_31ef4e67a388429398846816a0556d7e_181080ec_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "8f559e8dffca5c67559d2b6cc1efef8ef1db77d2106d15e2ed18ff44ba776da6",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "measure"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/interior_f53c680e22044541b7ddcb5f712de4d0_9464fe41_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "b7f31d0c166d865064cf561d6a8aa66e19aaf29a29fd73d5d9c654f7c3d83ca9",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "measure"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/organic_7a4b19a56ba04d9eb8687c645bdfaddc_2240920a_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "b6c88dac14a22d99f032166faede87b39f85d14104d34a685323d2812dc4b106",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "measure"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/thin_c4809405c7f54c85aa3ed910a8f8b33d_209d0fc3_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "7d97e39486eaf681173a86962aab7cd6bbe36b32a67d0f4acb3719b0f82d0520",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "measure"
+      },
+      {
+        "path": "build-variants/x80/bin/nosp_x80_timer.exe",
+        "sha256": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+        "stage": "time"
+      }
+    ],
+    "stages": [
+      {
+        "name": "prepare",
+        "status": "ran",
+        "code_sha256": "39821fd4d5f90f9c9d227aa5a358324dc1bfa0ee9c37b1f827b4b0743597c691",
+        "finished_utc": "2026-11-10T18:02:56+00:00"
+      },
+      {
+        "name": "build",
+        "status": "ran",
+        "code_sha256": "39821fd4d5f90f9c9d227aa5a358324dc1bfa0ee9c37b1f827b4b0743597c691",
+        "finished_utc": "2026-11-10T18:02:56+00:00"
+      },
+      {
+        "name": "measure",
+        "status": "ran",
+        "code_sha256": "39821fd4d5f90f9c9d227aa5a358324dc1bfa0ee9c37b1f827b4b0743597c691",
+        "finished_utc": "2026-11-10T18:07:45+00:00"
+      },
+      {
+        "name": "picks",
+        "status": "ran",
+        "code_sha256": "39821fd4d5f90f9c9d227aa5a358324dc1bfa0ee9c37b1f827b4b0743597c691",
+        "finished_utc": "2026-11-10T18:07:52+00:00"
+      },
+      {
+        "name": "time",
+        "status": "ran",
+        "code_sha256": "39821fd4d5f90f9c9d227aa5a358324dc1bfa0ee9c37b1f827b4b0743597c691",
+        "finished_utc": "2026-11-10T18:08:50+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "39821fd4d5f90f9c9d227aa5a358324dc1bfa0ee9c37b1f827b4b0743597c691",
+        "finished_utc": "2026-11-10T18:08:50+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "category",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_singles",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_singles",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every category (architecture, clutter, interior)",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the default SAH tree per mesh, then the median over 24 new single-object meshes, in time on the same cap views",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "the statistic is a ratio of medians over meshes, with a CI over meshes; the A/A control is checked on every mesh before the gate; the same statistic against plain bvh-index and every per-mesh figure are reported, never gated",
+      "describe": "every category: median_ratio_vs_singles < 1 and ci_upper_vs_singles < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}
