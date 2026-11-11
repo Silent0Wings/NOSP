@@ -182,12 +182,15 @@ def test_header_of_a_good_run_passes_idea_80s_checks(tmp_path):
     assert any("adjacent" in p for p in F.R.header_problems(bad, 20261117))
 
 
-def test_mismatch_rule_counts_any_disagreement_with_sah():
-    clean = [{"view": 10, "arm": a, "mismatches": 0} for a in W.ARMS]
-    assert W.mismatch_problems(clean) == [] and W.sah_is_clean(clean) == []
-    off = [dict(r) for r in clean]
-    off[4]["mismatches"] = 3
-    assert len(W.mismatch_problems(off)) == 1 and "tb_bvh8" in W.mismatch_problems(off)[0]
+def test_mismatch_rule_allows_rare_single_rays_only():
+    clean = [{"view": v, "arm": a, "mismatches": 0} for v in range(216) for a in W.ARMS]
+    assert W.mismatch_problems(clean, 4096) == [] and W.sah_is_clean(clean) == []
+    one = [dict(r, mismatches=1) if (r["view"] == 5 and r["arm"] == "tb_bvh8") else dict(r) for r in clean]
+    assert W.mismatch_problems(one, 4096) == [] and W.mismatch_counts(one)["tb_bvh8"] == 1
+    two_in_a_view = [dict(r, mismatches=2) if (r["view"] == 5 and r["arm"] == "tb_bvh8") else dict(r) for r in clean]
+    assert len(W.mismatch_problems(two_in_a_view, 4096)) == 1
+    many = [dict(r, mismatches=1) if r["arm"] == "tb_bvh8" and r["view"] < 100 else dict(r) for r in clean]
+    assert any("arm tb_bvh8" in p for p in W.mismatch_problems(many, 4096))   # 100 > 1e-4 x 216 x 4096 = 88.5
     broken_ref = [dict(r) for r in clean]
     broken_ref[0]["mismatches"] = 1
     assert len(W.sah_is_clean(broken_ref)) == 1

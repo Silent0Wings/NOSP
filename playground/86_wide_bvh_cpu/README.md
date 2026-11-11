@@ -4,7 +4,7 @@
 
 **Abstract:** Every root-split result gains a few percent; others report wide, compressed BVHs at about 2 x on the GPU. This idea asks the cheapest version on this machine: does tinybvh's BVH8_CPU (8-wide, AVX2) beat our default SAH tree in single-thread time on the cap views, view-independently? tinybvh's own binary BVH is timed in the same rounds to separate the wide layout from faster code.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (9/9 units, full run 2026-11-11).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -34,7 +34,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: built, never run.** The C++ tool, the flow, the pure rules and their tests are written. Nothing has been compiled, tested or timed. The orchestrator builds and tests it. No verdict exists yet, and no number from this folder is a result.
+**Status: full run done.** `run_all.bat` runs the whole flow; quick runs are never a result.
+
+**Outcome (2026-11-10):** PASS 9/9 (full run 2026-11-10, foreign load 0.3-0.9 %). Time of tinybvh's BVH8_CPU / our default SAH tree: 0.23 (crytek_sponza) to 0.40 (elongated_diagonal), every CI upper below 1, A/A 0.9988-1.0006 with half-widths at most 0.27 %. Reported: tinybvh's own binary BVH / default SAH is 0.53-0.72, so about half of the gain is tinybvh's faster code; BVH8_CPU / tinybvh's binary BVH is 0.40-0.75, the gain of the wide layout with the code held fixed, larger on bigger meshes. BVH8_CPU / plain bvh-index is 0.27-0.39. Differing rays: 1 on suzane_lvl_1 and 2 on crytek_sponza for BVH8_CPU, of 884736 per mesh, within round 33's rule; none for any other arm. For comparison only (other sessions' runs, not the same rounds): idea 75's root split reads 0.82-0.99 of the default SAH, so this view-independent wide tree is a much bigger jump.
 
 **Idea.** tinybvh 1.9.0 can build an 8-wide CPU BVH (BVH8_CPU, AVX2) over the same triangles as our default SAH tree. This idea asks whether that wide tree traverses faster than the default tree, on every mesh of idea 72's panel, when both are timed in the same rounds from their own tree objects. tinybvh's own binary BVH is timed as well, so that layout and code quality can be told apart.
 

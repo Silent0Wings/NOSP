@@ -10,12 +10,12 @@ This index covers all 87 ideas. Project overview: [root README](../../README.md)
 
 | Status | Ideas |
 |---|---|
-| PASS | 18 |
+| PASS | 19 |
 | FAIL | 64 |
 | INCOMPLETE | 3 |
-| NOT RUN | 2 |
+| NOT RUN | 1 |
 
-**0 of the 85 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 86 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -108,7 +108,7 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 83 | [root_bvh_tree_library](../../playground/83_root_bvh_tree_library/README.md) | Idea 75's per-view pick from a library of 8 trees per mesh in place of 153, in time. | **PASS** (4/4 units) | not checked | [folder](../../playground/83_root_bvh_tree_library/) | [plan](../../.ignore/implementation/plan_root_bvh_tree_library.md) |
 | 84 | [root_bvh_low_ray_twins](../../playground/84_root_bvh_low_ray_twins/README.md) | Idea 75's pick at 32 rays per side with every tree timed as two copies, to explain idea 82's failures. | **PASS** (3/3 units) | not checked | [folder](../../playground/84_root_bvh_low_ray_twins/) | [plan](../../.ignore/implementation/plan_root_bvh_low_ray_twins.md) |
 | 85 | [root_bvh_scene_type](../../playground/85_root_bvh_scene_type/README.md) | Whether architecture, clutter and interior scenes gain more from idea 75's pick than single objects, on 48 new meshes. | **INCOMPLETE** | not checked | [folder](../../playground/85_root_bvh_scene_type/) | [plan](../../.ignore/implementation/plan_root_bvh_scene_type.md) |
-| 86 | [wide_bvh_cpu](../../playground/86_wide_bvh_cpu/README.md) | tinybvh's 8-wide CPU BVH against the default SAH tree in single-thread traversal time, on idea 72's nine meshes. | Not run | not checked | [folder](../../playground/86_wide_bvh_cpu/) | [plan](../../.ignore/implementation/plan_wide_bvh_cpu.md) |
+| 86 | [wide_bvh_cpu](../../playground/86_wide_bvh_cpu/README.md) | tinybvh's 8-wide CPU BVH against the default SAH tree in single-thread traversal time, on idea 72's nine meshes. | **PASS** (9/9 units) | not checked | [folder](../../playground/86_wide_bvh_cpu/) | [plan](../../.ignore/implementation/plan_wide_bvh_cpu.md) |
 | 87 | [gpu_draw_culled_buckets](../../playground/87_gpu_draw_culled_buckets/README.md) | GPU draw time of idea 79's view-culled kept meshes on the RTX 3080, network arm against the back-face arm. | Not run | not checked | [folder](../../playground/87_gpu_draw_culled_buckets/) | [plan](../../.ignore/implementation/plan_gpu_draw_culled_buckets.md) |
 | 10 | [partitioner_gradient_whole_view](../../playground/10_partitioner_gradient_whole_view/README.md) | Variant A: the cell is the whole view. | **FAIL** (0/2 units) | REVIEW | [folder](../../playground/10_partitioner_gradient_whole_view/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_whole_view.md) |
 | 11 | [partitioner_gradient_mesh_chunks](../../playground/11_partitioner_gradient_mesh_chunks/README.md) | Variant B: each K x K x K mesh chunk picks its own structure. | **FAIL** (2/6 units) | OK | [folder](../../playground/11_partitioner_gradient_mesh_chunks/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_mesh_chunks.md) |

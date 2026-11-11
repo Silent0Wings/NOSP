@@ -674,7 +674,20 @@ int main(int argc, char** argv) {
                 std::size_t hits = 0, bad = 0;
                 for (std::size_t i = 0; i < got.size(); ++i) {
                     hits += (got[i] >= 0.0f) ? 1 : 0;
-                    bad += SameHit(got[i], ref[i]) ? 0 : 1;
+                    if (SameHit(got[i], ref[i])) continue;
+                    ++bad;
+                    // Diagnostic only, off unless NOSP_X86_MISMATCH_DUMP names a file: the differing ray and both answers,
+                    // with the SAH tree's closest triangle. The flow never sets it.
+                    if (const char* dump = std::getenv("NOSP_X86_MISMATCH_DUMP"); dump != nullptr && *dump != '\0') {
+                        if (std::FILE* f = std::fopen(dump, "ab")) {
+                            const Ray& r = rayGrid[i];
+                            const auto h = TraverseCountedTree<false>(arms.sah, tris, r, arms.sahScratch);
+                            std::fprintf(f, "%u,%zu,%zu,%.9g,%.9g,%d,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g\n", view, arm, i, ref[i],
+                                         got[i], h.t >= 0.0f ? static_cast<int>(h.prim) : -1, r.position.x, r.position.y,
+                                         r.position.z, r.direction.x, r.direction.y, r.direction.z);
+                            std::fclose(f);
+                        }
+                    }
                 }
                 viewRows[arm].hits = hits;
                 viewRows[arm].mismatches = bad;

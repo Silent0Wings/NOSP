@@ -1,6 +1,6 @@
 # Plan: a wide CPU BVH against the default SAH tree (idea 86)
 
-**Plan Status:** GATE DECLARED 2026-11-10, before any code or run. Not built, not run.
+**Plan Status:** DONE 2026-11-10: PASS 9/9.
 
 **Source:** owner rounds 25 and 28. Backlog: `compressed-wide-bvh`. Folder, once built: `playground/86_wide_bvh_cpu/`.
 
@@ -54,6 +54,10 @@ A new folder that calls existing code and edits no other idea, the engine or `pl
 One laptop, one thread, AVX2 on a Ryzen 9 5900HS. The two kernels differ in code quality, which the `tb_bvh` arm measures but cannot remove. CPU only: the reported GPU gains of compressed wide BVHs are not tested here.
 
 ## 7. Execution log
+
+2026-11-10, full run 2: PASS 9/9 (full run 2026-11-10, foreign load 0.3-0.9 %). Time of tinybvh's BVH8_CPU / our default SAH tree: 0.23 (crytek_sponza) to 0.40 (elongated_diagonal), every CI upper below 1, A/A 0.9988-1.0006 with half-widths at most 0.27 %. Reported: tinybvh's own binary BVH / default SAH is 0.53-0.72, so about half of the gain is tinybvh's faster code; BVH8_CPU / tinybvh's binary BVH is 0.40-0.75, the gain of the wide layout with the code held fixed, larger on bigger meshes. BVH8_CPU / plain bvh-index is 0.27-0.39. Differing rays: 1 on suzane_lvl_1 and 2 on crytek_sponza for BVH8_CPU, of 884736 per mesh, within round 33's rule; none for any other arm. For comparison only (other sessions' runs, not the same rounds): idea 75's root split reads 0.82-0.99 of the default SAH, so this view-independent wide tree is a much bigger jump.
+
+2026-11-10, full run 1: ERROR on suzane_lvl_1 (the fifth mesh): one ray differed from the default SAH tree, a graze of the edge between triangles 2670 and 2671 that BVH8_CPU's non-watertight triangle test misses; diagnosed with an off-by-default dump (`NOSP_X86_MISMATCH_DUMP`). Owner round 33 replaced the strict rule: at most 1 in 10,000 rays per arm and mesh and one per view, every one reported in the summary. The run is repeated.
 
 2026-11-10: written by a worker, compiled by the main session (the tinybvh interface was changed to plain float arrays, because tinybvh's <windows.h> clashes with raylib's names; one scope error fixed). An independent read-only audit found no S0 and one S1, fixed before any run: the `sah` arm was the builder's own allocation and `sah_b` one copy kept for the whole run, while idea 80 gives both fresh copies per view in a shuffled order; it now does the same. Also fixed: tinybvh build times now exclude the vertex copy and run single-threaded like ours; BVH8_CPU's bytes are its 64-byte blocks (interior nodes and 4-triangle leaves with the triangles embedded); the self-check traces all three cameras (3072 rays, 0 failures); an unused pin on idea 80's tool was removed. Not done: idea 83's recorded pick beside the result (plan section 4), left to the summary's notes. Self-check exit 0, 19 unit tests pass, static integrity OK. Not run.
 

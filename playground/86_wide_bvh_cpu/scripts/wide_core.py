@@ -116,13 +116,32 @@ def by_arm(rows: Sequence[Mapping[str, Any]], views: Sequence[int], key: str) ->
 
 # -- correctness ---------------------------------------------------------------------------------------------------
 
-def mismatch_problems(rows: Sequence[Mapping[str, Any]]) -> List[str]:
-    """One line per (view, arm) whose closest-hit distances differ from sah's on any ray. Empty when all agree."""
-    found = []
+MAX_MISMATCH_SHARE = 1.0e-4  # owner round 33: at most 1 differing ray in 10,000, every one reported
+
+
+def mismatch_counts(rows: Sequence[Mapping[str, Any]]) -> Dict[str, int]:
+    """arm -> the number of rays, over all views, whose closest hit differs from sah's."""
+    out: Dict[str, int] = {}
     for r in rows:
-        bad = int(r["mismatches"])
-        if bad > 0:
-            found.append(f"view {r['view']} arm {r['arm']}: {bad} rays differ from sah")
+        out[str(r["arm"])] = out.get(str(r["arm"]), 0) + int(r["mismatches"])
+    return out
+
+
+def mismatch_problems(rows: Sequence[Mapping[str, Any]], rays_per_view: int,
+                      max_share: float = MAX_MISMATCH_SHARE) -> List[str]:
+    """Owner round 33. BVH8_CPU's triangle test is not watertight, so a ray grazing a shared edge can miss. Allowed: at
+    most `max_share` of an arm's rays over the mesh, and at most one ray on any view (with 64 x 64 rays a share of 1e-4
+    of one view is under one ray). Anything more is a problem line; an empty list means within the rule."""
+    found: List[str] = []
+    for r in rows:
+        if int(r["mismatches"]) > 1:
+            found.append(f"view {r['view']} arm {r['arm']}: {int(r['mismatches'])} rays differ from sah (at most 1 per view)")
+    views = {int(r["view"]) for r in rows}
+    allowed = max_share * float(rays_per_view) * float(len(views))
+    for arm, bad in sorted(mismatch_counts(rows).items()):
+        if bad > allowed:
+            found.append(f"arm {arm}: {bad} rays differ from sah over {len(views)} views, above {allowed:.1f} "
+                         f"({max_share:g} of the rays)")
     return found
 
 

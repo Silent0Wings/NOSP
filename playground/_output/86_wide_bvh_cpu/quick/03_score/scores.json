@@ -1,0 +1,55 @@
+{
+ "bunny": {
+  "mesh": "bunny",
+  "rays": 64,
+  "views": 216,
+  "repeats": 5,
+  "ratio_vs_sah": 0.29950211807624455,
+  "ci_lower_vs_sah": 0.29672047209822344,
+  "ci_upper_vs_sah": 0.30188451532200183,
+  "controls": {
+   "sah_b": {
+    "ratio": 0.9961243050123014,
+    "ci_lower": 0.9924756835150348,
+    "ci_upper": 0.9994640844405596,
+    "half_width": 0.003494200462762387
+   }
+  },
+  "reported": {
+   "tb_bvh8_vs_tb_bvh": {
+    "ratio": 0.4670077754883755,
+    "ci_lower": 0.4630255966869615,
+    "ci_upper": 0.47098821515654343,
+    "half_width": 0.003981309234790953
+   },
+   "tb_bvh_vs_sah": {
+    "ratio": 0.6413214807034825,
+    "ci_lower": 0.6355061083607627,
+    "ci_upper": 0.6472484294845926,
+    "half_width": 0.005871160561914945
+   },
+   "tb_bvh8_vs_plain": {
+    "ratio": 0.30050617638072197,
+    "ci_lower": 0.2979968094059936,
+    "ci_upper": 0.3027118933693583,
+    "half_width": 0.0023575419816823373
+   },
+   "plain_vs_sah": {
+    "ratio": 0.9966587764798372,
+    "ci_lower": 0.9920367898905813,
+    "ci_upper": 1.0013985305137194,
+    "half_width": 0.004680870311569052
+   }
+  },
+  "hits": {
+   "sah": 166746,
+   "sah_b": 166746,
+   "plain": 166746,
+   "tb_bvh": 166746,
+   "tb_bvh8": 166746
+  },
+  "control_problems": [
+   "bunny (sah_b copies): the A/A control's ratio is 0.996124, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ]
+ }
+}

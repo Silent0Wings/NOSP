@@ -692,3 +692,10 @@ Asked as multiple choice; the choices are the owner's.
 3. **Idea 75's graduation:** keep waiting for a scene-type answer.
 4. **Idea 86:** run its quick flow, then its full flow on a quiet machine.
 5. **Commit** everything from today, title only, no co-author line. No push.
+
+## Owner decisions, round 33 (2026-11-10): idea 86's correctness rule, after its full run stopped with ERROR
+
+Asked as multiple choice after a diagnosis; the choice is the owner's. The run had stopped on suzane_lvl_1 because one ray of about 4.4 million differed: it meets the mesh within 1.3e-6 (barycentric) of the edge shared by triangles 2670 and 2671, where our SAH tree reports a hit at 1.777 and tinybvh's BVH8_CPU misses both triangles and returns the surface behind at 2.130. BVH8_CPU's triangle test is not watertight on shared edges; tinybvh's binary tree did not miss it.
+
+1. **Rule:** at most 1 differing ray in 10,000 per arm and mesh, every one counted and reported. More stops the run. The gate does not change. [ambigious] [need revision] Read by the main session as: at most one differing ray on any view (one ray is 1 in 4,096 of a view, more than the share), and at most 1e-4 of the arm's rays over the mesh's 216 views.
+2. The full run is repeated, which an ERROR allows.
