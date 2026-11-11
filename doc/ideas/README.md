@@ -4,7 +4,7 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 89 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 92 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
@@ -12,9 +12,9 @@ This index covers all 89 ideas. Project overview: [root README](../../README.md)
 |---|---|
 | PASS | 19 |
 | FAIL | 66 |
-| INCOMPLETE | 4 |
+| INCOMPLETE | 7 |
 
-**0 of the 89 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 92 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -123,6 +123,8 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 52 | [frustum_cell_node_wise](../../playground/52_frustum_cell_node_wise/README.md) | Let each frustum cell choose its own split depth, if overhead leaves any room. | **FAIL** | REVIEW | [folder](../../playground/52_frustum_cell_node_wise/) | [plan](../../.ignore/implementation/plan_frustum_cell_node_wise.md) |
 | 55 | [speed_quality_pareto_policy](../../playground/55_speed_quality_pareto_policy/README.md) | Keep a build-versus-traversal Pareto set per view and pick by a runtime budget. | **FAIL** (0/3 units) | REVIEW | [folder](../../playground/55_speed_quality_pareto_policy/) | [plan](../../.ignore/implementation/plan_speed_quality_pareto_policy.md) |
 | 88 | [scene_type_pooled_control](../../playground/88_scene_type_pooled_control/README.md) | Idea 85's scene-type question on its recorded picks, re-timed, with one A/A control per type instead of 48 per-mesh controls. | **FAIL** (0/3 units) | not checked | [folder](../../playground/88_scene_type_pooled_control/) | [plan](../../.ignore/implementation/plan_scene_type_pooled_control.md) |
+| 90 | [root_split_wide_tree](../../playground/90_root_split_wide_tree/README.md) | Idea 75's per-view root split with a tinybvh BVH8_CPU under each side, timed against one plain BVH8_CPU. | **INCOMPLETE** | not checked | [folder](../../playground/90_root_split_wide_tree/) | [plan](../../.ignore/implementation/plan_root_split_wide_tree.md) |
+| 92 | [gpu_draw_batched](../../playground/92_gpu_draw_batched/README.md) | Idea 87's GPU draw-time question with 512 draws per timer query, so the A/A control can hold. | **INCOMPLETE** | not checked | [folder](../../playground/92_gpu_draw_batched/) | [plan](../../.ignore/implementation/plan_gpu_draw_batched.md) |
 
 ## kNN and the onion
 
@@ -161,6 +163,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 27 | [svm_curved_occlusion_split](../../playground/27_svm_curved_occlusion_split/README.md) | A curved visibility surface instead of a planar near/far cut. | **FAIL** | REVIEW | [folder](../../playground/27_svm_curved_occlusion_split/) | [plan](../../.ignore/implementation/plan_svm_curved_occlusion_split.md) |
 | 33 | [gaussian_splat_view_culling](../../playground/33_gaussian_splat_view_culling/README.md) | Predict a per-view depth cutoff that skips hidden Gaussian splats. | **FAIL** (0/2 units) | REVIEW | [folder](../../playground/33_gaussian_splat_view_culling/) | [plan](../../.ignore/implementation/plan_gaussian_splat_view_culling.md) |
 | 89 | [view_culled_closed_meshes](../../playground/89_view_culled_closed_meshes/README.md) | Idea 79's view-culled buckets on every closed mesh already on disk, so the network arm finally meets exact back-face culling. | **FAIL** (24/35 units) | not checked | [folder](../../playground/89_view_culled_closed_meshes/) | [plan](../../.ignore/implementation/plan_view_culled_closed_meshes.md) |
+| 91 | [culled_buckets_wide_tree](../../playground/91_culled_buckets_wide_tree/README.md) | Idea 89's view-culled kept meshes traced with tinybvh's BVH8_CPU, against a BVH8_CPU over the full mesh. | **INCOMPLETE** | not checked | [folder](../../playground/91_culled_buckets_wide_tree/) | [plan](../../.ignore/implementation/plan_culled_buckets_wide_tree.md) |
 
 ## Keeping this current
 

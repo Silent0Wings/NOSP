@@ -1,0 +1,1 @@
+foreign load during #1 8.6 % / during #2 8.2 % / during #3 8 % / during #4 7.9 % / during #5 9.2 % / during #6 8.3 % / during #7 8 % / during #8 8.3 % / during #9 8.4 % / during #10 8.4 % / during #11 8.6 % / during #12 7.9 % / end 9.1 % (limit 8 %); worst at during #5: Antigravity IDE 109.4 % of a core, Antigravity IDE 11.6 % of a core, CrossDeviceService 7 % of a core

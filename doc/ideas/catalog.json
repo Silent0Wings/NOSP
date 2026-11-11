@@ -704,6 +704,30 @@
       "plans": ["plan_view_culled_closed_meshes.md"],
       "backlog": ["view-culled-closed-meshes"],
       "gate_note": "Declared by the owner on 2026-11-10 (owner_decisions.md, round 35) before any code or run. Counted cost only; CPU-bound, never beside a timing run."
+    },
+    {
+      "id": "90_root_split_wide_tree", "family": "gradient",
+      "one_line": "Idea 75's per-view root split with a tinybvh BVH8_CPU under each side, timed against one plain BVH8_CPU.",
+      "abstract": "Idea 86 showed that tinybvh's 8-wide CPU tree is 0.23-0.40 x the default SAH. This idea asks whether idea 75's view dependence still pays on top of it: the picked root plane, a BVH8_CPU per side traced near side first, against a plain BVH8_CPU over the whole mesh, on idea 72's nine meshes.",
+      "plans": ["plan_root_split_wide_tree.md"],
+      "backlog": ["root-split-wide-tree"],
+      "gate_note": "Declared by the owner on 2026-11-11 (owner_decisions.md, round 41) before any code or run, with round 40's share: at least 8 of 9 meshes."
+    },
+    {
+      "id": "91_culled_buckets_wide_tree", "family": "culling",
+      "one_line": "Idea 89's view-culled kept meshes traced with tinybvh's BVH8_CPU, against a BVH8_CPU over the full mesh.",
+      "abstract": "Idea 89 counted the cost of trees over each ball's kept triangles. This idea times the same kept meshes with tinybvh's BVH8_CPU, the fastest CPU tree in the project, against one BVH8_CPU over the full mesh, on idea 89's 35 gated meshes and far cap views.",
+      "plans": ["plan_culled_buckets_wide_tree.md"],
+      "backlog": ["culled-buckets-wide-tree"],
+      "gate_note": "Declared by the owner on 2026-11-11 (owner_decisions.md, round 41) before any code or run: at least 31 of 35 meshes, idea 89's hole limit on every mesh."
+    },
+    {
+      "id": "92_gpu_draw_batched", "family": "gradient",
+      "one_line": "Idea 87's GPU draw-time question with 512 draws per timer query, so the A/A control can hold.",
+      "abstract": "Idea 87 was blocked because one GPU draw per timer query lasts a few microseconds. This idea times 512 repeated draws per query of idea 89's network kept meshes against its exact back-face kept meshes on the RTX 3080.",
+      "plans": ["plan_gpu_draw_batched.md"],
+      "backlog": ["gpu-draw-batched"],
+      "gate_note": "Declared by the owner on 2026-11-11 (owner_decisions.md, round 41) before any code or run: at least 31 of 35 meshes; N = 512 fixed before the run."
     }
   ]
 }

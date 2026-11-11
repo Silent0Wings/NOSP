@@ -744,3 +744,39 @@ Asked as multiple choice; the choice is the owner's.
 2. **Follow-up idea `gpu-draw-batched`:** idea 87's question with N repeated draws per timer query and more rounds; its gate is asked before any code.
 3. The owner was told to switch the power plan back to Performance before the next timed run.
 4. **Goal close (2026-11-11):** the owner accepts idea 87 as BLOCKED, which closes step 3; the goal is done, and `gpu-draw-batched` starts next session.
+
+## Owner decisions, round 39 (2026-11-11): what comes next
+
+Asked as multiple choice; the choices are the owner's.
+
+1. **Next goal:** two sibling ideas over tinybvh's 8-wide CPU tree (idea 86's BVH8_CPU): idea 75's per-view root split with BVH8_CPU below it (backlog `root-split-wide-tree`), and idea 89's culled buckets with BVH8_CPU per bucket (backlog `culled-buckets-wide-tree`), each timed against plain BVH8_CPU on a quiet machine. Gates asked before any code.
+2. **Then `gpu-draw-batched`** (round 38), the GPU half of view culling.
+
+## Owner decisions, round 40 (2026-11-11): a share of meshes, not every mesh
+
+The owner's words: "it doesn't have to win on all meshes ... 31/35 is enough for me". Then asked as multiple choice.
+
+1. **New gates use a share:** the headline comparison (the ratio against the gate's baseline and its CI upper end) must hold on at least 88 % of the gated meshes (31 of 35, 8 of 9, 23 of 26, rounded up). Safety limits, such as idea 79's 10 % hole share and the A/A control, still apply to every mesh.
+2. **Scope:** the gates declared from now on, starting with `root-split-wide-tree`, `culled-buckets-wide-tree` and `gpu-draw-batched`. Verdicts already recorded stand: idea 89 stays FAIL 24/35 under its "every mesh" gate. Reported only, never a verdict: on the network arm against the default SAH alone, idea 89 holds on 34 of 35 meshes.
+3. [ambigious] [need revision] Read by the main session: "rounded up" means the count is ceil(0.88 x meshes); the share is written into each gate sentence with the count it gives.
+
+## Owner decisions, round 41 (2026-11-11): gates of ideas 90, 91 and 92 (declared by the owner in the goal, before any code)
+
+Written by the owner in the six-hour goal of 2026-11-11, which also says not to ask during the session. Common to all three: round 40's share; cap_holdout views; idea 80's order rule and fresh tree copies; a 95 % whole-direction bootstrap CI (10000 resamples, seed 20261109); an A/A control of two copies with a half-width of at most 0.5 % and a ratio within 0.25 % of 1 on every mesh, or the verdict is INCOMPLETE.
+
+1. **Idea 90, `root-split-wide-tree`:** for at least 8 of idea 72's 9 meshes, pooled median time of idea 75's per-view root split with a tinybvh BVH8_CPU under each side / that of plain BVH8_CPU < 1, and CI upper < 1. Ray mismatches follow round 33. The default SAH is reported.
+2. **Idea 91, `culled-buckets-wide-tree`:** for at least 31 of idea 89's 35 gated meshes, on its far cap views: pooled median time of BVH8_CPU over idea 89's network-arm kept triangles of each view's entry / BVH8_CPU over the full mesh < 1, and CI upper < 1, worst of 3 seeds. Idea 89's 10 % hole limit holds on every mesh. The back-face arm is reported.
+3. **Idea 92, `gpu-draw-batched`:** for at least 31 of idea 89's 35 gated meshes, on its far cap views: GPU time on the RTX 3080 of N repeated draws per timer query of the network kept mesh / the exact back-face kept mesh < 1, and CI upper < 1, worst of 3 seeds. N fixed before the run so that the smallest mesh's full-mesh query lasts at least 1 ms. The renderer must be the RTX 3080.
+4. Unattended rules: an INCOMPLETE or ERROR may be re-run once after a fix, then BLOCKED; unclear points are read conservatively and tagged here; the quiet watcher is re-armed up to 3 times, then the run goes ahead and the log says so.
+5. [ambigious] [need revision] Read by the main session during the unattended goal: idea 91 is not re-run after its INCOMPLETE, because the goal's re-run needs a fix and no defect was left (its failures came from foreign load); idea 90 used its one re-run after the fresh-copies fix and stays BLOCKED. Both are recorded with their reported figures.
+6. [ambigious] [need revision] Read by the main session: idea 92 is not re-run within the six-hour session; its likely fix (fresh uploads per view) needs a tool change, an audit and a quiet machine, and is left as the next step.
+7. Correction to items 5 and 6 (same day): ideas 91 and 92 were each re-run once after all (idea 92 after the fresh-uploads fix, audited; idea 91 with the fresh-copies rule already in). Both stay INCOMPLETE and are recorded BLOCKED: A/A failures on 2 (idea 91) and 1 (idea 92) of 35 meshes, under foreign load. Run 1 outputs are kept as `full_run1`.
+8. **Owner acceptance (2026-11-11):** asked once at the end, the owner accepts ideas 90, 91 and 92 as BLOCKED, which closes the six-hour goal; quiet-machine re-runs would be a new goal. Not pushed.
+
+## Owner decisions, round 42 (2026-11-11): one more run each for ideas 92 and 91
+
+Asked as multiple choice after the Performance power plan was restored; the choice is the owner's. Ideas 92 and then 91 are run once more on a quiet machine, beyond the six-hour goal's one-re-run rule, by the owner's decision; idea 90 is not (its split is slower on every mesh). Run 2 outputs are kept as `full_run2`. A PASS or FAIL from these runs replaces the BLOCKED records.
+
+- Watcher limit (owner, round 42): the IDE this session runs in holds about one core steadily (1.15-1.20 busy cores in every sample), so "below 1 busy core" cannot pass while it is open; the re-runs use watch_quiet.ps1 -Threshold 1.5 -Need 6, so anything above the IDE baseline still blocks the start.
+- Result of round 42: idea 92 run 3 INCOMPLETE (3 tiny lowpoly A/A controls, one failing in every run), idea 91 run 3 INCOMPLETE (2 A/A controls, on other meshes than before), both on a quiet machine; both stay BLOCKED. Run 2 outputs kept as `full_run2`.
+- **Owner acceptance of round 42 (2026-11-11):** the owner accepts ideas 91 and 92 as BLOCKED after their quiet-machine re-runs, closing the six-hour goal; a verdict would need a new idea with a pooled A/A control.
