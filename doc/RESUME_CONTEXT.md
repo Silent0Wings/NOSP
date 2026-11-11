@@ -11,7 +11,8 @@ Clear any old goal first, then paste this (under 4,000 characters, as `/goal` re
 
 Read doc/RESUME_CONTEXT.md in full, then .ignore/owner_decisions.md rounds 35-38 (latest wins). Run git log -4 and git status -sb and compare them with section 2; state any difference in one line.
 
-1. Ask me by multiple choice for the gate of gpu-draw-batched (idea 87's question on idea 89's masks, N draws per timer query, the A/A limits). Then plan, build with workers, audit, run quick, then full on a quiet machine (watcher -Need 6, AC power, Performance plan, playgroundun_measured.bat).
+1. Ask me by multiple choice for the gate of gpu-draw-batched (idea 87's question on idea 89's masks, N draws per timer query, the A/A limits). Then plan, build with workers, audit, run quick, then full on a quiet machine (watcher -Need 6, AC power, Performance plan, playground
+un_measured.bat).
 2. Ask me what to commit and whether to push.
 
 Rules: .agents/parallel_prompt.md with the overrides in RESUME_CONTEXT section 6. A PASS or FAIL is final; an INCOMPLETE may be re-run once, then ask. Commit only when I say, title only, no co-author line. Reply in STAR form. Stop and report when only my decisions remain, an integrity check shows BROKEN, or another session is writing the same files.
@@ -19,7 +20,7 @@ Rules: .agents/parallel_prompt.md with the overrides in RESUME_CONTEXT section 6
 
 ## 2. Repository state
 
-- Branch `master`, 3 commits ahead of GitHub, not pushed: `9313e569`, `31c41d4f`, `1716a584`. Everything from 2026-11-10 evening onward is uncommitted: ideas 87 (retargeted), 88 and 89, the graduation of ideas 75 and 81 (`winning_ideas/`), owner rounds 34 item 6 to 38, the plans, backlog and this file.
+- Branch `master`, pushed to GitHub on 2026-11-11 up to `4adc631b` (ideas 87 to 89, the graduation of ideas 75 and 81, owner rounds 34 to 38). Nothing is waiting to be committed.
 - Other Claude sessions can run on this machine. Check `git status` first, and the reservation tags in `.ignore/todo/todo.md`.
 
 ## 3. What the work is
@@ -42,7 +43,6 @@ NOSP asks whether knowing where the camera is can make a spatial partition cheap
 - `gpu-draw-batched` (round 38): idea 87's question with batched draws per timer query. Gate not yet asked.
 - `compressed-wide-bvh`: next steps after idea 86 (a wide tree under idea 75's root split, or a GPU CWBVH), not planned.
 - `nosp-app-link-failure`, `orbit-allocation-guard`, `audit-cheap-checks`, `new-idea-baseline-rules`: backlog entries from round 25.
-- Commit and push: nothing since `1716a584` is committed.
 
 ## 5. Owner decisions to know
 
