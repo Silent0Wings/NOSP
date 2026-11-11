@@ -1,0 +1,46 @@
+{
+ "high_depth_complexity": {
+  "mesh": "high_depth_complexity",
+  "gate": {
+   "ratio_vs_full8": 0.9752126079913607,
+   "ci_upper_vs_full8": 0.978300921085214
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_full8": 0.9752126079913607,
+    "ci_lower_vs_full8": 0.9722815438063163,
+    "ci_upper_vs_full8": 0.978300921085214,
+    "ratio_vs_back8": 0.9780015229714866,
+    "ci_upper_vs_back8": 0.9813350014686653
+   }
+  ],
+  "back8_vs_full8": {
+   "ratio": 0.9971483531317494,
+   "ci_lower": 0.995982583992568,
+   "ci_upper": 0.998286842803605,
+   "half_width": 0.0011521294055185094
+  },
+  "control": {
+   "ratio": 0.9987513498920086,
+   "ci_lower": 0.9967978696573732,
+   "ci_upper": 0.9999489969831702,
+   "half_width": 0.001575563662898516
+  },
+  "control_problems": [],
+  "kept_triangles": {
+   "full8": 192.0,
+   "full8_b": 192.0,
+   "back8": 141.61111111111111,
+   "net8_seed1337": 60.44444444444444
+  },
+  "hits": {
+   "full8": 13259,
+   "full8_b": 13259,
+   "back8": 13259,
+   "net8_seed1337": 13237
+  },
+  "views": 108,
+  "full_served_views": 0
+ }
+}

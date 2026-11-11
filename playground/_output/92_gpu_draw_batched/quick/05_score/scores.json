@@ -1,0 +1,61 @@
+{
+ "high_depth_complexity": {
+  "mesh": "high_depth_complexity",
+  "gate": {
+   "ratio_vs_backface": 1.0080468352821557,
+   "ci_upper_vs_backface": 1.028147533580796
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 1.0080468352821557,
+    "ci_lower_vs_backface": 0.9885084283227832,
+    "ci_upper_vs_backface": 1.028147533580796,
+    "ratio_vs_full": 0.9891960993709417,
+    "ci_upper_vs_full": 1.0020152502862536
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9812997419847685,
+   "ci_lower": 0.963596860475109,
+   "ci_upper": 0.9990878322369502,
+   "half_width": 0.01774548588092062
+  },
+  "control": {
+   "ratio": 0.9930078651772978,
+   "ci_lower": 0.9669424045544478,
+   "ci_upper": 1.0217500764847174,
+   "half_width": 0.027403835965134793
+  },
+  "control_problems": [
+   "high_depth_complexity (full copies): the A/A control's CI half-width is 2.740 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "high_depth_complexity (full copies): the A/A control's ratio is 0.993008, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 192.0,
+   "full_b": 192.0,
+   "backface": 141.61111111111111,
+   "net_seed1337": 60.44444444444444
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 122500.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 76500.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 92108.33333333333
+   },
+   "net_seed1337": {
+    "entries": 24,
+    "mean_upload_ns": 102058.33333333333
+   }
+  },
+  "views": 108,
+  "full_served_views": 0
+ }
+}

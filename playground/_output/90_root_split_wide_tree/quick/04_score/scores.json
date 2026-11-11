@@ -1,0 +1,45 @@
+{
+ "bunny": {
+  "mesh": "bunny",
+  "rays": 64,
+  "views": 216,
+  "repeats": 5,
+  "ratio_vs_plain8": 1.2742462339145328,
+  "ci_lower_vs_plain8": 1.2584545870018877,
+  "ci_upper_vs_plain8": 1.2878233510144477,
+  "controls": {
+   "plain8_b": {
+    "ratio": 1.003461394879002,
+    "ci_lower": 0.9979659622866043,
+    "ci_upper": 1.0091317036280483,
+    "half_width": 0.0055828706707219955
+   }
+  },
+  "reported": {
+   "split8_vs_sah": {
+    "ratio": 0.34860640195250164,
+    "ci_lower": 0.34013809517291343,
+    "ci_upper": 0.35577333853453874,
+    "half_width": 0.007817621680812653
+   },
+   "plain8_vs_sah": {
+    "ratio": 0.27357852248193,
+    "ci_lower": 0.26832763335937093,
+    "ci_upper": 0.27770197946589864,
+    "half_width": 0.0046871730532638545
+   }
+  },
+  "hits": {
+   "sah": 166746,
+   "plain8": 166746,
+   "plain8_b": 166746,
+   "split8": 166746
+  },
+  "rejected_share": 0.05555555555555555,
+  "distinct_planes": 25,
+  "control_problems": [
+   "bunny (plain8_b copies): the A/A control's CI half-width is 0.558 %, above 0.500 %; the machine was too noisy, BLOCKED",
+   "bunny (plain8_b copies): the A/A control's ratio is 1.003461, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ]
+ }
+}

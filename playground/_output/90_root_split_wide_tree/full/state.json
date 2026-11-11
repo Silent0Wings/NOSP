@@ -1,0 +1,339 @@
+{
+  "fingerprint": "3206409ee1d38293",
+  "stages": {
+    "build": {
+      "outputs": {
+        "tool": "build-variants/x90/bin/nosp_x90_split_timer.exe",
+        "pin_digests": {
+          "playground/80_root_bvh_retime/scripts/run_flow.py": "77caf43f41ccd1ab1b8e03ce52f8ebe0f639b619d2cb3dc38a741bec64fcdaf2",
+          "playground/80_root_bvh_retime/scripts/retime_core.py": "6a8ff7201627cfc21f63270c8bea84fb51c0df8b7e974b50b12b5d5579f1c073",
+          "playground/78_root_bvh_wider_meshes/scripts/run_flow.py": "b44fce655940353d80aed6d013407345d0797bd0fa879a72c1505f31e69e2c66",
+          "playground/78_root_bvh_wider_meshes/scripts/wider_core.py": "130122cf6446a5d3cf92a49e6012fde2ce07d86adfd8dd5cb339294b327af650",
+          "playground/77_root_bvh_timing/scripts/timing_core.py": "be3e85319705e7e979c602addaca219f28d04614c6efeeeb07afccffd9a2b0cf",
+          "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+          "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6",
+          "playground/56_classifier_vs_sah/scripts/classifier_core.py": "1a6034337ab47667a3757a9244d29889dcb44f7242671c8426b5e8f48e40edd9",
+          "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+          "playground/81_root_bvh_time_wider/scripts/sweep_core.py": "ef2de847fb4d9ee9c3d894edd36f79a0135feaae23f9be080835d86d7be01fb6",
+          "playground/72_baseline_panel/scripts/baseline_panel.py": "bd82332af41efdb0f1b1589b57901b2658748c50f5d547a08ee112347e809a65",
+          "playground/69_classifier_onion_cache/scripts/cache_core.py": "6ded01f3e06bb639ede56fd2a3cb36782e956a15d571c681a5495cdf1079e1ce",
+          "playground/80_root_bvh_retime/configs/timing.json": "62e6bf36737406dc684dac2326aa62ad76a6617553de522c92fb7c58030dc9cd",
+          "playground/78_root_bvh_wider_meshes/configs/meshes.json": "6f726a08c31d7de51129560892b85916c330ff5e7fa88cfb3203433d848b9412",
+          "playground/78_root_bvh_wider_meshes/configs/wider.json": "8859eb2a4cc220ddb7b6da1fe564bb12729c8ad2151f2545868cf62bc6ee9adb",
+          "playground/86_wide_bvh_cpu/scripts/wide_core.py": "85234d208cb8db1f77ea3e8528c810c1a7aac4a76fd55e0cdd7d0280520f859b",
+          "build-variants/x90/bin/nosp_x90_split_timer.exe": "f07067bbb4a994f2b174d7b0bf2c42b3390c56f550bee7cd69299dc2a3e59ef1"
+        }
+      },
+      "seconds": 2.3,
+      "metrics": {},
+      "code_sha256": "80abf33de0523573ebd9937de341378491c2e686dd41754a1da17063d4678b39",
+      "finished_utc": "2026-11-11T09:40:03+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x90/bin/nosp_x90_split_timer.exe",
+          "sha256": "f07067bbb4a994f2b174d7b0bf2c42b3390c56f550bee7cd69299dc2a3e59ef1",
+          "stage": "build"
+        }
+      ]
+    },
+    "picks": {
+      "outputs": {
+        "picked": {
+          "high_depth_complexity": {
+            "dir": "02_picks/high_depth_complexity",
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\full\\02_measure\\high_depth_complexity\\poses.csv",
+            "knn": {
+              "k": 1,
+              "beta": 0.5,
+              "lam": 0.0
+            },
+            "fit_predict_ms_per_view": 0.10671759259259536,
+            "rejected_picks": 0,
+            "recorded_ratio": 0.9443381313955698
+          },
+          "elongated_diagonal": {
+            "dir": "02_picks/elongated_diagonal",
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\full\\02_measure\\elongated_diagonal\\poses.csv",
+            "knn": {
+              "k": 3,
+              "beta": 1.0,
+              "lam": 8.0
+            },
+            "fit_predict_ms_per_view": 0.10022222222222171,
+            "rejected_picks": 1,
+            "recorded_ratio": 0.9852799986711192
+          },
+          "ellipsoid_cluster": {
+            "dir": "02_picks/ellipsoid_cluster",
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\full\\02_measure\\ellipsoid_cluster\\poses.csv",
+            "knn": {
+              "k": 15,
+              "beta": 0.5,
+              "lam": 8.0
+            },
+            "fit_predict_ms_per_view": 0.12244398148148133,
+            "rejected_picks": 11,
+            "recorded_ratio": 0.9810827356593987
+          },
+          "curved_torus": {
+            "dir": "02_picks/curved_torus",
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\full\\02_measure\\curved_torus\\poses.csv",
+            "knn": {
+              "k": 3,
+              "beta": 0.5,
+              "lam": 8.0
+            },
+            "fit_predict_ms_per_view": 0.10641527777778394,
+            "rejected_picks": 104,
+            "recorded_ratio": 0.9530113017071494
+          },
+          "suzane_lvl_1": {
+            "dir": "02_picks/suzane_lvl_1",
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\full\\02_measure\\suzane_lvl_1\\poses.csv",
+            "knn": {
+              "k": 5,
+              "beta": 0.5,
+              "lam": 0.0
+            },
+            "fit_predict_ms_per_view": 0.10623657407407253,
+            "rejected_picks": 45,
+            "recorded_ratio": 0.9439417346022291
+          },
+          "bunny": {
+            "dir": "02_picks/bunny",
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\full\\02_measure\\bunny\\poses.csv",
+            "knn": {
+              "k": 1,
+              "beta": 0.5,
+              "lam": 0.5
+            },
+            "fit_predict_ms_per_view": 0.10756435185185662,
+            "rejected_picks": 12,
+            "recorded_ratio": 0.9743181239310671
+          },
+          "dragon_res4": {
+            "dir": "02_picks/dragon_res4",
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\full\\02_measure\\dragon_res4\\poses.csv",
+            "knn": {
+              "k": 9,
+              "beta": 2.0,
+              "lam": 2.0
+            },
+            "fit_predict_ms_per_view": 0.09897592592592967,
+            "rejected_picks": 0,
+            "recorded_ratio": 0.9672231478596048
+          },
+          "dragon_res3": {
+            "dir": "02_picks/dragon_res3",
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\full\\02_measure\\dragon_res3\\poses.csv",
+            "knn": {
+              "k": 3,
+              "beta": 1.0,
+              "lam": 0.5
+            },
+            "fit_predict_ms_per_view": 0.10308009259258817,
+            "rejected_picks": 12,
+            "recorded_ratio": 0.9760577743806381
+          },
+          "crytek_sponza": {
+            "dir": "02_picks/crytek_sponza",
+            "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\72_baseline_panel\\full\\02_measure\\crytek_sponza\\poses.csv",
+            "knn": {
+              "k": 1,
+              "beta": 0.5,
+              "lam": 0.5
+            },
+            "fit_predict_ms_per_view": 0.10457916666666371,
+            "rejected_picks": 81,
+            "recorded_ratio": 0.8452228207848924
+          }
+        }
+      },
+      "seconds": 12.3,
+      "metrics": {},
+      "code_sha256": "80abf33de0523573ebd9937de341378491c2e686dd41754a1da17063d4678b39",
+      "finished_utc": "2026-11-11T09:40:16+00:00",
+      "binaries": []
+    },
+    "time": {
+      "outputs": {
+        "measured": {
+          "high_depth_complexity": {
+            "dir": "03_time/high_depth_complexity",
+            "seconds": 10.6,
+            "repeats": 50,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261120,
+            "mesh": "high_depth_complexity",
+            "mismatches": {
+              "sah": 0,
+              "plain8": 0,
+              "plain8_b": 0,
+              "split8": 0
+            },
+            "rejected_share": 0.0,
+            "distinct_planes": 4
+          },
+          "elongated_diagonal": {
+            "dir": "03_time/elongated_diagonal",
+            "seconds": 7.5,
+            "repeats": 50,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261120,
+            "mesh": "elongated_diagonal",
+            "mismatches": {
+              "sah": 0,
+              "plain8": 0,
+              "plain8_b": 0,
+              "split8": 0
+            },
+            "rejected_share": 0.004629629629629629,
+            "distinct_planes": 9
+          },
+          "ellipsoid_cluster": {
+            "dir": "03_time/ellipsoid_cluster",
+            "seconds": 12.0,
+            "repeats": 50,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261120,
+            "mesh": "ellipsoid_cluster",
+            "mismatches": {
+              "sah": 0,
+              "plain8": 0,
+              "plain8_b": 0,
+              "split8": 0
+            },
+            "rejected_share": 0.05092592592592592,
+            "distinct_planes": 6
+          },
+          "curved_torus": {
+            "dir": "03_time/curved_torus",
+            "seconds": 14.2,
+            "repeats": 50,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261120,
+            "mesh": "curved_torus",
+            "mismatches": {
+              "sah": 0,
+              "plain8": 0,
+              "plain8_b": 0,
+              "split8": 0
+            },
+            "rejected_share": 0.48148148148148145,
+            "distinct_planes": 1
+          },
+          "suzane_lvl_1": {
+            "dir": "03_time/suzane_lvl_1",
+            "seconds": 15.7,
+            "repeats": 50,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261120,
+            "mesh": "suzane_lvl_1",
+            "mismatches": {
+              "sah": 0,
+              "plain8": 1,
+              "plain8_b": 1,
+              "split8": 1
+            },
+            "rejected_share": 0.20833333333333334,
+            "distinct_planes": 11
+          },
+          "bunny": {
+            "dir": "03_time/bunny",
+            "seconds": 19.5,
+            "repeats": 50,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261120,
+            "mesh": "bunny",
+            "mismatches": {
+              "sah": 0,
+              "plain8": 0,
+              "plain8_b": 0,
+              "split8": 0
+            },
+            "rejected_share": 0.05555555555555555,
+            "distinct_planes": 25
+          },
+          "dragon_res4": {
+            "dir": "03_time/dragon_res4",
+            "seconds": 20.5,
+            "repeats": 50,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261120,
+            "mesh": "dragon_res4",
+            "mismatches": {
+              "sah": 0,
+              "plain8": 0,
+              "plain8_b": 0,
+              "split8": 0
+            },
+            "rejected_share": 0.0,
+            "distinct_planes": 12
+          },
+          "dragon_res3": {
+            "dir": "03_time/dragon_res3",
+            "seconds": 37.5,
+            "repeats": 50,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261120,
+            "mesh": "dragon_res3",
+            "mismatches": {
+              "sah": 0,
+              "plain8": 0,
+              "plain8_b": 0,
+              "split8": 0
+            },
+            "rejected_share": 0.05555555555555555,
+            "distinct_planes": 33
+          },
+          "crytek_sponza": {
+            "dir": "03_time/crytek_sponza",
+            "seconds": 107.2,
+            "repeats": 50,
+            "views": 216,
+            "rays": 64,
+            "seed": 20261120,
+            "mesh": "crytek_sponza",
+            "mismatches": {
+              "sah": 0,
+              "plain8": 2,
+              "plain8_b": 2,
+              "split8": 2
+            },
+            "rejected_share": 0.375,
+            "distinct_planes": 2
+          }
+        }
+      },
+      "seconds": 244.8,
+      "metrics": {
+        "seconds_high_depth_complexity": 10.6,
+        "seconds_elongated_diagonal": 7.5,
+        "seconds_ellipsoid_cluster": 12.0,
+        "seconds_curved_torus": 14.2,
+        "seconds_suzane_lvl_1": 15.7,
+        "seconds_bunny": 19.5,
+        "seconds_dragon_res4": 20.5,
+        "seconds_dragon_res3": 37.5,
+        "seconds_crytek_sponza": 107.2
+      },
+      "code_sha256": "80abf33de0523573ebd9937de341378491c2e686dd41754a1da17063d4678b39",
+      "finished_utc": "2026-11-11T09:44:20+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x90/bin/nosp_x90_split_timer.exe",
+          "sha256": "f07067bbb4a994f2b174d7b0bf2c42b3390c56f550bee7cd69299dc2a3e59ef1",
+          "stage": "time"
+        }
+      ]
+    }
+  }
+}

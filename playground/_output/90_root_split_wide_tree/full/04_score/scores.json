@@ -1,0 +1,366 @@
+{
+ "high_depth_complexity": {
+  "mesh": "high_depth_complexity",
+  "rays": 64,
+  "views": 216,
+  "repeats": 50,
+  "ratio_vs_plain8": 1.3527800591156005,
+  "ci_lower_vs_plain8": 1.3455040301524297,
+  "ci_upper_vs_plain8": 1.3592824473688145,
+  "controls": {
+   "plain8_b": {
+    "ratio": 1.0004981885946078,
+    "ci_lower": 0.9994789615859818,
+    "ci_upper": 1.0015275686635088,
+    "half_width": 0.0010243035387634825
+   }
+  },
+  "reported": {
+   "split8_vs_sah": {
+    "ratio": 0.5065573488984184,
+    "ci_lower": 0.5019576805107961,
+    "ci_upper": 0.5110833525065295,
+    "half_width": 0.0045628359978666655
+   },
+   "plain8_vs_sah": {
+    "ratio": 0.3744565463432301,
+    "ci_lower": 0.3722511025391891,
+    "ci_upper": 0.37671446792292346,
+    "half_width": 0.0022316826918671873
+   }
+  },
+  "hits": {
+   "sah": 325176,
+   "plain8": 325176,
+   "plain8_b": 325176,
+   "split8": 325176
+  },
+  "rejected_share": 0.0,
+  "distinct_planes": 4,
+  "control_problems": []
+ },
+ "elongated_diagonal": {
+  "mesh": "elongated_diagonal",
+  "rays": 64,
+  "views": 216,
+  "repeats": 50,
+  "ratio_vs_plain8": 1.6638969878190022,
+  "ci_lower_vs_plain8": 1.651910452766663,
+  "ci_upper_vs_plain8": 1.6747456525178555,
+  "controls": {
+   "plain8_b": {
+    "ratio": 1.0025088570727725,
+    "ci_lower": 1.0004570352597582,
+    "ci_upper": 1.004704790870053,
+    "half_width": 0.002123877805147445
+   }
+  },
+  "reported": {
+   "split8_vs_sah": {
+    "ratio": 0.6247717760082079,
+    "ci_lower": 0.6190454990238122,
+    "ci_upper": 0.6308332728848794,
+    "half_width": 0.0058938869305336095
+   },
+   "plain8_vs_sah": {
+    "ratio": 0.37548705273344135,
+    "ci_lower": 0.3722524622773123,
+    "ci_upper": 0.37890479405933125,
+    "half_width": 0.0033261658910094805
+   }
+  },
+  "hits": {
+   "sah": 60712,
+   "plain8": 60712,
+   "plain8_b": 60712,
+   "split8": 60712
+  },
+  "rejected_share": 0.004629629629629629,
+  "distinct_planes": 9,
+  "control_problems": [
+   "elongated_diagonal (plain8_b copies): the A/A control's ratio is 1.002509, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ]
+ },
+ "ellipsoid_cluster": {
+  "mesh": "ellipsoid_cluster",
+  "rays": 64,
+  "views": 216,
+  "repeats": 50,
+  "ratio_vs_plain8": 1.3792354440458858,
+  "ci_lower_vs_plain8": 1.3678705926685648,
+  "ci_upper_vs_plain8": 1.3906299196694345,
+  "controls": {
+   "plain8_b": {
+    "ratio": 1.0018930449139543,
+    "ci_lower": 1.0000567234729967,
+    "ci_upper": 1.0036107827062706,
+    "half_width": 0.0017770296166369492
+   }
+  },
+  "reported": {
+   "split8_vs_sah": {
+    "ratio": 0.45988426156392,
+    "ci_lower": 0.45603943572275585,
+    "ci_upper": 0.4640140658026189,
+    "half_width": 0.003987315039931522
+   },
+   "plain8_vs_sah": {
+    "ratio": 0.3334341961332456,
+    "ci_lower": 0.3309670962112406,
+    "ci_upper": 0.33587579196109646,
+    "half_width": 0.0024543478749279313
+   }
+  },
+  "hits": {
+   "sah": 186103,
+   "plain8": 186103,
+   "plain8_b": 186103,
+   "split8": 186103
+  },
+  "rejected_share": 0.05092592592592592,
+  "distinct_planes": 6,
+  "control_problems": []
+ },
+ "curved_torus": {
+  "mesh": "curved_torus",
+  "rays": 64,
+  "views": 216,
+  "repeats": 50,
+  "ratio_vs_plain8": 1.1936183055760488,
+  "ci_lower_vs_plain8": 1.1421493660241624,
+  "ci_upper_vs_plain8": 1.2448322892667985,
+  "controls": {
+   "plain8_b": {
+    "ratio": 0.9987436836569275,
+    "ci_lower": 0.9954451311851992,
+    "ci_upper": 1.0018359428277468,
+    "half_width": 0.0031954058212738112
+   }
+  },
+  "reported": {
+   "split8_vs_sah": {
+    "ratio": 0.3769962009600675,
+    "ci_lower": 0.35815879094232456,
+    "ci_upper": 0.39591906753580247,
+    "half_width": 0.018880138296738957
+   },
+   "plain8_vs_sah": {
+    "ratio": 0.3158431796822405,
+    "ci_lower": 0.31294027052076234,
+    "ci_upper": 0.31882519270920623,
+    "half_width": 0.002942461094221943
+   }
+  },
+  "hits": {
+   "sah": 204535,
+   "plain8": 204535,
+   "plain8_b": 204535,
+   "split8": 204535
+  },
+  "rejected_share": 0.48148148148148145,
+  "distinct_planes": 1,
+  "control_problems": []
+ },
+ "suzane_lvl_1": {
+  "mesh": "suzane_lvl_1",
+  "rays": 64,
+  "views": 216,
+  "repeats": 50,
+  "ratio_vs_plain8": 1.258423987746927,
+  "ci_lower_vs_plain8": 1.2392634050959845,
+  "ci_upper_vs_plain8": 1.2768121026118746,
+  "controls": {
+   "plain8_b": {
+    "ratio": 1.0012943617536556,
+    "ci_lower": 0.9992604387218251,
+    "ci_upper": 1.0033872614682913,
+    "half_width": 0.0020634113732330706
+   }
+  },
+  "reported": {
+   "split8_vs_sah": {
+    "ratio": 0.3619905199885148,
+    "ci_lower": 0.3553561744700725,
+    "ci_upper": 0.36834275226794555,
+    "half_width": 0.006493288898936522
+   },
+   "plain8_vs_sah": {
+    "ratio": 0.28765386190438086,
+    "ci_lower": 0.28557968919682586,
+    "ci_upper": 0.28988297475933295,
+    "half_width": 0.0021516427812535432
+   }
+  },
+  "hits": {
+   "sah": 211924,
+   "plain8": 211924,
+   "plain8_b": 211924,
+   "split8": 211924
+  },
+  "rejected_share": 0.20833333333333334,
+  "distinct_planes": 11,
+  "control_problems": []
+ },
+ "bunny": {
+  "mesh": "bunny",
+  "rays": 64,
+  "views": 216,
+  "repeats": 50,
+  "ratio_vs_plain8": 1.2723387606464622,
+  "ci_lower_vs_plain8": 1.258861648593663,
+  "ci_upper_vs_plain8": 1.2847306858023833,
+  "controls": {
+   "plain8_b": {
+    "ratio": 1.0009138241900755,
+    "ci_lower": 0.999244867266548,
+    "ci_upper": 1.0025444763379447,
+    "half_width": 0.0016498045356983515
+   }
+  },
+  "reported": {
+   "split8_vs_sah": {
+    "ratio": 0.3518190473704697,
+    "ci_lower": 0.3472158251611903,
+    "ci_upper": 0.35623304478155116,
+    "half_width": 0.0045086098101804195
+   },
+   "plain8_vs_sah": {
+    "ratio": 0.2765136599247468,
+    "ci_lower": 0.2747137222100855,
+    "ci_upper": 0.27832800892443454,
+    "half_width": 0.0018071433571745232
+   }
+  },
+  "hits": {
+   "sah": 166746,
+   "plain8": 166746,
+   "plain8_b": 166746,
+   "split8": 166746
+  },
+  "rejected_share": 0.05555555555555555,
+  "distinct_planes": 25,
+  "control_problems": []
+ },
+ "dragon_res4": {
+  "mesh": "dragon_res4",
+  "rays": 64,
+  "views": 216,
+  "repeats": 50,
+  "ratio_vs_plain8": 1.2764292592157933,
+  "ci_lower_vs_plain8": 1.267320307774074,
+  "ci_upper_vs_plain8": 1.2859935689998354,
+  "controls": {
+   "plain8_b": {
+    "ratio": 1.000653246365787,
+    "ci_lower": 0.9989113814423098,
+    "ci_upper": 1.0023295256625562,
+    "half_width": 0.0017090721101231665
+   }
+  },
+  "reported": {
+   "split8_vs_sah": {
+    "ratio": 0.36176243463443974,
+    "ci_lower": 0.3573767889658417,
+    "ci_upper": 0.3664800886257037,
+    "half_width": 0.004551649829931004
+   },
+   "plain8_vs_sah": {
+    "ratio": 0.2834175353021112,
+    "ci_lower": 0.28161402122816304,
+    "ci_upper": 0.2853262527303729,
+    "half_width": 0.0018561157511049198
+   }
+  },
+  "hits": {
+   "sah": 144397,
+   "plain8": 144397,
+   "plain8_b": 144397,
+   "split8": 144397
+  },
+  "rejected_share": 0.0,
+  "distinct_planes": 12,
+  "control_problems": []
+ },
+ "dragon_res3": {
+  "mesh": "dragon_res3",
+  "rays": 64,
+  "views": 216,
+  "repeats": 50,
+  "ratio_vs_plain8": 1.2056386204950984,
+  "ci_lower_vs_plain8": 1.1942917870697483,
+  "ci_upper_vs_plain8": 1.217487296264871,
+  "controls": {
+   "plain8_b": {
+    "ratio": 1.0026172067846815,
+    "ci_lower": 0.999538070840329,
+    "ci_upper": 1.005672000330752,
+    "half_width": 0.003066964745211509
+   }
+  },
+  "reported": {
+   "split8_vs_sah": {
+    "ratio": 0.3521064161686562,
+    "ci_lower": 0.3478135627221353,
+    "ci_upper": 0.356485904370745,
+    "half_width": 0.004336170824304847
+   },
+   "plain8_vs_sah": {
+    "ratio": 0.2920497155474854,
+    "ci_lower": 0.29046758307849285,
+    "ci_upper": 0.2936505399631464,
+    "half_width": 0.0015914784423267658
+   }
+  },
+  "hits": {
+   "sah": 146079,
+   "plain8": 146079,
+   "plain8_b": 146079,
+   "split8": 146079
+  },
+  "rejected_share": 0.05555555555555555,
+  "distinct_planes": 33,
+  "control_problems": [
+   "dragon_res3 (plain8_b copies): the A/A control's ratio is 1.002617, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ]
+ },
+ "crytek_sponza": {
+  "mesh": "crytek_sponza",
+  "rays": 64,
+  "views": 216,
+  "repeats": 50,
+  "ratio_vs_plain8": 1.0573032631431416,
+  "ci_lower_vs_plain8": 1.0464498331517857,
+  "ci_upper_vs_plain8": 1.0680120712289625,
+  "controls": {
+   "plain8_b": {
+    "ratio": 0.9991856778655179,
+    "ci_lower": 0.996841225063292,
+    "ci_upper": 1.001386603340305,
+    "half_width": 0.0022726891385064785
+   }
+  },
+  "reported": {
+   "split8_vs_sah": {
+    "ratio": 0.2353689823690037,
+    "ci_lower": 0.23206934557013764,
+    "ci_upper": 0.23861655296350395,
+    "half_width": 0.0032736036966831555
+   },
+   "plain8_vs_sah": {
+    "ratio": 0.22261255646681816,
+    "ci_lower": 0.2211150445968239,
+    "ci_upper": 0.22396253021556384,
+    "half_width": 0.0014237428093699656
+   }
+  },
+  "hits": {
+   "sah": 317366,
+   "plain8": 317366,
+   "plain8_b": 317366,
+   "split8": 317366
+  },
+  "rejected_share": 0.375,
+  "distinct_planes": 2,
+  "control_problems": []
+ }
+}
