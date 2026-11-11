@@ -22,7 +22,7 @@ Decided by `GateSpec`: **every** `seed`, minimum 3 unit(s).
 
 Baseline: the same model's tree with no rollback.
 
-Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled learned-rollback cost / pooled no-rollback cost at depth 3 on the held-out views <= 0.99. Pre-check: Firing rate >= 5 % of internal nodes and oracle gain >= 1 % on training views.
+Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every seed: pooled learned-rollback cost / pooled no-rollback cost at depth 3 on the held-out views <= 0.99. Pre-check: Firing rate >= 5 % of internal nodes and oracle gain >= 1 % on training views.
 
 - **Folder:** [`playground/43_recursive_node_wise_rollback/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -32,6 +32,8 @@ Note: Planned gate, in the plan and README before any result; the thresholds awa
 All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
+
+**Owner note (2026-11-10, round 25):** Its gate thresholds were proposed by an agent and are accepted as run by the owner.
 
 **Status: full run done 2026-11-07, PASS 3/3 units.** The flow and the tests were built on 2026-11-04, and a `--quick` run proved the wiring. The result is in Results below.
 
@@ -103,7 +105,7 @@ Views, rays, epochs and held-out views are the control's (idea 09): 240, 64, 60,
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here, in the plan, in `configs/rollback.json` and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
+Thresholds were proposed by an agent and are accepted as run by the owner. Declared here, in the plan, in `configs/rollback.json` and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed: pooled learned-rollback cost / pooled no-rollback cost at depth 3 on the held-out views <= 0.99
 

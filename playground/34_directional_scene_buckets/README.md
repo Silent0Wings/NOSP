@@ -82,7 +82,7 @@ Needs `build\bin\dsb_collect.exe` and `build\bin\dsb_bench.exe` (`cmake --build 
 
 Stages: `build_check` -> `collect_train_variants` -> `collect_benchmark` (S01-S07 in `benchmark.nospdsb`, S08-S10 in `heldout.nospdsb`, which training never opens) -> `gate0` -> `train` (3 seeds; rows whose scene id ends in `@E` are ignored by the trainer) -> `export` -> `bench` -> `summary`.
 
-Outputs: `playground/_output/34_directional_scene_buckets/<mode>/`. The full run is meant to copy the summary and the bench CSVs to `.ignore/benchmark_results/directional_scene_buckets/` (acceptance 6). That folder did not exist when this was checked, and the run stopped at Gate 0, so no summary was written.
+Outputs: `playground/_output/34_directional_scene_buckets/<mode>/`. The full run is meant to copy the summary and the bench CSVs to a benchmark folder, `directional_scene_buckets` (acceptance 6), which is not in the repository. The run stopped at Gate 0, so no summary was written.
 
 ## Decisions made while building (flagged for the owner)
 

@@ -22,7 +22,7 @@ Decided by `GateSpec`: **every** `seed`, minimum 3 unit(s).
 
 Baseline: whole-view tree of equal node count over the same poses.
 
-Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled per-cell model net gain (restart and duplicate overhead charged) over the whole-view tree at equal node count on the held-out views >= 1 %. Pre-check: Oracle per-cell depth net gain >= 1 % on at least one configuration.
+Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every seed: pooled per-cell model net gain (restart and duplicate overhead charged) over the whole-view tree at equal node count on the held-out views >= 1 %. Pre-check: Oracle per-cell depth net gain >= 1 % on at least one configuration.
 
 - **Folder:** [`playground/52_frustum_cell_node_wise/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -33,7 +33,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: full run done 2026-11-05, FAIL at the pre-check.** The flow, its C++ tool and its tests were built on 2026-11-04; `--quick` proves the wiring only. The result is in Results below. The gate below is provisional: its thresholds await owner confirmation.
+**Owner note (2026-11-10, round 25):** Its gate thresholds were proposed by an agent and are accepted as run by the owner.
+
+**Status: full run done 2026-11-05, FAIL at the pre-check.** The flow, its C++ tool and its tests were built on 2026-11-04; `--quick` proves the wiring only. The result is in Results below. The gate below uses thresholds proposed by an agent and accepted as run by the owner.
 
 ## Idea
 
@@ -91,7 +93,7 @@ Ct = 1.0 and Ci = 1.2 are checked against the dataset. Epochs and held-out views
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here, in the plan, in `configs/cell_depth.json` and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
+Thresholds were proposed by an agent and are accepted as run by the owner. Declared here, in the plan, in `configs/cell_depth.json` and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed: pooled per-cell model net gain (restart and duplicate overhead charged) over the whole-view tree at equal node count on the held-out views >= 1 %
 

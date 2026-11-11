@@ -4,7 +4,7 @@
 
 **Abstract:** A camera far from a mesh sees about one side of it. This idea prebuilds a bucket of incomplete partitions, one per ball of camera positions, each leaving out the triangle groups that cannot be seen from that ball. The runtime keeps a partition while the camera stays in its ball and swaps when it leaves. An exact back-face test removes what it can prove hidden. A network, trained on measured from-region visibility, predicts which further groups each partition may leave out, and that sum must beat the back-face test alone. Up to 10 % of the visible mesh may go missing on a far view.
 
-**Current status:** No full run. Quick smoke run only: PASS (wiring check, never a verdict).
+**Current status:** **INCOMPLETE** (full run 2026-11-11).
 
 **Integrity check (2026-11-09):** OK
 

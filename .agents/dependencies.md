@@ -50,6 +50,7 @@
 |---|---|---|---|---|
 | `nosp_model1_general.onnx` | Model 1 (Generalizer) | `camera_pose` `[batch, 7]` (raw pose; Fourier lift inside the graph) | `axis_logits` `[batch, 3]`, `split_offset`, `view_depth_distance`, `mode_logits` | Not shipped (no artifact in assets/neural yet) |
 | `nosp_model2_lut.onnx` | Model 2 (Learned LUT) | `camera_pose` `[1, 28]` (Fourier features from PoseTensorEncoder; static batch 1) | `axis_offset` `[1, 4]` (axis softmax + offset), `view_depth_distance` `[1, 1]` | Active |
+| `nosp_view_param_predictor.onnx` | View-conditioned parameter predictor (`ViewParameterPredictor`) | `input_features` `[batch, 30]` (dynamic batch) | `normal`, `offset` `[batch, 1]`, `split_prob` `[batch, 1]` | Shipped; written by `tools/training/view_parameter_predictor.py` (`--export-onnx`, default this path); read by `tests/neural/test_view_parameter_predictor.cpp`; no provenance stamp (`tests/lint/onnx_provenance_allowlist.txt`) |
 
 ---
 

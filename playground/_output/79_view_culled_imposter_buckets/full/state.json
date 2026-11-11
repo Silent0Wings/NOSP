@@ -1,0 +1,36 @@
+{
+  "fingerprint": "e02ea8e721970f4c",
+  "stages": {
+    "pins": {
+      "outputs": {
+        "pins": {
+          "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+          "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+          "playground/78_root_bvh_wider_meshes/scripts/wider_core.py": "130122cf6446a5d3cf92a49e6012fde2ce07d86adfd8dd5cb339294b327af650"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "3ef4359461e49ac9c2888c109a34e0fdabdb925fd7e6ed7da761b605a8774e2e",
+      "finished_utc": "2026-11-11T00:41:25+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x79/bin/nosp_x79_buckets.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "3ef4359461e49ac9c2888c109a34e0fdabdb925fd7e6ed7da761b605a8774e2e",
+      "finished_utc": "2026-11-11T00:41:26+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "tool"
+        }
+      ]
+    }
+  }
+}

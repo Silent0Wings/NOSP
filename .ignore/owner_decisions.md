@@ -653,3 +653,42 @@ Asked as multiple choice; the choices are the owner's.
 3. **Idea 79's full flow:** run it after idea 85, alone.
 4. **Commits:** commit idea 85's notes and outputs, and idea 79's notes as their own commit, title only, no co-author line; then push.
 5. **Next work:** do `round-25-followups`, and plan `compressed-wide-bvh` with a gate asked first.
+
+## Owner decisions, round 28 (2026-11-10): idea 86, a wide CPU BVH (declared before any code or run)
+
+Asked as multiple choice; the choices are the owner's. The recipe is in `.ignore/implementation/plan_wide_bvh_cpu.md`.
+
+1. **What it tests:** tinybvh's BVH8_CPU (8-wide, AVX2, its own traversal code) against our default SAH tree, in single-thread traversal time, as a view-independent check of whether a wide tree is a bigger jump than the root-split results.
+2. **Gate:** for every one of idea 72's nine meshes, on the cap views, BVH8_CPU / default SAH < 1 with CI upper < 1, under idea 80's A/A control.
+3. **Fairness:** tinybvh's own binary BVH, traced by its own code, is timed in the same rounds and reported, so the summary separates the wide layout from faster code.
+4. [ambigious] [need revision] Choices taken by the main session: plain bvh-index is also reported; each arm uses its own separately built tree object, because tinybvh's trees cannot be copied; every arm must return the same closest hit as the default SAH tree, ray by ray within 1e-4 relative distance, or the run stops; rays are idea 80's 64 x 64 grid.
+
+## Owner decisions, round 29 (2026-11-10): idea 85, a fourth timing
+
+Asked as multiple choice; the choice is the owner's. After the third timing blocked on 4 different meshes on a quiet machine, the owner chose to retry once more. An INCOMPLETE may be run again. The gate does not change. Recorded so that a later reader knows a PASS from this attempt came after three blocked attempts, where the controls failed on different meshes each time.
+
+## Owner decisions, round 30 (2026-11-10): the GPU side of view-culled partitions
+
+Asked as multiple choice; the choice is the owner's. The owner's intent for idea 79 is culling built into the partition: removed geometry has no boxes for a ray to check, and is not sent to or drawn on the GPU. Idea 79 measures the first, in counted ray cost, and only reports the second, as kept triangles and nodes.
+
+1. **Idea 79's gate is unchanged.**
+2. **A new idea measures GPU drawing:** the kept meshes of each ball are drawn with raylib, and GPU upload and draw time are measured against drawing the full mesh. Its gate is declared before any code. It reuses idea 79's buckets and masks once idea 79 has run. Backlog: `gpu-draw-culled-buckets`.
+
+## Owner decisions, round 31 (2026-11-10): idea 87, GPU drawing of view-culled buckets (declared before any code or run)
+
+Asked as multiple choice; the choices are the owner's. The recipe is in `.ignore/implementation/plan_gpu_draw_culled_buckets.md`. The owner asked for ideas 86 and 87 to be written by workers as code and structure only, with nothing built, run or trained.
+
+1. **Gated comparison:** the kept mesh of idea 79's network arm against the kept mesh of its exact back-face arm, so the network must earn its place on the GPU too. The full mesh is reported.
+2. **Metric:** GPU draw time from OpenGL timer queries on the RTX 3080, through the discrete-GPU export. The Radeon iGPU is reported. Upload time is reported, not gated.
+3. **Meshes and views:** idea 79's gated meshes, at least 5, on its far cap views. It runs only after idea 79's full run, which supplies the masks.
+4. [ambigious] [need revision] Choices taken by the main session: idea 80's A/A limits on two separate uploads of the full mesh; worst of idea 79's 3 seeds; a fixed 1024 x 1024 offscreen target with raylib's default material; the run is INCOMPLETE if the renderer string does not name the RTX 3080; idea 79's C++ sources are compiled by path, pinned by sha256, never edited.
+
+## Owner decisions, round 32 (2026-11-10): after ideas 79 and 85 ended INCOMPLETE
+
+Asked as multiple choice; the choices are the owner's.
+
+1. **Scene type:** a new idea reuses idea 85's recorded costs and picks, with one A/A control pooled over the meshes of each category and a looser per-mesh limit. Its gate is asked before any code. Backlog: `scene-type-pooled-control`.
+2. **View culling:** a new idea runs idea 79's recipe on a mesh set chosen for closed surfaces, declared before any code; idea 87 follows it. Backlog: `view-culled-closed-meshes`.
+3. **Idea 75's graduation:** keep waiting for a scene-type answer.
+4. **Idea 86:** run its quick flow, then its full flow on a quiet machine.
+5. **Commit** everything from today, title only, no co-author line. No push.

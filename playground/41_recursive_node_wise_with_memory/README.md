@@ -22,7 +22,7 @@ Decided by `GateSpec`: **every** `seed`, minimum 3 unit(s).
 
 Baseline: idea 09's architecture, retrained at depth 3.
 
-Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled M2 (parent prediction + geometric residual) cost / pooled M0 (hidden state only) cost at depth 3 on the held-out views <= 0.99. Pre-check: If M3 (measured residual) does not reach 0.99, the flow ends FAIL, because no deployable arm can do better than the upper bound.
+Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every seed: pooled M2 (parent prediction + geometric residual) cost / pooled M0 (hidden state only) cost at depth 3 on the held-out views <= 0.99. Pre-check: If M3 (measured residual) does not reach 0.99, the flow ends FAIL, because no deployable arm can do better than the upper bound.
 
 - **Folder:** [`playground/41_recursive_node_wise_with_memory/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -32,6 +32,8 @@ Note: Planned gate, in the plan and README before any result; the thresholds awa
 All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
+
+**Owner note (2026-11-10, round 25):** Its gate thresholds were proposed by an agent and are accepted as run by the owner.
 
 **Status: full run done 2026-11-05, stopped at the pre-check (FAIL).** The flow, the `x41_memory_tree` tool and the tests were built on 2026-11-04. The result is in Results below.
 
@@ -97,7 +99,7 @@ Each arm is idea 09's `RecursiveNodeModel` with its lanes after the camera's, so
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here, in the plan, in `configs/arms.json` and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
+Thresholds were proposed by an agent and are accepted as run by the owner. Declared here, in the plan, in `configs/arms.json` and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed: pooled M2 (parent prediction + geometric residual) cost / pooled M0 (hidden state only) cost at depth 3 on the held-out views <= 0.99
 

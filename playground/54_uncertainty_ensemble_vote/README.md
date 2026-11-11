@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `ensemble`, minimum 3 unit(s).
 
 Baseline: the ensemble's own members, scored singly, and the longest-axis heuristic.
 
-Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every ensemble: pooled vote-plus-sweep cost / pooled mean member cost on the held-out views <= 0.99, pooled vote-plus-sweep cost / pooled depth-2 heuristic cost < 1.0, and exact-sweep rate <= 0.2 of nodes. Pre-check: None.
+Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every ensemble: pooled vote-plus-sweep cost / pooled mean member cost on the held-out views <= 0.99, pooled vote-plus-sweep cost / pooled depth-2 heuristic cost < 1.0, and exact-sweep rate <= 0.2 of nodes. Pre-check: None.
 
 - **Folder:** [`playground/54_uncertainty_ensemble_vote/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -34,6 +34,8 @@ Note: Planned gate, in the plan and README before any result; the thresholds awa
 All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
+
+**Owner note (2026-11-10, round 25):** Its gate thresholds were proposed by an agent and are accepted as run by the owner.
 
 **Status: FAIL 0/3 (full run 2026-11-05).** Every ensemble missed the 0.99 member ratio (0.9929, 0.9908 and 0.9969). The heuristic ratio and the sweep rate passed. The flow and the tests exist, and a `--quick` run proves only the wiring.
 
@@ -89,7 +91,7 @@ The plan leaves these open. Each could shape the result, so each is here to be c
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Also declared as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
+Thresholds were proposed by an agent and are accepted as run by the owner. Also declared as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every ensemble: pooled vote-plus-sweep cost / pooled mean member cost on the held-out views <= 0.99, pooled vote-plus-sweep cost / pooled depth-2 heuristic cost < 1.0, and exact-sweep rate <= 0.2 of nodes
 

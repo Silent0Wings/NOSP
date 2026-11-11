@@ -172,6 +172,8 @@ Tool arguments follow idea 75's. It is never added to the root `CMakeLists.txt` 
 
 ## 11. Execution log
 
+2026-11-10, Full run 2026-11-10 (`playgroundun_measured.bat 79_view_culled_imposter_buckets`): INCOMPLETE at the prepare stage, before any label, training or measure: only 3 of idea 72's 9 meshes have at least 50 % of their triangles in closed components (high_depth_complexity 1.0, elongated_diagonal 1.0, curved_torus 1.0), fewer than the floor of 5. The other six read 0.0 (ellipsoid_cluster, suzane_lvl_1, bunny, dragon_res4, dragon_res3) or 0.11 (crytek_sponza). This is a topology result, fixed by the meshes, so a re-run cannot change it. The far-shell hit-ray counts (x79-far-shell-ray-grid) were not reached. The wrapper's preflight read 24.9 % foreign load at the start, which does not matter for a counted, untimed flow.
+
 2026-11-09: plan, README, launcher stub and catalog entry written. No code, no run.
 
 2026-11-09: built by 10 parallel workers against the frozen contract, then audited by the main session, which read every file. The tool compiles under MSVC with `/W4`, with no warnings. Nothing was run: no `--self-check`, no unit test, no quick run, no labels, no training. Audit fixes made after harvest: three missing namespace qualifiers (compile errors); the tool refused `--path-frames 0`, which the pre-check passes; the flow did not report the culling workload, stress poses or swaps of section 7, which owner round 19 requires; a single float tie would have ended a long run as a "bug", so the back-face check now has a tolerance; the per-view tree object is reset before each build.

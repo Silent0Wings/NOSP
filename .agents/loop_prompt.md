@@ -31,10 +31,10 @@ The loop accepts a list of entries from:
 Ordering & Execution Rules:
 - When running in a single agent session: execute strictly **one entry at a time** in sequence.
 - When running across multiple parallel agents: ensure strict **disjoint file ownership**.
-- **Task Reservation Protocol (`[task occupied by [session id]]`)**:
-  - Before starting work on any todo, the agent MUST claim and reserve it in the todo file by marking it:
-    `- [ ] **<feature-id>**: <Action description> [task occupied by [<session-id>]]`
-  - Any agent observing an item already tagged `[task occupied by [session ...]]` MUST NOT touch or claim it.
+- **Task Reservation Protocol (`[currently being worked on , avoid edits ]`)**:
+  - Before starting work on any todo, the agent MUST claim and reserve it in the todo file by writing the tag right after the entry's checkbox:
+    `- [ ] [currently being worked on , avoid edits ] **<feature-id>**: <Action description>`
+  - Any agent observing an item already tagged `[currently being worked on , avoid edits ]` MUST NOT touch or claim it.
 - Do not begin the next entry until the current entry has successfully compiled, passed CTest,
   and updated its implementation plan.
 
@@ -48,7 +48,7 @@ THE 5-STAGE EXECUTION CYCLE (PER ENTRY)
 - Inspect existing classes and stubs in `include/nosp/` and `src/`.
 
 ### Stage 2: Ingest or Draft Plan & Reserve Task
-- **Reserve Task in Todo**: Add `[task occupied by [<session-id>]]` to the todo entry in `.ignore/todo/<TODO_FILE>.md` and `.agents/todo.md`.
+- **Reserve Task in Todo**: Add `[currently being worked on , avoid edits ]` right after the checkbox of the todo entry in `.ignore/todo/<TODO_FILE>.md` and `.agents/todo.md`.
 - If `.ignore/implementation/plan_<feature>.md` exists: read it thoroughly and update status to `🔵 In Progress`.
 - If no plan exists: follow `.agents/plan_prompt.md` to draft the plan, link it in the backlog, and proceed.
 
@@ -72,7 +72,7 @@ THE 5-STAGE EXECUTION CYCLE (PER ENTRY)
 ### Stage 5: Synchronize Backlog & Plans
 - Mark each sub-task in `.ignore/implementation/plan_<feature>.md` as complete (`- [x]`).
 - Update plan status to: `🟢 Completed`.
-- Mark the feature checkbox in `.ignore/todo/<TODO_FILE>.md` and `.ignore/todo/todo.md` (`- [x]`) and update the occupancy tag to `[completed by [<session-id>]]`.
+- Mark the feature checkbox in `.ignore/todo/<TODO_FILE>.md` and `.ignore/todo/todo.md` (`- [x]`) remove the reservation tag and tick the box, keeping `[completed by [<session-id>]]` as the completion note.
 - Report completion metrics (build time, test results, lines added) before proceeding to the next entry.
 
 # =========================== COMPLETION SIGNAL ===========================

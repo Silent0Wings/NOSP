@@ -34,6 +34,8 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
+**Owner note (2026-11-10, round 25):** The gate moved after it was written. The gate section below first described depth-2 recursive cost < single-split root model cost. The verdict uses, for every seed, depth-2 model cost / depth-2 heuristic cost < 1.0, and the owner accepted the gate the flow uses. The 0.6138 figure in the 2026-10-09 run is depth-2 / depth-1, which is not the gate that decides now.
+
 **Status: ✅ COMPLETE — full run PASSES the gate.**
 
 `run_all.bat` exits 0 on the measured full run (and 3/INCOMPLETE while a stage is
@@ -53,15 +55,17 @@ graph is shape-static and deterministic.
 - Plan: [`.ignore/implementation/plan_recursive_node_wise_predictor.md`](../../.ignore/implementation/plan_recursive_node_wise_predictor.md)
 - Frozen interfaces: [`CONTRACT.md`](CONTRACT.md)
 
-## Gate (fixed before the first full run)
+## Gate (the gate the verdict uses; it moved)
 
-**Depth-2 recursive cost < single-split root model cost on held-out views**
+Written first, the gate was **depth-2 recursive cost < single-split root model cost on held-out views**
 (mean ratio < 1.0), where cost is the repository's frozen traversal measure
 
     C = ct * boxTests + ci * triTests          (ct = 1.0, ci = 1.2)
 
 measured by `nosp_recursive_eval` over each held-out view's cached ray grid —
 never re-implemented in Python, and never replaced by summing per-node costs.
+
+The verdict does not use that gate. For every seed it uses pooled depth-2 model cost / pooled depth-2 heuristic cost (longest axis, t = 0.5) on the held-out views, which must be < 1.0, as the card's formal declaration states. The owner accepted the gate the flow uses on 2026-11-10 (round 25).
 
 ## Layout
 

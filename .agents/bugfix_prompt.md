@@ -57,7 +57,7 @@ verify zero performance or allocation regressions, and update the task backlog.
    ctest --test-dir build -C Release --output-on-failure -R <test_name>
    ```
 2. Isolate the failure mechanism (e.g. numerical precision, uninitialized state, lifetime bug).
-3. Commit a reproduction test to `tests/` that isolates the failure.
+3. Write a reproduction test to `tests/` that isolates the failure, and leave it uncommitted. Commits are the owner's.
 
 ### Stage 2: Minimal Surgical Fix
 1. Apply the minimal edit required in `src/` or `include/nosp/`.

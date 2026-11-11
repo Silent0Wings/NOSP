@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `seed x split`, minimum 6 unit(s).
 
 Baseline: global best entrant (uniform-grid on the bunny): idea 14's definition, Ok on every view with the lowest mean composite over the whole sidecar.
 
-Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed x split: pooled policy cost / pooled global-best cost on the held-out views <= 0.985, and pooled policy cost / pooled selector-only cost <= 1.0. Pre-check: None: idea 46's result decides whether this is worth running.
+Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every seed x split: pooled policy cost / pooled global-best cost on the held-out views <= 0.985, and pooled policy cost / pooled selector-only cost <= 1.0. Pre-check: None: idea 46's result decides whether this is worth running.
 
 - **Folder:** [`playground/40_per_view_selection_with_knn_fallback/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -33,6 +33,8 @@ Note: Planned gate, in the plan and README before any result; the thresholds awa
 All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
+
+**Owner note (2026-11-10, round 25):** Its gate thresholds were proposed by an agent and are accepted as run by the owner. The idea has run (full run 2026-11-07, FAIL 0/6 units), so the card shows its verdict.
 
 **Status: full run done 2026-11-07, FAIL 0/6 units.** The flow, unit tests and a quick smoke run were built on 2026-11-04. The result is in Results below.
 
@@ -60,7 +62,7 @@ These points came from checking the proposal against the repository on 2026-11-0
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation, so any verdict is provisional and says so in its detail. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
+Thresholds were proposed by an agent and are accepted as run by the owner. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed x split: pooled policy cost / pooled global-best cost on the held-out views <= 0.985, and pooled policy cost / pooled selector-only cost <= 1.0
 
@@ -89,7 +91,7 @@ Proposed. Thresholds are the agent's and await owner confirmation, so any verdic
 ## Depends on
 
 - Idea 46 built (imports its `selector_core.py`).
-- `knn-cg-run-and-validate` should freeze idea 29's gate first, because the owner ranked this idea as dependent on a calibrated signal. That run ended in FAIL on 2026-11-03, so the owner should decide whether this idea still runs.
+- `knn-cg-run-and-validate` should freeze idea 29's gate first, because the owner ranked this idea as dependent on a calibrated signal. That run ended in FAIL on 2026-11-03, and this idea has since run (full run 2026-11-07, FAIL 0/6 units), so no decision on whether it runs is open.
 
 ## Run
 

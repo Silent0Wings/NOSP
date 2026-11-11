@@ -56,10 +56,10 @@ EXECUTION PROTOCOL (STAGE-BY-STAGE)
 ### Step 1: Ingest Approved Plan, Reserve Task & Verify Baseline
 1. Read the feature plan in `.ignore/implementation/plan_<feature_name>.md`.
 2. Inspect the existing code, stubs, and tests in `include/nosp/`, `src/`, and `tests/`.
-3. **Reserve Task in Todo (`[task occupied by [session id]]`)**:
-   - Mark the feature entry in `.ignore/todo/<TODO_FILE>.md` and `.ignore/todo/todo.md`:
-     `- [ ] **<feature-id>**: ... [task occupied by [<session-id>]]`
-   - If already marked occupied by another active session, abort to prevent race conditions.
+3. **Reserve Task in Todo (`[currently being worked on , avoid edits ]`)**:
+   - Mark the feature entry in `.ignore/todo/<TODO_FILE>.md` and `.ignore/todo/todo.md`, right after its checkbox:
+     `- [ ] [currently being worked on , avoid edits ] **<feature-id>**: ...`
+   - If the entry already carries the tag, another active session holds it: abort to prevent race conditions.
 4. Update the plan status to: `🔵 In Progress`.
 
 ### Step 2: Implement Code Stage-by-Stage
@@ -101,7 +101,7 @@ EXECUTION PROTOCOL (STAGE-BY-STAGE)
 ### Step 4: Backlog & Plan Synchronization
 1. Check off each completed item in `.ignore/implementation/plan_<feature_name>.md` (`- [x]`).
 2. Update plan status to: `🟢 Completed`.
-3. Check off the feature entry in the domain todo file (e.g. `.ignore/todo/todo_spatial_splitting.md`) (`- [x]`) and update the occupancy tag to `[completed by [<session-id>]]`.
+3. Check off the feature entry in the domain todo file (e.g. `.ignore/todo/todo_spatial_splitting.md`) (`- [x]`) remove the reservation tag and tick the box, keeping `[completed by [<session-id>]]` as the completion note.
 4. Check off the mirrored feature entry in `.ignore/todo/todo.md` (`- [x]`).
 
 # =========================== COMPLETION SIGNAL ===========================

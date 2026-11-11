@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `held-out mesh`, minimum 5 unit(s).
 
 Baseline: the same recursive model with no descriptor, on the same folds.
 
-Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every held-out mesh: pooled conditioned-model cost / pooled depth-2 heuristic cost < 1.0, and pooled over all folds conditioned-model cost / no-descriptor cost <= 0.99. Pre-check: None: idea 50's result is the control.
+Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every held-out mesh: pooled conditioned-model cost / pooled depth-2 heuristic cost < 1.0, and pooled over all folds conditioned-model cost / no-descriptor cost <= 0.99. Pre-check: None: idea 50's result is the control.
 
 - **Folder:** [`playground/49_mesh_embedding_conditioning/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -33,6 +33,8 @@ Note: Planned gate, in the plan and README before any result; the thresholds awa
 All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
+
+**Owner note (2026-11-10, round 25):** Its gate thresholds were proposed by an agent and are accepted as run by the owner.
 
 **Status: full run done 2026-11-05, FAIL 0/5 units.** The flow, its tests and a `--quick` wiring run were built on 2026-11-04. The result is in Results below. Numbers quoted from other ideas are their recorded outputs.
 
@@ -81,7 +83,7 @@ The plan does not settle these, and each could shape the result. They are record
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. The thresholds are the plan's and await owner confirmation, so any verdict is provisional and says so in its detail. Declared here, in the plan, in `configs/descriptors.json`, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
+The thresholds were proposed by an agent and are accepted as run by the owner. Declared here, in the plan, in `configs/descriptors.json`, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every held-out mesh: pooled conditioned-model cost / pooled depth-2 heuristic cost < 1.0, and pooled over all folds conditioned-model cost / no-descriptor cost <= 0.99
 

@@ -34,6 +34,8 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
+**Owner note (2026-11-10, round 25):** The pooled gate is the one that counts. The verdict tests the pooled net oracle gain of each workload against 1 %. The wording "at least one depth level" in the gate section below is not used; the best depth level is reported and not gated. The FAIL stands: pooled W_ray is 0.0 % and pooled W_cull is 0.84 %, both under 1 %.
+
 **Status: FAIL (full run 2026-11-05, measured, 0/2 workloads).** Output: `playground/_output/10_partitioner_gradient_whole_view/full/`.
 
 Idea 10 is variant A of the "partitioner gradient": **the cell IS the whole view**.
@@ -45,12 +47,9 @@ measurements into the **Gate 1** tournament table and the keep/drop decision.
 
 > **Verdict status:** the gate now decides on the pooled net gain. Pooled, `W_ray` is **0.0 %** with flat share 1.0 (no view dependence) and `W_cull` is **0.84 %**, below the 1 % threshold. `W_cull`'s best single depth level is **5.02 %**, which is reported and not gated. An earlier PASS (2026-10-09) came from that one level of one workload, predated the integrity check, and no longer stands.
 
-**Gate (declared before results):** `Gate 1: variant A (whole-view) has complete rows for both workloads (W_ray, W_cull) and its net oracle gain 1 - C_oracle(with overhead)/C_globalBest >= 1% on at least one depth level in at least one workload; otherwise the pair is NOTHING TO LEARN and the idea is a recorded FAIL (exit 4), never an ERROR`
+**Gate (as the verdict uses it):** `Gate 1: variant A (whole-view) has complete rows for both workloads (W_ray, W_cull) and its POOLED net oracle gain 1 - C_oracle(with overhead)/C_globalBest >= 1% in at least one workload; otherwise the pair is NOTHING TO LEARN and the idea is a recorded FAIL (exit 4), never an ERROR`
 
-The gate text is fixed in this README (rule 4 of `../PLAYGROUND_RULES.md`) and is the
-identical string the flow puts in `verdict.json` (`GATE` in `scripts/run_flow.py`). It does
-not move to fit a result: a "NOTHING TO LEARN" outcome is a **FAIL with the numbers
-recorded**, not an error.
+The earlier wording, "at least one depth level", is not used. The best depth level is reported and not gated. The owner accepted the pooled gate on 2026-11-10 (round 25). A "NOTHING TO LEARN" outcome is a **FAIL with the numbers recorded**, not an error.
 
 ## Layout
 
@@ -122,7 +121,7 @@ recorded and printed instead of being hidden. The fixed rules (parent plan
 `plan_partitioner_gradient.md` Stage 2 Item 5) are applied as written:
 
 1. a (variant, workload) pair is **NOTHING TO LEARN** when its net oracle gain is under 1 %
-   on *every* depth level;
+   on *every* depth level (the plan's per-level rule; the verdict decides on the pooled gain in the gate section above);
 2. per workload the variant with the lowest pooled net oracle gain is dropped — not
    applicable here, the tournament has a single entrant (`dropped=false` in the JSON too);
 3. a variant dropped under both workloads is closed with its numbers recorded;
@@ -131,7 +130,7 @@ recorded and printed instead of being hidden. The fixed rules (parent plan
 5. if every pair is NOTHING TO LEARN the report says so plainly; that is a recorded FAIL.
 
 `PASS` requires complete rows for both workloads **and** at least one surviving workload —
-exactly the declared gate string above.
+the pooled gate above.
 
 ## Smoke-run evidence (wiring only, not a result)
 
