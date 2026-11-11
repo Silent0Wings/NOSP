@@ -22,7 +22,7 @@ Decided by `GateSpec`: **every** `seed`, minimum 3 unit(s).
 
 Baseline: idea 09's greedy tree from the same model.
 
-Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled B1 (beam, k = 3, chosen by measured cost) cost / pooled greedy model cost on the held-out views <= 0.98. Pre-check: None: B1 contains the greedy tree, so it cannot lose. That nesting is why the threshold must be a real margin (expect a REVIEW flag).
+Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every seed: pooled B1 (beam, k = 3, chosen by measured cost) cost / pooled greedy model cost on the held-out views <= 0.98. Pre-check: None: B1 contains the greedy tree, so it cannot lose. That nesting is why the threshold must be a real margin (expect a REVIEW flag).
 
 - **Folder:** [`playground/42_recursive_node_wise_beam_search/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -32,6 +32,8 @@ Note: Planned gate, in the plan and README before any result; the thresholds awa
 All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
+
+**Owner note (2026-11-10, round 25):** Its gate thresholds were proposed by an agent and are accepted as run by the owner.
 
 **Status: full run done 2026-11-05, FAIL 0/3 units.** The flow and the tests were built on 2026-11-04, and a `--quick` run proved the wiring. The result is in Results below.
 
@@ -97,7 +99,7 @@ The report also shows, per seed, how many views each arm moved off the greedy tr
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here, in the plan, in `configs/beam.json` and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
+Thresholds were proposed by an agent and are accepted as run by the owner. Declared here, in the plan, in `configs/beam.json` and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed: pooled B1 (beam, k = 3, chosen by measured cost) cost / pooled greedy model cost on the held-out views <= 0.98
 

@@ -1339,7 +1339,7 @@
         "measured": {
           "lowpoly_9275fe90ad264391b819e08274d3d1f4": {
             "dir": "05_time/lowpoly_9275fe90ad264391b819e08274d3d1f4",
-            "seconds": 19.8,
+            "seconds": 20.0,
             "repeats": 50,
             "parity": {
               "sah": 5.4830645801473565e-08,
@@ -1353,7 +1353,7 @@
           },
           "lowpoly_da4100e56b114cc6bacb5d4c4b85f188": {
             "dir": "05_time/lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
-            "seconds": 19.0,
+            "seconds": 18.8,
             "repeats": 50,
             "parity": {
               "sah": 5.578343675871622e-08,
@@ -1395,7 +1395,7 @@
           },
           "lowpoly_9668b2004b8847b28232eab6d1f22068": {
             "dir": "05_time/lowpoly_9668b2004b8847b28232eab6d1f22068",
-            "seconds": 18.7,
+            "seconds": 18.5,
             "repeats": 50,
             "parity": {
               "sah": 5.1876158480013146e-08,
@@ -1409,7 +1409,7 @@
           },
           "clutter_fa4a3b8dc76a45c2a4688ef6a8e23345": {
             "dir": "05_time/clutter_fa4a3b8dc76a45c2a4688ef6a8e23345",
-            "seconds": 29.5,
+            "seconds": 29.4,
             "repeats": 50,
             "parity": {
               "sah": 5.219751852969523e-08,
@@ -1451,7 +1451,7 @@
           },
           "lowpoly_d5f66e424c1d42f2883037e2bc87b0cc": {
             "dir": "05_time/lowpoly_d5f66e424c1d42f2883037e2bc87b0cc",
-            "seconds": 18.3,
+            "seconds": 18.2,
             "repeats": 50,
             "parity": {
               "sah": 5.3503142138922044e-08,
@@ -1465,7 +1465,7 @@
           },
           "lowpoly_722cec53a18f40c89c574f92a7864cf2": {
             "dir": "05_time/lowpoly_722cec53a18f40c89c574f92a7864cf2",
-            "seconds": 26.9,
+            "seconds": 26.8,
             "repeats": 50,
             "parity": {
               "sah": 5.229575483767235e-08,
@@ -1479,7 +1479,7 @@
           },
           "lowpoly_3de893a0f1504fb2b43c8d8ece0f060e": {
             "dir": "05_time/lowpoly_3de893a0f1504fb2b43c8d8ece0f060e",
-            "seconds": 16.6,
+            "seconds": 16.3,
             "repeats": 50,
             "parity": {
               "sah": 5.121048629597169e-08,
@@ -1493,7 +1493,7 @@
           },
           "architecture_62609419e7fc4ac78882bc1d1b5b78e9": {
             "dir": "05_time/architecture_62609419e7fc4ac78882bc1d1b5b78e9",
-            "seconds": 46.3,
+            "seconds": 45.4,
             "repeats": 50,
             "parity": {
               "sah": 5.441379502535426e-08,
@@ -1507,7 +1507,7 @@
           },
           "architecture_e5b1cdbc006f45928ed3b3d4b4043304": {
             "dir": "05_time/architecture_e5b1cdbc006f45928ed3b3d4b4043304",
-            "seconds": 15.2,
+            "seconds": 14.8,
             "repeats": 50,
             "parity": {
               "sah": 5.298473171322371e-08,
@@ -1521,7 +1521,7 @@
           },
           "organic_7a4b19a56ba04d9eb8687c645bdfaddc": {
             "dir": "05_time/organic_7a4b19a56ba04d9eb8687c645bdfaddc",
-            "seconds": 43.8,
+            "seconds": 42.8,
             "repeats": 50,
             "parity": {
               "sah": 4.608974268904831e-08,
@@ -1535,7 +1535,7 @@
           },
           "organic_5b4bf0763aee4e0485003526193bd5fb": {
             "dir": "05_time/organic_5b4bf0763aee4e0485003526193bd5fb",
-            "seconds": 26.1,
+            "seconds": 25.8,
             "repeats": 50,
             "parity": {
               "sah": 4.9052173878294525e-08,
@@ -1549,7 +1549,7 @@
           },
           "thin_c4809405c7f54c85aa3ed910a8f8b33d": {
             "dir": "05_time/thin_c4809405c7f54c85aa3ed910a8f8b33d",
-            "seconds": 35.8,
+            "seconds": 35.3,
             "repeats": 50,
             "parity": {
               "sah": 5.540260716863088e-08,
@@ -1563,7 +1563,7 @@
           },
           "thin_5ee9cee1757041be80ee370e4ae264a3": {
             "dir": "05_time/thin_5ee9cee1757041be80ee370e4ae264a3",
-            "seconds": 40.5,
+            "seconds": 39.6,
             "repeats": 50,
             "parity": {
               "sah": 5.03038697363678e-08,
@@ -1577,7 +1577,7 @@
           },
           "architecture_e593681fdc3240a6b30d3153aed9dfe0": {
             "dir": "05_time/architecture_e593681fdc3240a6b30d3153aed9dfe0",
-            "seconds": 22.1,
+            "seconds": 21.7,
             "repeats": 50,
             "parity": {
               "sah": 5.288455495744415e-08,
@@ -1591,7 +1591,7 @@
           },
           "organic_6fb9ded6d2694346abd221051987707f": {
             "dir": "05_time/organic_6fb9ded6d2694346abd221051987707f",
-            "seconds": 40.4,
+            "seconds": 39.8,
             "repeats": 50,
             "parity": {
               "sah": 5.1693406222241833e-08,
@@ -1605,7 +1605,7 @@
           },
           "organic_7883f3408919459f9ad03647105bc292": {
             "dir": "05_time/organic_7883f3408919459f9ad03647105bc292",
-            "seconds": 26.1,
+            "seconds": 25.9,
             "repeats": 50,
             "parity": {
               "sah": 4.957994348409045e-08,
@@ -1619,7 +1619,7 @@
           },
           "architecture_845816d6493147fab7a884d74c22c69b": {
             "dir": "05_time/architecture_845816d6493147fab7a884d74c22c69b",
-            "seconds": 22.0,
+            "seconds": 21.3,
             "repeats": 50,
             "parity": {
               "sah": 5.449625617437448e-08,
@@ -1633,7 +1633,7 @@
           },
           "interior_229d686ed3c348808432d9093621eefd": {
             "dir": "05_time/interior_229d686ed3c348808432d9093621eefd",
-            "seconds": 18.9,
+            "seconds": 18.7,
             "repeats": 50,
             "parity": {
               "sah": 5.364127075857539e-08,
@@ -1647,7 +1647,7 @@
           },
           "interior_0e8bae18369349a69017bdc2d7c26c59": {
             "dir": "05_time/interior_0e8bae18369349a69017bdc2d7c26c59",
-            "seconds": 52.7,
+            "seconds": 52.4,
             "repeats": 50,
             "parity": {
               "sah": 5.3547063894043845e-08,
@@ -1661,7 +1661,7 @@
           },
           "interior_c58a848ec15f4179a6258bac5a922ed1": {
             "dir": "05_time/interior_c58a848ec15f4179a6258bac5a922ed1",
-            "seconds": 25.9,
+            "seconds": 26.1,
             "repeats": 50,
             "parity": {
               "sah": 5.0414123764497276e-08,
@@ -1675,7 +1675,7 @@
           },
           "clutter_ad2698caa032486d80d4484f18f7141c": {
             "dir": "05_time/clutter_ad2698caa032486d80d4484f18f7141c",
-            "seconds": 28.2,
+            "seconds": 28.1,
             "repeats": 50,
             "parity": {
               "sah": 5.5526229392199866e-08,
@@ -1689,7 +1689,7 @@
           },
           "clutter_a1bd2b1d94794464a8fe66763100fbda": {
             "dir": "05_time/clutter_a1bd2b1d94794464a8fe66763100fbda",
-            "seconds": 19.7,
+            "seconds": 19.4,
             "repeats": 50,
             "parity": {
               "sah": 5.1975186154962216e-08,
@@ -1703,7 +1703,7 @@
           },
           "clutter_1e670d29ab9f4415862722edc3ddd83c": {
             "dir": "05_time/clutter_1e670d29ab9f4415862722edc3ddd83c",
-            "seconds": 41.7,
+            "seconds": 40.4,
             "repeats": 50,
             "parity": {
               "sah": 5.3112694686774375e-08,
@@ -1731,7 +1731,7 @@
           },
           "thin_30a91150d5924ba9bc3789330e6ba9a9": {
             "dir": "05_time/thin_30a91150d5924ba9bc3789330e6ba9a9",
-            "seconds": 64.1,
+            "seconds": 63.4,
             "repeats": 50,
             "parity": {
               "sah": 5.3473826033823e-08,
@@ -1745,7 +1745,7 @@
           },
           "interior_c2651a434cff49e0a2e41a3828d38a89": {
             "dir": "05_time/interior_c2651a434cff49e0a2e41a3828d38a89",
-            "seconds": 40.5,
+            "seconds": 39.5,
             "repeats": 50,
             "parity": {
               "sah": 5.055512075635704e-08,
@@ -1759,7 +1759,7 @@
           },
           "thin_3f5b5430e2ff490885dc36133ca4dd18": {
             "dir": "05_time/thin_3f5b5430e2ff490885dc36133ca4dd18",
-            "seconds": 34.4,
+            "seconds": 34.7,
             "repeats": 50,
             "parity": {
               "sah": 5.182003071091401e-08,
@@ -1773,7 +1773,7 @@
           },
           "architecture_20ec027e13e84d74b82949dfe0765736": {
             "dir": "05_time/architecture_20ec027e13e84d74b82949dfe0765736",
-            "seconds": 23.1,
+            "seconds": 23.0,
             "repeats": 50,
             "parity": {
               "sah": 5.484918674802941e-08,
@@ -1787,7 +1787,7 @@
           },
           "architecture_71beaae082a44ee1b86d38ae0bfcb71b": {
             "dir": "05_time/architecture_71beaae082a44ee1b86d38ae0bfcb71b",
-            "seconds": 18.8,
+            "seconds": 18.9,
             "repeats": 50,
             "parity": {
               "sah": 5.4107765157240806e-08,
@@ -1801,7 +1801,7 @@
           },
           "clutter_f5b1e692c073474482962cb4d0b3420f": {
             "dir": "05_time/clutter_f5b1e692c073474482962cb4d0b3420f",
-            "seconds": 50.0,
+            "seconds": 50.4,
             "repeats": 50,
             "parity": {
               "sah": 5.529094937450907e-08,
@@ -1815,7 +1815,7 @@
           },
           "thin_a37b8b1b0b5a4ca8a84221364055f2bd": {
             "dir": "05_time/thin_a37b8b1b0b5a4ca8a84221364055f2bd",
-            "seconds": 61.4,
+            "seconds": 61.0,
             "repeats": 50,
             "parity": {
               "sah": 5.439128680784222e-08,
@@ -1829,7 +1829,7 @@
           },
           "organic_b76b73a65ec941588a232e64b311323a": {
             "dir": "05_time/organic_b76b73a65ec941588a232e64b311323a",
-            "seconds": 43.0,
+            "seconds": 44.1,
             "repeats": 50,
             "parity": {
               "sah": 5.150553961108528e-08,
@@ -1871,7 +1871,7 @@
           },
           "organic_1cbaa543782c4a23ba09c5535653065d": {
             "dir": "05_time/organic_1cbaa543782c4a23ba09c5535653065d",
-            "seconds": 33.0,
+            "seconds": 33.9,
             "repeats": 50,
             "parity": {
               "sah": 4.7844015860221134e-08,
@@ -1885,7 +1885,7 @@
           },
           "thin_15d9b4775e264e0a8c88eae320d3c60b": {
             "dir": "05_time/thin_15d9b4775e264e0a8c88eae320d3c60b",
-            "seconds": 63.0,
+            "seconds": 64.0,
             "repeats": 50,
             "parity": {
               "sah": 5.186174223403839e-08,
@@ -1899,7 +1899,7 @@
           },
           "thin_04692fcaa26d429ebedc2b647dc19507": {
             "dir": "05_time/thin_04692fcaa26d429ebedc2b647dc19507",
-            "seconds": 24.5,
+            "seconds": 25.8,
             "repeats": 50,
             "parity": {
               "sah": 5.071572428683169e-08,
@@ -1913,7 +1913,7 @@
           },
           "clutter_6a7665623afa428a9cbed7e9187cb86d": {
             "dir": "05_time/clutter_6a7665623afa428a9cbed7e9187cb86d",
-            "seconds": 58.1,
+            "seconds": 60.1,
             "repeats": 50,
             "parity": {
               "sah": 5.7522886787175764e-08,
@@ -1927,7 +1927,7 @@
           },
           "interior_f910a53a1f674b089d01d3b382efc6dc": {
             "dir": "05_time/interior_f910a53a1f674b089d01d3b382efc6dc",
-            "seconds": 45.1,
+            "seconds": 44.9,
             "repeats": 50,
             "parity": {
               "sah": 5.1395264266673735e-08,
@@ -1941,7 +1941,7 @@
           },
           "clutter_efda3efcc76648238e71f33fa56fad1e": {
             "dir": "05_time/clutter_efda3efcc76648238e71f33fa56fad1e",
-            "seconds": 45.8,
+            "seconds": 49.9,
             "repeats": 50,
             "parity": {
               "sah": 5.198737551559418e-08,
@@ -1955,7 +1955,7 @@
           },
           "organic_296e93b26e944102abf8f547a6fd68e3": {
             "dir": "05_time/organic_296e93b26e944102abf8f547a6fd68e3",
-            "seconds": 71.7,
+            "seconds": 80.9,
             "repeats": 50,
             "parity": {
               "sah": 5.108187339786241e-08,
@@ -1969,7 +1969,7 @@
           },
           "architecture_5f76ae90feec49138db773d634f5a8d5": {
             "dir": "05_time/architecture_5f76ae90feec49138db773d634f5a8d5",
-            "seconds": 32.0,
+            "seconds": 34.7,
             "repeats": 50,
             "parity": {
               "sah": 5.02929184964529e-08,
@@ -1983,7 +1983,7 @@
           },
           "clutter_8019ed6efcaf4425a7d8db0c3b2be78e": {
             "dir": "05_time/clutter_8019ed6efcaf4425a7d8db0c3b2be78e",
-            "seconds": 70.3,
+            "seconds": 74.8,
             "repeats": 50,
             "parity": {
               "sah": 5.5950914790159345e-08,
@@ -1997,7 +1997,7 @@
           },
           "interior_660b7c0022424891b548547bdd530ac9": {
             "dir": "05_time/interior_660b7c0022424891b548547bdd530ac9",
-            "seconds": 31.8,
+            "seconds": 33.0,
             "repeats": 50,
             "parity": {
               "sah": 5.4553759953890335e-08,
@@ -2011,59 +2011,59 @@
           }
         }
       },
-      "seconds": 1700.0,
+      "seconds": 1717.4,
       "metrics": {
-        "seconds_lowpoly_9275fe90ad264391b819e08274d3d1f4": 19.8,
-        "seconds_lowpoly_da4100e56b114cc6bacb5d4c4b85f188": 19.0,
+        "seconds_lowpoly_9275fe90ad264391b819e08274d3d1f4": 20.0,
+        "seconds_lowpoly_da4100e56b114cc6bacb5d4c4b85f188": 18.8,
         "seconds_lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593": 18.7,
         "seconds_lowpoly_671a58125ac94b628079c62c9149fd66": 8.3,
-        "seconds_lowpoly_9668b2004b8847b28232eab6d1f22068": 18.7,
-        "seconds_clutter_fa4a3b8dc76a45c2a4688ef6a8e23345": 29.5,
+        "seconds_lowpoly_9668b2004b8847b28232eab6d1f22068": 18.5,
+        "seconds_clutter_fa4a3b8dc76a45c2a4688ef6a8e23345": 29.4,
         "seconds_architecture_31ef4e67a388429398846816a0556d7e": 7.6,
         "seconds_interior_f53c680e22044541b7ddcb5f712de4d0": 14.3,
-        "seconds_lowpoly_d5f66e424c1d42f2883037e2bc87b0cc": 18.3,
-        "seconds_lowpoly_722cec53a18f40c89c574f92a7864cf2": 26.9,
-        "seconds_lowpoly_3de893a0f1504fb2b43c8d8ece0f060e": 16.6,
-        "seconds_architecture_62609419e7fc4ac78882bc1d1b5b78e9": 46.3,
-        "seconds_architecture_e5b1cdbc006f45928ed3b3d4b4043304": 15.2,
-        "seconds_organic_7a4b19a56ba04d9eb8687c645bdfaddc": 43.8,
-        "seconds_organic_5b4bf0763aee4e0485003526193bd5fb": 26.1,
-        "seconds_thin_c4809405c7f54c85aa3ed910a8f8b33d": 35.8,
-        "seconds_thin_5ee9cee1757041be80ee370e4ae264a3": 40.5,
-        "seconds_architecture_e593681fdc3240a6b30d3153aed9dfe0": 22.1,
-        "seconds_organic_6fb9ded6d2694346abd221051987707f": 40.4,
-        "seconds_organic_7883f3408919459f9ad03647105bc292": 26.1,
-        "seconds_architecture_845816d6493147fab7a884d74c22c69b": 22.0,
-        "seconds_interior_229d686ed3c348808432d9093621eefd": 18.9,
-        "seconds_interior_0e8bae18369349a69017bdc2d7c26c59": 52.7,
-        "seconds_interior_c58a848ec15f4179a6258bac5a922ed1": 25.9,
-        "seconds_clutter_ad2698caa032486d80d4484f18f7141c": 28.2,
-        "seconds_clutter_a1bd2b1d94794464a8fe66763100fbda": 19.7,
-        "seconds_clutter_1e670d29ab9f4415862722edc3ddd83c": 41.7,
+        "seconds_lowpoly_d5f66e424c1d42f2883037e2bc87b0cc": 18.2,
+        "seconds_lowpoly_722cec53a18f40c89c574f92a7864cf2": 26.8,
+        "seconds_lowpoly_3de893a0f1504fb2b43c8d8ece0f060e": 16.3,
+        "seconds_architecture_62609419e7fc4ac78882bc1d1b5b78e9": 45.4,
+        "seconds_architecture_e5b1cdbc006f45928ed3b3d4b4043304": 14.8,
+        "seconds_organic_7a4b19a56ba04d9eb8687c645bdfaddc": 42.8,
+        "seconds_organic_5b4bf0763aee4e0485003526193bd5fb": 25.8,
+        "seconds_thin_c4809405c7f54c85aa3ed910a8f8b33d": 35.3,
+        "seconds_thin_5ee9cee1757041be80ee370e4ae264a3": 39.6,
+        "seconds_architecture_e593681fdc3240a6b30d3153aed9dfe0": 21.7,
+        "seconds_organic_6fb9ded6d2694346abd221051987707f": 39.8,
+        "seconds_organic_7883f3408919459f9ad03647105bc292": 25.9,
+        "seconds_architecture_845816d6493147fab7a884d74c22c69b": 21.3,
+        "seconds_interior_229d686ed3c348808432d9093621eefd": 18.7,
+        "seconds_interior_0e8bae18369349a69017bdc2d7c26c59": 52.4,
+        "seconds_interior_c58a848ec15f4179a6258bac5a922ed1": 26.1,
+        "seconds_clutter_ad2698caa032486d80d4484f18f7141c": 28.1,
+        "seconds_clutter_a1bd2b1d94794464a8fe66763100fbda": 19.4,
+        "seconds_clutter_1e670d29ab9f4415862722edc3ddd83c": 40.4,
         "seconds_interior_8e13a866ee184bed95bb5b59ddee62cd": 27.8,
-        "seconds_thin_30a91150d5924ba9bc3789330e6ba9a9": 64.1,
-        "seconds_interior_c2651a434cff49e0a2e41a3828d38a89": 40.5,
-        "seconds_thin_3f5b5430e2ff490885dc36133ca4dd18": 34.4,
-        "seconds_architecture_20ec027e13e84d74b82949dfe0765736": 23.1,
-        "seconds_architecture_71beaae082a44ee1b86d38ae0bfcb71b": 18.8,
-        "seconds_clutter_f5b1e692c073474482962cb4d0b3420f": 50.0,
-        "seconds_thin_a37b8b1b0b5a4ca8a84221364055f2bd": 61.4,
-        "seconds_organic_b76b73a65ec941588a232e64b311323a": 43.0,
+        "seconds_thin_30a91150d5924ba9bc3789330e6ba9a9": 63.4,
+        "seconds_interior_c2651a434cff49e0a2e41a3828d38a89": 39.5,
+        "seconds_thin_3f5b5430e2ff490885dc36133ca4dd18": 34.7,
+        "seconds_architecture_20ec027e13e84d74b82949dfe0765736": 23.0,
+        "seconds_architecture_71beaae082a44ee1b86d38ae0bfcb71b": 18.9,
+        "seconds_clutter_f5b1e692c073474482962cb4d0b3420f": 50.4,
+        "seconds_thin_a37b8b1b0b5a4ca8a84221364055f2bd": 61.0,
+        "seconds_organic_b76b73a65ec941588a232e64b311323a": 44.1,
         "seconds_organic_ca3ca69b0fdf496dac1f9a9cfb830c90": 53.6,
         "seconds_thin_75243354e58948d2869ced9f019a600a": 104.4,
-        "seconds_organic_1cbaa543782c4a23ba09c5535653065d": 33.0,
-        "seconds_thin_15d9b4775e264e0a8c88eae320d3c60b": 63.0,
-        "seconds_thin_04692fcaa26d429ebedc2b647dc19507": 24.5,
-        "seconds_clutter_6a7665623afa428a9cbed7e9187cb86d": 58.1,
-        "seconds_interior_f910a53a1f674b089d01d3b382efc6dc": 45.1,
-        "seconds_clutter_efda3efcc76648238e71f33fa56fad1e": 45.8,
-        "seconds_organic_296e93b26e944102abf8f547a6fd68e3": 71.7,
-        "seconds_architecture_5f76ae90feec49138db773d634f5a8d5": 32.0,
-        "seconds_clutter_8019ed6efcaf4425a7d8db0c3b2be78e": 70.3,
-        "seconds_interior_660b7c0022424891b548547bdd530ac9": 31.8
+        "seconds_organic_1cbaa543782c4a23ba09c5535653065d": 33.9,
+        "seconds_thin_15d9b4775e264e0a8c88eae320d3c60b": 64.0,
+        "seconds_thin_04692fcaa26d429ebedc2b647dc19507": 25.8,
+        "seconds_clutter_6a7665623afa428a9cbed7e9187cb86d": 60.1,
+        "seconds_interior_f910a53a1f674b089d01d3b382efc6dc": 44.9,
+        "seconds_clutter_efda3efcc76648238e71f33fa56fad1e": 49.9,
+        "seconds_organic_296e93b26e944102abf8f547a6fd68e3": 80.9,
+        "seconds_architecture_5f76ae90feec49138db773d634f5a8d5": 34.7,
+        "seconds_clutter_8019ed6efcaf4425a7d8db0c3b2be78e": 74.8,
+        "seconds_interior_660b7c0022424891b548547bdd530ac9": 33.0
       },
       "code_sha256": "39821fd4d5f90f9c9d227aa5a358324dc1bfa0ee9c37b1f827b4b0743597c691",
-      "finished_utc": "2026-11-10T23:32:03+00:00",
+      "finished_utc": "2026-11-11T00:40:48+00:00",
       "binaries": [
         {
           "path": "build-variants/x80/bin/nosp_x80_timer.exe",

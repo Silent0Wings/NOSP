@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 81 suggests scenes gain most from idea 75's pick, but on 3-4 meshes per type, chosen because counted cost predicted a gain. This idea fetches 8 new meshes per type and asks, in time, whether each scene type's median gain against the default SAH beats the single-object median, with a CI that resamples meshes. The same statistic against plain bvh-index is reported.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **INCOMPLETE** (full run 2026-11-11).
 
 **Integrity check (2026-11-09):** not checked
 

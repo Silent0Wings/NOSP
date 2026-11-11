@@ -22,7 +22,7 @@ Decided by `GateSpec`: **every** `regime x seed`, minimum 6 unit(s).
 
 Baseline: idea 26's Model 5 on the same held-out runs, with its oracle schedule and best fixed tree reported.
 
-Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every regime x seed: pooled trace + swap cost of the selector schedule / pooled trace + swap cost of Model 5 on the held-out runs <= 0.99. Pre-check: Idea 26's Gate 1 must pass on the headline path.
+Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every regime x seed: pooled trace + swap cost of the selector schedule / pooled trace + swap cost of Model 5 on the held-out runs <= 0.99. Pre-check: Idea 26's Gate 1 must pass on the headline path.
 
 - **Folder:** [`playground/53_path_segment_swap_with_selector/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -33,7 +33,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: FAIL at the pre-check (full run 2026-11-06).** The flow reads idea 26's recorded Gate 1 and stops there, because idea 26 does not pass at the headline lambda. Everything after the pre-check is declared but not implemented, because the pre-check blocks it today; see [What is not built](#what-is-not-built). `--quick` proves the wiring only. The gate below is provisional: its thresholds await owner confirmation.
+**Owner note (2026-11-10, round 25):** Its gate thresholds were proposed by an agent and are accepted as run by the owner. Idea 53 was never really tested: its FAIL is inherited from idea 26's pre-check, which reads idea 26's recorded Gate 1, and idea 26 does not pass at the headline lambda. No new work is done here.
+
+**Status: FAIL at the pre-check (full run 2026-11-06).** The flow reads idea 26's recorded Gate 1 and stops there, because idea 26 does not pass at the headline lambda. Everything after the pre-check is declared but not implemented, because the pre-check blocks it today; see [What is not built](#what-is-not-built). `--quick` proves the wiring only. The gate below uses thresholds proposed by an agent and accepted as run by the owner.
 
 ## Idea
 
@@ -56,7 +58,7 @@ These points came from checking the proposal against the repository on 2026-11-0
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
+Thresholds were proposed by an agent and are accepted as run by the owner. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every regime x seed: pooled trace + swap cost of the selector schedule / pooled trace + swap cost of Model 5 on the held-out runs <= 0.99
 

@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `seed x split`, minimum 6 unit(s).
 
 Baseline: global best entrant (uniform-grid on the bunny, idea 14's definition) and the top-1 selector trained by this flow.
 
-Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed x split: pooled net rerank cost (estimate rays charged) / pooled global-best cost on the held-out views <= 0.985, and pooled net rerank cost / pooled top-1 selector cost <= 1.0. Pre-check: If charged oracle rerank (perfect choice, estimate charged) cannot reach 0.985, the flow ends FAIL.
+Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every seed x split: pooled net rerank cost (estimate rays charged) / pooled global-best cost on the held-out views <= 0.985, and pooled net rerank cost / pooled top-1 selector cost <= 1.0. Pre-check: If charged oracle rerank (perfect choice, estimate charged) cannot reach 0.985, the flow ends FAIL.
 
 - **Folder:** [`playground/44_per_view_selection_top_k_rerank/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -33,6 +33,8 @@ Note: Planned gate, in the plan and README before any result; the thresholds awa
 All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
+
+**Owner note (2026-11-10, round 25):** Its gate thresholds were proposed by an agent and are accepted as run by the owner.
 
 **Status: full run done 2026-11-07, FAIL (stopped at the pre-check).** The flow, unit tests and a quick smoke run were built on 2026-11-04. The result is in Results below.
 
@@ -62,7 +64,7 @@ These points came from checking the proposal against the repository on 2026-11-0
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation, so any verdict is provisional and says so in its detail. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
+Thresholds were proposed by an agent and are accepted as run by the owner. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed x split: pooled net rerank cost (estimate rays charged) / pooled global-best cost on the held-out views <= 0.985, and pooled net rerank cost / pooled top-1 selector cost <= 1.0
 

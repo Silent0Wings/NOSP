@@ -87,7 +87,7 @@ ctest --test-dir build -L pivb
 | `bench` | `pivb_bench`: all seven entrants on identical frames along four scripted paths. A parity miss is an `ERROR` | `02_bench/bench/`: `bench.csv`, `bench.json`, `bench.md`, `bench_timing.json` |
 | `gate` | the one deciding stage | `03_gate/reports/summary.md` |
 
-Full runs also copy the summary, CSVs and bucket files to `.ignore/benchmark_results/per_instance_view_bucket/`. That folder did not exist when the 2026-11-05 run was checked. Quick runs never publish.
+Full runs also copy the summary, CSVs and bucket files to a benchmark folder, `per_instance_view_bucket`, which is not in the repository. Quick runs never publish.
 
 The report states next to the verdict how to read it: E1 beating E0 but not C1 is a FAIL that points at one generally better tree; E1 within 1 % of C2 means the angle mapping adds nothing (`REVIEW`, never changes the verdict); a near-zero view-table ceiling means the mesh has no view dependence to exploit.
 

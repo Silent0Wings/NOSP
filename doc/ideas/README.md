@@ -4,7 +4,7 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 85 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 87 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
@@ -12,10 +12,10 @@ This index covers all 85 ideas. Project overview: [root README](../../README.md)
 |---|---|
 | PASS | 18 |
 | FAIL | 64 |
-| INCOMPLETE | 1 |
+| INCOMPLETE | 3 |
 | NOT RUN | 2 |
 
-**0 of the 83 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 85 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -107,7 +107,9 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 82 | [root_bvh_time_robust](../../playground/82_root_bvh_time_robust/README.md) | Idea 80's timing repeated under other arm-order seeds and ray densities. | **FAIL** (17/20 units) | OK | [folder](../../playground/82_root_bvh_time_robust/) | [plan](../../.ignore/implementation/plan_root_bvh_timing_sweep.md) |
 | 83 | [root_bvh_tree_library](../../playground/83_root_bvh_tree_library/README.md) | Idea 75's per-view pick from a library of 8 trees per mesh in place of 153, in time. | **PASS** (4/4 units) | not checked | [folder](../../playground/83_root_bvh_tree_library/) | [plan](../../.ignore/implementation/plan_root_bvh_tree_library.md) |
 | 84 | [root_bvh_low_ray_twins](../../playground/84_root_bvh_low_ray_twins/README.md) | Idea 75's pick at 32 rays per side with every tree timed as two copies, to explain idea 82's failures. | **PASS** (3/3 units) | not checked | [folder](../../playground/84_root_bvh_low_ray_twins/) | [plan](../../.ignore/implementation/plan_root_bvh_low_ray_twins.md) |
-| 85 | [root_bvh_scene_type](../../playground/85_root_bvh_scene_type/README.md) | Whether architecture, clutter and interior scenes gain more from idea 75's pick than single objects, on 48 new meshes. | Not run | not checked | [folder](../../playground/85_root_bvh_scene_type/) | [plan](../../.ignore/implementation/plan_root_bvh_scene_type.md) |
+| 85 | [root_bvh_scene_type](../../playground/85_root_bvh_scene_type/README.md) | Whether architecture, clutter and interior scenes gain more from idea 75's pick than single objects, on 48 new meshes. | **INCOMPLETE** | not checked | [folder](../../playground/85_root_bvh_scene_type/) | [plan](../../.ignore/implementation/plan_root_bvh_scene_type.md) |
+| 86 | [wide_bvh_cpu](../../playground/86_wide_bvh_cpu/README.md) | tinybvh's 8-wide CPU BVH against the default SAH tree in single-thread traversal time, on idea 72's nine meshes. | Not run | not checked | [folder](../../playground/86_wide_bvh_cpu/) | [plan](../../.ignore/implementation/plan_wide_bvh_cpu.md) |
+| 87 | [gpu_draw_culled_buckets](../../playground/87_gpu_draw_culled_buckets/README.md) | GPU draw time of idea 79's view-culled kept meshes on the RTX 3080, network arm against the back-face arm. | Not run | not checked | [folder](../../playground/87_gpu_draw_culled_buckets/) | [plan](../../.ignore/implementation/plan_gpu_draw_culled_buckets.md) |
 | 10 | [partitioner_gradient_whole_view](../../playground/10_partitioner_gradient_whole_view/README.md) | Variant A: the cell is the whole view. | **FAIL** (0/2 units) | REVIEW | [folder](../../playground/10_partitioner_gradient_whole_view/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_whole_view.md) |
 | 11 | [partitioner_gradient_mesh_chunks](../../playground/11_partitioner_gradient_mesh_chunks/README.md) | Variant B: each K x K x K mesh chunk picks its own structure. | **FAIL** (2/6 units) | OK | [folder](../../playground/11_partitioner_gradient_mesh_chunks/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_mesh_chunks.md) |
 | 12 | [partitioner_gradient_frustum_cells](../../playground/12_partitioner_gradient_frustum_cells/README.md) | Variant C: screen tiles times view-depth slices. | **FAIL** (0/24 units) | OK | [folder](../../playground/12_partitioner_gradient_frustum_cells/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_frustum_cells.md) |
@@ -155,7 +157,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 
 | # | Idea and document | What it tests | Status | Integrity | Folder | Plan |
 |---|---|---|---|---|---|---|
-| 79 | [view_culled_imposter_buckets](../../playground/79_view_culled_imposter_buckets/README.md) | Prebuilt partitions that leave out what a ball of far camera positions cannot see, swapped as the camera moves, with a network choosing what to remove. | Not run (smoke: PASS) | OK | [folder](../../playground/79_view_culled_imposter_buckets/) | [plan](../../.ignore/implementation/plan_view_culled_imposter_buckets.md) |
+| 79 | [view_culled_imposter_buckets](../../playground/79_view_culled_imposter_buckets/README.md) | Prebuilt partitions that leave out what a ball of far camera positions cannot see, swapped as the camera moves, with a network choosing what to remove. | **INCOMPLETE** | OK | [folder](../../playground/79_view_culled_imposter_buckets/) | [plan](../../.ignore/implementation/plan_view_culled_imposter_buckets.md) |
 | 27 | [svm_curved_occlusion_split](../../playground/27_svm_curved_occlusion_split/README.md) | A curved visibility surface instead of a planar near/far cut. | **FAIL** | REVIEW | [folder](../../playground/27_svm_curved_occlusion_split/) | [plan](../../.ignore/implementation/plan_svm_curved_occlusion_split.md) |
 | 33 | [gaussian_splat_view_culling](../../playground/33_gaussian_splat_view_culling/README.md) | Predict a per-view depth cutoff that skips hidden Gaussian splats. | **FAIL** (0/2 units) | REVIEW | [folder](../../playground/33_gaussian_splat_view_culling/) | [plan](../../.ignore/implementation/plan_gaussian_splat_view_culling.md) |
 

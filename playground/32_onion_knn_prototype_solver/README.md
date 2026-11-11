@@ -37,7 +37,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: full run done (2026-11-05), FAIL 0/6 units.** The gate was still pending owner confirmation when the run was made. The full result is in [Results](#results) below.
+**Owner note (2026-11-10, round 25):** The owner has confirmed the two readings of the path sentence given under Gate below (every path, and a path replay for every unit). Its path readings are confirmed as for idea 36.
+
+**Status: full run done (2026-11-05), FAIL 0/6 units.** The gate was pending owner confirmation when the run was made; the owner has since confirmed its two path readings (round 25, 2026-11-10). The full result is in [Results](#results) below.
 
 Smoke runs (`run_all.bat --quick`) prove the wiring only (PLAYGROUND_RULES rule 5).
 
@@ -70,7 +72,7 @@ Flat views (headroom < 0.5 %) are excluded from the precision and hit-rate crite
 
 **Missing radius-map baseline is INCOMPLETE.** If `nosp_validity_heatmap.exe` is not built, the flow still measures the paths (without `--radius-map`), writes the report, and ends INCOMPLETE (exit 3). The radius_map arm is the baseline of the path criteria, so it cannot be replaced by a constant or a stand-in.
 
-Owner confirmation was still pending when the full run was made (plan Stage 0 Item 1). Two readings of the path sentence were chosen for the declaration and are open for the owner:
+The owner has confirmed the two readings below (round 25, 2026-11-10), as for idea 36. They were chosen for the declaration:
 
 1. "on the scripted paths" is read as **every path** (a strict conjunction across the four paths), not the mean over paths.
 2. The path replay runs for **every unit** (each seed x split with its own thresholds), so that the gate is evaluated per unit. Idea 29 ran its paths on the first unit only.
@@ -86,7 +88,7 @@ Owner confirmation was still pending when the full run was made (plan Stage 0 It
 | 03 | `calibrate` | `nosp_knn_prototype signals --fold calib` at the gate k = 5, order seed 0. Then `calibrate_hit.py` (target 0.97, CP 95 %) writes `thresholds.json` (arm `knn_proto`), the precision / hit-rate curve (`curve.csv`, targets 0.90 - 0.99) and the chosen fit's stats. |
 | 04 | `heldout_cpp` | `nosp_knn_prototype heldout` per unit: live re-measurement of every test view on the real mesh, arms `knn_proto` (the hit rule), `nearest_proto` (1-NN Voronoi label, always hits) and `constant` (most frequent calib-fold bin). |
 | 05 | `paths` | `nosp_validity_heatmap` radius map on the dataset's mesh (anchors 64 / rays 32 full; 4 / 16 quick), when that binary is built. Then `nosp_knn_prototype paths` per unit with `--radius-map` (duration 10 s full, 1 s quick; rays 32 / 16). Arms `every_frame`, `knn_proto`, `constant`, `radius_map`. |
-| 06 | `gate` | The one deciding stage. Writes `06_gate/reports/knn_prototype_summary.md` and returns `ctx.decide_gate(GATE_SPEC.evaluate(rows, expected=...))`. Full runs also copy the summary and per-unit CSVs to `.ignore/benchmark_results/onion_knn_prototype_solver/`. Quick runs never publish. |
+| 06 | `gate` | The one deciding stage. Writes `06_gate/reports/knn_prototype_summary.md` and returns `ctx.decide_gate(GATE_SPEC.evaluate(rows, expected=...))`. Full runs also copy the summary and per-unit CSVs to a benchmark folder, `onion_knn_prototype_solver`, which is not in the repository. Quick runs never publish. |
 
 ### Calibration (`scripts/calibrate_hit.py`)
 
@@ -153,4 +155,4 @@ python -m pytest tests\playground\test_onion_knn_prototype_solver.py
 
 ## Results
 
-Full run, 2026-11-05: **FAIL, 0/6 units pass** (exit 4). The worst unit had a non-flat hit rate of 0.0 (limit 0.35), and the worst path skip gain was -80.33 pp (limit 10 pp). The summary is `playground/_output/32_onion_knn_prototype_solver/full/06_gate/reports/knn_prototype_summary.md`. The copy to `.ignore/benchmark_results/onion_knn_prototype_solver/` named in Stage 06 was not present when this was checked.
+Full run, 2026-11-05: **FAIL, 0/6 units pass** (exit 4). The worst unit had a non-flat hit rate of 0.0 (limit 0.35), and the worst path skip gain was -80.33 pp (limit 10 pp). The summary is `playground/_output/32_onion_knn_prototype_solver/full/06_gate/reports/knn_prototype_summary.md`. The benchmark copy named in Stage 06 is not in the repository.

@@ -31,6 +31,8 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
+**Owner note (2026-11-10, round 25):** The pooled gate is the one that counts. A configuration and workload passes when its pooled net oracle gain is 1 % or more; "at least one depth level" is not used, and the best level is reported only. The FAIL stands. Both pooled best figures are negative (W_ray -14.0 %, W_cull -77.2 %), so the FAIL holds under either reading.
+
 **Status: DONE — Gate 1 rows complete (24/24); verdict FAIL (exit 4), NOTHING TO LEARN.**
 Full run 2026-11-05: no (T, S, spacing) configuration reaches +1 % net oracle gain on any
 depth level of either workload. The decomposition's restarts and per-cell re-queries cost
@@ -56,7 +58,7 @@ tested in each of them.
 > and the same bucket**: one structure, whole bunny, no layout overhead (parent plan
 > §1.3). **PASS** when, in addition, at least one (configuration, workload) has a net
 > oracle gain `1 − C_oracle(restart + duplicate overhead charged) / C_globalBest`
-> ≥ 1 % on at least one depth level. A W_cull row of a configuration whose cell union
+> ≥ 1 % pooled over the depth levels (the verdict's reading; the best single level is reported and not gated). A W_cull row of a configuration whose cell union
 > misses objects of the full-frustum query is flagged `conservative-test mismatch`
 > and not ranked (plan §2 rule 2b). Otherwise **FAIL** (exit 4): every configuration
 > is NOTHING TO LEARN. Missing rows: INCOMPLETE (exit 3).

@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `seed x split`, minimum 6 unit(s).
 
 Baseline: best constant cell on the training views (eta 0) and the per-view oracle (eta 1); direct classifier reported.
 
-Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed x split: pooled eta of the surrogate's measured picks on the held-out views >= 0.5, and surrogate scoring is at least 100 times faster per candidate than build-and-trace. Pre-check: None.
+Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every seed x split: pooled eta of the surrogate's measured picks on the held-out views >= 0.5, and surrogate scoring is at least 100 times faster per candidate than build-and-trace. Pre-check: None.
 
 - **Folder:** [`playground/51_cost_model_distillation/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -33,6 +33,8 @@ Note: Planned gate, in the plan and README before any result; the thresholds awa
 All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
+
+**Owner note (2026-11-10, round 25):** Its gate thresholds were proposed by an agent and are accepted as run by the owner.
 
 **Status: full run done 2026-11-05, FAIL 2/6 units.** `run_all.bat` runs the whole flow. The result is in Results below. Quick runs prove the wiring and are never a result.
 
@@ -91,7 +93,7 @@ Added when the flow was built:
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
+Thresholds were proposed by an agent and are accepted as run by the owner. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed x split: pooled eta of the surrogate's measured picks on the held-out views >= 0.5, and surrogate scoring is at least 100 times faster per candidate than build-and-trace
 

@@ -22,7 +22,7 @@ Decided by `GateSpec`: **every** `seed`, minimum 3 unit(s).
 
 Baseline: fixed-depth recursive model at the same node cap.
 
-Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled adaptive-depth cost / pooled fixed-depth cost at equal total node count on the held-out views <= 0.98. Pre-check: Oracle stop policy gain >= 2 % at a node cap of 15.
+Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every seed: pooled adaptive-depth cost / pooled fixed-depth cost at equal total node count on the held-out views <= 0.98. Pre-check: Oracle stop policy gain >= 2 % at a node cap of 15.
 
 - **Folder:** [`playground/39_recursive_node_wise_adaptive_depth/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -33,7 +33,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: full run done (2026-11-05), FAIL at the pre-check ("nothing to learn").** The oracle stop policy gained 0.566 % at a node cap of 15 on training views, below the 2 % needed. The flow stopped there, so no model was trained and the adaptive vs fixed-depth gate was not measured. The flow was built 2026-11-04. Its gate is provisional, awaiting owner confirmation. Full result in [Results](#results) below.
+**Owner note (2026-11-10, round 25):** Its gate thresholds were proposed by an agent and are accepted as run by the owner. The pre-check could not pass as built: SAH completion caps the oracle at 1.94 % below SAH, under the 2 % bar. No new run is made.
+
+**Status: full run done (2026-11-05), FAIL at the pre-check ("nothing to learn").** The oracle stop policy gained 0.566 % at a node cap of 15 on training views, below the 2 % needed. The flow stopped there, so no model was trained and the adaptive vs fixed-depth gate was not measured. The flow was built 2026-11-04. Its gate thresholds were proposed by an agent and are accepted as run by the owner. Full result in [Results](#results) below.
 
 ## Idea
 
@@ -83,7 +85,7 @@ Views, rays, epochs and held-out views are the control's (idea 09): 240, 64, 60,
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here, in the plan, in `configs/budgets.json` and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
+Thresholds were proposed by an agent and are accepted as run by the owner. Declared here, in the plan, in `configs/budgets.json` and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed: pooled adaptive-depth cost / pooled fixed-depth cost at equal total node count on the held-out views <= 0.98
 

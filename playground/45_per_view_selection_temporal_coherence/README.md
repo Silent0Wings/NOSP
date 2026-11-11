@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `path`, minimum 3 unit(s).
 
 Baseline: the same selector with no penalty, trained by this flow, on the same held-out runs.
 
-Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every path: hysteresis switch count / raw selector switch count <= 0.5, and pooled hysteresis trace cost / pooled raw selector trace cost <= 1.005. Pre-check: If the raw selector switches on fewer than 5 % of frames, the flow ends FAIL "nothing to learn".
+Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every path: hysteresis switch count / raw selector switch count <= 0.5, and pooled hysteresis trace cost / pooled raw selector trace cost <= 1.005. Pre-check: If the raw selector switches on fewer than 5 % of frames, the flow ends FAIL "nothing to learn".
 
 - **Folder:** [`playground/45_per_view_selection_temporal_coherence/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -33,6 +33,8 @@ Note: Planned gate, in the plan and README before any result; the thresholds awa
 All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
+
+**Owner note (2026-11-10, round 25):** Its gate thresholds were proposed by an agent and are accepted as run by the owner. The pre-check could not pass as written: its 5 % switches-per-frame rule depends on frame density. A smooth path at 720 frames switches rarely, and the rate falls as frames are added for the same motion, while 117 to 190 switches per seed were available. No new run is made.
 
 **Status: full run done 2026-11-07, FAIL (stopped at the pre-check).** The flow, unit tests and a quick smoke run were built on 2026-11-04. The result is in Results below.
 
@@ -64,7 +66,7 @@ These points came from checking the proposal against the repository on 2026-11-0
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation, so any verdict is provisional and says so. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
+Thresholds were proposed by an agent and are accepted as run by the owner. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every path: hysteresis switch count / raw selector switch count <= 0.5, and pooled hysteresis trace cost / pooled raw selector trace cost <= 1.005
 

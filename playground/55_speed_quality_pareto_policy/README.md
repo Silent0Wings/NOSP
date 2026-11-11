@@ -22,7 +22,7 @@ Decided by `GateSpec`: **every** `budget`, minimum 3 unit(s).
 
 Baseline: the single structure that fits each budget with the lowest measured time on the same held-out views.
 
-Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every budget: pooled policy time / pooled time of the best single structure within that budget on the held-out views <= 0.985. Pre-check: If the front has one point on more than 95 % of views at every residency, the flow ends FAIL "nothing to learn".
+Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every budget: pooled policy time / pooled time of the best single structure within that budget on the held-out views <= 0.985. Pre-check: If the front has one point on more than 95 % of views at every residency, the flow ends FAIL "nothing to learn".
 
 - **Folder:** [`playground/55_speed_quality_pareto_policy/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -33,7 +33,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: FAIL 0/3 (full run 2026-11-08, on a valid timing).** The policy / best single structure ratio was 1.00045 at each of the three budgets, and the gate needs <= 0.985. The verdict still marks the gate's thresholds provisional.
+**Owner note (2026-11-10, round 25):** Its gate thresholds were proposed by an agent and are accepted as run by the owner. The FAIL stands; this is a note only. A train-best baseline, the single structure chosen on training views rather than on the held-out views as here, would give about 0.92 on the cap, which would pass the 0.985 bar. No verdict changes.
+
+**Status: FAIL 0/3 (full run 2026-11-08, on a valid timing).** The policy / best single structure ratio was 1.00045 at each of the three budgets, and the gate needs <= 0.985. The gate's thresholds were proposed by an agent and are accepted as run by the owner.
 
 **Outcome (2026-11-08, passing-ideas review):** old verdict FAIL 0/3 -> new verdict **FAIL 0/3**, on a valid timing. The policy / best single structure ratio was 1.00045 at each of the 3 budgets, and the gate needs <= 0.985. Details: `.ignore/review/passing_ideas_2026-11-07.md`.
 
@@ -86,7 +88,7 @@ How the gate reads, for the owner to confirm:
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
+Thresholds were proposed by an agent and are accepted as run by the owner. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every budget: pooled policy time / pooled time of the best single structure within that budget on the held-out views <= 0.985
 

@@ -36,7 +36,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: full run 2026-11-05, FAIL (exit 4).** Gate D was built on 2026-11-04. It clears on neither workload, so the flow stops before training, as designed. W_ray: 0 of 6 depth levels reach 1 % (pooled 0.000 %). W_cull: 1 of 6 levels reaches 1 % (best level 6.345 %, pooled 1.058 %), and Gate D needs two. The stages after Gate D are declared but not built; see [What is not built](#what-is-not-built). `--quick` proves the wiring only. The gate below is provisional: the owner has not confirmed it.
+**Owner note (2026-11-10, round 25):** Its gate thresholds were proposed by an agent and are accepted as run by the owner.
+
+**Status: full run 2026-11-05, FAIL (exit 4).** Gate D was built on 2026-11-04. It clears on neither workload, so the flow stops before training, as designed. W_ray: 0 of 6 depth levels reach 1 % (pooled 0.000 %). W_cull: 1 of 6 levels reaches 1 % (best level 6.345 %, pooled 1.058 %), and Gate D needs two. The stages after Gate D are declared but not built; see [What is not built](#what-is-not-built). `--quick` proves the wiring only. Its gate thresholds were proposed by an agent and are accepted as run by the owner.
 
 ## Idea
 
@@ -48,7 +50,7 @@ Phase 2 of the partitioner gradient. Phase 1 holds each structure at one build s
 
 ## Gate (declared before any result; rule 4)
 
-Numbers from plan section 5, awaiting owner confirmation. Declared here and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
+Numbers from plan section 5, proposed by an agent and accepted as run by the owner. Declared here and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed x split: Model 5's pooled realized cost on the held-out poses, on the pruned pair subset at the knee with its memory stated, is at least 0.5 % below both Phase 1 Model 4 and Model 4 at the best fixed rungs, with <= 1 switch per cell on the jitter path and inference < 0.1 ms on CPU. Pre-check (Gate D): depth is worth learning only if 1 - C(a)/C(b) >= 1 % on >= 2 depth levels of a workload; if neither workload clears it, fixed per-algorithm best rungs suffice and the flow ends FAIL before training
 

@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `seed`, minimum 3 unit(s).
 
 Baseline: idea 09's recipe and the longest-axis heuristic.
 
-Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled H1 (fixed root + node-wise below) cost / pooled H0 (fully node-wise) cost on the held-out views <= 1.0, and pooled H1 cost / pooled depth-2 heuristic cost < 1.0. Pre-check: None.
+Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every seed: pooled H1 (fixed root + node-wise below) cost / pooled H0 (fully node-wise) cost on the held-out views <= 1.0, and pooled H1 cost / pooled depth-2 heuristic cost < 1.0. Pre-check: None.
 
 - **Folder:** [`playground/47_hybrid_global_local_split/`](./)
 - **Graduated:** [`winning_ideas/47_hybrid_global_local_split/`](../../winning_ideas/47_hybrid_global_local_split/GRADUATION.md), a frozen copy with its full-run data
@@ -34,6 +34,8 @@ Note: Planned gate, in the plan and README before any result; the thresholds awa
 All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
+
+**Owner note (2026-11-10, round 25):** Its gate thresholds were proposed by an agent and are accepted as run by the owner. The owner confirmed this gate before the full run (owner decisions, 2026-11-05).
 
 **Status: full run done 2026-11-07, PASS 3/3 units.** The flow and the tests were built on 2026-11-04, and a `--quick` run proved the wiring. The result is in Results below and in the review.
 
