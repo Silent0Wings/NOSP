@@ -743,3 +743,4 @@ Asked as multiple choice; the choice is the owner's.
 1. **Idea 87 stays INCOMPLETE, recorded BLOCKED;** it is not re-run. The A/A control failed on 33 of 35 meshes because one GPU draw per timer query is too short for a 0.5 % control. The owner started this run without a quiet window ("start now").
 2. **Follow-up idea `gpu-draw-batched`:** idea 87's question with N repeated draws per timer query and more rounds; its gate is asked before any code.
 3. The owner was told to switch the power plan back to Performance before the next timed run.
+4. **Goal close (2026-11-11):** the owner accepts idea 87 as BLOCKED, which closes step 3; the goal is done, and `gpu-draw-batched` starts next session.
