@@ -4,7 +4,10 @@ Paused by the owner on 2026-11-10. Read this first, then decide nothing until th
 
 ## Latest (2026-11-10, evening): the full run, and what comes next
 
-- **Full run: INCOMPLETE at the `prepare` stage**, before any label, training or measure (`playgroundun_measured.bat 79_view_culled_imposter_buckets`). Only 3 of idea 72's 9 meshes have at least 50 % of their triangles in closed components: high_depth_complexity, elongated_diagonal and curved_torus, all 1.0. The others read 0.0 (ellipsoid_cluster, suzane_lvl_1, bunny, dragon_res4, dragon_res3) or 0.11 (crytek_sponza). The floor is 5, and the meshes fix this, so a re-run cannot change it. Recorded in plan section 11 and the backlog.
+Owner round 34 (2026-11-10): idea 79 stays INCOMPLETE and continues through the new idea `view-culled-closed-meshes` (gate and mesh source still to ask); the hit_rays read per far shell for `x79-far-shell-ray-grid` moves to that idea's full run.
+
+- **Full run: INCOMPLETE at the `prepare` stage**, before any label, training or measure (`playground
+un_measured.bat 79_view_culled_imposter_buckets`). Only 3 of idea 72's 9 meshes have at least 50 % of their triangles in closed components: high_depth_complexity, elongated_diagonal and curved_torus, all 1.0. The others read 0.0 (ellipsoid_cluster, suzane_lvl_1, bunny, dragon_res4, dragon_res3) or 0.11 (crytek_sponza). The floor is 5, and the meshes fix this, so a re-run cannot change it. Recorded in plan section 11 and the backlog.
 - `x79-far-shell-ray-grid` stays open: the measure stage was not reached.
 - **Owner round 32:** a new idea, `view-culled-closed-meshes`, runs this recipe on a mesh set chosen for closed surfaces; its gate and mesh source are asked before any code. Idea 79's own gate does not change.
 - **Owner rounds 30 and 31:** idea 87 (`playground/87_gpu_draw_culled_buckets/`) measures the GPU side: draw time of the kept meshes on the RTX 3080, network arm against the back-face arm. Built and audited; it needs the closed-mesh idea's masks.

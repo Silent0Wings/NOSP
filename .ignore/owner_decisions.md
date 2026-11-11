@@ -699,3 +699,13 @@ Asked as multiple choice after a diagnosis; the choice is the owner's. The run h
 
 1. **Rule:** at most 1 differing ray in 10,000 per arm and mesh, every one counted and reported. More stops the run. The gate does not change. [ambigious] [need revision] Read by the main session as: at most one differing ray on any view (one ray is 1 in 4,096 of a view, more than the share), and at most 1e-4 of the arm's rays over the mesh's 216 views.
 2. The full run is repeated, which an ERROR allows.
+
+## Owner decisions, round 34 (2026-11-10): after the goal's runs, what remains
+
+Asked as multiple choice; the choices are the owner's.
+
+1. **Idea 79:** continue through the new closed-mesh idea (`view-culled-closed-meshes`). Idea 79 stays INCOMPLETE; the hit_rays read per far shell (`x79-far-shell-ray-grid`) moves to that idea's full run, because idea 79's measure stage never ran.
+2. **Gate of `scene-type-pooled-control`:** one A/A control pooled over each category's meshes, with half-width at most 0.5 % and ratio within 0.25 % of 1; the root split is gated against the default SAH per category, as in idea 85. [ambigious] [need revision] The looser per-mesh limit from round 32 is read as reported, not gated.
+3. **Idea 75's graduation:** keep waiting for the scene-type verdict.
+4. **Push:** not yet.
+5. **Goal close (2026-11-10):** the owner accepts the goal as done, with idea 79's hit_rays read per far shell moved to `view-culled-closed-meshes`, and asked for the five edited files to be committed, title only, no push.
