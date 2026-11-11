@@ -4,18 +4,17 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 87 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 89 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
 | PASS | 19 |
-| FAIL | 64 |
-| INCOMPLETE | 3 |
-| NOT RUN | 1 |
+| FAIL | 66 |
+| INCOMPLETE | 4 |
 
-**0 of the 86 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 89 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -98,18 +97,18 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 72 | [baseline_panel](../../playground/72_baseline_panel/README.md) | Measures a panel of partitioners, LBVH included, on ten varied meshes on the same views and rays. | **PASS** (9/9 units) | REVIEW | [folder](../../playground/72_baseline_panel/) | [plan](../../.ignore/implementation/plan_baseline_panel.md) |
 | 73 | [direction_distance_table](../../playground/73_direction_distance_table/README.md) | A camera table keyed by direction and distance band, chosen by pooled cost, with no model. | **FAIL** (8/9 units) | REVIEW | [folder](../../playground/73_direction_distance_table/) | [plan](../../.ignore/implementation/plan_enhance_top_ideas.md) |
 | 74 | [averaged_soft_classifier](../../playground/74_averaged_soft_classifier/README.md) | Idea 56's classifier retrained on costs averaged over ray grids, with soft targets and a fallback to the best fixed plane. | **FAIL** (8/9 units) | REVIEW | [folder](../../playground/74_averaged_soft_classifier/) | [plan](../../.ignore/implementation/plan_enhance_top_ideas.md) |
-| 75 | [root_split_bvh_index](../../playground/75_root_split_bvh_index/README.md) | A root split chosen per view, with bvh-index subtrees below it, counted on all 153 planes. | **PASS** (9/9 units) | OK | [folder](../../playground/75_root_split_bvh_index/) | [plan](../../.ignore/implementation/plan_enhance_top_ideas.md) |
+| 75 | [root_split_bvh_index](../../playground/75_root_split_bvh_index/README.md) | A root split chosen per view, with bvh-index subtrees below it, counted on all 153 planes. | **PASS** (9/9 units), [graduated](../../winning_ideas/75_root_split_bvh_index/GRADUATION.md) | OK | [folder](../../playground/75_root_split_bvh_index/) | [plan](../../.ignore/implementation/plan_enhance_top_ideas.md) |
 | 76 | [fair_knn_lookup](../../playground/76_fair_knn_lookup/README.md) | A nearest-neighbour lookup over measured cost vectors, compared directly with the classifier, with no model. | **FAIL** (8/9 units) | REVIEW | [folder](../../playground/76_fair_knn_lookup/) | [plan](../../.ignore/implementation/plan_enhance_top_ideas.md) |
 | 77 | [root_bvh_timing](../../playground/77_root_bvh_timing/README.md) | Measured traversal time of idea 75's root split over bvh-index, against the default SAH and plain bvh-index. | **PASS** (4/4 units) | OK | [folder](../../playground/77_root_bvh_timing/) | [plan](../../.ignore/implementation/plan_root_bvh_timing.md) |
 | 78 | [root_bvh_wider_meshes](../../playground/78_root_bvh_wider_meshes/README.md) | Idea 75's recipe re-tested on 24 Objaverse meshes and one uneven-detail scene, under the stricter win bar. | **FAIL** (20/25 units) | REVIEW | [folder](../../playground/78_root_bvh_wider_meshes/) | [plan](../../.ignore/implementation/plan_root_bvh_wider_meshes.md) |
 | 80 | [root_bvh_retime](../../playground/80_root_bvh_retime/README.md) | Idea 75's traversal time measured again, with every arm on its own tree copy and a clean A/A control. | **PASS** (4/4 units) | OK | [folder](../../playground/80_root_bvh_retime/) | [plan](../../.ignore/implementation/plan_root_bvh_retime.md) |
-| 81 | [root_bvh_time_wider](../../playground/81_root_bvh_time_wider/README.md) | Idea 75's traversal time on 26 more meshes where counted cost predicted a gain. | **PASS** (26/26 units) | OK | [folder](../../playground/81_root_bvh_time_wider/) | [plan](../../.ignore/implementation/plan_root_bvh_timing_sweep.md) |
+| 81 | [root_bvh_time_wider](../../playground/81_root_bvh_time_wider/README.md) | Idea 75's traversal time on 26 more meshes where counted cost predicted a gain. | **PASS** (26/26 units), [graduated](../../winning_ideas/81_root_bvh_time_wider/GRADUATION.md) | OK | [folder](../../playground/81_root_bvh_time_wider/) | [plan](../../.ignore/implementation/plan_root_bvh_timing_sweep.md) |
 | 82 | [root_bvh_time_robust](../../playground/82_root_bvh_time_robust/README.md) | Idea 80's timing repeated under other arm-order seeds and ray densities. | **FAIL** (17/20 units) | OK | [folder](../../playground/82_root_bvh_time_robust/) | [plan](../../.ignore/implementation/plan_root_bvh_timing_sweep.md) |
 | 83 | [root_bvh_tree_library](../../playground/83_root_bvh_tree_library/README.md) | Idea 75's per-view pick from a library of 8 trees per mesh in place of 153, in time. | **PASS** (4/4 units) | not checked | [folder](../../playground/83_root_bvh_tree_library/) | [plan](../../.ignore/implementation/plan_root_bvh_tree_library.md) |
 | 84 | [root_bvh_low_ray_twins](../../playground/84_root_bvh_low_ray_twins/README.md) | Idea 75's pick at 32 rays per side with every tree timed as two copies, to explain idea 82's failures. | **PASS** (3/3 units) | not checked | [folder](../../playground/84_root_bvh_low_ray_twins/) | [plan](../../.ignore/implementation/plan_root_bvh_low_ray_twins.md) |
 | 85 | [root_bvh_scene_type](../../playground/85_root_bvh_scene_type/README.md) | Whether architecture, clutter and interior scenes gain more from idea 75's pick than single objects, on 48 new meshes. | **INCOMPLETE** | not checked | [folder](../../playground/85_root_bvh_scene_type/) | [plan](../../.ignore/implementation/plan_root_bvh_scene_type.md) |
 | 86 | [wide_bvh_cpu](../../playground/86_wide_bvh_cpu/README.md) | tinybvh's 8-wide CPU BVH against the default SAH tree in single-thread traversal time, on idea 72's nine meshes. | **PASS** (9/9 units) | not checked | [folder](../../playground/86_wide_bvh_cpu/) | [plan](../../.ignore/implementation/plan_wide_bvh_cpu.md) |
-| 87 | [gpu_draw_culled_buckets](../../playground/87_gpu_draw_culled_buckets/README.md) | GPU draw time of idea 79's view-culled kept meshes on the RTX 3080, network arm against the back-face arm. | Not run | not checked | [folder](../../playground/87_gpu_draw_culled_buckets/) | [plan](../../.ignore/implementation/plan_gpu_draw_culled_buckets.md) |
+| 87 | [gpu_draw_culled_buckets](../../playground/87_gpu_draw_culled_buckets/README.md) | GPU draw time of idea 79's view-culled kept meshes on the RTX 3080, network arm against the back-face arm. | **INCOMPLETE** | not checked | [folder](../../playground/87_gpu_draw_culled_buckets/) | [plan](../../.ignore/implementation/plan_gpu_draw_culled_buckets.md) |
 | 10 | [partitioner_gradient_whole_view](../../playground/10_partitioner_gradient_whole_view/README.md) | Variant A: the cell is the whole view. | **FAIL** (0/2 units) | REVIEW | [folder](../../playground/10_partitioner_gradient_whole_view/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_whole_view.md) |
 | 11 | [partitioner_gradient_mesh_chunks](../../playground/11_partitioner_gradient_mesh_chunks/README.md) | Variant B: each K x K x K mesh chunk picks its own structure. | **FAIL** (2/6 units) | OK | [folder](../../playground/11_partitioner_gradient_mesh_chunks/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_mesh_chunks.md) |
 | 12 | [partitioner_gradient_frustum_cells](../../playground/12_partitioner_gradient_frustum_cells/README.md) | Variant C: screen tiles times view-depth slices. | **FAIL** (0/24 units) | OK | [folder](../../playground/12_partitioner_gradient_frustum_cells/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_frustum_cells.md) |
@@ -123,6 +122,7 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 51 | [cost_model_distillation](../../playground/51_cost_model_distillation/README.md) | A small network that predicts measured cost, used only to rank candidates. | **FAIL** (2/6 units) | REVIEW | [folder](../../playground/51_cost_model_distillation/) | [plan](../../.ignore/implementation/plan_cost_model_distillation.md) |
 | 52 | [frustum_cell_node_wise](../../playground/52_frustum_cell_node_wise/README.md) | Let each frustum cell choose its own split depth, if overhead leaves any room. | **FAIL** | REVIEW | [folder](../../playground/52_frustum_cell_node_wise/) | [plan](../../.ignore/implementation/plan_frustum_cell_node_wise.md) |
 | 55 | [speed_quality_pareto_policy](../../playground/55_speed_quality_pareto_policy/README.md) | Keep a build-versus-traversal Pareto set per view and pick by a runtime budget. | **FAIL** (0/3 units) | REVIEW | [folder](../../playground/55_speed_quality_pareto_policy/) | [plan](../../.ignore/implementation/plan_speed_quality_pareto_policy.md) |
+| 88 | [scene_type_pooled_control](../../playground/88_scene_type_pooled_control/README.md) | Idea 85's scene-type question on its recorded picks, re-timed, with one A/A control per type instead of 48 per-mesh controls. | **FAIL** (0/3 units) | not checked | [folder](../../playground/88_scene_type_pooled_control/) | [plan](../../.ignore/implementation/plan_scene_type_pooled_control.md) |
 
 ## kNN and the onion
 
@@ -160,6 +160,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 79 | [view_culled_imposter_buckets](../../playground/79_view_culled_imposter_buckets/README.md) | Prebuilt partitions that leave out what a ball of far camera positions cannot see, swapped as the camera moves, with a network choosing what to remove. | **INCOMPLETE** | OK | [folder](../../playground/79_view_culled_imposter_buckets/) | [plan](../../.ignore/implementation/plan_view_culled_imposter_buckets.md) |
 | 27 | [svm_curved_occlusion_split](../../playground/27_svm_curved_occlusion_split/README.md) | A curved visibility surface instead of a planar near/far cut. | **FAIL** | REVIEW | [folder](../../playground/27_svm_curved_occlusion_split/) | [plan](../../.ignore/implementation/plan_svm_curved_occlusion_split.md) |
 | 33 | [gaussian_splat_view_culling](../../playground/33_gaussian_splat_view_culling/README.md) | Predict a per-view depth cutoff that skips hidden Gaussian splats. | **FAIL** (0/2 units) | REVIEW | [folder](../../playground/33_gaussian_splat_view_culling/) | [plan](../../.ignore/implementation/plan_gaussian_splat_view_culling.md) |
+| 89 | [view_culled_closed_meshes](../../playground/89_view_culled_closed_meshes/README.md) | Idea 79's view-culled buckets on every closed mesh already on disk, so the network arm finally meets exact back-face culling. | **FAIL** (24/35 units) | not checked | [folder](../../playground/89_view_culled_closed_meshes/) | [plan](../../.ignore/implementation/plan_view_culled_closed_meshes.md) |
 
 ## Keeping this current
 

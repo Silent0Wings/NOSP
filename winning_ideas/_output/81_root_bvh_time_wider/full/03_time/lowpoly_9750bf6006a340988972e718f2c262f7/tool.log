@@ -1,0 +1,24 @@
+nosp_x80_timer: 864 rows over 216 views, 13.3 s, power 1 -> 1 -> C:\Users\Gica\Github_Clones\NOSP-\playground\_output\81_root_bvh_time_wider\full\03_time\lowpoly_9750bf6006a340988972e718f2c262f7\timing.csv
+[x80_timer] 576 triangles, 216 views, 64x64 rays, warmup 20, repeats 50, bucket 4
+[x80_timer] views done 10 / 216
+[x80_timer] views done 20 / 216
+[x80_timer] views done 30 / 216
+[x80_timer] views done 40 / 216
+[x80_timer] views done 50 / 216
+[x80_timer] views done 60 / 216
+[x80_timer] views done 70 / 216
+[x80_timer] views done 80 / 216
+[x80_timer] views done 90 / 216
+[x80_timer] views done 100 / 216
+[x80_timer] views done 110 / 216
+[x80_timer] views done 120 / 216
+[x80_timer] views done 130 / 216
+[x80_timer] views done 140 / 216
+[x80_timer] views done 150 / 216
+[x80_timer] views done 160 / 216
+[x80_timer] views done 170 / 216
+[x80_timer] views done 180 / 216
+[x80_timer] views done 190 / 216
+[x80_timer] views done 200 / 216
+[x80_timer] views done 210 / 216
+[x80_timer] views done 216 / 216

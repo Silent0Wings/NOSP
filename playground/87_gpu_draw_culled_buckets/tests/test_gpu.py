@@ -61,7 +61,8 @@ def test_config_values_are_the_plans():
     assert (c["aa_half_width_max"], c["aa_ratio_max"], c["min_free_gb"], c["min_meshes"]) == (0.005, 0.0025, 5, 5)
     assert c["seeds"] == [1337, 2024, 7] and c["quick_seeds"] == [1337]
     assert c["renderer_required"] == "RTX 3080"
-    assert c["idea79_output"] == "playground/_output/79_view_culled_imposter_buckets/full"
+    assert c["source_output"] == "playground/_output/89_view_culled_closed_meshes/full"
+    assert all(len(c["pins"][k]) == 64 for k in (c["mesh_adapter"], c["mesh_table"]))
 
 
 def test_params_full_and_quick():

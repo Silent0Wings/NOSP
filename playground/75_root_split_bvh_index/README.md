@@ -27,6 +27,7 @@ Baseline: default SAH tree, counted on the same cap views and rays; the panel me
 Note: Declared by the owner on 2026-11-09 (owner_decisions.md, round 15) before any code or run: round 14's win bar, on idea 72's nine meshes. Counted cost only; nothing is timed.
 
 - **Folder:** [`playground/75_root_split_bvh_index/`](./)
+- **Graduated:** [`winning_ideas/75_root_split_bvh_index/`](../../winning_ideas/75_root_split_bvh_index/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_enhance_top_ideas.md`](../../.ignore/implementation/plan_enhance_top_ideas.md)
 - **Backlog:** `enhance-top-ideas` in `.ignore/todo/todo.md`

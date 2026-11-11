@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 79 builds culling into the partition and measures it in ray cost. This idea measures the GPU side: per far cap view it draws the kept mesh of idea 79's network arm and of its exact back-face arm with raylib, timed by OpenGL timer queries on the RTX 3080, with an A/A control of two uploads of the full mesh. It needs idea 79's full run for its masks.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **INCOMPLETE** (full run 2026-11-11).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every gated mesh of idea 79's full run, at least 5 meshes, taking the worst of 3 seeds: on idea 79's held-out far cap views (cap_holdout at distance shells 2, 4 and 8), pooled median GPU draw time on the RTX 3080 of the kept mesh of idea 79's network arm / pooled median GPU draw time of the kept mesh of its exact back-face arm < 1, and the upper end of its 95 % bootstrap CI over whole directions < 1, with two draws of one mesh never timed back to back. An A/A control of two separate uploads of the full mesh must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1 on every gated mesh; if it does not, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED.
+> for every gated mesh of idea 89's full run, at least 5 meshes, taking the worst of 3 seeds: on idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8), pooled median GPU draw time on the RTX 3080 of the kept mesh of idea 89's network arm / pooled median GPU draw time of the kept mesh of its exact back-face arm < 1, and the upper end of its 95 % bootstrap CI over whole directions < 1, with two draws of one mesh never timed back to back. An A/A control of two separate uploads of the full mesh must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1 on every gated mesh; if it does not, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED.
 
 Decided by `GateSpec`: **every** `mesh`, minimum 5 unit(s).
 
@@ -36,7 +36,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 ## Status
 
-Built, never run. The flow is written and its pure rules are tested, but nothing has been executed: no build, no test run, no timing. The full run needs idea 79's full run first (its `state.json`, `verdict.json` and trained masks under `playground/_output/79_view_culled_imposter_buckets/full/`), and it needs the RTX 3080 laptop on AC power with a quiet machine. Until then the flow ends INCOMPLETE.
+INCOMPLETE, recorded BLOCKED (full run 2026-11-11, on idea 89's 35 gated meshes by owner round 37). The A/A control (two uploads of the full mesh) failed on 33 of 35 meshes, with CI half-widths up to 5.6 % against 0.5 %: one GPU draw per timer query lasts microseconds, too short for a 0.5 % control, and the run was also under foreign load in the 'Turbo' power plan. No gate is read. The network-against-back-face figures (0.19 to 1.00) are not a result. Owner round 38 moves the question to a follow-up idea that times batched draws (`gpu-draw-batched`).
 
 ## Idea
 

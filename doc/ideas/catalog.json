@@ -377,7 +377,7 @@
       "gate_note": "Declared by the owner on 2026-11-09 (owner_decisions.md, round 15) before any code or run: round 14's win bar, on idea 72's nine meshes. Counted cost only; nothing is timed."
     },
     {
-      "id": "75_root_split_bvh_index", "family": "gradient",
+      "id": "75_root_split_bvh_index", "graduated": "winning_ideas/75_root_split_bvh_index/", "family": "gradient",
       "one_line": "A root split chosen per view, with bvh-index subtrees below it, counted on all 153 planes.",
       "abstract": "Our root-split gains were measured against a SAH tree that bvh-index already beats on most meshes. This idea builds two bvh-index subtrees on either side of each of 153 axis planes, joins them under a root, counts every joined tree on every view, and picks a root per view with a nearest-neighbour lookup trained on those joined-tree costs, against plain bvh-index and the panel on nine meshes.",
       "plans": ["plan_enhance_top_ideas.md"],
@@ -425,7 +425,7 @@
       "gate_note": "Declared by the owner on 2026-11-09 (owner_decisions.md, round 18) before any code or run. Timing needs a quiet machine: a noisy or biased A/A control ends the run as INCOMPLETE."
     },
     {
-      "id": "81_root_bvh_time_wider", "family": "gradient",
+      "id": "81_root_bvh_time_wider", "graduated": "winning_ideas/81_root_bvh_time_wider/", "family": "gradient",
       "one_line": "Idea 75's traversal time on 26 more meshes where counted cost predicted a gain.",
       "abstract": "Ideas 77 and 80 timed four meshes. This idea times the other meshes of ideas 75 and 78 whose recorded counted cost is below 0.98 of the default SAH, including architecture, interior and clutter scenes, to see whether the counted gain carries into real time.",
       "plans": ["plan_root_bvh_timing_sweep.md"],
@@ -688,6 +688,22 @@
       "abstract": "A static splat scene is rendered front to back, and many splats behind solid content are processed and then never change the image. For each pose there is a depth cutoff beyond which splats do not matter, within 40 dB PSNR against the unculled render. A cheap predictor from pose to cutoff keeps those splats out of projection, tile duplication and sorting, and the deployed ONNX is what gets scored.",
       "plans": ["plan_gaussian_splat_view_culling.md"],
       "backlog": ["gaussian-splat-view-culling"]
+    },
+    {
+      "id": "88_scene_type_pooled_control", "family": "gradient",
+      "one_line": "Idea 85's scene-type question on its recorded picks, re-timed, with one A/A control per type instead of 48 per-mesh controls.",
+      "abstract": "Idea 85 ended INCOMPLETE four times because, with 48 per-mesh A/A controls, a few failed by chance in every timing, on different meshes. This idea re-times idea 85's recorded picks on all 48 meshes and checks one control per type, the median of its 8 meshes' A/A ratios with a CI over meshes, before asking idea 85's question unchanged: does each scene type's median gain against the default SAH beat the single-object median.",
+      "plans": ["plan_scene_type_pooled_control.md"],
+      "backlog": ["scene-type-pooled-control"],
+      "gate_note": "Declared by the owner on 2026-11-10 (owner_decisions.md, rounds 34 and 35) before any code or run. Timing needs a quiet machine."
+    },
+    {
+      "id": "89_view_culled_closed_meshes", "family": "culling",
+      "one_line": "Idea 79's view-culled buckets on every closed mesh already on disk, so the network arm finally meets exact back-face culling.",
+      "abstract": "Idea 79 ended INCOMPLETE because only 3 of idea 72's 9 meshes are closed enough. This idea runs idea 79's recipe unchanged on idea 72's meshes and the 72 Objaverse meshes of ideas 78 and 85, gating those with at least half their triangles in closed components, and drops only the panel criterion, since the new meshes have no measured panel. It also reports hit rays per far shell for the hole limit.",
+      "plans": ["plan_view_culled_closed_meshes.md"],
+      "backlog": ["view-culled-closed-meshes"],
+      "gate_note": "Declared by the owner on 2026-11-10 (owner_decisions.md, round 35) before any code or run. Counted cost only; CPU-bound, never beside a timing run."
     }
   ]
 }
