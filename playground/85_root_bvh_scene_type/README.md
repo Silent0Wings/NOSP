@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: built, never run.** The 48 new meshes have not been fetched, so `run_all.bat` ends INCOMPLETE until the steps below are done.
+**Status: INCOMPLETE after four full timings (2026-11-10).** Costs and picks for all 48 meshes are recorded. Each timing failed the per-mesh A/A control on 2 to 11 of 48 meshes, different ones each time, so no gate was read; see the plan's execution log. Owner rounds 32 and 34 move the question to a new idea, `scene-type-pooled-control`, with one A/A control pooled per category. No further retry is made here.
 
 ## Idea
 

@@ -9,16 +9,17 @@ Clear any old goal first, then paste this (under 4,000 characters, as `/goal` re
 ```
 /goal Continue the NOSP work: get my gates for the two new ideas, build them, and run what I approve, one heavy job at a time.
 
-Read doc/RESUME_CONTEXT.md in full, then .ignore/owner_decisions.md rounds 27-33 (latest wins). Run git log -3 and git status -sb and compare them with section 2; report any difference first.
+Read doc/RESUME_CONTEXT.md in full, then .ignore/owner_decisions.md rounds 27-34 (latest wins). Run git log -3 and git status -sb and compare them with section 2; report any difference first.
 
 Ask me once, by multiple choice: the gate of scene-type-pooled-control (round 32: idea 85's costs and picks, one A/A control pooled per category); the gate and mesh source of view-culled-closed-meshes (round 32: idea 79's recipe on closed meshes); whether idea 75 graduates now; what to commit and whether to push. Then build what I approve as new idea folders (gate in a plan first, haiku workers with allow-lists, a fable read-only audit before any full run), and run only what I approve.
 
-Rules: .agents/parallel_prompt.md with the overrides in RESUME_CONTEXT section 6. Timing runs need a quiet machine (scratchpad watcher, -Need 6) and go through playgroundun_measured.bat. A PASS or FAIL is final. Commit only when I say, title only, no co-author line. Reply in STAR form. Stop and report when only my decisions remain, an integrity check shows BROKEN, or another session is writing the same files.
+Rules: .agents/parallel_prompt.md with the overrides in RESUME_CONTEXT section 6. Timing runs need a quiet machine (scratchpad watcher, -Need 6) and go through playground
+un_measured.bat. A PASS or FAIL is final. Commit only when I say, title only, no co-author line. Reply in STAR form. Stop and report when only my decisions remain, an integrity check shows BROKEN, or another session is writing the same files.
 ```
 
 ## 2. Repository state
 
-- Branch `master`. Last pushed commit `c178c814`. Committed locally, not pushed: `9313e569` (ideas 86 and 87 built, ideas 79 and 85 incomplete, round 25 follow-ups, rounds 28 to 32). Idea 86's full result, round 33 and this update came after it and may be uncommitted.
+- Branch `master`. Last pushed commit `c178c814`. Committed locally, not pushed: `9313e569` (ideas 86 and 87 built, ideas 79 and 85 incomplete, round 25 follow-ups, rounds 28 to 32). Also local, not pushed: `31c41d4f` (idea 86 PASS 9/9, round 33). Round 34 (owner_decisions.md and todo.md) may be uncommitted.
 - Other Claude sessions can run on this machine. Check `git status` first, and the reservation tags in `.ignore/todo/todo.md`.
 
 ## 3. What the work is
@@ -57,7 +58,7 @@ Full text: `.ignore/owner_decisions.md`, rounds 22 to 26. The latest round overr
 - **Left alone:** `nosp_datagen --seed`, and the legacy demos' mouse feel.
 - **Rules:** parallel editors share one tree with disjoint files. The reservation tag is `[currently being worked on , avoid edits ]`. Agents never commit unless the owner asks for that commit. Audits go in `.ignore/audit/`.
 
-- **Rounds 27-33 (2026-11-10):** idea 85 got three more timings (round 29 asked for the fourth) and stays INCOMPLETE; idea 79's full run then ran and blocked on topology; ideas 86 and 87 were declared (28, 31), idea 87 measures the GPU side of view culling (30); round 32 chose the two new ideas above and to keep waiting on idea 75; round 33 allows at most 1 differing ray in 10,000 for idea 86, because BVH8_CPU's triangle test is not watertight on shared edges.
+- **Rounds 27-33 (2026-11-10):** idea 85 got three more timings (round 29 asked for the fourth) and stays INCOMPLETE; idea 79's full run then ran and blocked on topology; ideas 86 and 87 were declared (28, 31), idea 87 measures the GPU side of view culling (30); round 32 chose the two new ideas above and to keep waiting on idea 75; round 33 allows at most 1 differing ray in 10,000 for idea 86, because BVH8_CPU's triangle test is not watertight on shared edges. Round 34: idea 79 continues through `view-culled-closed-meshes` (which also does the hit_rays read per far shell); `scene-type-pooled-control`'s gate is one pooled A/A per category vs the default SAH; idea 75 keeps waiting; no push yet.
 
 ## 6. How to work here
 
