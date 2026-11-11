@@ -3,13 +3,13 @@ Idea 87 - does idea 79's culling also make the GPU draw faster? The kept mesh of
 mesh of its exact back-face arm, drawn on the RTX 3080 on idea 79's held-out far cap views. Plan:
 .ignore/implementation/plan_gpu_draw_culled_buckets.md.
 
-Every mesh comes from idea 79's full run (its state.json and verdict.json, its masks). Nothing is recomputed on the GPU
+Every mesh comes from idea 89's full run (owner round 37; idea 89 runs idea 79's recipe and tool on closed meshes) (its state.json and verdict.json, its masks). Nothing is recomputed on the GPU
 side except the kept meshes, which the tool builds from idea 79's own geometry.
 
     pins       sha256 of idea 79's compiled files, idea 79's bucket_core and config, and the imported files of other
                ideas (configs/gpu.json); an empty pin ends the run INCOMPLETE naming the file
     build      cpp/build_tool.bat (exit 2 = toolchain missing, INCOMPLETE), then the tool's --self-check
-    inputs     idea 79's full verdict and state; gated meshes minus demoted ones (fewer than 5: INCOMPLETE); per mesh the
+    inputs     idea 89's full verdict and state; gated meshes minus demoted ones (fewer than 5: INCOMPLETE); per mesh the
                rig, fovy, the three seeds' masks, the far cap view rows and their direction ids
     draw       per gated mesh, cheapest first: the tool on the RTX 3080; the header must name it (else INCOMPLETE)
     draw_igpu  the same with --no-discrete on the Radeon iGPU; reported only, a failure never blocks the verdict
@@ -52,32 +52,37 @@ T, R, K, BAR = S.T, S.R, S.K, S.BAR
 CFG: Dict[str, Any] = json.loads((IDEA / "configs" / "gpu.json").read_text(encoding="utf-8"))
 TOOL = fc.REPO / CFG["tool"]
 BUILD_BAT = IDEA / "cpp" / "build_tool.bat"
-IDEA79_ROOT = fc.REPO / CFG["idea79_output"]
+# Owner round 37: the meshes and masks come from idea 89, which runs idea 79's recipe and tool on closed meshes.
+IDEA79_ROOT = fc.REPO / CFG["source_output"]
 IDEA79_CONFIG = fc.REPO / "playground" / "79_view_culled_imposter_buckets" / "configs" / "buckets.json"
+# Idea 89's mesh adapter (idea 73 bar_core's interface over idea 72's and the Objaverse meshes), loaded by path, pinned.
+MS = S.load_by_path("idea89_closed_source", fc.REPO / CFG["mesh_adapter"])
+_TABLE = json.loads((fc.REPO / CFG["mesh_table"]).read_text(encoding="utf-8"))["meshes"]
 PANEL = json.loads((fc.REPO / CFG["mesh_config"]).read_text(encoding="utf-8"))
+PANEL["meshes"].update({n: {"path": e["path"], "sha256": e["sha256"]} for n, e in _TABLE.items()})
 
 # The sentence of plan section 2, verbatim (declared before any code or run; a single line of the plan).
-GATE = ("for every gated mesh of idea 79's full run, at least 5 meshes, taking the worst of 3 seeds: on idea 79's "
+GATE = ("for every gated mesh of idea 89's full run, at least 5 meshes, taking the worst of 3 seeds: on idea 89's "
         "held-out far cap views (cap_holdout at distance shells 2, 4 and 8), pooled median GPU draw time on the RTX 3080 "
-        "of the kept mesh of idea 79's network arm / pooled median GPU draw time of the kept mesh of its exact back-face "
+        "of the kept mesh of idea 89's network arm / pooled median GPU draw time of the kept mesh of its exact back-face "
         "arm < 1, and the upper end of its 95 % bootstrap CI over whole directions < 1, with two draws of one mesh never "
         "timed back to back. An A/A control of two separate uploads of the full mesh must have a CI half-width of at most "
         "0.5 % and a ratio within 0.25 % of 1 on every gated mesh; if it does not, or if the renderer is not the RTX 3080, "
         "the verdict is INCOMPLETE, recorded BLOCKED.")
-DECLARED = "Gate declared before any code or run (plan_gpu_draw_culled_buckets.md section 2)"
+DECLARED = "Gate declared before any code or run and amended before any run by owner round 37 (plan_gpu_draw_culled_buckets.md section 2)"
 
 ROW_KEYS = ("ratio_vs_backface", "ci_upper_vs_backface")
 GATE_SPEC = GateSpec(
     quantifier="every", unit="mesh",
     criteria=(Criterion("ratio_vs_backface", "<", 1.0), Criterion("ci_upper_vs_backface", "<", 1.0)),
-    quantifier_phrase="for every gated mesh of idea 79's full run",
+    quantifier_phrase="for every gated mesh of idea 89's full run",
     min_units=int(CFG["min_meshes"]),
     model_scored=True,
     baseline="the exact back-face kept mesh of the same entry (ratio_vs_backface), drawn in the same rounds on the same "
              "cap views, with the two draws of one mesh never back to back",
     notes="median GPU draw time per view from the tool's GL_TIME_ELAPSED query on the RTX 3080 (renderer checked in the "
           "header); pooled ratio over whole-direction bootstrap CI; each criterion is the worst of the 3 seeds; gated "
-          "views are the cap directions at shells 2, 4 and 8; masks are idea 79's trained network's, with provenance; the "
+          "views are the cap directions at shells 2, 4 and 8; masks are idea 89's trained network's (idea 79's recipe), with provenance; the "
           "A/A control (two uploads of the full mesh) must be narrow and unbiased on every gated mesh; the iGPU and the "
           "kept-triangle, upload and full-mesh figures are reported, never gated")
 
@@ -214,16 +219,16 @@ def inputs_stage() -> Stage:
     def fn(ctx: Context):
         state_path, verdict_path = IDEA79_ROOT / "state.json", IDEA79_ROOT / "verdict.json"
         if not (state_path.is_file() and verdict_path.is_file()):
-            raise Incomplete(f"idea 79's full run is not on disk ({CFG['idea79_output']} lacks state.json or verdict.json); "
-                             "this flow needs its gated meshes and masks. Run idea 79 first.")
+            raise Incomplete(f"idea 89's full run is not on disk ({CFG['source_output']} lacks state.json or verdict.json); "
+                             "this flow needs its gated meshes and masks. Run idea 89 first.")
         verdict = json.loads(verdict_path.read_text(encoding="utf-8"))
         if verdict.get("mode") != "full" or verdict.get("verdict") not in ("PASS", "FAIL"):
-            raise Incomplete(f"idea 79's verdict is {verdict.get('verdict')!r} in mode {verdict.get('mode')!r}; a full "
+            raise Incomplete(f"idea 89's verdict is {verdict.get('verdict')!r} in mode {verdict.get('mode')!r}; a full "
                              "PASS or FAIL is needed (its masks are what this flow reads)")
         stages = json.loads(state_path.read_text(encoding="utf-8"))["stages"]
         missing = [s for s in ("prepare", "train", "measure") if s not in stages]
         if missing:
-            raise Incomplete(f"idea 79's state.json lacks the stages {missing}")
+            raise Incomplete(f"idea 89's state.json lacks the stages {missing}")
         prep = stages["prepare"]["outputs"]
         trained = stages["train"]["outputs"]["trained"]
         demoted = stages["measure"]["outputs"]["demoted"]
@@ -233,13 +238,13 @@ def inputs_stage() -> Stage:
             raise fc.StepFailed("configs/gpu.json does not match idea 79's buckets.json: " + "; ".join(mismatch))
         open_meshes = [m for m in prep["gated"] if m not in demoted]
         if ctx.mode == "full" and len(open_meshes) < int(CFG["min_meshes"]):
-            raise Incomplete(f"{len(open_meshes)} gated meshes of idea 79 are not demoted, fewer than min_meshes "
+            raise Incomplete(f"{len(open_meshes)} gated meshes of idea 89 are not demoted, fewer than min_meshes "
                              f"{CFG['min_meshes']}; the run is INCOMPLETE")
         order = sorted(open_meshes, key=lambda m: (int(prep["meshes"][m]["triangles"]), m))
         if ctx.p["first_only"]:
             order = order[:1]
         if not order:
-            raise Incomplete("idea 79 has no gated mesh that is not demoted")
+            raise Incomplete("idea 89 has no gated mesh that is not demoted")
         meshes: Dict[str, Any] = {}
         used_masks: set = set()
         for mesh in order:
@@ -248,13 +253,13 @@ def inputs_stage() -> Stage:
             for s in ctx.p["seeds"]:
                 rec = trained.get(mesh, {}).get(str(s))
                 if rec is None:
-                    raise Incomplete(f"{mesh}: idea 79 has no mask for seed {s}")
+                    raise Incomplete(f"{mesh}: idea 89 has no mask for seed {s}")
                 path = IDEA79_ROOT / rec["mask"]
                 if not path.is_file():
-                    raise Incomplete(f"{mesh}: idea 79's mask {path} is missing")
+                    raise Incomplete(f"{mesh}: idea 89's mask {path} is missing")
                 masks[str(s)] = str(path)
                 used_masks.add(rec["mask"])
-            data = BAR.load_mesh(mesh)
+            data = MS.load_mesh(mesh)
             cap_far = G.far_rows(data.cap_rows, data.shell_id, CFG["far_shell_indices"])
             if cap_far.size == 0:
                 raise Incomplete(f"{mesh}: no cap view lies at the far shells")
@@ -262,22 +267,22 @@ def inputs_stage() -> Stage:
                             "rig_centre": [float(v) for v in info["rig_centre"]],
                             "distances": [float(v) for v in info["distances"]],
                             "mesh_args": [str(a) for a in mesh_args(mesh)], "masks": masks,
-                            "poses": str(BAR.PANEL_DIR / mesh / "poses.csv"),
+                            "poses": str(MS.PANEL_DIR / mesh / "poses.csv"),
                             "cap_far_rows": [int(v) for v in cap_far],
                             "direction_id": [int(v) for v in np.asarray(data.direction_id)[cap_far]],
                             "closed_share": float(info["closed_share"])}
             print(f"  {mesh}: {info['triangles']} triangles, {len(cap_far)} far cap views, seeds {sorted(masks)}")
         ctx.metrics["meshes_selected"] = len(order)
-        # The masks are idea 79's network outputs: their provenance (mask, ONNX and dataset hashes) travels into this
+        # The masks are idea 89's network outputs: their provenance (mask, ONNX and dataset hashes) travels into this
         # verdict, because the gate is model-scored.
         provenance = [p for p in stages["train"]["outputs"].get("prediction_provenance", [])
                       if p.get("csv") in used_masks]
         if not provenance:
-            raise Incomplete("idea 79's state.json records no prediction provenance for the masks used here")
+            raise Incomplete("idea 89's state.json records no prediction provenance for the masks used here")
         return {"meshes": meshes, "order": order, "gated": list(prep["gated"]), "demoted": demoted,
                 "prediction_provenance": provenance,
-                "idea79": {"verdict": verdict["verdict"], "root": CFG["idea79_output"]}}
-    return Stage("inputs", guarded(fn), "idea 79's full verdict, state and masks; gated meshes minus demoted; far cap views")
+                "source": {"verdict": verdict["verdict"], "root": CFG["source_output"]}}
+    return Stage("inputs", guarded(fn), "idea 89's full verdict, state and masks; gated meshes minus demoted; far cap views")
 
 
 def draw_stage() -> Stage:
@@ -307,6 +312,12 @@ def draw_igpu_stage() -> Stage:
             except (fc.StepFailed, ValueError) as exc:  # reported only: never blocks the verdict
                 failed[mesh] = str(exc)
                 print(f"  {mesh}: iGPU draw NOT MEASURED: {exc}")
+                # The one build compiles the discrete-GPU exports in, so --no-discrete draws on the RTX 3080 again: one
+                # such refusal holds for every mesh, and drawing the rest would only double the run (audit, round 37).
+                if "--no-discrete run" in str(exc):
+                    for rest in ctx.out["order"][ctx.out["order"].index(mesh) + 1:]:
+                        failed[rest] = f"not drawn: {exc}"
+                    break
         return {"igpu": done, "igpu_failed": failed}
     return Stage("draw_igpu", fn, "the same with --no-discrete (Radeon iGPU): reported only, a failure is flagged")
 
@@ -434,7 +445,7 @@ def summary_stage() -> Stage:
         lines += ["", "## What this does not say", "",
                   "- Vertex and triangle load with the default material and a fixed 1024 x 1024 target, on one laptop and "
                   "one GPU model. The shader and the fill rate are not measured.",
-                  "- The masks are idea 79's trained network's; their own gate is idea 79's verdict, and this flow reads it "
+                  "- The masks are idea 89's trained network's (idea 79's recipe); their own gate is idea 89's verdict, and this flow reads it "
                   "but does not decide it.",
                   "- Cap views at shells 2, 4 and 8 only; the near shells served by the fallback are not drawn here.",
                   "- Quick runs measure the cheapest gated mesh with one seed and 5 timed rounds, and are never a verdict.", ""]
@@ -447,7 +458,7 @@ def summary_stage() -> Stage:
 
 PARAMS = Params(
     common=dict(config=CFG, warmup=int(CFG["warmup"]), first_only=False),
-    # Full: every gated mesh of idea 79 that is not demoted, all three seeds, 50 timed rounds.
+    # Full: every gated mesh of idea 89 that is not demoted, all three seeds, 50 timed rounds.
     full=dict(repeats=int(CFG["repeats"]), seeds=list(CFG["seeds"]), expected_units=None),
     # Quick: the cheapest gated mesh, one seed, 5 timed rounds. It proves the wiring and is never a verdict.
     quick=dict(repeats=int(CFG["quick_repeats"]), seeds=list(CFG["quick_seeds"]), first_only=True, expected_units=1),

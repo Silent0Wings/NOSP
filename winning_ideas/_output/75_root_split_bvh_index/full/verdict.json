@@ -1,0 +1,168 @@
+{
+  "idea": "75_root_split_bvh_index",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "for every mesh measured, at least 8 meshes, taking the worst of 3 seeds where the idea has seeds: on the held-out unseen directions (cap_holdout), pooled cost / pooled default SAH cost < 1, the upper end of its 95 % bootstrap CI over whole directions < 1, and the pooled cost is below that of more than half of the measured panel members on that mesh, on the same views and rays.",
+  "passed": 9,
+  "total": 9,
+  "key_metrics": {
+    "parity_error_high_depth_complexity": 0.0,
+    "parity_error_elongated_diagonal": 0.0,
+    "parity_error_ellipsoid_cluster": 0.0,
+    "parity_error_curved_torus": 0.0,
+    "parity_error_suzane_lvl_1": 0.0,
+    "parity_error_bunny": 0.0,
+    "parity_error_dragon_res4": 0.0,
+    "parity_error_dragon_res3": 0.0,
+    "parity_error_crytek_sponza": 0.0,
+    "meshes_measured": 9,
+    "meshes_skipped": 0,
+    "ratio_vs_sah_high_depth_complexity": 0.944338131,
+    "ci_upper_high_depth_complexity": 0.951358953,
+    "panel_beaten_fraction_high_depth_complexity": 1.0,
+    "gated_vs_plain_high_depth_complexity": 0.928349298,
+    "ratio_vs_sah_elongated_diagonal": 0.985279999,
+    "ci_upper_elongated_diagonal": 0.988701273,
+    "panel_beaten_fraction_elongated_diagonal": 0.875,
+    "gated_vs_plain_elongated_diagonal": 0.997320728,
+    "ratio_vs_sah_ellipsoid_cluster": 0.981082736,
+    "ci_upper_ellipsoid_cluster": 0.983430269,
+    "panel_beaten_fraction_ellipsoid_cluster": 1.0,
+    "gated_vs_plain_ellipsoid_cluster": 0.984377383,
+    "ratio_vs_sah_curved_torus": 0.953011302,
+    "ci_upper_curved_torus": 0.95424803,
+    "panel_beaten_fraction_curved_torus": 0.875,
+    "gated_vs_plain_curved_torus": 0.998180924,
+    "ratio_vs_sah_suzane_lvl_1": 0.943941735,
+    "ci_upper_suzane_lvl_1": 0.950491227,
+    "panel_beaten_fraction_suzane_lvl_1": 0.875,
+    "gated_vs_plain_suzane_lvl_1": 0.981668388,
+    "ratio_vs_sah_bunny": 0.974318124,
+    "ci_upper_bunny": 0.976725999,
+    "panel_beaten_fraction_bunny": 1.0,
+    "gated_vs_plain_bunny": 0.980606853,
+    "ratio_vs_sah_dragon_res4": 0.967223148,
+    "ci_upper_dragon_res4": 0.971254614,
+    "panel_beaten_fraction_dragon_res4": 1.0,
+    "gated_vs_plain_dragon_res4": 0.979781399,
+    "ratio_vs_sah_dragon_res3": 0.976057774,
+    "ci_upper_dragon_res3": 0.979275021,
+    "panel_beaten_fraction_dragon_res3": 1.0,
+    "gated_vs_plain_dragon_res3": 0.988069819,
+    "ratio_vs_sah_crytek_sponza": 0.845222821,
+    "ci_upper_crytek_sponza": 0.849283842,
+    "panel_beaten_fraction_crytek_sponza": 0.875,
+    "gated_vs_plain_crytek_sponza": 0.95694004
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "04_summary/gate_summary.md",
+  "detail": "every mesh must satisfy ratio_vs_sah < 1 and ci_upper < 1 and panel_beaten_fraction > 0.5: 9/9 pass; Gate declared before any code or run (plan_enhance_top_ideas.md section 2)",
+  "finished_utc": "2026-11-09T07:33:44+00:00",
+  "provenance": {
+    "flow_sha256": "306832da66d9f01e9fd799d13808b0782b759c762cb4c040973adaad1e77f01e",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {},
+    "git_commit": "0d874492f9572b64f8f1d4ab8ba6f0158776a51f",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x75/bin/nosp_x75_root_bvh.exe",
+        "sha256": "57f5203c34a2d99ee46b42fbbf03ea5fd55cfb58357223a22939ab467f2bfb4c",
+        "stage": "build"
+      },
+      {
+        "path": "build-variants/x75/bin/nosp_x75_root_bvh.exe",
+        "sha256": "57f5203c34a2d99ee46b42fbbf03ea5fd55cfb58357223a22939ab467f2bfb4c",
+        "stage": "measure"
+      }
+    ],
+    "stages": [
+      {
+        "name": "build",
+        "status": "ran",
+        "code_sha256": "7e9c3d7e586805cd91f6838adab9f5175ac3c44b9f6acedcbf7df66ac6f31890",
+        "finished_utc": "2026-11-09T07:31:14+00:00"
+      },
+      {
+        "name": "measure",
+        "status": "ran",
+        "code_sha256": "7e9c3d7e586805cd91f6838adab9f5175ac3c44b9f6acedcbf7df66ac6f31890",
+        "finished_utc": "2026-11-09T07:33:15+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "7e9c3d7e586805cd91f6838adab9f5175ac3c44b9f6acedcbf7df66ac6f31890",
+        "finished_utc": "2026-11-09T07:33:37+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "7e9c3d7e586805cd91f6838adab9f5175ac3c44b9f6acedcbf7df66ac6f31890",
+        "finished_utc": "2026-11-09T07:33:37+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "ratio_vs_sah",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "panel_beaten_fraction",
+          "op": ">",
+          "threshold": 0.5
+        }
+      ],
+      "quantifier_phrase": "for every mesh measured",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 8,
+      "baseline": "default SAH tree, counted on the same cap views and rays; the panel members are the third criterion",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 240,
+      "min_seeds_full": 1,
+      "notes": "pooled counted cost (node tests x 1.0 + triangle tests x 1.2) over the cap_holdout views, per mesh; the upper CI bound over whole directions; the best constant, oracle, per-shell ratios and the not-charged costs are reported beside the gate, never gated; interleaved is reported, not gated",
+      "describe": "every mesh: ratio_vs_sah < 1 and ci_upper < 1 and panel_beaten_fraction > 0.5"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

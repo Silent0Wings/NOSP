@@ -1,0 +1,2 @@
+[x75_root_bvh] self-check: 768 triangles, 40 planes tested, 11 rejected, 3072 rays, 35760 hits, 0 equal-t ties, 0 failure(s)
+[x75_root_bvh] self-check OK

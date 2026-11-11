@@ -709,3 +709,37 @@ Asked as multiple choice; the choices are the owner's.
 3. **Idea 75's graduation:** keep waiting for the scene-type verdict.
 4. **Push:** not yet.
 5. **Goal close (2026-11-10):** the owner accepts the goal as done, with idea 79's hit_rays read per far shell moved to `view-culled-closed-meshes`, and asked for the five edited files to be committed, title only, no push.
+6. **Step 2 items re-asked (2026-11-10):** `round-25-followups` stays closed as done; `compressed-wide-bvh` stays done as idea 86, with a compressed or GPU wide-BVH idea planned later.
+
+## Owner decisions, round 35 (2026-11-10): gates of ideas 88 and 89 (declared before any code or run)
+
+Asked as multiple choice; the choices are the owner's.
+
+1. **Idea 88 (`scene-type-pooled-control`), the control:** per type, all six types including the three single-object ones, the median of its 8 meshes' A/A ratios, with a 95 % CI that resamples meshes, the same shape as the gate statistic. The limits stay: within 0.25 % of 1, half-width at most 0.5 %. Per-mesh A/A figures are reported, never a stop.
+2. **Idea 88, the timing:** fresh, on all 48 meshes from idea 85's recorded picks, with a new order seed, on a quiet machine. Idea 85's fourth timing is not reused.
+3. **Idea 89 (`view-culled-closed-meshes`), the meshes:** the 72 Objaverse meshes already on disk and idea 72's 9, gated by idea 79's rule (at least 50 % of the triangles in closed components). No fetch. Fewer than 5 gated meshes ends the run INCOMPLETE.
+4. **Idea 89, the gate:** idea 79's gate unchanged except the criterion "below more than half of the measured panel members", because the new meshes have no measured panel (as in ideas 78 and 85).
+5. [ambigious] [need revision] Choices taken by the main session: idea 88's order seed is 20261119; the CI of a type's control uses idea 56's `split_bootstrap_draws` with 10000 resamples and seed 20261109 plus 10 plus the type's index; a type's control is read before the gate, and any type that fails it ends the run INCOMPLETE, recorded BLOCKED.
+
+## Owner decisions, round 36 (2026-11-10): after idea 88's FAIL
+
+Asked as multiple choice; the choices are the owner's.
+
+1. **Idea 75 graduates, with a limited claim:** counted PASS 9/9; in time ideas 80 (4/4) and 81 (26/26); idea 83's library and idea 84's twins also passed. Stated as not shown: idea 82's 32-ray seeds, and any scene-type advantage (idea 88 FAIL 0/3). The gain (2-7 % at the median against the default SAH) is small beside idea 86's wide BVH.
+2. **Idea 89 keeps idea 79's pre-check as declared:** one gated mesh whose measured oracle does not beat plain bvh-index on training views ends the full run FAIL "NOTHING TO LEARN".
+3. [ambigious] [need revision] Read by the main session: idea 81 graduates with idea 75 as its confirmation (PLAYGROUND_RULES section 11: a confirmation idea that passes graduates with it). Ideas 80, 83 and 84 are cited in the evidence but not graduated themselves.
+
+## Owner decisions, round 37 (2026-11-11): idea 87's input moves from idea 79 to idea 89 (before any run of idea 87)
+
+Asked as multiple choice; the choice is the owner's.
+
+1. **Idea 87 reads idea 89's full run** instead of idea 79's, which is INCOMPLETE: its gated, not demoted meshes (35), its masks and prediction provenance, and its meshes' data, poses and files through idea 89's mesh adapter. The tool, the arms, the timing, the A/A control and the RTX 3080 check are unchanged. The gate sentence changes only in naming idea 89's full run. Then a re-audit, a quick run and a timed full run on a quiet machine.
+2. [ambigious] [need revision] Read by the main session: idea 89's full verdict is FAIL in counted cost; idea 87 asks the separate GPU question on the same masks, and its result does not change idea 89's verdict.
+
+## Owner decisions, round 38 (2026-11-11): idea 87 after its INCOMPLETE full run
+
+Asked as multiple choice; the choice is the owner's.
+
+1. **Idea 87 stays INCOMPLETE, recorded BLOCKED;** it is not re-run. The A/A control failed on 33 of 35 meshes because one GPU draw per timer query is too short for a 0.5 % control. The owner started this run without a quiet window ("start now").
+2. **Follow-up idea `gpu-draw-batched`:** idea 87's question with N repeated draws per timer query and more rounds; its gate is asked before any code.
+3. The owner was told to switch the power plan back to Performance before the next timed run.

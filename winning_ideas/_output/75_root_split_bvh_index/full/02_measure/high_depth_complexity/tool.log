@@ -1,0 +1,18 @@
+[x75_root_bvh] 192 triangles, 1440 views, 64x64 rays, 153 planes, bucket 4, 16 threads
+[x75_root_bvh] planes done 10 / 153
+[x75_root_bvh] planes done 20 / 153
+[x75_root_bvh] planes done 30 / 153
+[x75_root_bvh] planes done 40 / 153
+[x75_root_bvh] planes done 50 / 153
+[x75_root_bvh] planes done 60 / 153
+[x75_root_bvh] planes done 70 / 153
+[x75_root_bvh] planes done 80 / 153
+[x75_root_bvh] planes done 90 / 153
+[x75_root_bvh] planes done 100 / 153
+[x75_root_bvh] planes done 110 / 153
+[x75_root_bvh] planes done 120 / 153
+[x75_root_bvh] planes done 130 / 153
+[x75_root_bvh] planes done 140 / 153
+[x75_root_bvh] planes done 150 / 153
+[x75_root_bvh] planes done 153 / 153
+[x75_root_bvh] wrote C:\Users\Gica\Github_Clones\NOSP-\playground\_output\75_root_split_bvh_index\full\02_measure\high_depth_complexity\x75_costs.bin (1440 views x 153 planes), _plain.csv, _planes.csv

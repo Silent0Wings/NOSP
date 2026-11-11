@@ -1,7 +1,9 @@
 {
  "_comment": "Fixed before any run: .ignore/implementation/plan_gpu_draw_culled_buckets.md sections 2 and 3. Geometry values (directions, max_group, margin, far_shell_indices, seeds) are idea 79's buckets.json, copied here and checked against that file by the inputs stage. Pins: empty = not recorded yet, the flow ends INCOMPLETE naming the file.",
  "tool": "build-variants/x87/bin/nosp_x87_gpu_draw.exe",
- "idea79_output": "playground/_output/79_view_culled_imposter_buckets/full",
+ "source_output": "playground/_output/89_view_culled_closed_meshes/full",
+ "mesh_adapter": "playground/89_view_culled_closed_meshes/scripts/closed_source.py",
+ "mesh_table": "playground/89_view_culled_closed_meshes/configs/closed.json",
  "mesh_config": "playground/72_baseline_panel/configs/panel.json",
  "directions": 32,
  "max_group": 64,
@@ -33,6 +35,9 @@
  "allow_battery": false,
  "ci_resamples_note": "CI resamples, seed and level come from idea 72's bar_core (BAR.CI_RESAMPLES 10000, BAR.CI_SEED 20261109, BAR.CI_LEVEL 0.95), the same as idea 56's bootstrap.",
  "pins": {
+  "playground/89_view_culled_closed_meshes/scripts/closed_source.py": "a031fcea767c18fc5380ee60a6180d986dc9b5dd61c308505aa7c95b37191bbf",
+  "playground/89_view_culled_closed_meshes/configs/closed.json": "61153db68893696a6599bff586609c1964bd6653e05bc02fa614d33530898f07",
+  "playground/89_view_culled_closed_meshes/scripts/run_flow.py": "1e63b54e7a05049e6fba85becfd24b03056da122e96cc0d417037ce03251a943",
   "build-variants/x80/bin/nosp_x80_timer.exe": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
   "playground/80_root_bvh_retime/scripts/run_flow.py": "77caf43f41ccd1ab1b8e03ce52f8ebe0f639b619d2cb3dc38a741bec64fcdaf2",
   "playground/80_root_bvh_retime/scripts/retime_core.py": "6a8ff7201627cfc21f63270c8bea84fb51c0df8b7e974b50b12b5d5579f1c073",

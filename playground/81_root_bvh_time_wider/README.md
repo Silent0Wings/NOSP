@@ -26,6 +26,7 @@ Baseline: default SAH tree, timed on the same cap views and rays in the same rou
 Note: Declared by the main session on 2026-11-09 (owner_decisions.md, round 21) before any code or run. The mesh set is fixed by recorded counted costs. Timing needs a quiet machine.
 
 - **Folder:** [`playground/81_root_bvh_time_wider/`](./)
+- **Graduated:** [`winning_ideas/81_root_bvh_time_wider/`](../../winning_ideas/81_root_bvh_time_wider/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_root_bvh_timing_sweep.md`](../../.ignore/implementation/plan_root_bvh_timing_sweep.md)
 - **Backlog:** `root-bvh-practical` in `.ignore/todo/todo.md`

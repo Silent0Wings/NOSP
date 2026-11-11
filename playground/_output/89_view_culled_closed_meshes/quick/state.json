@@ -1,0 +1,364 @@
+{
+  "fingerprint": "819533c3f26b3bf6",
+  "stages": {
+    "sources": {
+      "outputs": {
+        "sources": {
+          "curved_torus": {
+            "costs_sha256": "e532041bc9b79fd295d6241f0b33a3c99e088850bec89711333d73c3cd184ac2"
+          },
+          "lowpoly_9275fe90ad264391b819e08274d3d1f4": {
+            "costs_sha256": "d08f62350c685535bd8e0a3d1c7705463d9374002e8c1d7f7e38a6dba759f45d",
+            "dataset_sha256": "fbc6a639915293aa954c78ef02246ba3573f41283b2d1e49a950930994024561",
+            "poses_sha256": "512e50d3f42ced10e54767c0a4de71c9acfc42ca2bbfc562ff37c64ee04f2303",
+            "mesh_sha256": "d912fed37026b8ae5dfbaed7d9b841729a6a19ffd47f09c0f2e1f4a20c2fe106"
+          }
+        },
+        "copied": {
+          "curved_torus": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/89_view_culled_closed_meshes/sources/curved_torus/joined.npz",
+          "lowpoly_9275fe90ad264391b819e08274d3d1f4": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/89_view_culled_closed_meshes/sources/lowpoly_9275fe90ad264391b819e08274d3d1f4/joined.npz"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "183f2c84c49c5f72ccf6244a347cea7410069b1b637046b042ed7bd02eace362",
+      "finished_utc": "2026-11-11T04:05:37+00:00",
+      "binaries": []
+    },
+    "pins": {
+      "outputs": {
+        "pins": {
+          "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+          "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+          "playground/78_root_bvh_wider_meshes/scripts/wider_core.py": "130122cf6446a5d3cf92a49e6012fde2ce07d86adfd8dd5cb339294b327af650",
+          "playground/79_view_culled_imposter_buckets/scripts/run_flow.py": "302852100e1d5d5a90de3d545e8a93660304118b0012cb336998ec088df11d77",
+          "playground/79_view_culled_imposter_buckets/scripts/bucket_core.py": "54bad8509105222d8879c411781737bc1f9b14fc06a529e0f4e1d0909873f564",
+          "playground/79_view_culled_imposter_buckets/scripts/train_masks.py": "27b8ec74cd732e39debc7ae41e75d3460286cff30ccb3ae6f14e7eddf1e1eab1",
+          "playground/79_view_culled_imposter_buckets/configs/buckets.json": "0fc61b91b1b453c9991f0c74120b93c8315fbe85c080904d49a801ca83f2b802",
+          "build-variants/x79/bin/nosp_x79_buckets.exe": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "183f2c84c49c5f72ccf6244a347cea7410069b1b637046b042ed7bd02eace362",
+      "finished_utc": "2026-11-11T04:05:37+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x79/bin/nosp_x79_buckets.exe",
+        "self_check_log": "03_tool/self_check.log"
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "183f2c84c49c5f72ccf6244a347cea7410069b1b637046b042ed7bd02eace362",
+      "finished_utc": "2026-11-11T04:05:37+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "tool"
+        }
+      ]
+    },
+    "prepare": {
+      "outputs": {
+        "meshes": {
+          "curved_torus": {
+            "dir": "04_prepare/curved_torus",
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\assets\\models\\curved_torus.obj.txt"
+            ],
+            "rig_centre": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "distances": [
+              5.17888689,
+              10.3577738,
+              20.7155476
+            ],
+            "unit_radius": 2.58944345,
+            "fovy": 45.0,
+            "cap_min_y": 0.722545450294373,
+            "triangles": 768,
+            "closed_share": 1.0,
+            "gated": true,
+            "topology": {
+              "triangles": 768,
+              "components": 1,
+              "closed_components": 1,
+              "closed_triangles": 768,
+              "boundary_edges": 0,
+              "non_manifold_edges": 0,
+              "misoriented_edges": 0,
+              "degenerate_triangles": 0,
+              "negative_volume_components": 0,
+              "covering_radius_rad": 0.6857348335953676,
+              "entries": 48,
+              "groups": 24
+            }
+          },
+          "lowpoly_9275fe90ad264391b819e08274d3d1f4": {
+            "dir": "04_prepare/lowpoly_9275fe90ad264391b819e08274d3d1f4",
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external\\downloads\\objaverse\\meshes\\lowpoly_9275fe90ad264391b819e08274d3d1f4.obj"
+            ],
+            "rig_centre": [
+              -0.183969498,
+              3.31757593,
+              0.0569870472
+            ],
+            "distances": [
+              36.2082787,
+              72.4165573,
+              144.833115
+            ],
+            "unit_radius": 18.1041393,
+            "fovy": 45.0,
+            "cap_min_y": 0.7225454471899659,
+            "triangles": 379,
+            "closed_share": 0.0,
+            "gated": true,
+            "topology": {
+              "triangles": 379,
+              "components": 1,
+              "closed_components": 0,
+              "closed_triangles": 0,
+              "boundary_edges": 25,
+              "non_manifold_edges": 0,
+              "misoriented_edges": 0,
+              "degenerate_triangles": 0,
+              "negative_volume_components": 0,
+              "covering_radius_rad": 0.6857348335953676,
+              "entries": 48,
+              "groups": 19
+            }
+          }
+        },
+        "gated": [
+          "curved_torus",
+          "lowpoly_9275fe90ad264391b819e08274d3d1f4"
+        ],
+        "beside": []
+      },
+      "seconds": 0.3,
+      "metrics": {
+        "meshes_prepared": 2,
+        "meshes_gated": 2
+      },
+      "code_sha256": "183f2c84c49c5f72ccf6244a347cea7410069b1b637046b042ed7bd02eace362",
+      "finished_utc": "2026-11-11T04:05:37+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "prepare"
+        }
+      ]
+    },
+    "labels": {
+      "outputs": {
+        "measured": [
+          "lowpoly_9275fe90ad264391b819e08274d3d1f4",
+          "curved_torus"
+        ],
+        "label_seconds": {
+          "lowpoly_9275fe90ad264391b819e08274d3d1f4": 0.5,
+          "curved_torus": 0.6
+        },
+        "label_threads": 16
+      },
+      "seconds": 1.1,
+      "metrics": {
+        "meshes_measured": 2,
+        "meshes_label_skipped": 0
+      },
+      "code_sha256": "183f2c84c49c5f72ccf6244a347cea7410069b1b637046b042ed7bd02eace362",
+      "finished_utc": "2026-11-11T04:05:38+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "labels"
+        }
+      ]
+    },
+    "precheck": {
+      "outputs": {
+        "measured_vs_plain": {
+          "lowpoly_9275fe90ad264391b819e08274d3d1f4": 1.0,
+          "curved_torus": 0.9730591965955451
+        },
+        "precheck_parity": {
+          "lowpoly_9275fe90ad264391b819e08274d3d1f4": {
+            "plain_vs_panel": 0.0,
+            "sah_vs_sahcost": 0.0
+          },
+          "curved_torus": {
+            "plain_vs_panel": 0.0,
+            "sah_vs_sahcost": 4.793149432913424e-09
+          }
+        }
+      },
+      "seconds": 0.5,
+      "metrics": {
+        "measured_vs_plain_lowpoly_9275fe90ad264391b819e08274d3d1f4": 1.0,
+        "measured_vs_plain_curved_torus": 0.973059197
+      },
+      "code_sha256": "183f2c84c49c5f72ccf6244a347cea7410069b1b637046b042ed7bd02eace362",
+      "finished_utc": "2026-11-11T04:05:39+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "precheck"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "trained": {
+          "lowpoly_9275fe90ad264391b819e08274d3d1f4": {
+            "1337": {
+              "mask": "07_train/lowpoly_9275fe90ad264391b819e08274d3d1f4/net_seed1337.mask",
+              "tau": null,
+              "first_loss": null,
+              "final_loss": null,
+              "ring_auc": null,
+              "removed_fraction": null,
+              "best_step": null,
+              "steps_run": 0,
+              "calibration_failed": true
+            }
+          },
+          "curved_torus": {
+            "1337": {
+              "mask": "07_train/curved_torus/net_seed1337.mask",
+              "tau": 0.3095743656158447,
+              "first_loss": 0.8525750637054443,
+              "final_loss": 0.3385244661569595,
+              "ring_auc": 0.9880597014925373,
+              "removed_fraction": 0.2916666666666667,
+              "best_step": 50,
+              "steps_run": 50,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            }
+          }
+        },
+        "reported_masks": {
+          "lowpoly_9275fe90ad264391b819e08274d3d1f4": {
+            "lookup": "07_train/lowpoly_9275fe90ad264391b819e08274d3d1f4/lookup.mask",
+            "margin": "07_train/lowpoly_9275fe90ad264391b819e08274d3d1f4/margin.mask",
+            "margin_tau": null
+          },
+          "curved_torus": {
+            "lookup": "07_train/curved_torus/lookup.mask",
+            "margin": "07_train/curved_torus/margin.mask",
+            "margin_tau": 0.3531587473460007
+          }
+        },
+        "prediction_provenance": [
+          {
+            "csv": "07_train/curved_torus/net_seed1337.mask",
+            "onnx": "07_train/curved_torus/visibility_seed1337.onnx",
+            "mode": "group-mask",
+            "rows": 1152,
+            "model_sha256": "9f2a10448969b1fc51537675d5950b3f3dce070964bc4e78a6c0a144be43c409",
+            "train_dataset_sha256": "7e59b79acccb6a4ba775d7e9063c4e335cb3ebb4cf0acb27cb53668414a373e0",
+            "eval_dataset_sha256": "d6d42b73723077e10cbb9fdca9b17593eea81d68a5299afca014acad780973c0"
+          }
+        ]
+      },
+      "seconds": 5.4,
+      "metrics": {},
+      "code_sha256": "183f2c84c49c5f72ccf6244a347cea7410069b1b637046b042ed7bd02eace362",
+      "finished_utc": "2026-11-11T04:05:44+00:00",
+      "binaries": []
+    },
+    "measure": {
+      "outputs": {
+        "results": {
+          "curved_torus": "08_measure/curved_torus/measure",
+          "lowpoly_9275fe90ad264391b819e08274d3d1f4": "08_measure/lowpoly_9275fe90ad264391b819e08274d3d1f4/measure"
+        },
+        "backface_checks": {
+          "curved_torus": {
+            "worst_share": 0.0006877579144202173,
+            "over_tolerance": false
+          },
+          "lowpoly_9275fe90ad264391b819e08274d3d1f4": {
+            "worst_share": 0.0,
+            "over_tolerance": false
+          }
+        },
+        "demoted": {}
+      },
+      "seconds": 4.0,
+      "metrics": {},
+      "code_sha256": "183f2c84c49c5f72ccf6244a347cea7410069b1b637046b042ed7bd02eace362",
+      "finished_utc": "2026-11-11T04:05:48+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "measure"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\89_view_culled_closed_meshes\\quick\\09_score\\scores.json"
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "ratio_vs_sah_curved_torus": 0.927495111,
+        "ci_upper_curved_torus": 0.933318212,
+        "ratio_vs_bvh_index_curved_torus": 0.942567349,
+        "ratio_vs_best_fixed_curved_torus": 0.942605341,
+        "ratio_vs_backface_curved_torus": 0.969423942,
+        "worst_view_hole_share_curved_torus": 0.067956583,
+        "ratio_vs_sah_lowpoly_9275fe90ad264391b819e08274d3d1f4": 0.985117641,
+        "ci_upper_lowpoly_9275fe90ad264391b819e08274d3d1f4": 0.988689126,
+        "ratio_vs_bvh_index_lowpoly_9275fe90ad264391b819e08274d3d1f4": 1.0,
+        "ratio_vs_best_fixed_lowpoly_9275fe90ad264391b819e08274d3d1f4": 1.008578658,
+        "ratio_vs_backface_lowpoly_9275fe90ad264391b819e08274d3d1f4": 1.0,
+        "worst_view_hole_share_lowpoly_9275fe90ad264391b819e08274d3d1f4": 0.0
+      },
+      "code_sha256": "183f2c84c49c5f72ccf6244a347cea7410069b1b637046b042ed7bd02eace362",
+      "finished_utc": "2026-11-11T04:05:48+00:00",
+      "binaries": []
+    },
+    "shells": {
+      "outputs": {
+        "shells": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\89_view_culled_closed_meshes\\quick\\10_shells\\shells.json"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "183f2c84c49c5f72ccf6244a347cea7410069b1b637046b042ed7bd02eace362",
+      "finished_utc": "2026-11-11T04:05:48+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 1,
+          "total": 2,
+          "report": "11_summary/gate_summary.md",
+          "detail": "every mesh must satisfy ratio_vs_sah < 1 and ci_upper < 1 and ratio_vs_bvh_index < 1 and ratio_vs_best_fixed < 1 and ratio_vs_backface < 1 and worst_view_hole_share <= 0.1: 1/2 pass; Gate declared before any code or run (plan_view_culled_closed_meshes.md section 2, owner round 35, 2026-11-10)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "183f2c84c49c5f72ccf6244a347cea7410069b1b637046b042ed7bd02eace362",
+      "finished_utc": "2026-11-11T04:05:48+00:00",
+      "binaries": []
+    }
+  }
+}
