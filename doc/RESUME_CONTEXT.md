@@ -1,90 +1,50 @@
 # Resume context
 
-Cached 2026-11-10, when the owner paused the work at commit `d6e1d850`; section 3 updated the same day after the full runs of ideas 83 and 84, which are recorded in their plans and the backlog. It holds what a fresh session needs to recover the state and the goal. Paths are from the repository root. A linked source wins if it disagrees with this file, and the repository's current state wins over both.
+Updated 2026-11-10, evening, after the timing runs of ideas 83 to 86 and idea 79's full run. It holds what a fresh session needs to recover the state and the goal. Paths are from the repository root. A linked source wins if it disagrees with this file, and the repository's current state wins over both.
 
 ## 1. Goal prompt to paste
 
-Clear any old goal first, then paste this.
+Clear any old goal first, then paste this (under 4,000 characters, as `/goal` requires).
 
 ```
-/goal Resume the root-bvh-practical work: run what is built, and report where idea 75's root split truly helps.
+/goal Continue the NOSP work: get my gates for the two new ideas, build them, and run what I approve, one heavy job at a time.
 
-Read doc/RESUME_CONTEXT.md in full, then run git log -3 and git status -sb and compare them with its section 2. Report any difference before doing anything else.
+Read doc/RESUME_CONTEXT.md in full, then .ignore/owner_decisions.md rounds 27-33 (latest wins). Run git log -3 and git status -sb and compare them with section 2; report any difference first.
 
-Follow .agents/parallel_prompt.md for edits and code, with the overrides in section 6 of that file. Ask me open questions as multiple choice, all at once at the start, then work without stopping for anything you can resolve conservatively, tagging those choices [ambigious] [need revision] in .ignore/owner_decisions.md.
+Ask me once, by multiple choice: the gate of scene-type-pooled-control (round 32: idea 85's costs and picks, one A/A control pooled per category); the gate and mesh source of view-culled-closed-meshes (round 32: idea 79's recipe on closed meshes); whether idea 75 graduates now; what to commit and whether to push. Then build what I approve as new idea folders (gate in a plan first, haiku workers with allow-lists, a fable read-only audit before any full run), and run only what I approve.
 
-Order of work:
-1. Ask me whether the laptop is free for timing runs, whether the 48-mesh fetch for idea 85 can go ahead, and whether to run idea 79's flow.
-2. Only for what I allow, one at a time, in this order: idea 83 full, idea 84 full, idea 85 fetch and pin and quick and full, idea 79 quick and full.
-3. Report each verdict and update the backlog, the plan's execution log and the idea README. When idea 83 has a full result, update run-per-frame-budget.
-4. When I allow it, do the backlog entry round-25-followups.
-
-A PASS or FAIL is final. Commit only when I ask, title only, no co-author line. Do not graduate anything unless I say so. Stop and report when only my decisions remain, an integrity check shows BROKEN, or another session is writing the same files.
+Rules: .agents/parallel_prompt.md with the overrides in RESUME_CONTEXT section 6. Timing runs need a quiet machine (scratchpad watcher, -Need 6) and go through playgroundun_measured.bat. A PASS or FAIL is final. Commit only when I say, title only, no co-author line. Reply in STAR form. Stop and report when only my decisions remain, an integrity check shows BROKEN, or another session is writing the same files.
 ```
 
-## 2. Repository state at the pause
+## 2. Repository state
 
-- Branch `master`, working tree clean, 2 commits ahead of `origin/master`, not pushed:
-  - `d6e1d850` playground: ideas 83 to 85 built and audited, full runs still open, owner rounds 22 to 25
-  - `cd5d4576` playground: idea 79 audit findings fixed and owner round applied, run still open (made by another session)
-- A push publishes both. The last pushed commit is `5bff36e8`.
-- This file and its link in `doc/NEXT_SESSION.md` were added after `d6e1d850`, so they may still be uncommitted.
-- About 81 GB free when written.
+- Branch `master`. Last pushed commit `c178c814`. Committed locally, not pushed: `9313e569` (ideas 86 and 87 built, ideas 79 and 85 incomplete, round 25 follow-ups, rounds 28 to 32). Idea 86's full result, round 33 and this update came after it and may be uncommitted.
 - Other Claude sessions can run on this machine. Check `git status` first, and the reservation tags in `.ignore/todo/todo.md`.
 
 ## 3. What the work is
 
-NOSP asks whether knowing where the camera is can make a spatial partition cheaper to trace than a good fixed tree. The current lead is **idea 75**: pick one of 153 prebuilt root splits per view, and build the rest with `bvh-index`.
-
-Its speed gain against the default SAH tree is real and repeatable in time, but it is not practical yet. It needs 153 prebuilt trees per mesh and adds only about 1-5 % over plain `bvh-index`. It is **not graduated**. The owner's decision (round 25) is to wait for ideas 83, 84 and 85.
+NOSP asks whether knowing where the camera is can make a spatial partition cheaper to trace than a good fixed tree. The view-dependent lead is **idea 75**: pick one of 153 prebuilt root splits per view, and build the rest with `bvh-index`. It is **not graduated**; the owner waits for a scene-type answer (round 32).
 
 | Idea | Question | Verdict or state |
 |---|---|---|
 | 75 | Per-view root split, counted cost, 9 meshes | PASS 9/9 |
-| 77 | First timing, 4 meshes | PASS 4/4, control biased about 1 % |
-| 78 | Counted cost, 25 wider meshes, stricter bar | FAIL 20/25 |
-| 80 | Clean re-timing, 4 meshes | PASS 4/4 |
-| 81 | Timing, 26 more meshes | PASS 26/26 |
+| 80, 81 | Timing, 4 then 26 meshes | PASS 4/4, PASS 26/26 |
 | 82 | Other seeds, 32 and 128 rays | FAIL 17/20, all three failures at 32 rays |
-| 83 | Library of 8 trees instead of 153 | PASS 4/4 (2026-11-10): keeps the gain at 7-11 % of the memory |
-| 84 | Why 32 rays fails: every tree timed as two copies | PASS 3/3 (2026-11-10): idea 82's 32-ray failures were the measurement's asymmetry |
-| 85 | Do scenes gain more than single objects, on 48 new meshes | Built, audited, meshes fetched and pinned 2026-11-10, never run |
-| 79 | View-culled imposter buckets | Audit findings fixed by another session, never run |
+| 83 | Library of 8 trees instead of 153 | PASS 4/4: keeps the gain at 7-11 % of the memory |
+| 84 | Every tree timed as two copies at 32 rays | PASS 3/3: idea 82's 32-ray failures were the measurement's asymmetry |
+| 85 | Scene types against single objects, 48 new meshes | INCOMPLETE four times: with 48 per-mesh A/A controls a few fail by chance each run, on different meshes |
+| 86 | tinybvh's 8-wide CPU BVH against the default SAH tree | **PASS 9/9: 0.23-0.40 x the default SAH** in time; about half of that is tinybvh's faster code (its binary BVH reads 0.53-0.72), the wide layout gives 0.40-0.75 with the code held fixed |
+| 79 | View-culled imposter buckets | INCOMPLETE at prepare: only 3 of idea 72's 9 meshes are closed enough (floor 5), a topology result |
+| 87 | GPU draw time of idea 79's kept meshes | Built and audited, cannot run until a closed-mesh version of idea 79 exists |
 
-## 4. What each open idea needs
+## 4. What is open
 
-No quick run is a result. A quick run ending INCOMPLETE because the control is noisy at 5 rounds is expected.
-
-### Idea 83, `playground/83_root_bvh_tree_library/`
-- **Gate:** per mesh on bunny, dragon_res4, dragon_res3 and crytek_sponza: the pick from 8 joined trees chosen on training views / default SAH < 1 with CI upper < 1, and the same against plain `bvh-index`.
-- **Reported:** libraries of 4 and 16, the full 153-tree pick, idea 81's 26 meshes, memory, and the C++ pick and tree-swap cost.
-- **To do:** full run, quiet machine, AC power. "About 45 minutes" is a guess.
-- **Design choices confirmed by the owner:** plain `bvh-index` is a free fallback not counted in K. A tree shared by two arms on a view is timed once.
-- **After the run:** update `run-per-frame-budget`.
-
-### Idea 84, `playground/84_root_bvh_low_ray_twins/`
-- **Hypothesis:** in ideas 80-82 only the SAH tree is timed as two copies, so its branch pattern is replayed twice per round, which favours it most on short passes.
-- **Evidence for looking:** on the bunny, plain / SAH is about 0.996 at 128 rays, 0.999 at 64 and 1.014 at 32, while counted cost still shows the gain.
-- **Gate:** bunny and both dragons, 32 rays, every tree as two copies: pick / SAH < 1 with CI upper < 1, three A/A controls clean.
-- **Reported:** pick / plain, 16, 64 and 128 rays, and idea 82's one-twin design.
-- **To do:** full run after idea 83. Its run time is unknown; project it from the first unit. A parity failure ends it INCOMPLETE.
-- Idea 82's FAIL stands whatever this finds.
-
-### Idea 85, `playground/85_root_bvh_scene_type/`
-- **Gate:** for each of architecture, clutter and interior: median time pick / SAH over its 8 meshes, divided by the median over 24 single-object meshes, < 1 with CI upper < 1, resampling meshes. Against plain `bvh-index` is reported.
-- **To do, in order, only when the owner allows the fetch:**
-  1. `build/objaverse_venv/Scripts/python.exe -I -B tools/meshes/fetch_objaverse.py --per-category 12`
-  2. Put the sha256 of `external/downloads/objaverse/manifest.json` in `configs/scene.json` as `manifest_sha256`.
-  3. `run_all.bat --quick`, then the full flow on a quiet machine.
-- Until then `run_all.bat` ends INCOMPLETE by design.
-
-### Idea 79, `playground/79_view_culled_imposter_buckets/`
-- Rounds 24 and 26 amended its gate before any run. The plan expects FAIL.
-- **To do:** the backlog entry `run-view-culled-imposter-buckets`: build the tool if absent, quick run on curved_torus, then the full flow on idea 72's nine meshes. "1 to 3 hours" is unmeasured.
-- `x79-far-shell-ray-grid` stays open until a measure run gives the hit-ray count per shell.
-
-### Not idea work
-`round-25-followups` in `.ignore/todo/todo.md`: README notes for older ideas, rule fixes in the prompts, cleanup, the independence check of ideas 32 and 36, new backlog entries, and run entries for the audit's cheap checks. Also open: `compressed-wide-bvh` (after idea 83) and `new-idea-baseline-rules`.
+- `scene-type-pooled-control` (round 32): a new idea reusing idea 85's recorded costs and picks with a pooled control. Gate not yet asked. Idea 75's graduation waits for it.
+- `view-culled-closed-meshes` (round 32): idea 79's recipe on closed meshes. Gate and mesh source not yet asked. Idea 87 then runs on its masks.
+- `compressed-wide-bvh`: idea 86 answered the CPU question. Next steps (a wide tree under idea 75's root split, or a GPU CWBVH) are not planned.
+- `x79-far-shell-ray-grid`: needs a measure run of a closed-mesh idea 79.
+- `nosp-app-link-failure`, `orbit-allocation-guard`, `audit-cheap-checks`, `new-idea-baseline-rules`: backlog entries from round 25.
+- Idea 87 limits: a real Radeon measurement needs a second build without the discrete-GPU exports, and GPU time is not checked against CPU submission time.
 
 ## 5. Owner decisions to know
 
@@ -96,6 +56,8 @@ Full text: `.ignore/owner_decisions.md`, rounds 22 to 26. The latest round overr
 - **Closed:** `run-proxy-vs-time` (the counted proxy holds at 64 rays).
 - **Left alone:** `nosp_datagen --seed`, and the legacy demos' mouse feel.
 - **Rules:** parallel editors share one tree with disjoint files. The reservation tag is `[currently being worked on , avoid edits ]`. Agents never commit unless the owner asks for that commit. Audits go in `.ignore/audit/`.
+
+- **Rounds 27-33 (2026-11-10):** idea 85 got three more timings (round 29 asked for the fourth) and stays INCOMPLETE; idea 79's full run then ran and blocked on topology; ideas 86 and 87 were declared (28, 31), idea 87 measures the GPU side of view culling (30); round 32 chose the two new ideas above and to keep waiting on idea 75; round 33 allows at most 1 differing ray in 10,000 for idea 86, because BVH8_CPU's triangle test is not watertight on shared edges.
 
 ## 6. How to work here
 

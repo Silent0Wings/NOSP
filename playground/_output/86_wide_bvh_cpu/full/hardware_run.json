@@ -1,0 +1,253 @@
+{
+  "command": [
+    "cmd",
+    "/c",
+    "call",
+    "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\86_wide_bvh_cpu\\run_all.bat"
+  ],
+  "started_utc": "2026-11-11T01:31:09+00:00",
+  "record_only": true,
+  "load_limit_pct": 8.0,
+  "load_sampler": "powershell",
+  "facts_before": {
+    "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+    "cores": 8,
+    "threads": 16,
+    "ram_gb": 31.4,
+    "os": "Microsoft Windows 11 Pro 10.0.26200",
+    "gpus": [
+      {
+        "name": "Meta Virtual Monitor",
+        "driver": "11.1.45.729"
+      },
+      {
+        "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "driver": "32.0.16.1088"
+      },
+      {
+        "name": "AMD Radeon(TM) Graphics",
+        "driver": "31.0.21924.61"
+      },
+      {
+        "name": "Microsoft Remote Display Adapter",
+        "driver": "10.0.26100.9711"
+      }
+    ],
+    "battery_status": 2,
+    "power_plan": "Performance",
+    "cpu_perf_pct": 124.5,
+    "cpu_temp_c": null,
+    "nvidia": {
+      "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+      "pstate": "P0",
+      "temp_c": "51",
+      "clock_mhz": "1245 MHz",
+      "clock_max_mhz": "2100 MHz",
+      "event_reasons": "0x0000000000000001",
+      "slowdown": []
+    },
+    "load": {
+      "utc": "2026-11-11T01:31:09Z",
+      "foreign_pct": 0.6,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 31708,
+          "core_pct": 3.9,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        },
+        {
+          "name": "claude",
+          "pid": 37388,
+          "core_pct": 3.1,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        },
+        {
+          "name": "agy",
+          "pid": 42828,
+          "core_pct": 1.5,
+          "cmd": "C:\\Users\\Gica\\.gemini\\bin\\agy.exe --hub --hub-port=55588 --app_data_dir=antigravity --csrf_token=c7e91ebd-0196-4514-aade-59254f9cdc8d --add-dir=c:\\Users\\Gica\\Gi"
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 32036,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.308.620.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --update-task"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 6172,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ]
+    },
+    "collected_utc": "2026-11-11T01:31:09+00:00"
+  },
+  "checks_before": [
+    [
+      "P1 machine",
+      "PASS",
+      "amd-5900hs-laptop (AMD Ryzen 9 5900HS with Radeon Graphics)"
+    ],
+    [
+      "P2 gpu",
+      "WARN",
+      "hybrid machine (NVIDIA GeForce RTX 3080 Laptop GPU, AMD Radeon(TM) Graphics): pass --expect-gpu and check the report's renderer line"
+    ],
+    [
+      "P3 power",
+      "PASS",
+      "AC (BatteryStatus 2); plan Performance = registry"
+    ],
+    [
+      "P4 load",
+      "PASS",
+      "foreign CPU load 0.6 % (limit 8 %, provisional); top: claude 3.9 % of a core, claude 3.1 % of a core, agy 1.5 % of a core"
+    ],
+    [
+      "P6 thermal",
+      "PASS",
+      "NVIDIA P0 51 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 124.5 % of base, CPU temperature unreadable (needs admin)"
+    ]
+  ],
+  "status": "VALID",
+  "exit": 0,
+  "ended_utc": "2026-11-11T01:36:15+00:00",
+  "duration_s": 306.10899999999674,
+  "command_exit": 0,
+  "launch_error": null,
+  "samples": [
+    {
+      "utc": "2026-11-11T01:33:12Z",
+      "foreign_pct": 0.8,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 31708,
+          "core_pct": 7,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        },
+        {
+          "name": "claude",
+          "pid": 37388,
+          "core_pct": 2.3,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        },
+        {
+          "name": "claude",
+          "pid": 6492,
+          "core_pct": 1.6,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        },
+        {
+          "name": "tail",
+          "pid": 24120,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\tail.exe\" -n0 -F C:/Users/Gica/AppData/Local/Temp/claude/c--Users-Gica-Github-Clones-NOSP-/c226c6d8-d818-4c57-96c2-78da4438bc9c/ta"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 6172,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #1"
+    },
+    {
+      "utc": "2026-11-11T01:35:15Z",
+      "foreign_pct": 0.3,
+      "top": [
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 6172,
+          "core_pct": 1.5,
+          "cmd": null
+        },
+        {
+          "name": "RuntimeBroker",
+          "pid": 18740,
+          "core_pct": 0.8,
+          "cmd": "C:\\Windows\\System32\\RuntimeBroker.exe -Embedding"
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 32036,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.308.620.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --update-task"
+        },
+        {
+          "name": "agy",
+          "pid": 42828,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\.gemini\\bin\\agy.exe --hub --hub-port=55588 --app_data_dir=antigravity --csrf_token=c7e91ebd-0196-4514-aade-59254f9cdc8d --add-dir=c:\\Users\\Gica\\Gi"
+        },
+        {
+          "name": "claude",
+          "pid": 31708,
+          "core_pct": 0.8,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        }
+      ],
+      "label": "during #2"
+    },
+    {
+      "utc": "2026-11-11T01:36:15Z",
+      "foreign_pct": 0.9,
+      "top": [
+        {
+          "name": "Antigravity IDE",
+          "pid": 31852,
+          "core_pct": 11.6,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
+        },
+        {
+          "name": "claude",
+          "pid": 37388,
+          "core_pct": 0.8,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 32036,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.308.620.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --update-task"
+        },
+        {
+          "name": "AcPowerNotification",
+          "pid": 14020,
+          "core_pct": 0.8,
+          "cmd": null
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 6172,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "end"
+    }
+  ],
+  "sample_errors": [],
+  "check_during": [
+    "P4 load (during)",
+    "PASS",
+    "foreign load during #1 0.8 % / during #2 0.3 % / end 0.9 % (limit 8 %)"
+  ],
+  "nvidia_after": {
+    "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "pstate": "P0",
+    "temp_c": "53",
+    "clock_mhz": "1245 MHz",
+    "clock_max_mhz": "2100 MHz",
+    "event_reasons": "0x0000000000000001",
+    "slowdown": []
+  },
+  "check_after": [
+    "P6 thermal (after run)",
+    "PASS",
+    "NVIDIA P0 53 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001"
+  ]
+}

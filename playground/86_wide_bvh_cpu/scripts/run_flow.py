@@ -166,7 +166,8 @@ def time_mesh(ctx: Context, mesh: str, repeats: int) -> Dict[str, Any]:
         W.by_arm(rows, cap.tolist(), "median_ns")  # every view has every arm exactly once
     except ValueError as exc:
         raise fc.StepFailed(f"{mesh}: timing.csv is not what view_rows.txt asked for: {exc}") from exc
-    wrong = W.sah_is_clean(rows) + W.mismatch_problems(rows)  # correctness, outside timing: any mismatch stops the run
+    # Correctness, outside timing: sah must be clean, and the other arms within owner round 33's rule.
+    wrong = W.sah_is_clean(rows) + W.mismatch_problems(rows, rays * rays)
     if wrong:
         raise fc.StepFailed(f"{mesh}: {len(wrong)} correctness problem(s), first: {wrong[0]}")
     tree_bad = W.trees_problems(W.read_trees(folder / "timing_trees.csv"))
@@ -175,7 +176,7 @@ def time_mesh(ctx: Context, mesh: str, repeats: int) -> Dict[str, Any]:
     ctx.metrics[f"seconds_{mesh}"] = round(seconds, 1)
     print(f"  {mesh}: {seconds:.1f} s, {len(rows)} timed rows")
     return {"dir": folder.relative_to(ctx.root).as_posix(), "seconds": round(seconds, 1), "repeats": repeats,
-            "views": int(len(cap)), "rays": rays, "seed": seed, "mesh": mesh}
+            "views": int(len(cap)), "rays": rays, "seed": seed, "mesh": mesh, "mismatches": W.mismatch_counts(rows)}
 
 
 def time_stage() -> Stage:
@@ -242,6 +243,15 @@ def summary_stage() -> Stage:
                 cell = "-" if build is None else f"{build:.2f}"
                 lines.append(f"| {m} | {t['arm']} | {t['bytes']} | {cell} |")
 
+        lines += ["", "## Rays whose closest hit differs from the default SAH tree (reported; owner round 33)", "",
+                  "At most 1 ray in 10,000 per arm and mesh, and 1 per view, is allowed: BVH8_CPU's triangle test is not "
+                  "watertight on shared edges.", "", "| mesh | rays traced per arm | " + " | ".join(W.ARMS[1:]) + " |",
+                  "|---|---:|" + "---:|" * (len(W.ARMS) - 1)]
+        for m in cheapest:
+            info = ctx.out["measured"][m]
+            counts = info.get("mismatches", {})
+            lines.append(f"| {m} | {info['views'] * info['rays'] * info['rays']} | "
+                         + " | ".join(str(counts.get(a, 0)) for a in W.ARMS[1:]) + " |")
         lines += ["", "## What this does not say", "",
                   "- A PASS shows the wide tree is faster in these rounds, on these views, on this laptop. It does not show "
                   "how much of the gap is layout and how much is code, beyond the reported pairs.",
