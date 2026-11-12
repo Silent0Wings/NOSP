@@ -728,6 +728,14 @@
       "plans": ["plan_gpu_draw_batched.md"],
       "backlog": ["gpu-draw-batched"],
       "gate_note": "Declared by the owner on 2026-11-11 (owner_decisions.md, round 41) before any code or run: at least 31 of 35 meshes; N = 512 fixed before the run."
+    },
+    {
+      "id": "93_pooled_gpu_draw", "family": "culling",
+      "one_line": "Idea 92's GPU draw question re-timed fresh and decided by one pooled statistic, with one pooled A/A control instead of 35.",
+      "abstract": "Ideas 91 and 92 were blocked because, with 35 separate per-mesh A/A controls, one to three fail by chance in every run. This idea re-times idea 92's network kept meshes against its exact back-face kept meshes on the RTX 3080 with idea 92's tool, and decides on the median over the 35 meshes of each mesh's worst-seed ratio, with a whole-direction CI resampled jointly across meshes and a pooled A/A control.",
+      "plans": ["plan_pooled_gpu_draw.md"],
+      "backlog": ["pooled-gpu-draw"],
+      "gate_note": "Declared by the owner on 2026-11-11 (owner_decisions.md, round 43) before any code or run. Idea 92's reported median was seen before this gate: a confirmation on fresh timing. Built, not run."
     }
   ]
 }

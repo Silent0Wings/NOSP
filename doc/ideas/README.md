@@ -4,7 +4,7 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 92 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 93 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
@@ -13,6 +13,7 @@ This index covers all 92 ideas. Project overview: [root README](../../README.md)
 | PASS | 19 |
 | FAIL | 66 |
 | INCOMPLETE | 7 |
+| NOT RUN | 1 |
 
 **0 of the 92 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
@@ -164,6 +165,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 33 | [gaussian_splat_view_culling](../../playground/33_gaussian_splat_view_culling/README.md) | Predict a per-view depth cutoff that skips hidden Gaussian splats. | **FAIL** (0/2 units) | REVIEW | [folder](../../playground/33_gaussian_splat_view_culling/) | [plan](../../.ignore/implementation/plan_gaussian_splat_view_culling.md) |
 | 89 | [view_culled_closed_meshes](../../playground/89_view_culled_closed_meshes/README.md) | Idea 79's view-culled buckets on every closed mesh already on disk, so the network arm finally meets exact back-face culling. | **FAIL** (24/35 units) | not checked | [folder](../../playground/89_view_culled_closed_meshes/) | [plan](../../.ignore/implementation/plan_view_culled_closed_meshes.md) |
 | 91 | [culled_buckets_wide_tree](../../playground/91_culled_buckets_wide_tree/README.md) | Idea 89's view-culled kept meshes traced with tinybvh's BVH8_CPU, against a BVH8_CPU over the full mesh. | **INCOMPLETE** | not checked | [folder](../../playground/91_culled_buckets_wide_tree/) | [plan](../../.ignore/implementation/plan_culled_buckets_wide_tree.md) |
+| 93 | [pooled_gpu_draw](../../playground/93_pooled_gpu_draw/README.md) | Idea 92's GPU draw question re-timed fresh and decided by one pooled statistic, with one pooled A/A control instead of 35. | Not run | not checked | [folder](../../playground/93_pooled_gpu_draw/) | [plan](../../.ignore/implementation/plan_pooled_gpu_draw.md) |
 
 ## Keeping this current
 
