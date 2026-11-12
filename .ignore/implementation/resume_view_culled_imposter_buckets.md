@@ -4,6 +4,8 @@ Paused by the owner on 2026-11-10. Read this first, then decide nothing until th
 
 ## Latest (2026-11-10, evening): the full run, and what comes next
 
+2026-11-11, round 43: the owner considers the network kept mesh's ~1.5 % gain over back-face culling worth having (an owner note; idea 89 stays FAIL, ideas 91 and 92 BLOCKED). Idea 93 (`playground/93_pooled_gpu_draw/`) re-times idea 92 with one pooled statistic and one pooled A/A control. It is built and not run; the run is `run-pooled-gpu-draw`. Graduation waits for its PASS.
+
 2026-11-11: idea 89 (idea 79's recipe on 35 closed meshes) FAIL 24/35 in counted cost. Its kept meshes were then timed: over tinybvh's BVH8_CPU (idea 91) the network arm reads 0.991 x the full-mesh BVH8 at the median, and on the GPU with 512 draws per query (idea 92) 0.985 x the back-face kept mesh; each was re-run once (idea 92 after a fresh-uploads fix); the re-runs missed the A/A control on 2 (idea 91) and 1 (idea 92) of 35 meshes under foreign load, so both are BLOCKED. Next, only on a quiet machine: a new idea or owner decision; these two cannot be re-run again under the goal's rule.
 
 Owner round 34 (2026-11-10): idea 79 stays INCOMPLETE and continues through the new idea `view-culled-closed-meshes` (gate and mesh source still to ask); the hit_rays read per far shell for `x79-far-shell-ray-grid` moves to that idea's full run.
