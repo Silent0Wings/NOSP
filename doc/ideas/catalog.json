@@ -735,7 +735,15 @@
       "abstract": "Ideas 91 and 92 were blocked because, with 35 separate per-mesh A/A controls, one to three fail by chance in every run. This idea re-times idea 92's network kept meshes against its exact back-face kept meshes on the RTX 3080 with idea 92's tool, and decides on the median over the 35 meshes of each mesh's worst-seed ratio, with a whole-direction CI resampled jointly across meshes and a pooled A/A control.",
       "plans": ["plan_pooled_gpu_draw.md"],
       "backlog": ["pooled-gpu-draw"],
-      "gate_note": "Declared by the owner on 2026-11-11 (owner_decisions.md, round 43) before any code or run. Idea 92's reported median was seen before this gate: a confirmation on fresh timing. Built, not run."
+      "gate_note": "Declared by the owner on 2026-11-11 (owner_decisions.md, round 43) before any code or run. Idea 92's reported median was seen before this gate: a confirmation on fresh timing. Full run 2026-11-12 PASS: 0.982, CI upper 0.985, pooled A/A 0.9999."
+    },
+    {
+      "id": "94_pooled_culled_wide_tree", "family": "culling",
+      "one_line": "Idea 91's BVH8_CPU question re-timed fresh and decided by one pooled statistic, with one pooled A/A control instead of 35.",
+      "abstract": "Idea 91 was blocked because, with 35 separate per-mesh A/A controls, two to four fail by chance in every run. This idea re-times idea 91's tinybvh BVH8_CPU over idea 89's network kept meshes against one BVH8_CPU over the full mesh with idea 91's tool, and decides on the median over the 35 meshes of each mesh's worst-seed ratio, with idea 93's joint whole-direction CI and pooled A/A control.",
+      "plans": ["plan_pooled_culled_wide_tree.md"],
+      "backlog": ["pooled-culled-wide-tree"],
+      "gate_note": "Declared by the owner on 2026-11-12 (owner_decisions.md, round 44, in the goal) before any code or run. Idea 91's reported median was seen before this gate: a confirmation on fresh timing. Full run 2026-11-12 PASS: 0.9935, CI upper 0.9948, pooled A/A 1.0000."
     }
   ]
 }

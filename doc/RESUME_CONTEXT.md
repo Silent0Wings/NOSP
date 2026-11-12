@@ -38,7 +38,7 @@ Done when ideas 90, 91 and 92 are each closed (PASS or FAIL) or blocked, the che
 
 ## 2. Repository state
 
-- Branch `master`, pushed to GitHub on 2026-11-11 up to `4adc631b` (ideas 87 to 89, the graduation of ideas 75 and 81, owner rounds 34 to 38). Nothing is waiting to be committed.
+- Branch `master`, pushed to GitHub up to `445f79cf` (ideas 90 to 93 built, owner rounds 39 to 43). Ideas 93 and 94's runs are committed locally on 2026-11-12, not pushed.
 - Other Claude sessions can run on this machine. Check `git status` first, and the reservation tags in `.ignore/todo/todo.md`.
 
 ## 3. What the work is
@@ -58,7 +58,8 @@ NOSP asks whether knowing where the camera is can make a spatial partition cheap
 | 90 | Idea 75's root split with a BVH8_CPU under each side, against one plain BVH8_CPU | **INCOMPLETE twice, BLOCKED**: A/A 0.25 % off on 2 meshes; reported split8 / plain8 1.06-1.66 on all 9 meshes (the split is slower) |
 | 91 | BVH8_CPU over idea 89's culled kept meshes, against one BVH8_CPU over the full mesh | **INCOMPLETE three times, BLOCKED**: A/A failed on 4, 2 and 2 of 35 (the last on a quiet machine, on other meshes: per-mesh controls fail by chance); reported net8 / full8 median 0.991-0.993 |
 | 92 | GPU draw time with 512 draws per timer query | **INCOMPLETE three times, BLOCKED**: A/A failed on 9, 1 and 3 of 35 (the last on a quiet machine); one tiny lowpoly mesh fails every run; reported net / back-face median 0.984-0.986, below 1 on 32-33 of 35, none submission-bound |
-| 93 | Idea 92's question re-timed, decided by one pooled statistic (median over 35 meshes, joint whole-direction CI, pooled A/A) | **Built, not run** (round 43); the run is `run-pooled-gpu-draw`. Wiring check on idea 92's run 3 output (not a verdict): 0.984, CI upper 0.987, pooled A/A 1.00002 |
+| 93 | Idea 92's question re-timed, decided by one pooled statistic (median over 35 meshes, joint whole-direction CI, pooled A/A) | **PASS** (2026-11-12, quiet machine): net / back-face GPU time 0.982, CI upper 0.985; pooled A/A 0.9999; per mesh below 1 on 28 of 35 |
+| 94 | Idea 91's question re-timed the same way (BVH8_CPU over the kept mesh against BVH8_CPU over the full mesh) | **PASS** (2026-11-12, quiet machine): net8 / full8 0.9935, CI upper 0.9948; pooled A/A 1.0000; per mesh below 1 on 29 of 35 |
 
 ## 4. What is open
 
@@ -66,7 +67,8 @@ NOSP asks whether knowing where the camera is can make a spatial partition cheap
 - Named run entries in the backlog: `run-culled-buckets-wide-tree-quiet` (done: idea 91's re-run, 2 of 35 A/A short) and `run-gpu-draw-batched-fresh-uploads` (done: idea 92's re-run, 1 of 35 A/A short).
 - The IDE this session runs in holds about one busy core steadily; use watch_quiet.ps1 -Threshold 1.5 so it is the baseline (round 42).
 - For 35-mesh timing gates, per-mesh A/A controls fail by chance on one or two meshes per run (ideas 85 and 91): declare a pooled control, as idea 88 did.
-- **Idea 93 (round 43) is built, not run:** the high-priority entry `run-pooled-gpu-draw` (quiet machine, about 25 minutes of drawing). The owner considers the occlusion-mesh line's ~1.5 % gain over back-face culling worth having; graduation waits for idea 93's PASS, since `graduate_idea.py` takes only a full-run PASS.
+- **Ideas 93 and 94 PASS (2026-11-12):** the occlusion-mesh line holds with pooled controls: about 1.8 % on the GPU against exact back-face culling (idea 93), about 0.65 % on BVH8_CPU against the full mesh (idea 94). Graduation of idea 93 (round 43) is the owner's decision, not yet taken; 4 meshes are over idea 89's hole limit and belong in any claim.
+- The GPU-aware quiet watcher is the scratchpad `watch_quiet_gpu.ps1 -Threshold 1.5 -Need 6` (round 44); OneDrive sync can hold 1.5-2 cores and block it.
 - `compressed-wide-bvh`: next steps after idea 86 (a wide tree under idea 75's root split, or a GPU CWBVH), not planned.
 - `nosp-app-link-failure`, `orbit-allocation-guard`, `audit-cheap-checks`, `new-idea-baseline-rules`: backlog entries from round 25.
 
@@ -79,6 +81,7 @@ Full text: `.ignore/owner_decisions.md`. The latest round overrides older ones.
 - **Round 35:** idea 88's control (median of a type's A/A ratios, CI over meshes) and fresh timing; idea 89's meshes (on disk, idea 79's closed rule) and gate (idea 79's without the panel criterion).
 - **Round 36:** idea 75 graduates with a limited claim (idea 81 with it); idea 89 keeps idea 79's pre-check.
 - **Round 37:** idea 87 reads idea 89's run instead of idea 79's.
+- **Round 44:** idea 94's gate (in the goal); the GPU-aware watcher; ideas 93 and 94 both PASS.
 - **Round 43:** the occlusion-mesh line's gain is worth having (owner note, not a graduation; recorded verdicts stand); idea 93's pooled gate; built only.
 - **Round 42:** ideas 92 and 91 re-run once more by the owner's decision, with the watcher limit at 1.5 cores (the IDE's steady core); both stay BLOCKED.
 - **Round 41:** gates of ideas 90-92, declared by the owner in the six-hour goal; unattended rules.
