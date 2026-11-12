@@ -67,7 +67,7 @@ for the median over idea 89's 35 gated meshes, on idea 89's held-out far cap vie
 ## Notes
 
 - Idea 91's reported median (0.991-0.993) was seen before this gate, so this idea is a confirmation on fresh timing, not a blind test.
-- Idea 89's hole limit is reported, not gated. The summary names the meshes over 10 % and gives the median without them.
+- Holes are expected of any culled approximation and are not a caveat of this result (owner, round 45). The summary still lists idea 89's hole shares as raw data.
 
 ## Run
 
