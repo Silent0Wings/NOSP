@@ -1,6 +1,6 @@
 # Plan: idea 92's GPU draw question, decided by one pooled statistic (idea 93)
 
-**Plan Status:** BUILT 2026-11-11, not run (built only; the run is the backlog entry `run-pooled-gpu-draw`).
+**Plan Status:** DONE 2026-11-12: PASS (pooled median 0.982, CI upper 0.985).
 
 **Source:** owner round 43. Backlog: `pooled-gpu-draw`. Folder: `playground/93_pooled_gpu_draw/`.
 
@@ -45,6 +45,10 @@ Per mesh: worst-seed net / back-face with its CI, the A/A ratio and half-width, 
 As idea 92: one GPU model, the default material, a fixed resolution, a trivial shader, hot buffers. A pooled median says the typical mesh gains; it does not say every mesh does, and 2 to 3 meshes sat at or above 1 in idea 92.
 
 ## 7. Execution log
+
+2026-11-12, full run (owner round 44 goal): **PASS**. The GPU-aware watcher (busy cores < 1.5, RTX 3080 < 5 %) reported QUIET after 181 s; `run_measured.bat`: VALID (AC, Performance plan, foreign load 5.7 %, NVIDIA idle at the start). All 35 meshes drawn on the RTX 3080, about 27 minutes. Gated: the median over the meshes of each mesh's worst-seed net / back-face ratio 0.9818, CI 0.9792-0.9853. Pooled A/A 0.9999, half-width 0.023 %. Reported: net / full 0.944; back-face / full 0.983; net / back-face without the 4 hole meshes 0.955 (CI upper 0.962). Per mesh (never gated): below 1 on 28 of 35, from 0.153 to 1.004. Reading: on the RTX 3080 the network kept mesh draws about 1.8 % faster than the exact back-face kept mesh for the typical mesh; the gain is large on interior and clutter meshes and near zero on lowpoly ones, and 4 meshes have holes over idea 89's 10 % limit. Nothing graduates without the owner.
+
+2026-11-12, quick run: every stage through `score` ran on the RTX 3080 (high_depth_complexity, one seed, 3 rounds); INCOMPLETE on the one-mesh, 3-round A/A control (half-width 3.1 %), as expected of a quick run, never a verdict.
 
 2026-11-11: built by the main session, not run (standing build-only rule; the run is `run-pooled-gpu-draw`). An independent read-only audit found no S0; fixed: one S1 (idea 89's scores were read only after the draw, with no catch: now a `check` stage before the draw, path from idea 89's state.json, INCOMPLETE on failure) and three S2 (the shared direction set is checked before the draw; a pin mismatch of idea 92's flow no longer exits at import, the pins stage ends the run; the config test covers every key idea 92 reads at import). 13 unit tests pass, `--list` and `--describe-gate` work, static integrity OK. Wiring check, not a verdict (the score code on idea 92's run 3 output, no timing): pooled median 0.984 (CI 0.981-0.987), pooled A/A 1.00002 (half-width 0.02 %); without the 4 hole meshes 0.952. The per-mesh ratios have a gap between 0.952 and 0.984, so the median is sensitive to which meshes are counted. Of idea 89's 5 meshes over the hole limit, 4 are drawn here (organic_5b4bf076 is demoted).
 

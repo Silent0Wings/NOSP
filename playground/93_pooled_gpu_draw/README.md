@@ -4,7 +4,7 @@
 
 **Abstract:** Ideas 91 and 92 were blocked because, with 35 separate per-mesh A/A controls, one to three fail by chance in every run. This idea re-times idea 92's network kept meshes against its exact back-face kept meshes on the RTX 3080 with idea 92's tool, and decides on the median over the 35 meshes of each mesh's worst-seed ratio, with a whole-direction CI resampled jointly across meshes and a pooled A/A control.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (1/1 units, full run 2026-11-12).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `run`, minimum 1 unit(s).
 
 Baseline: the exact back-face kept mesh of the same entry, drawn in the same rounds on the same cap views, with the two draws of one mesh never back to back, each timer query holding N = 512 draws (idea 92's tool).
 
-Note: Declared by the owner on 2026-11-11 (owner_decisions.md, round 43) before any code or run. Idea 92's reported median was seen before this gate: a confirmation on fresh timing. Built, not run.
+Note: Declared by the owner on 2026-11-11 (owner_decisions.md, round 43) before any code or run. Idea 92's reported median was seen before this gate: a confirmation on fresh timing. Full run 2026-11-12 PASS: 0.982, CI upper 0.985, pooled A/A 0.9999.
 
 - **Folder:** [`playground/93_pooled_gpu_draw/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** built, not run.
+**Status:** PASS (full run 2026-11-12, quiet machine, hardware record VALID): the median over 35 meshes of the worst-seed net / back-face GPU time 0.982, CI upper 0.985; pooled A/A 0.9999 (half-width 0.023 %). Per mesh below 1 on 28 of 35 (0.153 to 1.004); without the 4 hole meshes 0.955. Nothing graduated (owner's call).
 
 Plan: `.ignore/implementation/plan_pooled_gpu_draw.md` (gate declared 2026-11-11, owner round 43, before any code or run).
 
@@ -68,7 +68,7 @@ for the median over idea 89's 35 gated meshes, on idea 89's held-out far cap vie
 - Wiring check, not a verdict: the score code was run on idea 92's run 3 output, with no timing. It gives a pooled median of 0.984 (CI 0.981 to 0.987) and a pooled A/A of 1.00002 (half-width 0.02 %). The per-mesh ratios have a gap between 0.952 and 0.984, so the median sits near the top of a long tail of large gains (interior and clutter meshes down to 0.15), while most lowpoly meshes sit at 0.99 to 1.00.
 - Idea 89's hole limit is not gated. Of the drawn meshes, 4 are over 10 %: high_depth_complexity, architecture_31ef4e67, lowpoly_9668b200 and lowpoly_da4100e5. The summary names them and reports the median without them.
 
-## Run (not yet done)
+## Run (done 2026-11-12)
 
     playground\93_pooled_gpu_draw\run_all.bat --quick
     playground\run_measured.bat 93_pooled_gpu_draw

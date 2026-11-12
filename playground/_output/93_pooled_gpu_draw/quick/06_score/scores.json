@@ -1,0 +1,110 @@
+{
+ "control": {
+  "meshes": 1,
+  "median": 0.97604042987183,
+  "ci_lower": 0.9441649606537753,
+  "ci_upper": 1.0069755435739507,
+  "half_width": 0.03140529146008769,
+  "per_mesh": {
+   "high_depth_complexity": 0.97604042987183
+  },
+  "fails": true
+ },
+ "gate": {
+  "meshes": 1,
+  "median": 0.9987145733312683,
+  "ci_lower": 0.9699391501150794,
+  "ci_upper": 1.0296180177671428,
+  "half_width": 0.029839433826031714,
+  "per_mesh": {
+   "high_depth_complexity": 0.9987145733312683
+  }
+ },
+ "reported": {
+  "net_vs_full": {
+   "meshes": 1,
+   "median": 0.9816269370109904,
+   "ci_lower": 0.9495095444560807,
+   "ci_upper": 1.0131918852894533,
+   "half_width": 0.03184117041668627,
+   "per_mesh": {
+    "high_depth_complexity": 0.9816269370109904
+   }
+  },
+  "backface_vs_full": {
+   "meshes": 1,
+   "median": 0.9828903705056778,
+   "ci_lower": 0.9552702833210075,
+   "ci_upper": 1.0111940038771656,
+   "half_width": 0.027961860278079065,
+   "per_mesh": {
+    "high_depth_complexity": 0.9828903705056778
+   }
+  },
+  "net_vs_backface_without_holes": null
+ },
+ "hole_meshes": [
+  "high_depth_complexity"
+ ],
+ "per_mesh": {
+  "high_depth_complexity": {
+   "mesh": "high_depth_complexity",
+   "gate": {
+    "ratio_vs_backface": 0.9987145733312683,
+    "ci_upper_vs_backface": 1.0296180177671428
+   },
+   "per_seed": [
+    {
+     "seed": 1337,
+     "ratio_vs_backface": 0.9987145733312683,
+     "ci_lower_vs_backface": 0.9699391501150794,
+     "ci_upper_vs_backface": 1.0296180177671428,
+     "ratio_vs_full": 0.9816269370109904,
+     "ci_upper_vs_full": 1.0131918852894533
+    }
+   ],
+   "backface_vs_full": {
+    "ratio": 0.9828903705056778,
+    "ci_lower": 0.9552702833210075,
+    "ci_upper": 1.0111940038771656,
+    "half_width": 0.027961860278079065
+   },
+   "control": {
+    "ratio": 0.97604042987183,
+    "ci_lower": 0.9441649606537753,
+    "ci_upper": 1.0069755435739507,
+    "half_width": 0.03140529146008769
+   },
+   "control_problems": [
+    "high_depth_complexity (full copies): the A/A control's CI half-width is 3.141 %, above 0.500 %; the machine was too noisy, BLOCKED",
+    "high_depth_complexity (full copies): the A/A control's ratio is 0.976040, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+   ],
+   "kept_triangles": {
+    "full": 192.0,
+    "full_b": 192.0,
+    "backface": 141.61111111111111,
+    "net_seed1337": 60.44444444444444
+   },
+   "upload": {
+    "full": {
+     "entries": 0,
+     "mean_upload_ns": null
+    },
+    "full_b": {
+     "entries": 0,
+     "mean_upload_ns": null
+    },
+    "backface": {
+     "entries": 0,
+     "mean_upload_ns": null
+    },
+    "net_seed1337": {
+     "entries": 0,
+     "mean_upload_ns": null
+    }
+   },
+   "views": 108,
+   "full_served_views": 0
+  }
+ }
+}
