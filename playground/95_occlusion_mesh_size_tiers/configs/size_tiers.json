@@ -1,0 +1,130 @@
+{
+  "_comment": "Fixed before any run: .ignore/implementation/plan_occlusion_mesh_size_tiers.md sections 2 to 4 (owner round 46). The tier table and the merge seed (member lists of each merged mesh), the merge gap (10 % of the largest unit-sized member), idea 92's batched.json draw settings with order seed 20261246 (fresh timing), idea 92's recorded tool (no rebuild), the reused flows (loaded by path), the source of the members (idea 89's full run and closed.json) and the hole limit (reported). merged_pins and pins are filled by the main session from sha256 digests; an empty pin ends the flow INCOMPLETE. CI resamples, seed and level come from idea 73's bar_core (10000, 20261109, 0.95).",
+  "tiers": [
+    {
+      "name": "T100k",
+      "lo": 80000,
+      "hi": 150000
+    },
+    {
+      "name": "T250k",
+      "lo": 200000,
+      "hi": 300000
+    },
+    {
+      "name": "T500k",
+      "lo": 400000,
+      "hi": 600000
+    }
+  ],
+  "meshes_per_tier": 3,
+  "min_closed_share": 0.5,
+  "merge_seed": 20261246,
+  "merge_gap": 0.1,
+  "left_out": [
+    "crytek_sponza",
+    "rungholt"
+  ],
+  "source_output": "playground/_output/89_view_culled_closed_meshes/full",
+  "member_table": "playground/89_view_culled_closed_meshes/configs/closed.json",
+  "sources_dir": "playground/_output/95_occlusion_mesh_size_tiers/sources",
+  "hole_limit": 0.1,
+  "flows": {
+    "idea79": "playground/79_view_culled_imposter_buckets/scripts/run_flow.py",
+    "idea85": "playground/85_root_bvh_scene_type/scripts/run_flow.py",
+    "idea89": "playground/89_view_culled_closed_meshes/scripts/run_flow.py",
+    "idea92": "playground/92_gpu_draw_batched/scripts/run_flow.py",
+    "idea93": "playground/93_pooled_gpu_draw/scripts/run_flow.py",
+    "idea93_core": "playground/93_pooled_gpu_draw/scripts/pooled_core.py"
+  },
+  "tool": "build-variants/x92/bin/nosp_x92_gpu_batched.exe",
+  "directions": 32,
+  "max_group": 64,
+  "margin": 0.01,
+  "far_shell_indices": [
+    3,
+    4,
+    5
+  ],
+  "width": 1024,
+  "height": 1024,
+  "draws": 512,
+  "warmup": 5,
+  "repeats": 20,
+  "quick_repeats": 3,
+  "order_seed": 20261246,
+  "aa_half_width_max": 0.005,
+  "aa_ratio_max": 0.0025,
+  "min_free_gb": 5,
+  "seeds": [
+    1337,
+    2024,
+    7
+  ],
+  "quick_seeds": [
+    1337
+  ],
+  "renderer_required": "RTX 3080",
+  "allow_battery": false,
+  "merged_pins": {
+    "T100k_1": "c16e05c943273d3f8de5d28b0d64d9d2a63f46c10e48511075fa9a96090244e2",
+    "T100k_2": "6a0afc01441766657620b5b19478d91ba2657e8e2609989eec44edb94834d98b",
+    "T100k_3": "7130aabcd8263ff44908e5a949e7bb0e9ff8876a3b19abd3c571cf88caae38de",
+    "T250k_1": "c43d3e3048b551566364b1e5f04e8966056acfc37a1deee28bc671bc8ef1411a",
+    "T250k_2": "c2650b17d68e95cca9fc4e9194d4e2e463105e8ca47c3da855de3c26311f2d29",
+    "T250k_3": "9b7b4d168aff1479d7b9fbb45a5556c90a6eb470259f1ce1ed0fc7443ad0b79f",
+    "T500k_1": "9d90a52001b679fe7cae6d01f74e0f2290eafa222af1a49fd19c05d0b74a2a53",
+    "T500k_2": "bd11e5eba3cab0bf29b443f4929b76660a01e9f5fb3ba87b9dafaebed92bed29",
+    "T500k_3": "7e615a266170c6bb5b6f55fe058a8298cc5b7f31a37c68d26a293ab07cea290d",
+    "quick_pair": "4d40d31b44e6feb0a891aaa5b7d03134e98a2d29fad564d31eed15b987bc7d8a"
+  },
+  "pins": {
+    "playground/79_view_culled_imposter_buckets/scripts/run_flow.py": "302852100e1d5d5a90de3d545e8a93660304118b0012cb336998ec088df11d77",
+    "playground/79_view_culled_imposter_buckets/scripts/bucket_core.py": "54bad8509105222d8879c411781737bc1f9b14fc06a529e0f4e1d0909873f564",
+    "playground/79_view_culled_imposter_buckets/scripts/train_masks.py": "27b8ec74cd732e39debc7ae41e75d3460286cff30ccb3ae6f14e7eddf1e1eab1",
+    "playground/79_view_culled_imposter_buckets/configs/buckets.json": "0fc61b91b1b453c9991f0c74120b93c8315fbe85c080904d49a801ca83f2b802",
+    "playground/79_view_culled_imposter_buckets/cpp/src/x79_contract.hpp": "fe341d1533b6df5ae5b940ea8a69a625e04ac552e02075e04f9e127d3de7e107",
+    "playground/79_view_culled_imposter_buckets/cpp/src/x79_topology.cpp": "d9c110e408a1ff898199a4f8150dd5010f4b706a6e684f37f16bf8a3091c2cee",
+    "playground/79_view_culled_imposter_buckets/cpp/src/x79_groups.cpp": "e2abd346eed4afe124f3134f8ab4ef2dbbdfaf2a61ba3706963b89a7d30426c5",
+    "playground/79_view_culled_imposter_buckets/cpp/src/x79_bucket.cpp": "ad5579448461013ab812e16546db79eb4d59044cbcbd5dc0c0d4342148c6e50c",
+    "playground/79_view_culled_imposter_buckets/cpp/src/x79_removal.cpp": "fb2b7675413a5649160e613a5577e501b9a7ffd7ab8fbaceabfac2517a95f557",
+    "build-variants/x79/bin/nosp_x79_buckets.exe": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+    "playground/72_baseline_panel/configs/panel.json": "b92cfb1f47fdea329c0a9b7b01fa12b8413fbc5c9aaf8a8509f8c2fece89603c",
+    "playground/72_baseline_panel/scripts/baseline_panel.py": "bd82332af41efdb0f1b1589b57901b2658748c50f5d547a08ee112347e809a65",
+    "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+    "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+    "build-variants/x75/bin/nosp_x75_root_bvh.exe": "57f5203c34a2d99ee46b42fbbf03ea5fd55cfb58357223a22939ab467f2bfb4c",
+    "playground/78_root_bvh_wider_meshes/scripts/run_flow.py": "b44fce655940353d80aed6d013407345d0797bd0fa879a72c1505f31e69e2c66",
+    "playground/78_root_bvh_wider_meshes/scripts/wider_core.py": "130122cf6446a5d3cf92a49e6012fde2ce07d86adfd8dd5cb339294b327af650",
+    "playground/78_root_bvh_wider_meshes/configs/meshes.json": "6f726a08c31d7de51129560892b85916c330ff5e7fa88cfb3203433d848b9412",
+    "playground/78_root_bvh_wider_meshes/configs/wider.json": "8859eb2a4cc220ddb7b6da1fe564bb12729c8ad2151f2545868cf62bc6ee9adb",
+    "playground/80_root_bvh_retime/scripts/run_flow.py": "77caf43f41ccd1ab1b8e03ce52f8ebe0f639b619d2cb3dc38a741bec64fcdaf2",
+    "playground/80_root_bvh_retime/scripts/retime_core.py": "6a8ff7201627cfc21f63270c8bea84fb51c0df8b7e974b50b12b5d5579f1c073",
+    "playground/80_root_bvh_retime/configs/timing.json": "62e6bf36737406dc684dac2326aa62ad76a6617553de522c92fb7c58030dc9cd",
+    "build-variants/x80/bin/nosp_x80_timer.exe": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+    "playground/81_root_bvh_time_wider/scripts/sweep_core.py": "ef2de847fb4d9ee9c3d894edd36f79a0135feaae23f9be080835d86d7be01fb6",
+    "playground/77_root_bvh_timing/scripts/timing_core.py": "be3e85319705e7e979c602addaca219f28d04614c6efeeeb07afccffd9a2b0cf",
+    "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6",
+    "playground/56_classifier_vs_sah/scripts/classifier_core.py": "1a6034337ab47667a3757a9244d29889dcb44f7242671c8426b5e8f48e40edd9",
+    "playground/69_classifier_onion_cache/scripts/cache_core.py": "6ded01f3e06bb639ede56fd2a3cb36782e956a15d571c681a5495cdf1079e1ce",
+    "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+    "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
+    "tools/training/nosp_struct_schema.py": "60438a5397e825548e35bdbadd2d17f0cda05c7f449b9199a36ad1b5a6e75c52",
+    "playground/85_root_bvh_scene_type/scripts/run_flow.py": "4fbb31b0c8a061086d66f42ba5731634607cc4dc64bbbac9dd72254cfc79f39c",
+    "playground/85_root_bvh_scene_type/scripts/scene_core.py": "2ac825708582927ca051eae86c48badd6876deca64c5514537f3efe034f953ec",
+    "playground/85_root_bvh_scene_type/configs/scene.json": "32881d2a561f5b6a1ade9697f715132b4d91f6ef4025ef0bda8d3e6c1020648a",
+    "playground/89_view_culled_closed_meshes/scripts/run_flow.py": "1e63b54e7a05049e6fba85becfd24b03056da122e96cc0d417037ce03251a943",
+    "playground/89_view_culled_closed_meshes/scripts/closed_source.py": "a031fcea767c18fc5380ee60a6180d986dc9b5dd61c308505aa7c95b37191bbf",
+    "playground/89_view_culled_closed_meshes/configs/closed.json": "61153db68893696a6599bff586609c1964bd6653e05bc02fa614d33530898f07",
+    "playground/87_gpu_draw_culled_buckets/scripts/gpu_core.py": "f9c70e323beea49678a953c50f65bc1941d54240e035534762772cf25be64506",
+    "playground/92_gpu_draw_batched/scripts/run_flow.py": "1ae1c75d3e34a9c8bb904bc9789e959524b9795522f74cd57aaff13c1198c49c",
+    "playground/92_gpu_draw_batched/scripts/batched_core.py": "70f7d115c1e93d93c8bff24c4c3e98a96a666daedc91c53c6a752ef52db31e62",
+    "playground/92_gpu_draw_batched/configs/batched.json": "183018360e06311ca136c9c2a0f9d299bcdc1c8029d72540a2f7ebda0b237465",
+    "build-variants/x92/bin/nosp_x92_gpu_batched.exe": "8f80b0550cdb4bdee01ad40de91f37f240b2cd2e363bc427e1707a35e7d3a5f0",
+    "playground/93_pooled_gpu_draw/scripts/run_flow.py": "8d22fd0ad0047c0176944a960c0a5d3b04cd3883068a1b3b25637dcedf034c50",
+    "playground/93_pooled_gpu_draw/scripts/pooled_core.py": "9a7cd466bdb498e73ccd6c833a2298d33baee53a923df3eef44435dbf9373288",
+    "playground/93_pooled_gpu_draw/configs/pooled.json": "bcd177e0b2d1f609ce1a31409078a96ad20da1fc9a65fcefd78d1a8b250b8214"
+  },
+  "bytes_per_triangle": 84,
+  "vram_limit_gb": 6.0
+}

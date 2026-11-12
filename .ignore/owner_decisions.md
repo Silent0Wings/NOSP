@@ -802,3 +802,18 @@ Written by the owner in the goal of 2026-11-12, which also says not to ask durin
 4. Unattended rules: a PASS or FAIL is final; an INCOMPLETE or ERROR may be re-run once after a fix, then BLOCKED; the watcher is re-armed up to 3 times, then the run goes ahead and the log says so; nothing graduates.
 5. [ambigious] [need revision] Read by the main session: "worst of 3 seeds" and the joint resample are read as in round 43 item 4 (worst seed per mesh before the median; the 36 shared cap direction ids resampled jointly, every mesh's worst seed and the median recomputed in each resample). Fewer than 35 meshes timed in a full run is INCOMPLETE, as in idea 93.
 6. **Result of round 44 (2026-11-12):** both ideas ran on a quiet machine (GPU-aware watcher QUIET, hardware records VALID). Idea 93 **PASS**: pooled median net / back-face GPU time 0.982 (CI upper 0.985), pooled A/A 0.9999. Idea 94 **PASS**: pooled median net8 / full8 BVH8_CPU time 0.9935 (CI upper 0.9948), pooled A/A 1.0000. The quick run of idea 93 ended INCOMPLETE on its one-mesh, 3-round A/A control, as a quick run may; it is never a verdict. Nothing graduates; that is the owner's decision (round 43 item 1: graduation of the occlusion-mesh line waits for idea 93's PASS).
+
+
+## Owner decisions, round 45 (2026-11-12): holes are not a caveat
+
+1. The owner's words: an approximation "will always have a piece missing". Idea 89's hole limit is dropped as a caveat from the write-ups of ideas 93 and 94; round 43 item 5's rule that the 4 meshes over it are named in any claim is withdrawn. Their code and run outputs are unchanged (the summaries still list the hole shares as raw data).
+
+## Owner decisions, round 46 (2026-11-12): idea 95, the occlusion mesh across mesh sizes (multiple choice, before any code)
+
+The owner's words: "create a list of meshes of variations complexities, merge a couple of them, a test is supposed to be thorough". Ideas 89 to 94 used 35 meshes of 192 to 86k triangles, half under 9k.
+
+1. **Mesh set (owner's choice):** size tiers from about 1k to over 3M triangles: idea 89's Objaverse meshes, merged groups of 4, 16 and 64 of them (about 300k to 1.3M triangles), plus Crytek Sponza (about 260k) and Rungholt (about 6.7M).
+2. **Gate (owner's choice, per size tier):** in every tier from 100k triangles up, the median over that tier's meshes of each mesh's worst-seed network / exact back-face GPU time on the RTX 3080 < 1, with idea 93's pooled whole-direction CI upper < 1 and pooled A/A control, per tier. The exact tier edges and sentence go in the plan before any code. [ambigious] [need revision]
+3. Build only, not run (standing rule): the runs are a high-priority backlog entry.
+4. **Count (owner's choice) and scope:** 3 merged meshes per tier, tiers of about 100k, 300k and 1M triangles; members may repeat. Crytek Sponza and Rungholt are left out: Sponza's closed share is 0.11, so idea 89 builds no mask for it, and Rungholt would need over 20 GB of GPU memory and about 17 hours of datagen. The gate sentence is in plan_occlusion_mesh_size_tiers.md section 2.
+5. **Scaled to the hardware (owner: "be realistic, we don't have a powerful hardware"):** the GPU is an RTX 3080 Laptop with 8 GB, so the tiers become about 100k, 250k and 500k triangles (T100k 80k-150k, T250k 200k-300k, T500k 400k-600k), 3 merged meshes each, about 7 hours of datagen, cached so the run can go in pieces. [ambigious] [need revision]

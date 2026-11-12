@@ -66,7 +66,7 @@ for the median over idea 89's 35 gated meshes, on idea 89's held-out far cap vie
 
 - Idea 92's reported median was seen before this gate, so this idea is a confirmation on fresh timing, not a blind test (round 43).
 - Wiring check, not a verdict: the score code was run on idea 92's run 3 output, with no timing. It gives a pooled median of 0.984 (CI 0.981 to 0.987) and a pooled A/A of 1.00002 (half-width 0.02 %). The per-mesh ratios have a gap between 0.952 and 0.984, so the median sits near the top of a long tail of large gains (interior and clutter meshes down to 0.15), while most lowpoly meshes sit at 0.99 to 1.00.
-- Idea 89's hole limit is not gated. Of the drawn meshes, 4 are over 10 %: high_depth_complexity, architecture_31ef4e67, lowpoly_9668b200 and lowpoly_da4100e5. The summary names them and reports the median without them.
+- Holes are expected of any culled approximation and are not a caveat of this result (owner, round 45). The summary still lists idea 89's hole shares as raw data.
 
 ## Run (done 2026-11-12)
 

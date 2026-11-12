@@ -744,6 +744,7 @@
       "plans": ["plan_pooled_culled_wide_tree.md"],
       "backlog": ["pooled-culled-wide-tree"],
       "gate_note": "Declared by the owner on 2026-11-12 (owner_decisions.md, round 44, in the goal) before any code or run. Idea 91's reported median was seen before this gate: a confirmation on fresh timing. Full run 2026-11-12 PASS: 0.9935, CI upper 0.9948, pooled A/A 1.0000."
-    }
+    },
+    {"id": "95_occlusion_mesh_size_tiers", "family": "culling", "one_line": "Idea 93's GPU draw question per mesh size tier: 3 merged meshes each at about 100k, 250k and 500k triangles.", "abstract": "Ideas 89 to 94 used 35 meshes of 192 to 86k triangles, half under 9k, so idea 93's pooled median is pulled down by tiny meshes. This idea merges idea 89's gated Objaverse meshes into 9 scenes of about 100k, 250k and 500k triangles, runs idea 89's recipe on them (datagen, labels, training, masks) and idea 92's GPU draw, and decides per size tier on the median of each mesh's worst-seed network / exact back-face GPU time with idea 93's joint whole-direction CI and a pooled A/A control per tier.", "plans": ["plan_occlusion_mesh_size_tiers.md"], "backlog": ["occlusion-mesh-size-tiers"], "gate_note": "Declared by the owner on 2026-11-12 (owner_decisions.md, round 46, multiple choice) before any code or run; tiers scaled to the laptop's 8 GB GPU (item 5). Idea 93's figures on its largest meshes were seen before this gate. Built and audited, not run."}
   ]
 }
