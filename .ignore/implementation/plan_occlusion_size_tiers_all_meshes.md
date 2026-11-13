@@ -1,6 +1,6 @@
 # Plan: idea 95's size tiers with every merged mesh drawn (idea 96)
 
-**Plan Status:** built 2026-11-13, run started the same day (owner round 48: build and run). Backlog: `occlusion-size-tiers-all-meshes`. Folder: `playground/96_occlusion_size_tiers_all_meshes/`.
+**Plan Status:** DONE 2026-11-13: PASS on all 3 tiers (owner round 48). Backlog: `occlusion-size-tiers-all-meshes`. Folder: `playground/96_occlusion_size_tiers_all_meshes/`.
 
 **Source:** owner round 48 (multiple choice).
 

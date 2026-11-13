@@ -61,6 +61,7 @@ NOSP asks whether knowing where the camera is can make a spatial partition cheap
 | 93 | Idea 92's question re-timed, decided by one pooled statistic (median over 35 meshes, joint whole-direction CI, pooled A/A) | **PASS** (2026-11-12, quiet machine): net / back-face GPU time 0.982, CI upper 0.985; pooled A/A 0.9999; per mesh below 1 on 28 of 35 |
 | 94 | Idea 91's question re-timed the same way (BVH8_CPU over the kept mesh against BVH8_CPU over the full mesh) | **PASS** (2026-11-12, quiet machine): net8 / full8 0.9935, CI upper 0.9948; pooled A/A 1.0000; per mesh below 1 on 29 of 35 |
 | 95 | Idea 93's GPU question per size tier (3 merged meshes each at about 100k, 250k and 500k triangles; round 46) | **BLOCKED** (2026-11-13): 2 of 9 merged meshes demoted for back-face holes, so 2 tiers have 2 of 3 meshes; nothing drawn on the GPU (round 47) |
+| 96 | Idea 95's size tiers with all 9 merged meshes drawn, idea 89's hole demotion dropped (round 48) | **PASS** (2026-11-13): network / exact back-face GPU time 0.479 at T100k, 0.690 at T250k, 0.664 at T500k (52 %, 31 %, 34 % faster); A/A within 0.02 % (round 48) |
 
 ## 4. What is open
 
