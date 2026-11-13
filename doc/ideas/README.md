@@ -12,10 +12,9 @@ This index covers all 95 ideas. Project overview: [root README](../../README.md)
 |---|---|
 | PASS | 21 |
 | FAIL | 66 |
-| INCOMPLETE | 7 |
-| NOT RUN | 1 |
+| INCOMPLETE | 8 |
 
-**0 of the 94 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 95 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -167,7 +166,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 91 | [culled_buckets_wide_tree](../../playground/91_culled_buckets_wide_tree/README.md) | Idea 89's view-culled kept meshes traced with tinybvh's BVH8_CPU, against a BVH8_CPU over the full mesh. | **INCOMPLETE** | not checked | [folder](../../playground/91_culled_buckets_wide_tree/) | [plan](../../.ignore/implementation/plan_culled_buckets_wide_tree.md) |
 | 93 | [pooled_gpu_draw](../../playground/93_pooled_gpu_draw/README.md) | Idea 92's GPU draw question re-timed fresh and decided by one pooled statistic, with one pooled A/A control instead of 35. | **PASS** (1/1 units) | not checked | [folder](../../playground/93_pooled_gpu_draw/) | [plan](../../.ignore/implementation/plan_pooled_gpu_draw.md) |
 | 94 | [pooled_culled_wide_tree](../../playground/94_pooled_culled_wide_tree/README.md) | Idea 91's BVH8_CPU question re-timed fresh and decided by one pooled statistic, with one pooled A/A control instead of 35. | **PASS** (1/1 units) | not checked | [folder](../../playground/94_pooled_culled_wide_tree/) | [plan](../../.ignore/implementation/plan_pooled_culled_wide_tree.md) |
-| 95 | [occlusion_mesh_size_tiers](../../playground/95_occlusion_mesh_size_tiers/README.md) | Idea 93's GPU draw question per mesh size tier: 3 merged meshes each at about 100k, 250k and 500k triangles. | Not run | not checked | [folder](../../playground/95_occlusion_mesh_size_tiers/) | [plan](../../.ignore/implementation/plan_occlusion_mesh_size_tiers.md) |
+| 95 | [occlusion_mesh_size_tiers](../../playground/95_occlusion_mesh_size_tiers/README.md) | Idea 93's GPU draw question per mesh size tier: 3 merged meshes each at about 100k, 250k and 500k triangles. | **INCOMPLETE** | not checked | [folder](../../playground/95_occlusion_mesh_size_tiers/) | [plan](../../.ignore/implementation/plan_occlusion_mesh_size_tiers.md) |
 
 ## Keeping this current
 

@@ -1,0 +1,593 @@
+{
+  "idea": "95_occlusion_mesh_size_tiers",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "for every size tier (T100k: 80k to 150k triangles, T250k: 200k to 300k, T500k: 400k to 600k), on 3 merged meshes per tier, on idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: pooled median GPU time on the RTX 3080 of N = 512 repeated draws per timer query of the kept mesh of idea 89's network arm / that of its exact back-face arm, the median over the tier's meshes < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1, with two draws of one mesh never timed back to back. Per tier, a pooled A/A control (the median over the tier's meshes of two separate uploads of the full mesh) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 drawn meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. A merged mesh is drawn only when idea 89's rules keep it (closed share at least 50 %, not demoted for back-face holes).",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "meshes_merged": 9,
+    "meshes_measured": 9,
+    "meshes_prepared": 9,
+    "meshes_gated": 9,
+    "meshes_label_skipped": 0,
+    "measured_vs_plain_T100k_3": 0.957883043,
+    "measured_vs_plain_T100k_1": 0.967538423,
+    "measured_vs_plain_T100k_2": 0.959338502,
+    "measured_vs_plain_T250k_3": 0.97847632,
+    "measured_vs_plain_T250k_2": 0.968783169,
+    "measured_vs_plain_T250k_1": 0.977667007,
+    "measured_vs_plain_T500k_3": 0.977737598,
+    "measured_vs_plain_T500k_1": 0.965596804,
+    "measured_vs_plain_T500k_2": 0.968419899,
+    "ratio_vs_sah_T100k_1": 0.950265686,
+    "ci_upper_T100k_1": 0.952264144,
+    "ratio_vs_bvh_index_T100k_1": 0.956623635,
+    "ratio_vs_best_fixed_T100k_1": 0.956623635,
+    "ratio_vs_backface_T100k_1": 0.975984105,
+    "worst_view_hole_share_T100k_1": 0.010165184,
+    "ratio_vs_sah_T100k_2": 0.957395664,
+    "ci_upper_T100k_2": 0.960207799,
+    "ratio_vs_bvh_index_T100k_2": 0.946892999,
+    "ratio_vs_best_fixed_T100k_2": 0.957395664,
+    "ratio_vs_backface_T100k_2": 0.988687767,
+    "worst_view_hole_share_T100k_2": 0.031420765,
+    "ratio_vs_sah_T100k_3": 0.872146763,
+    "ci_upper_T100k_3": 0.880821903,
+    "ratio_vs_bvh_index_T100k_3": 0.956635626,
+    "ratio_vs_best_fixed_T100k_3": 0.966030875,
+    "ratio_vs_backface_T100k_3": 0.975166787,
+    "worst_view_hole_share_T100k_3": 0.015638575,
+    "ratio_vs_sah_T250k_2": 0.957661372,
+    "ci_upper_T250k_2": 0.959392271,
+    "ratio_vs_bvh_index_T250k_2": 0.960590484,
+    "ratio_vs_best_fixed_T250k_2": 0.972575717,
+    "ratio_vs_backface_T250k_2": 0.9818531,
+    "worst_view_hole_share_T250k_2": 0.019089574,
+    "ratio_vs_sah_T250k_3": 0.969920684,
+    "ci_upper_T250k_3": 0.971898768,
+    "ratio_vs_bvh_index_T250k_3": 0.981668397,
+    "ratio_vs_best_fixed_T250k_3": 0.994052096,
+    "ratio_vs_backface_T250k_3": 0.99203838,
+    "worst_view_hole_share_T250k_3": 0.020537125,
+    "ratio_vs_sah_T500k_1": 0.948853393,
+    "ci_upper_T500k_1": 0.951555506,
+    "ratio_vs_bvh_index_T500k_1": 0.95991292,
+    "ratio_vs_best_fixed_T500k_1": 0.961362036,
+    "ratio_vs_backface_T500k_1": 0.981737054,
+    "worst_view_hole_share_T500k_1": 0.012448133,
+    "ratio_vs_sah_T500k_2": 0.959626689,
+    "ci_upper_T500k_2": 0.962448236,
+    "ratio_vs_bvh_index_T500k_2": 0.969952475,
+    "ratio_vs_best_fixed_T500k_2": 0.975957949,
+    "ratio_vs_backface_T500k_2": 0.985272474,
+    "worst_view_hole_share_T500k_2": 0.010416667
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": null,
+  "detail": "a tier has fewer than 3 merged meshes kept by idea 89's rules (BLOCKED): T250k: 2 of 3 merged meshes kept (T250k_2, T250k_3); T500k: 2 of 3 merged meshes kept (T500k_1, T500k_2)",
+  "finished_utc": "2026-11-13T04:28:09+00:00",
+  "provenance": {
+    "flow_sha256": "63396ea7d850a137089d7faeb2d8797eb60ec4a349619a95487b2a9e21903cdb",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {},
+    "git_commit": "265fff0a1eb7b7b7ca40b1bb9ef18a4778a4afd2",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+        "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x92/bin/nosp_x92_gpu_batched.exe",
+        "sha256": "8f80b0550cdb4bdee01ad40de91f37f240b2cd2e363bc427e1707a35e7d3a5f0",
+        "stage": "draw_tool"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/T100k_3_7130aabc_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "c79f939f41e0d129604eec0c6d6f20b1c59527e8c26d6c044eb9b238f0636a75",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "costs"
+      },
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "costs"
+      },
+      {
+        "path": "build-variants/x75/bin/nosp_x75_root_bvh.exe",
+        "sha256": "57f5203c34a2d99ee46b42fbbf03ea5fd55cfb58357223a22939ab467f2bfb4c",
+        "stage": "costs"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/T100k_1_c16e05c9_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "59e3a96814b3721c7a8bffa2cf8d41d14745ada5dafafd9437ec5f50305b2913",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "costs"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/T100k_2_6a0afc01_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "f419cc8d0979b186489788e2f23b7f111e5a7df53adfa6094b8956d1dd50b3b7",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "costs"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/T250k_3_9b7b4d16_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "8f0dcf7b2f085e90d53fdd24d70a3c703513dca5c2cd87308ebc27fdbbc0633e",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "costs"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/T250k_2_c2650b17_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "a1698e959abe143ce7e8a76fe530ac8150b7f4129ce7eacfddbd8290a5e624b4",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "costs"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/T250k_1_c43d3e30_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "d0fd5d16b588070300cf2a9e5beff4cc703feac530c99c08b48db74dcf6c802d",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "costs"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/T500k_3_7e615a26_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "fdb9679f8939550b79c27cea8a0bbb2176b2177f2729e79d760e74a143cb2451",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "costs"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/T500k_1_9d90a520_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "6870ff52d595299a4560e53e5b2dcf5958f1880053ba4cf85b91fdc756978273",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "costs"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/T500k_2_bd11e5eb_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "aa5e116371baeb4818c15b3fac3e1bb7a0111c938217b372ede6891492733631",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "costs"
+      },
+      {
+        "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+        "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+        "stage": "prepare"
+      },
+      {
+        "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+        "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+        "stage": "labels"
+      },
+      {
+        "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+        "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+        "stage": "precheck"
+      },
+      {
+        "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+        "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+        "stage": "measure"
+      }
+    ],
+    "stages": [
+      {
+        "name": "pins",
+        "status": "ran",
+        "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+        "finished_utc": "2026-11-13T03:58:37+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+        "finished_utc": "2026-11-13T03:58:37+00:00"
+      },
+      {
+        "name": "draw_tool",
+        "status": "ran",
+        "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+        "finished_utc": "2026-11-13T03:58:37+00:00"
+      },
+      {
+        "name": "merge",
+        "status": "ran",
+        "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+        "finished_utc": "2026-11-13T03:59:25+00:00"
+      },
+      {
+        "name": "costs",
+        "status": "ran",
+        "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+        "finished_utc": "2026-11-13T04:01:39+00:00"
+      },
+      {
+        "name": "sources",
+        "status": "ran",
+        "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+        "finished_utc": "2026-11-13T04:01:40+00:00"
+      },
+      {
+        "name": "prepare",
+        "status": "ran",
+        "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+        "finished_utc": "2026-11-13T04:01:46+00:00"
+      },
+      {
+        "name": "closure",
+        "status": "ran",
+        "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+        "finished_utc": "2026-11-13T04:01:46+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+        "finished_utc": "2026-11-13T04:01:56+00:00"
+      },
+      {
+        "name": "precheck",
+        "status": "ran",
+        "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+        "finished_utc": "2026-11-13T04:02:25+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+        "finished_utc": "2026-11-13T04:23:37+00:00"
+      },
+      {
+        "name": "measure",
+        "status": "ran",
+        "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+        "finished_utc": "2026-11-13T04:28:00+00:00"
+      },
+      {
+        "name": "mesh_score",
+        "status": "ran",
+        "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+        "finished_utc": "2026-11-13T04:28:01+00:00"
+      },
+      {
+        "name": "mesh_summary",
+        "status": "ran",
+        "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+        "finished_utc": "2026-11-13T04:28:01+00:00"
+      },
+      {
+        "name": "inputs",
+        "status": "ran",
+        "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+        "finished_utc": "2026-11-13T04:28:01+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_backface",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_backface",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the exact back-face kept mesh of the same entry, drawn in the same rounds on the same cap views, with the two draws of one mesh never back to back, each timer query holding N = 512 draws (idea 92's tool)",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio net / back-face, with a percentile CI from resampling the shared cap direction ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control (full_b / full, the same statistic) is read before the gate; each mesh's figures, idea 89's hole shares and the kept-triangle counts are reported, never gated",
+      "describe": "every tier: median_ratio_vs_backface < 1 and ci_upper_vs_backface < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": [
+      {
+        "csv": "11_train/T100k_3/net_seed1337.mask",
+        "onnx": "11_train/T100k_3/visibility_seed1337.onnx",
+        "mode": "group-mask",
+        "rows": 131712,
+        "model_sha256": "aea418a337255e0aefc371da4935b6f6e78cde919aaffa39a6d53401987017f3",
+        "train_dataset_sha256": "f74370bf665649941de59fe1ff33d5c0dec200e55a5312450db8ec05140ae966",
+        "eval_dataset_sha256": "db05a0e20e981df08f4a504945c36782700cf7c515a2c575475ba020a76b937d"
+      },
+      {
+        "csv": "11_train/T100k_3/net_seed2024.mask",
+        "onnx": "11_train/T100k_3/visibility_seed2024.onnx",
+        "mode": "group-mask",
+        "rows": 131712,
+        "model_sha256": "b6b52a118c47ec0944148002dbba01487351bd92c90a8829690304d7c97344be",
+        "train_dataset_sha256": "f74370bf665649941de59fe1ff33d5c0dec200e55a5312450db8ec05140ae966",
+        "eval_dataset_sha256": "db05a0e20e981df08f4a504945c36782700cf7c515a2c575475ba020a76b937d"
+      },
+      {
+        "csv": "11_train/T100k_3/net_seed7.mask",
+        "onnx": "11_train/T100k_3/visibility_seed7.onnx",
+        "mode": "group-mask",
+        "rows": 131712,
+        "model_sha256": "985961e47349ad9d6b21df6b324c39ed03338e6a418f44180c40416c283be49a",
+        "train_dataset_sha256": "f74370bf665649941de59fe1ff33d5c0dec200e55a5312450db8ec05140ae966",
+        "eval_dataset_sha256": "db05a0e20e981df08f4a504945c36782700cf7c515a2c575475ba020a76b937d"
+      },
+      {
+        "csv": "11_train/T100k_1/net_seed1337.mask",
+        "onnx": "11_train/T100k_1/visibility_seed1337.onnx",
+        "mode": "group-mask",
+        "rows": 140544,
+        "model_sha256": "7ff729d86a079b83d9f1ffd9e40f848e518a83baec67d78c3b1ae7b3d4bf40db",
+        "train_dataset_sha256": "5a5b5160fb3abeedca9fa38ea9bab7a851f79f5160c5469538328a448b3b0de1",
+        "eval_dataset_sha256": "af83089b1fb2acc64313b200f9408788f58f3275f4e89243a5847fc28a587563"
+      },
+      {
+        "csv": "11_train/T100k_1/net_seed2024.mask",
+        "onnx": "11_train/T100k_1/visibility_seed2024.onnx",
+        "mode": "group-mask",
+        "rows": 140544,
+        "model_sha256": "7d7fa316d2b36bc54f8a2c1805e6b1879b939158d6cab2bcd4cae8b649c8263b",
+        "train_dataset_sha256": "5a5b5160fb3abeedca9fa38ea9bab7a851f79f5160c5469538328a448b3b0de1",
+        "eval_dataset_sha256": "af83089b1fb2acc64313b200f9408788f58f3275f4e89243a5847fc28a587563"
+      },
+      {
+        "csv": "11_train/T100k_1/net_seed7.mask",
+        "onnx": "11_train/T100k_1/visibility_seed7.onnx",
+        "mode": "group-mask",
+        "rows": 140544,
+        "model_sha256": "359b904d0455dd8e2fc3873bccc6d6af85993a4856a5147c72f1f5faa0858e1f",
+        "train_dataset_sha256": "5a5b5160fb3abeedca9fa38ea9bab7a851f79f5160c5469538328a448b3b0de1",
+        "eval_dataset_sha256": "af83089b1fb2acc64313b200f9408788f58f3275f4e89243a5847fc28a587563"
+      },
+      {
+        "csv": "11_train/T100k_2/net_seed1337.mask",
+        "onnx": "11_train/T100k_2/visibility_seed1337.onnx",
+        "mode": "group-mask",
+        "rows": 182592,
+        "model_sha256": "860e1d449d9aabcfa144a9239f9801431b62fbc3ee943a9ab4777b8c4cdb0816",
+        "train_dataset_sha256": "01e97f22694714aeded29ab7f7e0c2fe2eed636df433733ab4b3fc21a60adaf3",
+        "eval_dataset_sha256": "a82dfec78755b81c41ea6e40c48ec10a791e70ae4c24734c28104f0a5d6d5a95"
+      },
+      {
+        "csv": "11_train/T100k_2/net_seed2024.mask",
+        "onnx": "11_train/T100k_2/visibility_seed2024.onnx",
+        "mode": "group-mask",
+        "rows": 182592,
+        "model_sha256": "62e980fd3bbbe148ab414a3aed0f54c55e60c0adf445342069aa463256304d10",
+        "train_dataset_sha256": "01e97f22694714aeded29ab7f7e0c2fe2eed636df433733ab4b3fc21a60adaf3",
+        "eval_dataset_sha256": "a82dfec78755b81c41ea6e40c48ec10a791e70ae4c24734c28104f0a5d6d5a95"
+      },
+      {
+        "csv": "11_train/T100k_2/net_seed7.mask",
+        "onnx": "11_train/T100k_2/visibility_seed7.onnx",
+        "mode": "group-mask",
+        "rows": 182592,
+        "model_sha256": "6d766d2d8006ded5873ed3d0d5d61b7a9418e6eacf7c9eaec3557e3e8f01003e",
+        "train_dataset_sha256": "01e97f22694714aeded29ab7f7e0c2fe2eed636df433733ab4b3fc21a60adaf3",
+        "eval_dataset_sha256": "a82dfec78755b81c41ea6e40c48ec10a791e70ae4c24734c28104f0a5d6d5a95"
+      },
+      {
+        "csv": "11_train/T250k_3/net_seed1337.mask",
+        "onnx": "11_train/T250k_3/visibility_seed1337.onnx",
+        "mode": "group-mask",
+        "rows": 304992,
+        "model_sha256": "5e932a38dbd8c8bdc263d966479517186bec5b247fd576f7428dd400b89d09b5",
+        "train_dataset_sha256": "879096a205a69ade65d1749805a92fbb961b9cf63d6611fd383c815da0436ae9",
+        "eval_dataset_sha256": "f00422a43901b559389d329a2bea7a7f2a8dcd3bb7361fae946daaf9bdf2938f"
+      },
+      {
+        "csv": "11_train/T250k_3/net_seed2024.mask",
+        "onnx": "11_train/T250k_3/visibility_seed2024.onnx",
+        "mode": "group-mask",
+        "rows": 304992,
+        "model_sha256": "d916caf83b8d6ad584e6484d10abf2f8a34a085162be4281c2b2128e4b98a500",
+        "train_dataset_sha256": "879096a205a69ade65d1749805a92fbb961b9cf63d6611fd383c815da0436ae9",
+        "eval_dataset_sha256": "f00422a43901b559389d329a2bea7a7f2a8dcd3bb7361fae946daaf9bdf2938f"
+      },
+      {
+        "csv": "11_train/T250k_3/net_seed7.mask",
+        "onnx": "11_train/T250k_3/visibility_seed7.onnx",
+        "mode": "group-mask",
+        "rows": 304992,
+        "model_sha256": "d91b025d777b44afdf5f3bc390a4fd7cb8559e3ff47cb8d6a91fb39756e81570",
+        "train_dataset_sha256": "879096a205a69ade65d1749805a92fbb961b9cf63d6611fd383c815da0436ae9",
+        "eval_dataset_sha256": "f00422a43901b559389d329a2bea7a7f2a8dcd3bb7361fae946daaf9bdf2938f"
+      },
+      {
+        "csv": "11_train/T250k_2/net_seed1337.mask",
+        "onnx": "11_train/T250k_2/visibility_seed1337.onnx",
+        "mode": "group-mask",
+        "rows": 315264,
+        "model_sha256": "7f130dd15fe432047cfd130f82f6a7ec69c17a46f60c72c813e834c59377fb07",
+        "train_dataset_sha256": "8bbec162fa9ae7c58c726fc33e6b2f64c122d95103800d2b0288ecd2f5fc372a",
+        "eval_dataset_sha256": "4a2b49101bcb968d8be6571c9afbc3e321366a7117212928d7d7910ea26ab0c9"
+      },
+      {
+        "csv": "11_train/T250k_2/net_seed2024.mask",
+        "onnx": "11_train/T250k_2/visibility_seed2024.onnx",
+        "mode": "group-mask",
+        "rows": 315264,
+        "model_sha256": "e94aa677d912c5854945b9f1a14ed9ec4315bc8b8a94030285ac991ee968fa09",
+        "train_dataset_sha256": "8bbec162fa9ae7c58c726fc33e6b2f64c122d95103800d2b0288ecd2f5fc372a",
+        "eval_dataset_sha256": "4a2b49101bcb968d8be6571c9afbc3e321366a7117212928d7d7910ea26ab0c9"
+      },
+      {
+        "csv": "11_train/T250k_2/net_seed7.mask",
+        "onnx": "11_train/T250k_2/visibility_seed7.onnx",
+        "mode": "group-mask",
+        "rows": 315264,
+        "model_sha256": "fc414723c8313cdbaf9f04d24faaaba767245d7635531696249bfa82653a609f",
+        "train_dataset_sha256": "8bbec162fa9ae7c58c726fc33e6b2f64c122d95103800d2b0288ecd2f5fc372a",
+        "eval_dataset_sha256": "4a2b49101bcb968d8be6571c9afbc3e321366a7117212928d7d7910ea26ab0c9"
+      },
+      {
+        "csv": "11_train/T250k_1/net_seed1337.mask",
+        "onnx": "11_train/T250k_1/visibility_seed1337.onnx",
+        "mode": "group-mask",
+        "rows": 318240,
+        "model_sha256": "df468d7e47dc0d35ed7cccde0213f2edcbf448caef40a9edb166db0099769b0d",
+        "train_dataset_sha256": "c31bdbbfefcbfdfe441a80f9d1071a599ec5f526875b3dbca945848436af726f",
+        "eval_dataset_sha256": "3e3a9d9533e9220664da5368634f3d7b7ef2e64753a23fac8eb7d47689d09bd5"
+      },
+      {
+        "csv": "11_train/T250k_1/net_seed2024.mask",
+        "onnx": "11_train/T250k_1/visibility_seed2024.onnx",
+        "mode": "group-mask",
+        "rows": 318240,
+        "model_sha256": "9640a4348782e11213310df7618a6744df351a470e4eb3bdc1aed445de8c5efc",
+        "train_dataset_sha256": "c31bdbbfefcbfdfe441a80f9d1071a599ec5f526875b3dbca945848436af726f",
+        "eval_dataset_sha256": "3e3a9d9533e9220664da5368634f3d7b7ef2e64753a23fac8eb7d47689d09bd5"
+      },
+      {
+        "csv": "11_train/T250k_1/net_seed7.mask",
+        "onnx": "11_train/T250k_1/visibility_seed7.onnx",
+        "mode": "group-mask",
+        "rows": 318240,
+        "model_sha256": "20b9575b9bb9e968d3b145dd15ed54e1477ab78a7249e741f7ce9c17105a4919",
+        "train_dataset_sha256": "c31bdbbfefcbfdfe441a80f9d1071a599ec5f526875b3dbca945848436af726f",
+        "eval_dataset_sha256": "3e3a9d9533e9220664da5368634f3d7b7ef2e64753a23fac8eb7d47689d09bd5"
+      },
+      {
+        "csv": "11_train/T500k_3/net_seed1337.mask",
+        "onnx": "11_train/T500k_3/visibility_seed1337.onnx",
+        "mode": "group-mask",
+        "rows": 605568,
+        "model_sha256": "494f165111f05d72a5afcb9e5b70b464eb091458098545189cc0cf238eef43cf",
+        "train_dataset_sha256": "88754a812078eff0138a5944970e27d44641c864265d869f1097d30838d14ddc",
+        "eval_dataset_sha256": "832056ee9d702ad15ac04e719b1324b58bb86592cc8ffa722b2cd5566e8387aa"
+      },
+      {
+        "csv": "11_train/T500k_3/net_seed2024.mask",
+        "onnx": "11_train/T500k_3/visibility_seed2024.onnx",
+        "mode": "group-mask",
+        "rows": 605568,
+        "model_sha256": "9ba2c5c73f7c74b4719104e3095fd6cd358a8bdc08f667c5b1598c03f1762df2",
+        "train_dataset_sha256": "88754a812078eff0138a5944970e27d44641c864265d869f1097d30838d14ddc",
+        "eval_dataset_sha256": "832056ee9d702ad15ac04e719b1324b58bb86592cc8ffa722b2cd5566e8387aa"
+      },
+      {
+        "csv": "11_train/T500k_3/net_seed7.mask",
+        "onnx": "11_train/T500k_3/visibility_seed7.onnx",
+        "mode": "group-mask",
+        "rows": 605568,
+        "model_sha256": "60e8df676722d159b714313f791d7aec8409aa274ae27fec35f187bc219374be",
+        "train_dataset_sha256": "88754a812078eff0138a5944970e27d44641c864265d869f1097d30838d14ddc",
+        "eval_dataset_sha256": "832056ee9d702ad15ac04e719b1324b58bb86592cc8ffa722b2cd5566e8387aa"
+      },
+      {
+        "csv": "11_train/T500k_1/net_seed1337.mask",
+        "onnx": "11_train/T500k_1/visibility_seed1337.onnx",
+        "mode": "group-mask",
+        "rows": 606528,
+        "model_sha256": "4ac6feeda195d7325bacdfb98b471111aa84931fc27547ea9a2e73765a6ad029",
+        "train_dataset_sha256": "58ccc71647fe0744b2eec3d14febab18e6269c6ab2ae3f9723a8766c63e97e60",
+        "eval_dataset_sha256": "a30436d716cf3c9b17329f62fd97784f2eaa2cc70e603553edc8adacf3df8305"
+      },
+      {
+        "csv": "11_train/T500k_1/net_seed2024.mask",
+        "onnx": "11_train/T500k_1/visibility_seed2024.onnx",
+        "mode": "group-mask",
+        "rows": 606528,
+        "model_sha256": "260cf8dcd307b8c40ba7ecd8e4517eb6678f08a625871c88ee3312b3d4d2c79d",
+        "train_dataset_sha256": "58ccc71647fe0744b2eec3d14febab18e6269c6ab2ae3f9723a8766c63e97e60",
+        "eval_dataset_sha256": "a30436d716cf3c9b17329f62fd97784f2eaa2cc70e603553edc8adacf3df8305"
+      },
+      {
+        "csv": "11_train/T500k_1/net_seed7.mask",
+        "onnx": "11_train/T500k_1/visibility_seed7.onnx",
+        "mode": "group-mask",
+        "rows": 606528,
+        "model_sha256": "090cb5617bb8d2a9bfeb4dba097d135263f6e7bd536c81a515aa180ee594ba3f",
+        "train_dataset_sha256": "58ccc71647fe0744b2eec3d14febab18e6269c6ab2ae3f9723a8766c63e97e60",
+        "eval_dataset_sha256": "a30436d716cf3c9b17329f62fd97784f2eaa2cc70e603553edc8adacf3df8305"
+      },
+      {
+        "csv": "11_train/T500k_2/net_seed1337.mask",
+        "onnx": "11_train/T500k_2/visibility_seed1337.onnx",
+        "mode": "group-mask",
+        "rows": 661344,
+        "model_sha256": "2439ff414df06438f9648dfd4d80b597c4175848ab88e7d340751a7649d0a4f4",
+        "train_dataset_sha256": "193500b46fe11009726cf94d821dd1f19cc7552fb357ece250fcd148a290538b",
+        "eval_dataset_sha256": "adc085583fd2300b0e2635467be64bfbdb5f4a24ad2a554d759884c43a7e0ea1"
+      },
+      {
+        "csv": "11_train/T500k_2/net_seed2024.mask",
+        "onnx": "11_train/T500k_2/visibility_seed2024.onnx",
+        "mode": "group-mask",
+        "rows": 661344,
+        "model_sha256": "223388321b0bdef7559157dd2806ad48b787350b2f306d6c9d23f0e96e308be2",
+        "train_dataset_sha256": "193500b46fe11009726cf94d821dd1f19cc7552fb357ece250fcd148a290538b",
+        "eval_dataset_sha256": "adc085583fd2300b0e2635467be64bfbdb5f4a24ad2a554d759884c43a7e0ea1"
+      },
+      {
+        "csv": "11_train/T500k_2/net_seed7.mask",
+        "onnx": "11_train/T500k_2/visibility_seed7.onnx",
+        "mode": "group-mask",
+        "rows": 661344,
+        "model_sha256": "92aaaf340b2c60bfcebc5dcf2693dd83b7806406a9e5435f9e11fc7e8848c8b9",
+        "train_dataset_sha256": "193500b46fe11009726cf94d821dd1f19cc7552fb357ece250fcd148a290538b",
+        "eval_dataset_sha256": "adc085583fd2300b0e2635467be64bfbdb5f4a24ad2a554d759884c43a7e0ea1"
+      }
+    ]
+  }
+}

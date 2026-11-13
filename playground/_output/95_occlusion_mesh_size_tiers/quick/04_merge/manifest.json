@@ -1,0 +1,23 @@
+{
+ "seed": 20261246,
+ "gap": 0.1,
+ "member_sha256": {
+  "lowpoly_9750bf6006a340988972e718f2c262f7": "3ac083f9e134ea75ee0f15716d84805919c4188e1b4bf60bdb60e733565c385d",
+  "lowpoly_da4100e56b114cc6bacb5d4c4b85f188": "5c8e1218d45ff418b643de5a3e157a892960d960c0bad8dfbe4bb1aa699fd830"
+ },
+ "merged": {
+  "quick_pair": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/quick/04_merge/quick_pair.obj",
+   "sha256": "4d40d31b44e6feb0a891aaa5b7d03134e98a2d29fad564d31eed15b987bc7d8a",
+   "tier": "quick",
+   "triangles": 1160,
+   "vertices": 1967,
+   "members": [
+    "lowpoly_9750bf6006a340988972e718f2c262f7",
+    "lowpoly_da4100e56b114cc6bacb5d4c4b85f188"
+   ],
+   "closed_triangles": 1160,
+   "closed_share": 1.0
+  }
+ }
+}

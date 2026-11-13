@@ -1,0 +1,65 @@
+{
+ "T100k_1": {
+  "tool": 68184,
+  "members": 68184,
+  "relative_difference": 0.0,
+  "closed_share": 0.737068546164074,
+  "gated": true
+ },
+ "T100k_2": {
+  "tool": 107260,
+  "members": 106708,
+  "relative_difference": 0.0051729954642576,
+  "closed_share": 0.89076021060674,
+  "gated": true
+ },
+ "T100k_3": {
+  "tool": 67524,
+  "members": 64824,
+  "relative_difference": 0.04165124028137727,
+  "closed_share": 0.7812474690793813,
+  "gated": true
+ },
+ "T250k_1": {
+  "tool": 192212,
+  "members": 192212,
+  "relative_difference": 0.0,
+  "closed_share": 0.9117567535516923,
+  "gated": true
+ },
+ "T250k_2": {
+  "tool": 177224,
+  "members": 176624,
+  "relative_difference": 0.0033970468339523507,
+  "closed_share": 0.849021984391992,
+  "gated": true
+ },
+ "T250k_3": {
+  "tool": 188342,
+  "members": 190010,
+  "relative_difference": -0.008778485342876691,
+  "closed_share": 0.9322615293995357,
+  "gated": true
+ },
+ "T500k_1": {
+  "tool": 339216,
+  "members": 338608,
+  "relative_difference": 0.0017955866370552378,
+  "closed_share": 0.8415850427223198,
+  "gated": true
+ },
+ "T500k_2": {
+  "tool": 352602,
+  "members": 352930,
+  "relative_difference": -0.0009293627631541666,
+  "closed_share": 0.8019550671172995,
+  "gated": true
+ },
+ "T500k_3": {
+  "tool": 291178,
+  "members": 289978,
+  "relative_difference": 0.004138244970308093,
+  "closed_share": 0.7236483379931655,
+  "gated": true
+ }
+}

@@ -1,6 +1,6 @@
 # Plan: the occlusion mesh across mesh sizes (idea 95)
 
-**Plan Status:** BUILT 2026-11-12, audited, not run. Built only, not run (standing rule); the run is `run-occlusion-mesh-size-tiers`.
+**Plan Status:** DONE 2026-11-13: BLOCKED (2 of 9 merged meshes demoted for back-face holes; T250k and T500k short). Built only, not run (standing rule); the run is `run-occlusion-mesh-size-tiers`.
 
 **Source:** owner round 46 (multiple choice). Backlog: `occlusion-mesh-size-tiers`. Folder: `playground/95_occlusion_mesh_size_tiers/`.
 
@@ -45,6 +45,8 @@ Quick mode: one small merged mesh (2 members), one seed, few rounds, never a ver
 - Idea 79's precheck ends the whole run when a gated mesh fails it (idea 79's own rule).
 
 ## 6. Execution log
+
+2026-11-13, full run 2 (the one re-run; hardware record VALID): **BLOCKED** (INCOMPLETE at `inputs`). Labels, precheck, training (about 21 min) and measure passed; idea 79's counted-cost summary (reported only) passes on all 7 kept meshes, network / exact back-face 0.975-0.992. Idea 89's rule demoted T250k_1 and T500k_3 (exact back-face arm holes 0.38-0.40 %, above 0.1 %), so T250k and T500k have 2 of 3 meshes; nothing was drawn on the GPU. Owner round 47.
 
 2026-11-12, full run 1 (owner round 47 goal): datagen of all 9 merged meshes done (about 6 h, cached), then INCOMPLETE at `closure`: idea 79's closed triangles differ from the members' sum by -0.9 % to +4.2 % (grid rounding welds or splits a few vertices). All 9 stay gated by idea 89's rule (closed share 0.72-0.93). Fix inside idea 95: `closure` now reports the difference and stops only when a mesh is no longer gated; the mesh files and pins are unchanged. Re-run (the one allowed) started; it passed `closure` with all 9 gated.
 
