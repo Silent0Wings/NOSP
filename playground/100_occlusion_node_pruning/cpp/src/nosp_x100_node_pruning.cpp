@@ -1065,7 +1065,9 @@ int RunLabels(const Args& a, std::span<const Triangle> tris) {
     std::vector<std::uint8_t> visible(rows.size() * groupCount, std::uint8_t{ 0 }); // views x G, row-major
 
     for (std::size_t r = 0; r < rows.size(); ++r) {
-        const Camera3D& camera = poses[rows[r]].camera;
+        // Aimed at the mesh's bounding disc around the pose's target, as idea 79's labels (x79_labels.cpp, audit S2).
+        Camera3D camera = poses[rows[r]].camera;
+        camera.fovy = TightFovy(camera.position, camera.target, MeshRadiusAround(tris, camera.target), camera.fovy);
         nosp::camera::ViewpointMetricProfiler::GenerateRayGrid(camera, a.rays, 1.0f, rayGrid, 0u);
         for (const Ray& ray : rayGrid) {
             const nosp::spatial::RayHit hit = nosp::spatial::TraverseCountedTree<false>(full, tris, ray, scratch);

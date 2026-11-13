@@ -1,16 +1,22 @@
 {
- "_comment": "Fixed before any run: .ignore/implementation/plan_occlusion_query_skip.md sections 2 and 3. The gate is PROPOSED (section 2), not yet confirmed by the owner. Idea 96's finished runs (state.json, inputs, check), idea 95's (prepare, costs) and idea 100's (labels, train) are read, never re-run; their pins are empty until those files are final, so an empty pin ends the run INCOMPLETE. The tool's pin is filled after its build. TODO(main session): order_seed is not in the plan and is left null (the tool's order rule needs it, the tool stage stops INCOMPLETE until it is set); warmup 5 and repeats 20 are copied from idea 97's pick_cost config, the plan names no number; the threshold flag '--tau' is proposed in query_core.tau_tokens and not in the plan.",
+ "_comment": "Fixed before any run: .ignore/implementation/plan_occlusion_query_skip.md sections 2 and 3. The gate was declared by the owner in round 50. Idea 96's finished runs (state.json, inputs, check), idea 95's (prepare, costs) and idea 100's (labels, train) are read, never re-run; their pins are empty until those files are final, so an empty pin ends the run INCOMPLETE. The tool's pin is filled after its build. Order seed 20261301 (main session, round 50); warmup 5 and repeats 20 as idea 97; the thresholds ride in the learned arms' --arm tokens.",
  "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
  "idea100_node_core": "playground/100_occlusion_node_pruning/scripts/node_core.py",
  "idea100_train_nodes": "playground/100_occlusion_node_pruning/scripts/train_nodes.py",
  "tool": "build-variants/x101/bin/nosp_x101_query_skip.exe",
  "tool_sha256": "",
- "seeds": [1337, 2024, 7],
- "quick_seeds": [1337],
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "quick_seeds": [
+  1337
+ ],
  "drop_budget": 0.001,
  "rise_budget": 0.01,
  "calibration_val_fraction": 0.1,
- "order_seed": null,
+ "order_seed": 20261301,
  "warmup": 5,
  "repeats": 20,
  "quick_repeats": 3,

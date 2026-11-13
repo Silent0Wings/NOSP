@@ -19,6 +19,9 @@ import numpy as np
 N_FEATURES = 5
 
 
+POS_WEIGHT_MAX = 100.0
+
+
 def split_holdout(n_rows: int, seed: int, fraction: float = 0.1) -> Tuple[np.ndarray, np.ndarray]:
     """(fit rows, held-out rows), both sorted ascending: the held-out rows are the first max(1, round(fraction x n)) of a
     permutation drawn from np.random.default_rng(seed). The only random draw of this module. ValueError when n_rows is
@@ -79,7 +82,9 @@ def train_node_net(features: Any, node_labels: Any, *, seed: int, cfg: Dict[str,
     y_fit = y_np[fit].astype(np.float32)
     pos = y_fit.sum(axis=0)
     neg = float(fit.size) - pos
-    pos_weight = torch.from_numpy((neg / np.maximum(pos, 1.0)).astype(np.float32))
+    # Clipped to [1, POS_WEIGHT_MAX]: a node seen on every fit pose (the root) would get weight 0 and an unconstrained
+    # logit, and a rare node would dominate the loss (audit S1).
+    pos_weight = torch.from_numpy(np.clip(neg / np.maximum(pos, 1.0), 1.0, POS_WEIGHT_MAX).astype(np.float32))
     x_fit, x_held = torch.from_numpy(x_np[fit]), torch.from_numpy(x_np[held])
     y_fit_t = torch.from_numpy(y_fit)
     y_held_t = torch.from_numpy(y_np[held].astype(np.float32))

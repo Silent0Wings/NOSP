@@ -400,14 +400,14 @@ def timing_stage() -> Stage:
             prefix = folder / "run"
             bands = {s: (ctx.out["bands"][m][str(s)]["tau_lo"], ctx.out["bands"][m][str(s)]["tau_hi"]) for s in seeds}
             probs = {s: ctx.root / ctx.out["probs"][m][str(s)]["probs"] for s in seeds}
-            args = [TOOL, *[str(a) for a in info["mesh_args"]],
-                    *G.tool_arguments(rig_centre=info["rig_centre"], distances=info["distances"],
-                                      directions=CFG95["directions"], max_group=CFG95["max_group"],
-                                      margin=CFG95["margin"], poses=MS.measured_dir(m) / "poses.csv",
-                                      view_rows=rows_file, out=prefix, width=CFG95["width"], height=CFG95["height"],
-                                      fovy=info["fovy"], warmup=int(CFG["warmup"]), repeats=ctx.p["repeats"],
-                                      order_seed=int(CFG["order_seed"]), arms=Q.arm_tokens(seeds)),
-                    "--tree", str(ctx.root / ctx.out["trees"][m]["bin"]), *Q.probs_tokens(probs), *Q.tau_tokens(bands)]
+            # Exactly the tool's flags (nosp_x101_query_skip.cpp): it needs no bucket geometry, only the poses, the
+            # view rows, the tree and the probabilities (main session: idea 92's tool_arguments would pass flags it rejects).
+            args = [TOOL, *[str(a) for a in info["mesh_args"]], "--max-group", str(int(CFG95["max_group"])),
+                    "--poses", str(MS.measured_dir(m) / "poses.csv"), "--view-rows", str(rows_file), "--out", str(prefix),
+                    "--width", str(int(CFG95["width"])), "--height", str(int(CFG95["height"])), "--fovy", _num(info["fovy"]),
+                    "--warmup", str(int(CFG["warmup"])), "--repeats", str(int(ctx.p["repeats"])),
+                    "--order-seed", str(int(CFG["order_seed"])), *Q.arm_tokens(seeds, bands),
+                    "--tree", str(ctx.root / ctx.out["trees"][m]["bin"]), *Q.probs_tokens(probs)]
             proc = fc.run(args, log=folder / "tool.log", ok_codes=(0, 3))
             if proc.returncode == 3:
                 raise Incomplete(f"{m}: the tool reports no AC power; plug in and re-run")

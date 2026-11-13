@@ -1,6 +1,6 @@
 # Plan: a network that switches off tree nodes from the camera position (idea 100)
 
-**Plan Status:** PLANNED 2026-11-13. Implementation only (owner, 2026-11-13: "plan + worker but no build or running allowed, just coding"); queued after idea 99. The gate in section 2 was declared by the owner in round 50. Backlog: `occlusion-node-pruning`. Folder: `playground/100_occlusion_node_pruning/`.
+**Plan Status:** DONE 2026-11-13: PASS (owner round 50). Was PLANNED 2026-11-13. Implementation only (owner, 2026-11-13: "plan + worker but no build or running allowed, just coding"); queued after idea 99. The gate in section 2 was declared by the owner in round 50. Backlog: `occlusion-node-pruning`. Folder: `playground/100_occlusion_node_pruning/`.
 
 **Source:** the owner's question of 2026-11-13: feed the camera position; train on the state of an already built spatial partition of a mesh plus occlusion data collected from N views, to predict which boxes to disable and so cut the search for the visible part of the mesh. Measure (owner's choice, "simplest"): fewer triangles drawn, GPU draw time as ideas 96 to 98.
 
@@ -65,5 +65,7 @@ The main session then builds, reviews, has a fable audit, asks the owner to conf
 - The network sees only the camera position, so a moving object or a changed mesh needs new labels and training.
 
 ## 6. Execution log
+
+2026-11-13 (main session, round 50): built clean; self-check and 34 unit tests pass; pins filled. Quick run: every stage through the draw on the RTX 3080 (quick pair: 57 nodes, 36 microseconds of inference per view, no hole), INCOMPLETE on its one-mesh, 3-round A/A (3.1 % half-width), as a quick run may. Audit (fable, read-only): no S0. S1 fixed: a node visible on every fit pose (the root) had pos_weight 0 and an unconstrained logit, so a stray low probability could drop the whole mesh: pos_weight is now clipped to [1, 100]. S2 fixed: only removable groups count toward tau's hole budget and the reported holes and kept counts (a non-removable group is always drawn); the label grid is aimed at the mesh's bounding disc (idea 79's TightFovy), not the pose's full fovy, so far views label their visible groups; tau is calibrated on the held tenth's far-shell poses (the gated views are far), inside the training split. S3 fixed: the ONNX session is built before the timed inference loop. Inherited rules that can drop meshes or stop the run: pin mismatches, no AC power, the renderer, the free-disk limit, the 6 GB VRAM bound, a tier with fewer than 3 meshes, a failed A/A (all INCOMPLETE); none enforces holes (idea 89's demotion is not read).
 
 2026-11-13: planned; workers started on implementation only (no build, no run, no training).

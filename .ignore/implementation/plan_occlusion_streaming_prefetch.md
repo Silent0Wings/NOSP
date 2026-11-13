@@ -40,3 +40,24 @@ The main session then builds, reviews, has a fable audit, asks the owner to conf
 
 
 2026-11-13: planned; workers started on implementation only (no build, no run, no training).
+
+2026-11-13: CLI alignment by a haiku worker (flow side only; nothing built or run), report verbatim:
+
+> Fixed the flow to match the tool. Nothing was built, run or tested, per the rules.
+> 
+> **Mismatches fixed**
+> - `paths_stage` / `write_poses`: the labels poses CSV was `index,px,py,pz`. The tool's `ReadPosesCsv` needs the 14-column layout with target, up and fovy. `write_poses` now writes it, with target = rig centre, up = (0,1,0), fovy = idea 96's fovy.
+> - `timing_stage` and `score_stage`: they read the frames CSV with idea 87's draw reader, which expects different columns. Replaced with a local `read_frames_csv` (`frame,path,policy,critical_bytes,prefetch_bytes,critical_ns,prefetch_ns`).
+> - `timing_stage` header check: idea 87's check required `adjacent_same_mesh`, which this tool never writes. Replaced with `frames_header_problems` over the keys it does write.
+> - Timing flags were already correct (`--schedule`, `--budget-bytes`, `--warmup`, `--repeats`, `--order-seed`, `--out`). `--repeats` is now cast to int.
+> - Labels call flags match the tool. `--fovy` is accepted but unused in labels mode, so I kept it.
+> - Schedule header matches `kScheduleHeader`.
+> 
+> **Wording**: "PROPOSED" and "not yet confirmed" are gone from scripts and the config comment. Gate sentence unchanged. Test updated to the DECLARED text, plus a new `TestToolFormats` class (text checks).
+> 
+> **Not done**
+> - README still says "proposed" (lines 3, 5, 30). It is outside scripts/configs/tests, so I did not edit it.
+> - No null or missing config value found; `order_seed` is 20261301, so nothing set to 20261405.
+> - TODO left: inner-node bytes in `prefetch_core.node_bytes` (modelling choice, not a flag).
+> 
+> No tool feature is missing for the flow.

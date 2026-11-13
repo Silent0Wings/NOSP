@@ -4,13 +4,16 @@ rules. Numbers and trees in, group orders out; numpy only, no import of another 
 97's pick_core does). The tree is idea 100's node_core.Tree, passed in by run_flow.py (its fields are read by name here).
 Plan: .ignore/implementation/plan_occlusion_draw_order.md sections 2 and 3.
 
-    GATE, DECLARED, GATE_SPEC      the proposed gate sentence (plan section 2, verbatim), its note and its GateSpec
+    GATE, DECLARED, GATE_SPEC      the gate sentence (plan section 2, verbatim, declared by the owner in round 50), its note
+                                   and its GateSpec
     FRONT, FRONT_B, learned_arm    the arm names of the draw (front_to_back, its A/A twin, learned_seed<S>)
     nearest_box_distance           distance from the camera to the nearest point of each tree node's box
     order_groups                   the learned order: children by descending score, groups in leaf order
     front_to_back                  the baseline order: children by ascending nearest-point distance, the same walk
     regression_targets             the network's target per node and view: log1p of the visible pixels
     check_order                    a per-view order must be a permutation of the groups (ValueError otherwise)
+    leaf_node_of_group             the --node-of-group map of the tool: the leaf node holding each group
+    subtree_pixel_sums             per node, the pixels of the groups under it (the tool sums per leaf only)
 """
 from __future__ import annotations
 
@@ -26,8 +29,8 @@ if str(_SHARED) not in sys.path:
 
 from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
 
-# The sentence of plan section 2, verbatim (one string, split across literals only for line length). PROPOSED: the owner
-# confirms or changes it by multiple choice before any run.
+# The sentence of plan section 2, verbatim (one string, split across literals only for line length). Declared by the
+# owner in round 50.
 GATE = ("for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-out far cap views, taking each "
         "mesh's worst of 3 seeds: the median over the tier's meshes of the pooled GPU time (N = 512 draws per timer query) "
         "of drawing all of the mesh's groups in the network's node order / in front-to-back order of the node boxes' "
@@ -137,3 +140,46 @@ def check_order(order: Any, groups: int) -> np.ndarray:
     if o.shape[0] != int(groups) or not np.array_equal(np.sort(o), np.arange(int(groups), dtype=np.int64)):
         raise ValueError(f"order is not a permutation of the {groups} groups")
     return o
+
+
+# -- the labels of the node network (plan section 3, labels) ---------------------------------------------------------
+
+def leaf_node_of_group(tree: Any, groups: int) -> np.ndarray:
+    """(G,) int32: the leaf node that holds each group, the --node-of-group map the tool reads (int32, one per group). A
+    leaf is a node with no left child. ValueError unless the leaves hold each group 0..G-1 exactly once."""
+    left = np.asarray(tree.left, np.int64)
+    group = np.asarray(tree.group, np.int64)
+    leaves = np.flatnonzero(left < 0)
+    held = group[leaves]
+    if held.shape[0] != int(groups) or not np.array_equal(np.sort(held), np.arange(int(groups), dtype=np.int64)):
+        raise ValueError(f"the leaves hold {held.shape[0]} groups, expected each of the {groups} groups once")
+    out = np.full(int(groups), -1, np.int32)
+    out[held] = leaves.astype(np.int32)
+    return out
+
+
+def subtree_pixel_sums(group_pixels: Any, tree: Any) -> np.ndarray:
+    """(rows, N) float32: per tree node, the pixels of the groups in its subtree (a leaf: its own group; an inner node: the
+    sum of its two children). group_pixels is (rows, G). ValueError for a shape that is not (rows, leaves)."""
+    g = np.asarray(group_pixels, np.float64)
+    left = np.asarray(tree.left, np.int64)
+    right = np.asarray(tree.right, np.int64)
+    group = np.asarray(tree.group, np.int64)
+    leaves = int(np.count_nonzero(left < 0))
+    if g.ndim != 2 or g.shape[1] != leaves:
+        raise ValueError(f"group pixels must be (rows, {leaves}), got {g.shape}")
+    walk: List[int] = []
+    stack = [0]
+    while stack:  # parents before children in walk, so reversed(walk) visits children first
+        k = stack.pop()
+        walk.append(k)
+        if left[k] >= 0:
+            stack.append(int(left[k]))
+            stack.append(int(right[k]))
+    out = np.zeros((g.shape[0], left.shape[0]), np.float64)
+    for k in reversed(walk):
+        if left[k] < 0:
+            out[:, k] = g[:, int(group[k])]
+        else:
+            out[:, k] = out[:, int(left[k])] + out[:, int(right[k])]
+    return out.astype(np.float32)

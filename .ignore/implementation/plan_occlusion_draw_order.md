@@ -90,3 +90,24 @@ Worker report (verbatim):
 > **TODOs:** none left in code. The overdraw colour-mask path and the shader's loop unrolling are unverified until the first build.
 
 2026-11-13: planned; workers started on implementation only (no build, no run, no training).
+
+2026-11-13: CLI alignment by a haiku worker (flow side only; nothing built or run), report verbatim:
+
+> Idea 104 flow edited to match the C++ tool's flags. Nothing built or run.
+> 
+> **Mismatches fixed (flow -> tool):**
+> - Draw call used `G.tool_arguments` (idea 92). Replaced with an explicit list: `--poses`, `--view-rows`, `--out`, `--width`, `--height`, `--fovy`, `--warmup`, `--repeats`, `--draws 512` (was missing, required), `--order-seed`, `--max-group`, `--shader-steps`, `--order NAME=PATH`. `--allow-battery` only if config says so.
+> - Labels call lacked `--node-of-group` and `--nodes` (both required). Added, plus `--width`/`--height`.
+> - Labels output name `_node_pixels.f32` -> tool writes `_group_pixels.bin` (rows x G). The flow now sums per tree node itself (new `order_core.subtree_pixel_sums`), since the tool sums per leaf only.
+> - `--mesh`: new `mesh_flags` guard. Idea 96's `mesh_args` must be exactly `--mesh PATH`, else the run stops.
+> 
+> **Not resolved:**
+> - Idea 96's `mesh_args` shape is unverified (other idea's folder).
+> - Draw CSV columns and header keys are checked by idea 87's `gpu_core`, which I could not read.
+> - The flow's group count (groups.csv) must equal the tool's (max-group capped). Size checks catch a mismatch.
+> - README "PROPOSED" wording not changed: it is outside the allowed folders.
+> - I read the C++ source, read-only, to get the parser; I did not edit it.
+> 
+> **Config:** `order_seed` is 20261104, not null, so left as is.
+> 
+> **TODOs:** README wording; `train` stage still unwritten; main session to verify header keys and mesh_args on first run.

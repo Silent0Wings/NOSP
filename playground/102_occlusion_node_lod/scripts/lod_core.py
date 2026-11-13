@@ -4,10 +4,14 @@ distance-only rule, the cover walk over the tree, the PSNR floor of the timed ro
 inference). Torch and onnxruntime are imported inside the functions only, so this module imports with numpy alone.
 Plan: .ignore/implementation/plan_occlusion_node_lod.md sections 2 and 3.
 
-    GATE, DECLARED, GATE_SPEC       the proposed gate sentence (plan section 2, verbatim), its note and its GateSpec
+    GATE, DECLARED, GATE_SPEC       the gate sentence (plan section 2, verbatim, declared by the owner in round 50), its
+                                    note and its GateSpec
     cover_levels, choose_levels     per view, the group levels of the walk from the root: a node above level 0 covers its
                                     subtree at its level, a node at level 0 hands the walk to its children (plan section 3)
+    node_levels                     per view and node, the arg-max level of the network's logits: the tool's --arm file
+    tool_tree_lines                 the tree in the tool's --tree text form (node, parent, the groups of its subtree)
     node_distances, distance_levels the camera distance to each node's box and the two-threshold distance rule (plan 3)
+    distance_node_levels            the same rule as each node's own level (V, N): the tool's --arm file of that arm
     fit_distance_rule               the smallest thresholds that keep every training label at 40 dB (plan section 3)
     psnr_floor_rows                 a view below 40 dB counts at the full mesh's time for that arm (plan section 2)
     split_holdout                   the held-out tenth of the training views (idea 100's split, loaded by path)
@@ -52,8 +56,8 @@ N_FEATURES = int(TN.N_FEATURES)  # the camera features of idea 100's camera_feat
 N_LEVELS = 3                     # level 0 full, 1 about 50 %, 2 about 20 % of the group's triangles
 PSNR_MIN_DB = 40.0
 
-# The sentence of plan section 2, verbatim (one string, split across literals only for line length). PROPOSED: the owner
-# confirms or changes it by multiple choice before any run.
+# The sentence of plan section 2, verbatim (one string, split across literals only for line length). Declared by the
+# owner in round 50.
 GATE = ("for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-out far cap views, taking each "
         "mesh's worst of 3 seeds: the median over the tier's meshes of the pooled GPU draw time (N = 512 draws per timer "
         "query) of the mesh with the network's level per node / that with the distance-only level rule fitted on the "
@@ -133,6 +137,46 @@ def choose_levels(logits: Any, tree: Any) -> Tuple[np.ndarray, np.ndarray]:
     return _cover(np.argmax(lg, axis=2), tree)
 
 
+def node_levels(logits: Any) -> np.ndarray:
+    """Per view and node the arg-max level of the network's logits (V, N, 3): (V, N) uint8, the tool's --arm levels file of
+    the learned arm. The tool's walk (ResolveGroupLevels: the shallowest node above level 0 that lists a group) gives the
+    same group levels as choose_levels. ValueError for a shape that is not (V, N, 3) with V, N >= 1."""
+    lg = np.asarray(logits, np.float64)
+    if lg.ndim != 3 or lg.shape[2] != N_LEVELS or lg.shape[0] == 0 or lg.shape[1] == 0:
+        raise ValueError(f"logits must be (V, N, {N_LEVELS}) with V and N at least 1, got {lg.shape}")
+    return np.ascontiguousarray(np.argmax(lg, axis=2).astype(np.uint8))
+
+
+def tool_tree_lines(tree: Any) -> List[str]:
+    """The tree in the tool's --tree text form (nosp_x102_node_lod.cpp, "Tree file"): one line per node in index order,
+    `PARENT G,G,...`, the groups of the node's whole subtree. Node 0 is the root (parent -1) and lists every group. ValueError
+    when a child does not come after its parent, a leaf has no group, or the leaf groups are not 0..G-1."""
+    left = np.asarray(tree.left, np.int64)
+    right = np.asarray(tree.right, np.int64)
+    group = np.asarray(tree.group, np.int64)
+    n = int(left.shape[0])
+    parent = np.full(n, -1, np.int64)
+    for k in range(n):
+        if left[k] < 0:
+            continue
+        for c in (int(left[k]), int(right[k])):
+            if c <= k or c >= n:
+                raise ValueError(f"node {k} has child {c}; a child must come after its parent")
+            parent[c] = k
+    subtree: List[set] = [set() for _ in range(n)]
+    for k in range(n - 1, -1, -1):  # children come after their parents, so the children are done first
+        if left[k] < 0:
+            if group[k] < 0:
+                raise ValueError(f"leaf {k} has no group")
+            subtree[k] = {int(group[k])}
+        else:
+            subtree[k] = subtree[int(left[k])] | subtree[int(right[k])]
+    leaves = sorted(subtree[0])
+    if leaves != list(range(len(leaves))):
+        raise ValueError("the leaf groups are not 0..G-1 in order")
+    return [f"{int(parent[k])} {','.join(str(g) for g in sorted(subtree[k]))}" for k in range(n)]
+
+
 # -- the distance-only rule (plan section 3) ---------------------------------------------------------------------------
 
 def node_distances(cameras: Any, tree: Any) -> np.ndarray:
@@ -145,15 +189,21 @@ def node_distances(cameras: Any, tree: Any) -> np.ndarray:
     return np.linalg.norm(gap, axis=2)
 
 
-def distance_levels(cameras: Any, tree: Any, thresholds: Sequence[float]) -> np.ndarray:
-    """Per view the group levels of the distance-only rule: a node is at level 2 beyond t2, at level 1 beyond t1 (t1 up to
-    t2), else 0; the walk of _cover then covers the groups. Returns (V, G) uint8. ValueError when t2 is below t1."""
+def distance_node_levels(cameras: Any, tree: Any, thresholds: Sequence[float]) -> np.ndarray:
+    """Per view the own level of each node under the distance-only rule: 2 beyond t2, 1 beyond t1 (t1 up to t2), else 0.
+    Returns (V, N) uint8, the tool's --arm levels file of this arm (the tool's walk covers the groups). ValueError when
+    t2 is below t1."""
     t1, t2 = float(thresholds[0]), float(thresholds[1])
     if not (np.isfinite(t1) and np.isfinite(t2)) or t2 < t1:
         raise ValueError(f"thresholds must be finite with t1 <= t2, got {t1!r}, {t2!r}")
     dist = node_distances(cameras, tree)
-    own = np.where(dist > t2, 2, np.where(dist > t1, 1, 0))
-    return _cover(own, tree)[0]
+    return np.ascontiguousarray(np.where(dist > t2, 2, np.where(dist > t1, 1, 0)).astype(np.uint8))
+
+
+def distance_levels(cameras: Any, tree: Any, thresholds: Sequence[float]) -> np.ndarray:
+    """Per view the group levels of the distance-only rule: distance_node_levels, then the walk of _cover. Returns (V, G)
+    uint8. ValueError when t2 is below t1."""
+    return _cover(distance_node_levels(cameras, tree, thresholds), tree)[0]
 
 
 def fit_distance_rule(train_views: Dict[str, Any]) -> Dict[str, float]:

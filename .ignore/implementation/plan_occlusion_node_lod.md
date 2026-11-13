@@ -56,3 +56,23 @@ Worker report (verbatim):
 > - All pins and the tool hash are empty, so the flow ends INCOMPLETE until filled.
 
 2026-11-13: planned; workers started on implementation only (no build, no run, no training).
+
+2026-11-13: CLI alignment by a haiku worker (flow side only; nothing built or run), report verbatim:
+
+> Idea 102's flow now builds every tool call from flags the C++ tool accepts. Nothing was built, run or tested. I read the C++ tool but did not edit it.
+> 
+> Mismatches fixed (flow line -> tool flag):
+> - Labels call: `--level-targets` removed; `--psnr-min` -> `--psnr-floor`.
+> - Labels output: `_levels.bin` -> `_labels.bin`.
+> - Tree file: now the tool's `PARENT G,G,...` subtree form (`lod_core.tool_tree_lines`), replacing the node-count and `left right group` format.
+> - Draw call: idea 92's `tool_arguments` replaced by an explicit list with `--mode draw`, `--tree`, `--max-group`, `--order-seed`, `--warmup`, `--repeats`, `--draws`; `--target`, `--shell-distances`, `--directions`, `--margin`, `--level-targets` dropped.
+> - Arm files: `distance` and `learned_seed*` now write node levels (views x nodes, uint8) via `distance_node_levels` and `node_levels`, not group levels.
+> - Config: `order_seed` is 20261320, not null, so unchanged. PROPOSED wording replaced in the `_comment`. `DECLARED` and the gate sentence untouched.
+> - Tests: updated the DECLARED assertion; added a test that every quoted `--flag` in the flow is in the tool source, plus tree-text and node-level tests.
+> 
+> Not resolved or left as TODO:
+> - README still needs the round 50 wording. I did not edit it because it is outside scripts/configs/tests.
+> - `run_all.bat` and the tool path `build-variants/x102/...` were not checked.
+> - `level_targets` in the config is no longer passed to the tool, which uses fixed 1, 0.5, 0.2 fractions.
+> 
+> Files: `C:\Users\Gica\Github_Clones\NOSP-\playground\102_occlusion_node_lod\scripts\run_flow.py`, `...\scripts\lod_core.py`, `...\configs\node_lod.json`, `...\tests\test_node_lod.py`.

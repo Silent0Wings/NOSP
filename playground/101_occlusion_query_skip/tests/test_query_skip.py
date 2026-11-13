@@ -63,12 +63,11 @@ class TestArguments(unittest.TestCase):
         self.assertEqual(Q.arm_names([1337, 2024]), ["allquery", "allquery_b", "learned_seed1337", "learned_seed2024"])
 
     def test_arm_tokens(self):
-        self.assertEqual(Q.arm_tokens([7]), ["--arm", "allquery=allquery", "--arm", "allquery_b=allquery",
-                                             "--arm", "learned_seed7=learned:seed7"])
+        self.assertEqual(Q.arm_tokens([7], {7: (0.25, 0.5)}), ["--arm", "allquery=allquery", "--arm", "allquery_b=allquery",
+                                                               "--arm", "learned_seed7=learned:seed7:0.25:0.5"])
 
-    def test_probs_and_tau_tokens_in_seed_order(self):
+    def test_probs_tokens_in_seed_order(self):
         self.assertEqual(Q.probs_tokens({2024: "b.bin", 7: "a.bin"}), ["--probs", "seed7=a.bin", "--probs", "seed2024=b.bin"])
-        self.assertEqual(Q.tau_tokens({7: (0.25, 0.5)}), ["--tau", "seed7=0.25,0.5"])
 
 
 class TestChooseBand(unittest.TestCase):

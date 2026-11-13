@@ -5,11 +5,14 @@ Numbers in, numbers out; numpy only, no import of another idea (only the engine'
 does). No random draw happens in this module (repo rule 9: draws only in functions named split_*).
 Plan: .ignore/implementation/plan_occlusion_ray_subtree_skip.md sections 2 and 3.
 
-    GATE, DECLARED, GATE_SPEC      the proposed gate sentence (plan section 2, verbatim), its note and its GateSpec
+    GATE, DECLARED, GATE_SPEC      the gate sentence (plan section 2, verbatim, declared by the owner in round 50), its
+                                   note and its GateSpec
     arm_names, skip_arm            the arms of one view: full, full_b and skip_seed<S> (one per seed)
     group_probs                    per view, each idea 79 group's keep probability: that of the tree leaf holding it
     disabled_nodes                 reference rule of the tool's per-node bit (plan section 3): every group under the node
                                    has keep probability below tau
+    timing_arguments               the tool's arguments after the mesh, exactly the flags nosp_x103_ray_skip.cpp accepts
+    tool_header_problems           the tool's '#' header checked: power, order rule, warmup, repeats, rays, battery
     TRACE_COLUMNS, read_trace_rows the tool's PREFIX_trace.csv body rows, columns and types checked
     trace_problems                 one row per (view, arm) asked for, the ray count and the value ranges
     trace_series, hole_share       per-view values of one arm; the holes (rays whose closest hit changes), reported only
@@ -19,7 +22,7 @@ from __future__ import annotations
 import csv
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Sequence
+from typing import Any, Dict, List, Mapping, Sequence
 
 import numpy as np
 
@@ -29,8 +32,8 @@ if str(_SHARED) not in sys.path:
 
 from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
 
-# The sentence of plan section 2, verbatim (one string, split across literals only for line length). PROPOSED: the owner
-# confirms or changes it by multiple choice before any run.
+# The sentence of plan section 2, verbatim (one string, split across literals only for line length). Declared by the
+# owner in round 50, before any run.
 GATE = ("for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-out far cap views, taking each "
         "mesh's worst of 3 seeds: the median over the tier's meshes of the pooled single-thread time of tracing idea 79's "
         "64 x 64 primary rays of the view through the full mesh's BVH8_CPU (tinybvh, as idea 86) with the network's disabled "
@@ -112,6 +115,44 @@ def disabled_nodes(group_prob: Any, node_groups: Sequence[Any], tau: float) -> n
             raise ValueError(f"node {k} names a group outside 0..{p.size - 1}")
         out[k] = bool((p[g] < t).all())
     return out
+
+
+TOOL_HEADER_KEYS = ("power_start", "power_end", "allow_battery", "order_seed", "warmup", "repeats", "rays_per_side")
+
+
+def timing_arguments(*, max_group: int, poses: Any, view_rows: Any, out: Any, rays: int, fovy: float, warmup: int,
+                     repeats: int, order_seed: int, skip_arms: Sequence[Any], allow_battery: bool) -> List[str]:
+    """The tool's arguments after the mesh (nosp_x103_ray_skip.cpp, SetArg and ValidateArgs): every flag it requires, then one
+    '--probs NAME=PATH' and one '--tau NAME=X' per skip arm, given as (name, path, tau). No target, shell, direction, margin,
+    width, height or arm flag: the tool has none of them. `rays` is the side of the grid (16..128), not a pixel count."""
+    args = ["--max-group", str(int(max_group)), "--poses", str(poses), "--view-rows", str(view_rows),
+            "--rays", str(int(rays)), "--fovy", f"{float(fovy):.17g}", "--warmup", str(int(warmup)),
+            "--repeats", str(int(repeats)), "--order-seed", str(int(order_seed)), "--out", str(out)]
+    for name, path, tau in skip_arms:
+        args += ["--probs", f"{name}={path}", "--tau", f"{name}={float(tau):.17g}"]
+    if allow_battery:
+        args.append("--allow-battery")
+    return args
+
+
+def tool_header_problems(header: Mapping[str, str], *, order_seed: int, warmup: int, repeats: int, rays_side: int,
+                         allow_battery: bool) -> List[str]:
+    """Every problem with the tool's '#' header keys (the keys the tool writes; it has no renderer, vendor or
+    adjacent_same_mesh line). Empty when the header is as asked. The renderer check is G.renderer_problem, in the flow."""
+    missing = [k for k in TOOL_HEADER_KEYS if k not in header]
+    if missing:
+        return [f"header lacks {missing}"]
+    problems: List[str] = []
+    for key, want in (("order_seed", order_seed), ("warmup", warmup), ("repeats", repeats), ("rays_per_side", rays_side)):
+        if str(header[key]).strip() != str(int(want)):
+            problems.append(f"{key} {header[key]!r}, expected {want}")
+    if str(header["allow_battery"]).strip() != ("1" if allow_battery else "0"):
+        problems.append(f"allow_battery {header['allow_battery']!r}, expected {'1' if allow_battery else '0'}")
+    if not allow_battery:
+        for key in ("power_start", "power_end"):
+            if str(header[key]).strip() != "1":
+                problems.append(f"{key} {header[key]!r}: not on AC power (expected 1)")
+    return problems
 
 
 def _int(text: Any, where: str) -> int:

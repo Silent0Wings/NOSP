@@ -78,3 +78,5 @@ Worker report (verbatim):
 > - Compile and run pending.
 
 2026-11-13: planned; workers started on implementation only (no build, no run, no training).
+
+2026-11-13 (main session): the flow's tool call rebuilt with exactly the tool's flags (idea 92's tool_arguments passed bucket flags the tool rejects); the thresholds now ride in the learned arms' --arm NAME=learned:seedS:LO:HI tokens (the flow's proposed --tau does not exist); order seed set to 20261301.

@@ -8,7 +8,7 @@ Plan: .ignore/implementation/plan_occlusion_query_skip.md sections 2 and 3.
     ARMS_FIXED, QUERY_COLUMNS      the two A/A arms and the tool's query CSV layout (plan section 3)
     learned_arm, probs_name        the arm and the --probs name of one seed
     arm_names, arm_tokens          the arms of one run and their '--arm' tokens
-    probs_tokens, tau_tokens       the '--probs' and '--tau' tokens (see TODO(main session) in tau_tokens)
+    probs_tokens                   the '--probs' tokens (the thresholds ride in the learned arms' --arm tokens)
     choose_band                    tau_lo and tau_hi per seed on the calibration poses (plan 3.3)
     reached_groups, hole_shares    the groups the band walk reaches, and the holes (visible groups it does not reach)
     pass_times                     per view GPU plus CPU ns of one arm, summed for the pooled statistic
@@ -77,11 +77,13 @@ def arm_names(seeds: Sequence[Any]) -> List[str]:
     return [*ARMS_FIXED, *(learned_arm(s) for s in seeds)]
 
 
-def arm_tokens(seeds: Sequence[Any]) -> List[str]:
-    """Flat '--arm' tokens: allquery=allquery, allquery_b=allquery (the A/A pair), learned_seedS=learned:seedS."""
+def arm_tokens(seeds: Sequence[Any], bands: Mapping[Any, Tuple[float, float]]) -> List[str]:
+    """Flat '--arm' tokens in the tool's syntax: allquery=allquery, allquery_b=allquery (the A/A pair), then
+    learned_seedS=learned:seedS:TAULO:TAUHI with the seed's two thresholds (the tool's --arm, nosp_x101_query_skip.cpp)."""
     out: List[str] = ["--arm", "allquery=allquery", "--arm", "allquery_b=allquery"]
     for s in seeds:
-        out += ["--arm", f"{learned_arm(s)}=learned:{probs_name(s)}"]
+        lo, hi = bands[s] if s in bands else bands[str(s)]
+        out += ["--arm", f"{learned_arm(s)}=learned:{probs_name(s)}:{float(lo):.17g}:{float(hi):.17g}"]
     return out
 
 
@@ -90,18 +92,6 @@ def probs_tokens(paths: Mapping[Any, Any]) -> List[str]:
     out: List[str] = []
     for s in sorted(paths, key=lambda v: int(v)):
         out += ["--probs", f"{probs_name(s)}={paths[s]}"]
-    return out
-
-
-def tau_tokens(bands: Mapping[Any, Tuple[float, float]]) -> List[str]:
-    """Flat '--tau NAME=LO,HI' tokens, one per seed.
-
-    TODO(main session): the plan names '--probs NAME=PATH' and '--tree PATH' but no flag for the two thresholds; '--tau' is
-    proposed here and must be confirmed against the C++ worker's tool before the first run."""
-    out: List[str] = []
-    for s in sorted(bands, key=lambda v: int(v)):
-        lo, hi = bands[s]
-        out += ["--tau", f"{probs_name(s)}={float(lo):.17g},{float(hi):.17g}"]
     return out
 
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -65,9 +66,9 @@ class TestGate(unittest.TestCase):
         self.assertEqual({c.metric for c in Q.GATE_SPEC.criteria},
                          {"median_ratio_vs_front_to_back", "ci_upper_vs_front_to_back"})
 
-    def test_declared_is_still_proposed(self):
-        self.assertIn("PROPOSED", Q.DECLARED)
-        self.assertIn("not yet confirmed", Q.DECLARED)
+    def test_declared_by_the_owner(self):
+        self.assertIn("by the owner in the goal (round 50)", Q.DECLARED)
+        self.assertNotIn("PROPOSED", Q.DECLARED)
 
     def test_holes_and_overdraw_reported_only(self):
         self.assertIn("Overdraw is reported", Q.GATE)
@@ -138,6 +139,21 @@ class TestOrders(unittest.TestCase):
         self.assertEqual(Q.learned_arm(1337), "learned_seed1337")
         self.assertEqual((Q.FRONT, Q.FRONT_B), ("front_to_back", "front_to_back_b"))
 
+    def test_leaf_node_of_group(self):
+        tree = _four_group_tree()
+        self.assertEqual(Q.leaf_node_of_group(tree, 4).tolist(), [3, 4, 5, 6])
+        with self.assertRaises(ValueError):
+            Q.leaf_node_of_group(tree, 3)
+
+    def test_subtree_pixel_sums(self):
+        tree = _four_group_tree()
+        # node ids: 0 root, 1 {g0, g1}, 2 {g2, g3}, 3..6 the leaves g0..g3
+        sums = Q.subtree_pixel_sums(np.array([[1.0, 2.0, 4.0, 8.0], [0.0, 0.0, 1.0, 1.0]]), tree)
+        np.testing.assert_array_equal(sums[0], np.array([15, 3, 12, 1, 2, 4, 8], np.float32))
+        np.testing.assert_array_equal(sums[1], np.array([2, 0, 2, 0, 0, 1, 1], np.float32))
+        with self.assertRaises(ValueError):
+            Q.subtree_pixel_sums(np.zeros((2, 3)), tree)
+
     def test_no_random_draw_outside_split_functions(self):
         text = (IDEA / "scripts" / "order_core.py").read_text(encoding="utf-8")
         self.assertNotIn("default_rng", text)
@@ -180,9 +196,26 @@ class TestText(unittest.TestCase):
 
     def test_tool_cli_names(self):
         text = RUN_FLOW.read_text(encoding="utf-8")
-        for needle in ('"--mode", "labels"', '"--mode", "draw"', '"--order"', '"--shader-steps"', '"--self-check"'):
+        for needle in ('"--mode", "labels"', '"--mode", "draw"', '"--order"', '"--shader-steps"', '"--self-check"',
+                       '"--draws"', '"--order-seed"', '"--node-of-group"', '"--nodes"', '"--allow-battery"'):
             with self.subTest(needle=needle):
                 self.assertIn(needle, text)
+
+    def test_every_flow_flag_is_one_the_tool_accepts(self):
+        # The value flags and switches of nosp_x104_draw_order's ParseArgs (kValueFlags and the three switches).
+        accepted = {"--mode", "--mesh", "--poses", "--view-rows", "--out", "--width", "--height", "--fovy", "--warmup",
+                    "--repeats", "--draws", "--order-seed", "--max-group", "--shader-steps", "--order", "--node-of-group",
+                    "--nodes", "--self-check", "--no-discrete", "--allow-battery"}
+        flags = set(re.findall(r'"(--[a-z-]+)"', RUN_FLOW.read_text(encoding="utf-8")))
+        self.assertTrue(flags)
+        self.assertEqual(flags - accepted, set())
+
+    def test_labels_and_draw_read_the_tool_output_names(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertIn('_group_pixels.bin"', text)
+        self.assertIn('_rows.txt"', text)
+        self.assertIn('f"{prefix}_node_pixels.f32"', text)
+        self.assertNotIn("G.tool_arguments", text)
 
     def test_readme_status_line(self):
         self.assertIn("PLANNED, implementation only; gate proposed, not confirmed; not built, not run",

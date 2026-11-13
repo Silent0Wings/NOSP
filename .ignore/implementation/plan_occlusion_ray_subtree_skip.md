@@ -62,3 +62,21 @@ Worker report (verbatim):
 > - Watch for LNK2005 against `nosp_core.lib`'s tinybvh, as idea 86 flagged.
 
 2026-11-13: planned; workers started on implementation only (no build, no run, no training).
+
+2026-11-13: CLI alignment by a haiku worker (flow side only; nothing built or run), report verbatim:
+
+> Idea 103's flow now passes only flags the tool accepts. Nothing was built, run or tested, and the C++ tool, README and run_all.bat were not touched.
+> 
+> **Mismatches fixed**
+> - `run_flow.py` timing stage: `G.tool_arguments` passed `--target`, `--shell-distances`, `--directions`, `--margin`, `--width`, `--height` and `--arm`. Replaced by `Q.timing_arguments` (in `ray_core.py`), which emits `--max-group`, `--poses`, `--view-rows`, `--rays 64` (was width/height), `--fovy`, `--warmup`, `--repeats`, `--order-seed`, `--out`, `--probs NAME=PATH`, `--tau NAME=X`, and `--allow-battery` only when the config allows it.
+> - Header check: `G.header_problems` required `renderer`, `vendor` and `adjacent_same_mesh`, which the tool never writes. Replaced by `Q.tool_header_problems`, which checks the keys the tool does write.
+> - Idea 100's labels call: all flags accepted, and `_visible.bin` / `_rows.txt` match its output.
+> - "PROPOSED" / "not yet confirmed" removed from `ray_core.py`, `run_flow.py` and the config comment. Tests updated and new ones added, including a check that every flag the flow passes is in the tool's `kValueFlags`.
+> 
+> **Unresolved**
+> - The tool writes no `renderer` line, so the RTX 3080 check always returns INCOMPLETE. This needs a tool change or an owner decision.
+> - `README.md` and `run_all.bat` still say PROPOSED and `--width`/`--height`. They are outside the three folders I was allowed to edit.
+> 
+> **TODO**
+> - `order_seed` is 20261303, not null, so I left it alone.
+> - `run_flow.py` docstring still says "N = 512 rounds" (repeats is 20).
