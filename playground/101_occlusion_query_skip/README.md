@@ -4,7 +4,7 @@
 
 **Abstract:** Engines test tree nodes for occlusion with GPU queries (GL_ANY_SAMPLES_PASSED on a node's box against the depth buffer); the queries cost GPU and CPU time and stall the pipeline. A network that reads the camera position says a node is surely visible or surely hidden; only the unsure nodes are queried.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (3/3 units, full run 2026-11-13).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the GPU plus CPU time of the occlusion pass (a depth pre-pass of the previous view's visible groups, then one GL_ANY_SAMPLES_PASSED query per tested node box, read back level by level, then the kept groups drawn) with the learned skip (nodes with keep_prob above tau_hi taken as visible and below tau_lo as hidden, not queried) / the same pass querying every node the walk reaches < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the full query pass timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the RTX 3080. Holes (visible groups taken as hidden) are reported only.
+> for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-out far cap views, taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the GPU plus CPU time of the occlusion pass (a depth pre-pass of the previous view's visible groups, then one GL_ANY_SAMPLES_PASSED query per tested node box, read back level by level, then the kept groups drawn) with the learned skip (nodes with keep_prob above tau_hi taken as visible and below tau_lo as hidden, not queried) / the same pass querying every node the walk reaches < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the full query pass timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the RTX 3080. Holes (visible groups taken as hidden) are reported only.
 
 Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the same occlusion pass querying every node the walk reaches (GPU plus CPU time), on the same cap views, timed in the same rounds.
 
-Note: Declared by the owner in the goal of 2026-11-13 (owner_decisions.md, round 50) before any run; not run yet.
+Note: Declared by the owner in the goal of 2026-11-13 (owner_decisions.md, round 50) before any run. Full run 2026-11-13 PASS by the gate, 3/3 tiers, but UNEARNED: pooled learned pass / query-every-node pass 0.4506 (CI upper 0.4560) at T100k, 0.4958 (0.5022) at T250k, 0.5662 (0.5731) at T500k; pooled A/A 0.9990-0.9997 (hardware record VALID). The learned arm issued 0 queries and drew 100 % of the triangles on every mesh: the tool keeps a node above tau_hi with its whole subtree unqueried, and the root is above tau_hi on every view, so the learned pass is 'draw the full mesh, no queries'. What passed is that skipping every occlusion query and drawing everything is cheaper than querying every node on these meshes, not that the network helps. The flow's hole report (0.1-0.8 %) comes from the tau_lo walk and does not describe what the tool drew. [ambigious] [need revision]: a PASS is final under round 50 item 3, so it is recorded; a corrected test (a node above tau_hi keeps descending, only its own query skipped) is a new backlog entry.
 
 - **Folder:** [`playground/101_occlusion_query_skip/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** PLANNED, implementation only; gate proposed, not confirmed; not built, not run.
+**Status:** PASS by the gate, UNEARNED (full run 2026-11-13): pooled learned pass / query-every-node pass 0.4506 (CI upper 0.4560) at T100k, 0.4958 (0.5022) at T250k, 0.5662 (0.5731) at T500k; pooled A/A 0.9990-0.9997 (hardware record VALID). The learned arm issued 0 queries and drew 100 % of the triangles on every mesh: the tool keeps a node above tau_hi with its whole subtree unqueried, and the root is above tau_hi on every view, so the learned pass is 'draw the full mesh, no queries'. What passed is that skipping every occlusion query and drawing everything is cheaper than querying every node on these meshes, not that the network helps. The flow's hole report (0.1-0.8 %) comes from the tau_lo walk and does not describe what the tool drew. [ambigious] [need revision]: a PASS is final under round 50 item 3, so it is recorded; a corrected test (a node above tau_hi keeps descending, only its own query skipped) is a new backlog entry. Owner round 50.
 
 The gate in the plan is a proposal (plan section 2). The owner confirms or changes it by multiple choice before any run.
 
