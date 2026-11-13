@@ -1,0 +1,203 @@
+{
+ "seed": 20261246,
+ "gap": 0.1,
+ "member_sha256": {
+  "organic_6fb9ded6d2694346abd221051987707f": "612e1f0402a006d170874d6dadbaeaa1bf215ce1ca1e85bbeca5c5e5b15013bc",
+  "clutter_8019ed6efcaf4425a7d8db0c3b2be78e": "77d849b9e20343831370801f93ed295921a514c165313e8df3db1766c95e445c",
+  "interior_c2651a434cff49e0a2e41a3828d38a89": "2c40a708c6dde3fd98edb57646da5e22bd87342a50a4b272ec64719f0ffd80f2",
+  "lowpoly_722cec53a18f40c89c574f92a7864cf2": "9698f55aeb43d4059034aa256c2105a48dd3aec8a4994118a0eec03cdb131b45",
+  "organic_cefd12d475764ecd9b21c6abdb77d7eb": "89fc4a6eb01155758d5a7655975b6468bae47f15f809b611538f15ad69b9b699",
+  "architecture_845816d6493147fab7a884d74c22c69b": "a98c88b44e8e7f1ac590a5542294912b7af06724f42ba7efb328a335c9fd845a",
+  "clutter_6a7665623afa428a9cbed7e9187cb86d": "b34e71f0dec2fff19287b9599a852ca82a7b9f6daadf6d0fc4974d9be82ed94c",
+  "thin_5c833c5c09034a46b928f6fbef3f9999": "fa93e09a128a914864e7dc6395d285b55d109d22f7267b380702d3fb0d693742",
+  "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593": "d9a65ccd52b69e2ca99e66ef7407d1a08b3db733f218e9c9f401f415a9ffacb2",
+  "thin_c4809405c7f54c85aa3ed910a8f8b33d": "209d0fc3dad57c2ced66ce7ffcb3fe85dbab67826c046199688d81ca86f1bb22",
+  "thin_84d49dc0a9214b17ad48eda985f80dea": "0792fd0d43db4ac42b56493ae1e84f91de4d29e79e11d68c4ee00d13ffc2489d",
+  "interior_c58a848ec15f4179a6258bac5a922ed1": "c45aac04e31ff14fdfd3d279660d3f9bc99e6e63232c886621430466fca49301",
+  "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b": "d0bdcde163e2464c3cdfcbd50a8cde4e18477d7ac39aecc65aade0d265a27e27",
+  "lowpoly_9668b2004b8847b28232eab6d1f22068": "46744b607a7b0e74e40947890c3d8d15ec05036ec56eceb596ec3c484e5bb34b",
+  "architecture_870f1367c3bd4f5fb2256513cd40402f": "d2c18f7e5974c7e5d0046e286e3e213489aa00038c93870ba406ee6387f7a417",
+  "interior_64566aa3646e4b5e87ec45e7e2775def": "53d3b168591bfe81d04433a6f2baed58dbffd502fa7fbde59189b518abf6cb65",
+  "architecture_31ef4e67a388429398846816a0556d7e": "181080ec2834aa328fd042db944e429fe4ebf0cabe57f3b528e723e1aebab279",
+  "lowpoly_9750bf6006a340988972e718f2c262f7": "3ac083f9e134ea75ee0f15716d84805919c4188e1b4bf60bdb60e733565c385d",
+  "organic_ca3ca69b0fdf496dac1f9a9cfb830c90": "3d205941448c36baa8e1e852b5ba04fe34e5d778302a4874c8cc272edb131958",
+  "thin_de99909c8ede482dbd0e081936c97247": "d0312b6a44859bd71f3b677460df3a5bee2789d41d238e7b89e45f8f7ee5638d",
+  "interior_660b7c0022424891b548547bdd530ac9": "5015b08f929cf72d3f9868e56fb19188cfdacbbfc70cfca17f25354bb933747f",
+  "lowpoly_da4100e56b114cc6bacb5d4c4b85f188": "5c8e1218d45ff418b643de5a3e157a892960d960c0bad8dfbe4bb1aa699fd830",
+  "clutter_1060361948a049489e30ecfd98d0fcb0": "6c1277cb4afbfb506050140cac0d03aa07ffe70bb7e6fb38e00442d0b0eba453",
+  "organic_1cbaa543782c4a23ba09c5535653065d": "8204bbb519b0d4c2f645c62cb9b12e07a956718902c36db9840c51845ebdf1c9",
+  "architecture_e5b1cdbc006f45928ed3b3d4b4043304": "f7b0fd490baf4339ded44c2450bd662a28bcd9c115e8bb8b6510ce31c5006913",
+  "thin_718f759b61924936997ef0dc0ba0d7a2": "43d77575cf24caecd03dcae1e1f7c400f20c2b4dca7ff9b149c9165b1794aca2",
+  "interior_f910a53a1f674b089d01d3b382efc6dc": "9036a39a8bb1e9b1b2e98c0d3a891a851ade8ab0d522a3f2fe9b9154226fb7da"
+ },
+ "merged": {
+  "T100k_1": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj",
+   "sha256": "c16e05c943273d3f8de5d28b0d64d9d2a63f46c10e48511075fa9a96090244e2",
+   "tier": "T100k",
+   "triangles": 92507,
+   "vertices": 175110,
+   "members": [
+    "organic_6fb9ded6d2694346abd221051987707f",
+    "clutter_8019ed6efcaf4425a7d8db0c3b2be78e"
+   ],
+   "closed_triangles": 68184,
+   "closed_share": 0.737068546164074
+  },
+  "T100k_2": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_2.obj",
+   "sha256": "6a0afc01441766657620b5b19478d91ba2657e8e2609989eec44edb94834d98b",
+   "tier": "T100k",
+   "triangles": 120414,
+   "vertices": 79933,
+   "members": [
+    "interior_c2651a434cff49e0a2e41a3828d38a89",
+    "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+    "organic_cefd12d475764ecd9b21c6abdb77d7eb"
+   ],
+   "closed_triangles": 106708,
+   "closed_share": 0.8861760260434833
+  },
+  "T100k_3": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj",
+   "sha256": "7130aabcd8263ff44908e5a949e7bb0e9ff8876a3b19abd3c571cf88caae38de",
+   "tier": "T100k",
+   "triangles": 86431,
+   "vertices": 61665,
+   "members": [
+    "architecture_845816d6493147fab7a884d74c22c69b",
+    "clutter_6a7665623afa428a9cbed7e9187cb86d",
+    "architecture_845816d6493147fab7a884d74c22c69b"
+   ],
+   "closed_triangles": 64824,
+   "closed_share": 0.7500086774421214
+  },
+  "T250k_1": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_1.obj",
+   "sha256": "c43d3e3048b551566364b1e5f04e8966056acfc37a1deee28bc671bc8ef1411a",
+   "tier": "T250k",
+   "triangles": 210815,
+   "vertices": 288832,
+   "members": [
+    "organic_cefd12d475764ecd9b21c6abdb77d7eb",
+    "clutter_8019ed6efcaf4425a7d8db0c3b2be78e",
+    "thin_5c833c5c09034a46b928f6fbef3f9999"
+   ],
+   "closed_triangles": 192212,
+   "closed_share": 0.9117567535516923
+  },
+  "T250k_2": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_2.obj",
+   "sha256": "c2650b17d68e95cca9fc4e9194d4e2e463105e8ca47c3da855de3c26311f2d29",
+   "tier": "T250k",
+   "triangles": 208739,
+   "vertices": 239937,
+   "members": [
+    "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+    "architecture_845816d6493147fab7a884d74c22c69b",
+    "thin_c4809405c7f54c85aa3ed910a8f8b33d",
+    "thin_84d49dc0a9214b17ad48eda985f80dea",
+    "clutter_8019ed6efcaf4425a7d8db0c3b2be78e",
+    "architecture_845816d6493147fab7a884d74c22c69b",
+    "interior_c58a848ec15f4179a6258bac5a922ed1"
+   ],
+   "closed_triangles": 176624,
+   "closed_share": 0.8461475814294406
+  },
+  "T250k_3": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_3.obj",
+   "sha256": "9b7b4d168aff1479d7b9fbb45a5556c90a6eb470259f1ce1ed0fc7443ad0b79f",
+   "tier": "T250k",
+   "triangles": 202027,
+   "vertices": 229450,
+   "members": [
+    "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+    "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+    "lowpoly_9668b2004b8847b28232eab6d1f22068",
+    "lowpoly_9668b2004b8847b28232eab6d1f22068",
+    "thin_5c833c5c09034a46b928f6fbef3f9999",
+    "architecture_870f1367c3bd4f5fb2256513cd40402f",
+    "thin_84d49dc0a9214b17ad48eda985f80dea",
+    "interior_64566aa3646e4b5e87ec45e7e2775def",
+    "architecture_31ef4e67a388429398846816a0556d7e",
+    "architecture_870f1367c3bd4f5fb2256513cd40402f"
+   ],
+   "closed_triangles": 190010,
+   "closed_share": 0.9405178515742946
+  },
+  "T500k_1": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_1.obj",
+   "sha256": "9d90a52001b679fe7cae6d01f74e0f2290eafa222af1a49fd19c05d0b74a2a53",
+   "tier": "T500k",
+   "triangles": 403068,
+   "vertices": 489522,
+   "members": [
+    "clutter_8019ed6efcaf4425a7d8db0c3b2be78e",
+    "lowpoly_9750bf6006a340988972e718f2c262f7",
+    "organic_ca3ca69b0fdf496dac1f9a9cfb830c90",
+    "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+    "thin_5c833c5c09034a46b928f6fbef3f9999",
+    "interior_c2651a434cff49e0a2e41a3828d38a89",
+    "interior_64566aa3646e4b5e87ec45e7e2775def",
+    "interior_c58a848ec15f4179a6258bac5a922ed1",
+    "thin_de99909c8ede482dbd0e081936c97247",
+    "interior_660b7c0022424891b548547bdd530ac9",
+    "interior_c2651a434cff49e0a2e41a3828d38a89",
+    "organic_ca3ca69b0fdf496dac1f9a9cfb830c90"
+   ],
+   "closed_triangles": 338608,
+   "closed_share": 0.8400766123830222
+  },
+  "T500k_2": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj",
+   "sha256": "bd11e5eba3cab0bf29b443f4929b76660a01e9f5fb3ba87b9dafaebed92bed29",
+   "tier": "T500k",
+   "triangles": 439678,
+   "vertices": 489486,
+   "members": [
+    "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+    "clutter_1060361948a049489e30ecfd98d0fcb0",
+    "interior_c58a848ec15f4179a6258bac5a922ed1",
+    "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+    "thin_5c833c5c09034a46b928f6fbef3f9999",
+    "organic_6fb9ded6d2694346abd221051987707f",
+    "interior_64566aa3646e4b5e87ec45e7e2775def",
+    "lowpoly_9750bf6006a340988972e718f2c262f7",
+    "interior_c2651a434cff49e0a2e41a3828d38a89",
+    "organic_6fb9ded6d2694346abd221051987707f",
+    "lowpoly_9668b2004b8847b28232eab6d1f22068",
+    "architecture_870f1367c3bd4f5fb2256513cd40402f",
+    "organic_ca3ca69b0fdf496dac1f9a9cfb830c90",
+    "organic_cefd12d475764ecd9b21c6abdb77d7eb",
+    "organic_1cbaa543782c4a23ba09c5535653065d",
+    "clutter_8019ed6efcaf4425a7d8db0c3b2be78e"
+   ],
+   "closed_triangles": 352930,
+   "closed_share": 0.8027010675994706
+  },
+  "T500k_3": {
+   "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj",
+   "sha256": "7e615a266170c6bb5b6f55fe058a8298cc5b7f31a37c68d26a293ab07cea290d",
+   "tier": "T500k",
+   "triangles": 402375,
+   "vertices": 272270,
+   "members": [
+    "interior_c58a848ec15f4179a6258bac5a922ed1",
+    "architecture_e5b1cdbc006f45928ed3b3d4b4043304",
+    "organic_6fb9ded6d2694346abd221051987707f",
+    "thin_718f759b61924936997ef0dc0ba0d7a2",
+    "thin_de99909c8ede482dbd0e081936c97247",
+    "thin_718f759b61924936997ef0dc0ba0d7a2",
+    "organic_1cbaa543782c4a23ba09c5535653065d",
+    "clutter_6a7665623afa428a9cbed7e9187cb86d",
+    "architecture_845816d6493147fab7a884d74c22c69b",
+    "organic_cefd12d475764ecd9b21c6abdb77d7eb",
+    "organic_6fb9ded6d2694346abd221051987707f",
+    "clutter_6a7665623afa428a9cbed7e9187cb86d",
+    "interior_f910a53a1f674b089d01d3b382efc6dc"
+   ],
+   "closed_triangles": 289978,
+   "closed_share": 0.7206660453557006
+  }
+ }
+}

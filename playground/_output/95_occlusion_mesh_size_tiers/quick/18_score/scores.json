@@ -1,0 +1,118 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 1.0202695791072258,
+    "ci_lower": 0.9969614376940187,
+    "ci_upper": 1.0436390023493403,
+    "half_width": 0.02333878232766079,
+    "per_mesh": {
+     "quick_pair": 1.0202695791072258
+    },
+    "fails": true
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 0.9889375880672309,
+    "ci_lower": 0.9654459399598089,
+    "ci_upper": 1.010802825931031,
+    "half_width": 0.022678442985611114,
+    "per_mesh": {
+     "quick_pair": 0.9889375880672309
+    }
+   },
+   "reported": {
+    "net_vs_full": {
+     "meshes": 1,
+     "median": 0.9995672256013597,
+     "ci_lower": 0.9761008418119816,
+     "ci_upper": 1.0218279910640262,
+     "half_width": 0.022863574626022287,
+     "per_mesh": {
+      "quick_pair": 0.9995672256013597
+     }
+    },
+    "backface_vs_full": {
+     "meshes": 1,
+     "median": 1.0107485423371392,
+     "ci_lower": 0.9906368577592485,
+     "ci_upper": 1.0314692400146557,
+     "half_width": 0.020416191127703598,
+     "per_mesh": {
+      "quick_pair": 1.0107485423371392
+     }
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "mesh": "quick_pair",
+   "gate": {
+    "ratio_vs_backface": 0.9889375880672309,
+    "ci_upper_vs_backface": 1.010802825931031
+   },
+   "per_seed": [
+    {
+     "seed": 1337,
+     "ratio_vs_backface": 0.9889375880672309,
+     "ci_lower_vs_backface": 0.9654459399598089,
+     "ci_upper_vs_backface": 1.010802825931031,
+     "ratio_vs_full": 0.9995672256013597,
+     "ci_upper_vs_full": 1.0218279910640262
+    }
+   ],
+   "backface_vs_full": {
+    "ratio": 1.0107485423371392,
+    "ci_lower": 0.9906368577592485,
+    "ci_upper": 1.0314692400146557,
+    "half_width": 0.020416191127703598
+   },
+   "control": {
+    "ratio": 1.0202695791072258,
+    "ci_lower": 0.9969614376940187,
+    "ci_upper": 1.0436390023493403,
+    "half_width": 0.02333878232766079
+   },
+   "control_problems": [
+    "quick_pair (full copies): the A/A control's CI half-width is 2.334 %, above 0.500 %; the machine was too noisy, BLOCKED",
+    "quick_pair (full copies): the A/A control's ratio is 1.020270, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+   ],
+   "kept_triangles": {
+    "full": 1160.0,
+    "full_b": 1160.0,
+    "backface": 882.3796296296297,
+    "net_seed1337": 699.7037037037037
+   },
+   "upload": {
+    "full": {
+     "entries": 0,
+     "mean_upload_ns": null
+    },
+    "full_b": {
+     "entries": 0,
+     "mean_upload_ns": null
+    },
+    "backface": {
+     "entries": 0,
+     "mean_upload_ns": null
+    },
+    "net_seed1337": {
+     "entries": 0,
+     "mean_upload_ns": null
+    }
+   },
+   "views": 108,
+   "full_served_views": 0,
+   "resident_gb": 0.003369408
+  }
+ },
+ "hole_shares": {
+  "quick_pair": 0.031791907514450865
+ },
+ "hole_meshes": []
+}

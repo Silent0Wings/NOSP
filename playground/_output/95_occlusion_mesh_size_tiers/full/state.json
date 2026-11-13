@@ -1,0 +1,1805 @@
+{
+  "fingerprint": "3b2eb8d46f280527",
+  "stages": {
+    "pins": {
+      "outputs": {
+        "pins": {
+          "playground/79_view_culled_imposter_buckets/scripts/run_flow.py": "302852100e1d5d5a90de3d545e8a93660304118b0012cb336998ec088df11d77",
+          "playground/79_view_culled_imposter_buckets/scripts/bucket_core.py": "54bad8509105222d8879c411781737bc1f9b14fc06a529e0f4e1d0909873f564",
+          "playground/79_view_culled_imposter_buckets/scripts/train_masks.py": "27b8ec74cd732e39debc7ae41e75d3460286cff30ccb3ae6f14e7eddf1e1eab1",
+          "playground/79_view_culled_imposter_buckets/configs/buckets.json": "0fc61b91b1b453c9991f0c74120b93c8315fbe85c080904d49a801ca83f2b802",
+          "playground/79_view_culled_imposter_buckets/cpp/src/x79_contract.hpp": "fe341d1533b6df5ae5b940ea8a69a625e04ac552e02075e04f9e127d3de7e107",
+          "playground/79_view_culled_imposter_buckets/cpp/src/x79_topology.cpp": "d9c110e408a1ff898199a4f8150dd5010f4b706a6e684f37f16bf8a3091c2cee",
+          "playground/79_view_culled_imposter_buckets/cpp/src/x79_groups.cpp": "e2abd346eed4afe124f3134f8ab4ef2dbbdfaf2a61ba3706963b89a7d30426c5",
+          "playground/79_view_culled_imposter_buckets/cpp/src/x79_bucket.cpp": "ad5579448461013ab812e16546db79eb4d59044cbcbd5dc0c0d4342148c6e50c",
+          "playground/79_view_culled_imposter_buckets/cpp/src/x79_removal.cpp": "fb2b7675413a5649160e613a5577e501b9a7ffd7ab8fbaceabfac2517a95f557",
+          "build-variants/x79/bin/nosp_x79_buckets.exe": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "playground/72_baseline_panel/configs/panel.json": "b92cfb1f47fdea329c0a9b7b01fa12b8413fbc5c9aaf8a8509f8c2fece89603c",
+          "playground/72_baseline_panel/scripts/baseline_panel.py": "bd82332af41efdb0f1b1589b57901b2658748c50f5d547a08ee112347e809a65",
+          "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+          "playground/75_root_split_bvh_index/scripts/root_core.py": "ceda20b76b82a454f92b6c2b5e6707575aa2846a2cab2717eab27be6f1d76e47",
+          "build-variants/x75/bin/nosp_x75_root_bvh.exe": "57f5203c34a2d99ee46b42fbbf03ea5fd55cfb58357223a22939ab467f2bfb4c",
+          "playground/78_root_bvh_wider_meshes/scripts/run_flow.py": "b44fce655940353d80aed6d013407345d0797bd0fa879a72c1505f31e69e2c66",
+          "playground/78_root_bvh_wider_meshes/scripts/wider_core.py": "130122cf6446a5d3cf92a49e6012fde2ce07d86adfd8dd5cb339294b327af650",
+          "playground/78_root_bvh_wider_meshes/configs/meshes.json": "6f726a08c31d7de51129560892b85916c330ff5e7fa88cfb3203433d848b9412",
+          "playground/78_root_bvh_wider_meshes/configs/wider.json": "8859eb2a4cc220ddb7b6da1fe564bb12729c8ad2151f2545868cf62bc6ee9adb",
+          "playground/80_root_bvh_retime/scripts/run_flow.py": "77caf43f41ccd1ab1b8e03ce52f8ebe0f639b619d2cb3dc38a741bec64fcdaf2",
+          "playground/80_root_bvh_retime/scripts/retime_core.py": "6a8ff7201627cfc21f63270c8bea84fb51c0df8b7e974b50b12b5d5579f1c073",
+          "playground/80_root_bvh_retime/configs/timing.json": "62e6bf36737406dc684dac2326aa62ad76a6617553de522c92fb7c58030dc9cd",
+          "build-variants/x80/bin/nosp_x80_timer.exe": "c96c7bfa4484f4a66305f53b761a8ea686dc1e7ed3a298276a36b50f2b45f8f5",
+          "playground/81_root_bvh_time_wider/scripts/sweep_core.py": "ef2de847fb4d9ee9c3d894edd36f79a0135feaae23f9be080835d86d7be01fb6",
+          "playground/77_root_bvh_timing/scripts/timing_core.py": "be3e85319705e7e979c602addaca219f28d04614c6efeeeb07afccffd9a2b0cf",
+          "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6",
+          "playground/56_classifier_vs_sah/scripts/classifier_core.py": "1a6034337ab47667a3757a9244d29889dcb44f7242671c8426b5e8f48e40edd9",
+          "playground/69_classifier_onion_cache/scripts/cache_core.py": "6ded01f3e06bb639ede56fd2a3cb36782e956a15d571c681a5495cdf1079e1ce",
+          "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+          "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
+          "tools/training/nosp_struct_schema.py": "60438a5397e825548e35bdbadd2d17f0cda05c7f449b9199a36ad1b5a6e75c52",
+          "playground/85_root_bvh_scene_type/scripts/run_flow.py": "4fbb31b0c8a061086d66f42ba5731634607cc4dc64bbbac9dd72254cfc79f39c",
+          "playground/85_root_bvh_scene_type/scripts/scene_core.py": "2ac825708582927ca051eae86c48badd6876deca64c5514537f3efe034f953ec",
+          "playground/85_root_bvh_scene_type/configs/scene.json": "32881d2a561f5b6a1ade9697f715132b4d91f6ef4025ef0bda8d3e6c1020648a",
+          "playground/89_view_culled_closed_meshes/scripts/run_flow.py": "1e63b54e7a05049e6fba85becfd24b03056da122e96cc0d417037ce03251a943",
+          "playground/89_view_culled_closed_meshes/scripts/closed_source.py": "a031fcea767c18fc5380ee60a6180d986dc9b5dd61c308505aa7c95b37191bbf",
+          "playground/89_view_culled_closed_meshes/configs/closed.json": "61153db68893696a6599bff586609c1964bd6653e05bc02fa614d33530898f07",
+          "playground/87_gpu_draw_culled_buckets/scripts/gpu_core.py": "f9c70e323beea49678a953c50f65bc1941d54240e035534762772cf25be64506",
+          "playground/92_gpu_draw_batched/scripts/run_flow.py": "1ae1c75d3e34a9c8bb904bc9789e959524b9795522f74cd57aaff13c1198c49c",
+          "playground/92_gpu_draw_batched/scripts/batched_core.py": "70f7d115c1e93d93c8bff24c4c3e98a96a666daedc91c53c6a752ef52db31e62",
+          "playground/92_gpu_draw_batched/configs/batched.json": "183018360e06311ca136c9c2a0f9d299bcdc1c8029d72540a2f7ebda0b237465",
+          "build-variants/x92/bin/nosp_x92_gpu_batched.exe": "8f80b0550cdb4bdee01ad40de91f37f240b2cd2e363bc427e1707a35e7d3a5f0",
+          "playground/93_pooled_gpu_draw/scripts/run_flow.py": "8d22fd0ad0047c0176944a960c0a5d3b04cd3883068a1b3b25637dcedf034c50",
+          "playground/93_pooled_gpu_draw/scripts/pooled_core.py": "9a7cd466bdb498e73ccd6c833a2298d33baee53a923df3eef44435dbf9373288",
+          "playground/93_pooled_gpu_draw/configs/pooled.json": "bcd177e0b2d1f609ce1a31409078a96ad20da1fc9a65fcefd78d1a8b250b8214"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+      "finished_utc": "2026-11-13T03:58:37+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x79/bin/nosp_x79_buckets.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+      "finished_utc": "2026-11-13T03:58:37+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "tool"
+        }
+      ]
+    },
+    "draw_tool": {
+      "outputs": {
+        "tool": "build-variants/x92/bin/nosp_x92_gpu_batched.exe",
+        "self_check_log": "03_draw_tool/self_check.log"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+      "finished_utc": "2026-11-13T03:58:37+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x92/bin/nosp_x92_gpu_batched.exe",
+          "sha256": "8f80b0550cdb4bdee01ad40de91f37f240b2cd2e363bc427e1707a35e7d3a5f0",
+          "stage": "draw_tool"
+        }
+      ]
+    },
+    "merge": {
+      "outputs": {
+        "merged": {
+          "T100k_1": {
+            "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj",
+            "sha256": "c16e05c943273d3f8de5d28b0d64d9d2a63f46c10e48511075fa9a96090244e2",
+            "tier": "T100k",
+            "triangles": 92507,
+            "vertices": 175110,
+            "members": [
+              "organic_6fb9ded6d2694346abd221051987707f",
+              "clutter_8019ed6efcaf4425a7d8db0c3b2be78e"
+            ],
+            "closed_triangles": 68184,
+            "closed_share": 0.737068546164074
+          },
+          "T100k_2": {
+            "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_2.obj",
+            "sha256": "6a0afc01441766657620b5b19478d91ba2657e8e2609989eec44edb94834d98b",
+            "tier": "T100k",
+            "triangles": 120414,
+            "vertices": 79933,
+            "members": [
+              "interior_c2651a434cff49e0a2e41a3828d38a89",
+              "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+              "organic_cefd12d475764ecd9b21c6abdb77d7eb"
+            ],
+            "closed_triangles": 106708,
+            "closed_share": 0.8861760260434833
+          },
+          "T100k_3": {
+            "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj",
+            "sha256": "7130aabcd8263ff44908e5a949e7bb0e9ff8876a3b19abd3c571cf88caae38de",
+            "tier": "T100k",
+            "triangles": 86431,
+            "vertices": 61665,
+            "members": [
+              "architecture_845816d6493147fab7a884d74c22c69b",
+              "clutter_6a7665623afa428a9cbed7e9187cb86d",
+              "architecture_845816d6493147fab7a884d74c22c69b"
+            ],
+            "closed_triangles": 64824,
+            "closed_share": 0.7500086774421214
+          },
+          "T250k_1": {
+            "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_1.obj",
+            "sha256": "c43d3e3048b551566364b1e5f04e8966056acfc37a1deee28bc671bc8ef1411a",
+            "tier": "T250k",
+            "triangles": 210815,
+            "vertices": 288832,
+            "members": [
+              "organic_cefd12d475764ecd9b21c6abdb77d7eb",
+              "clutter_8019ed6efcaf4425a7d8db0c3b2be78e",
+              "thin_5c833c5c09034a46b928f6fbef3f9999"
+            ],
+            "closed_triangles": 192212,
+            "closed_share": 0.9117567535516923
+          },
+          "T250k_2": {
+            "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_2.obj",
+            "sha256": "c2650b17d68e95cca9fc4e9194d4e2e463105e8ca47c3da855de3c26311f2d29",
+            "tier": "T250k",
+            "triangles": 208739,
+            "vertices": 239937,
+            "members": [
+              "lowpoly_1cdc1bd371d44f2ea1659bfdaf4a9593",
+              "architecture_845816d6493147fab7a884d74c22c69b",
+              "thin_c4809405c7f54c85aa3ed910a8f8b33d",
+              "thin_84d49dc0a9214b17ad48eda985f80dea",
+              "clutter_8019ed6efcaf4425a7d8db0c3b2be78e",
+              "architecture_845816d6493147fab7a884d74c22c69b",
+              "interior_c58a848ec15f4179a6258bac5a922ed1"
+            ],
+            "closed_triangles": 176624,
+            "closed_share": 0.8461475814294406
+          },
+          "T250k_3": {
+            "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_3.obj",
+            "sha256": "9b7b4d168aff1479d7b9fbb45a5556c90a6eb470259f1ce1ed0fc7443ad0b79f",
+            "tier": "T250k",
+            "triangles": 202027,
+            "vertices": 229450,
+            "members": [
+              "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+              "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+              "lowpoly_9668b2004b8847b28232eab6d1f22068",
+              "lowpoly_9668b2004b8847b28232eab6d1f22068",
+              "thin_5c833c5c09034a46b928f6fbef3f9999",
+              "architecture_870f1367c3bd4f5fb2256513cd40402f",
+              "thin_84d49dc0a9214b17ad48eda985f80dea",
+              "interior_64566aa3646e4b5e87ec45e7e2775def",
+              "architecture_31ef4e67a388429398846816a0556d7e",
+              "architecture_870f1367c3bd4f5fb2256513cd40402f"
+            ],
+            "closed_triangles": 190010,
+            "closed_share": 0.9405178515742946
+          },
+          "T500k_1": {
+            "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_1.obj",
+            "sha256": "9d90a52001b679fe7cae6d01f74e0f2290eafa222af1a49fd19c05d0b74a2a53",
+            "tier": "T500k",
+            "triangles": 403068,
+            "vertices": 489522,
+            "members": [
+              "clutter_8019ed6efcaf4425a7d8db0c3b2be78e",
+              "lowpoly_9750bf6006a340988972e718f2c262f7",
+              "organic_ca3ca69b0fdf496dac1f9a9cfb830c90",
+              "lowpoly_722cec53a18f40c89c574f92a7864cf2",
+              "thin_5c833c5c09034a46b928f6fbef3f9999",
+              "interior_c2651a434cff49e0a2e41a3828d38a89",
+              "interior_64566aa3646e4b5e87ec45e7e2775def",
+              "interior_c58a848ec15f4179a6258bac5a922ed1",
+              "thin_de99909c8ede482dbd0e081936c97247",
+              "interior_660b7c0022424891b548547bdd530ac9",
+              "interior_c2651a434cff49e0a2e41a3828d38a89",
+              "organic_ca3ca69b0fdf496dac1f9a9cfb830c90"
+            ],
+            "closed_triangles": 338608,
+            "closed_share": 0.8400766123830222
+          },
+          "T500k_2": {
+            "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj",
+            "sha256": "bd11e5eba3cab0bf29b443f4929b76660a01e9f5fb3ba87b9dafaebed92bed29",
+            "tier": "T500k",
+            "triangles": 439678,
+            "vertices": 489486,
+            "members": [
+              "lowpoly_da4100e56b114cc6bacb5d4c4b85f188",
+              "clutter_1060361948a049489e30ecfd98d0fcb0",
+              "interior_c58a848ec15f4179a6258bac5a922ed1",
+              "lowpoly_100ca2e9ec8143f5aebaa95f4feee42b",
+              "thin_5c833c5c09034a46b928f6fbef3f9999",
+              "organic_6fb9ded6d2694346abd221051987707f",
+              "interior_64566aa3646e4b5e87ec45e7e2775def",
+              "lowpoly_9750bf6006a340988972e718f2c262f7",
+              "interior_c2651a434cff49e0a2e41a3828d38a89",
+              "organic_6fb9ded6d2694346abd221051987707f",
+              "lowpoly_9668b2004b8847b28232eab6d1f22068",
+              "architecture_870f1367c3bd4f5fb2256513cd40402f",
+              "organic_ca3ca69b0fdf496dac1f9a9cfb830c90",
+              "organic_cefd12d475764ecd9b21c6abdb77d7eb",
+              "organic_1cbaa543782c4a23ba09c5535653065d",
+              "clutter_8019ed6efcaf4425a7d8db0c3b2be78e"
+            ],
+            "closed_triangles": 352930,
+            "closed_share": 0.8027010675994706
+          },
+          "T500k_3": {
+            "path": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj",
+            "sha256": "7e615a266170c6bb5b6f55fe058a8298cc5b7f31a37c68d26a293ab07cea290d",
+            "tier": "T500k",
+            "triangles": 402375,
+            "vertices": 272270,
+            "members": [
+              "interior_c58a848ec15f4179a6258bac5a922ed1",
+              "architecture_e5b1cdbc006f45928ed3b3d4b4043304",
+              "organic_6fb9ded6d2694346abd221051987707f",
+              "thin_718f759b61924936997ef0dc0ba0d7a2",
+              "thin_de99909c8ede482dbd0e081936c97247",
+              "thin_718f759b61924936997ef0dc0ba0d7a2",
+              "organic_1cbaa543782c4a23ba09c5535653065d",
+              "clutter_6a7665623afa428a9cbed7e9187cb86d",
+              "architecture_845816d6493147fab7a884d74c22c69b",
+              "organic_cefd12d475764ecd9b21c6abdb77d7eb",
+              "organic_6fb9ded6d2694346abd221051987707f",
+              "clutter_6a7665623afa428a9cbed7e9187cb86d",
+              "interior_f910a53a1f674b089d01d3b382efc6dc"
+            ],
+            "closed_triangles": 289978,
+            "closed_share": 0.7206660453557006
+          }
+        },
+        "manifest": "04_merge/manifest.json"
+      },
+      "seconds": 47.1,
+      "metrics": {
+        "meshes_merged": 9
+      },
+      "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+      "finished_utc": "2026-11-13T03:59:25+00:00",
+      "binaries": []
+    },
+    "costs": {
+      "outputs": {
+        "recorded": {
+          "T100k_3": {
+            "dir": "05_costs/T100k_3",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T100k_3_7130aabc_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 11.7,
+            "category": "T100k"
+          },
+          "T100k_1": {
+            "dir": "05_costs/T100k_1",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T100k_1_c16e05c9_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 11.5,
+            "category": "T100k"
+          },
+          "T100k_2": {
+            "dir": "05_costs/T100k_2",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T100k_2_6a0afc01_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 11.5,
+            "category": "T100k"
+          },
+          "T250k_3": {
+            "dir": "05_costs/T250k_3",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T250k_3_9b7b4d16_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 12.8,
+            "category": "T250k"
+          },
+          "T250k_2": {
+            "dir": "05_costs/T250k_2",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T250k_2_c2650b17_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 15.4,
+            "category": "T250k"
+          },
+          "T250k_1": {
+            "dir": "05_costs/T250k_1",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T250k_1_c43d3e30_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 15.7,
+            "category": "T250k"
+          },
+          "T500k_3": {
+            "dir": "05_costs/T500k_3",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T500k_3_7e615a26_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 17.1,
+            "category": "T500k"
+          },
+          "T500k_1": {
+            "dir": "05_costs/T500k_1",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T500k_1_9d90a520_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 18.3,
+            "category": "T500k"
+          },
+          "T500k_2": {
+            "dir": "05_costs/T500k_2",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/T500k_2_bd11e5eb_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 21.0,
+            "category": "T500k"
+          }
+        }
+      },
+      "seconds": 135.0,
+      "metrics": {
+        "meshes_measured": 9
+      },
+      "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+      "finished_utc": "2026-11-13T04:01:39+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/T100k_3_7130aabc_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "c79f939f41e0d129604eec0c6d6f20b1c59527e8c26d6c044eb9b238f0636a75",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "costs"
+        },
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "stage": "costs"
+        },
+        {
+          "path": "build-variants/x75/bin/nosp_x75_root_bvh.exe",
+          "sha256": "57f5203c34a2d99ee46b42fbbf03ea5fd55cfb58357223a22939ab467f2bfb4c",
+          "stage": "costs"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/T100k_1_c16e05c9_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "59e3a96814b3721c7a8bffa2cf8d41d14745ada5dafafd9437ec5f50305b2913",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "costs"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/T100k_2_6a0afc01_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "f419cc8d0979b186489788e2f23b7f111e5a7df53adfa6094b8956d1dd50b3b7",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "costs"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/T250k_3_9b7b4d16_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "8f0dcf7b2f085e90d53fdd24d70a3c703513dca5c2cd87308ebc27fdbbc0633e",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "costs"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/T250k_2_c2650b17_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "a1698e959abe143ce7e8a76fe530ac8150b7f4129ce7eacfddbd8290a5e624b4",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "costs"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/T250k_1_c43d3e30_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "d0fd5d16b588070300cf2a9e5beff4cc703feac530c99c08b48db74dcf6c802d",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "costs"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/T500k_3_7e615a26_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "fdb9679f8939550b79c27cea8a0bbb2176b2177f2729e79d760e74a143cb2451",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "costs"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/T500k_1_9d90a520_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "6870ff52d595299a4560e53e5b2dcf5958f1880053ba4cf85b91fdc756978273",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "costs"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/T500k_2_bd11e5eb_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "aa5e116371baeb4818c15b3fac3e1bb7a0111c938217b372ede6891492733631",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "costs"
+        }
+      ]
+    },
+    "sources": {
+      "outputs": {
+        "sources": {
+          "T100k_1": {
+            "costs_sha256": "7dd3ada6a4c7e5d20f4232b340ae5fb18f98b877f6ba25d54046de5e6742df5b",
+            "dataset_sha256": "59e3a96814b3721c7a8bffa2cf8d41d14745ada5dafafd9437ec5f50305b2913",
+            "poses_sha256": "af83089b1fb2acc64313b200f9408788f58f3275f4e89243a5847fc28a587563",
+            "mesh_sha256": "c16e05c943273d3f8de5d28b0d64d9d2a63f46c10e48511075fa9a96090244e2"
+          },
+          "T100k_2": {
+            "costs_sha256": "aad94c879bf0c0bd234f60b391cd4e54e11715b020b7d1ee026d279a4b246673",
+            "dataset_sha256": "f419cc8d0979b186489788e2f23b7f111e5a7df53adfa6094b8956d1dd50b3b7",
+            "poses_sha256": "a82dfec78755b81c41ea6e40c48ec10a791e70ae4c24734c28104f0a5d6d5a95",
+            "mesh_sha256": "6a0afc01441766657620b5b19478d91ba2657e8e2609989eec44edb94834d98b"
+          },
+          "T100k_3": {
+            "costs_sha256": "e78bd3d77a5b3f4eb45a2108a86171f836767c646aaf860c5805d4b22129b2e6",
+            "dataset_sha256": "c79f939f41e0d129604eec0c6d6f20b1c59527e8c26d6c044eb9b238f0636a75",
+            "poses_sha256": "db05a0e20e981df08f4a504945c36782700cf7c515a2c575475ba020a76b937d",
+            "mesh_sha256": "7130aabcd8263ff44908e5a949e7bb0e9ff8876a3b19abd3c571cf88caae38de"
+          },
+          "T250k_1": {
+            "costs_sha256": "a683f8285130538faef91c4d260806fa468470998a4d248150483009c5034521",
+            "dataset_sha256": "d0fd5d16b588070300cf2a9e5beff4cc703feac530c99c08b48db74dcf6c802d",
+            "poses_sha256": "3e3a9d9533e9220664da5368634f3d7b7ef2e64753a23fac8eb7d47689d09bd5",
+            "mesh_sha256": "c43d3e3048b551566364b1e5f04e8966056acfc37a1deee28bc671bc8ef1411a"
+          },
+          "T250k_2": {
+            "costs_sha256": "70d67f03949d7659b7d29c2be31038e200cb635f41518495774d6190275dcf1f",
+            "dataset_sha256": "a1698e959abe143ce7e8a76fe530ac8150b7f4129ce7eacfddbd8290a5e624b4",
+            "poses_sha256": "4a2b49101bcb968d8be6571c9afbc3e321366a7117212928d7d7910ea26ab0c9",
+            "mesh_sha256": "c2650b17d68e95cca9fc4e9194d4e2e463105e8ca47c3da855de3c26311f2d29"
+          },
+          "T250k_3": {
+            "costs_sha256": "d1512c19753f41e330535b1a0f65dee49a17d82603b8d673d0b5c292d2de68c3",
+            "dataset_sha256": "8f0dcf7b2f085e90d53fdd24d70a3c703513dca5c2cd87308ebc27fdbbc0633e",
+            "poses_sha256": "f00422a43901b559389d329a2bea7a7f2a8dcd3bb7361fae946daaf9bdf2938f",
+            "mesh_sha256": "9b7b4d168aff1479d7b9fbb45a5556c90a6eb470259f1ce1ed0fc7443ad0b79f"
+          },
+          "T500k_1": {
+            "costs_sha256": "a8f941ae7c09556b3161a4bc124bd2d7c86187a2a17d6a5846633c7606278f74",
+            "dataset_sha256": "6870ff52d595299a4560e53e5b2dcf5958f1880053ba4cf85b91fdc756978273",
+            "poses_sha256": "a30436d716cf3c9b17329f62fd97784f2eaa2cc70e603553edc8adacf3df8305",
+            "mesh_sha256": "9d90a52001b679fe7cae6d01f74e0f2290eafa222af1a49fd19c05d0b74a2a53"
+          },
+          "T500k_2": {
+            "costs_sha256": "b7fb06195b8b722020c659f99b17451ac916562ba4990e80cdee3f465097006f",
+            "dataset_sha256": "aa5e116371baeb4818c15b3fac3e1bb7a0111c938217b372ede6891492733631",
+            "poses_sha256": "adc085583fd2300b0e2635467be64bfbdb5f4a24ad2a554d759884c43a7e0ea1",
+            "mesh_sha256": "bd11e5eba3cab0bf29b443f4929b76660a01e9f5fb3ba87b9dafaebed92bed29"
+          },
+          "T500k_3": {
+            "costs_sha256": "149c6fc7b9e393d78cd19ad99858abb32b3cf2ec9f5d2e47453f7bf1d091217e",
+            "dataset_sha256": "fdb9679f8939550b79c27cea8a0bbb2176b2177f2729e79d760e74a143cb2451",
+            "poses_sha256": "832056ee9d702ad15ac04e719b1324b58bb86592cc8ffa722b2cd5566e8387aa",
+            "mesh_sha256": "7e615a266170c6bb5b6f55fe058a8298cc5b7f31a37c68d26a293ab07cea290d"
+          }
+        },
+        "copied": {
+          "T100k_1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/95_occlusion_mesh_size_tiers/sources/T100k_1/joined.npz",
+          "T100k_2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/95_occlusion_mesh_size_tiers/sources/T100k_2/joined.npz",
+          "T100k_3": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/95_occlusion_mesh_size_tiers/sources/T100k_3/joined.npz",
+          "T250k_1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/95_occlusion_mesh_size_tiers/sources/T250k_1/joined.npz",
+          "T250k_2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/95_occlusion_mesh_size_tiers/sources/T250k_2/joined.npz",
+          "T250k_3": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/95_occlusion_mesh_size_tiers/sources/T250k_3/joined.npz",
+          "T500k_1": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/95_occlusion_mesh_size_tiers/sources/T500k_1/joined.npz",
+          "T500k_2": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/95_occlusion_mesh_size_tiers/sources/T500k_2/joined.npz",
+          "T500k_3": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/95_occlusion_mesh_size_tiers/sources/T500k_3/joined.npz"
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+      "finished_utc": "2026-11-13T04:01:40+00:00",
+      "binaries": []
+    },
+    "prepare": {
+      "outputs": {
+        "meshes": {
+          "T100k_1": {
+            "dir": "07_prepare/T100k_1",
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_1.obj"
+            ],
+            "rig_centre": [
+              1.04999995,
+              0.5,
+              0.490914166
+            ],
+            "distances": [
+              7.58688927,
+              15.1737785,
+              30.3475571
+            ],
+            "unit_radius": 3.79344463,
+            "fovy": 45.0,
+            "cap_min_y": 0.7225454499123817,
+            "triangles": 92507,
+            "closed_share": 0.737068546164074,
+            "gated": true,
+            "topology": {
+              "triangles": 92507,
+              "components": 129,
+              "closed_components": 97,
+              "closed_triangles": 68184,
+              "boundary_edges": 356,
+              "non_manifold_edges": 12,
+              "misoriented_edges": 3,
+              "degenerate_triangles": 4,
+              "negative_volume_components": 1,
+              "covering_radius_rad": 0.48621442567157147,
+              "entries": 96,
+              "groups": 1464
+            }
+          },
+          "T100k_2": {
+            "dir": "07_prepare/T100k_2",
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_2.obj"
+            ],
+            "rig_centre": [
+              0.925714493,
+              0.5,
+              0.799370766
+            ],
+            "distances": [
+              7.94150734,
+              15.8830147,
+              31.7660294
+            ],
+            "unit_radius": 3.97075367,
+            "fovy": 45.0,
+            "cap_min_y": 0.7225454566509116,
+            "triangles": 120414,
+            "closed_share": 0.89076021060674,
+            "gated": true,
+            "topology": {
+              "triangles": 120414,
+              "components": 44,
+              "closed_components": 28,
+              "closed_triangles": 107260,
+              "boundary_edges": 709,
+              "non_manifold_edges": 21,
+              "misoriented_edges": 1,
+              "degenerate_triangles": 3,
+              "negative_volume_components": 0,
+              "covering_radius_rad": 0.48621442567157147,
+              "entries": 96,
+              "groups": 1902
+            }
+          },
+          "T100k_3": {
+            "dir": "07_prepare/T100k_3",
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_3.obj"
+            ],
+            "rig_centre": [
+              0.831250012,
+              0.5,
+              0.897623479
+            ],
+            "distances": [
+              7.9432435,
+              15.886487,
+              31.772974
+            ],
+            "unit_radius": 3.97162175,
+            "fovy": 45.0,
+            "cap_min_y": 0.722545477824895,
+            "triangles": 86431,
+            "closed_share": 0.7812474690793813,
+            "gated": true,
+            "topology": {
+              "triangles": 86431,
+              "components": 436,
+              "closed_components": 319,
+              "closed_triangles": 67524,
+              "boundary_edges": 1071,
+              "non_manifold_edges": 505,
+              "misoriented_edges": 102,
+              "degenerate_triangles": 0,
+              "negative_volume_components": 6,
+              "covering_radius_rad": 0.48621442567157147,
+              "entries": 96,
+              "groups": 1372
+            }
+          },
+          "T250k_1": {
+            "dir": "07_prepare/T250k_1",
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T250k_1.obj"
+            ],
+            "rig_centre": [
+              1.04999995,
+              0.5,
+              0.832540572
+            ],
+            "distances": [
+              8.59609127,
+              17.1921825,
+              34.3843651
+            ],
+            "unit_radius": 4.29804564,
+            "fovy": 45.0,
+            "cap_min_y": 0.7225454299714853,
+            "triangles": 210815,
+            "closed_share": 0.9117567535516923,
+            "gated": true,
+            "topology": {
+              "triangles": 210815,
+              "components": 129,
+              "closed_components": 98,
+              "closed_triangles": 192212,
+              "boundary_edges": 356,
+              "non_manifold_edges": 12,
+              "misoriented_edges": 3,
+              "degenerate_triangles": 4,
+              "negative_volume_components": 0,
+              "covering_radius_rad": 0.48621442567157147,
+              "entries": 96,
+              "groups": 3315
+            }
+          },
+          "T250k_2": {
+            "dir": "07_prepare/T250k_2",
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T250k_2.obj"
+            ],
+            "rig_centre": [
+              1.51589644,
+              0.5,
+              1.36745358
+            ],
+            "distances": [
+              12.6326571,
+              25.2653141,
+              50.5306282
+            ],
+            "unit_radius": 6.31632853,
+            "fovy": 45.0,
+            "cap_min_y": 0.7225454484768673,
+            "triangles": 208739,
+            "closed_share": 0.849021984391992,
+            "gated": true,
+            "topology": {
+              "triangles": 208739,
+              "components": 192,
+              "closed_components": 144,
+              "closed_triangles": 177224,
+              "boundary_edges": 444,
+              "non_manifold_edges": 35,
+              "misoriented_edges": 81,
+              "degenerate_triangles": 4,
+              "negative_volume_components": 6,
+              "covering_radius_rad": 0.48621442567157147,
+              "entries": 96,
+              "groups": 3284
+            }
+          },
+          "T250k_3": {
+            "dir": "07_prepare/T250k_3",
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T250k_3.obj"
+            ],
+            "rig_centre": [
+              2.01646638,
+              0.5,
+              1.60000002
+            ],
+            "distances": [
+              15.7601528,
+              31.5203056,
+              63.0406113
+            ],
+            "unit_radius": 7.88007641,
+            "fovy": 45.0,
+            "cap_min_y": 0.7225454637308147,
+            "triangles": 202027,
+            "closed_share": 0.9322615293995357,
+            "gated": true,
+            "topology": {
+              "triangles": 202027,
+              "components": 1072,
+              "closed_components": 959,
+              "closed_triangles": 188342,
+              "boundary_edges": 673,
+              "non_manifold_edges": 554,
+              "misoriented_edges": 145,
+              "degenerate_triangles": 8,
+              "negative_volume_components": 6,
+              "covering_radius_rad": 0.48621442567157147,
+              "entries": 96,
+              "groups": 3177
+            }
+          },
+          "T500k_1": {
+            "dir": "07_prepare/T500k_1",
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T500k_1.obj"
+            ],
+            "rig_centre": [
+              2.1500001,
+              0.5,
+              1.60000002
+            ],
+            "distances": [
+              16.3853474,
+              32.7706947,
+              65.5413895
+            ],
+            "unit_radius": 8.19267368,
+            "fovy": 45.0,
+            "cap_min_y": 0.7225454450218143,
+            "triangles": 403068,
+            "closed_share": 0.8415850427223198,
+            "gated": true,
+            "topology": {
+              "triangles": 403068,
+              "components": 806,
+              "closed_components": 645,
+              "closed_triangles": 339216,
+              "boundary_edges": 2314,
+              "non_manifold_edges": 646,
+              "misoriented_edges": 98,
+              "degenerate_triangles": 10,
+              "negative_volume_components": 8,
+              "covering_radius_rad": 0.48621442567157147,
+              "entries": 96,
+              "groups": 6318
+            }
+          },
+          "T500k_2": {
+            "dir": "07_prepare/T500k_2",
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T500k_2.obj"
+            ],
+            "rig_centre": [
+              2.1500001,
+              0.5,
+              2.1500001
+            ],
+            "distances": [
+              18.5197735,
+              37.039547,
+              74.0790939
+            ],
+            "unit_radius": 9.25988674,
+            "fovy": 45.0,
+            "cap_min_y": 0.7225454598337553,
+            "triangles": 439678,
+            "closed_share": 0.8019550671172995,
+            "gated": true,
+            "topology": {
+              "triangles": 439678,
+              "components": 886,
+              "closed_components": 721,
+              "closed_triangles": 352602,
+              "boundary_edges": 1773,
+              "non_manifold_edges": 770,
+              "misoriented_edges": 163,
+              "degenerate_triangles": 23,
+              "negative_volume_components": 11,
+              "covering_radius_rad": 0.48621442567157147,
+              "entries": 96,
+              "groups": 6889
+            }
+          },
+          "T500k_3": {
+            "dir": "07_prepare/T500k_3",
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T500k_3.obj"
+            ],
+            "rig_centre": [
+              2.1500001,
+              0.5,
+              2.02765393
+            ],
+            "distances": [
+              18.0144157,
+              36.0288315,
+              72.057663
+            ],
+            "unit_radius": 9.00720787,
+            "fovy": 45.0,
+            "cap_min_y": 0.7225454524963889,
+            "triangles": 402375,
+            "closed_share": 0.7236483379931655,
+            "gated": true,
+            "topology": {
+              "triangles": 402375,
+              "components": 1051,
+              "closed_components": 734,
+              "closed_triangles": 291178,
+              "boundary_edges": 3767,
+              "non_manifold_edges": 1345,
+              "misoriented_edges": 327,
+              "degenerate_triangles": 12,
+              "negative_volume_components": 8,
+              "covering_radius_rad": 0.48621442567157147,
+              "entries": 96,
+              "groups": 6308
+            }
+          }
+        },
+        "gated": [
+          "T100k_1",
+          "T100k_2",
+          "T100k_3",
+          "T250k_1",
+          "T250k_2",
+          "T250k_3",
+          "T500k_1",
+          "T500k_2",
+          "T500k_3"
+        ],
+        "beside": []
+      },
+      "seconds": 6.3,
+      "metrics": {
+        "meshes_prepared": 9,
+        "meshes_gated": 9
+      },
+      "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+      "finished_utc": "2026-11-13T04:01:46+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "prepare"
+        }
+      ]
+    },
+    "closure": {
+      "outputs": {
+        "closure": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\08_closure\\closure.json"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+      "finished_utc": "2026-11-13T04:01:46+00:00",
+      "binaries": []
+    },
+    "labels": {
+      "outputs": {
+        "measured": [
+          "T100k_3",
+          "T100k_1",
+          "T100k_2",
+          "T250k_3",
+          "T250k_2",
+          "T250k_1",
+          "T500k_3",
+          "T500k_1",
+          "T500k_2"
+        ],
+        "label_seconds": {
+          "T100k_3": 0.6,
+          "T100k_1": 0.7,
+          "T100k_2": 0.8,
+          "T250k_3": 1.0,
+          "T250k_2": 1.0,
+          "T250k_1": 1.1,
+          "T500k_3": 1.4,
+          "T500k_1": 1.5,
+          "T500k_2": 1.6
+        },
+        "label_threads": 16
+      },
+      "seconds": 9.8,
+      "metrics": {
+        "meshes_label_skipped": 0
+      },
+      "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+      "finished_utc": "2026-11-13T04:01:56+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "labels"
+        }
+      ]
+    },
+    "precheck": {
+      "outputs": {
+        "measured_vs_plain": {
+          "T100k_3": 0.9578830431803322,
+          "T100k_1": 0.9675384226684708,
+          "T100k_2": 0.959338502275952,
+          "T250k_3": 0.9784763197086916,
+          "T250k_2": 0.968783169093874,
+          "T250k_1": 0.9776670074011685,
+          "T500k_3": 0.9777375984561062,
+          "T500k_1": 0.9655968041148089,
+          "T500k_2": 0.9684198992829798
+        },
+        "precheck_parity": {
+          "T100k_3": {
+            "plain_vs_panel": 0.0,
+            "sah_vs_sahcost": 0.0
+          },
+          "T100k_1": {
+            "plain_vs_panel": 0.0,
+            "sah_vs_sahcost": 0.0
+          },
+          "T100k_2": {
+            "plain_vs_panel": 0.0,
+            "sah_vs_sahcost": 0.0
+          },
+          "T250k_3": {
+            "plain_vs_panel": 0.0,
+            "sah_vs_sahcost": 0.0
+          },
+          "T250k_2": {
+            "plain_vs_panel": 0.0,
+            "sah_vs_sahcost": 0.0
+          },
+          "T250k_1": {
+            "plain_vs_panel": 0.0,
+            "sah_vs_sahcost": 0.0
+          },
+          "T500k_3": {
+            "plain_vs_panel": 0.0,
+            "sah_vs_sahcost": 0.0
+          },
+          "T500k_1": {
+            "plain_vs_panel": 0.0,
+            "sah_vs_sahcost": 0.0
+          },
+          "T500k_2": {
+            "plain_vs_panel": 0.0,
+            "sah_vs_sahcost": 0.0
+          }
+        }
+      },
+      "seconds": 29.0,
+      "metrics": {
+        "measured_vs_plain_T100k_3": 0.957883043,
+        "measured_vs_plain_T100k_1": 0.967538423,
+        "measured_vs_plain_T100k_2": 0.959338502,
+        "measured_vs_plain_T250k_3": 0.97847632,
+        "measured_vs_plain_T250k_2": 0.968783169,
+        "measured_vs_plain_T250k_1": 0.977667007,
+        "measured_vs_plain_T500k_3": 0.977737598,
+        "measured_vs_plain_T500k_1": 0.965596804,
+        "measured_vs_plain_T500k_2": 0.968419899
+      },
+      "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+      "finished_utc": "2026-11-13T04:02:25+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "precheck"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "trained": {
+          "T100k_3": {
+            "1337": {
+              "mask": "11_train/T100k_3/net_seed1337.mask",
+              "tau": 0.015433251857757568,
+              "first_loss": 0.5591264367103577,
+              "final_loss": 0.07142036939039827,
+              "ring_auc": 0.9660200171897073,
+              "removed_fraction": 0.8941053729786124,
+              "best_step": 1400,
+              "steps_run": 1900,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            },
+            "2024": {
+              "mask": "11_train/T100k_3/net_seed2024.mask",
+              "tau": 0.016346991062164307,
+              "first_loss": 0.6652626991271973,
+              "final_loss": 0.07116031218320132,
+              "ring_auc": 0.9674095450418582,
+              "removed_fraction": 0.8899321857068336,
+              "best_step": 1200,
+              "steps_run": 1700,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            },
+            "7": {
+              "mask": "11_train/T100k_3/net_seed7.mask",
+              "tau": 0.01933768391609192,
+              "first_loss": 0.7649215459823608,
+              "final_loss": 0.07099781280383467,
+              "ring_auc": 0.9666848679144374,
+              "removed_fraction": 0.8927490871152843,
+              "best_step": 1200,
+              "steps_run": 1700,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            }
+          },
+          "T100k_1": {
+            "1337": {
+              "mask": "11_train/T100k_1/net_seed1337.mask",
+              "tau": 0.004644870758056641,
+              "first_loss": 0.5207886099815369,
+              "final_loss": 0.011517100953496992,
+              "ring_auc": 0.9121311194422504,
+              "removed_fraction": 0.8045229244114003,
+              "best_step": 500,
+              "steps_run": 1000,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            },
+            "2024": {
+              "mask": "11_train/T100k_1/net_seed2024.mask",
+              "tau": 0.005196958780288696,
+              "first_loss": 0.6615051031112671,
+              "final_loss": 0.01133198881521821,
+              "ring_auc": 0.9268974664189574,
+              "removed_fraction": 0.8128872366790583,
+              "best_step": 1500,
+              "steps_run": 2000,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            },
+            "7": {
+              "mask": "11_train/T100k_1/net_seed7.mask",
+              "tau": 0.004087001085281372,
+              "first_loss": 0.7724370360374451,
+              "final_loss": 0.01153152990154922,
+              "ring_auc": 0.9177892073427745,
+              "removed_fraction": 0.7771581990912846,
+              "best_step": 700,
+              "steps_run": 1200,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            }
+          },
+          "T100k_2": {
+            "1337": {
+              "mask": "11_train/T100k_2/net_seed1337.mask",
+              "tau": 0.008604705333709717,
+              "first_loss": 0.5214847922325134,
+              "final_loss": 0.09169960480183363,
+              "ring_auc": 0.9447043424446241,
+              "removed_fraction": 0.380123896138131,
+              "best_step": 2500,
+              "steps_run": 3000,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            },
+            "2024": {
+              "mask": "11_train/T100k_2/net_seed2024.mask",
+              "tau": 0.006694585084915161,
+              "first_loss": 0.6561936140060425,
+              "final_loss": 0.09184346109628677,
+              "ring_auc": 0.9450350009036107,
+              "removed_fraction": 0.3749835244497166,
+              "best_step": 2400,
+              "steps_run": 2900,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            },
+            "7": {
+              "mask": "11_train/T100k_2/net_seed7.mask",
+              "tau": 0.007676869630813599,
+              "first_loss": 0.7581209540367126,
+              "final_loss": 0.0917559365928173,
+              "ring_auc": 0.9450959420876628,
+              "removed_fraction": 0.3733359694213787,
+              "best_step": 2900,
+              "steps_run": 3000,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            }
+          },
+          "T250k_3": {
+            "1337": {
+              "mask": "11_train/T250k_3/net_seed1337.mask",
+              "tau": 0.004793077707290649,
+              "first_loss": 0.5280205607414246,
+              "final_loss": 0.0613026125729084,
+              "ring_auc": 0.9326401839622882,
+              "removed_fraction": 0.46328257191201355,
+              "best_step": 2300,
+              "steps_run": 2800,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            },
+            "2024": {
+              "mask": "11_train/T250k_3/net_seed2024.mask",
+              "tau": 0.003913670778274536,
+              "first_loss": 0.6574926376342773,
+              "final_loss": 0.06148523045703769,
+              "ring_auc": 0.9340810430109893,
+              "removed_fraction": 0.4624929498025945,
+              "best_step": 2800,
+              "steps_run": 3000,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            },
+            "7": {
+              "mask": "11_train/T250k_3/net_seed7.mask",
+              "tau": 0.0035210847854614258,
+              "first_loss": 0.7650263905525208,
+              "final_loss": 0.06274670572951437,
+              "ring_auc": 0.9016809222900921,
+              "removed_fraction": 0.3985711599924798,
+              "best_step": 600,
+              "steps_run": 1100,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            }
+          },
+          "T250k_2": {
+            "1337": {
+              "mask": "11_train/T250k_2/net_seed1337.mask",
+              "tau": 0.004858165979385376,
+              "first_loss": 0.5305882096290588,
+              "final_loss": 0.05693206986412406,
+              "ring_auc": 0.9619110132905055,
+              "removed_fraction": 0.5718683779137179,
+              "best_step": 2600,
+              "steps_run": 3000,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            },
+            "2024": {
+              "mask": "11_train/T250k_2/net_seed2024.mask",
+              "tau": 0.0022743940353393555,
+              "first_loss": 0.6615301370620728,
+              "final_loss": 0.05742256170138717,
+              "ring_auc": 0.9624465399454271,
+              "removed_fraction": 0.5673903482467714,
+              "best_step": 1400,
+              "steps_run": 1900,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            },
+            "7": {
+              "mask": "11_train/T250k_2/net_seed7.mask",
+              "tau": 0.003988772630691528,
+              "first_loss": 0.770841121673584,
+              "final_loss": 0.05685783680528402,
+              "ring_auc": 0.9636008181737526,
+              "removed_fraction": 0.5769061612890328,
+              "best_step": 2800,
+              "steps_run": 3000,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            }
+          },
+          "T250k_1": {
+            "1337": {
+              "mask": "11_train/T250k_1/net_seed1337.mask",
+              "tau": 0.002675265073776245,
+              "first_loss": 0.5182867646217346,
+              "final_loss": 0.05404571276158095,
+              "ring_auc": 0.963423169586242,
+              "removed_fraction": 0.4534026395340264,
+              "best_step": 1200,
+              "steps_run": 1700,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            },
+            "2024": {
+              "mask": "11_train/T250k_1/net_seed2024.mask",
+              "tau": 0.003231614828109741,
+              "first_loss": 0.6565592288970947,
+              "final_loss": 0.054051034413278104,
+              "ring_auc": 0.9640395123913391,
+              "removed_fraction": 0.4593010395930104,
+              "best_step": 1800,
+              "steps_run": 2300,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            },
+            "7": {
+              "mask": "11_train/T250k_1/net_seed7.mask",
+              "tau": 0.003336995840072632,
+              "first_loss": 0.767281711101532,
+              "final_loss": 0.05405577575787902,
+              "ring_auc": 0.9639163155247907,
+              "removed_fraction": 0.4696232396962324,
+              "best_step": 1200,
+              "steps_run": 1700,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            }
+          },
+          "T500k_3": {
+            "1337": {
+              "mask": "11_train/T500k_3/net_seed1337.mask",
+              "tau": 0.0034060776233673096,
+              "first_loss": 0.5258363485336304,
+              "final_loss": 0.04371444176882505,
+              "ring_auc": 0.9302253580228413,
+              "removed_fraction": 0.6045457867426733,
+              "best_step": 3000,
+              "steps_run": 3000,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            },
+            "2024": {
+              "mask": "11_train/T500k_3/net_seed2024.mask",
+              "tau": 0.0018788576126098633,
+              "first_loss": 0.6590045690536499,
+              "final_loss": 0.04374180087819696,
+              "ring_auc": 0.9291179053815165,
+              "removed_fraction": 0.6020365904163317,
+              "best_step": 3000,
+              "steps_run": 3000,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            },
+            "7": {
+              "mask": "11_train/T500k_3/net_seed7.mask",
+              "tau": 0.002689659595489502,
+              "first_loss": 0.7637922167778015,
+              "final_loss": 0.04374338325113058,
+              "ring_auc": 0.9277643876854599,
+              "removed_fraction": 0.6051548149772223,
+              "best_step": 1800,
+              "steps_run": 2300,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            }
+          },
+          "T500k_1": {
+            "1337": {
+              "mask": "11_train/T500k_1/net_seed1337.mask",
+              "tau": 0.0021199584007263184,
+              "first_loss": 0.5210197567939758,
+              "final_loss": 0.03742412908002734,
+              "ring_auc": 0.9498948007451439,
+              "removed_fraction": 0.5682754869348731,
+              "best_step": 1700,
+              "steps_run": 2200,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            },
+            "2024": {
+              "mask": "11_train/T500k_1/net_seed2024.mask",
+              "tau": 0.0023144185543060303,
+              "first_loss": 0.6566769480705261,
+              "final_loss": 0.03729629082605243,
+              "ring_auc": 0.9508630022243532,
+              "removed_fraction": 0.5775016213728321,
+              "best_step": 2000,
+              "steps_run": 2500,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            },
+            "7": {
+              "mask": "11_train/T500k_1/net_seed7.mask",
+              "tau": 0.002594858407974243,
+              "first_loss": 0.7648201584815979,
+              "final_loss": 0.037181893941015,
+              "ring_auc": 0.9512076072491917,
+              "removed_fraction": 0.588087616895751,
+              "best_step": 2500,
+              "steps_run": 3000,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            }
+          },
+          "T500k_2": {
+            "1337": {
+              "mask": "11_train/T500k_2/net_seed1337.mask",
+              "tau": 0.0014928579330444336,
+              "first_loss": 0.5177915692329407,
+              "final_loss": 0.04201304640620947,
+              "ring_auc": 0.9177353498958674,
+              "removed_fraction": 0.4445249743310986,
+              "best_step": 1800,
+              "steps_run": 2300,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            },
+            "2024": {
+              "mask": "11_train/T500k_2/net_seed2024.mask",
+              "tau": 0.001926034688949585,
+              "first_loss": 0.6584796905517578,
+              "final_loss": 0.04203199809417128,
+              "ring_auc": 0.9194240859392449,
+              "removed_fraction": 0.4302913168649715,
+              "best_step": 3000,
+              "steps_run": 3000,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            },
+            "7": {
+              "mask": "11_train/T500k_2/net_seed7.mask",
+              "tau": 0.0019774436950683594,
+              "first_loss": 0.7638795375823975,
+              "final_loss": 0.041923301238566635,
+              "ring_auc": 0.9178212500890078,
+              "removed_fraction": 0.45120895492339597,
+              "best_step": 2200,
+              "steps_run": 2700,
+              "calibration_failed": false,
+              "threads": 4,
+              "torch_version": "2.8.0+cpu"
+            }
+          }
+        },
+        "reported_masks": {
+          "T100k_3": {
+            "lookup": "11_train/T100k_3/lookup.mask",
+            "margin": "11_train/T100k_3/margin.mask",
+            "margin_tau": 0.17607833698026207
+          },
+          "T100k_1": {
+            "lookup": "11_train/T100k_1/lookup.mask",
+            "margin": "11_train/T100k_1/margin.mask",
+            "margin_tau": 0.650631007300962
+          },
+          "T100k_2": {
+            "lookup": "11_train/T100k_2/lookup.mask",
+            "margin": "11_train/T100k_2/margin.mask",
+            "margin_tau": 0.1373958849740146
+          },
+          "T250k_3": {
+            "lookup": "11_train/T250k_3/lookup.mask",
+            "margin": "11_train/T250k_3/margin.mask",
+            "margin_tau": 0.17350637090693866
+          },
+          "T250k_2": {
+            "lookup": "11_train/T250k_2/lookup.mask",
+            "margin": "11_train/T250k_2/margin.mask",
+            "margin_tau": 0.20423001795394677
+          },
+          "T250k_1": {
+            "lookup": "11_train/T250k_1/lookup.mask",
+            "margin": "11_train/T250k_1/margin.mask",
+            "margin_tau": 0.18007798391097068
+          },
+          "T500k_3": {
+            "lookup": "11_train/T500k_3/lookup.mask",
+            "margin": "11_train/T500k_3/margin.mask",
+            "margin_tau": 0.19544659423215371
+          },
+          "T500k_1": {
+            "lookup": "11_train/T500k_1/lookup.mask",
+            "margin": "11_train/T500k_1/margin.mask",
+            "margin_tau": 0.1731344498249267
+          },
+          "T500k_2": {
+            "lookup": "11_train/T500k_2/lookup.mask",
+            "margin": "11_train/T500k_2/margin.mask",
+            "margin_tau": 0.16944754869354162
+          }
+        },
+        "prediction_provenance": [
+          {
+            "csv": "11_train/T100k_3/net_seed1337.mask",
+            "onnx": "11_train/T100k_3/visibility_seed1337.onnx",
+            "mode": "group-mask",
+            "rows": 131712,
+            "model_sha256": "aea418a337255e0aefc371da4935b6f6e78cde919aaffa39a6d53401987017f3",
+            "train_dataset_sha256": "f74370bf665649941de59fe1ff33d5c0dec200e55a5312450db8ec05140ae966",
+            "eval_dataset_sha256": "db05a0e20e981df08f4a504945c36782700cf7c515a2c575475ba020a76b937d"
+          },
+          {
+            "csv": "11_train/T100k_3/net_seed2024.mask",
+            "onnx": "11_train/T100k_3/visibility_seed2024.onnx",
+            "mode": "group-mask",
+            "rows": 131712,
+            "model_sha256": "b6b52a118c47ec0944148002dbba01487351bd92c90a8829690304d7c97344be",
+            "train_dataset_sha256": "f74370bf665649941de59fe1ff33d5c0dec200e55a5312450db8ec05140ae966",
+            "eval_dataset_sha256": "db05a0e20e981df08f4a504945c36782700cf7c515a2c575475ba020a76b937d"
+          },
+          {
+            "csv": "11_train/T100k_3/net_seed7.mask",
+            "onnx": "11_train/T100k_3/visibility_seed7.onnx",
+            "mode": "group-mask",
+            "rows": 131712,
+            "model_sha256": "985961e47349ad9d6b21df6b324c39ed03338e6a418f44180c40416c283be49a",
+            "train_dataset_sha256": "f74370bf665649941de59fe1ff33d5c0dec200e55a5312450db8ec05140ae966",
+            "eval_dataset_sha256": "db05a0e20e981df08f4a504945c36782700cf7c515a2c575475ba020a76b937d"
+          },
+          {
+            "csv": "11_train/T100k_1/net_seed1337.mask",
+            "onnx": "11_train/T100k_1/visibility_seed1337.onnx",
+            "mode": "group-mask",
+            "rows": 140544,
+            "model_sha256": "7ff729d86a079b83d9f1ffd9e40f848e518a83baec67d78c3b1ae7b3d4bf40db",
+            "train_dataset_sha256": "5a5b5160fb3abeedca9fa38ea9bab7a851f79f5160c5469538328a448b3b0de1",
+            "eval_dataset_sha256": "af83089b1fb2acc64313b200f9408788f58f3275f4e89243a5847fc28a587563"
+          },
+          {
+            "csv": "11_train/T100k_1/net_seed2024.mask",
+            "onnx": "11_train/T100k_1/visibility_seed2024.onnx",
+            "mode": "group-mask",
+            "rows": 140544,
+            "model_sha256": "7d7fa316d2b36bc54f8a2c1805e6b1879b939158d6cab2bcd4cae8b649c8263b",
+            "train_dataset_sha256": "5a5b5160fb3abeedca9fa38ea9bab7a851f79f5160c5469538328a448b3b0de1",
+            "eval_dataset_sha256": "af83089b1fb2acc64313b200f9408788f58f3275f4e89243a5847fc28a587563"
+          },
+          {
+            "csv": "11_train/T100k_1/net_seed7.mask",
+            "onnx": "11_train/T100k_1/visibility_seed7.onnx",
+            "mode": "group-mask",
+            "rows": 140544,
+            "model_sha256": "359b904d0455dd8e2fc3873bccc6d6af85993a4856a5147c72f1f5faa0858e1f",
+            "train_dataset_sha256": "5a5b5160fb3abeedca9fa38ea9bab7a851f79f5160c5469538328a448b3b0de1",
+            "eval_dataset_sha256": "af83089b1fb2acc64313b200f9408788f58f3275f4e89243a5847fc28a587563"
+          },
+          {
+            "csv": "11_train/T100k_2/net_seed1337.mask",
+            "onnx": "11_train/T100k_2/visibility_seed1337.onnx",
+            "mode": "group-mask",
+            "rows": 182592,
+            "model_sha256": "860e1d449d9aabcfa144a9239f9801431b62fbc3ee943a9ab4777b8c4cdb0816",
+            "train_dataset_sha256": "01e97f22694714aeded29ab7f7e0c2fe2eed636df433733ab4b3fc21a60adaf3",
+            "eval_dataset_sha256": "a82dfec78755b81c41ea6e40c48ec10a791e70ae4c24734c28104f0a5d6d5a95"
+          },
+          {
+            "csv": "11_train/T100k_2/net_seed2024.mask",
+            "onnx": "11_train/T100k_2/visibility_seed2024.onnx",
+            "mode": "group-mask",
+            "rows": 182592,
+            "model_sha256": "62e980fd3bbbe148ab414a3aed0f54c55e60c0adf445342069aa463256304d10",
+            "train_dataset_sha256": "01e97f22694714aeded29ab7f7e0c2fe2eed636df433733ab4b3fc21a60adaf3",
+            "eval_dataset_sha256": "a82dfec78755b81c41ea6e40c48ec10a791e70ae4c24734c28104f0a5d6d5a95"
+          },
+          {
+            "csv": "11_train/T100k_2/net_seed7.mask",
+            "onnx": "11_train/T100k_2/visibility_seed7.onnx",
+            "mode": "group-mask",
+            "rows": 182592,
+            "model_sha256": "6d766d2d8006ded5873ed3d0d5d61b7a9418e6eacf7c9eaec3557e3e8f01003e",
+            "train_dataset_sha256": "01e97f22694714aeded29ab7f7e0c2fe2eed636df433733ab4b3fc21a60adaf3",
+            "eval_dataset_sha256": "a82dfec78755b81c41ea6e40c48ec10a791e70ae4c24734c28104f0a5d6d5a95"
+          },
+          {
+            "csv": "11_train/T250k_3/net_seed1337.mask",
+            "onnx": "11_train/T250k_3/visibility_seed1337.onnx",
+            "mode": "group-mask",
+            "rows": 304992,
+            "model_sha256": "5e932a38dbd8c8bdc263d966479517186bec5b247fd576f7428dd400b89d09b5",
+            "train_dataset_sha256": "879096a205a69ade65d1749805a92fbb961b9cf63d6611fd383c815da0436ae9",
+            "eval_dataset_sha256": "f00422a43901b559389d329a2bea7a7f2a8dcd3bb7361fae946daaf9bdf2938f"
+          },
+          {
+            "csv": "11_train/T250k_3/net_seed2024.mask",
+            "onnx": "11_train/T250k_3/visibility_seed2024.onnx",
+            "mode": "group-mask",
+            "rows": 304992,
+            "model_sha256": "d916caf83b8d6ad584e6484d10abf2f8a34a085162be4281c2b2128e4b98a500",
+            "train_dataset_sha256": "879096a205a69ade65d1749805a92fbb961b9cf63d6611fd383c815da0436ae9",
+            "eval_dataset_sha256": "f00422a43901b559389d329a2bea7a7f2a8dcd3bb7361fae946daaf9bdf2938f"
+          },
+          {
+            "csv": "11_train/T250k_3/net_seed7.mask",
+            "onnx": "11_train/T250k_3/visibility_seed7.onnx",
+            "mode": "group-mask",
+            "rows": 304992,
+            "model_sha256": "d91b025d777b44afdf5f3bc390a4fd7cb8559e3ff47cb8d6a91fb39756e81570",
+            "train_dataset_sha256": "879096a205a69ade65d1749805a92fbb961b9cf63d6611fd383c815da0436ae9",
+            "eval_dataset_sha256": "f00422a43901b559389d329a2bea7a7f2a8dcd3bb7361fae946daaf9bdf2938f"
+          },
+          {
+            "csv": "11_train/T250k_2/net_seed1337.mask",
+            "onnx": "11_train/T250k_2/visibility_seed1337.onnx",
+            "mode": "group-mask",
+            "rows": 315264,
+            "model_sha256": "7f130dd15fe432047cfd130f82f6a7ec69c17a46f60c72c813e834c59377fb07",
+            "train_dataset_sha256": "8bbec162fa9ae7c58c726fc33e6b2f64c122d95103800d2b0288ecd2f5fc372a",
+            "eval_dataset_sha256": "4a2b49101bcb968d8be6571c9afbc3e321366a7117212928d7d7910ea26ab0c9"
+          },
+          {
+            "csv": "11_train/T250k_2/net_seed2024.mask",
+            "onnx": "11_train/T250k_2/visibility_seed2024.onnx",
+            "mode": "group-mask",
+            "rows": 315264,
+            "model_sha256": "e94aa677d912c5854945b9f1a14ed9ec4315bc8b8a94030285ac991ee968fa09",
+            "train_dataset_sha256": "8bbec162fa9ae7c58c726fc33e6b2f64c122d95103800d2b0288ecd2f5fc372a",
+            "eval_dataset_sha256": "4a2b49101bcb968d8be6571c9afbc3e321366a7117212928d7d7910ea26ab0c9"
+          },
+          {
+            "csv": "11_train/T250k_2/net_seed7.mask",
+            "onnx": "11_train/T250k_2/visibility_seed7.onnx",
+            "mode": "group-mask",
+            "rows": 315264,
+            "model_sha256": "fc414723c8313cdbaf9f04d24faaaba767245d7635531696249bfa82653a609f",
+            "train_dataset_sha256": "8bbec162fa9ae7c58c726fc33e6b2f64c122d95103800d2b0288ecd2f5fc372a",
+            "eval_dataset_sha256": "4a2b49101bcb968d8be6571c9afbc3e321366a7117212928d7d7910ea26ab0c9"
+          },
+          {
+            "csv": "11_train/T250k_1/net_seed1337.mask",
+            "onnx": "11_train/T250k_1/visibility_seed1337.onnx",
+            "mode": "group-mask",
+            "rows": 318240,
+            "model_sha256": "df468d7e47dc0d35ed7cccde0213f2edcbf448caef40a9edb166db0099769b0d",
+            "train_dataset_sha256": "c31bdbbfefcbfdfe441a80f9d1071a599ec5f526875b3dbca945848436af726f",
+            "eval_dataset_sha256": "3e3a9d9533e9220664da5368634f3d7b7ef2e64753a23fac8eb7d47689d09bd5"
+          },
+          {
+            "csv": "11_train/T250k_1/net_seed2024.mask",
+            "onnx": "11_train/T250k_1/visibility_seed2024.onnx",
+            "mode": "group-mask",
+            "rows": 318240,
+            "model_sha256": "9640a4348782e11213310df7618a6744df351a470e4eb3bdc1aed445de8c5efc",
+            "train_dataset_sha256": "c31bdbbfefcbfdfe441a80f9d1071a599ec5f526875b3dbca945848436af726f",
+            "eval_dataset_sha256": "3e3a9d9533e9220664da5368634f3d7b7ef2e64753a23fac8eb7d47689d09bd5"
+          },
+          {
+            "csv": "11_train/T250k_1/net_seed7.mask",
+            "onnx": "11_train/T250k_1/visibility_seed7.onnx",
+            "mode": "group-mask",
+            "rows": 318240,
+            "model_sha256": "20b9575b9bb9e968d3b145dd15ed54e1477ab78a7249e741f7ce9c17105a4919",
+            "train_dataset_sha256": "c31bdbbfefcbfdfe441a80f9d1071a599ec5f526875b3dbca945848436af726f",
+            "eval_dataset_sha256": "3e3a9d9533e9220664da5368634f3d7b7ef2e64753a23fac8eb7d47689d09bd5"
+          },
+          {
+            "csv": "11_train/T500k_3/net_seed1337.mask",
+            "onnx": "11_train/T500k_3/visibility_seed1337.onnx",
+            "mode": "group-mask",
+            "rows": 605568,
+            "model_sha256": "494f165111f05d72a5afcb9e5b70b464eb091458098545189cc0cf238eef43cf",
+            "train_dataset_sha256": "88754a812078eff0138a5944970e27d44641c864265d869f1097d30838d14ddc",
+            "eval_dataset_sha256": "832056ee9d702ad15ac04e719b1324b58bb86592cc8ffa722b2cd5566e8387aa"
+          },
+          {
+            "csv": "11_train/T500k_3/net_seed2024.mask",
+            "onnx": "11_train/T500k_3/visibility_seed2024.onnx",
+            "mode": "group-mask",
+            "rows": 605568,
+            "model_sha256": "9ba2c5c73f7c74b4719104e3095fd6cd358a8bdc08f667c5b1598c03f1762df2",
+            "train_dataset_sha256": "88754a812078eff0138a5944970e27d44641c864265d869f1097d30838d14ddc",
+            "eval_dataset_sha256": "832056ee9d702ad15ac04e719b1324b58bb86592cc8ffa722b2cd5566e8387aa"
+          },
+          {
+            "csv": "11_train/T500k_3/net_seed7.mask",
+            "onnx": "11_train/T500k_3/visibility_seed7.onnx",
+            "mode": "group-mask",
+            "rows": 605568,
+            "model_sha256": "60e8df676722d159b714313f791d7aec8409aa274ae27fec35f187bc219374be",
+            "train_dataset_sha256": "88754a812078eff0138a5944970e27d44641c864265d869f1097d30838d14ddc",
+            "eval_dataset_sha256": "832056ee9d702ad15ac04e719b1324b58bb86592cc8ffa722b2cd5566e8387aa"
+          },
+          {
+            "csv": "11_train/T500k_1/net_seed1337.mask",
+            "onnx": "11_train/T500k_1/visibility_seed1337.onnx",
+            "mode": "group-mask",
+            "rows": 606528,
+            "model_sha256": "4ac6feeda195d7325bacdfb98b471111aa84931fc27547ea9a2e73765a6ad029",
+            "train_dataset_sha256": "58ccc71647fe0744b2eec3d14febab18e6269c6ab2ae3f9723a8766c63e97e60",
+            "eval_dataset_sha256": "a30436d716cf3c9b17329f62fd97784f2eaa2cc70e603553edc8adacf3df8305"
+          },
+          {
+            "csv": "11_train/T500k_1/net_seed2024.mask",
+            "onnx": "11_train/T500k_1/visibility_seed2024.onnx",
+            "mode": "group-mask",
+            "rows": 606528,
+            "model_sha256": "260cf8dcd307b8c40ba7ecd8e4517eb6678f08a625871c88ee3312b3d4d2c79d",
+            "train_dataset_sha256": "58ccc71647fe0744b2eec3d14febab18e6269c6ab2ae3f9723a8766c63e97e60",
+            "eval_dataset_sha256": "a30436d716cf3c9b17329f62fd97784f2eaa2cc70e603553edc8adacf3df8305"
+          },
+          {
+            "csv": "11_train/T500k_1/net_seed7.mask",
+            "onnx": "11_train/T500k_1/visibility_seed7.onnx",
+            "mode": "group-mask",
+            "rows": 606528,
+            "model_sha256": "090cb5617bb8d2a9bfeb4dba097d135263f6e7bd536c81a515aa180ee594ba3f",
+            "train_dataset_sha256": "58ccc71647fe0744b2eec3d14febab18e6269c6ab2ae3f9723a8766c63e97e60",
+            "eval_dataset_sha256": "a30436d716cf3c9b17329f62fd97784f2eaa2cc70e603553edc8adacf3df8305"
+          },
+          {
+            "csv": "11_train/T500k_2/net_seed1337.mask",
+            "onnx": "11_train/T500k_2/visibility_seed1337.onnx",
+            "mode": "group-mask",
+            "rows": 661344,
+            "model_sha256": "2439ff414df06438f9648dfd4d80b597c4175848ab88e7d340751a7649d0a4f4",
+            "train_dataset_sha256": "193500b46fe11009726cf94d821dd1f19cc7552fb357ece250fcd148a290538b",
+            "eval_dataset_sha256": "adc085583fd2300b0e2635467be64bfbdb5f4a24ad2a554d759884c43a7e0ea1"
+          },
+          {
+            "csv": "11_train/T500k_2/net_seed2024.mask",
+            "onnx": "11_train/T500k_2/visibility_seed2024.onnx",
+            "mode": "group-mask",
+            "rows": 661344,
+            "model_sha256": "223388321b0bdef7559157dd2806ad48b787350b2f306d6c9d23f0e96e308be2",
+            "train_dataset_sha256": "193500b46fe11009726cf94d821dd1f19cc7552fb357ece250fcd148a290538b",
+            "eval_dataset_sha256": "adc085583fd2300b0e2635467be64bfbdb5f4a24ad2a554d759884c43a7e0ea1"
+          },
+          {
+            "csv": "11_train/T500k_2/net_seed7.mask",
+            "onnx": "11_train/T500k_2/visibility_seed7.onnx",
+            "mode": "group-mask",
+            "rows": 661344,
+            "model_sha256": "92aaaf340b2c60bfcebc5dcf2693dd83b7806406a9e5435f9e11fc7e8848c8b9",
+            "train_dataset_sha256": "193500b46fe11009726cf94d821dd1f19cc7552fb357ece250fcd148a290538b",
+            "eval_dataset_sha256": "adc085583fd2300b0e2635467be64bfbdb5f4a24ad2a554d759884c43a7e0ea1"
+          }
+        ]
+      },
+      "seconds": 1272.4,
+      "metrics": {},
+      "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+      "finished_utc": "2026-11-13T04:23:37+00:00",
+      "binaries": []
+    },
+    "measure": {
+      "outputs": {
+        "results": {
+          "T100k_1": "12_measure/T100k_1/measure",
+          "T100k_2": "12_measure/T100k_2/measure",
+          "T100k_3": "12_measure/T100k_3/measure",
+          "T250k_1": "12_measure/T250k_1/measure",
+          "T250k_2": "12_measure/T250k_2/measure",
+          "T250k_3": "12_measure/T250k_3/measure",
+          "T500k_1": "12_measure/T500k_1/measure",
+          "T500k_2": "12_measure/T500k_2/measure",
+          "T500k_3": "12_measure/T500k_3/measure"
+        },
+        "backface_checks": {
+          "T100k_1": {
+            "worst_share": 0.0016286644951140066,
+            "over_tolerance": false
+          },
+          "T100k_2": {
+            "worst_share": 0.003853564616292715,
+            "over_tolerance": false
+          },
+          "T100k_3": {
+            "worst_share": 0.0013458950201884253,
+            "over_tolerance": false
+          },
+          "T250k_1": {
+            "worst_share": 0.0037807184271514416,
+            "over_tolerance": true
+          },
+          "T250k_2": {
+            "worst_share": 0.0035714285913854837,
+            "over_tolerance": false
+          },
+          "T250k_3": {
+            "worst_share": 0.0023923444095999002,
+            "over_tolerance": false
+          },
+          "T500k_1": {
+            "worst_share": 0.0024096386041492224,
+            "over_tolerance": false
+          },
+          "T500k_2": {
+            "worst_share": 0.0030120480805635452,
+            "over_tolerance": false
+          },
+          "T500k_3": {
+            "worst_share": 0.003992015968063872,
+            "over_tolerance": true
+          }
+        },
+        "demoted": {
+          "T250k_1": "backface arm holes above the larger of 0.001 of the hit rays and one ray on a view (worst share 0.003781); treated as open, reported beside the gate",
+          "T500k_3": "backface arm holes above the larger of 0.001 of the hit rays and one ray on a view (worst share 0.003992); treated as open, reported beside the gate"
+        }
+      },
+      "seconds": 262.9,
+      "metrics": {},
+      "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+      "finished_utc": "2026-11-13T04:28:00+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x79/bin/nosp_x79_buckets.exe",
+          "sha256": "4c0fc59e0df3af4a202e76f1d6e24bcd0012a236908985a1c1b2b6014723768c",
+          "stage": "measure"
+        }
+      ]
+    },
+    "mesh_score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\13_mesh_score\\scores.json"
+      },
+      "seconds": 0.6,
+      "metrics": {
+        "ratio_vs_sah_T100k_1": 0.950265686,
+        "ci_upper_T100k_1": 0.952264144,
+        "ratio_vs_bvh_index_T100k_1": 0.956623635,
+        "ratio_vs_best_fixed_T100k_1": 0.956623635,
+        "ratio_vs_backface_T100k_1": 0.975984105,
+        "worst_view_hole_share_T100k_1": 0.010165184,
+        "ratio_vs_sah_T100k_2": 0.957395664,
+        "ci_upper_T100k_2": 0.960207799,
+        "ratio_vs_bvh_index_T100k_2": 0.946892999,
+        "ratio_vs_best_fixed_T100k_2": 0.957395664,
+        "ratio_vs_backface_T100k_2": 0.988687767,
+        "worst_view_hole_share_T100k_2": 0.031420765,
+        "ratio_vs_sah_T100k_3": 0.872146763,
+        "ci_upper_T100k_3": 0.880821903,
+        "ratio_vs_bvh_index_T100k_3": 0.956635626,
+        "ratio_vs_best_fixed_T100k_3": 0.966030875,
+        "ratio_vs_backface_T100k_3": 0.975166787,
+        "worst_view_hole_share_T100k_3": 0.015638575,
+        "ratio_vs_sah_T250k_2": 0.957661372,
+        "ci_upper_T250k_2": 0.959392271,
+        "ratio_vs_bvh_index_T250k_2": 0.960590484,
+        "ratio_vs_best_fixed_T250k_2": 0.972575717,
+        "ratio_vs_backface_T250k_2": 0.9818531,
+        "worst_view_hole_share_T250k_2": 0.019089574,
+        "ratio_vs_sah_T250k_3": 0.969920684,
+        "ci_upper_T250k_3": 0.971898768,
+        "ratio_vs_bvh_index_T250k_3": 0.981668397,
+        "ratio_vs_best_fixed_T250k_3": 0.994052096,
+        "ratio_vs_backface_T250k_3": 0.99203838,
+        "worst_view_hole_share_T250k_3": 0.020537125,
+        "ratio_vs_sah_T500k_1": 0.948853393,
+        "ci_upper_T500k_1": 0.951555506,
+        "ratio_vs_bvh_index_T500k_1": 0.95991292,
+        "ratio_vs_best_fixed_T500k_1": 0.961362036,
+        "ratio_vs_backface_T500k_1": 0.981737054,
+        "worst_view_hole_share_T500k_1": 0.012448133,
+        "ratio_vs_sah_T500k_2": 0.959626689,
+        "ci_upper_T500k_2": 0.962448236,
+        "ratio_vs_bvh_index_T500k_2": 0.969952475,
+        "ratio_vs_best_fixed_T500k_2": 0.975957949,
+        "ratio_vs_backface_T500k_2": 0.985272474,
+        "worst_view_hole_share_T500k_2": 0.010416667
+      },
+      "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+      "finished_utc": "2026-11-13T04:28:01+00:00",
+      "binaries": []
+    },
+    "mesh_summary": {
+      "outputs": {
+        "mesh_report": "14_mesh_summary/gate_summary.md",
+        "mesh_gate": "PASS"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "6827dbe5de3e4628a55347233071d869e118abe6cc6bdb4fdecde64769c200a0",
+      "finished_utc": "2026-11-13T04:28:01+00:00",
+      "binaries": []
+    }
+  }
+}
