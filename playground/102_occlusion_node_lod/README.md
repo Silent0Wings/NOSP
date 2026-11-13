@@ -4,7 +4,7 @@
 
 **Abstract:** Level of detail usually follows distance only. Hidden or grazing parts of a mesh can take a coarse version too. A network reads the camera position and picks a level per tree node; the frame must keep its image quality.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **FAIL** (0/3 units, full run 2026-11-13).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the distance-only level rule fitted on the training views, drawn in the same rounds on the same cap views (the full mesh's GPU draw time is the reported full arm, not the gate's denominator).
 
-Note: Declared by the owner in the goal of 2026-11-13 (owner_decisions.md, round 50) before any run; not run yet.
+Note: Declared by the owner in the goal of 2026-11-13 (owner_decisions.md, round 50) before any run. Full run 2026-11-13 FAIL, 0/3 tiers: pooled learned levels / fitted distance rule 1.0000 (CI upper 1.0000) at T100k, 0.9857 (CI 0.9642-1.0000) at T250k, 1.0000 (1.0000) at T500k; pooled A/A 1.0000-1.0004, half-width 0.05-0.06 % (hardware record INVALID: foreign load up to 14 % from an IDE installer during samples 51-52 and 63; kept as FAIL because the ratios are exact ties and the A/A holds, as for idea 99). The network decided at the root only (the walk visited 1.0-1.1 nodes per view): one level for the whole mesh per view, the same draw as the distance rule on 87-100 % of views. Per mesh, worst seed 0.94-1.11. Both level-of-detail arms draw at 34-45 % of the full mesh's time (reported). The network did decide something (level shares differ from the distance rule) but never per node, so the idea's claim (a level per node) was not tested.
 
 - **Folder:** [`playground/102_occlusion_node_lod/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** PLANNED, implementation only; gate proposed, not confirmed; not built, not run.
+**Status:** FAIL (full run 2026-11-13). Full run 2026-11-13 FAIL, 0/3 tiers: pooled learned levels / fitted distance rule 1.0000 (CI upper 1.0000) at T100k, 0.9857 (CI 0.9642-1.0000) at T250k, 1.0000 (1.0000) at T500k; pooled A/A 1.0000-1.0004, half-width 0.05-0.06 % (hardware record INVALID: foreign load up to 14 % from an IDE installer during samples 51-52 and 63; kept as FAIL because the ratios are exact ties and the A/A holds, as for idea 99). The network decided at the root only (the walk visited 1.0-1.1 nodes per view): one level for the whole mesh per view, the same draw as the distance rule on 87-100 % of views. Per mesh, worst seed 0.94-1.11. Both level-of-detail arms draw at 34-45 % of the full mesh's time (reported). The network did decide something (level shares differ from the distance rule) but never per node, so the idea's claim (a level per node) was not tested.
 
 **Abstract:** Level of detail usually follows distance only. This idea reads the camera position with a small network and
 picks a level (full, about 50 %, about 20 % of the triangles) per node of idea 100's tree over idea 79's groups. Each view
@@ -42,8 +42,7 @@ keeps its image: a view below 40 dB PSNR against the full-detail render counts a
 (about 100k, 250k and 500k triangles), the network's mesh is compared with the same tree under a distance-only rule fitted
 on the training views, timed on the RTX 3080 with idea 93's joint whole-direction CI and a pooled A/A control.
 
-**Gate:** PROPOSED 2026-11-13 by the main session. The owner has not confirmed it (multiple choice pending). No run may
-decide on it until it is confirmed.
+**Gate:** declared by the owner in round 50, before any run (plan section 2, verbatim below).
 
 - **Folder:** [`playground/102_occlusion_node_lod/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -70,24 +69,27 @@ every view still at 40 dB PSNR against the full mesh? Per size tier, on idea 96'
 | `source` | pins checked; idea 96's inputs and check and idea 95's prepare and costs read as recorded |
 | `tool` | the tool at its pin, then `--self-check` |
 | `tree` | idea 100's `build_tree` over the group centroids of each mesh |
-| `labels` | the tool's `--mode labels` on the training poses: the coarsest level per node that keeps 40 dB |
-| `distance` | the distance-only thresholds fitted on the training labels; its group levels for the far cap views |
-| `train` | the level network per seed (cross-entropy per node and level, held-out tenth for early stopping) |
-| `levels` | the network's logits per far cap view (timed, reported), the cover walk, the group levels |
+| `labels` | the tool's `--mode labels` on the training poses: the SSE table of every group at levels 1 and 2 (six renders per pose); the greedy node labels within the 40 dB image budget |
+| `distance` | the distance-only thresholds with the most triangles removed that keep every training pose within the budget; its node levels for the far cap views |
+| `train` | the level network per seed (class-weighted cross-entropy per node and level, weights from the label balance clipped to [1, 20], held-out tenth for early stopping) |
+| `levels` | the network's logits per far cap view (timed, reported), the cover walk, the node levels |
 | `draw` | the tool's `--mode draw` on the RTX 3080: arms `distance` and `learned_seed<S>`, PSNR per view |
-| `score` | per tier: the 40 dB floor, the pooled A/A control, the pooled worst-seed median and its joint CI |
-| `summary` | the gate (GateSpec, one row per tier) and `gate_summary.md` |
+| `score` | per tier: the 40 dB floor, the pooled A/A control, the pooled worst-seed median and its joint CI; an arm that is the full mesh on every view of a mesh is recorded and BLOCKS the verdict |
+| `summary` | the gate (GateSpec, one row per tier), the level shares of the labels and arms, and `gate_summary.md` |
 
 ## Files
 
 - `scripts/run_flow.py` - the flow.
-- `scripts/lod_core.py` - the gate sentence, its `GateSpec`, the cover walk, the distance rule, the PSNR floor, the network.
-- `configs/node_lod.json` - the settings (seeds 1337, 2024, 7; quick seed 1337) and the pins (empty).
-- `tests/test_node_lod.py` - the gate, the spec, the cover walk, the distance rule, the PSNR floor and the stage list. They
-  run no binary and do not import torch.
+- `scripts/lod_core.py` - the gate sentence, its `GateSpec`, the cover walk, the image budget, the greedy labels, the
+  distance-rule fit, the full-mesh guard, the class weights, the PSNR floor, the network.
+- `configs/node_lod.json` - the settings (seeds 1337, 2024, 7; quick seed 1337) and the pins (the two scripts' own pins
+  are empty until the main session fills them).
+- `tests/test_node_lod.py` - the gate, the spec, the cover walk, the image budget, the greedy labels, the group costs, the
+  distance rule, the guard, the class weights, the PSNR floor and the stage list. They run no binary and do not import
+  torch.
 - `run_all.bat` - the entry point.
 
-## Gate (proposed, verbatim from the plan)
+## Gate (declared by the owner in round 50, verbatim from the plan)
 
 for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-out far cap views, taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled GPU draw time (N = 512 draws per timer query) of the mesh with the network's level per node / that with the distance-only level rule fitted on the training views, < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1, where a view whose image is below 40 dB PSNR against the full-detail render counts at the full mesh's time for that arm. Per tier, a pooled A/A control (two uploads of the full mesh) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the RTX 3080. PSNR per view is reported.
 
@@ -97,4 +99,4 @@ for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-
     playground\102_occlusion_node_lod\run_all.bat --quick
 
 Nothing has been built or run. The pins in `configs/node_lod.json` are empty, so the flow ends INCOMPLETE until the main
-session fills them, and the gate must be confirmed by the owner before any full run.
+session fills them. The gate was declared by the owner in round 50, before any run.

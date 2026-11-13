@@ -1,0 +1,508 @@
+{
+  "fingerprint": "f3321deaa6a4d618",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "quick_pair": {
+            "triangles": 1160,
+            "fovy": 45.0,
+            "tier": "quick",
+            "rig_centre": [
+              0.982081831,
+              0.255393684,
+              0.5
+            ],
+            "distances": [
+              6.79898453,
+              13.5979691,
+              27.1959381
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\quick\\04_merge\\quick_pair.obj"
+            ],
+            "cap_far_rows": [
+              924,
+              925,
+              926,
+              927,
+              928,
+              929,
+              930,
+              931,
+              932,
+              933,
+              934,
+              935,
+              936,
+              937,
+              938,
+              939,
+              940,
+              941,
+              942,
+              943,
+              944,
+              945,
+              946,
+              947,
+              948,
+              949,
+              950,
+              951,
+              952,
+              953,
+              954,
+              955,
+              956,
+              957,
+              958,
+              959,
+              1164,
+              1165,
+              1166,
+              1167,
+              1168,
+              1169,
+              1170,
+              1171,
+              1172,
+              1173,
+              1174,
+              1175,
+              1176,
+              1177,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1185,
+              1186,
+              1187,
+              1188,
+              1189,
+              1190,
+              1191,
+              1192,
+              1193,
+              1194,
+              1195,
+              1196,
+              1197,
+              1198,
+              1199,
+              1404,
+              1405,
+              1406,
+              1407,
+              1408,
+              1409,
+              1410,
+              1411,
+              1412,
+              1413,
+              1414,
+              1415,
+              1416,
+              1417,
+              1418,
+              1419,
+              1420,
+              1421,
+              1422,
+              1423,
+              1424,
+              1425,
+              1426,
+              1427,
+              1428,
+              1429,
+              1430,
+              1431,
+              1432,
+              1433,
+              1434,
+              1435,
+              1436,
+              1437,
+              1438,
+              1439
+            ],
+            "direction_id": [
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221,
+              222,
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221,
+              222,
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221,
+              222,
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239
+            ],
+            "unit_radius": 3.39949226,
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/quick/07_prepare/quick_pair/groups.csv"
+          }
+        },
+        "order": [
+          "quick_pair"
+        ],
+        "direction_ids": [
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210,
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217,
+          218,
+          219,
+          220,
+          221,
+          222,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231,
+          232,
+          233,
+          234,
+          235,
+          236,
+          237,
+          238,
+          239
+        ],
+        "recorded": {
+          "quick_pair": {
+            "dir": "05_costs/quick_pair",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/quick_pair_4d40d31b_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 19.5,
+            "category": "quick"
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
+      "finished_utc": "2026-11-13T18:39:44+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x102/bin/nosp_x102_node_lod.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
+      "finished_utc": "2026-11-13T18:39:44+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x102/bin/nosp_x102_node_lod.exe",
+          "sha256": "c127f3cb1f048a4075d926ceee37e36c900cb00a0b7b85f1fc5c0f1164b5d110",
+          "stage": "tool"
+        }
+      ]
+    },
+    "tree": {
+      "outputs": {
+        "trees": {
+          "quick_pair": {
+            "file": "03_tree/quick_pair/tree.npz",
+            "text": "03_tree/quick_pair/tree_nodes.txt",
+            "groups": 29,
+            "nodes": 57
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
+      "finished_utc": "2026-11-13T18:39:44+00:00",
+      "binaries": []
+    },
+    "labels": {
+      "outputs": {
+        "labels": {
+          "quick_pair": {
+            "dir": "04_labels/quick_pair",
+            "levels": "04_labels/quick_pair/node_labels.bin",
+            "sse": "04_labels/quick_pair/labels_train_sse.bin",
+            "cover": "04_labels/quick_pair/labels_train_cover.bin",
+            "rows": "04_labels/quick_pair/train_rows.txt",
+            "count": 1224,
+            "nodes": 57,
+            "groups": 29,
+            "budget": 20455096.32,
+            "groups_visible_mean": 18.037581699346404,
+            "level_shares": [
+              0.8921855291824332,
+              0.035202385047586285,
+              0.0726120857699805
+            ]
+          }
+        }
+      },
+      "seconds": 13.9,
+      "metrics": {},
+      "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
+      "finished_utc": "2026-11-13T18:39:58+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x102/bin/nosp_x102_node_lod.exe",
+          "sha256": "c127f3cb1f048a4075d926ceee37e36c900cb00a0b7b85f1fc5c0f1164b5d110",
+          "stage": "labels"
+        }
+      ]
+    },
+    "distance": {
+      "outputs": {
+        "rules": {
+          "quick_pair": {
+            "t1": 7.202868109962163,
+            "t2": 14.104307409164493,
+            "removed_triangles": 319424.0,
+            "feasible_pairs": 214,
+            "levels": "05_distance/quick_pair/levels_distance.bin",
+            "views": 108,
+            "nodes": 57,
+            "level_shares": [
+              0.32781026640675764,
+              0.3370695256660169,
+              0.33512020792722547
+            ]
+          }
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
+      "finished_utc": "2026-11-13T18:39:58+00:00",
+      "binaries": []
+    },
+    "train": {
+      "outputs": {
+        "trained": {
+          "quick_pair": {
+            "1337": {
+              "onnx": "06_train/quick_pair/seed1337/level_net_seed1337.onnx",
+              "first_loss": 1.0990917682647705,
+              "final_loss": 0.19239948689937592,
+              "val_loss": 0.2886301279067993,
+              "best_step": 288,
+              "steps_run": 300,
+              "parameters": 177067,
+              "fit_rows": 1102,
+              "held_rows": 122,
+              "threads": 8,
+              "torch_version": "2.8.0+cpu",
+              "class_weights": [
+                1.0764429845143126,
+                1.0,
+                1.2356046323727443
+              ],
+              "label_shares": [
+                0.33925557996624955,
+                0.3651892890120037,
+                0.29555513102174674
+              ]
+            }
+          }
+        }
+      },
+      "seconds": 5.7,
+      "metrics": {},
+      "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
+      "finished_utc": "2026-11-13T18:40:04+00:00",
+      "binaries": []
+    },
+    "levels": {
+      "outputs": {
+        "levels": {
+          "quick_pair": {
+            "1337": {
+              "levels": "07_levels/quick_pair/levels_seed1337.bin",
+              "views": 108,
+              "nodes": 57,
+              "inference_us_median": 28.099999997976965,
+              "inference_us_mean": 29.519444444074622,
+              "nodes_visited_mean": 11.0,
+              "nodes_total": 57,
+              "level_shares": [
+                0.13239116309291749,
+                0.459551656920078,
+                0.4080571799870045
+              ],
+              "tie_share_vs_distance": 0.6666666666666666
+            }
+          }
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
+      "finished_utc": "2026-11-13T18:40:04+00:00",
+      "binaries": []
+    },
+    "draw": {
+      "outputs": {
+        "drawn": {
+          "quick_pair": {
+            "dir": "08_draw/quick_pair",
+            "draw": "08_draw/quick_pair/run_draw.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261320",
+              "adjacent_same_mesh": "0",
+              "warmup": "5",
+              "repeats": "3",
+              "draws": "512",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "triangles": "1160",
+              "groups": "29",
+              "nodes": "57",
+              "arms": "2",
+              "views": "108",
+              "seconds": "4.887"
+            },
+            "views": 108
+          }
+        }
+      },
+      "seconds": 7.2,
+      "metrics": {},
+      "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
+      "finished_utc": "2026-11-13T18:40:11+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x102/bin/nosp_x102_node_lod.exe",
+          "sha256": "c127f3cb1f048a4075d926ceee37e36c900cb00a0b7b85f1fc5c0f1164b5d110",
+          "stage": "draw"
+        }
+      ]
+    }
+  }
+}

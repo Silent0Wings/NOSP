@@ -1,6 +1,7 @@
 """
-Idea 102: the gate, the config, the cover walk, the distance-only rule, the PSNR floor and the stage list. No binary is run
-and torch is not imported; the tree is idea 100's node_core, loaded by path.
+Idea 102: the gate, the config, the cover walk, the image budget, the greedy labels, the distance-rule fit on the SSE table,
+the full-mesh guard, the class weights, the PSNR floor and the stage list. No binary is run and torch is not imported; the
+tree is idea 100's node_core, loaded by path.
 Run: python -m unittest discover playground/102_occlusion_node_lod/tests
 """
 from __future__ import annotations
@@ -24,6 +25,7 @@ import lod_core as Q  # noqa: E402
 from gate_spec import spec_consistency_errors  # type: ignore # noqa: E402
 
 PLAN = REPO / ".ignore" / "implementation" / "plan_occlusion_node_lod.md"
+README = IDEA / "README.md"
 RUN_FLOW = IDEA / "scripts" / "run_flow.py"
 CORE = IDEA / "scripts" / "lod_core.py"
 TOOL_SRC = IDEA / "cpp" / "src" / "nosp_x102_node_lod.cpp"
@@ -42,6 +44,17 @@ def _small_tree():
     return N100.build_tree(centroid, np.array([5, 6, 7, 8]))
 
 
+def _three_node_tree():
+    """Node 0 (root) over node 1 (group 0) and node 2 (group 1); the triangles of a node are the sum over its groups."""
+    return SimpleNamespace(left=np.array([1, -1, -1]), right=np.array([2, -1, -1]), group=np.array([-1, 0, 1]),
+                           triangles=np.array([14, 4, 10]))
+
+
+# The SSE table of one view: group 0 has error 1 at level 1 and 3 at level 2; group 1 has 2 and 5. So the node costs are
+# root (3, 8), node 1 (1, 3) and node 2 (2, 5), as (level 1, level 2).
+_SSE_3 = np.array([[[1.0, 3.0], [2.0, 5.0]]])
+
+
 class TestGate(unittest.TestCase):
     def test_gate_is_verbatim_in_the_plan(self):
         self.assertIn(Q.GATE, PLAN.read_text(encoding="utf-8"))
@@ -57,6 +70,9 @@ class TestGate(unittest.TestCase):
     def test_declared_by_the_owner_in_round_50(self):
         self.assertEqual(Q.DECLARED, "Gate declared 2026-11-13 by the owner in the goal (round 50), before any run "
                                      "(plan_occlusion_node_lod.md section 2)")
+
+    def test_readme_uses_the_round_50_wording(self):
+        self.assertIn("declared by the owner in round 50", README.read_text(encoding="utf-8"))
 
 
 class TestCover(unittest.TestCase):
@@ -98,6 +114,64 @@ class TestCover(unittest.TestCase):
             Q._cover(np.full((1, tree.left.shape[0]), 3), tree)
 
 
+class TestImageBudget(unittest.TestCase):
+    def test_formula(self):
+        # 3 * 2 * 3 pixel values, 255^2 each, over 10^(40 / 10) = 10^4
+        self.assertAlmostEqual(Q.image_budget(40.0, 2, 3), 117.045, places=9)
+
+    def test_budget_gives_exactly_the_floor(self):
+        budget = Q.image_budget(40.0, 4, 5)
+        self.assertAlmostEqual(10.0 * np.log10(3 * 4 * 5 * 255.0 ** 2 / budget), 40.0, places=9)
+
+    def test_bad_inputs(self):
+        with self.assertRaises(ValueError):
+            Q.image_budget(float("nan"), 4, 5)
+        with self.assertRaises(ValueError):
+            Q.image_budget(40.0, 0, 5)
+
+
+class TestGroupCosts(unittest.TestCase):
+    def test_group_matrix_of_the_three_node_tree(self):
+        m = Q.node_group_matrix(_three_node_tree())
+        np.testing.assert_array_equal(m, [[True, True], [True, False], [False, True]])
+
+    def test_node_costs_sum_the_subtree(self):
+        cost = Q.node_costs(_SSE_3, _three_node_tree())
+        np.testing.assert_array_equal(cost[0], [[3.0, 8.0], [1.0, 3.0], [2.0, 5.0]])
+
+    def test_sse_shape_is_checked(self):
+        with self.assertRaises(ValueError):
+            Q.node_costs(np.zeros((1, 3, 2)), _three_node_tree())
+        with self.assertRaises(ValueError):
+            Q.node_costs(-np.ones((1, 2, 2)), _three_node_tree())
+
+
+class TestGreedyLabels(unittest.TestCase):
+    def test_coarsest_root_fits(self):
+        out = Q.labels_from_sse(_SSE_3, _three_node_tree(), 8.0)
+        self.assertEqual(out.dtype, np.uint8)
+        np.testing.assert_array_equal(out, [[2, 0, 0]])
+
+    def test_root_at_level_1_decides_the_subtree(self):
+        np.testing.assert_array_equal(Q.labels_from_sse(_SSE_3, _three_node_tree(), 6.0), [[1, 0, 0]])
+
+    def test_walk_descends_and_takes_the_leaf_that_fits(self):
+        # The root fits neither level, node 1 takes level 1 (cost 1), node 2 needs 2 more than the 1 left.
+        np.testing.assert_array_equal(Q.labels_from_sse(_SSE_3, _three_node_tree(), 2.0), [[0, 1, 0]])
+
+    def test_nothing_fits(self):
+        np.testing.assert_array_equal(Q.labels_from_sse(_SSE_3, _three_node_tree(), 0.5), [[0, 0, 0]])
+
+    def test_each_view_has_its_own_budget(self):
+        sse = np.concatenate([_SSE_3, _SSE_3 * 10.0])
+        out = Q.labels_from_sse(sse, _three_node_tree(), 8.0)
+        np.testing.assert_array_equal(out, [[2, 0, 0], [0, 0, 0]])
+
+    def test_bad_budget(self):
+        with self.assertRaises(ValueError):
+            Q.labels_from_sse(_SSE_3, _three_node_tree(), -1.0)
+
+
 class TestDistanceRule(unittest.TestCase):
     def test_camera_inside_box_is_zero(self):
         tree = _small_tree()
@@ -106,25 +180,40 @@ class TestDistanceRule(unittest.TestCase):
         self.assertEqual(float(d[0, 0]), 0.0)
         self.assertAlmostEqual(float(d[0, 2]), 9.5)
 
-    def test_thresholds_are_the_smallest_safe_ones(self):
-        dist = np.array([[9.0, 4.0, 1.0]])
-        label = np.array([[2, 1, 0]], np.uint8)
-        rule = Q.fit_distance_rule({"distance": dist, "label": label})
-        self.assertEqual(rule, {"t1": 1.0, "t2": 4.0})
+    def test_stop_mask_is_the_walk_stops(self):
+        # Node 1 is above level 0, so it stops the walk; node 2 is a leaf that the walk reaches at level 0, so it stops too.
+        stop = Q._stop_mask(np.array([[0, 1, 0]]), _three_node_tree())
+        np.testing.assert_array_equal(stop, [[False, True, True]])
 
-    def test_no_constraint_gives_zero(self):
-        rule = Q.fit_distance_rule({"distance": np.ones((1, 2)), "label": np.full((1, 2), 2, np.uint8)})
-        self.assertEqual(rule, {"t1": 0.0, "t2": 0.0})
+    def test_hand_case_takes_the_pair_that_removes_most(self):
+        # Distances of the three nodes: root 0, node 1 at 5, node 2 at 9. Candidates 0, 5, 9 (grid 3).
+        # (0, 9): node 1 at level 1 (cost 1), node 2 at level 1 (cost 2), total 3 <= 4; removes 4 * 0.5 + 10 * 0.5 = 7 (node 2 holds 10 triangles).
+        # (5, 9): node 2 at level 1 only, removes 3. (0, 5) and (0, 0) and (5, 5) cost more than 4.
+        rule = Q.fit_distance_rule({"distance": np.array([[0.0, 5.0, 9.0]]), "sse": _SSE_3}, _three_node_tree(), 4.0,
+                                   grid=3)
+        self.assertEqual((rule["t1"], rule["t2"]), (0.0, 9.0))
+        self.assertAlmostEqual(rule["removed_triangles"], 7.0)
+        self.assertEqual(rule["feasible_pairs"], 3)
 
-    def test_fitted_rule_never_exceeds_labels(self):
+    def test_zero_budget_gives_the_full_mesh(self):
+        rule = Q.fit_distance_rule({"distance": np.array([[0.0, 5.0, 9.0]]), "sse": _SSE_3}, _three_node_tree(), 0.0,
+                                   grid=3)
+        self.assertEqual((rule["t1"], rule["t2"]), (9.0, 9.0))
+        self.assertEqual(rule["removed_triangles"], 0.0)
+
+    def test_fitted_rule_keeps_every_pose_in_budget(self):
         tree = _small_tree()
         cams = np.array([[0.5, 0.0, 0.0], [5.0, 0.0, 0.0], [20.0, 0.0, 0.0]])
         dist = Q.node_distances(cams, tree)
-        label = np.full(dist.shape, 1, np.uint8)
-        label[:, 0] = 2
-        rule = Q.fit_distance_rule({"distance": dist, "label": label})
+        sse = np.tile(np.array([[[1.0, 3.0], [2.0, 5.0], [4.0, 9.0], [1.0, 2.0]]]), (3, 1, 1))
+        budget = 10.0
+        rule = Q.fit_distance_rule({"distance": dist, "sse": sse}, tree, budget)
         own = np.where(dist > rule["t2"], 2, np.where(dist > rule["t1"], 1, 0))
-        self.assertTrue((own <= label).all())
+        cost = Q.node_costs(sse, tree)
+        stop = Q._stop_mask(own, tree)
+        pick = np.take_along_axis(cost, np.maximum(own - 1, 0)[:, :, None], axis=2)[:, :, 0]
+        spent = np.where(stop & (own > 0), pick, 0.0).sum(axis=1)
+        self.assertTrue((spent <= budget).all())
         self.assertLessEqual(rule["t1"], rule["t2"])
 
     def test_distance_levels_thresholds_validated(self):
@@ -152,6 +241,28 @@ class TestDistanceRule(unittest.TestCase):
         np.testing.assert_array_equal(own, [[2, 1]])
         with self.assertRaises(ValueError):
             Q.node_levels(np.zeros((1, 2, 2)))
+
+
+class TestGuardAndWeights(unittest.TestCase):
+    def test_full_mesh_arm_is_all_zero_on_every_view(self):
+        self.assertTrue(Q.full_mesh_arm(np.zeros((2, 3), np.uint8)))
+
+    def test_one_coarse_node_is_not_the_full_mesh(self):
+        own = np.zeros((2, 3), np.uint8)
+        own[1, 2] = 1
+        self.assertFalse(Q.full_mesh_arm(own))
+
+    def test_class_weights_inverse_frequency(self):
+        levels = np.array([0] * 6 + [1] * 3 + [2] * 1)
+        np.testing.assert_allclose(Q.class_weights(levels), [1.0, 2.0, 6.0])
+
+    def test_class_weights_clipped_to_20(self):
+        levels = np.array([0] * 100 + [1])
+        np.testing.assert_allclose(Q.class_weights(levels), [1.0, 20.0, 20.0])
+
+    def test_class_weights_bad_labels(self):
+        with self.assertRaises(ValueError):
+            Q.class_weights(np.array([0, 3]))
 
 
 class TestPsnrFloor(unittest.TestCase):
@@ -190,35 +301,45 @@ class TestConfig(unittest.TestCase):
     def test_levels_and_psnr_as_planned(self):
         self.assertEqual(CFG["level_targets"], [1.0, 0.5, 0.2])
         self.assertEqual(CFG["psnr_min_db"], 40.0)
+        self.assertEqual(CFG["distance_grid"], 64)
         self.assertEqual(Q.N_LEVELS, 3)
 
     def test_recipe(self):
         self.assertEqual((CFG["draws"], CFG["warmup"], CFG["repeats"]), (512, 5, 20))
         self.assertEqual(CFG["renderer_required"], "RTX 3080")
 
-    def test_pins_are_empty_until_filled(self):
-        self.assertEqual(CFG["tool_sha256"], "")
-        for rel, want in CFG["pins"].items():
-            with self.subTest(rel=rel):
-                self.assertEqual(want, "")
+    def test_filled_pins_match_their_files(self):
+        """A pin that is filled must match its file. Empty pins end the run INCOMPLETE until the main session fills them."""
+        import hashlib
+        pins = dict(CFG["pins"])
         for run in CFG["source_runs"].values():
-            self.assertEqual(run["state_sha256"], "")
-            for want in run["group_pins"].values():
-                self.assertEqual(want, "")
+            pins.update(run["group_pins"])
+        for rel, want in pins.items():
+            if not want:
+                continue
+            with self.subTest(rel=rel):
+                self.assertEqual(hashlib.sha256((REPO / rel).read_bytes()).hexdigest(), want)
+
+    def test_tool_pin_matches_when_built(self):
+        import hashlib
+        if not (REPO / CFG["tool"]).is_file():
+            self.skipTest("the tool is not built")
+        self.assertEqual(hashlib.sha256((REPO / CFG["tool"]).read_bytes()).hexdigest(), CFG["tool_sha256"])
 
 
 class TestText(unittest.TestCase):
     def test_stage_list(self):
         text = RUN_FLOW.read_text(encoding="utf-8")
+        flat = " ".join(text.split())
         self.assertIn("STAGES = [source_stage(), tool_stage(), tree_stage(), labels_stage(), distance_stage(), "
-                      "train_stage(), levels_stage(), draw_stage(), score_stage(), summary_stage()]", text)
+                      "train_stage(), levels_stage(), draw_stage(), score_stage(), summary_stage()]", flat)
         self.assertIn("ctx.decide_gate(", text)
         self.assertNotIn("ctx.decide(", text)
 
     def test_tool_flags_used_by_the_flow(self):
         text = RUN_FLOW.read_text(encoding="utf-8")
         for needle in ('"--self-check"', '"--mode", "labels"', '"--mode", "draw"', '"--draws"', '"--psnr-floor"',
-                       '"--order-seed"', '"--tree"', "_labels.bin", "levels:"):
+                       '"--order-seed"', '"--tree"', "_sse.bin", "_cover.bin", "node_labels.bin", "levels:"):
             self.assertIn(needle, text)
         for gone in ('"--level-targets"', '"--psnr-min"', '"--target"', '"--shell-distances"', '"--directions"',
                      '"--margin"', "_levels.bin"):
@@ -230,6 +351,15 @@ class TestText(unittest.TestCase):
         flow_flags = set(re.findall(r'"(--[a-z-]+)"', RUN_FLOW.read_text(encoding="utf-8")))
         self.assertTrue(flow_flags)
         self.assertEqual(sorted(flow_flags - tool_flags), [])
+
+    def test_flow_uses_the_new_functions(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        for needle in ("Q.image_budget(", "Q.labels_from_sse(", "Q.fit_distance_rule(", "Q.full_mesh_arm(",
+                       "pinned_sha256", "distance_grid"):
+            self.assertIn(needle, text)
+
+    def test_trainer_weights_the_loss(self):
+        self.assertIn("weight=weight_t", CORE.read_text(encoding="utf-8"))
 
     def test_tree_text_is_the_tools_form(self):
         """A 7-node tree over 4 groups: root 0, inner 1 and 2, leaves 3..6 (groups 0..3) gives one line per node."""

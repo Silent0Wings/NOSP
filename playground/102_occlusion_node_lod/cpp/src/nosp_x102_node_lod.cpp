@@ -16,7 +16,8 @@
 // node (its whole subtree). The root must list every group. A node with level L > 0 covers all of its groups at level L;
 // the shallowest covering node on a group's path decides, and a group no node covers is drawn at level 0.
 //
-// Levels: 0 = full (all triangles of the group), 1 = about 50 % of the group's triangles, 2 = about 20 %.
+// Levels: 0 = full (all triangles of the group), 1 = about 50 % of the mesh's triangles, 2 = about 20 %. Levels 1 and 2
+// each use ONE clustering grid for the whole mesh (one origin, one cell size), so shared vertices snap identically.
 // Level files (--arm NAME=levels:PATH) are raw uint8, rows x nodes, row-major: row k is the k-th row of --view-rows, one
 // byte per tree node (values 0..2). Each arm is drawn as one mesh per view.
 //
@@ -27,12 +28,15 @@
 // full_b (two separate uploads of the full mesh: the A/A control), then each --arm. Round order: idea 80's rule, one
 // std::mt19937 stream seeded by --order-seed, redrawn until no two draws of one mesh are adjacent, including across rounds.
 //
-// Labels mode (plan section 3, "Labels"): for each row of --view-rows, the full mesh is rendered, then from the root the
-// tree is walked depth first. At each node the coarsest level (2, then 1) that keeps the image at --psnr-floor dB against
-// the full render is kept; otherwise the node is descended. Accepted levels are applied to the whole image, so the final
-// image always meets the floor. Writes PREFIX_labels.bin (uint8, views x nodes, row-major: the effective level of each
-// node, that is its own level or its nearest covering ancestor's), PREFIX_rows.txt (the rows in order) and
-// PREFIX_labels.csv (columns view,row,psnr_db,covered_nodes,renders). Labels mode is not timed and needs no AC check.
+// Labels mode (plan section 3, "Labels"): for each row of --view-rows, six renders with back-face culling off and the
+// draw mode's fixed directional light: (1) every group at level 0 to colour, (2) the same mesh as a group-id image (the
+// group's index + 1 in the vertex colour as 24-bit RGB, no light; 0 is background), then for L in 1, 2: (3) every group at
+// level L to colour and (4) its group-id image. Each pixel's squared colour error e = sum over RGB of (c_L - c_0)^2 goes to
+// the group of the level-0 id at that pixel; where that is background, to the group of the level-L id; where both are
+// background, to nothing. Writes PREFIX_sse.bin (float64, views x groups x 2, row-major: [v][g][L-1] = total squared error
+// of group g at level L on view v), PREFIX_cover.bin (uint32, views x groups: pixels of group g in the level-0 image) and
+// PREFIX_rows.txt (the rows in order). Six renders per view, printed per view. --psnr-floor is accepted and unused here:
+// the image budget is fitted in Python from these tables. Labels mode is not timed and needs no AC check.
 //
 // Exit codes: 0 ok, 1 write failure, 2 usage or input error, 3 not on AC power without --allow-battery.
 //
@@ -77,6 +81,15 @@
 
 using namespace nosp::x79;
 
+// glReadPixels, GL 1.1, exported by opengl32 (the same declaration style as x102_gl_timer.cpp, kept out of <GL/gl.h>).
+// The labels mode reads the colour target of each render back with it. Global scope: it has C linkage.
+#if defined(_WIN32)
+extern "C" __declspec(dllimport) void __stdcall glReadPixels(int x, int y, int width, int height, unsigned int format,
+                                                             unsigned int type, void* pixels);
+#else
+extern "C" void glReadPixels(int x, int y, int width, int height, unsigned int format, unsigned int type, void* pixels);
+#endif
+
 // Hybrid-graphics hints. NvOptimusEnablement and AmdPowerXpressRequestHighPerformance are read by the NVIDIA and AMD
 // drivers when the exe starts (the same exports as NeuralIndexDemo's NOSP_PREFER_DISCRETE_GPU build). They are compiled in
 // only when CMake sets NOSP_X102_DISCRETE_EXPORTS to 1, which is the default.
@@ -104,6 +117,9 @@ constexpr std::uint8_t kMaxLevel = 2;
 constexpr std::array<double, kLevels> kLevelFraction{ 1.0, 0.5, 0.2 };
 constexpr double kPsnrCap = 999.0;   // reported for identical images
 constexpr float kAmbient = 0.25f;    // the fixed directional light, baked into the vertex colours
+constexpr std::uint32_t kMaxGroupCode = (std::uint32_t{ 1 } << 24) - 2; // group g is coded as g + 1 in 24 bits (0 = background)
+constexpr unsigned int kGlRgba = 0x1908;          // GL_RGBA
+constexpr unsigned int kGlUnsignedByte = 0x1401;  // GL_UNSIGNED_BYTE
 
 // ---- arguments -----------------------------------------------------------------------------------------
 
@@ -132,7 +148,7 @@ struct Args {
     std::uint32_t repeats = 0;
     std::uint32_t draws = 0; ///< N draws of the arm's mesh inside one timer query (required, >= 1)
     std::uint32_t orderSeed = 0;
-    float psnrFloor = 40.0f; ///< labels: the image must stay at or above this many dB against the full render
+    float psnrFloor = 40.0f; ///< labels: accepted and unused (the tables are written; the budget is fitted in Python)
     std::vector<std::string> armSpecs;
 };
 
@@ -546,7 +562,8 @@ void EffectiveNodeLevels(const LodTree& tree, std::span<const std::uint8_t> node
 }
 
 /// Every group at every level: lib.levels[L][g] are the triangles of group g drawn at level L. Level 0 is the group as
-/// idea 79 made it; levels 1 and 2 come from DecimateGroup with about kLevelFraction[L] of its triangles.
+/// idea 79 made it; levels 1 and 2 come from one clustering grid per level over the whole mesh, with about
+/// kLevelFraction[L] of the mesh's triangles kept in all.
 struct LevelLibrary {
     std::array<std::vector<std::vector<Triangle>>, kLevels> levels;
 };
@@ -556,13 +573,12 @@ void BuildLevelLibrary(std::span<const Triangle> tris, const Groups& groups, Lev
     std::vector<std::vector<Triangle>> full(groupCount);
     for (std::size_t t = 0; t < tris.size(); ++t) full[groups.groupOf[t]].push_back(tris[t]);
     lib.levels[0] = full;
+    nosp::x102::ClusterGrid grid;
     for (std::size_t level = 1; level < kLevels; ++level) {
+        const auto target = static_cast<std::size_t>(std::llround(kLevelFraction[level] * static_cast<double>(tris.size())));
+        nosp::x102::ChooseClusterGrid(tris, std::max<std::size_t>(target, 1), grid);
         lib.levels[level].assign(groupCount, {});
-        for (std::size_t g = 0; g < groupCount; ++g) {
-            const auto target = static_cast<std::size_t>(
-                std::llround(kLevelFraction[level] * static_cast<double>(full[g].size())));
-            nosp::x102::DecimateGroup(full[g], std::max<std::size_t>(target, 1), lib.levels[level][g]);
-        }
+        for (std::size_t g = 0; g < groupCount; ++g) nosp::x102::ClusterGroup(full[g], grid, lib.levels[level][g]);
     }
 }
 
@@ -580,8 +596,9 @@ Mesh AllocMesh(std::size_t triangles) {
 }
 
 /// Non-indexed triangles with face normals and a baked light: a fixed directional light, two-sided, so geometry changes
-/// show in the image. The default raylib material is unlit, and colour is the only shading.
-void FillTriangles(Mesh& m, std::size_t& v, std::span<const Triangle> tris) noexcept {
+/// show in the image. The default raylib material is unlit, and colour is the only shading. With \p idCode 0 the vertices
+/// get that shade (grey). With \p idCode > 0 (the labels group-id pass) they get the code in RGB, unlit: R << 16 | G << 8 | B.
+void FillTriangles(Mesh& m, std::size_t& v, std::span<const Triangle> tris, std::uint32_t idCode) noexcept {
     const Vector3 light = Vector3Normalize(Vector3{ 0.4f, 0.7f, 0.6f });
     for (const Triangle& t : tris) {
         const Vector3 p[3] = { t.v0, t.v1, t.v2 };
@@ -589,6 +606,12 @@ void FillTriangles(Mesh& m, std::size_t& v, std::span<const Triangle> tris) noex
         const float lit = std::fabs(Vector3DotProduct(n, light));
         const float shade = std::clamp(kAmbient + (1.0f - kAmbient) * lit, 0.0f, 1.0f);
         const auto c = static_cast<unsigned char>(shade * 255.0f + 0.5f);
+        unsigned char rgb[3] = { c, c, c };
+        if (idCode != 0) {
+            rgb[0] = static_cast<unsigned char>((idCode >> 16) & 0xFFu);
+            rgb[1] = static_cast<unsigned char>((idCode >> 8) & 0xFFu);
+            rgb[2] = static_cast<unsigned char>(idCode & 0xFFu);
+        }
         for (int k = 0; k < 3; ++k, ++v) {
             m.vertices[3 * v + 0] = p[k].x;
             m.vertices[3 * v + 1] = p[k].y;
@@ -596,9 +619,9 @@ void FillTriangles(Mesh& m, std::size_t& v, std::span<const Triangle> tris) noex
             m.normals[3 * v + 0] = n.x;
             m.normals[3 * v + 1] = n.y;
             m.normals[3 * v + 2] = n.z;
-            m.colors[4 * v + 0] = c;
-            m.colors[4 * v + 1] = c;
-            m.colors[4 * v + 2] = c;
+            m.colors[4 * v + 0] = rgb[0];
+            m.colors[4 * v + 1] = rgb[1];
+            m.colors[4 * v + 2] = rgb[2];
             m.colors[4 * v + 3] = 255;
         }
     }
@@ -611,16 +634,22 @@ Mesh BuildMeshFromLevels(const LevelLibrary& lib, std::span<const std::uint8_t> 
     if (triangles == 0) throw std::runtime_error("a level mesh has no triangles");
     Mesh m = AllocMesh(triangles);
     std::size_t v = 0;
-    for (std::size_t g = 0; g < groupLevel.size(); ++g) FillTriangles(m, v, lib.levels[groupLevel[g]][g]);
+    for (std::size_t g = 0; g < groupLevel.size(); ++g) FillTriangles(m, v, lib.levels[groupLevel[g]][g], 0);
     return m;
 }
 
-/// One group at one level, as its own mesh (labels mode).
-Mesh BuildGroupMesh(const LevelLibrary& lib, std::size_t group, std::uint8_t level) {
-    const std::vector<Triangle>& tris = lib.levels[level][group];
-    Mesh m = AllocMesh(tris.size());
+/// Every group at the one level \p level, as one mesh (labels mode). \p idPass false: the shaded colour pass; true: the
+/// group-id pass, group g coded as g + 1 in every vertex colour.
+Mesh BuildLevelMesh(const LevelLibrary& lib, std::size_t level, bool idPass) {
+    std::size_t triangles = 0;
+    for (const std::vector<Triangle>& tris : lib.levels[level]) triangles += tris.size();
+    if (triangles == 0) throw std::runtime_error("a level mesh has no triangles");
+    Mesh m = AllocMesh(triangles);
     std::size_t v = 0;
-    FillTriangles(m, v, tris);
+    for (std::size_t g = 0; g < lib.levels[level].size(); ++g) {
+        const auto code = idPass ? static_cast<std::uint32_t>(g + 1) : std::uint32_t{ 0 };
+        FillTriangles(m, v, lib.levels[level][g], code);
+    }
     return m;
 }
 
@@ -732,6 +761,43 @@ double Psnr(const Image& a, const Image& b) {
     return std::min(10.0 * std::log10(255.0 * 255.0 / mse), kPsnrCap);
 }
 
+// ---- labels attribution (CPU, pure) --------------------------------------------------------------------------
+
+/// Group ids from RGBA8 bytes (4 per pixel): id = R << 16 | G << 8 | B, one per pixel. 0 is background, g + 1 is group g.
+void DecodeIds(std::span<const std::uint8_t> rgba, std::span<std::uint32_t> ids) noexcept {
+    for (std::size_t i = 0; i < ids.size(); ++i) {
+        ids[i] = (static_cast<std::uint32_t>(rgba[4 * i + 0]) << 16) | (static_cast<std::uint32_t>(rgba[4 * i + 1]) << 8) |
+                 static_cast<std::uint32_t>(rgba[4 * i + 2]);
+    }
+}
+
+/// One level (\p levelIndex: 0 for level 1, 1 for level 2) of one view, the labels rule of the header. For each pixel the
+/// squared colour error e = sum over R, G, B of (c_L - c_0)^2 goes to the group of the level-0 id, or where that is
+/// background, to the group of the level-L id; where both are background nothing is added. \p sse holds groups x 2
+/// values: sse[g * 2 + levelIndex] += e. Colours are RGBA8 (alpha ignored); ids are decoded (group + 1, 0 = background).
+void AccumulateLevelError(std::span<const std::uint8_t> rgba0, std::span<const std::uint32_t> id0,
+                          std::span<const std::uint8_t> rgbaL, std::span<const std::uint32_t> idL, std::size_t groupCount,
+                          std::size_t levelIndex, std::span<double> sse) noexcept {
+    for (std::size_t i = 0; i < id0.size(); ++i) {
+        const std::uint32_t id = id0[i] != 0 ? id0[i] : idL[i];
+        if (id == 0 || id > groupCount) continue;
+        std::int64_t e = 0;
+        for (std::size_t c = 0; c < 3; ++c) {
+            const std::int64_t d = static_cast<std::int64_t>(rgba0[4 * i + c]) - static_cast<std::int64_t>(rgbaL[4 * i + c]);
+            e += d * d;
+        }
+        sse[(static_cast<std::size_t>(id) - 1) * 2 + levelIndex] += static_cast<double>(e);
+    }
+}
+
+/// The pixels of each group in the level-0 image: cover[g] = count of id0 == g + 1. \p cover holds groupCount values.
+void CountCover(std::span<const std::uint32_t> id0, std::size_t groupCount, std::span<std::uint32_t> cover) noexcept {
+    std::fill(cover.begin(), cover.end(), std::uint32_t{ 0 });
+    for (const std::uint32_t id : id0) {
+        if (id != 0 && id <= groupCount) ++cover[static_cast<std::size_t>(id) - 1];
+    }
+}
+
 // ---- timed draw helpers --------------------------------------------------------------------------------
 
 /// Fills \p order with 0..n-1 in a random order (Fisher-Yates). No allocation.
@@ -756,7 +822,8 @@ void DrawOrder(std::mt19937& rng, std::span<const int> keys, int previous, std::
 
 /// \p draws consecutive DrawMesh calls of \p mesh (default material, identity transform) inside ONE timer query, into the
 /// offscreen target. The batch is flushed before the query begins and after the last draw, so the query brackets the
-/// draws alone; the clear is before it.
+/// draws alone; the clear is before it. Back-face culling is off for every render (audit S1-4: clustering can flip
+/// triangles, so culling would hide part of a level).
 /// Returns the CPU time spent submitting the draws (steady_clock from the query's begin to its end), reported only: when
 /// it is close to the GPU query time, the GPU was waiting on submission and the query measures the CPU (audit S1).
 std::uint64_t DrawUnit(RenderTexture2D target, const Camera3D& camera, const Mesh& mesh, const Material& material,
@@ -764,6 +831,7 @@ std::uint64_t DrawUnit(RenderTexture2D target, const Camera3D& camera, const Mes
     BeginTextureMode(target);
     ClearBackground(BLACK);
     BeginMode3D(camera);
+    rlDisableBackfaceCulling();
     rlDrawRenderBatchActive();
     const auto c0 = std::chrono::steady_clock::now();
     timer.Begin(slot);
@@ -776,12 +844,13 @@ std::uint64_t DrawUnit(RenderTexture2D target, const Camera3D& camera, const Mes
     return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(c1 - c0).count());
 }
 
-/// Renders with \p draw (untimed) into the target and reads the colour buffer back into \p out.
+/// Renders with \p draw (untimed, culling off) into the target and reads the colour buffer back into \p out.
 template <class Draw>
 void RenderImage(RenderTexture2D target, const Camera3D& camera, ImageOwner& out, Draw&& draw) {
     BeginTextureMode(target);
     ClearBackground(BLACK);
     BeginMode3D(camera);
+    rlDisableBackfaceCulling();
     draw();
     rlDrawRenderBatchActive();
     EndMode3D();
@@ -789,6 +858,24 @@ void RenderImage(RenderTexture2D target, const Camera3D& camera, ImageOwner& out
     const Image img = LoadImageFromTexture(target.texture);
     if (img.data == nullptr) throw std::runtime_error("cannot read the render target");
     out.Set(img);
+}
+
+/// Renders with \p draw (untimed, culling off, cleared to black) and reads the colour target back as RGBA8 into \p dst,
+/// which the caller sized to 4 x width x height bytes once. The read is glReadPixels from the target's own framebuffer.
+template <class Draw>
+void RenderToBuffer(RenderTexture2D target, const Camera3D& camera, std::span<std::uint8_t> dst, int width, int height,
+                    Draw&& draw) {
+    BeginTextureMode(target);
+    ClearBackground(BLACK);
+    BeginMode3D(camera);
+    rlDisableBackfaceCulling();
+    draw();
+    rlDrawRenderBatchActive();
+    EndMode3D();
+    EndTextureMode();
+    rlEnableFramebuffer(target.id);
+    glReadPixels(0, 0, width, height, kGlRgba, kGlUnsignedByte, dst.data());
+    rlDisableFramebuffer();
 }
 
 /// Uploads \p m (the CPU copy is freed by the upload) and times the upload (UploadMesh plus glFinish, the CPU fill excluded).
@@ -1133,7 +1220,8 @@ int RunDraw(const Args& a, std::span<const Triangle> tris) {
 
 // ---- the run (labels mode) -----------------------------------------------------------------------------
 
-/// For each view, in --view-rows order: the full render, then the tree walk of the header comment. Single thread.
+/// Labels mode, per view (--view-rows order): the six renders of the header comment and the attribution of each level.
+/// Every buffer is sized once, before the views. Single thread.
 int RunLabels(const Args& a, std::span<const Triangle> tris) {
     Scene scene;
     std::string err;
@@ -1142,8 +1230,11 @@ int RunLabels(const Args& a, std::span<const Triangle> tris) {
         return 2;
     }
     const std::size_t groupCount = scene.groups.desc.size();
-    const std::size_t nodeCount = scene.tree.NodeCount();
     const std::size_t rowCount = scene.rows.size();
+    if (groupCount > kMaxGroupCode) {
+        std::fprintf(stderr, "%s %zu groups do not fit the 24-bit group code\n", kTag, groupCount);
+        return 2;
+    }
 
     RaylibWindow window(static_cast<int>(a.width), static_cast<int>(a.height));
     if (!IsWindowReady()) {
@@ -1157,87 +1248,71 @@ int RunLabels(const Args& a, std::span<const Triangle> tris) {
     }
     const Material material = LoadMaterialDefault();
 
-    // Every group at every level, uploaded once: index g * kLevels + level.
-    std::vector<GpuMesh> groupMeshes(groupCount * kLevels);
-    for (std::size_t g = 0; g < groupCount; ++g) {
+    // Six meshes, uploaded once: index pass * kLevels + level, pass 0 the colour pass and pass 1 the group-id pass. Each
+    // is built, uploaded (its CPU copy is freed by the upload) and then the next one is built.
+    std::vector<GpuMesh> passMesh(2 * kLevels);
+    for (std::size_t pass = 0; pass < 2; ++pass) {
         for (std::size_t level = 0; level < kLevels; ++level) {
-            Mesh m = BuildGroupMesh(scene.lib, g, static_cast<std::uint8_t>(level));
-            (void)UploadTimed(m, groupMeshes[g * kLevels + level]);
+            Mesh m = BuildLevelMesh(scene.lib, level, pass == 1);
+            (void)UploadTimed(m, passMesh[pass * kLevels + level]);
         }
     }
 
-    std::vector<std::uint8_t> nodeLevel(nodeCount, 0);
-    std::vector<std::uint8_t> groupLevel(groupCount, 0);
-    std::vector<std::uint8_t> effective(nodeCount, 0);
-    std::vector<std::uint8_t> labels(rowCount * nodeCount, 0);
-    std::vector<std::uint32_t> stack;
-    stack.reserve(nodeCount);
-    ImageOwner reference;
-    ImageOwner candidate;
-    std::string csv = "view,row,psnr_db,covered_nodes,renders\n";
-    std::string rowsText;
-    char buf[160];
+    // Readback buffers, sized once: two colour images (level 0, level L), one id scratch image, two id images.
+    const int width = static_cast<int>(a.width);
+    const int height = static_cast<int>(a.height);
+    const std::size_t pixels = static_cast<std::size_t>(a.width) * static_cast<std::size_t>(a.height);
+    std::vector<std::uint8_t> colour0(4 * pixels, 0);
+    std::vector<std::uint8_t> colourL(4 * pixels, 0);
+    std::vector<std::uint8_t> idRaw(4 * pixels, 0);
+    std::vector<std::uint32_t> id0(pixels, 0);
+    std::vector<std::uint32_t> idL(pixels, 0);
 
-    const auto drawGroups = [&](const Camera3D& camera, ImageOwner& out) {
-        RenderImage(target.Get(), camera, out, [&]() {
-            for (std::size_t g = 0; g < groupCount; ++g) {
-                DrawMesh(groupMeshes[g * kLevels + groupLevel[g]].Get(), material, MatrixIdentity());
-            }
-        });
+    // Outputs, sized once: the error table (views x groups x 2), the cover table (views x groups), the row list.
+    std::vector<double> sse(rowCount * groupCount * 2, 0.0);
+    std::vector<std::uint32_t> cover(rowCount * groupCount, 0);
+    std::string rowsText;
+
+    // Colour pass of one level into \p dst, and group-id pass of one level decoded into \p ids.
+    const auto colourPass = [&](const Camera3D& camera, std::size_t level, std::span<std::uint8_t> dst) {
+        RenderToBuffer(target.Get(), camera, dst, width, height,
+                       [&]() { DrawMesh(passMesh[level].Get(), material, MatrixIdentity()); });
+    };
+    const auto idPass = [&](const Camera3D& camera, std::size_t level, std::span<std::uint32_t> ids) {
+        RenderToBuffer(target.Get(), camera, idRaw, width, height,
+                       [&]() { DrawMesh(passMesh[kLevels + level].Get(), material, MatrixIdentity()); });
+        DecodeIds(idRaw, ids);
     };
 
     for (std::size_t k = 0; k < rowCount; ++k) {
         const std::uint32_t row = scene.rows[k];
         const Camera3D& camera = scene.poses[row].camera;
-        std::fill(nodeLevel.begin(), nodeLevel.end(), std::uint8_t{ 0 });
-        ResolveGroupLevels(scene.tree, nodeLevel, groupLevel);
-        drawGroups(camera, reference);
-
-        double currentPsnr = kPsnrCap;
-        std::size_t covered = 0;
         std::size_t renders = 0;
-        stack.clear();
-        stack.push_back(0);
-        while (!stack.empty()) {
-            const std::uint32_t n = stack.back();
-            stack.pop_back();
-            bool accepted = false;
-            for (const std::uint8_t level : { std::uint8_t{ 2 }, std::uint8_t{ 1 } }) {
-                nodeLevel[n] = level;
-                ResolveGroupLevels(scene.tree, nodeLevel, groupLevel);
-                drawGroups(camera, candidate);
-                ++renders;
-                const double psnr = Psnr(candidate.Get(), reference.Get());
-                if (psnr >= static_cast<double>(a.psnrFloor)) {
-                    accepted = true;
-                    currentPsnr = psnr;
-                    break;
-                }
-            }
-            if (accepted) {
-                ++covered;
-                continue; // the subtree of an accepted node is not visited
-            }
-            nodeLevel[n] = 0;
-            ResolveGroupLevels(scene.tree, nodeLevel, groupLevel);
-            const std::vector<std::uint32_t>& kids = scene.tree.children[n];
-            for (auto it = kids.rbegin(); it != kids.rend(); ++it) stack.push_back(*it);
+
+        colourPass(camera, 0, colour0);
+        ++renders;
+        idPass(camera, 0, id0);
+        ++renders;
+        CountCover(id0, groupCount, std::span<std::uint32_t>(cover).subspan(k * groupCount, groupCount));
+
+        for (std::size_t level = 1; level < kLevels; ++level) {
+            colourPass(camera, level, colourL);
+            ++renders;
+            idPass(camera, level, idL);
+            ++renders;
+            AccumulateLevelError(colour0, id0, colourL, idL, groupCount, level - 1,
+                                 std::span<double>(sse).subspan(k * groupCount * 2, groupCount * 2));
         }
 
-        EffectiveNodeLevels(scene.tree, nodeLevel, effective);
-        std::copy(effective.begin(), effective.end(), labels.begin() + static_cast<std::ptrdiff_t>(k * nodeCount));
-        std::snprintf(buf, sizeof buf, "%zu,%u,%.3f,%zu,%zu\n", k, row, currentPsnr, covered, renders);
-        csv += buf;
-        std::snprintf(buf, sizeof buf, "%u\n", row);
-        rowsText += buf;
+        std::fprintf(stderr, "%s view %zu (row %u): %zu renders\n", kTag, k, row, renders);
+        rowsText += std::to_string(row) + "\n";
     }
 
-    if (!WriteRaw(a.outPrefix + "_labels.bin", labels.data(), labels.size())) return 1;
+    if (!WriteRaw(a.outPrefix + "_sse.bin", sse.data(), sse.size() * sizeof(double))) return 1;
+    if (!WriteRaw(a.outPrefix + "_cover.bin", cover.data(), cover.size() * sizeof(std::uint32_t))) return 1;
     if (!WriteText(a.outPrefix + "_rows.txt", rowsText)) return 1;
-    if (!WriteText(a.outPrefix + "_labels.csv", csv)) return 1;
-    const auto coarse = static_cast<std::size_t>(std::count_if(labels.begin(), labels.end(), [](std::uint8_t v) { return v > 0; }));
-    std::fprintf(stderr, "%s labels: %zu views, %zu nodes, %zu groups, %zu coarse node labels\n", kTag, rowCount, nodeCount,
-                 groupCount, coarse);
+    std::fprintf(stderr, "%s labels: %zu views, %zu groups, %zu renders per view (psnr-floor unused)\n", kTag, rowCount,
+                 groupCount, 2 * kLevels);
     return 0;
 }
 
@@ -1285,7 +1360,9 @@ int RunToolSelfCheck() {
     expect(!ParseTreeText("-1 0,1,2,9\n", 4, tree, err), "a group outside the groups is rejected");
     expect(!ParseTreeText("-1 0,1,2,3\n0\n", 4, tree, err), "a node without a group list is rejected");
 
-    // Group levels: the shallowest covering node wins; the root at level 1 covers everything.
+    // Group levels: the shallowest covering node wins; the root at level 1 covers everything. The rejected parses above
+    // reset the tree, so the valid one is parsed again first (main session: the checks below ran on an empty tree).
+    expect(ParseTreeText("# test tree\n-1 0,1,2,3\n0 0,1\n0 2,3\n", 4, tree, err), "the valid tree parses again");
     const std::vector<std::uint8_t> groupLevel3 = [&]() {
         std::vector<std::uint8_t> g(4, 9);
         std::array<std::uint8_t, 3> nodes{ 0, 2, 1 };
@@ -1342,7 +1419,8 @@ int RunToolSelfCheck() {
     expect(nosp::x102::ClusteredTriangleCount(one, Vector3{ 0, 0, 0 }, 0.5) == 1, "a small cell keeps the triangle");
     expect(nosp::x102::ClusteredTriangleCount(one, Vector3{ 0, 0, 0 }, 10.0) == 0, "a large cell collapses the triangle");
 
-    // Decimation of an 8 x 8 quad grid (128 triangles): a target of 64 keeps some, fewer than all, and repeats exactly.
+    // Decimation of an 8 x 8 quad grid (128 triangles) with one grid over the mesh: a target of 64 keeps some, fewer than
+    // all, and repeats exactly; a target above the count keeps every triangle.
     std::vector<Triangle> grid;
     for (int i = 0; i < 8; ++i) {
         for (int j = 0; j < 8; ++j) {
@@ -1352,23 +1430,58 @@ int RunToolSelfCheck() {
             grid.push_back(Triangle{ Vector3{ x0, y0, 0 }, Vector3{ x0 + 1, y0 + 1, 0 }, Vector3{ x0, y0 + 1, 0 } });
         }
     }
+    nosp::x102::ClusterGrid cg;
     std::vector<Triangle> dec1;
     std::vector<Triangle> dec2;
-    nosp::x102::DecimateGroup(grid, 64, dec1);
-    nosp::x102::DecimateGroup(grid, 64, dec2);
+    nosp::x102::ChooseClusterGrid(grid, 64, cg);
+    nosp::x102::ClusterGroup(grid, cg, dec1);
+    nosp::x102::ChooseClusterGrid(grid, 64, cg);
+    nosp::x102::ClusterGroup(grid, cg, dec2);
     expect(!dec1.empty() && dec1.size() < grid.size(), "a 64-triangle target decimates the grid");
     bool same = dec1.size() == dec2.size();
     for (std::size_t i = 0; same && i < dec1.size(); ++i) {
         same = dec1[i].v0.x == dec2[i].v0.x && dec1[i].v1.y == dec2[i].v1.y && dec1[i].v2.z == dec2[i].v2.z;
     }
     expect(same, "decimation is deterministic");
+    nosp::x102::ChooseClusterGrid(grid, 1000, cg);
     std::vector<Triangle> whole;
-    nosp::x102::DecimateGroup(grid, 1000, whole);
+    nosp::x102::ClusterGroup(grid, cg, whole);
     expect(whole.size() == grid.size(), "a target above the count keeps every triangle");
     const std::vector<Triangle> flat{ Triangle{ Vector3{ 1, 1, 1 }, Vector3{ 1, 1, 1 }, Vector3{ 1, 1, 1 } } };
     std::vector<Triangle> flatOut;
-    nosp::x102::DecimateGroup(flat, 0, flatOut);
-    expect(flatOut.size() == 1, "a zero-size group keeps its triangle");
+    nosp::x102::ChooseClusterGrid(flat, 0, cg);
+    nosp::x102::ClusterGroup(flat, cg, flatOut);
+    expect(flatOut.size() == 1, "a mesh with no extent keeps its triangle");
+
+    // Shared vertex: p is in groups A and B, and c (in p's cell at cell size 0.5) is in group C. Every group snaps p to the
+    // mesh-wide mean of its cell (the mean of p and c), so A and B give bit-identical points at each cell size tried.
+    const Vector3 p{ 0.0f, 0.0f, 0.0f };
+    const std::vector<Triangle> sharedA{ Triangle{ p, Vector3{ 1, 0, 0 }, Vector3{ 0, 1, 0 } } };
+    const std::vector<Triangle> sharedB{ Triangle{ p, Vector3{ -1, 0, 0 }, Vector3{ -1, 1, 0 } } };
+    const std::vector<Triangle> sharedC{ Triangle{ Vector3{ 0.1f, 0, 0 }, Vector3{ 0.6f, 0, 0 }, Vector3{ 0.1f, 1, 0 } } };
+    std::vector<Triangle> allShared = sharedA;
+    allShared.insert(allShared.end(), sharedB.begin(), sharedB.end());
+    allShared.insert(allShared.end(), sharedC.begin(), sharedC.end());
+    const auto sameBits = [](Vector3 a, Vector3 b) { return a.x == b.x && a.y == b.y && a.z == b.z; };
+    for (const double cell : { 0.5, 1.0 }) {
+        nosp::x102::ClusterGrid sg;
+        nosp::x102::BuildClusterGrid(allShared, nosp::x102::MeshOrigin(allShared), cell, sg);
+        std::vector<Triangle> outA;
+        std::vector<Triangle> outB;
+        std::vector<Triangle> outC;
+        nosp::x102::ClusterGroup(sharedA, sg, outA);
+        nosp::x102::ClusterGroup(sharedB, sg, outB);
+        nosp::x102::ClusterGroup(sharedC, sg, outC);
+        expect(outA.size() == 1 && outB.size() == 1 && sameBits(outA[0].v0, outB[0].v0),
+               "a vertex shared by two groups is bit-identical in both at every cell size");
+        if (cell == 0.5) {
+            const Vector3 mean = nosp::x102::ClusterVertex(sg, p);
+            // The cell holds p twice (once per triangle that uses it) and c once: the mean is 0.1 / 3 (main session).
+            expect(mean.x > 0.03f && mean.x < 0.037f && mean.y == 0.0f && mean.z == 0.0f,
+                   "the shared vertex snaps to the mesh-wide mean of its cell, not its own group's");
+            expect(outC.size() == 1 && sameBits(outC[0].v0, mean), "a third group with a vertex in that cell agrees with A and B");
+        }
+    }
 
     // PSNR: identical images give the cap; one channel off by one in a 2 x 2 image gives 10 log10(255^2 * 12).
     ImageOwner ia;
@@ -1379,6 +1492,26 @@ int RunToolSelfCheck() {
     static_cast<std::uint8_t*>(ib.Get().data)[0] = 1;
     const double one_off = Psnr(ia.Get(), ib.Get());
     expect(one_off > 58.9 && one_off < 58.95, "one channel off by one gives about 58.92 dB");
+
+    // Labels: the group-id code decodes from RGB, background decodes to 0.
+    std::vector<std::uint32_t> decoded(2, 9);
+    DecodeIds(std::vector<std::uint8_t>{ 0x01, 0x02, 0x03, 255, 0, 0, 0, 255 }, decoded);
+    expect(decoded == std::vector<std::uint32_t>({ 0x010203u, 0u }), "group ids decode from RGB, background is 0");
+
+    // Labels attribution, four pixels, two groups, one level (the rule of the header). Pixel 0: group 0 (e = 3^2 = 9).
+    // Pixel 1: background in the level-0 image, so group 1 by the level image (e = 4^2 = 16). Pixel 2: background in both,
+    // nothing added. Pixel 3: group 1 (e = 3 * 255^2). Expected group 0 = 9, group 1 = 16 + 3 * 255^2 = 195091.
+    const std::vector<std::uint8_t> rgba0{ 10, 10, 10, 255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255, 255, 255 };
+    const std::vector<std::uint8_t> rgbaL{ 13, 10, 10, 255, 0, 0, 4, 255, 5, 0, 0, 255, 0, 0, 0, 255 };
+    const std::vector<std::uint32_t> id0{ 1, 0, 0, 2 };
+    const std::vector<std::uint32_t> idL{ 1, 2, 0, 0 };
+    std::vector<double> levelSse(4, 0.0);
+    AccumulateLevelError(rgba0, id0, rgbaL, idL, 2, 0, levelSse);
+    expect(levelSse == std::vector<double>({ 9.0, 0.0, 195091.0, 0.0 }),
+           "the level error goes to the group of the level-0 id, else the level id, and nothing where both are background");
+    std::vector<std::uint32_t> cover(2, 9);
+    CountCover(id0, 2, cover);
+    expect(cover == std::vector<std::uint32_t>({ 1u, 1u }), "the cover counts the level-0 pixels of each group");
 
     if (failures == 0) std::fprintf(stderr, "%s self-check ok\n", kTag);
     return failures == 0 ? 0 : 2;

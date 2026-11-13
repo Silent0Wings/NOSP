@@ -4,18 +4,18 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 120 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 123 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
 | PASS | 26 |
-| FAIL | 67 |
+| FAIL | 68 |
 | INCOMPLETE | 8 |
-| NOT RUN | 19 |
+| NOT RUN | 21 |
 
-**0 of the 101 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 102 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -174,8 +174,8 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 99 | [occlusion_live_onion_cache](../../playground/99_occlusion_live_onion_cache/README.md) | Idea 79's network run live for a ball around a freely moving camera, answers kept in an onion cache; frame cost against the full mesh. | **FAIL** (0/3 units) | not checked | [folder](../../playground/99_occlusion_live_onion_cache/) | [plan](../../.ignore/implementation/plan_occlusion_live_onion_cache.md) |
 | 10 | [_occlusion_node_pruning](../../playground/100_occlusion_node_pruning/README.md) | A network maps the camera position to keep or drop per node of a tree over idea 79's groups; a dropped node removes its subtree. | **PASS** (3/3 units) | not checked | [folder](../../playground/100_occlusion_node_pruning/) | [plan](../../.ignore/implementation/plan_occlusion_node_pruning.md) |
 | 10 | [_occlusion_query_skip](../../playground/101_occlusion_query_skip/README.md) | Learned skipping of GPU occlusion queries. | **PASS** (3/3 units) | not checked | [folder](../../playground/101_occlusion_query_skip/) | [plan](../../.ignore/implementation/plan_occlusion_query_skip.md) |
-| 10 | [_occlusion_node_lod](../../playground/102_occlusion_node_lod/README.md) | A level of detail per tree node from the camera position. | Not run | not checked | [folder](../../playground/102_occlusion_node_lod/) | [plan](../../.ignore/implementation/plan_occlusion_node_lod.md) |
-| 10 | [_occlusion_ray_subtree_skip](../../playground/103_occlusion_ray_subtree_skip/README.md) | Ray tracing that skips subtrees the camera's rays will miss. | Not run | not checked | [folder](../../playground/103_occlusion_ray_subtree_skip/) | [plan](../../.ignore/implementation/plan_occlusion_ray_subtree_skip.md) |
+| 10 | [_occlusion_node_lod](../../playground/102_occlusion_node_lod/README.md) | A level of detail per tree node from the camera position. | **FAIL** (0/3 units) | not checked | [folder](../../playground/102_occlusion_node_lod/) | [plan](../../.ignore/implementation/plan_occlusion_node_lod.md) |
+| 10 | [_occlusion_ray_subtree_skip](../../playground/103_occlusion_ray_subtree_skip/README.md) | Ray tracing that skips subtrees the camera's rays will miss. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/103_occlusion_ray_subtree_skip/) | [plan](../../.ignore/implementation/plan_occlusion_ray_subtree_skip.md) |
 | 10 | [_occlusion_draw_order](../../playground/104_occlusion_draw_order/README.md) | A learned draw order for early depth rejection. | Not run | not checked | [folder](../../playground/104_occlusion_draw_order/) | [plan](../../.ignore/implementation/plan_occlusion_draw_order.md) |
 | 10 | [_occlusion_streaming_prefetch](../../playground/105_occlusion_streaming_prefetch/README.md) | Predictive loading of tree nodes for scenes larger than GPU memory. | Not run | not checked | [folder](../../playground/105_occlusion_streaming_prefetch/) | [plan](../../.ignore/implementation/plan_occlusion_streaming_prefetch.md) |
 | 10 | [_tiled_light_lists](../../playground/106_tiled_light_lists/README.md) | A learned light list per screen tile from the camera position. | Not run | not checked | [folder](../../playground/106_tiled_light_lists/) | [plan](../../.ignore/implementation/plan_tiled_light_lists.md) |
@@ -193,6 +193,9 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 11 | [_refit_or_rebuild](../../playground/118_refit_or_rebuild/README.md) | A learned refit-or-rebuild decision per tree node in moving scenes. | Not run | not checked | [folder](../../playground/118_refit_or_rebuild/) | [plan](../../.ignore/implementation/plan_refit_or_rebuild.md) |
 | 11 | [_reflection_probe_choice](../../playground/119_reflection_probe_choice/README.md) | Learned reflection probe choice per region from the camera position. | Not run | not checked | [folder](../../playground/119_reflection_probe_choice/) | [plan](../../.ignore/implementation/plan_reflection_probe_choice.md) |
 | 12 | [_frustum_early_stop](../../playground/120_frustum_early_stop/README.md) | A frustum test that stops early on tree nodes fully inside the view. | Not run | not checked | [folder](../../playground/120_frustum_early_stop/) | [plan](../../.ignore/implementation/plan_frustum_early_stop.md) |
+| 12 | [_occlusion_cell_mask_one_mesh](../../playground/121_occlusion_cell_mask_one_mesh/README.md) | One mesh on the GPU, its triangles ordered by cell; a network predicts a 1/0 mask per cell and the frame multi-draws the kept cells. | Not run | not checked | [folder](../../playground/121_occlusion_cell_mask_one_mesh/) | [plan](../../.ignore/implementation/plan_occlusion_cell_mask_one_mesh.md) |
+| 12 | [_occlusion_pooled_masks_async](../../playground/122_occlusion_pooled_masks_async/README.md) | Idea 99 iterated: pooled region masks drawn at once, the exact mask inferred on a second thread for the next frame, one mesh on the GPU. | Not run | not checked | [folder](../../playground/122_occlusion_pooled_masks_async/) | [plan](../../.ignore/implementation/plan_occlusion_pooled_masks_async.md) |
+| 12 | [_occlusion_gpu_driven_culling](../../playground/123_occlusion_gpu_driven_culling/README.md) | Learned culling fully on the GPU: the camera in, a compute-shader network, a cell mask and an indirect multi-draw; nothing else crosses the bus. | Not run | not checked | [folder](../../playground/123_occlusion_gpu_driven_culling/) | [plan](../../.ignore/implementation/plan_occlusion_gpu_driven_culling.md) |
 
 ## Keeping this current
 
