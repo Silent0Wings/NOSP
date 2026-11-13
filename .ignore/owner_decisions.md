@@ -879,3 +879,7 @@ Pasted by the owner on 2026-11-13 as the next goal; it starts after ideas 102-10
    - 109, 119, 120: redesign each (camera positions or scenes where the baseline works, the right metric); fable re-audit before any run.
    - 111: time only what differs between the arms (the shared draw out of the timed region).
    - A redesign changes a gate declared in this round: each new gate sentence is written into its plan before any run and tagged [ambigious] [need revision] for the owner to read.
+6. **Further answers (owner, multiple choice, 2026-11-13):**
+   - 123: gate against exact back-face culling at the camera point, with the hole guard and the network-must-decide guard; declared now, to run after 121 (the GL 4.3 compute need is checked at build; if the context cannot give it, BLOCKED).
+   - Redesigned gates: written into each plan before any run, tagged [ambigious] [need revision] for the owner, and run once a fable re-audit finds no S0 or S1.
+   - 103: INCOMPLETE if the learned walk's hits fall below 90 % of the full walk's on any mesh and seed, or if it skips nothing on any mesh and seed.
