@@ -16,15 +16,17 @@ is loaded by path; its train_nodes is used through lod_core.
                 outputs of idea 96 (inputs, check) and idea 95 (prepare, costs), read, not re-run
     tool        idea 102's tool at its pin, then --self-check
     tree        per mesh: the binary tree over idea 79's group centroids (idea 100's node_core.build_tree)
-    labels      per mesh: the tool's --mode labels on the training poses: the coarsest level per node that keeps 40 dB PSNR
-    distance    per mesh: the distance-only rule fitted on the training labels, its node levels for the held-out far cap views
+    labels      per mesh: the tool's --mode labels on the training poses (the SSE table of every group at levels 1 and 2, the
+                cover counts), then the greedy node labels within the 40 dB image budget (lod_core.labels_from_sse)
+    distance    per mesh: the distance-only rule with the most triangles removed that keeps every training pose within the
+                budget (lod_core.fit_distance_rule on the table), its node levels for the held-out far cap views
     train       per mesh and seed: the level network (lod_core.train_level_net), cross-entropy per node and level
     levels      per mesh and seed: the network's logits per held-out view (timed, reported), the walk, the node levels
     draw        idea 92's draw on the RTX 3080 with the arms distance and learned_seed<S>; full and full_b are the tool's
                 fixed arms; the PSNR of every view against full is written with the draw rows; header and rows checked
     score       per tier: the 40 dB floor, the pooled A/A control (full_b / full) and the pooled worst-seed median with
-                its joint CI
-    summary     the gate (GateSpec, one row per tier) and gate_summary.md
+                its joint CI; an arm that is the full mesh on every view of a mesh is recorded and BLOCKS the verdict
+    summary     the gate (GateSpec, one row per tier), the level shares and gate_summary.md
 
   run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list] [--describe-gate]
 """
@@ -206,6 +208,20 @@ def _pin_check(pins: Dict[str, str]) -> None:
         raise fc.StepFailed("pinned files changed or are missing: " + "; ".join(problems))
 
 
+def _budget() -> float:
+    """The summed squared error of one view that gives exactly the PSNR floor (lod_core.image_budget, plan section 3)."""
+    return Q.image_budget(float(CFG["psnr_min_db"]), int(CFG95["width"]), int(CFG95["height"]))
+
+
+def _pinned_paths() -> List[str]:
+    """Every file whose digest is part of the params (PARAMS common): this idea's pins, the source runs' state files and
+    groups.csv files, and the tool. A resumed run cannot skip `source` onto changed files."""
+    paths = [*CFG["pins"], CFG["tool"]]
+    for run in CFG["source_runs"].values():
+        paths += [f"{run['root']}/state.json", f"{run['idea95_root']}/state.json", *run["group_pins"]]
+    return paths
+
+
 # -- stages ---------------------------------------------------------------------------------------------------------
 
 def source_stage() -> Stage:
@@ -280,14 +296,19 @@ def tree_stage() -> Stage:
 
 
 def labels_stage() -> Stage:
-    """The tool's --mode labels on the training poses of each mesh (idea 79's training split, data.train_rows): per pose and
-    node the coarsest level that keeps the image at 40 dB PSNR. The rows file and the label file are checked."""
+    """The tool's --mode labels on the training poses of each mesh (idea 79's training split, data.train_rows). The tool
+    writes the SSE table of every group at levels 1 and 2 (PREFIX_sse.bin, float64 (views, G, 2)), the cover counts
+    (PREFIX_cover.bin, uint32 (views, G)) and the rows (PREFIX_rows.txt). The greedy node labels within the image budget
+    (lod_core.labels_from_sse) are written here as node_labels.bin (uint8, views x nodes). Every file is checked."""
     def fn(ctx: Context):
         bind(ctx)
+        budget = _budget()
         labels: Dict[str, Any] = {}
         for m in ctx.out["order"]:
             info = ctx.out["meshes"][m]
             nodes = int(ctx.out["trees"][m]["nodes"])
+            groups = int(ctx.out["trees"][m]["groups"])
+            tree = load_tree(ctx.root / ctx.out["trees"][m]["file"])
             poses = MS.measured_dir(m) / "poses.csv"
             folder = ctx.stage_dir / m
             folder.mkdir(parents=True, exist_ok=True)
@@ -298,55 +319,73 @@ def labels_stage() -> Stage:
             prefix = folder / "labels_train"
             tree_txt = ctx.root / ctx.out["trees"][m]["text"]
             # Exactly the tool's labels-mode flags (nosp_x102_node_lod.cpp, Usage): the tree as its text form, the floor as
-            # --psnr-floor. The levels per node are PREFIX_labels.bin (uint8, views x nodes).
+            # --psnr-floor (accepted; the tool's table does not use it, the budget below is the floor).
             fc.run([TOOL, *_tool_args_common(info), "--mode", "labels", "--tree", str(tree_txt),
                     "--max-group", str(int(CFG95["max_group"])), "--poses", str(poses),
                     "--view-rows", str(rows_file), "--out", str(prefix), "--width", str(int(CFG95["width"])),
                     "--height", str(int(CFG95["height"])), "--fovy", _num(info["fovy"]),
                     "--psnr-floor", _num(CFG["psnr_min_db"])], log=folder / "labels_train.log")
-            lev_path, rows_out = Path(f"{prefix}_labels.bin"), Path(f"{prefix}_rows.txt")
-            if not (lev_path.is_file() and rows_out.is_file()):
-                raise fc.StepFailed(f"{m}: the labels mode wrote no {lev_path.name} or no {rows_out.name}")
-            if lev_path.stat().st_size != train_rows.size * nodes:
-                raise fc.StepFailed(f"{m}: {lev_path.name} is {lev_path.stat().st_size} bytes, expected "
-                                    f"{train_rows.size} x {nodes}")
+            sse_path, cover_path = Path(f"{prefix}_sse.bin"), Path(f"{prefix}_cover.bin")
+            rows_out = Path(f"{prefix}_rows.txt")
+            if not (sse_path.is_file() and cover_path.is_file() and rows_out.is_file()):
+                raise fc.StepFailed(f"{m}: the labels mode wrote no {sse_path.name}, {cover_path.name} or {rows_out.name}")
+            views = int(train_rows.size)
+            if sse_path.stat().st_size != views * groups * 2 * 8:
+                raise fc.StepFailed(f"{m}: {sse_path.name} is {sse_path.stat().st_size} bytes, expected {views} x "
+                                    f"{groups} x 2 float64")
+            if cover_path.stat().st_size != views * groups * 4:
+                raise fc.StepFailed(f"{m}: {cover_path.name} is {cover_path.stat().st_size} bytes, expected {views} x "
+                                    f"{groups} uint32")
             got = [int(x) for x in rows_out.read_text(encoding="utf-8").split()]
             if got != [int(v) for v in train_rows]:
                 raise fc.StepFailed(f"{m}: {rows_out.name} does not list the training rows in order")
-            labels[m] = {"dir": _rel(ctx, folder), "levels": _rel(ctx, lev_path), "rows": _rel(ctx, rows_file),
-                         "count": int(train_rows.size), "nodes": nodes}
-            print(f"  {m}: levels labelled on {train_rows.size} training poses, {nodes} nodes")
+            sse = np.fromfile(sse_path, np.float64).reshape(views, groups, 2)
+            cover = np.fromfile(cover_path, np.uint32).reshape(views, groups)
+            node_levels_train = Q.labels_from_sse(sse, tree, budget)
+            node_path = folder / "node_labels.bin"
+            node_levels_train.tofile(node_path)
+            labels[m] = {"dir": _rel(ctx, folder), "levels": _rel(ctx, node_path), "sse": _rel(ctx, sse_path),
+                         "cover": _rel(ctx, cover_path), "rows": _rel(ctx, rows_file), "count": views, "nodes": nodes,
+                         "groups": groups, "budget": budget, "groups_visible_mean": float((cover > 0).sum(axis=1).mean()),
+                         "level_shares": [float((node_levels_train == k).mean()) for k in range(3)]}
+            print(f"  {m}: {views} training poses, {nodes} nodes, budget {budget:.4g}; label shares "
+                  f"{[round(x, 3) for x in labels[m]['level_shares']]}")
         return {"labels": labels}
-    return Stage("labels", guarded(fn), "per mesh: the coarsest level per node that keeps 40 dB, on the training poses")
+    return Stage("labels", guarded(fn), "per mesh: the SSE table of the tool's labels mode, then the greedy node labels "
+                                        "within the 40 dB image budget, on the training poses")
 
 
 def distance_stage() -> Stage:
-    """Per mesh: the thresholds of the distance-only rule fitted on the training labels (lod_core.fit_distance_rule), and its
-    node levels for the held-out far cap views (the distance arm's levels, the tool's --arm file)."""
+    """Per mesh: the thresholds of the distance-only rule with the most triangles removed that keeps every training pose
+    within the image budget (lod_core.fit_distance_rule on the tool's SSE table), and its node levels for the held-out far
+    cap views (the distance arm's levels, the tool's --arm file)."""
     def fn(ctx: Context):
         bind(ctx)
+        budget = _budget()
         rules: Dict[str, Any] = {}
         for m in ctx.out["order"]:
             info, lab = ctx.out["meshes"][m], ctx.out["labels"][m]
             tree = load_tree(ctx.root / ctx.out["trees"][m]["file"])
-            nodes = int(lab["nodes"])
+            nodes, groups = int(lab["nodes"]), int(lab["groups"])
             poses = read_poses(MS.measured_dir(m) / "poses.csv")
             train_rows = np.asarray([int(v) for v in (ctx.root / lab["rows"]).read_text(encoding="utf-8").split()], np.int64)
-            labels = np.fromfile(ctx.root / lab["levels"], np.uint8).reshape(train_rows.size, nodes)
-            thr = Q.fit_distance_rule({"distance": Q.node_distances(poses[train_rows], tree), "label": labels})
+            sse = np.fromfile(ctx.root / lab["sse"], np.float64).reshape(train_rows.size, groups, 2)
+            thr = Q.fit_distance_rule({"distance": Q.node_distances(poses[train_rows], tree), "sse": sse}, tree, budget,
+                                      kept=CFG["level_targets"], grid=int(CFG["distance_grid"]))
             cap = np.asarray(info["cap_far_rows"], np.int64)
             # The tool's --arm file: the node levels (views x nodes, uint8, row-major), not the group levels.
             levels = Q.distance_node_levels(poses[cap], tree, (thr["t1"], thr["t2"]))
             path = ctx.stage_dir / m / "levels_distance.bin"
             path.parent.mkdir(parents=True, exist_ok=True)
             levels.tofile(path)
-            rules[m] = {"t1": float(thr["t1"]), "t2": float(thr["t2"]), "levels": _rel(ctx, path), "views": int(cap.size),
+            rules[m] = {"t1": float(thr["t1"]), "t2": float(thr["t2"]), "removed_triangles": float(thr["removed_triangles"]),
+                        "feasible_pairs": int(thr["feasible_pairs"]), "levels": _rel(ctx, path), "views": int(cap.size),
                         "nodes": int(levels.shape[1]), "level_shares": [float((levels == k).mean()) for k in range(3)]}
-            print(f"  {m}: distance rule t1 {thr['t1']:.6g}, t2 {thr['t2']:.6g}; level shares "
-                  f"{[round(x, 3) for x in rules[m]['level_shares']]}")
+            print(f"  {m}: distance rule t1 {thr['t1']:.6g}, t2 {thr['t2']:.6g} ({thr['feasible_pairs']} feasible pairs); "
+                  f"level shares {[round(x, 3) for x in rules[m]['level_shares']]}")
         return {"rules": rules}
-    return Stage("distance", guarded(fn), "per mesh: the distance-only thresholds (fitted on the training labels) and the "
-                                          "node levels of the held-out far cap views")
+    return Stage("distance", guarded(fn), "per mesh: the distance-only thresholds (most triangles removed within the 40 dB "
+                                          "budget of every training pose) and the node levels of the held-out far cap views")
 
 
 def train_stage() -> Stage:
@@ -363,6 +402,8 @@ def train_stage() -> Stage:
             poses = read_poses(MS.measured_dir(m) / "poses.csv")
             feats = N100.camera_features(poses[rows], info["rig_centre"], info["unit_radius"])
             labels = np.fromfile(ctx.root / lab["levels"], np.uint8).reshape(rows.size, nodes)
+            # Effective levels as the target (re-audit S1): a node under a coarse ancestor takes its level, not 0.
+            labels = Q.effective_levels(labels, load_tree(ctx.root / ctx.out["trees"][m]["file"]))
             per_seed: Dict[str, Any] = {}
             for seed in ctx.p["seeds"]:
                 out = ctx.stage_dir / m / f"seed{int(seed)}"
@@ -372,7 +413,9 @@ def train_stage() -> Stage:
                                        "best_step": int(res["best_step"]), "steps_run": int(res["steps_run"]),
                                        "parameters": int(res["parameters"]), "fit_rows": int(res["fit_rows"]),
                                        "held_rows": int(res["held_rows"]), "threads": int(res["threads"]),
-                                       "torch_version": res["torch_version"]}
+                                       "torch_version": res["torch_version"],
+                                       "class_weights": [float(w) for w in res["class_weights"]],
+                                       "label_shares": [float(x) for x in res["label_shares"]]}
                 print(f"  {m} seed {seed}: loss {res['first_loss']:.4f} -> {res['final_loss']:.4f}, best step "
                       f"{res['best_step']} of {res['steps_run']}")
             trained[m] = per_seed
@@ -414,9 +457,15 @@ def levels_stage() -> Stage:
                                         "inference_us_median": float(np.median(times)) * 1e6,
                                         "inference_us_mean": float(np.mean(times)) * 1e6,
                                         "nodes_visited_mean": float(visited.mean()), "nodes_total": nodes,
-                                        "level_shares": [float((own == k).mean()) for k in range(3)]}
+                                        "level_shares": [float((own == k).mean()) for k in range(3)],
+                                        # Views where the learned arm draws exactly the distance rule's mesh: a tie by
+                                        # construction, reported (re-audit S1; the gate needs < 1, so ties weigh against it).
+                                        "tie_share_vs_distance": float(Q.same_group_levels(
+                                            own, np.fromfile(ctx.root / ctx.out["rules"][m]["levels"], np.uint8).reshape(
+                                                own.shape), tree).mean())}
                 print(f"  {m} seed {seed}: {levels[m][str(seed)]['inference_us_median']:.1f} us per view (median), "
-                      f"nodes visited {levels[m][str(seed)]['nodes_visited_mean']:.1f} of {nodes}")
+                      f"nodes visited {levels[m][str(seed)]['nodes_visited_mean']:.1f} of {nodes}, ties with the distance "
+                      f"rule on {100.0 * levels[m][str(seed)]['tie_share_vs_distance']:.0f} % of views")
         return {"levels": levels}
     return Stage("levels", guarded(fn), "per held-out view and seed: the timed ONNX inference, the cover walk, the node levels")
 
@@ -425,6 +474,7 @@ def draw_stage() -> Stage:
     """Idea 92's draw on the RTX 3080 (idea 92's tool with the level arms): per mesh, the header and the rows checked. Arms:
     distance and learned_seed<S> (levels:PATH); full and full_b are the tool's fixed arms."""
     def fn(ctx: Context):
+        LEARNED = [f"learned_seed{int(s)}" for s in ctx.p["seeds"]]  # this mode's seeds (quick: one)
         bind(ctx)
         drawn: Dict[str, Any] = {}
         for m in ctx.out["order"]:
@@ -475,6 +525,7 @@ def draw_stage() -> Stage:
 
 def score_stage() -> Stage:
     def fn(ctx: Context):
+        LEARNED = [f"learned_seed{int(s)}" for s in ctx.p["seeds"]]  # this mode's seeds (quick: one)
         order = list(ctx.out["order"])
         ids = np.asarray(ctx.out["direction_ids"], np.int64)
         half, limit = float(CFG["aa_half_width_max"]), float(CFG["aa_ratio_max"])
@@ -493,10 +544,19 @@ def score_stage() -> Stage:
             for a in floor_arms:  # each arm's views below 40 dB take the full mesh's time for that arm
                 current, floored[a] = Q.psnr_floor_rows(current, [a], "full", float(CFG["psnr_min_db"]))
             sums[mesh] = {a: P.direction_sums(G.series(current, a, views), directions, ids) for a in arms}
+            # Guard (plan section 3): an arm that is the full mesh on every view of this mesh makes no level choice, so it is
+            # recorded here and the verdict is INCOMPLETE (BLOCKED), never a PASS.
+            nodes = int(ctx.out["trees"][mesh]["nodes"])
+            arm_files = {"distance": ctx.out["rules"][mesh]["levels"],
+                         **{f"learned_seed{int(s)}": ctx.out["levels"][mesh][str(s)]["levels"] for s in ctx.p["seeds"]}}
+            full_arms = [a for a, rel in arm_files.items()
+                         if Q.full_mesh_arm(np.fromfile(ctx.root / rel, np.uint8).reshape(-1, nodes))]
+            if full_arms:
+                problems.append(f"{mesh}: {', '.join(full_arms)} is the full mesh on every view (no level is chosen)")
             per_mesh[mesh] = {"tier": info["tier"], "triangles": info["triangles"],
                               "psnr_db_mean": {a: float(np.mean(psnr[a])) for a in floor_arms},
                               "psnr_db_min": {a: float(np.min(psnr[a])) for a in floor_arms},
-                              "floored": floored,
+                              "floored": floored, "full_mesh_arms": full_arms,
                               "worst_seed_ratio": max(float(sums[mesh][a].sum() / sums[mesh]["distance"].sum())
                                                       for a in LEARNED)}
         draws = K.split_bootstrap_draws(len(ids), BAR.CI_RESAMPLES, BAR.CI_SEED)
@@ -543,6 +603,7 @@ def score_stage() -> Stage:
 
 def summary_stage() -> Stage:
     def fn(ctx: Context):
+        LEARNED = [f"learned_seed{int(s)}" for s in ctx.p["seeds"]]  # this mode's seeds (quick: one)
         scores = json.loads(Path(ctx.out["tier_scores"]).read_text(encoding="utf-8"))
         units, per_mesh = scores["units"], scores["per_mesh"]
         rows = []
@@ -573,12 +634,22 @@ def summary_stage() -> Stage:
                          f"{_f(u['control']['median'])} |")
         lines += ["", "## Per mesh (reported, never gated)", "",
                   "| mesh | tier | triangles | PSNR mean, distance (dB) | PSNR mean, learned (dB) | PSNR min, learned (dB) "
-                  "| views floored, learned | worst-seed ratio |", "|---|---|---:|---:|---:|---:|---:|---:|"]
+                  "| views floored, learned | worst-seed ratio | full-mesh arms |", "|---|---|---:|---:|---:|---:|---:|---:|---|"]
         for m, s in per_mesh.items():
             learned_floor = sum(s["floored"][a] for a in LEARNED)
             lines.append(f"| {m} | {s['tier']} | {s['triangles']} | {s['psnr_db_mean']['distance']:.2f} | "
                          f"{np.mean([s['psnr_db_mean'][a] for a in LEARNED]):.2f} | "
-                         f"{min(s['psnr_db_min'][a] for a in LEARNED):.2f} | {learned_floor} | {_f(s['worst_seed_ratio'])} |")
+                         f"{min(s['psnr_db_min'][a] for a in LEARNED):.2f} | {learned_floor} | {_f(s['worst_seed_ratio'])} | "
+                         f"{', '.join(s['full_mesh_arms']) or 'none'} |")
+        lines += ["", "## Level shares (reported, never gated)", "",
+                  "Training labels are shares over the training poses; the arms are shares over the held-out far cap views.", "",
+                  "| mesh | arm | level 0 | level 1 | level 2 |", "|---|---|---:|---:|---:|"]
+        for m in ctx.out["order"]:
+            shares = [("training labels", ctx.out["labels"][m]["level_shares"]),
+                      ("distance", ctx.out["rules"][m]["level_shares"])]
+            shares += [(f"learned seed {int(s)}", ctx.out["levels"][m][str(s)]["level_shares"]) for s in ctx.p["seeds"]]
+            for name, sh in shares:
+                lines.append(f"| {m} | {name} | {sh[0]:.3f} | {sh[1]:.3f} | {sh[2]:.3f} |")
         lines += ["", "## What this does not say", "",
                   "- The draw is timed hot: one view 512 times back to back, every mesh uploaded once; the level meshes are "
                   "built before the timing, so the level choice itself is not timed in the gate (the network's inference is "
@@ -596,7 +667,9 @@ def summary_stage() -> Stage:
 
 PARAMS = Params(
     # The digests of the pinned files are part of the params, so a resumed run cannot skip `source` onto changed files.
-    common=dict(config=CFG, config95=CFG95),
+    common=dict(config=CFG, config95=CFG95,
+                pinned_sha256={rel: (fc.sha256_file(fc.REPO / rel) if (fc.REPO / rel).is_file() else "")
+                               for rel in _pinned_paths()}),
     # Full: idea 96's 9 merged meshes, all three seeds, 20 timed rounds of 512 draws.
     full=dict(mesh_names=Z.group_names(), units=Z.group_names(), expected_units=Q.UNITS_EXPECTED,
               seeds=[int(s) for s in CFG["seeds"]], repeats=int(CFG["repeats"]), max_steps=int(CFG["max_steps"])),

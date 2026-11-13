@@ -10,12 +10,18 @@ Plan: .ignore/implementation/plan_occlusion_node_lod.md sections 2 and 3.
                                     subtree at its level, a node at level 0 hands the walk to its children (plan section 3)
     node_levels                     per view and node, the arg-max level of the network's logits: the tool's --arm file
     tool_tree_lines                 the tree in the tool's --tree text form (node, parent, the groups of its subtree)
+    image_budget                    the summed squared error that gives exactly the PSNR floor (plan section 3)
+    node_group_matrix, node_costs   per node, the summed squared error of its subtree at levels 1 and 2 (the tool's table)
+    labels_from_sse                 the greedy node labels from that table: the coarsest level per node within the budget
     node_distances, distance_levels the camera distance to each node's box and the two-threshold distance rule (plan 3)
     distance_node_levels            the same rule as each node's own level (V, N): the tool's --arm file of that arm
-    fit_distance_rule               the smallest thresholds that keep every training label at 40 dB (plan section 3)
+    fit_distance_rule               the distance rule that removes the most triangles while every training pose stays in
+                                    the budget (plan section 3)
+    full_mesh_arm                   the score stage's guard: an arm that is the full mesh on every view (plan section 3)
+    class_weights                   inverse-frequency class weights of the labels, clipped to [1, 20] (plan section 3)
     psnr_floor_rows                 a view below 40 dB counts at the full mesh's time for that arm (plan section 2)
     split_holdout                   the held-out tenth of the training views (idea 100's split, loaded by path)
-    train_level_net, predict_levels the level network: cross-entropy per node and level, ONNX export, CPU inference
+    train_level_net, predict_levels the level network: weighted cross-entropy per node and level, ONNX export, CPU inference
 
 The tree is idea 100's node_core.Tree (left, right, group, box_min, box_max, triangles), used by its attributes only.
 Random draws happen in split_holdout only (repo rule 9).
@@ -55,6 +61,7 @@ TN = _load_by_path("idea100_train_nodes", _PLAYGROUND / "100_occlusion_node_prun
 N_FEATURES = int(TN.N_FEATURES)  # the camera features of idea 100's camera_features (5)
 N_LEVELS = 3                     # level 0 full, 1 about 50 %, 2 about 20 % of the group's triangles
 PSNR_MIN_DB = 40.0
+CLASS_WEIGHT_MAX = 20.0          # the class weights of the level network are clipped to [1, 20] (class_weights)
 
 # The sentence of plan section 2, verbatim (one string, split across literals only for line length). Declared by the
 # owner in round 50.
@@ -177,6 +184,84 @@ def tool_tree_lines(tree: Any) -> List[str]:
     return [f"{int(parent[k])} {','.join(str(g) for g in sorted(subtree[k]))}" for k in range(n)]
 
 
+# -- the image budget and the greedy labels (plan section 3; the tool's SSE table) -----------------------------------------
+
+def image_budget(psnr_min: float, width: int, height: int) -> float:
+    """The summed squared error, over the RGB values of every pixel (0..255 each), that gives exactly `psnr_min` dB:
+    B = 3 * W * H * 255^2 / 10^(psnr_min / 10). ValueError for a PSNR that is not finite or is negative, or a size below 1."""
+    if not np.isfinite(psnr_min) or psnr_min < 0 or int(width) < 1 or int(height) < 1:
+        raise ValueError(f"need a finite PSNR >= 0 and a size of at least 1, got {psnr_min!r}, {width!r}x{height!r}")
+    return float(3 * int(width) * int(height) * 255.0 ** 2 / 10.0 ** (float(psnr_min) / 10.0))
+
+
+def node_group_matrix(tree: Any) -> np.ndarray:
+    """(N, G) bool: group g lies under node n (a leaf lies under its own group). Children come after their parents, so the
+    rows are filled from the last node to the first. ValueError when a leaf has no group."""
+    left = np.asarray(tree.left, np.int64)
+    right = np.asarray(tree.right, np.int64)
+    group = np.asarray(tree.group, np.int64)
+    if (group[left < 0] < 0).any():
+        raise ValueError("a leaf has no group")
+    m = np.zeros((left.shape[0], int(np.count_nonzero(left < 0))), bool)
+    for k in range(left.shape[0] - 1, -1, -1):
+        if left[k] < 0:
+            m[k, int(group[k])] = True
+        else:
+            m[k] = m[int(left[k])] | m[int(right[k])]
+    return m
+
+
+def node_costs(sse: Any, tree: Any) -> np.ndarray:
+    """(V, N, 2) float64: the summed squared error of each node's subtree at level 1 and at level 2, from the tool's table
+    sse (V, G, 2), [v][g][L-1] (plan section 3). ValueError on a shape other than (V, G, 2) with G the tree's groups, or on
+    an error that is negative or not finite."""
+    tab = np.asarray(sse, np.float64)
+    n_groups = int(np.count_nonzero(np.asarray(tree.left) < 0))
+    if tab.ndim != 3 or tab.shape[2] != 2 or tab.shape[1] != n_groups:
+        raise ValueError(f"sse must be (V, {n_groups}, 2), got {tab.shape}")
+    if not np.isfinite(tab).all() or (tab < 0).any():
+        raise ValueError("sse holds an error that is negative or not finite")
+    # Bottom-up subtree sums (re-audit S1): children come after their parents, so the last node is summed first;
+    # O(V N) and no (N, G) matrix product.
+    left = np.asarray(tree.left, np.int64)
+    right = np.asarray(tree.right, np.int64)
+    group = np.asarray(tree.group, np.int64)
+    out = np.empty((tab.shape[0], left.shape[0], 2), np.float64)
+    for k in range(left.shape[0] - 1, -1, -1):
+        out[:, k] = tab[:, int(group[k])] if left[k] < 0 else out[:, int(left[k])] + out[:, int(right[k])]
+    return out
+
+
+def labels_from_sse(sse: Any, tree: Any, budget: float) -> np.ndarray:
+    """(V, N) uint8 node levels of the greedy labels (plan section 3). Per view, the walk runs from the root in node order
+    (breadth-first ids): a visited node takes level 2, else level 1, when its subtree's summed squared error at that level
+    fits the view's remaining budget (the subtree is then decided); otherwise the walk descends, and a leaf that does not
+    fit stays at level 0. The summed cost of the chosen nodes never exceeds `budget`. ValueError on a bad table or budget."""
+    if not np.isfinite(budget) or budget < 0:
+        raise ValueError(f"budget must be finite and >= 0, got {budget!r}")
+    cost = node_costs(sse, tree)
+    left = np.asarray(tree.left, np.int64)
+    right = np.asarray(tree.right, np.int64)
+    v, n = cost.shape[:2]
+    remaining = np.full(v, float(budget))
+    active = np.zeros((v, n), bool)  # the walk reaches the node
+    active[:, 0] = True
+    out = np.zeros((v, n), np.uint8)
+    for k in range(n):
+        act = active[:, k]
+        c1, c2 = cost[:, k, 0], cost[:, k, 1]
+        take2 = act & (c2 <= remaining)
+        take1 = act & ~take2 & (c1 <= remaining)
+        out[take2, k] = 2
+        out[take1, k] = 1
+        remaining = remaining - np.where(take2, c2, 0.0) - np.where(take1, c1, 0.0)
+        if left[k] >= 0:
+            descend = act & ~take2 & ~take1
+            active[:, int(left[k])] = descend
+            active[:, int(right[k])] = descend
+    return np.ascontiguousarray(out)
+
+
 # -- the distance-only rule (plan section 3) ---------------------------------------------------------------------------
 
 def node_distances(cameras: Any, tree: Any) -> np.ndarray:
@@ -206,25 +291,123 @@ def distance_levels(cameras: Any, tree: Any, thresholds: Sequence[float]) -> np.
     return _cover(distance_node_levels(cameras, tree, thresholds), tree)[0]
 
 
-def fit_distance_rule(train_views: Dict[str, Any]) -> Dict[str, float]:
-    """The smallest thresholds whose distance-only rule never gives a node a level above its label. `train_views` holds
-    "distance" (V, N), the node distances of the training cameras (node_distances), and "label" (V, N) uint8, the tool's
-    coarsest level per node that keeps the image at 40 dB (0 when level 1 does not). Level 2 needs t2 >= the largest
-    distance of a node with label below 2, level 1 needs t1 >= the largest distance of a node with label below 1; a set
-    with no node gives 0. Returns {"t1": float, "t2": float}. ValueError on shapes or labels outside 0..2."""
+def _stop_mask(own: Any, tree: Any) -> np.ndarray:
+    """(V, N) bool: the nodes where the walk of _cover stops, a visited node above level 0 or a visited leaf. The same walk
+    as _cover, vectorised by depth (a node is visited when its parent is visited and at level 0)."""
+    lv = np.asarray(own, np.int64)
+    left = np.asarray(tree.left, np.int64)
+    right = np.asarray(tree.right, np.int64)
+    n = left.shape[0]
+    depth = np.zeros(n, np.int64)
+    for k in range(n):
+        if left[k] >= 0:
+            depth[int(left[k])] = depth[int(right[k])] = depth[k] + 1
+    visited = np.zeros(lv.shape, bool)
+    visited[:, 0] = True
+    for d in range(int(depth.max()) + 1):
+        inner = np.flatnonzero((depth == d) & (left >= 0))
+        if inner.size:
+            down = visited[:, inner] & (lv[:, inner] == 0)
+            visited[:, left[inner]] = down
+            visited[:, right[inner]] = down
+    return visited & ((lv > 0) | (left < 0)[None, :])
+
+
+def fit_distance_rule(train_views: Dict[str, Any], tree: Any, budget: float, kept: Sequence[float] = (1.0, 0.5, 0.2),
+                      grid: int = 64) -> Dict[str, Any]:
+    """The distance-only rule that removes the most triangles over the training poses (plan section 3). `train_views` holds
+    "distance" (V, N), the node distances of the training cameras (node_distances), and "sse" (V, G, 2), the tool's table.
+    The candidates are the pairs t1 <= t2 on `grid` quantiles of the node distances (the largest distance included). A pair
+    counts when EVERY training pose's summed node cost stays within `budget` (image_budget). Removed triangles use the
+    nominal kept fraction of each level (`kept`, the config's level_targets). The pair of the largest distance keeps every
+    node at level 0, so a feasible pair always exists. Returns {"t1", "t2", "removed_triangles", "feasible_pairs"}.
+    ValueError on shapes, a non-finite distance or budget, or a `kept` list that is not three fractions."""
     dist = np.asarray(train_views["distance"], np.float64)
-    lab = np.asarray(train_views["label"], np.int64)
-    if dist.ndim != 2 or dist.shape != lab.shape:
-        raise ValueError(f"distance {dist.shape} and label {lab.shape} must be the same (V, N) shape")
-    if lab.size and (lab.min() < 0 or lab.max() >= N_LEVELS):
-        raise ValueError("a label is outside 0..2")
-    if not np.isfinite(dist).all():
-        raise ValueError("a node distance is not finite")
+    if dist.ndim != 2 or dist.shape[0] == 0 or not np.isfinite(dist).all():
+        raise ValueError(f"distance must be a finite (V, N) array, got {dist.shape}")
+    cost = node_costs(train_views["sse"], tree)
+    if cost.shape[:2] != dist.shape:
+        raise ValueError(f"sse gives {cost.shape[:2]} (poses, nodes), distance gives {dist.shape}")
+    if not np.isfinite(budget) or budget < 0:
+        raise ValueError(f"budget must be finite and >= 0, got {budget!r}")
+    kept_f = np.asarray(kept, np.float64)
+    if kept_f.shape != (N_LEVELS,):
+        raise ValueError(f"kept must hold {N_LEVELS} fractions, got {kept_f.shape}")
+    tri = np.asarray(tree.triangles, np.float64)
+    cands = np.unique(np.quantile(dist, np.linspace(0.0, 1.0, int(grid))))
+    best: Any = None  # (t1, t2, removed triangles) of the best feasible pair so far
+    feasible = 0
+    def evaluate(t1: float, t2: float) -> Any:
+        own = np.where(dist > t2, 2, np.where(dist > t1, 1, 0))
+        stop = _stop_mask(own, tree)
+        pick = np.take_along_axis(cost, np.maximum(own - 1, 0)[:, :, None], axis=2)[:, :, 0]
+        spent = np.where(stop & (own > 0), pick, 0.0).sum(axis=1)
+        if (spent > budget).any():
+            return None
+        return float(np.where(stop, tri[None, :] * (1.0 - kept_f[own]), 0.0).sum())
 
-    def largest(mask: np.ndarray) -> float:
-        return float(dist[mask].max()) if mask.any() else 0.0
+    # For a fixed t2, a lower t1 only coarsens more nodes, so feasibility falls as t1 falls: the smallest feasible t1 is
+    # found by binary search over the candidates up to t2 (re-audit S2: 64 x 6 evaluations, not 64 x 64 / 2).
+    for j, t2 in enumerate(cands):
+        if evaluate(float(t2), float(t2)) is None:
+            continue
+        lo, hi = 0, j  # cands[hi] is feasible as t1; find the smallest feasible index
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if evaluate(float(cands[mid]), float(t2)) is not None:
+                hi = mid
+            else:
+                lo = mid + 1
+        removed = evaluate(float(cands[lo]), float(t2))
+        feasible += j - lo + 1
+        if removed is not None and (best is None or removed > best[2]):
+            best = (float(cands[lo]), float(t2), removed)
+    if best is None:  # cannot happen: the pair of the largest distance keeps every node at level 0
+        raise ValueError("no feasible pair of thresholds")
+    return {"t1": best[0], "t2": best[1], "removed_triangles": best[2], "feasible_pairs": feasible}
 
-    return {"t1": largest(lab < 1), "t2": largest(lab < 2)}
+
+def full_mesh_arm(own: Any) -> bool:
+    """True when every view of an arm's node levels (V, N) is the full mesh, every node at level 0. The score stage's guard
+    (plan section 3): such an arm makes no level choice, so the verdict is INCOMPLETE (BLOCKED), never a PASS."""
+    lv = np.asarray(own)
+    if lv.ndim != 2 or lv.shape[0] == 0:
+        raise ValueError(f"node levels must be a non-empty (V, N) array, got {lv.shape}")
+    return bool((lv == 0).all())
+
+
+def effective_levels(own: Any, tree: Any) -> np.ndarray:
+    """(V, N) uint8: each node's effective level, its own level when above 0, else its parent's effective level (0 at the
+    root), as the tool's EffectiveNodeLevels. The training target (re-audit S1): a node under a coarse ancestor is labelled
+    with that ancestor's level, not 0, so 0 means 'full detail here' only; the walk draws the same mesh either way."""
+    lv = np.asarray(own, np.uint8)
+    left = np.asarray(tree.left, np.int64)
+    right = np.asarray(tree.right, np.int64)
+    out = lv.copy()
+    for k in range(left.shape[0]):  # parents first (breadth-first ids)
+        if left[k] >= 0:
+            for c in (int(left[k]), int(right[k])):
+                out[:, c] = np.where(out[:, c] > 0, out[:, c], out[:, k])
+    return out
+
+
+def same_group_levels(a: Any, b: Any, tree: Any) -> np.ndarray:
+    """(V,) bool: the two arms' node levels (V, N) resolve to the same group levels on the view (a tie by construction;
+    re-audit S1, reported only)."""
+    ga, _ = _cover(a, tree)
+    gb, _ = _cover(b, tree)
+    return (ga == gb).all(axis=1)
+
+
+def class_weights(levels: Any) -> np.ndarray:
+    """(3,) float64 class weights of the level labels (plan section 3): the count of the most common level over each level's
+    count (inverse frequency), clipped to [1, CLASS_WEIGHT_MAX]. A level that never occurs gets the largest weight."""
+    lab = np.asarray(levels, np.int64).reshape(-1)
+    if lab.size == 0 or lab.min() < 0 or lab.max() >= N_LEVELS:
+        raise ValueError("the labels must be a non-empty set of levels 0..2")
+    counts = np.bincount(lab, minlength=N_LEVELS).astype(np.float64)
+    w = np.where(counts > 0, counts.max() / np.maximum(counts, 1.0), CLASS_WEIGHT_MAX)
+    return np.clip(w, 1.0, CLASS_WEIGHT_MAX)
 
 
 # -- PSNR floor (plan section 2) -----------------------------------------------------------------------------------------
@@ -263,10 +446,11 @@ def train_level_net(features: Any, levels: Any, *, seed: int, cfg: Dict[str, Any
 
     features (P, 5) float32 (idea 100's camera_features), levels (P, N) uint8 in 0..2 (the tool's labels). cfg keys: hidden
     (list of widths), learning_rate, max_steps, patience, val_fraction, threads. The network outputs (N, 3) logits per
-    pose and is trained with cross-entropy over the levels of every node, full batch, Adam. The state with the lowest
+    pose and is trained with cross-entropy over the levels of every node, weighted by class_weights of the fit labels (the
+    label balance, plan section 3), full batch, Adam. The state with the lowest
     held-out loss is kept and exported to out_dir/level_net_seed{seed}.onnx (input "camera" (batch, 5), output
     "level_logits" (batch, N, 3)). Returns the trainer's record: onnx, parameters, first_loss, final_loss, best_step,
-    steps_run, val_loss, fit_rows, held_rows, threads, torch_version."""
+    steps_run, val_loss, fit_rows, held_rows, threads, torch_version, class_weights, label_shares."""
     x_np = np.asarray(features, np.float32)
     y_np = np.asarray(levels, np.int64)
     if x_np.ndim != 2 or x_np.shape[1] != N_FEATURES or x_np.shape[0] < 2:
@@ -276,12 +460,14 @@ def train_level_net(features: Any, levels: Any, *, seed: int, cfg: Dict[str, Any
     if y_np.min() < 0 or y_np.max() >= N_LEVELS:
         raise ValueError("a level label is outside 0..2")
     fit, held = split_holdout(x_np.shape[0], seed, float(cfg["val_fraction"]))
+    weights = class_weights(y_np[fit])
 
     import torch
     from torch import nn
     from torch.nn import functional as F
 
     torch.set_num_threads(int(cfg["threads"]))
+    weight_t = torch.tensor(weights, dtype=torch.float32)
     torch.manual_seed(int(seed))
     n_nodes = int(y_np.shape[1])
     layers: list = []
@@ -307,7 +493,7 @@ def train_level_net(features: Any, levels: Any, *, seed: int, cfg: Dict[str, Any
 
     def loss_of(x_batch, y_batch):  # type: ignore[no-untyped-def]
         logits = net(x_batch).reshape(-1, N_LEVELS)
-        return F.cross_entropy(logits, y_batch.reshape(-1))
+        return F.cross_entropy(logits, y_batch.reshape(-1), weight=weight_t)
 
     optimizer = torch.optim.Adam(net.parameters(), lr=float(cfg["learning_rate"]))
     max_steps, patience = int(cfg["max_steps"]), int(cfg["patience"])
@@ -350,7 +536,8 @@ def train_level_net(features: Any, levels: Any, *, seed: int, cfg: Dict[str, Any
     return {"onnx": str(onnx_path), "parameters": parameters, "first_loss": losses[0], "final_loss": losses[-1],
             "best_step": int(best_step), "steps_run": int(steps_run), "val_loss": float(best_loss),
             "fit_rows": int(fit.size), "held_rows": int(held.size), "threads": int(torch.get_num_threads()),
-            "torch_version": str(torch.__version__)}
+            "torch_version": str(torch.__version__), "class_weights": [float(w) for w in weights],
+            "label_shares": [float((y_np[fit] == k).mean()) for k in range(N_LEVELS)]}
 
 
 _SESSIONS: Dict[str, Any] = {}

@@ -63,6 +63,7 @@ NOSP asks whether knowing where the camera is can make a spatial partition cheap
 | 99 | Idea 79's network run live with an onion cache on moving-camera paths (round 50) | **FAIL** (2026-11-13): a frame costs about 17x the full mesh's draw; cache misses (6 % of frames) cost 5-28 ms each on the CPU |
 | 100 | A network maps the camera position to keep or drop per node of a tree over idea 79's groups (round 50) | **PASS** (2026-11-13): 3 %, 10 %, 18 % faster than exact back-face culling at the camera point at 100k, 250k, 500k triangles |
 | 101 | Learned skipping of GPU occlusion queries over idea 100's tree (round 50) | **PASS by the gate, unearned** (2026-11-13): the learned arm skipped every query and drew the whole mesh, which cost 45-57 % of querying every node; the network did not decide anything (tool keeps a kept node's whole subtree) |
+| 102 | A level of detail per tree node from the camera position, against a fitted distance rule (round 50) | **FAIL** (2026-11-13): the network chose one level per view at the root, tying the distance rule (ratio 0.99-1.00); both are 55-66 % faster than the full mesh |
 
 ## 4. What is open
 
