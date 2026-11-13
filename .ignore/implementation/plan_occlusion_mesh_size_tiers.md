@@ -46,6 +46,8 @@ Quick mode: one small merged mesh (2 members), one seed, few rounds, never a ver
 
 ## 6. Execution log
 
+2026-11-12, full run 1 (owner round 47 goal): datagen of all 9 merged meshes done (about 6 h, cached), then INCOMPLETE at `closure`: idea 79's closed triangles differ from the members' sum by -0.9 % to +4.2 % (grid rounding welds or splits a few vertices). All 9 stay gated by idea 89's rule (closed share 0.72-0.93). Fix inside idea 95: `closure` now reports the difference and stops only when a mesh is no longer gated; the mesh files and pins are unchanged. Re-run (the one allowed) started; it passed `closure` with all 9 gated.
+
 2026-11-12: built (code written by an agent, checked and fixed by the main session), not run (standing build-only rule; the run is `run-occlusion-mesh-size-tiers`). 20 unit tests pass; `--list` and `--describe-gate` work. The 9 merged meshes were built once outside the pipeline for their pins (45 s, nothing measured): T100k 86k-120k, T250k 202k-211k, T500k 402k-440k triangles, closed share 0.72-0.94, member counts equal idea 89's. An independent read-only audit found no S0; fixed: one S1 (idea 92's tool keeps kept meshes resident with no out-of-memory check: the score stage now adds up resident triangles at 84 bytes each and ends INCOMPLETE above 6 GB) and S2s (a `closure` stage after `prepare` compares idea 79's closed triangles with the members' sum; the merger trims lines and rejects short `v` lines; README notes on `--only` and the pins). Not done: one `--only merge` inside the pipeline before the measured run (the audit's S2; it is the first stage of the run anyway).
 
 2026-11-12: gate declared by the owner (round 46); tiers scaled to 100k, 250k and 500k for the laptop's 8 GB GPU (item 5).

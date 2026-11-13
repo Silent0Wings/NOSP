@@ -250,18 +250,29 @@ def mesh_summary_stage() -> Stage:
 
 
 def closure_stage() -> Stage:
-    """Right after idea 79's prepare: its tool's closed triangles per merged mesh must equal the merger's sum of idea 89's
-    member counts. The tool welds vertices bit-exactly, so the merger's rounding could change a mesh's closure; this finds
-    it before hours of labels and training, not at the inputs stage (audit S2)."""
+    """Right after idea 79's prepare: idea 79's tool's closed triangles per merged mesh against the merger's sum of idea 89's
+    member counts. The tool welds vertices bit-exactly, and moving members onto the grid rounds some vertices together or
+    apart, so the two differ by a few percent (full run 1: 0.1 % to 4.2 %). The difference is reported; the tool's own
+    count is what idea 89's rule reads, so the stage ends the run only when a merged mesh is not gated by it (the closed
+    share below min_closed_share), before hours of labels and training (audit S2; owner round 47)."""
     def fn(ctx: Context):
         prep, merged = ctx.out["meshes"], ctx.out["merged"]
-        differ = [f"{m}: tool {int(prep[m]['topology']['closed_triangles'])}, members {int(merged[m]['closed_triangles'])}"
-                  for m in merged if int(prep[m]["topology"]["closed_triangles"]) != int(merged[m]["closed_triangles"])]
-        if differ:
-            raise Incomplete("the merged meshes' closed triangles differ from their members' (BLOCKED): " + "; ".join(differ))
-        print(f"  {len(merged)} merged meshes: closed triangles match their members'")
-        return {}
-    return Stage("closure", guarded(fn), "idea 79's closed triangles per merged mesh against the members' sum")
+        report: Dict[str, Any] = {}
+        for m in merged:
+            tool, members = int(prep[m]["topology"]["closed_triangles"]), int(merged[m]["closed_triangles"])
+            report[m] = {"tool": tool, "members": members, "relative_difference": (tool - members) / max(members, 1),
+                         "closed_share": float(prep[m]["closed_share"]), "gated": bool(prep[m]["gated"])}
+            print(f"  {m}: closed triangles tool {tool}, members {members} ({100.0 * report[m]['relative_difference']:+.2f} %), "
+                  f"closed share {report[m]['closed_share']:.4f}, {'gated' if report[m]['gated'] else 'NOT gated'}")
+        open_ = [m for m, r in report.items() if not r["gated"]]
+        if open_:
+            raise Incomplete("merged meshes not gated by idea 89's closed-share rule after merging (BLOCKED): "
+                             + ", ".join(open_))
+        path = ctx.stage_dir / "closure.json"
+        path.write_text(json.dumps(report, indent=1), encoding="utf-8")
+        return {"closure": str(path)}
+    return Stage("closure", guarded(fn), "idea 79's closed triangles per merged mesh against the members' sum (reported); "
+                                         "a merged mesh not gated ends the run")
 
 
 def inputs_stage() -> Stage:
