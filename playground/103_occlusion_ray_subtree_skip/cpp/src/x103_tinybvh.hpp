@@ -59,6 +59,10 @@ public:
     /// is nonzero. Writes tOut[i] (the hit distance, or a value >= 1e30 on a miss) and primOut[i] (the triangle id, or
     /// kNoPrim on a miss). Returns the number of blocks visited, summed over the rays. The three spans must match in size
     /// (rays and the two outputs) and blockOff must have BlockCount() entries.
+    /// Untimed: the same rays through tinybvh's own BVH8_CPU::Intersect on the full tree (no skip), for the parity check
+    /// of the custom walk (audit S2). Same outputs as Pass.
+    void ReferencePass(std::span<const PrimaryRay> rays, std::span<float> tOut, std::span<std::uint32_t> primOut) const;
+
     [[nodiscard]] std::uint64_t Pass(std::span<const PrimaryRay> rays, std::span<const std::uint8_t> blockOff,
                                      std::span<float> tOut, std::span<std::uint32_t> primOut) const;
 

@@ -1,6 +1,6 @@
 # Plan: ray tracing that skips subtrees the camera's rays will miss (idea 103)
 
-**Plan Status:** PLANNED 2026-11-13. Implementation only (owner, 2026-11-13: "no running, just coding"). The gate in section 2 was declared by the owner in round 50. Backlog: `occlusion-ray-subtree-skip`. Folder: `playground/103_occlusion_ray_subtree_skip/`.
+**Plan Status:** DONE 2026-11-13: BLOCKED (degenerate learned arm on T100k_1; skipping saves nothing). Was PLANNED 2026-11-13. Implementation only (owner, 2026-11-13: "no running, just coding"). The gate in section 2 was declared by the owner in round 50. Backlog: `occlusion-ray-subtree-skip`. Folder: `playground/103_occlusion_ray_subtree_skip/`.
 
 **Source:** the owner's request of 2026-11-13: ideas that use spatial-partition data plus views from the camera to optimise X (occlusion queries, level of detail, ray tracing, draw order, streaming); "same flow, new sub agents, wire the new ideas, no running, just coding".
 
@@ -80,3 +80,38 @@ Worker report (verbatim):
 > **TODO**
 > - `order_seed` is 20261303, not null, so I left it alone.
 > - `run_flow.py` docstring still says "N = 512 rounds" (repeats is 20).
+
+2026-11-13 (main session, round 50): built clean (tinybvh's own C4701 warnings only); self-check passes. Fixed before any run: the flow re-labelled and retrained idea 100's network from scratch; it now reads idea 100's labels, networks and taus (round 50: ideas 101-105 reuse idea 100's); a group's keep probability is now the smallest on its path from the root (idea 100's walk drops a whole subtree), not its leaf's alone; the renderer check is dropped (CPU only; the gate names no renderer); pins filled (idea 96, 95 and 100 states, groups.csv, 63 idea 100 files); tests updated (45 pass). Inherited rules that can drop meshes or stop the run: pin mismatches, no AC power, the free-disk limit, a tier with fewer than 3 meshes, a failed A/A, a missing idea 100 network or label file; none enforces holes (changed hits are reported only).
+
+2026-11-13: pre-run audit (fable, read-only), verbatim:
+
+> **Audit: idea 103 (ray subtree skip)**
+> 
+> Wiring checked against idea 100's `run_flow.py` (labels/trained records, `_rel` to its root), `node_core.Tree/build_tree/camera_features`, `train_nodes.predict_keep`, idea 93 `pooled_core`, idea 87 `split_header` (multi-pair lines OK), idea 79 `mesh_args` / `MarkGroupRemoval` (overwrites every entry, so no accumulation across arms), tinybvh `EmitNode` (padded leaf slots repeat the last real prim, so `MarkBlock` is correct). No CLI/format mismatch found; cost is small (~6 single-thread BVH8 builds + ~125 passes of 4096 rays per view, well under 1 h for all 9 meshes); no GPU memory; no leakage (cap views only reach `predict_keep`).
+> 
+> **S0**
+> - `scripts/run_flow.py:486-492` — degenerate-arm detection is text only. A network that drops most of the scene traces almost nothing, PASSes the gate, and the summary merely prints "fewer than half of the full arm's hits kept". Fix: in `score_stage` (after `per_mesh` is built, ~line 413) raise `Incomplete("BLOCKED: degenerate skip arm ...")` when any mesh has `min(hit_share_vs_full) < 0.9` (or `blocks_off` covering the root), the same way the A/A failure blocks. Holes stay reported only; this guards the arm, not the gate.
+> 
+> **S1**
+> - `scripts/run_flow.py:367-369` — any single `walk_mismatches` ray (float-edge hit/miss between the scalar walk and tinybvh's SIMD `Intersect`, relative t tolerance 1e-4) is a `StepFailed` for the whole mesh. Over 108 x 4096 rays per mesh on merged meshes with shared edges this is a plausible run killer. Fix: treat `walk_mismatches / (views*rays) > 1e-4` as the failure, record the count otherwise.
+> 
+> **S2**
+> - `cpp/src/nosp_x103_ray_skip.cpp:599-600` — order rule: each round is an independent shuffle, so the last arm of round r can be first in round r+1 (idea 80's "no arm twice in a row" is not enforced; the comment on line 22 argues a different property). Fix: reshuffle while `order[0] == previousLast`.
+> - `cpp/src/nosp_x103_ray_skip.cpp:604` — all arms write `tOut`/`timedPrim` shared buffers; fine for fairness, but `sink` only sums visits; keep as is, note it.
+> - `configs/ray_skip.json:9,11-23,38` — `tool100`, `tool100_sha256` (empty), `label_rays`, `hidden`, `learning_rate`, `max_steps`, `patience`, `val_fraction`, `threads`, `hole_budget`, `renderer_required` are unused by the flow; `max_steps` still enters `PARAMS` (`run_flow.py:521,524`) and the resume fingerprint. Remove them, or the `_comment` must say they are inert.
+> 
+> **S3 (stale text; the tests do not assert it, so nothing fails)**
+> - `README.md:37,48,62-66` — "PLANNED ... gate proposed, not confirmed", "Idea 103 trains its own network per seed", "`--width`/`--height`": all false now (network read from idea 100, flags are `--rays`).
+> - `run_all.bat:7-9` — "gate proposed", "idea 100's tool (pinned, for the labels)": the flow never runs idea 100's tool.
+> - `scripts/run_flow.py:5` — "N = 512 rounds per arm" (it is 20).
+> - `configs/ray_skip.json:2` — "_comment" still says "nothing is built or run", "TODO(main session): confirm them" though pins are filled and quick runs happened.
+> - `cpp/src/nosp_x103_ray_skip.cpp:22` — comment misdescribes the order rule (see S2).
+> - `playground/79_view_culled_imposter_buckets/cpp/src/x79_contract.hpp:121` — doc says "any other entry is left unchanged"; the code in `x79_removal.cpp:84` overwrites. Not idea 103's file, but it is what the tool relies on.
+> 
+> Gate text in `ray_core.py:37-44` matches plan section 2 verbatim; `GateSpec` consistent; stages complete; quick mode uses `quick_seeds`; no stubs, no TODO(main session) left in code; no Windows macro collisions (tinybvh isolated in one TU).
+> 
+> READY AFTER FIXES
+
+2026-11-13 (main session, round 51 answers): pre-run audit fixes. S0: the score stage now ends INCOMPLETE ("BLOCKED: degenerate skip arm") when a skip arm removes nothing on a mesh and seed, or keeps fewer than 90 % of the full arm's hits (owner, round 51 item 6). S1: walk_mismatches tolerated up to 1e-4 of the traced rays (float-edge disagreements on shared edges), a missing count is a failure. S2: the timed rounds reshuffle when the first arm would repeat the previous round's last (idea 80's rule across rounds). Rebuilt into build-variants/x103, re-pinned, self-check ok, 45 tests pass. Quick re-run: INCOMPLETE as intended (1 unit); the skip arm removed 8.5 % of the triangles and kept 100 % of the hits, so the guard passes; A/A half-width 1.9 % with 20 code workers running (quick only, never a verdict). Inherited rules that can drop meshes or stop the run: pin mismatches, no AC power, a tier with fewer than 3 meshes, a failed A/A, a missing idea 100 label or network, the walk-parity check, the new degenerate guard; none enforces holes.
+
+2026-11-13, full run: **BLOCKED**. Full run 2026-11-13 INCOMPLETE, recorded BLOCKED (hardware record VALID): the network-must-decide guard fired: on T100k_1 idea 100's seed-1337 network removes nothing (the network idea 100 recorded as keeping every group). No re-run: the networks are idea 100's, so no fix inside this idea can change them. Diagnostic from the same traces (not a verdict): the skip arms removed 25-45 % of the triangles on the other 26 mesh-seeds and kept 100 % of the hits, but per mesh and seed the skip / full trace time was 0.99-1.03 (worst seed per mesh 0.998-1.031): the skipped subtrees are ones the closest-hit walk never entered, so skipping them saves nothing. Per-mesh A/A 0.995-1.015 (T250k_1 1.0149).

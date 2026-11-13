@@ -154,6 +154,7 @@ std::uint64_t TracePass(const Wide& tree, std::span<const PrimaryRay> rays, cons
                 }
             } else {
                 const Node& n = *NodeAt(tree, block);
+                const std::size_t base = sp;
                 for (std::size_t lane = 0; lane < kLanes; ++lane) {
                     if (EmptyLane(n, lane)) continue;
                     const std::uint32_t child = n.child[lane];
@@ -164,6 +165,20 @@ std::uint64_t TracePass(const Wide& tree, std::span<const PrimaryRay> rays, cons
                     stack.block[sp] = child;
                     stack.tmin[sp] = tmin;
                     ++sp;
+                }
+                // Front to back (audit S1): the pushed children sorted by entry distance, the nearest on top of the
+                // stack, so the best hit tightens early as in tinybvh's own BVH8_CPU::Intersect. At most 8, insertion.
+                for (std::size_t i = base + 1; i < sp; ++i) {
+                    const std::uint32_t b = stack.block[i];
+                    const float t = stack.tmin[i];
+                    std::size_t j = i;
+                    while (j > base && stack.tmin[j - 1] < t) {
+                        stack.block[j] = stack.block[j - 1];
+                        stack.tmin[j] = stack.tmin[j - 1];
+                        --j;
+                    }
+                    stack.block[j] = b;
+                    stack.tmin[j] = t;
                 }
             }
             // Pop the nearest entry that is still closer than the best hit so far; stop when none is.
@@ -230,6 +245,20 @@ void WideTree::MarkDisabled(std::span<const std::uint8_t> removeTri, std::span<s
     if (blockOff.size() != BlockCount()) throw std::runtime_error("x103: MarkDisabled needs one byte per block");
     std::fill(blockOff.begin(), blockOff.end(), std::uint8_t{ 0 });
     if (MarkBlock(im.tree, 0, removeTri.data(), blockOff.data())) blockOff[0] = 1;
+}
+
+void WideTree::ReferencePass(std::span<const PrimaryRay> rays, std::span<float> tOut,
+                             std::span<std::uint32_t> primOut) const {
+    if (!impl_) throw std::runtime_error(kNoBuild);
+    for (std::size_t r = 0; r < rays.size(); ++r) {
+        const PrimaryRay& q = rays[r];
+        tinybvh::Ray ray(tinybvh::bvhvec3(q.ox, q.oy, q.oz), tinybvh::bvhvec3(q.dx, q.dy, q.dz));
+        const float tStart = ray.hit.t;
+        impl_->tree.Intersect(ray);
+        const bool hit = ray.hit.t < tStart;
+        tOut[r] = hit ? ray.hit.t : kFar;
+        primOut[r] = hit ? static_cast<std::uint32_t>(ray.hit.prim) : kNoPrim;
+    }
 }
 
 std::uint64_t WideTree::Pass(std::span<const PrimaryRay> rays, std::span<const std::uint8_t> blockOff,

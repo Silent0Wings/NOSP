@@ -63,7 +63,8 @@ GATE_SPEC = GateSpec(
 
 ARM_FULL = "full"
 ARM_FULL_B = "full_b"
-TRACE_COLUMNS = ("view", "arm", "rays", "nodes_visited", "ns_median", "ns_min", "changed_hits")
+TRACE_COLUMNS = ("view", "arm", "rays", "nodes_visited", "ns_median", "ns_min", "changed_hits", "removed_tris",
+                 "blocks_off", "hits")
 _POSITIVE_VALUES = ("ns_median", "ns_min")  # times: finite and above zero; the counts: finite and not negative
 
 
@@ -77,8 +78,8 @@ def arm_names(seeds: Sequence[Any]) -> List[str]:
 
 
 def group_probs(node_keep: Any, tree: Any) -> np.ndarray:
-    """(V, G) float32: each idea 79 group's keep probability, which is the keep probability of the tree leaf that holds the
-    group. `node_keep` is (V, N) over the tree's nodes (idea 100's network output, plan section 3); `tree` is idea 100's
+    """(V, G) float32: each idea 79 group's keep probability: the smallest keep probability on the path from the root to the
+    tree leaf that holds the group (idea 100's walk drops a whole subtree). `node_keep` is (V, N) over the tree's nodes (idea 100's network output, plan section 3); `tree` is idea 100's
     Tree (its left, right and group arrays are read; a leaf has left -1). ValueError for a shape mismatch, a leaf set that
     does not hold each group 0..G-1 once, or a probability outside [0, 1]."""
     kp = np.asarray(node_keep, np.float64)
@@ -91,8 +92,16 @@ def group_probs(node_keep: Any, tree: Any) -> np.ndarray:
     groups = group[leaves]
     if not np.array_equal(np.sort(groups), np.arange(leaves.size)):
         raise ValueError("the tree's leaves do not hold each group 0..G-1 exactly once")
+    # The smallest probability on the leaf's path from the root: idea 100's walk drops a whole subtree at a node below tau,
+    # so a group is kept only when every node above it is (main session, round 50). Nodes are breadth-first, parents first.
+    right = np.asarray(tree.right, np.int64)
+    path = kp.copy()
+    for k in range(n):
+        for c in (left[k], right[k]):
+            if c >= 0:
+                path[:, c] = np.minimum(path[:, c], path[:, k])
     out = np.empty((kp.shape[0], leaves.size), np.float64)
-    out[:, groups] = kp[:, leaves]
+    out[:, groups] = path[:, leaves]
     if not (np.isfinite(out).all() and ((out >= 0.0) & (out <= 1.0)).all()):
         raise ValueError("a group keep probability is not finite or not in [0, 1]")
     return out.astype(np.float32)
@@ -180,7 +189,9 @@ def read_trace_rows(body: Sequence[str]) -> List[Dict[str, Any]]:
         where = f"trace row view {r.get('view')!r} arm {r.get('arm')!r}"
         rows.append({"view": _int(r["view"], where), "arm": r["arm"], "rays": _int(r["rays"], where),
                      "nodes_visited": _int(r["nodes_visited"], where), "ns_median": _float(r["ns_median"], where),
-                     "ns_min": _float(r["ns_min"], where), "changed_hits": _int(r["changed_hits"], where)})
+                     "ns_min": _float(r["ns_min"], where), "changed_hits": _int(r["changed_hits"], where),
+                     "removed_tris": _int(r["removed_tris"], where), "blocks_off": _int(r["blocks_off"], where),
+                     "hits": _int(r["hits"], where)})
     return rows
 
 
@@ -210,7 +221,7 @@ def trace_problems(rows: Sequence[Dict[str, Any]], views: Sequence[int], arms: S
         med, lo = float(r["ns_median"]), float(r["ns_min"])
         if not (np.isfinite(med) and med > 0.0 and np.isfinite(lo) and 0.0 < lo <= med):
             problems.append(f"{where}: times ns_median {med!r} and ns_min {lo!r} are not finite, positive and ordered")
-        if int(r["nodes_visited"]) < 1:
+        if int(r["nodes_visited"]) < 1 and int(r["blocks_off"]) == 0:
             problems.append(f"{where}: {r['nodes_visited']} nodes visited, at least 1 expected")
         if not 0 <= int(r["changed_hits"]) <= int(rays):
             problems.append(f"{where}: {r['changed_hits']} changed hits, outside 0..{rays}")

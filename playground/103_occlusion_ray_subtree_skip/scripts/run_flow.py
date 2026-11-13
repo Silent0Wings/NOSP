@@ -198,8 +198,10 @@ def source_stage() -> Stage:
         run = CFG["source_runs"][ctx.mode]
         state96 = f"{run['root']}/state.json"
         state95 = f"{run['idea95_root']}/state.json"
+        state100 = f"{run['idea100_root']}/state.json"
         pins = {**CFG["pins"], **F96.CFG["pins"], **F95.CFG["pins"], state96: run["state_sha256"],
-                state95: run["idea95_state_sha256"], **run["group_pins"]}
+                state95: run["idea95_state_sha256"], state100: run["idea100_state_sha256"], **run["group_pins"],
+                **run["idea100_pins"]}
         _pin_check(pins)
         st96 = json.loads((fc.REPO / state96).read_text(encoding="utf-8"))["stages"]
         st95 = json.loads((fc.REPO / state95).read_text(encoding="utf-8"))["stages"]
@@ -227,9 +229,14 @@ def source_stage() -> Stage:
                          "unit_radius": float(prep95[m]["unit_radius"]),
                          "groups": (source95_root(ctx) / prep95[m]["dir"] / "groups.csv").relative_to(fc.REPO).as_posix()}
         print(f"  idea 96's {ctx.mode} run: {len(order)} meshes; idea 95's groups.csv pinned for each")
+        st100 = json.loads((fc.REPO / state100).read_text(encoding="utf-8"))["stages"]
+        if not all(k in st100 for k in ("labels", "train")):
+            raise Incomplete(f"idea 100's {ctx.mode} run lacks its labels or train stage")
+        idea100 = {"root": run["idea100_root"], "labels": st100["labels"]["outputs"]["labels"],
+                   "trained": st100["train"]["outputs"]["trained"]}
         return {"meshes": meshes, "order": order, "direction_ids": [int(v) for v in st96["check"]["outputs"]["direction_ids"]],
-                "recorded": st95["costs"]["outputs"]["recorded"]}
-    return Stage("source", guarded(fn), "the pins and idea 96's and idea 95's recorded outputs, read, not re-run")
+                "recorded": st95["costs"]["outputs"]["recorded"], "idea100": idea100}
+    return Stage("source", guarded(fn), "the pins and idea 96's, 95's and 100's recorded outputs, read, not re-run")
 
 
 def tool_stage() -> Stage:
@@ -262,99 +269,63 @@ def tree_stage() -> Stage:
 
 
 def labels_stage() -> Stage:
-    """Idea 100's tool at its pin, --mode labels, on the training poses (idea 79's training split) of each mesh. Each rows
-    file is checked. The labels are the training targets of the node network (idea 100's node_labels)."""
+    """Idea 100's labels of the training poses, read (round 50: ideas 101-105 reuse idea 100's tree, labels and networks);
+    nothing is traced again. The file sizes are checked against this run's trees."""
     def fn(ctx: Context):
         bind(ctx)
-        if not TOOL100.is_file():
-            raise Incomplete(f"{CFG['tool100']} is not built; idea 100's tool gives the labels (build it with "
-                             "playground/100_occlusion_node_pruning/cpp/build_tool.bat)")
-        if not CFG["tool100_sha256"]:
-            raise Incomplete(f"configs/ray_skip.json tool100_sha256 is empty; pin {CFG['tool100']} ({fc.sha256_file(TOOL100)})")
-        if fc.sha256_file(TOOL100) != CFG["tool100_sha256"]:
-            raise fc.StepFailed(f"{CFG['tool100']} is {fc.sha256_file(TOOL100)}, pinned {CFG['tool100_sha256']}")
+        root = fc.REPO / ctx.out["idea100"]["root"]
         labels: Dict[str, Any] = {}
         for m in ctx.out["order"]:
-            info = ctx.out["meshes"][m]
-            G_n = int(ctx.out["trees"][m]["groups"])
-            poses = MS.measured_dir(m) / "poses.csv"
-            folder = ctx.stage_dir / m
-            folder.mkdir(parents=True, exist_ok=True)
-            train_rows = np.asarray(MS.load_mesh(m).train_rows, np.int64).reshape(-1)
-            if train_rows.size == 0:
-                raise Incomplete(f"{m}: no training poses")
-            rows_file = write_rows(folder / "train_rows.txt", train_rows)
-            prefix = folder / "labels_train"
-            fc.run([TOOL100, *info["mesh_args"], "--mode", "labels", "--poses", str(poses), "--view-rows", str(rows_file),
-                    "--rays", str(int(CFG["label_rays"])), "--max-group", str(int(CFG95["max_group"])),
-                    "--fovy", _num(info["fovy"]), "--out", str(prefix)], log=folder / "labels_train.log")
-            vis_path, rows_out = Path(f"{prefix}_visible.bin"), Path(f"{prefix}_rows.txt")
-            if not (vis_path.is_file() and rows_out.is_file()):
-                raise fc.StepFailed(f"{m}: the labels mode wrote no {vis_path.name} or no {rows_out.name}")
-            if vis_path.stat().st_size != train_rows.size * G_n:
-                raise fc.StepFailed(f"{m}: {vis_path.name} is {vis_path.stat().st_size} bytes, expected "
-                                    f"{train_rows.size} x {G_n}")
-            got = [int(x) for x in rows_out.read_text(encoding="utf-8").split()]
-            if got != [int(v) for v in train_rows]:
-                raise fc.StepFailed(f"{m}: {rows_out.name} does not list the training rows in order")
-            labels[m] = {"dir": _rel(ctx, folder), "visible_train": _rel(ctx, vis_path), "rows_train": _rel(ctx, rows_file),
-                         "count_train": int(train_rows.size)}
-            print(f"  {m}: labels on {labels[m]['count_train']} training poses")
+            rec = ctx.out["idea100"]["labels"].get(m)
+            if rec is None:
+                raise Incomplete(f"idea 100's run has no labels for {m}")
+            groups = int(ctx.out["trees"][m]["groups"])
+            rows_file, vis = root / rec["rows_train"], root / rec["visible_train"]
+            count = len(rows_file.read_text(encoding="utf-8").split())
+            if vis.stat().st_size != count * groups:
+                raise fc.StepFailed(f"{m}: idea 100's {vis.name} is {vis.stat().st_size} bytes, expected {count} x {groups}")
+            labels[m] = {"visible_train": vis.relative_to(fc.REPO).as_posix(),
+                         "rows_train": rows_file.relative_to(fc.REPO).as_posix(), "count_train": count}
+            print(f"  {m}: idea 100's labels on {count} training poses")
         return {"labels": labels}
-    return Stage("labels", guarded(fn), "per mesh: visible groups of the training poses, by idea 100's tool (--mode labels)")
-
+    return Stage("labels", guarded(fn), "per mesh: idea 100's labels of the training poses, read")
 
 def train_stage() -> Stage:
-    """Per mesh and seed: idea 100's node network on the labels (train_nodes), tau on the held-out tenth of the training
-    poses (idea 100's choose_tau, its hole budget), and the group keep probabilities of the held-out far cap views, written
-    as raw float32 (views, G) rows for the tool's --probs."""
+    """Per mesh and seed: idea 100's node network and its tau, read (not retrained, round 50), and the group keep
+    probabilities of the held-out far cap views (the walk's rule: a group's probability is the smallest over its path),
+    written as raw float32 (views, G) rows for the tool's --probs, with idea 100's tau for --tau."""
     def fn(ctx: Context):
         bind(ctx)
-        cfg = {"hidden": [int(w) for w in CFG["hidden"]], "learning_rate": float(CFG["learning_rate"]),
-               "max_steps": int(ctx.p["max_steps"]), "patience": int(CFG["patience"]),
-               "val_fraction": float(CFG["val_fraction"]), "threads": int(CFG["threads"])}
-        budget = float(CFG["hole_budget"])
+        root = fc.REPO / ctx.out["idea100"]["root"]
         trained: Dict[str, Any] = {}
         for m in ctx.out["order"]:
-            info, lab = ctx.out["meshes"][m], ctx.out["labels"][m]
+            info = ctx.out["meshes"][m]
             tree, _ = load_tree(ctx.root / ctx.out["trees"][m]["file"])
-            rows = np.asarray([int(v) for v in (ctx.root / lab["rows_train"]).read_text(encoding="utf-8").split()], np.int64)
             poses = read_poses(MS.measured_dir(m) / "poses.csv")
-            feats = N100.camera_features(poses[rows], info["rig_centre"], info["unit_radius"])
-            groups = int(ctx.out["trees"][m]["groups"])
-            visible = np.fromfile(ctx.root / lab["visible_train"], np.uint8).reshape(rows.size, groups).astype(bool)
-            node_lab = N100.node_labels(visible, tree)
             cap = np.asarray(info["cap_far_rows"], np.int64)
             feats_cap = N100.camera_features(poses[cap], info["rig_centre"], info["unit_radius"])
             per_seed: Dict[str, Any] = {}
             for seed in ctx.p["seeds"]:
-                out = ctx.stage_dir / m / f"seed{int(seed)}"
-                res = TN.train_node_net(feats, node_lab, seed=int(seed), cfg=cfg, out_dir=out)
-                _, held = TN.split_holdout(rows.size, int(seed), float(CFG["val_fraction"]))
-                probs = TN.predict_keep(res["onnx"], feats[held])
-                tau = N100.choose_tau(probs, visible[held], tree, budget)
-                keep_cap = TN.predict_keep(res["onnx"], feats_cap)
+                rec = ctx.out["idea100"]["trained"].get(m, {}).get(str(seed))
+                if rec is None:
+                    raise Incomplete(f"idea 100's run has no network for {m} seed {seed}")
+                onnx = root / rec["onnx"]
+                keep_cap = TN.predict_keep(onnx, feats_cap)
                 gp = Q.group_probs(keep_cap, tree)
                 probs_path = ctx.stage_dir / m / f"probs_seed{int(seed)}.f32"
+                probs_path.parent.mkdir(parents=True, exist_ok=True)
                 gp.astype(np.float32).tofile(probs_path)
-                per_seed[str(seed)] = {"onnx": _rel(ctx, Path(res["onnx"])), "tau": float(tau),
-                                       "probs": _rel(ctx, probs_path), "probs_shape": [int(gp.shape[0]), int(gp.shape[1])],
-                                       "first_loss": float(res["first_loss"]), "final_loss": float(res["final_loss"]),
-                                       "val_loss": float(res["val_loss"]), "best_step": int(res["best_step"]),
-                                       "steps_run": int(res["steps_run"]), "parameters": int(res["parameters"]),
-                                       "fit_rows": int(res["fit_rows"]), "held_rows": int(res["held_rows"]),
-                                       "threads": int(res["threads"]), "torch_version": res["torch_version"]}
-                print(f"  {m} seed {seed}: loss {res['first_loss']:.4f} -> {res['final_loss']:.4f}, best step "
-                      f"{res['best_step']} of {res['steps_run']}, tau {tau:.6g}")
+                per_seed[str(seed)] = {"onnx": onnx.relative_to(fc.REPO).as_posix(), "tau": float(rec["tau"]),
+                                       "probs": _rel(ctx, probs_path), "probs_shape": [int(gp.shape[0]), int(gp.shape[1])]}
+                print(f"  {m} seed {seed}: idea 100's network, tau {float(rec['tau']):.6g}")
             trained[m] = per_seed
         return {"trained": trained}
-    return Stage("train", guarded(fn), "per mesh and seed: the node network (ONNX), tau, and the group keep probabilities of "
-                                       "the held-out far cap views")
-
+    return Stage("train", guarded(fn), "per mesh and seed: idea 100's network and tau, read, and the group keep "
+                                       "probabilities of the held-out far cap views")
 
 def timing_stage() -> Stage:
     """Per mesh: idea 103's tool on the held-out far cap views with the arms full, full_b and one skip arm per seed (its
-    --probs and --tau). Header (renderer, power, order rule) and rows checked; a missing or extra row is a StepFailed."""
+    --probs and --tau). Header (power, order rule) and rows checked; a missing or extra row is a StepFailed."""
     def fn(ctx: Context):
         bind(ctx)
         seeds = [int(s) for s in ctx.p["seeds"]]
@@ -387,14 +358,19 @@ def timing_stage() -> Stage:
             if not trace_path.is_file():
                 raise fc.StepFailed(f"{m}: the tool wrote no {trace_path.name} (exit {proc.returncode})")
             header, rows = _read_trace(trace_path)
-            # The tool writes no renderer line (CPU only): this check stays, so the run is INCOMPLETE until the tool says it.
-            renderer = G.renderer_problem(header, CFG["renderer_required"])
-            if renderer:
-                raise Incomplete(f"{m}: {renderer}; the verdict is INCOMPLETE (BLOCKED), the CPU must be the RTX 3080 box")
+            # CPU only: the gate names no renderer (round 50), so the tool's header carries none and none is checked.
             problems = Q.tool_header_problems(header, order_seed=int(CFG["order_seed"]), warmup=int(CFG["warmup"]),
                                               repeats=ctx.p["repeats"], rays_side=int(CFG["rays_side"]),
                                               allow_battery=bool(CFG["allow_battery"]))
             problems += Q.trace_problems(rows, info["cap_far_rows"], arms, RAYS)
+            # Parity (audit S2): the custom walk must find tinybvh's own closest hits on the full tree.
+            # Pre-run audit S1: float-edge disagreements on shared edges are tolerated up to 1e-4 of the rays.
+            mism = header.get("walk_mismatches")
+            if mism is None or not str(mism).isdigit():
+                problems.append(f"the tool's header has no walk_mismatches count ({mism!r})")
+            elif int(mism) > 1e-4 * len(info["cap_far_rows"]) * RAYS:
+                problems.append(f"the custom walk differs from tinybvh's Intersect on {mism} rays of the full tree "
+                                f"(over 1e-4 of {len(info['cap_far_rows']) * RAYS})")
             if problems:
                 raise fc.StepFailed(f"{m}: trace.csv: " + "; ".join(problems))
             timed[m] = {"dir": _rel(ctx, folder), "trace": _rel(ctx, trace_path), "header": dict(header),
@@ -423,16 +399,28 @@ def score_stage() -> Stage:
             info, timed = ctx.out["meshes"][m], ctx.out["timed"][m]
             views, directions = info["cap_far_rows"], np.asarray(info["direction_id"], np.int64)
             header, rows = _read_trace(ctx.root / timed["trace"])
-            renderer = G.renderer_problem(header, CFG["renderer_required"])
-            if renderer:
-                problems.append(f"{m}: {renderer}")
             sums[m] = {a: P.direction_sums(Q.trace_series(rows, a, views, "ns_median"), directions, ids) for a in arms}
             nodes[m] = {a: P.direction_sums(Q.trace_series(rows, a, views, "nodes_visited"), directions, ids) for a in arms}
             per_mesh[m] = {"tier": info["tier"], "triangles": info["triangles"],
                            "worst_seed_ratio": max(float(sums[m][a].sum() / sums[m][Q.ARM_FULL].sum()) for a in skips),
                            "ns_mean_full": float(Q.trace_series(rows, Q.ARM_FULL, views).mean()),
                            "ns_mean_skip": {a: float(Q.trace_series(rows, a, views).mean()) for a in skips},
-                           "hole_share": {a: Q.hole_share(rows, a, views) for a in arms}}
+                           "hole_share": {a: Q.hole_share(rows, a, views) for a in arms},
+                           # What each skip arm did (audit S1): removed triangles, skipped blocks, hits kept.
+                           "removed_share": {a: float(Q.trace_series(rows, a, views, "removed_tris").mean())
+                                             / float(info["triangles"]) for a in skips},
+                           "blocks_off_mean": {a: float(Q.trace_series(rows, a, views, "blocks_off").mean())
+                                               for a in skips},
+                           "hit_share_vs_full": {a: float(Q.trace_series(rows, a, views, "hits").sum())
+                                                 / max(1.0, float(Q.trace_series(rows, Q.ARM_FULL, views, "hits").sum()))
+                                                 for a in skips}}
+        # The network must decide something (owner, round 51; pre-run audit S0): INCOMPLETE, never a verdict, when a
+        # skip arm skips nothing on a mesh, or keeps fewer than 90 % of the full arm's hits (fast for a wrong reason).
+        degenerate = [f"{m} {a}: removes nothing" for m, s in per_mesh.items() for a in skips if s["removed_share"][a] == 0.0]
+        degenerate += [f"{m} {a}: keeps {s['hit_share_vs_full'][a]:.3f} of the full arm's hits (< 0.9)"
+                       for m, s in per_mesh.items() for a in skips if s["hit_share_vs_full"][a] < 0.9]
+        if degenerate:
+            raise Incomplete("BLOCKED: degenerate skip arm (the network decided nothing useful): " + "; ".join(degenerate))
         draws = K.split_bootstrap_draws(len(ids), BAR.CI_RESAMPLES, BAR.CI_SEED)
         level = BAR.CI_LEVEL
 
@@ -499,17 +487,26 @@ def summary_stage() -> Stage:
             lines.append(f"| {unit} | {_f(u['reported']['nodes_visited_vs_full']['median'])} |")
         lines += ["", "## Per mesh (reported, never gated)", "",
                   "| mesh | tier | triangles | skip / full (worst seed) | full ns per view (mean) | hole share, full | "
-                  "hole share, worst skip seed |", "|---|---|---:|---:|---:|---:|---:|"]
+                  "hole share, worst skip seed | removed triangles (share, worst seed) | skip hits / full hits (lowest) |",
+                  "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
         for m, s in per_mesh.items():
             worst_hole = max(s["hole_share"][a] for a in s["ns_mean_skip"])
             lines.append(f"| {m} | {s['tier']} | {s['triangles']} | {_f(s['worst_seed_ratio'])} | {s['ns_mean_full']:.1f} | "
-                         f"{s['hole_share'][Q.ARM_FULL]:.5f} | {worst_hole:.5f} |")
+                         f"{s['hole_share'][Q.ARM_FULL]:.5f} | {worst_hole:.5f} | {min(s['removed_share'].values()):.4f} | "
+                         f"{min(s['hit_share_vs_full'].values()):.4f} |")
+        # Degenerate arms (audit S1; idea 101's lesson): a skip arm that removes nothing cannot be faster, and one that
+        # loses most hits is fast for a wrong reason. Either is stated beside the decision; the gate itself is unchanged.
+        nothing = [m for m, s in per_mesh.items() if max(s["removed_share"].values()) == 0.0]
+        lost = [m for m, s in per_mesh.items() if min(s["hit_share_vs_full"].values()) < 0.5]
+        lines += ["", "Degenerate arms: " + ("none" if not (nothing or lost) else
+                  (f"no triangle removed on {nothing}; " if nothing else "") +
+                  (f"fewer than half of the full arm's hits kept on {lost} (fast for a wrong reason)" if lost else ""))]
         lines += ["", "## What this does not say", "",
                   "- The walk is one thread on the CPU, the rays are one 64 x 64 grid per view; a real frame traces more "
                   "rays, and its other work is not timed.",
                   "- The network sees only the camera position; a moving object or a changed mesh needs new labels and training.",
                   "- The skip is taken per BVH8 node from the groups' keep probabilities; the tree of idea 100 is not the BVH.",
-                  "- One machine (the RTX 3080 box, as the plan's power and renderer checks require), hot caches.",
+                  "- One machine (the RTX 3080 laptop's CPU, single thread), hot caches.",
                   "- Holes are reported as raw data, not a caveat (owner round 45).",
                   f"- Quick runs use idea 96's quick pair, one seed and {CFG['quick_repeats']} timed rounds, and are "
                   "never a verdict.", ""]
@@ -524,7 +521,9 @@ PARAMS = Params(
     # The digests of every pinned file are part of the params, so a resumed run cannot skip `source` onto changed files.
     common=dict(config=CFG, config95=CFG95, config96=F96.CFG,
                 pinned_sha256={rel: (fc.sha256_file(fc.REPO / rel) if (fc.REPO / rel).is_file() else "")
-                               for rel in [*CFG["pins"], CFG["tool"], CFG["tool100"],
+                               for rel in [*CFG["pins"], CFG["tool"],
+                                           *(f"{r['idea100_root']}/state.json" for r in CFG["source_runs"].values()),
+                                           *(k for r in CFG["source_runs"].values() for k in r["idea100_pins"]),
                                            *(f"{r['root']}/state.json" for r in CFG["source_runs"].values()),
                                            *(f"{r['idea95_root']}/state.json" for r in CFG["source_runs"].values()),
                                            *(k for r in CFG["source_runs"].values() for k in r["group_pins"])]}),
