@@ -30,16 +30,16 @@ from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
 
 # The sentence of plan section 2, verbatim (one string, split across literals only for line length). PROPOSED: the owner
 # confirms or changes it by multiple choice before any run.
-GATE = ("for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout at "
-        "distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum "
-        "over views of the GPU plus CPU time of the occlusion pass (a depth pre-pass of the previous view's visible groups, then "
-        "one GL_ANY_SAMPLES_PASSED query per tested node box, read back level by level, then the kept groups drawn) with the "
-        "learned skip (nodes with keep_prob above tau_hi taken as visible and below tau_lo as hidden, not queried) / the same "
-        "pass querying every node the walk reaches < 1, and the upper end of its 95 % bootstrap CI over whole directions "
-        "(10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control "
-        "(the full query pass timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else "
-        "INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the RTX 3080. "
-        "Holes (visible groups taken as hidden) are reported only.")
+GATE = ("for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-out far cap views, taking each"
+        " mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the GPU plus CPU "
+        "time of the occlusion pass (a depth pre-pass of the previous view's visible groups, then one "
+        'GL_ANY_SAMPLES_PASSED query per tested node box, read back level by level, then the kept groups drawn) with '
+        'the learned skip (nodes with keep_prob above tau_hi taken as visible and below tau_lo as hidden, not queried) '
+        '/ the same pass querying every node the walk reaches < 1, and the upper end of its 95 % bootstrap CI over '
+        "whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, "
+        'a pooled A/A control (the full query pass timed twice) must have a CI half-width of at most 0.5 % and a ratio '
+        'within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes or '
+        'the renderer is not the RTX 3080. Holes (visible groups taken as hidden) are reported only.')
 DECLARED = ("Gate declared 2026-11-13 by the owner in the goal (round 50), before any run "
             "(plan_occlusion_query_skip.md section 2)")
 
@@ -160,7 +160,9 @@ def choose_band(probs: Any, labels: Any, tree: Any, *, drop_budget: float = 0.00
 
     tau_lo = _largest_ok(cands_lo, lambda t: drop_share(t) <= float(drop_budget))
     tau_hi = _smallest_ok(cands_hi, lambda t: rise_share(t) <= float(rise_budget))
-    return tau_lo, max(tau_hi, tau_lo)
+    # A crossed band (tau_hi below tau_lo) lowers tau_lo to tau_hi: the drop share only falls as tau_lo falls, so both
+    # budgets still hold (audit S2; raising tau_hi instead would keep hidden nodes unqueried past the rise budget).
+    return min(tau_lo, tau_hi), tau_hi
 
 
 def reached_groups(probs: Any, tau_lo: float, tree: Any) -> np.ndarray:

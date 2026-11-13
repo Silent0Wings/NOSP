@@ -54,8 +54,8 @@ class TestGate(unittest.TestCase):
     def test_holes_reported_only(self):
         self.assertIn("Holes (visible groups taken as hidden) are reported only.", Q.GATE)
 
-    def test_declared_as_proposed(self):
-        self.assertTrue(Q.DECLARED.startswith("PROPOSED 2026-11-13, not yet confirmed by the owner"))
+    def test_declared_in_round_50(self):
+        self.assertIn("round 50", Q.DECLARED)
 
 
 class TestArguments(unittest.TestCase):
@@ -83,9 +83,10 @@ class TestChooseBand(unittest.TestCase):
 
     def test_budgets_are_respected(self):
         lo, hi = Q.choose_band(self.PROBS, self.VIS, TREE2, drop_budget=0.2, rise_budget=0.34)
-        self.assertAlmostEqual(lo, 0.7)  # one of the five visible nodes (0.2) falls below 0.7
-        # tau_hi is 0.1 (only the hidden 0.3 rises above it), raised to tau_lo so the band is ordered.
-        self.assertAlmostEqual(hi, 0.7)
+        # tau_lo would be 0.7 and tau_hi 0.1 (only the hidden 0.3 rises above it): the crossed band lowers tau_lo to 0.1,
+        # so both budgets hold (audit S2)
+        self.assertAlmostEqual(lo, 0.1)
+        self.assertAlmostEqual(hi, 0.1)
 
     def test_band_is_ordered(self):
         lo, hi = Q.choose_band(self.PROBS, self.VIS, TREE2)
@@ -154,9 +155,13 @@ class TestConfig(unittest.TestCase):
         self.assertEqual(CFG["quick_seeds"], [1337])
         self.assertEqual((CFG["drop_budget"], CFG["rise_budget"]), (0.001, 0.01))
 
-    def test_tool_and_pins_not_yet_recorded(self):
-        self.assertEqual(CFG["tool_sha256"], "")
-        self.assertEqual(CFG["pins"], {})
+    def test_tool_and_source_pins_recorded(self):
+        import hashlib
+        self.assertEqual(hashlib.sha256((REPO / CFG["tool"]).read_bytes()).hexdigest(), CFG["tool_sha256"])
+        for run in CFG["source_runs"].values():
+            for rel, want in {**run["group_pins"], **run["idea100_pins"]}.items():
+                with self.subTest(rel=rel):
+                    self.assertEqual(hashlib.sha256((REPO / rel).read_bytes()).hexdigest(), want)
 
     def test_source_runs_name_three_idea_roots(self):
         for mode in ("full", "quick"):

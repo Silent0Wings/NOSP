@@ -62,6 +62,7 @@ NOSP asks whether knowing where the camera is can make a spatial partition cheap
 | 98 | Idea 96's question on one real model (an Objaverse scan of 290k triangles; round 49) | **PASS** (2026-11-13): net / back-face 0.9595 (4 % faster), CI upper 0.962, A/A 1.0002 |
 | 99 | Idea 79's network run live with an onion cache on moving-camera paths (round 50) | **FAIL** (2026-11-13): a frame costs about 17x the full mesh's draw; cache misses (6 % of frames) cost 5-28 ms each on the CPU |
 | 100 | A network maps the camera position to keep or drop per node of a tree over idea 79's groups (round 50) | **PASS** (2026-11-13): 3 %, 10 %, 18 % faster than exact back-face culling at the camera point at 100k, 250k, 500k triangles |
+| 101 | Learned skipping of GPU occlusion queries over idea 100's tree (round 50) | **PASS by the gate, unearned** (2026-11-13): the learned arm skipped every query and drew the whole mesh, which cost 45-57 % of querying every node; the network did not decide anything (tool keeps a kept node's whole subtree) |
 
 ## 4. What is open
 

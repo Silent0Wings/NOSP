@@ -313,7 +313,10 @@ def train_stage() -> Stage:
     idea 100's trainer, the same seed) scored, and tau_lo and tau_hi chosen by query_core.choose_band on those poses."""
     def fn(ctx: Context):
         bind(ctx)
-        val = float(CFG["calibration_val_fraction"])
+        # Idea 100's split fraction (its pinned config) and its far-shell filter, so the band is calibrated on idea
+        # 100's own calibration poses, never on rows its network was fit on (audit S2).
+        cfg100 = json.loads((fc.REPO / CFG["idea100_config"]).read_text(encoding="utf-8"))
+        val = float(cfg100["val_fraction"])
         bands: Dict[str, Any] = {}
         for m in ctx.out["order"]:
             info, rec = ctx.out["meshes"][m], ctx.out["idea100"][m]
@@ -326,10 +329,14 @@ def train_stage() -> Stage:
             bands[m] = {}
             for s in ctx.p["seeds"]:
                 _, held = TN.split_holdout(rows.size, int(s), val)
+                far = np.isin(np.asarray(MS.load_mesh(m).shell_id)[rows[held]], np.asarray(CFG95["far_shell_indices"]))
+                if far.any():
+                    held = held[far]
                 probs = TN.predict_keep(fc.REPO / rec["seeds"][str(s)]["onnx"], feats[held])
                 lo, hi = Q.choose_band(probs, node_vis[held], tree, drop_budget=float(CFG["drop_budget"]),
                                        rise_budget=float(CFG["rise_budget"]))
                 bands[m][str(s)] = {"tau_lo": float(lo), "tau_hi": float(hi), "calibration_rows": int(held.size),
+                                    "band_collapsed": bool(lo >= hi),
                                     "visible_node_share": float(node_vis[held].mean())}
                 print(f"  {m} seed {s}: tau_lo {lo:.6g}, tau_hi {hi:.6g} on {held.size} calibration poses")
         return {"bands": bands}

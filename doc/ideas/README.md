@@ -10,12 +10,12 @@ This index covers all 120 ideas. Project overview: [root README](../../README.md
 
 | Status | Ideas |
 |---|---|
-| PASS | 25 |
+| PASS | 26 |
 | FAIL | 67 |
 | INCOMPLETE | 8 |
-| NOT RUN | 20 |
+| NOT RUN | 19 |
 
-**0 of the 100 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 101 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -173,7 +173,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 98 | [occlusion_real_model](../../playground/98_occlusion_real_model/README.md) | Idea 96's GPU question on one real model: an Objaverse scan of 290k triangles, idea 95's recipe and idea 92's draw. | **PASS** (1/1 units) | not checked | [folder](../../playground/98_occlusion_real_model/) | [plan](../../.ignore/implementation/plan_occlusion_real_model.md) |
 | 99 | [occlusion_live_onion_cache](../../playground/99_occlusion_live_onion_cache/README.md) | Idea 79's network run live for a ball around a freely moving camera, answers kept in an onion cache; frame cost against the full mesh. | **FAIL** (0/3 units) | not checked | [folder](../../playground/99_occlusion_live_onion_cache/) | [plan](../../.ignore/implementation/plan_occlusion_live_onion_cache.md) |
 | 10 | [_occlusion_node_pruning](../../playground/100_occlusion_node_pruning/README.md) | A network maps the camera position to keep or drop per node of a tree over idea 79's groups; a dropped node removes its subtree. | **PASS** (3/3 units) | not checked | [folder](../../playground/100_occlusion_node_pruning/) | [plan](../../.ignore/implementation/plan_occlusion_node_pruning.md) |
-| 10 | [_occlusion_query_skip](../../playground/101_occlusion_query_skip/README.md) | Learned skipping of GPU occlusion queries. | Not run | not checked | [folder](../../playground/101_occlusion_query_skip/) | [plan](../../.ignore/implementation/plan_occlusion_query_skip.md) |
+| 10 | [_occlusion_query_skip](../../playground/101_occlusion_query_skip/README.md) | Learned skipping of GPU occlusion queries. | **PASS** (3/3 units) | not checked | [folder](../../playground/101_occlusion_query_skip/) | [plan](../../.ignore/implementation/plan_occlusion_query_skip.md) |
 | 10 | [_occlusion_node_lod](../../playground/102_occlusion_node_lod/README.md) | A level of detail per tree node from the camera position. | Not run | not checked | [folder](../../playground/102_occlusion_node_lod/) | [plan](../../.ignore/implementation/plan_occlusion_node_lod.md) |
 | 10 | [_occlusion_ray_subtree_skip](../../playground/103_occlusion_ray_subtree_skip/README.md) | Ray tracing that skips subtrees the camera's rays will miss. | Not run | not checked | [folder](../../playground/103_occlusion_ray_subtree_skip/) | [plan](../../.ignore/implementation/plan_occlusion_ray_subtree_skip.md) |
 | 10 | [_occlusion_draw_order](../../playground/104_occlusion_draw_order/README.md) | A learned draw order for early depth rejection. | Not run | not checked | [folder](../../playground/104_occlusion_draw_order/) | [plan](../../.ignore/implementation/plan_occlusion_draw_order.md) |

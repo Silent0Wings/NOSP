@@ -842,6 +842,8 @@ int Run(const Args& a, std::span<const Triangle> tris) {
     }
 
     std::mt19937 orderRng(a.orderSeed);
+    std::size_t lastUnit = std::numeric_limits<std::size_t>::max(); // the arm timed last, across rounds and views
+    std::uint64_t adjacent = 0;                                      // arms timed twice in a row (kept at 0)
     std::vector<QueryRow> queryRows;
     queryRows.reserve(rows.size() * arms.size());
     std::vector<std::size_t> keys(arms.size());
@@ -862,7 +864,14 @@ int Run(const Args& a, std::span<const Triangle> tris) {
 
         for (std::uint32_t rd = 0; rd < rounds; ++rd) {
             std::vector<std::size_t> order(arms.size());
+            // Idea 80's rule: the first arm of a round never repeats the last of the previous round, across views too
+            // (main session; a plain shuffle let one arm be timed twice in a row).
             ShuffleIndices(orderRng, order);
+            for (int tries = 0; arms.size() > 1 && order[0] == lastUnit && tries < 1000; ++tries) {
+                ShuffleIndices(orderRng, order);
+            }
+            if (order[0] == lastUnit) ++adjacent;
+            lastUnit = order.back();
             for (std::size_t k = 0; k < order.size(); ++k) {
                 const std::size_t u = order[k];
                 ArmRun& arm = arms[u];
@@ -917,7 +926,8 @@ int Run(const Args& a, std::span<const Triangle> tris) {
     std::snprintf(buf, sizeof buf, "# power_start=%d power_end=%d allow_battery=%d\n", powerStart, powerEnd,
                   a.allowBattery ? 1 : 0);
     csv += buf;
-    std::snprintf(buf, sizeof buf, "# order_seed=%u\n", a.orderSeed);
+    std::snprintf(buf, sizeof buf, "# order_seed=%u\n# adjacent_same_mesh=%llu\n", a.orderSeed,
+                  static_cast<unsigned long long>(adjacent));
     csv += buf;
     std::snprintf(buf, sizeof buf, "# warmup=%u repeats=%u\n", a.warmup, a.repeats);
     csv += buf;
