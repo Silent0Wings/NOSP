@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 95 ended BLOCKED because idea 89's back-face hole rule demoted 2 of its 9 merged meshes. This idea reads idea 95's finished run (merged meshes, datasets, trained masks, all pinned), draws all 9 with idea 92's tool on the RTX 3080, and decides per size tier (about 100k, 250k and 500k triangles) on the median of each mesh's worst-seed network / exact back-face GPU time with idea 93's joint whole-direction CI and a pooled A/A control per tier.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (3/3 units, full run 2026-11-13).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the exact back-face kept mesh of the same entry, drawn in the same rounds on the same cap views, with the two draws of one mesh never back to back, each timer query holding N = 512 draws (idea 92's tool).
 
-Note: Declared by the owner on 2026-11-13 (owner_decisions.md, round 48, multiple choice) before any code or run. Idea 95's counted-cost summary and idea 93's per-mesh figures were seen before this gate.
+Note: Declared by the owner on 2026-11-13 (owner_decisions.md, round 48, multiple choice) before any code or run. Idea 95's counted-cost summary and idea 93's per-mesh figures were seen before this gate. Full run 2026-11-13 PASS (hardware record VALID): pooled network / exact back-face GPU time 0.479 (CI upper 0.486) at T100k, 0.690 (0.700) at T250k, 0.664 (0.670) at T500k; pooled A/A 0.9998-1.0001, half-width at most 0.06 %. Idea 89's worst-view hole shares of the network arm 1.0-3.1 %, reported only.
 
 - **Folder:** [`playground/96_occlusion_size_tiers_all_meshes/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** built 2026-11-13, run started (owner round 48).
+**Status:** PASS (full run 2026-11-13, hardware record VALID): pooled network / exact back-face GPU time 0.479 (CI upper 0.486) at T100k, 0.690 (0.700) at T250k, 0.664 (0.670) at T500k; pooled A/A 0.9998-1.0001, half-width at most 0.06 %. Idea 89's worst-view hole shares of the network arm 1.0-3.1 %, reported only. Owner round 48.
 
 Plan: `.ignore/implementation/plan_occlusion_size_tiers_all_meshes.md` (gate declared 2026-11-13, owner round 48, before any code or run).
 
