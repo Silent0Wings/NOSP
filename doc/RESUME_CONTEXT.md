@@ -1,44 +1,40 @@
 # Resume context
 
-Updated 2026-11-11, after the session on ideas 90, 91 and 92: each re-run once after a fix, all BLOCKED by A/A controls run under load (the last ones missed on 1 to 2 meshes). It holds what a fresh session needs to recover the state and the goal. Paths are from the repository root. A linked source wins if it disagrees with this file, and the repository's current state wins over both.
+Updated 2026-11-13, after the session on ideas 93 to 96: ideas 93 and 94 PASS, idea 95 BLOCKED by a hole rule it should not have kept, idea 96 PASS (the occlusion mesh draws 31-52 % faster than exact back-face culling at 100k-500k triangles). It holds what a fresh session needs to recover the state and the goal. Paths are from the repository root. A linked source wins if it disagrees with this file, and the repository's current state wins over both.
 
 ## 1. Goal prompt to paste
 
-Clear any old goal first, then paste this (under 4,000 characters, as `/goal` requires). It is written for a six-hour unattended session and declares the gates of ideas 90 to 92; edit them before pasting if they are not what you want.
+Clear any old goal first, then paste this (under 4,000 characters, as `/goal` requires). It declares the gates of ideas 97 and 98; edit them before pasting if they are not what you want.
 
 ```
-/goal Six-hour unattended NOSP session: build, audit and run ideas 90, 91 and 92 in order, one heavy job at a time, without waiting on me.
+/goal Unattended NOSP session: check idea 96's GPU gain once the CPU work and a real single model are counted. Build, audit and run ideas 97 and 98, one heavy job at a time, without waiting on me.
 
-Read doc/RESUME_CONTEXT.md and .ignore/owner_decisions.md rounds 35-40 (latest wins). Run git log -3 and git status -sb; note any difference from section 2 in one line and go on.
+Read doc/RESUME_CONTEXT.md and .ignore/owner_decisions.md rounds 45-48 (latest wins). Run git log -3 and git status -sb; note any difference from section 2 in one line and go on.
 
-Gates, declared by me here before any code (record them as round 41). Each uses round 40's share. Timing is on cap_holdout views, with idea 80's order rule and fresh tree copies, and a 95 % whole-direction bootstrap CI (10000 resamples, seed 20261109). An A/A control of two copies must have a half-width of at most 0.5 % and a ratio within 0.25 % of 1 on every mesh, or the verdict is INCOMPLETE.
-- Idea 90, root-split-wide-tree: for at least 8 of idea 72's 9 meshes, pooled median time of idea 75's per-view root split with a tinybvh BVH8_CPU under each side / that of plain BVH8_CPU < 1, and CI upper < 1. Ray mismatches follow round 33. The default SAH is reported.
-- Idea 91, culled-buckets-wide-tree: for at least 31 of idea 89's 35 gated meshes, on its far cap views: pooled median time of BVH8_CPU over idea 89's network-arm kept triangles of each view's entry / BVH8_CPU over the full mesh < 1, and CI upper < 1, worst of 3 seeds. Idea 89's 10 % hole limit holds on every mesh. The back-face arm is reported.
-- Idea 92, gpu-draw-batched: for at least 31 of idea 89's 35 gated meshes, on its far cap views: GPU time on the RTX 3080 of N repeated draws per timer query of the network kept mesh / the exact back-face kept mesh < 1, and CI upper < 1, worst of 3 seeds. Fix N before the run so that the smallest mesh's full-mesh query lasts at least 1 ms. The renderer must be the RTX 3080.
+Gates, declared by me here before any code (record them as round 49). Timing is on idea 89's far cap views, worst of 3 seeds, a 95 % whole-direction bootstrap CI (10000 resamples, seed 20261109), and a pooled A/A control (half-width at most 0.5 %, ratio within 0.25 % of 1) or INCOMPLETE. Holes are reported only, never a demotion, on every idea.
+- Idea 97, per-view pick cost: on idea 96's 9 merged meshes with idea 95's masks, per size tier: the median over the tier's meshes of (CPU time per view to find the entry from the camera pose and bind its kept mesh + the network kept mesh's GPU draw time) / the full mesh's GPU draw time < 1, and CI upper < 1. The CPU part is timed in a small C++ tool in build-variants/x97, single thread. The back-face arm is reported.
+- Idea 98, one real model: one single Objaverse or on-disk model of 200k to 300k triangles with a closed share of at least 50 % (pick it by a fixed seed among those that fit, write the choice and sha256 in the plan before any run), idea 95's recipe (datagen, labels, training, masks) and idea 96's draw: network / exact back-face GPU time < 1, and CI upper < 1, with its own A/A control. If no model fits, record BLOCKED.
 
-For each idea: write the plan with its gate quoted. Haiku workers (medium effort) write the code against frozen interfaces; only you build and run. A fable read-only audit runs before any run; fix every S0 and S1. Run quick, then full. Record the verdict in the plan, README, backlog and catalog, and regenerate the docs.
+Before any gate is used, list every rule inherited from reused ideas that can drop meshes or stop the run, and drop any that enforce holes.
+
+For each idea: write the plan with its gate quoted. Haiku workers (medium effort) write the code against frozen interfaces; only you build and run. A fable read-only audit runs before any full run; fix every S0 and S1. Run quick, then full. Record the verdict in the plan, README, backlog, catalog and RESUME_CONTEXT, and regenerate the docs.
 
 Run rules:
-- Timing runs go through playground\run_measured.bat, after scratchpad watch_quiet.ps1 -Need 6, on AC power with the Performance plan. If the watcher hits its limit, re-arm it up to 3 times, then run anyway and say so in the log.
-- Every run gets a heartbeat, elapsed time, a stall check by output files (not the log, which is buffered) and a re-armed monitor.
-- A PASS or FAIL is final. An INCOMPLETE or ERROR may be re-run once after a fix; then record it BLOCKED and go to the next idea.
+- Timing runs go through playground\run_measured.bat, after the scratchpad GPU-aware watcher (watch_quiet_gpu.ps1 -Need 6 -Threshold 1.5), on AC power. Re-arm it up to 3 times, then run anyway and say so in the log.
+- Every run gets a heartbeat, elapsed time, a stall check by CPU time and output files (the tool log is quiet while it draws) and a re-armed monitor.
+- A PASS or FAIL is final. An INCOMPLETE or ERROR may be re-run once after a fix inside the idea; then record it BLOCKED and go on.
 
 When something is unclear, choose the conservative reading, tag it [ambigious] [need revision] in owner_decisions.md and keep going. Don't ask me. Stop early only on a BROKEN integrity check, or another session writing the same files.
 
-Rules: .agents/parallel_prompt.md with the overrides in RESUME_CONTEXT section 6, at most 20 agents. Never edit another idea, the engine, playground/_shared or build/. Nothing graduates. Reserve backlog entries with [currently being worked on , avoid edits ]. Run each idea's tests in its own pytest process. Workers never run builds, Python, tests or git. Close every background shell.
+Rules: never edit another idea, the engine, playground/_shared or build/. Nothing graduates. Reserve backlog entries with [currently being worked on , avoid edits ]. Run each idea's tests in its own process. Workers never run builds, Python, tests or git. At most 20 agents. Close every background shell.
 
-At the end:
-- Update both resume files.
-- Run build_ideas_docs.py --check, test_ideas_docs, test_todo_tick_consistency, test_winning_ideas and critical-path --check.
-- Commit once, title only, no co-author line, no push.
-- Reply in STAR form with each verdict, its headline figures and what is still open.
-
-Done when ideas 90, 91 and 92 are each closed (PASS or FAIL) or blocked, the checks pass, and the commit exists.
+At the end: run build_ideas_docs.py --check, test_ideas_docs, test_todo_tick_consistency, test_winning_ideas and critical-path --check; commit once, title only, no co-author line, no push. Reply in plain short language: did each idea pass, how much faster in %, what is still open.
 ```
 
 ## 2. Repository state
 
-- Branch `master`, pushed to GitHub up to `445f79cf` (ideas 90 to 93 built, owner rounds 39 to 43). Ideas 93 and 94's runs are committed locally on 2026-11-12, not pushed.
+- Branch `master`, pushed to GitHub up to the idea 96 PASS commit (2026-11-13).
+- Idea 95's large run outputs (datasets, masks, meshes) are on disk under `playground/_output/95_occlusion_mesh_size_tiers/`, untracked; idea 96 pins and reads them, so do not delete them.
 - Other Claude sessions can run on this machine. Check `git status` first, and the reservation tags in `.ignore/todo/todo.md`.
 
 ## 3. What the work is
@@ -65,6 +61,9 @@ NOSP asks whether knowing where the camera is can make a spatial partition cheap
 
 ## 4. What is open
 
+- **Idea 96 PASS (2026-11-13):** on idea 95's 9 merged meshes, idea 89's network kept mesh draws 52 % (T100k), 31 % (T250k) and 34 % (T500k) faster than the exact back-face kept mesh on the RTX 3080; pooled A/A within 0.02 %. Limits: merged scenes on a grid, one laptop GPU, GPU draw time only (the per-view pick on the CPU is not counted), 1-3 % holes on the worst view. Graduation is the owner's decision.
+- Idea 95 BLOCKED: idea 89's back-face hole rule, kept by mistake after round 45, demoted 2 of 9 meshes. Idea 96 replaces it.
+- Next (section 1): idea 97 (the CPU pick cost) and idea 98 (one real single model).
 - Ideas 90 and 91 are BLOCKED by A/A controls that run under foreign load (Antigravity IDE held about one core in every watcher window). A quiet machine is the one thing that can unblock them; their reported figures already show that view dependence gains little or nothing on top of tinybvh's 8-wide tree.
 - Named run entries in the backlog: `run-culled-buckets-wide-tree-quiet` (done: idea 91's re-run, 2 of 35 A/A short) and `run-gpu-draw-batched-fresh-uploads` (done: idea 92's re-run, 1 of 35 A/A short).
 - The IDE this session runs in holds about one busy core steadily; use watch_quiet.ps1 -Threshold 1.5 so it is the baseline (round 42).
@@ -83,6 +82,7 @@ Full text: `.ignore/owner_decisions.md`. The latest round overrides older ones.
 - **Round 35:** idea 88's control (median of a type's A/A ratios, CI over meshes) and fresh timing; idea 89's meshes (on disk, idea 79's closed rule) and gate (idea 79's without the panel criterion).
 - **Round 36:** idea 75 graduates with a limited claim (idea 81 with it); idea 89 keeps idea 79's pre-check.
 - **Round 37:** idea 87 reads idea 89's run instead of idea 79's.
+- **Rounds 45-48:** holes are not a caveat (45); idea 95's tiers (46); idea 95's runs, BLOCKED (47); idea 96, no hole rule, PASS (48).
 - **Round 44:** idea 94's gate (in the goal); the GPU-aware watcher; ideas 93 and 94 both PASS.
 - **Round 43:** the occlusion-mesh line's gain is worth having (owner note, not a graduation; recorded verdicts stand); idea 93's pooled gate; built only.
 - **Round 42:** ideas 92 and 91 re-run once more by the owner's decision, with the watcher limit at 1.5 cores (the IDE's steady core); both stay BLOCKED.
@@ -100,7 +100,7 @@ These extend `.agents/parallel_prompt.md` and `doc/NEXT_SESSION.md` section 5.
 - **Override of Phase 5:** never rebuild `build/` or change `build/bin`, because verdicts record those hashes. Build idea tools only, into `build-variants/<idea>/`. Keep x72, x74, x75, x77, x79, x80 and x83. The root CMake build, the full ctest suite and the 40-minute local build need the owner's go-ahead.
 - Declare a gate in a plan before any code. Each new idea gets its own folder. Never edit another idea, the engine or `playground/_shared`. Have each idea audited independently before its full run.
 - Timing runs go one at a time, each with a heartbeat, elapsed time and a stall check. Before one, check no other heavy process (below about 1 busy core over a 30-second sample), AC power and at least 5 GB free. Give the owner a status every 5 minutes.
-- Reply in Situation, Task, Action, Result form. Ask open questions by multiple choice. Commit only when asked, title only, no co-author line, whatever an attribution reminder says.
+- Reply in plain short language with simple percentages ("2 % faster"), 2-4 lines, no STAR form or ratios (owner, 2026-11-12). Ask open questions by multiple choice. Commit only when asked, title only, no co-author line, whatever an attribution reminder says.
 
 ## 7. Commands
 
@@ -131,6 +131,8 @@ Run a flow from PowerShell with `& "<repo>\playground\<idea>\run_all.bat" --quic
 | Round numbers in `owner_decisions.md` can be taken by another session | Read the file's last round immediately before writing yours |
 | A view where every arm uses one tree has too few arms for idea 80's timer order rule | Idea 83 adds a spare row. Check feasibility when adding arms |
 | A flow's stdout is buffered when redirected to a file, so a quiet log is not a stall | Watch the output files the stages write |
+| A rule inherited from a reused idea can still enforce something the owner waived (idea 95's hole demotion) | Before a gate, list every inherited rule that drops meshes or stops the run |
+| A GPU tool's log stays quiet for 10+ minutes while it draws a 500k mesh | Check the tool process's CPU time before calling it a stall |
 | `$PIPESTATUS` inside a command substitution does not report the command's exit code | Run the command, then read `$?` |
 
 ## 9. Read next, if needed
