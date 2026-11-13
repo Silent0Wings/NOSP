@@ -1,6 +1,6 @@
 # Idea 100 - a network that switches off tree nodes from the camera position
 
-**Status:** gate declared by the owner (round 50, 2026-11-13); build and runs pending.
+**Status:** PASS (full run 2026-11-13): pooled node-pruning network kept mesh / exact back-face culling at the camera point, GPU time, 0.9686 (CI upper 0.9720) at T100k, 0.9004 (0.9034) at T250k, 0.8195 (0.8301) at T500k; pooled A/A 0.9999-1.0001, half-width at most 0.073 %. Inference 80-370 microseconds per view (CPU, reported only); the walk tests 60-90 % of the nodes; holes 0.07-0.5 % of the visible groups (reported). The run's preflight load check failed at 8.5 % (the main session's own coding workers at the start); every sample during the run passed. Owner round 50.
 
 Plan: `.ignore/implementation/plan_occlusion_node_pruning.md` (section 2, declared by the owner in round 50).
 

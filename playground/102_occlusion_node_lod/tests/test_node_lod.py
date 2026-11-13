@@ -7,9 +7,11 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -52,8 +54,9 @@ class TestGate(unittest.TestCase):
         self.assertEqual(Q.GATE_SPEC.quantifier, "every")
         self.assertEqual({c.metric for c in Q.GATE_SPEC.criteria}, {"median_ratio_vs_distance", "ci_upper_vs_distance"})
 
-    def test_declared_as_proposed(self):
-        self.assertEqual(Q.DECLARED, "PROPOSED 2026-11-13, not yet confirmed by the owner (plan_occlusion_node_lod.md section 2)")
+    def test_declared_by_the_owner_in_round_50(self):
+        self.assertEqual(Q.DECLARED, "Gate declared 2026-11-13 by the owner in the goal (round 50), before any run "
+                                     "(plan_occlusion_node_lod.md section 2)")
 
 
 class TestCover(unittest.TestCase):
@@ -128,6 +131,27 @@ class TestDistanceRule(unittest.TestCase):
         tree = _small_tree()
         with self.assertRaises(ValueError):
             Q.distance_levels(np.zeros((1, 3)), tree, (5.0, 1.0))
+        with self.assertRaises(ValueError):
+            Q.distance_node_levels(np.zeros((1, 3)), tree, (5.0, 1.0))
+
+    def test_distance_node_levels_are_the_tools_arm_file(self):
+        tree = _small_tree()
+        cams = np.array([[0.5, 0.0, 0.0], [5.0, 0.0, 0.0], [20.0, 0.0, 0.0]])
+        own = Q.distance_node_levels(cams, tree, (3.0, 6.0))
+        self.assertEqual(own.dtype, np.uint8)
+        self.assertEqual(own.shape, (3, tree.left.shape[0]))
+        self.assertEqual(int(own.max()), 2)
+        np.testing.assert_array_equal(Q._cover(own, tree)[0], Q.distance_levels(cams, tree, (3.0, 6.0)))
+
+    def test_node_levels_are_the_arg_max(self):
+        logits = np.zeros((1, 2, 3))
+        logits[0, 0, 2] = 4.0
+        logits[0, 1, 1] = 3.0
+        own = Q.node_levels(logits)
+        self.assertEqual(own.dtype, np.uint8)
+        np.testing.assert_array_equal(own, [[2, 1]])
+        with self.assertRaises(ValueError):
+            Q.node_levels(np.zeros((1, 2, 2)))
 
 
 class TestPsnrFloor(unittest.TestCase):
@@ -193,8 +217,30 @@ class TestText(unittest.TestCase):
 
     def test_tool_flags_used_by_the_flow(self):
         text = RUN_FLOW.read_text(encoding="utf-8")
-        for needle in ('"--self-check"', '"--mode", "labels"', '"--draws"', "levels:"):
+        for needle in ('"--self-check"', '"--mode", "labels"', '"--mode", "draw"', '"--draws"', '"--psnr-floor"',
+                       '"--order-seed"', '"--tree"', "_labels.bin", "levels:"):
             self.assertIn(needle, text)
+        for gone in ('"--level-targets"', '"--psnr-min"', '"--target"', '"--shell-distances"', '"--directions"',
+                     '"--margin"', "_levels.bin"):
+            self.assertNotIn(gone, text)
+
+    def test_every_flag_the_flow_passes_is_accepted_by_the_tool(self):
+        """Every quoted --flag in the flow is a flag the tool's ParseArgs / SetArg accepts (its kValueFlags and bare flags)."""
+        tool_flags = set(re.findall(r'"(--[a-z-]+)"', TOOL_SRC.read_text(encoding="utf-8")))
+        flow_flags = set(re.findall(r'"(--[a-z-]+)"', RUN_FLOW.read_text(encoding="utf-8")))
+        self.assertTrue(flow_flags)
+        self.assertEqual(sorted(flow_flags - tool_flags), [])
+
+    def test_tree_text_is_the_tools_form(self):
+        """A 7-node tree over 4 groups: root 0, inner 1 and 2, leaves 3..6 (groups 0..3) gives one line per node."""
+        tree = SimpleNamespace(left=np.array([1, 3, 5, -1, -1, -1, -1]), right=np.array([2, 4, 6, -1, -1, -1, -1]),
+                               group=np.array([-1, -1, -1, 0, 1, 2, 3]))
+        self.assertEqual(Q.tool_tree_lines(tree), ["-1 0,1,2,3", "0 0,1", "0 2,3", "1 0", "1 1", "2 2", "2 3"])
+
+    def test_tree_text_rejects_a_child_before_its_parent(self):
+        tree = SimpleNamespace(left=np.array([-1, 0]), right=np.array([-1, 1]), group=np.array([-1, 0]))
+        with self.assertRaises(ValueError):
+            Q.tool_tree_lines(tree)
 
     def test_tool_source_has_the_planned_flags_once_written(self):
         if not TOOL_SRC.is_file():

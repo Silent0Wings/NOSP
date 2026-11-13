@@ -6,7 +6,7 @@ training views (N = 512 draws per GL_TIME_ELAPSED query on the RTX 3080, idea 89
 .ignore/implementation/plan_occlusion_node_lod.md (sections 2, 3, 4). Nothing here is built or run by the worker.
 
 How the reuse works. Idea 96's flow is loaded by path under a private name (it loads idea 95's, which loads ideas 79, 85,
-89, 92 and 93); nothing of theirs is rebound or edited. Used from them: idea 87's gpu_core (G: tool arguments, header and
+89, 92 and 93); nothing of theirs is rebound or edited. Used from them: idea 87's gpu_core (G: header and
 row checks, series), idea 93's pooled_core (P), idea 56's bootstrap draws (K), idea 73's CI constants (BAR), idea 92's
 batched_core draws check (B92), idea 95's mesh_source (MS, bound to idea 95's output root of this mode) and size_core (Z),
 idea 95's configs/size_tiers.json (the draw geometry, as idea 96 drew with it). Idea 100's node_core (tree, camera features)
@@ -17,9 +17,9 @@ is loaded by path; its train_nodes is used through lod_core.
     tool        idea 102's tool at its pin, then --self-check
     tree        per mesh: the binary tree over idea 79's group centroids (idea 100's node_core.build_tree)
     labels      per mesh: the tool's --mode labels on the training poses: the coarsest level per node that keeps 40 dB PSNR
-    distance    per mesh: the distance-only rule fitted on the training labels, its group levels for the held-out far cap views
+    distance    per mesh: the distance-only rule fitted on the training labels, its node levels for the held-out far cap views
     train       per mesh and seed: the level network (lod_core.train_level_net), cross-entropy per node and level
-    levels      per mesh and seed: the network's logits per held-out view (timed, reported), the walk, the group levels
+    levels      per mesh and seed: the network's logits per held-out view (timed, reported), the walk, the node levels
     draw        idea 92's draw on the RTX 3080 with the arms distance and learned_seed<S>; full and full_b are the tool's
                 fixed arms; the PSNR of every view against full is written with the draw rows; header and rows checked
     score       per tier: the 40 dB floor, the pooled A/A control (full_b / full) and the pooled worst-seed median with
@@ -83,7 +83,6 @@ GATE_SPEC = Q.GATE_SPEC
 
 TOOL = fc.REPO / CFG["tool"]
 guarded = F95.guarded
-TARGETS = ",".join(f"{float(t):g}" for t in CFG["level_targets"])
 LEARNED = [f"learned_seed{int(s)}" for s in CFG["seeds"]]
 
 
@@ -168,12 +167,10 @@ def load_tree(path: Path) -> Any:
 
 
 def write_tree_text(path: Path, tree: Any) -> Path:
-    """The tree for the tool's --tree: the node count on the first line, then one line per node, `left right group`
-    (-1 for none), breadth-first ids as idea 100's build_tree gives them."""
+    """The tree for the tool's --tree (lod_core.tool_tree_lines): one line per node in index order, `PARENT GROUP,GROUP,...`,
+    the groups of the node's subtree; breadth-first ids as idea 100's build_tree gives them."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    lines = [str(int(tree.left.shape[0]))]
-    lines += [f"{int(a)} {int(b)} {int(c)}" for a, b, c in zip(tree.left, tree.right, tree.group)]
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    path.write_text("\n".join(Q.tool_tree_lines(tree)) + "\n", encoding="utf-8")
     return path
 
 
@@ -300,12 +297,14 @@ def labels_stage() -> Stage:
             rows_file = write_rows(folder / "train_rows.txt", train_rows)
             prefix = folder / "labels_train"
             tree_txt = ctx.root / ctx.out["trees"][m]["text"]
-            fc.run([TOOL, *_tool_args_common(info), "--mode", "labels", "--poses", str(poses),
-                    "--view-rows", str(rows_file), "--tree", str(tree_txt), "--max-group", str(int(CFG95["max_group"])),
-                    "--fovy", _num(info["fovy"]), "--width", str(int(CFG95["width"])),
-                    "--height", str(int(CFG95["height"])), "--level-targets", TARGETS,
-                    "--psnr-min", _num(CFG["psnr_min_db"]), "--out", str(prefix)], log=folder / "labels_train.log")
-            lev_path, rows_out = Path(f"{prefix}_levels.bin"), Path(f"{prefix}_rows.txt")
+            # Exactly the tool's labels-mode flags (nosp_x102_node_lod.cpp, Usage): the tree as its text form, the floor as
+            # --psnr-floor. The levels per node are PREFIX_labels.bin (uint8, views x nodes).
+            fc.run([TOOL, *_tool_args_common(info), "--mode", "labels", "--tree", str(tree_txt),
+                    "--max-group", str(int(CFG95["max_group"])), "--poses", str(poses),
+                    "--view-rows", str(rows_file), "--out", str(prefix), "--width", str(int(CFG95["width"])),
+                    "--height", str(int(CFG95["height"])), "--fovy", _num(info["fovy"]),
+                    "--psnr-floor", _num(CFG["psnr_min_db"])], log=folder / "labels_train.log")
+            lev_path, rows_out = Path(f"{prefix}_labels.bin"), Path(f"{prefix}_rows.txt")
             if not (lev_path.is_file() and rows_out.is_file()):
                 raise fc.StepFailed(f"{m}: the labels mode wrote no {lev_path.name} or no {rows_out.name}")
             if lev_path.stat().st_size != train_rows.size * nodes:
@@ -323,7 +322,7 @@ def labels_stage() -> Stage:
 
 def distance_stage() -> Stage:
     """Per mesh: the thresholds of the distance-only rule fitted on the training labels (lod_core.fit_distance_rule), and its
-    group levels for the held-out far cap views (the distance arm's levels)."""
+    node levels for the held-out far cap views (the distance arm's levels, the tool's --arm file)."""
     def fn(ctx: Context):
         bind(ctx)
         rules: Dict[str, Any] = {}
@@ -336,17 +335,18 @@ def distance_stage() -> Stage:
             labels = np.fromfile(ctx.root / lab["levels"], np.uint8).reshape(train_rows.size, nodes)
             thr = Q.fit_distance_rule({"distance": Q.node_distances(poses[train_rows], tree), "label": labels})
             cap = np.asarray(info["cap_far_rows"], np.int64)
-            levels = Q.distance_levels(poses[cap], tree, (thr["t1"], thr["t2"]))
+            # The tool's --arm file: the node levels (views x nodes, uint8, row-major), not the group levels.
+            levels = Q.distance_node_levels(poses[cap], tree, (thr["t1"], thr["t2"]))
             path = ctx.stage_dir / m / "levels_distance.bin"
             path.parent.mkdir(parents=True, exist_ok=True)
             levels.tofile(path)
             rules[m] = {"t1": float(thr["t1"]), "t2": float(thr["t2"]), "levels": _rel(ctx, path), "views": int(cap.size),
-                        "groups": int(levels.shape[1]), "level_shares": [float((levels == k).mean()) for k in range(3)]}
+                        "nodes": int(levels.shape[1]), "level_shares": [float((levels == k).mean()) for k in range(3)]}
             print(f"  {m}: distance rule t1 {thr['t1']:.6g}, t2 {thr['t2']:.6g}; level shares "
                   f"{[round(x, 3) for x in rules[m]['level_shares']]}")
         return {"rules": rules}
     return Stage("distance", guarded(fn), "per mesh: the distance-only thresholds (fitted on the training labels) and the "
-                                          "group levels of the held-out far cap views")
+                                          "node levels of the held-out far cap views")
 
 
 def train_stage() -> Stage:
@@ -383,7 +383,7 @@ def train_stage() -> Stage:
 
 def levels_stage() -> Stage:
     """Per mesh, seed and held-out far cap view: the network's logits (one timed ONNX call per view, reported only), the walk
-    of lod_core.choose_levels, and the group levels the draw reads."""
+    of lod_core.choose_levels, and the node levels (arg-max) the draw reads."""
     def fn(ctx: Context):
         bind(ctx)
         levels: Dict[str, Any] = {}
@@ -403,19 +403,22 @@ def levels_stage() -> Stage:
                     lg = Q.predict_levels(onnx, feats[i:i + 1])
                     times.append(time.perf_counter() - t0)
                     logit_rows.append(lg[0])
-                lv, visited = Q.choose_levels(np.stack(logit_rows), tree)
+                logits = np.stack(logit_rows)
+                _, visited = Q.choose_levels(logits, tree)  # the walk, for the nodes-visited report
+                # The tool's --arm file: each node's arg-max level (views x nodes, uint8, row-major); the tool's walk covers.
+                own = Q.node_levels(logits)
                 path = ctx.stage_dir / m / f"levels_seed{int(seed)}.bin"
                 path.parent.mkdir(parents=True, exist_ok=True)
-                lv.tofile(path)
-                levels[m][str(seed)] = {"levels": _rel(ctx, path), "views": int(cap.size), "groups": int(lv.shape[1]),
+                own.tofile(path)
+                levels[m][str(seed)] = {"levels": _rel(ctx, path), "views": int(cap.size), "nodes": int(own.shape[1]),
                                         "inference_us_median": float(np.median(times)) * 1e6,
                                         "inference_us_mean": float(np.mean(times)) * 1e6,
                                         "nodes_visited_mean": float(visited.mean()), "nodes_total": nodes,
-                                        "level_shares": [float((lv == k).mean()) for k in range(3)]}
+                                        "level_shares": [float((own == k).mean()) for k in range(3)]}
                 print(f"  {m} seed {seed}: {levels[m][str(seed)]['inference_us_median']:.1f} us per view (median), "
                       f"nodes visited {levels[m][str(seed)]['nodes_visited_mean']:.1f} of {nodes}")
         return {"levels": levels}
-    return Stage("levels", guarded(fn), "per held-out view and seed: the timed ONNX inference, the cover walk, the group levels")
+    return Stage("levels", guarded(fn), "per held-out view and seed: the timed ONNX inference, the cover walk, the node levels")
 
 
 def draw_stage() -> Stage:
@@ -437,14 +440,14 @@ def draw_stage() -> Stage:
             arms: List[str] = ["--arm", f"distance=levels:{ctx.root / ctx.out['rules'][m]['levels']}"]
             for s in ctx.p["seeds"]:
                 arms += ["--arm", f"learned_seed{int(s)}=levels:{ctx.root / ctx.out['levels'][m][str(s)]['levels']}"]
-            args = [TOOL, *_tool_args_common(info),
-                    *G.tool_arguments(rig_centre=info["rig_centre"], distances=info["distances"],
-                                      directions=CFG95["directions"], max_group=CFG95["max_group"],
-                                      margin=CFG95["margin"], poses=MS.measured_dir(m) / "poses.csv",
-                                      view_rows=rows_file, out=prefix, width=CFG95["width"], height=CFG95["height"],
-                                      fovy=info["fovy"], warmup=int(CFG["warmup"]), repeats=ctx.p["repeats"],
-                                      order_seed=int(CFG["order_seed"]), arms=arms),
-                    "--draws", str(int(CFG["draws"])), "--level-targets", TARGETS]
+            # Exactly the tool's draw-mode flags (nosp_x102_node_lod.cpp, Usage). Idea 92's tool_arguments is not used: it
+            # passes --target, --shell-distances, --directions and --margin, which this tool rejects.
+            args = [TOOL, *_tool_args_common(info), "--mode", "draw", "--tree", str(ctx.root / ctx.out["trees"][m]["text"]),
+                    "--max-group", str(int(CFG95["max_group"])), "--poses", str(MS.measured_dir(m) / "poses.csv"),
+                    "--view-rows", str(rows_file), "--out", str(prefix), "--width", str(int(CFG95["width"])),
+                    "--height", str(int(CFG95["height"])), "--fovy", _num(info["fovy"]),
+                    "--warmup", str(int(CFG["warmup"])), "--repeats", str(int(ctx.p["repeats"])),
+                    "--draws", str(int(CFG["draws"])), "--order-seed", str(int(CFG["order_seed"])), *arms]
             proc = fc.run(args, log=folder / "tool.log", ok_codes=(0, 3))
             if proc.returncode == 3:
                 raise Incomplete(f"{m}: the tool reports no AC power; plug in and re-run")

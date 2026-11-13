@@ -171,7 +171,7 @@ def walk(keep_prob: Any, tau: float, tree: Tree) -> Tuple[np.ndarray, int]:
     return kept[0], int(tested[0])
 
 
-def choose_tau(probs: Any, labels_groups: Any, tree: Tree, budget: float) -> float:
+def choose_tau(probs: Any, labels_groups: Any, tree: Tree, budget: float, removable: Any = None) -> float:
     """The largest tau whose walk drops at most `budget` of the visible groups over the calibration poses.
 
     probs (V, N) are the calibration poses' keep probabilities, labels_groups (V, G) bool their visible groups. The drop
@@ -179,7 +179,9 @@ def choose_tau(probs: Any, labels_groups: Any, tree: Tree, budget: float) -> flo
     dropped for a larger tau), so the rule is a search: the candidates are 0 and every distinct probability, sorted
     ascending, and a binary search keeps the largest candidate whose share is at most `budget`. Candidate 0 always
     qualifies (no probability is below 0). With no visible group in the calibration set the share is 0 and the largest
-    candidate is returned. ValueError for a negative budget or mismatched shapes."""
+    candidate is returned. `removable` (G,) bool, when given, limits the count to removable groups: a non-removable
+    group is drawn whatever the walk says, so it cannot make a hole. ValueError for a negative budget or mismatched
+    shapes."""
     p = np.asarray(probs, np.float64)
     vis = np.asarray(labels_groups, bool)
     if float(budget) < 0.0:
@@ -188,6 +190,8 @@ def choose_tau(probs: Any, labels_groups: Any, tree: Tree, budget: float) -> flo
         raise ValueError(f"probs {p.shape} and labels_groups {vis.shape} must cover the same poses")
     if p.shape[1] != tree.left.shape[0] or vis.shape[1] != _leaf_count(tree):
         raise ValueError("probs and labels_groups must match the tree's nodes and groups")
+    if removable is not None:
+        vis = vis & np.asarray(removable, bool).reshape(1, -1)
     total = int(vis.sum())
     candidates = np.unique(np.concatenate([[0.0], p.reshape(-1)]))
 

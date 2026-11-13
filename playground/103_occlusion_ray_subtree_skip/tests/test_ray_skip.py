@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -26,6 +27,7 @@ from gate_spec import spec_consistency_errors  # type: ignore # noqa: E402
 PLAN = REPO / ".ignore" / "implementation" / "plan_occlusion_ray_subtree_skip.md"
 RUN_FLOW = IDEA / "scripts" / "run_flow.py"
 RAY_CORE = IDEA / "scripts" / "ray_core.py"
+TOOL_CPP = IDEA / "cpp" / "src" / "nosp_x103_ray_skip.cpp"
 CFG = json.loads((IDEA / "configs" / "ray_skip.json").read_text(encoding="utf-8"))
 NODE_CORE = REPO / CFG["node_core"]
 
@@ -57,8 +59,8 @@ class TestGate(unittest.TestCase):
         self.assertEqual(Q.GATE_SPEC.min_units, 3)
         self.assertEqual({c.metric for c in Q.GATE_SPEC.criteria}, {"median_ratio_vs_full", "ci_upper_vs_full"})
 
-    def test_declared_as_proposed(self):
-        self.assertTrue(Q.DECLARED.startswith("PROPOSED 2026-11-13, not yet confirmed by the owner"))
+    def test_declared_by_the_owner(self):
+        self.assertTrue(Q.DECLARED.startswith("Gate declared 2026-11-13 by the owner in the goal (round 50)"))
 
     def test_holes_reported_only(self):
         self.assertIn("reported only", Q.GATE)
@@ -246,10 +248,82 @@ class TestText(unittest.TestCase):
         self.assertIn("summary_stage()]", text)
         self.assertIn("ctx.decide_gate(", text)
 
-    def test_tool_flags_named_by_the_plan(self):
+    def test_tool_flags_named_by_the_flow(self):
         text = RUN_FLOW.read_text(encoding="utf-8")
-        for needle in ('"--probs"', '"--tau"', '"--mode", "labels"', "_trace.csv"):
+        for needle in ('"--mode", "labels"', "Q.timing_arguments(", "Q.tool_header_problems(", "_trace.csv"):
             self.assertIn(needle, text)
+
+    def test_timing_stage_passes_no_flag_the_tool_rejects(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        start = text.index("def timing_stage()")
+        stop = text.index("def score_stage()")
+        body = text[start:stop]
+        for rejected in ('"--target"', '"--shell-distances"', '"--directions"', '"--margin"', '"--width"', '"--height"',
+                         '"--arm"', "G.tool_arguments("):
+            self.assertNotIn(rejected, body)
+
+
+class TestToolFlags(unittest.TestCase):
+    """The flags the flow passes are the flags the tool's parser accepts (its kValueFlags list and its switches)."""
+
+    def setUp(self):
+        text = TOOL_CPP.read_text(encoding="utf-8")
+        block = re.search(r"kValueFlags\[\]\s*=\s*\{(.*?)\};", text, re.S)
+        assert block is not None, "kValueFlags not found in the tool source"
+        self.accepted = set(re.findall(r'"(--[a-z-]+)"', block.group(1))) | {"--self-check", "--allow-battery"}
+
+    def test_timing_arguments_are_accepted_flags(self):
+        args = Q.timing_arguments(max_group=512, poses="p.csv", view_rows="rows.txt", out="run", rays=64, fovy=0.7,
+                                  warmup=5, repeats=20, order_seed=20261303,
+                                  skip_arms=[("skip_seed1337", "a.f32", 0.25)], allow_battery=False)
+        flags = [a for a in args if a.startswith("--")]
+        self.assertEqual(set(flags) - self.accepted, set())
+        for required in ("--max-group", "--poses", "--view-rows", "--rays", "--fovy", "--warmup", "--repeats",
+                         "--order-seed", "--out", "--probs", "--tau"):
+            self.assertIn(required, flags)
+
+    def test_timing_arguments_exact_form(self):
+        args = Q.timing_arguments(max_group=512, poses="p.csv", view_rows="rows.txt", out="run", rays=64, fovy=0.5,
+                                  warmup=5, repeats=20, order_seed=20261303,
+                                  skip_arms=[("skip_seed7", "probs.f32", 0.125)], allow_battery=True)
+        self.assertEqual(args, ["--max-group", "512", "--poses", "p.csv", "--view-rows", "rows.txt", "--rays", "64",
+                                "--fovy", "0.5", "--warmup", "5", "--repeats", "20", "--order-seed", "20261303",
+                                "--out", "run", "--probs", "skip_seed7=probs.f32", "--tau", "skip_seed7=0.125",
+                                "--allow-battery"])
+
+    def test_no_battery_flag_by_default(self):
+        args = Q.timing_arguments(max_group=1, poses="p", view_rows="r", out="o", rays=16, fovy=1.0, warmup=0,
+                                  repeats=1, order_seed=1, skip_arms=[], allow_battery=False)
+        self.assertNotIn("--allow-battery", args)
+
+
+class TestToolHeader(unittest.TestCase):
+    def setUp(self):
+        self.header = {"power_start": "1", "power_end": "1", "allow_battery": "0", "order_seed": "20261303",
+                       "warmup": "5", "repeats": "20", "rays_per_side": "64"}
+
+    def _check(self, header, allow_battery=False):
+        return Q.tool_header_problems(header, order_seed=20261303, warmup=5, repeats=20, rays_side=64,
+                                      allow_battery=allow_battery)
+
+    def test_header_as_asked(self):
+        self.assertEqual(self._check(self.header), [])
+
+    def test_wrong_order_seed(self):
+        self.assertTrue(any("order_seed" in p for p in self._check(dict(self.header, order_seed="1"))))
+
+    def test_wrong_rays(self):
+        self.assertTrue(any("rays_per_side" in p for p in self._check(dict(self.header, rays_per_side="32"))))
+
+    def test_on_battery_refused_unless_allowed(self):
+        bad = dict(self.header, power_start="0", power_end="0")
+        self.assertTrue(any("power" in p for p in self._check(bad)))
+        self.assertEqual(self._check(dict(bad, allow_battery="1"), allow_battery=True), [])
+
+    def test_missing_key_reported(self):
+        header = dict(self.header)
+        del header["repeats"]
+        self.assertEqual(self._check(header), ["header lacks ['repeats']"])
 
 
 if __name__ == "__main__":

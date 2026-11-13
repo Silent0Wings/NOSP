@@ -313,7 +313,7 @@ def train_stage() -> Stage:
         trained: Dict[str, Any] = {}
         for m in ctx.out["order"]:
             info, lab = ctx.out["meshes"][m], ctx.out["labels"][m]
-            tree, _ = load_tree(ctx.root / ctx.out["trees"][m]["file"])
+            tree, removable = load_tree(ctx.root / ctx.out["trees"][m]["file"])
             rows = np.asarray([int(v) for v in (ctx.root / lab["rows_train"]).read_text(encoding="utf-8").split()], np.int64)
             poses = read_poses(MS.measured_dir(m) / "poses.csv")
             feats = Q.camera_features(poses[rows], info["rig_centre"], info["unit_radius"])
@@ -325,8 +325,12 @@ def train_stage() -> Stage:
                 out = ctx.stage_dir / m / f"seed{int(seed)}"
                 res = TN.train_node_net(feats, node_lab, seed=int(seed), cfg=cfg, out_dir=out)
                 _, held = TN.split_holdout(rows.size, int(seed), float(CFG["val_fraction"]))
+                # tau on the held tenth's far-shell poses, as the gated views are far (audit S2); all held rows if none.
+                far = np.isin(np.asarray(MS.load_mesh(m).shell_id)[rows[held]], np.asarray(CFG95["far_shell_indices"]))
+                if far.any():
+                    held = held[far]
                 probs = TN.predict_keep(res["onnx"], feats[held])
-                tau = Q.choose_tau(probs, visible[held], tree, budget)
+                tau = Q.choose_tau(probs, visible[held], tree, budget, removable)
                 per_seed[str(seed)] = {"onnx": _rel(ctx, Path(res["onnx"])), "tau": float(tau),
                                        "first_loss": float(res["first_loss"]), "final_loss": float(res["final_loss"]),
                                        "val_loss": float(res["val_loss"]), "best_step": int(res["best_step"]),
@@ -366,6 +370,7 @@ def masks_stage() -> Stage:
                 onnx = ctx.root / rec["onnx"]
                 tau = float(rec["tau"])
                 keep_rows, times = [], []
+                TN.predict_keep(onnx, feats[:1])  # warm-up: session construction is not timed (audit S3)
                 for i in range(cap.size):
                     x = feats[i:i + 1]
                     t0 = time.perf_counter()
@@ -374,8 +379,10 @@ def masks_stage() -> Stage:
                     keep_rows.append(p[0])
                 keep = np.stack(keep_rows)
                 kept, tested = Q.walk_batch(keep, tau, tree)
+                # A non-removable group is drawn whatever the walk says (audit S2).
+                drawn = kept | ~np.asarray(removable, bool).reshape(1, -1)
                 path = Q.viewmask_rows(ctx.stage_dir / m / f"viewmask_seed{int(seed)}.bin", kept, removable)
-                dropped = visible & ~kept
+                dropped = visible & ~drawn
                 per_view_visible = visible.sum(axis=1)
                 per_view_share = np.where(per_view_visible > 0, dropped.sum(axis=1) / np.maximum(per_view_visible, 1), 0.0)
                 total_visible = int(visible.sum())
@@ -384,8 +391,8 @@ def masks_stage() -> Stage:
                     "inference_us_mean": float(np.mean(times)) * 1e6,
                     "inference_us_median": float(np.median(times)) * 1e6,
                     "nodes_tested_mean": float(tested.mean()), "nodes_total": int(tree.left.shape[0]),
-                    "kept_groups_mean": float(kept.sum(axis=1).mean()),
-                    "kept_triangles_mean": float((kept * triangles[None, :]).sum(axis=1).mean()),
+                    "kept_groups_mean": float(drawn.sum(axis=1).mean()),
+                    "kept_triangles_mean": float((drawn * triangles[None, :]).sum(axis=1).mean()),
                     "hole_share_pooled": float(dropped.sum()) / total_visible if total_visible else 0.0,
                     "hole_share_worst_view": float(per_view_share.max())}
                 print(f"  {m} seed {seed}: {masks[m][str(seed)]['inference_us_median']:.1f} us per view (median), "

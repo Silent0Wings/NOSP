@@ -3,7 +3,7 @@ Idea 103 - ray tracing that skips the BVH subtrees the camera's rays will miss. 
 the single-thread time of tracing idea 79's 64 x 64 primary rays of each held-out far cap view through the full mesh's
 BVH8_CPU (tinybvh), with the node-pruning network's disabled nodes skipped, against the same walk with no node skipped
 (N = 512 rounds per arm, the tool idea 103's cpp/, the RTX 3080 box). Plan: .ignore/implementation/plan_occlusion_ray_subtree_skip.md
-(sections 2, 3 and 4). The gate is PROPOSED; the owner confirms it before any run.
+(sections 2, 3 and 4). The gate was declared by the owner in round 50, before any run.
 
 How the reuse works. Idea 96's flow is loaded by path under a private name (it loads idea 95's, which loads ideas 79, 85,
 89, 92 and 93); nothing of theirs is rebound or edited. Used from them: idea 87's gpu_core (G: tool arguments, split_header,
@@ -369,21 +369,17 @@ def timing_stage() -> Stage:
             folder.mkdir(parents=True, exist_ok=True)
             rows_file = write_rows(folder / "view_rows.txt", info["cap_far_rows"])
             prefix = folder / "run"
-            skip_args: List[str] = []
-            for s in seeds:
-                rec = ctx.out["trained"][m][str(s)]
-                skip_args += ["--probs", f"{Q.skip_arm(s)}={ctx.root / rec['probs']}",
-                              "--tau", f"{Q.skip_arm(s)}={_num(rec['tau'])}"]
-            # The ray grid is rays_side x rays_side (idea 79's grid, plan section 3): the tool's width and height.
-            # TODO(main session): confirm with worker A's CLI that --width and --height set the ray grid.
-            args = [TOOL, *info["mesh_args"],
-                    *G.tool_arguments(rig_centre=info["rig_centre"], distances=info["distances"],
-                                      directions=CFG95["directions"], max_group=CFG95["max_group"],
-                                      margin=CFG95["margin"], poses=MS.measured_dir(m) / "poses.csv",
-                                      view_rows=rows_file, out=prefix, width=int(CFG["rays_side"]),
-                                      height=int(CFG["rays_side"]), fovy=info["fovy"], warmup=int(CFG["warmup"]),
-                                      repeats=ctx.p["repeats"], order_seed=int(CFG["order_seed"]), arms=[]),
-                    *skip_args]
+            # Exactly the tool's flags (nosp_x103_ray_skip.cpp, SetArg and ValidateArgs): the mesh, then Q.timing_arguments.
+            # The grid is --rays = rays_side (a side length, 16..128). idea 92's tool_arguments is not used: it passes
+            # --target, --shell-distances, --directions, --margin, --width, --height and --arm, which this tool rejects.
+            skip_arms = [(Q.skip_arm(s), ctx.root / ctx.out["trained"][m][str(s)]["probs"],
+                          ctx.out["trained"][m][str(s)]["tau"]) for s in seeds]
+            args = [TOOL, *[str(a) for a in info["mesh_args"]],
+                    *Q.timing_arguments(max_group=int(CFG95["max_group"]), poses=MS.measured_dir(m) / "poses.csv",
+                                        view_rows=rows_file, out=prefix, rays=int(CFG["rays_side"]), fovy=info["fovy"],
+                                        warmup=int(CFG["warmup"]), repeats=ctx.p["repeats"],
+                                        order_seed=int(CFG["order_seed"]), skip_arms=skip_arms,
+                                        allow_battery=bool(CFG["allow_battery"]))]
             proc = fc.run(args, log=folder / "tool.log", ok_codes=(0, 3))
             if proc.returncode == 3:
                 raise Incomplete(f"{m}: the tool reports no AC power; plug in and re-run")
@@ -391,11 +387,13 @@ def timing_stage() -> Stage:
             if not trace_path.is_file():
                 raise fc.StepFailed(f"{m}: the tool wrote no {trace_path.name} (exit {proc.returncode})")
             header, rows = _read_trace(trace_path)
+            # The tool writes no renderer line (CPU only): this check stays, so the run is INCOMPLETE until the tool says it.
             renderer = G.renderer_problem(header, CFG["renderer_required"])
             if renderer:
                 raise Incomplete(f"{m}: {renderer}; the verdict is INCOMPLETE (BLOCKED), the CPU must be the RTX 3080 box")
-            problems = G.header_problems(header, order_seed=int(CFG["order_seed"]), warmup=int(CFG["warmup"]),
-                                         repeats=ctx.p["repeats"], allow_battery=bool(CFG["allow_battery"]))
+            problems = Q.tool_header_problems(header, order_seed=int(CFG["order_seed"]), warmup=int(CFG["warmup"]),
+                                              repeats=ctx.p["repeats"], rays_side=int(CFG["rays_side"]),
+                                              allow_battery=bool(CFG["allow_battery"]))
             problems += Q.trace_problems(rows, info["cap_far_rows"], arms, RAYS)
             if problems:
                 raise fc.StepFailed(f"{m}: trace.csv: " + "; ".join(problems))

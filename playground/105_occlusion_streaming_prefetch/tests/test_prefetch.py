@@ -47,8 +47,8 @@ class TestGate(unittest.TestCase):
     def test_holes_reported_only(self):
         self.assertIn("Holes are reported only", Q.GATE)
 
-    def test_declared_as_proposed(self):
-        self.assertTrue(Q.DECLARED.startswith("PROPOSED 2026-11-13, not yet confirmed by the owner"))
+    def test_declared_by_the_owner(self):
+        self.assertTrue(Q.DECLARED.startswith("Gate declared 2026-11-13 by the owner in the goal (round 50)"))
 
 
 class TestNodeBytes(unittest.TestCase):
@@ -191,6 +191,37 @@ class TestConfig(unittest.TestCase):
 
     def test_source_runs_list_the_nine_group_tables(self):
         self.assertEqual(len(CFG["source_runs"]["full"]["group_pins"]), 9)
+
+
+class TestToolFormats(unittest.TestCase):
+    """The flow's tool tokens against nosp_x105_prefetch.cpp (ParseArgs, kValueFlags, x105_schedule.hpp) and
+    nosp::spatial::ReadPosesCsv. Text checks only: no binary is run."""
+
+    def test_schedule_header_is_the_tools(self):
+        self.assertIn('fieldnames=["frame", "path", "policy", "kind", "bytes"]', RUN_FLOW.read_text(encoding="utf-8"))
+
+    def test_timing_flags_are_the_tools_value_flags(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        for flag in ("--schedule", "--budget-bytes", "--warmup", "--repeats", "--order-seed", "--out"):
+            with self.subTest(flag=flag):
+                self.assertIn(f'"{flag}"', text)
+        self.assertNotIn("G.header_problems", text)
+        self.assertNotIn("G.read_draw_csv", text)
+
+    def test_frames_csv_columns_are_the_tools_columns(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertIn('FRAMES_COLUMNS = ("frame", "path", "policy", "critical_bytes", "prefetch_bytes", "critical_ns", '
+                      '"prefetch_ns")', text)
+
+    def test_frames_header_keys_are_the_tools_keys(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertIn('FRAMES_HEADER_KEYS = ("renderer", "vendor", "power_start", "power_end", "order_seed", "warmup", '
+                      '"repeats")', text)
+        self.assertNotIn("adjacent_same_mesh", text)
+
+    def test_poses_header_is_the_readers_prefix(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertIn('POSES_HEADER = "index,px,py,pz,tx,ty,tz,ux,uy,uz,fovy,azimuth_deg,elevation_deg,radius"', text)
 
 
 class TestText(unittest.TestCase):

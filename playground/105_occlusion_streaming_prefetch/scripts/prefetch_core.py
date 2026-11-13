@@ -4,7 +4,7 @@ node bytes, the cache simulation with two policies, the prefetch targets and fea
 Numbers in, numbers out; numpy only, no import of another idea. Plan: .ignore/implementation/plan_occlusion_streaming_prefetch.md
 sections 2 and 3. Random draws: none in this file (repo rule 9; the camera paths are drawn by idea 99's split_camera_paths).
 
-    GATE, DECLARED, GATE_SPEC     the proposed gate sentence (plan section 2, verbatim), its note and its GateSpec (one row per tier)
+    GATE, DECLARED, GATE_SPEC     the gate sentence (plan section 2, verbatim), its note and its GateSpec (one row per tier)
     node_bytes                    bytes of each tree node: a leaf's group triangles times bytes per triangle, 0 for an inner node
     select_prefetch               the highest-probability candidate nodes that fit the per-frame prefetch bytes (plan 3.3)
     simulate                      the GPU cache over the frames: load on demand with least-recently-used eviction, or that plus
@@ -27,8 +27,8 @@ if str(_SHARED) not in sys.path:
 
 from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
 
-# The sentence of plan section 2, verbatim (one string, split across literals only for line length). PROPOSED: the owner
-# confirms or changes it by multiple choice before any run.
+# The sentence of plan section 2, verbatim (one string, split across literals only for line length). Declared by the owner
+# in round 50.
 GATE = ("for every size tier of idea 95, on idea 96's 9 merged meshes under a GPU budget of 25 % of each mesh's bytes, on 8 "
         "camera paths per mesh of 240 frames (idea 99's split_camera_paths, seed 20261299), taking each mesh's worst of 3 seeds: "
         "the median over the tier's meshes of the pooled sum over frames of the measured upload time on the critical path "

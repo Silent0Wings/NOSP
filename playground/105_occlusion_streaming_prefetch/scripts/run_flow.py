@@ -30,11 +30,12 @@ from __future__ import annotations
 import csv
 import importlib.util
 import json
+import math
 import shutil
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, List, Mapping, Sequence
+from typing import Any, Dict, List, Mapping, Sequence, Tuple
 
 import numpy as np
 
@@ -105,13 +106,62 @@ def source96_root(ctx: Context) -> Path:
     return fc.REPO / CFG["source_runs"][ctx.mode]["root"]
 
 
-def write_poses(path: Path, cameras: np.ndarray) -> Path:
-    """A poses CSV for the labels tool: index and the camera position (px, py, pz), one row per path frame."""
+POSES_HEADER = "index,px,py,pz,tx,ty,tz,ux,uy,uz,fovy,azimuth_deg,elevation_deg,radius"  # nosp::spatial::ReadPosesCsv
+FRAMES_COLUMNS = ("frame", "path", "policy", "critical_bytes", "prefetch_bytes", "critical_ns", "prefetch_ns")
+FRAMES_HEADER_KEYS = ("renderer", "vendor", "power_start", "power_end", "order_seed", "warmup", "repeats")
+
+
+def write_poses(path: Path, cameras: np.ndarray, target: Any, fovy: float) -> Path:
+    """A poses CSV in the layout the tools read (nosp::spatial::ReadPosesCsv, idea 95's poses.csv): one row per path frame,
+    the camera position, its target (the rig centre), up (0, 1, 0), the field of view and the azimuth, elevation and radius
+    of the camera about the target (the tool reads them but does not use them)."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    lines = ["index,px,py,pz"]
-    lines += [f"{i},{float(c[0]):.9g},{float(c[1]):.9g},{float(c[2]):.9g}" for i, c in enumerate(cameras)]
+    t = np.asarray(target, np.float64).reshape(3)
+    lines = ["# idea 105 camera poses (path frames, cameras looking at the rig centre)", POSES_HEADER]
+    for i, c in enumerate(np.asarray(cameras, np.float64).reshape(-1, 3)):
+        d = c - t
+        radius = float(np.linalg.norm(d))
+        azimuth = math.degrees(math.atan2(float(d[2]), float(d[0])))
+        elevation = math.degrees(math.asin(float(d[1]) / radius))
+        lines.append(f"{i},{c[0]:.9g},{c[1]:.9g},{c[2]:.9g},{t[0]:.9g},{t[1]:.9g},{t[2]:.9g},0,1,0,{float(fovy):.9g},"
+                     f"{azimuth:.9g},{elevation:.9g},{radius:.9g}")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
+
+
+def read_frames_csv(path: Path) -> Tuple[Dict[str, str], List[Dict[str, Any]]]:
+    """PREFIX_frames.csv of the timing tool (nosp_x105_prefetch.cpp): (header, rows), each row typed by FRAMES_COLUMNS."""
+    with open(path, encoding="utf-8", newline="") as f:
+        header, body = G.split_header(f.read().splitlines())
+    reader = csv.DictReader(body)
+    if tuple(reader.fieldnames or ()) != FRAMES_COLUMNS:
+        raise fc.StepFailed(f"{path}: columns {list(reader.fieldnames or [])} are not {list(FRAMES_COLUMNS)}")
+    rows: List[Dict[str, Any]] = []
+    try:
+        for r in reader:
+            rows.append({"frame": int(r["frame"]), "path": int(r["path"]), "policy": r["policy"],
+                         "critical_bytes": int(r["critical_bytes"]), "prefetch_bytes": int(r["prefetch_bytes"]),
+                         "critical_ns": float(r["critical_ns"]), "prefetch_ns": float(r["prefetch_ns"])})
+    except (KeyError, ValueError, TypeError) as exc:
+        raise fc.StepFailed(f"{path}: a row does not parse ({exc})") from exc
+    return header, rows
+
+
+def frames_header_problems(header: Mapping[str, str], *, order_seed: int, warmup: int, repeats: int,
+                           allow_battery: bool = False) -> List[str]:
+    """The timing tool's header checks (its keys, not idea 87's draw header: there are no draws or adjacent draws here)."""
+    missing = [k for k in FRAMES_HEADER_KEYS if k not in header]
+    if missing:
+        return [f"header lacks {missing}"]
+    problems: List[str] = []
+    for key, want in (("order_seed", order_seed), ("warmup", warmup), ("repeats", repeats)):
+        if G._int_or_none(header[key]) != int(want):
+            problems.append(f"{key} {header[key]!r}, expected {want}")
+    if not allow_battery:
+        for key in ("power_start", "power_end"):
+            if header[key] != "1":
+                problems.append(f"{key} {header[key]!r}: not on AC power (expected 1)")
+    return problems
 
 
 def write_schedule(path: Path, rows: Sequence[Mapping[str, Any]]) -> Path:
@@ -370,7 +420,7 @@ def paths_stage() -> Stage:
                 pids = np.asarray(rows[:, 1], np.int64)
                 npz = folder / f"{name}_paths.npz"
                 np.savez(npz, cameras=cams, path=pids, frame=np.asarray(rows[:, 0], np.int64))
-                poses = write_poses(folder / f"{name}_poses.csv", cams)
+                poses = write_poses(folder / f"{name}_poses.csv", cams, info["rig_centre"], info["fovy"])
                 rec[name] = {"file": _rel(ctx, npz), "poses": _rel(ctx, poses), "rows": int(rows.shape[0]),
                              "paths": int(count)}
             out[m] = rec
@@ -509,10 +559,9 @@ def schedule_stage() -> Stage:
 
 
 def timing_stage() -> Stage:
-    """Per mesh: idea 105's tool replays the schedules on the RTX 3080 (idea 92's power, renderer and order checks on its
-    header); the frame rows are checked against the simulated bytes of every policy.
-    TODO(main session): the plan names only --self-check and the output columns; the flags --schedule, --budget-bytes,
-    --warmup, --repeats, --order-seed, --out and the header keys G.header_problems reads must match worker A's tool."""
+    """Per mesh: idea 105's tool replays the schedules on the RTX 3080 (power, renderer and order checks on its header, the
+    keys it writes); the frame rows are checked against the simulated bytes of every policy. The flags are exactly the
+    tool's ParseArgs flags (nosp_x105_prefetch.cpp: --schedule, --budget-bytes, --warmup, --repeats, --order-seed, --out)."""
     def fn(ctx: Context):
         timed: Dict[str, Any] = {}
         for m in ctx.out["order"]:
@@ -524,7 +573,7 @@ def timing_stage() -> Stage:
             s = ctx.out["sched"][m]
             prefix = folder / "run"
             args = [TOOL, "--schedule", str(ctx.root / s["schedule"]), "--budget-bytes", str(int(s["budget_bytes"])),
-                    "--warmup", str(int(CFG["warmup"])), "--repeats", str(ctx.p["repeats"]),
+                    "--warmup", str(int(CFG["warmup"])), "--repeats", str(int(ctx.p["repeats"])),
                     "--order-seed", str(int(CFG["order_seed"])), "--out", str(prefix)]
             proc = fc.run(args, log=folder / "tool.log", ok_codes=(0, 3))
             if proc.returncode == 3:
@@ -532,12 +581,12 @@ def timing_stage() -> Stage:
             frames_path = Path(f"{prefix}_frames.csv")
             if not frames_path.is_file():
                 raise fc.StepFailed(f"{m}: the tool wrote no {frames_path.name} (exit {proc.returncode})")
-            header, rows = G.read_draw_csv(frames_path)
+            header, rows = read_frames_csv(frames_path)
             renderer = G.renderer_problem(header, CFG["renderer_required"])
             if renderer:
                 raise Incomplete(f"{m}: {renderer}; the verdict is INCOMPLETE (BLOCKED), the GPU must be the RTX 3080")
-            problems = G.header_problems(header, order_seed=int(CFG["order_seed"]), warmup=int(CFG["warmup"]),
-                                         repeats=ctx.p["repeats"], allow_battery=bool(CFG["allow_battery"]))
+            problems = frames_header_problems(header, order_seed=int(CFG["order_seed"]), warmup=int(CFG["warmup"]),
+                                              repeats=int(ctx.p["repeats"]), allow_battery=bool(CFG["allow_battery"]))
             if problems:
                 raise fc.StepFailed(f"{m}: frames header: " + "; ".join(problems))
             sim = dict(np.load(ctx.root / s["sim"]))
@@ -565,7 +614,7 @@ def score_stage() -> Stage:
         per_mesh: Dict[str, Any] = {}
         for m in order:
             info = ctx.out["meshes"][m]
-            _, rows = G.read_draw_csv(ctx.root / ctx.out["timed"][m]["frames"])
+            _, rows = read_frames_csv(ctx.root / ctx.out["timed"][m]["frames"])
             sums[m] = {}
             for name in names:
                 mine = [r for r in rows if r["policy"] == name]

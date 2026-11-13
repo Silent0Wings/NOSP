@@ -150,6 +150,15 @@ class TestChooseTau(unittest.TestCase):
         vis = np.array([[True, True, True, True]])
         self.assertEqual(Q.choose_tau(probs, vis, _line_tree(), 0.5), 0.8)
 
+    def test_non_removable_groups_make_no_hole(self):
+        probs = np.array([[0.9, 0.2, 0.8, 0.9, 0.9, 0.9, 0.9]])
+        vis = np.array([[True, True, True, True]])
+        # tau 0.8 drops groups 0 and 1; both are non-removable (always drawn), so no hole: 0.8 is allowed at budget 0,
+        # where without the removable flags only 0.2 is (a larger tau drops a removable group)
+        removable = np.array([False, False, True, True])
+        self.assertEqual(Q.choose_tau(probs, vis, _line_tree(), 0.0, removable), 0.8)
+        self.assertEqual(Q.choose_tau(probs, vis, _line_tree(), 0.0), 0.2)
+
     def test_no_visible_group_returns_largest_candidate(self):
         probs = np.array([[0.9, 0.2, 0.8, 0.9, 0.9, 0.9, 0.9]])
         self.assertEqual(Q.choose_tau(probs, np.zeros((1, 4), bool), _line_tree(), 0.0), 0.9)

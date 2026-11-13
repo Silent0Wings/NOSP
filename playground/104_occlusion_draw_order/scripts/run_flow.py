@@ -15,7 +15,7 @@ its tree, its camera features and its walk-free helpers; its train_nodes.py (bin
                 outputs of idea 96 (inputs, check) and idea 95 (prepare, costs), read, not re-run
     tool        the draw tool at its pin, then --self-check
     tree        per mesh: the binary tree over idea 79's group centroids (node_core.build_tree)
-    labels      per mesh: the node pixel counts of the training poses, by the tool's --mode labels
+    labels      per mesh: the group pixel counts of the training poses (the tool's --mode labels), summed per tree node here
     train       per mesh and seed: the MSE node network on log1p(pixels). TODO(main session): not written yet; ends INCOMPLETE
     orders      per mesh: the front-to-back order of each held-out far cap view; the learned orders once train has run
     draw        per mesh: the tool's --mode draw (arms front_to_back, front_to_back_b, learned_seedS), header and rows checked
@@ -77,6 +77,15 @@ GATE_SPEC = Q.GATE_SPEC
 
 TOOL = fc.REPO / CFG["tool"]
 guarded = F95.guarded
+
+
+def mesh_flags(info: Dict[str, Any]) -> List[str]:
+    """The tool's mesh flag: --mesh PATH, the only mesh flag nosp_x104_draw_order accepts. Idea 96's mesh_args must be that
+    pair; any other shape stops the run here rather than passing a flag the tool would refuse."""
+    args = [str(a) for a in info["mesh_args"]]
+    if len(args) != 2 or args[0] != "--mesh":
+        raise fc.StepFailed(f"idea 96's mesh_args {args} is not [--mesh, PATH], the only mesh flag the tool accepts")
+    return args
 
 
 def _f(v: Any) -> str:
@@ -256,32 +265,43 @@ def tree_stage() -> Stage:
 
 
 def labels_stage() -> Stage:
-    """The tool's --mode labels on the training poses (idea 79's training split, data.train_rows): per pose, the final
-    visible pixels of each tree node's groups, written as (poses, N) float32 row-major. Each rows file is checked."""
+    """The tool's --mode labels on the training poses (idea 79's training split, data.train_rows). The tool writes the
+    pixels of each group per pose (PREFIX_group_pixels.bin, float32 rows x G) and sums them per leaf only, through
+    --node-of-group (one node per group). Each inner node needs the pixels of its whole subtree, so the flow sums them here
+    (order_core.subtree_pixel_sums) into PREFIX_node_pixels.f32, float32 rows x N. Each rows file is checked."""
     def fn(ctx: Context):
         bind(ctx)
         labels: Dict[str, Any] = {}
         for m in ctx.out["order"]:
             info = ctx.out["meshes"][m]
             nodes = int(ctx.out["trees"][m]["nodes"])
+            groups = int(ctx.out["trees"][m]["groups"])
             folder = ctx.stage_dir / m
             folder.mkdir(parents=True, exist_ok=True)
             rows = np.asarray(MS.load_mesh(m).train_rows, np.int64).reshape(-1)
             if rows.size < 2:
                 raise Incomplete(f"{m}: {rows.size} training poses; the network needs at least 2")
+            tree = load_tree(ctx.root / ctx.out["trees"][m]["file"])
+            node_map = folder / "node_of_group.i32"
+            Q.leaf_node_of_group(tree, groups).astype("<i4").tofile(node_map)
             rows_file = F92.write_rows(folder / "train_rows.txt", rows)
             prefix = folder / "labels_train"
-            fc.run([TOOL, *info["mesh_args"], "--mode", "labels", "--poses", str(info["poses"]),
-                    "--view-rows", str(rows_file), "--max-group", str(int(CFG95["max_group"])),
-                    "--fovy", _num(info["fovy"]), "--out", str(prefix)], log=folder / "labels_train.log")
-            pix_path, rows_out = Path(f"{prefix}_node_pixels.f32"), Path(f"{prefix}_rows.txt")
-            if not (pix_path.is_file() and rows_out.is_file()):
-                raise fc.StepFailed(f"{m}: the labels mode wrote no {pix_path.name} or no {rows_out.name}")
-            if pix_path.stat().st_size != rows.size * nodes * 4:
-                raise fc.StepFailed(f"{m}: {pix_path.name} is {pix_path.stat().st_size} bytes, expected "
-                                    f"{rows.size} x {nodes} float32")
+            fc.run([TOOL, *mesh_flags(info), "--mode", "labels", "--poses", str(info["poses"]),
+                    "--view-rows", str(rows_file), "--out", str(prefix), "--width", str(int(CFG95["width"])),
+                    "--height", str(int(CFG95["height"])), "--fovy", _num(info["fovy"]),
+                    "--max-group", str(int(CFG95["max_group"])), "--node-of-group", str(node_map),
+                    "--nodes", str(nodes)], log=folder / "labels_train.log")
+            group_path, rows_out = Path(f"{prefix}_group_pixels.bin"), Path(f"{prefix}_rows.txt")
+            if not (group_path.is_file() and rows_out.is_file()):
+                raise fc.StepFailed(f"{m}: the labels mode wrote no {group_path.name} or no {rows_out.name}")
+            if group_path.stat().st_size != rows.size * groups * 4:
+                raise fc.StepFailed(f"{m}: {group_path.name} is {group_path.stat().st_size} bytes, expected "
+                                    f"{rows.size} x {groups} float32 (the tool's group count must be {groups})")
             if [int(v) for v in rows_out.read_text(encoding="utf-8").split()] != [int(v) for v in rows]:
                 raise fc.StepFailed(f"{m}: {rows_out.name} does not list the training rows in order")
+            group_pixels = np.fromfile(group_path, np.float32).reshape(rows.size, groups)
+            pix_path = Path(f"{prefix}_node_pixels.f32")
+            Q.subtree_pixel_sums(group_pixels, tree).astype("<f4").tofile(pix_path)
             labels[m] = {"dir": _rel(ctx, folder), "pixels_train": _rel(ctx, pix_path), "rows_train": _rel(ctx, rows_file),
                          "count_train": int(rows.size)}
             print(f"  {m}: node pixels on {rows.size} training poses")
@@ -369,13 +389,16 @@ def draw_stage() -> Stage:
             order_tokens: List[str] = []
             for arm in arms:
                 order_tokens += ["--order", f"{arm}={ctx.root / paths[arm]}"]
-            args = [TOOL, *info["mesh_args"],
-                    *G.tool_arguments(rig_centre=info["rig_centre"], distances=info["distances"],
-                                      directions=CFG95["directions"], max_group=CFG95["max_group"], margin=CFG95["margin"],
-                                      poses=info["poses"], view_rows=rows_file, out=prefix, width=CFG95["width"],
-                                      height=CFG95["height"], fovy=info["fovy"], warmup=int(CFG["warmup"]),
-                                      repeats=ctx.p["repeats"], order_seed=int(CFG["order_seed"]), arms=order_tokens),
-                    "--mode", "draw", "--shader-steps", str(int(CFG["shader_steps"]))]
+            # Every flag the tool requires in draw mode, and no other (the tool refuses unknown flags). The camera and the
+            # draw geometry come from the poses file and the view rows, not from idea 92's tool arguments.
+            args = [TOOL, *mesh_flags(info), "--mode", "draw", "--poses", str(info["poses"]),
+                    "--view-rows", str(rows_file), "--out", str(prefix), "--width", str(int(CFG95["width"])),
+                    "--height", str(int(CFG95["height"])), "--fovy", _num(info["fovy"]), "--warmup", str(int(CFG["warmup"])),
+                    "--repeats", str(int(ctx.p["repeats"])), "--draws", str(int(CFG["draws"])),
+                    "--order-seed", str(int(CFG["order_seed"])), "--max-group", str(int(CFG95["max_group"])),
+                    "--shader-steps", str(int(CFG["shader_steps"])), *order_tokens]
+            if CFG["allow_battery"]:
+                args.append("--allow-battery")
             proc = fc.run(args, log=folder / "tool.log", ok_codes=(0, 3))
             if proc.returncode == 3:
                 raise Incomplete(f"{m}: the tool reports no AC power; plug in and re-run")
