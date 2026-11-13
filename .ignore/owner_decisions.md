@@ -824,3 +824,10 @@ The owner's words: "create a list of meshes of variations complexities, merge a 
 2. Full run 1: datagen of all 9 merged meshes (about 6 h, cached), then INCOMPLETE at idea 95's own `closure` check: idea 79's closed triangles differ from the members' sum by -0.9 % to +4.2 % (grid rounding welds or splits a few vertices). Fix inside idea 95 (goal rule 3): `closure` reports the difference and stops only when a mesh is no longer gated (all 9 stay gated, closed share 0.72-0.93). Commit 265fff0a.
 3. Full run 2, the one re-run the goal allows (hardware record VALID): labels, precheck, training (about 21 min) and measure passed; idea 79's per-mesh counted-cost summary, reported only, passes on all 7 kept meshes (network / exact back-face counted cost 0.975-0.992). Then INCOMPLETE at `inputs`: idea 89's rule demoted T250k_1 and T500k_3 (their exact back-face arm leaves 0.38-0.40 % holes, above the 0.1 % tolerance), so T250k and T500k have 2 of the 3 meshes the gate needs. Nothing was drawn on the GPU.
 4. **Result: idea 95 BLOCKED.** Swapping in other meshes would change the fixed member draw (the recipe), so the goal's rule ends it here. A new idea could draw more merged meshes per tier, or members screened for back-face holes, with a gate declared before any code. [ambigious] [need revision]
+
+## Owner decisions, round 48 (2026-11-13): idea 96, idea 95's tiers with every mesh drawn (multiple choice)
+
+The owner's words: "you wasted hours of processing and left a dumb rule". Idea 89's back-face hole demotion should have been dropped with the hole caveat in round 45.
+
+1. **Hole rule (owner's choice: "No hole rule"):** every merged mesh with a closed share of at least 50 % is drawn; hole shares are reported only. Idea 95's finished training and masks are reused, so only the GPU timing runs. The gate sentence is in plan_occlusion_size_tiers_all_meshes.md section 2. [ambigious] [need revision]
+2. **Run (owner's choice: "Build and run"):** build, test, commit, then run quick and full unattended, under round 47's rules (a PASS or FAIL is final; an INCOMPLETE or ERROR may be re-run once after a fix, then BLOCKED).

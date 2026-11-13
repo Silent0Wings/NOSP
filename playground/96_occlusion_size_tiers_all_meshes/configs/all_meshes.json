@@ -1,0 +1,53 @@
+{
+ "_comment": "Fixed before any run: .ignore/implementation/plan_occlusion_size_tiers_all_meshes.md sections 2 to 4 (owner round 48). Idea 95's finished runs (state.json up to mesh_summary, its trained masks) are read, never re-run; their state.json and every mask are pinned here, as are idea 95's code and config. The draw, score and summary settings are idea 95's configs/size_tiers.json unchanged (idea 92's recipe, order seed 20261246). Only idea 89's back-face hole demotion is not applied (hole shares reported).",
+ "idea95_flow": "playground/95_occlusion_mesh_size_tiers/scripts/run_flow.py",
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/95_occlusion_mesh_size_tiers/full",
+   "state_sha256": "b90947f5181574a2b63600598a7a12ea9f46c7f31a4a37e0cf6b44a1e22a65d9",
+   "mask_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T100k_3/net_seed1337.mask": "a90987f36c40d684d4a6c8bdae39ac956c890fe0a17e4b35b7743813d57cd719",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T100k_3/net_seed2024.mask": "66dffbe424adb6455cf357f1d59403e67ace1f201dea373c5974c2de32d740f0",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T100k_3/net_seed7.mask": "4345a04a5193700d4771ddd8281876314eed1685164c2a381f8ebf6eea8b6c4f",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T100k_1/net_seed1337.mask": "613fb713d47a17dbebf60e9678778d431d47bdbab4c43c5554b9d1cdf93724f6",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T100k_1/net_seed2024.mask": "a7393244c0561d7803263578adc5d7080e398aef10bb73a417ff3bdf29ea466c",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T100k_1/net_seed7.mask": "0f1006cf82a45a306484f4b47273ec4455623bc2068acb42de36620958ddfd10",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T100k_2/net_seed1337.mask": "acb2ed17b9256ed613c8ca2d48303f223b990e7da64e2d894777f906a1f6a61f",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T100k_2/net_seed2024.mask": "17b20b0122d74c60e851eace935ecae30d28df723c97337c5b24fda003677d18",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T100k_2/net_seed7.mask": "abfbbff0170dbc741e9a2b3640addd67eb9128e4279758bebb2c41a7010048c0",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T250k_3/net_seed1337.mask": "bb02dfd882bb2d6d4f9ed9cacbaed6958e832ba7862ac75f5fd409199eae1731",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T250k_3/net_seed2024.mask": "72db3ec365fcc98cafe93fd1d14143684b5e0fb37e619cedc277a54875e3c376",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T250k_3/net_seed7.mask": "e7eb50b102d061d860f7af5f91738b852cdad0fcd25f633e10fd30fd18c45c19",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T250k_2/net_seed1337.mask": "5708a32dd150cf44136e3215bab914e106084a6b283fa1afd58fc715fbda64e3",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T250k_2/net_seed2024.mask": "b0dc5eadc7b8ad6df875c98c562670f7fc6e97475dc2f851a4710417e0761b92",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T250k_2/net_seed7.mask": "5f9d3fd1abf5a56a309541df8c4520390e5349aa0b7bbbd444ac43419e34ed30",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T250k_1/net_seed1337.mask": "93142fd583074ad53bb4fa02a65f4c4f1e8120cee3d176c8b0750496b8ccfdc6",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T250k_1/net_seed2024.mask": "ca666a7fbb7a38f2f280f8e1b7f4eccd37e0161f8777d3d3eb35004e9f0d3a07",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T250k_1/net_seed7.mask": "9476dc10631d0b5864e26efef0c29c68ce12001bad610e95bb1883ad1668e37b",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T500k_3/net_seed1337.mask": "1b9239d35c1e7480d6fce6c8628f649396edef3b7f8344167fda132468822af7",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T500k_3/net_seed2024.mask": "0cd29dc4edf2dca6e096f30f31567bb1e3ddd1bf8f1c39161d9f523f410a7c53",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T500k_3/net_seed7.mask": "d63a57b7bd8849cd52815a439c53e88896dd0e754b384402835f6c921630f7cc",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T500k_1/net_seed1337.mask": "35451c9bcc67a7bc366ce20dffcac3176c611ad954e6783673b0ef3172789c44",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T500k_1/net_seed2024.mask": "7a385a3d0f527f2312c9276bfa11dbc1f0df3a549d28b3754c9c5e6a559adaad",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T500k_1/net_seed7.mask": "a3f833785ed0a4d7028e0eff6331f417e9e9945001efdaaa31856e4b08c8fb75",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T500k_2/net_seed1337.mask": "bfc293483265a17f27f6f96fede7556f00327b74767647d7d31f89dd786a79df",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T500k_2/net_seed2024.mask": "4c81a8806556dc32b4848e1da2bdfd33055050e8da17a29fdd03a350afa6f63b",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/11_train/T500k_2/net_seed7.mask": "70332a310acbcd14bd415212b02b2e0de1ac631ecdad4277d054f3ab69a46d02"
+   }
+  },
+  "quick": {
+   "root": "playground/_output/95_occlusion_mesh_size_tiers/quick",
+   "state_sha256": "bdfe4c78e7baa62c43aa3917b3d7fb5456f80aa7c5009d05b98a4c9e9c34711d",
+   "mask_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/quick/11_train/quick_pair/net_seed1337.mask": "01ca633d132eba0c9c4464db7bb7da09db02d5e3c5330ad6b6a40b99d657bbcd"
+   }
+  }
+ },
+ "pins": {
+  "playground/95_occlusion_mesh_size_tiers/scripts/run_flow.py": "6093a02e0c7bca6e734e6ea7f8f38c16d887380752236ab5af9c41b84ebe2e56",
+  "playground/95_occlusion_mesh_size_tiers/scripts/size_core.py": "9ed41bd6aaaf636412a1eaa64a9c7b71babe9f3b2a34a0a446fd28ba558df1be",
+  "playground/95_occlusion_mesh_size_tiers/scripts/mesh_merge.py": "f6f416a282ec1a72bffbe32a605b2032713b7c5491806fdaafd911f706da2e93",
+  "playground/95_occlusion_mesh_size_tiers/scripts/mesh_source.py": "41614aa848319743b6a7e2cc751e12892a66e2a37272f24a21cb379a74fe371e",
+  "playground/95_occlusion_mesh_size_tiers/configs/size_tiers.json": "d3cd2e0e08c90b662ad5f4114e05fed4e1b69695cae3059a8e5ffd4719aaf830"
+ }
+}
