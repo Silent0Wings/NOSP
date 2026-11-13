@@ -1,8 +1,8 @@
 {
- "_comment": "Fixed before any run: .ignore/implementation/plan_occlusion_live_onion_cache.md sections 2 to 4 (declared by the owner, round 50). Idea 96's finished runs (state.json, its draw CSVs and the merged meshes and poses it drew) and idea 95's finished run (state.json with prepare and train, the ONNX models) are read, never re-run; they are pinned here, as are idea 96's code and config. The live settings: section 3 (live ball = idea 79's covering radius at the camera's distance; onion cache of 256 directions and shells of ratio 1.25; reuse within 0.5 of the cell's angular spacing; at most 512 index slots per live arm, fewer on large meshes so all live arms' pools stay within index_pool_gb 3.0, under round 50's 6 GB limit). The tool's pin is filled after its build; an empty pin ends the run INCOMPLETE. Empty pins (state, draw, input, ONNX) are filled by the main session.",
+ "_comment": "Fixed before any run: .ignore/implementation/plan_occlusion_live_onion_cache.md sections 2 to 4 (declared by the owner, round 50). Idea 96's finished runs (state.json, its draw CSVs and the merged meshes and poses it drew) and idea 95's finished run (state.json with prepare and train, the ONNX models) are read, never re-run; they are pinned here, as are idea 96's code and config. The live settings: section 3 (live ball = idea 79's covering radius at the camera's distance; onion cache of 256 directions and shells of ratio 1.25; reuse within 0.5 of the cell's angular spacing; at most 512 index slots per live arm, fewer on large meshes so all live arms' pools stay within index_pool_gb 3.0, under round 50's 6 GB limit). The tool's pin is filled after its build; an empty pin ends the run INCOMPLETE. Empty pins (state, draw, input, ONNX) are filled by the main session. Each GPU timer query holds draws = 64 draws of the arm's range (one draw is too short to time, ideas 87 and 92; 64 x the smallest full mesh's 18 microseconds is over 1 ms).",
  "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
  "tool": "build-variants/x99/bin/nosp_x99_live_cache.exe",
- "tool_sha256": "b183091eb24f26ce1aa212eb4448e7349b01a9b0ccd1232bd75270581a5e8478",
+ "tool_sha256": "e096f85b4fadf41a2939fca03df5a082ea29639523a3cc640f9f21378c5d12cd",
  "live_radius_scale": 1.0,
  "shell_ratio": 1.25,
  "cache_directions": 256,
@@ -122,5 +122,6 @@
   "playground/96_occlusion_size_tiers_all_meshes/configs/all_meshes.json": "370bb07cdfe6ef6314439a52968b6031cf4b989d5a56e9a07f56977bc8e0da12",
   "playground/93_pooled_gpu_draw/scripts/pooled_core.py": "9a7cd466bdb498e73ccd6c833a2298d33baee53a923df3eef44435dbf9373288"
  },
- "index_pool_gb": 3.0
+ "index_pool_gb": 3.0,
+ "draws": 64
 }

@@ -1,19 +1,29 @@
 {
- "_comment": "Fixed before any run: .ignore/implementation/plan_occlusion_node_pruning.md sections 2, 3 and 4 (PROPOSED 2026-11-13; the gate is not yet confirmed by the owner). Idea 96's and idea 95's finished runs (state.json, the groups.csv files of idea 95's prepare stage) are read, never re-run; their state.json files and groups.csv files are pinned below, as are idea 96's and idea 95's code and configs. Empty pins end the run INCOMPLETE: the pins are filled after the files are final, by the main session. The draw geometry (directions, max_group, margin, width, height) is idea 95's configs/size_tiers.json, read through idea 96's flow. The draw recipe is idea 92's: 512 draws, 5 warm-up and 20 timed rounds, order seed 20261300, A/A limits as idea 97.",
+ "_comment": "Fixed before any run: .ignore/implementation/plan_occlusion_node_pruning.md sections 2, 3 and 4 (declared by the owner, round 50). Idea 96's and idea 95's finished runs (state.json, the groups.csv files of idea 95's prepare stage) are read, never re-run; their state.json files and groups.csv files are pinned below, as are idea 96's and idea 95's code and configs. Empty pins end the run INCOMPLETE: the pins are filled after the files are final, by the main session. The draw geometry (directions, max_group, margin, width, height) is idea 95's configs/size_tiers.json, read through idea 96's flow. The draw recipe is idea 92's: 512 draws, 5 warm-up and 20 timed rounds, order seed 20261300, A/A limits as idea 97. Training uses 8 CPU threads (the output layer has one unit per tree node, about 2 x the group count, so one thread would take hours per mesh).",
  "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
  "tool": "build-variants/x100/bin/nosp_x100_node_pruning.exe",
  "tool_sha256": "",
  "rays": 128,
- "hidden": [256, 256, 256],
+ "hidden": [
+  256,
+  256,
+  256
+ ],
  "learning_rate": 0.001,
  "max_steps": 3000,
  "quick_max_steps": 300,
  "patience": 300,
  "val_fraction": 0.1,
- "threads": 1,
+ "threads": 8,
  "hole_budget": 0.001,
- "seeds": [1337, 2024, 7],
- "quick_seeds": [1337],
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "quick_seeds": [
+  1337
+ ],
  "draws": 512,
  "warmup": 5,
  "repeats": 20,

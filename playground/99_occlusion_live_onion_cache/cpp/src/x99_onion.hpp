@@ -45,12 +45,14 @@ public:
     /// The cell of a camera. A camera at the rig centre gets shell INT32_MIN.
     [[nodiscard]] CellKey Cell(Vector3 camera) const noexcept;
 
-    /// The slot holding an answer for this cell and a camera within reuseAngle of the stored one, or -1 on a miss.
+    /// The slot holding an answer for this cell whose ball (the stored camera and radius) contains this camera, or -1
+    /// on a miss. The kept mesh of a ball is exact for every camera inside it (idea 79's from-region rule), so this is
+    /// the reuse condition (audit S2; the reuse angle is kept only as the record of the cell spacing).
     [[nodiscard]] std::int32_t Find(CellKey key, Vector3 camera) const noexcept;
 
     /// Claims a slot for a miss: the first unused slot, else the least recently used one (evicted). The slot is marked
     /// used with this key and camera direction; the caller fills its index list. Returns the slot index.
-    [[nodiscard]] std::int32_t Insert(CellKey key, Vector3 camera) noexcept;
+    [[nodiscard]] std::int32_t Insert(CellKey key, Vector3 camera, float radius) noexcept;
 
     /// Marks a slot as used now (call on a hit). Out-of-range or unused slots are ignored.
     void Touch(std::int32_t slot) noexcept;
@@ -63,6 +65,8 @@ private:
     struct Slot {
         CellKey key{};
         OnionDir dir{};
+        Vector3 centre{};      ///< the camera the answer was computed for
+        float radius = 0.0f;   ///< its live ball's radius
         std::uint64_t lastUse = 0;
         bool used = false;
     };

@@ -11,11 +11,10 @@ This index covers all 99 ideas. Project overview: [root README](../../README.md)
 | Status | Ideas |
 |---|---|
 | PASS | 24 |
-| FAIL | 66 |
+| FAIL | 67 |
 | INCOMPLETE | 8 |
-| NOT RUN | 1 |
 
-**0 of the 98 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 99 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -171,7 +170,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 96 | [occlusion_size_tiers_all_meshes](../../playground/96_occlusion_size_tiers_all_meshes/README.md) | Idea 95's size tiers with all 9 merged meshes drawn on the GPU, idea 89's back-face hole demotion dropped. | **PASS** (3/3 units) | not checked | [folder](../../playground/96_occlusion_size_tiers_all_meshes/) | [plan](../../.ignore/implementation/plan_occlusion_size_tiers_all_meshes.md) |
 | 97 | [occlusion_pick_cost](../../playground/97_occlusion_pick_cost/README.md) | Idea 96's GPU gain with the CPU pick counted: find each view's entry and bind its kept mesh, per size tier. | **PASS** (3/3 units) | not checked | [folder](../../playground/97_occlusion_pick_cost/) | [plan](../../.ignore/implementation/plan_occlusion_pick_cost.md) |
 | 98 | [occlusion_real_model](../../playground/98_occlusion_real_model/README.md) | Idea 96's GPU question on one real model: an Objaverse scan of 290k triangles, idea 95's recipe and idea 92's draw. | **PASS** (1/1 units) | not checked | [folder](../../playground/98_occlusion_real_model/) | [plan](../../.ignore/implementation/plan_occlusion_real_model.md) |
-| 99 | [occlusion_live_onion_cache](../../playground/99_occlusion_live_onion_cache/README.md) | Idea 79's network run live for a ball around a freely moving camera, answers kept in an onion cache; frame cost against the full mesh. | Not run | not checked | [folder](../../playground/99_occlusion_live_onion_cache/) | [plan](../../.ignore/implementation/plan_occlusion_live_onion_cache.md) |
+| 99 | [occlusion_live_onion_cache](../../playground/99_occlusion_live_onion_cache/README.md) | Idea 79's network run live for a ball around a freely moving camera, answers kept in an onion cache; frame cost against the full mesh. | **FAIL** (0/3 units) | not checked | [folder](../../playground/99_occlusion_live_onion_cache/) | [plan](../../.ignore/implementation/plan_occlusion_live_onion_cache.md) |
 
 ## Keeping this current
 

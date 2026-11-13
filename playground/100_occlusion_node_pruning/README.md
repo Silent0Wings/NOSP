@@ -1,9 +1,8 @@
 # Idea 100 - a network that switches off tree nodes from the camera position
 
-**Status:** PLANNED, implementation only; gate proposed, not confirmed; not built, not run.
+**Status:** gate declared by the owner (round 50, 2026-11-13); build and runs pending.
 
-Plan: `.ignore/implementation/plan_occlusion_node_pruning.md` (section 2 is the proposed gate, not yet confirmed by the owner;
-its declaration reads "PROPOSED 2026-11-13, not yet confirmed by the owner").
+Plan: `.ignore/implementation/plan_occlusion_node_pruning.md` (section 2, declared by the owner in round 50).
 
 ## What it asks
 
@@ -52,7 +51,7 @@ position to a keep probability per tree node. A dropped node removes its whole s
   and the stage list. They run no binaries and import no torch.
 - `run_all.bat` - the entry point.
 
-## Gate (proposed, verbatim from the plan)
+## Gate (verbatim from the plan)
 
 for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: pooled median GPU time on the RTX 3080 of N = 512 repeated draws per timer query of the kept mesh of the node-pruning network (its kept tree nodes' groups, then exact back-face culling at the view's camera position) / that of exact back-face culling at the camera position alone, the median over the tier's meshes < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1, with two draws of one mesh never timed back to back. Per tier, a pooled A/A control (two separate uploads of the full mesh) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. Holes are reported only.
 

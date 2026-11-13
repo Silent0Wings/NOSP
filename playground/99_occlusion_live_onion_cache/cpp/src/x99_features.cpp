@@ -104,12 +104,12 @@ void LiveFeatures(const GroupStats& g, Vector3 ballCentre, float ballRadius, Vec
     }
 }
 
-float LiveBallRadius(Vector3 camera, Vector3 rigCentre, double coveringRadiusRad, double scale) noexcept {
+float LiveBallRadius(Vector3 camera, Vector3 rigCentre, double coveringRadiusRad, double margin, double scale) noexcept {
     const double dx = static_cast<double>(camera.x) - static_cast<double>(rigCentre.x);
     const double dy = static_cast<double>(camera.y) - static_cast<double>(rigCentre.y);
     const double dz = static_cast<double>(camera.z) - static_cast<double>(rigCentre.z);
     const double dist = std::sqrt(dx * dx + dy * dy + dz * dz);
-    return static_cast<float>(scale * dist * std::sin(coveringRadiusRad));
+    return static_cast<float>(scale * 2.0 * dist * std::sin(0.5 * coveringRadiusRad) * (1.0 + margin));
 }
 
 bool FeaturesSelfCheck(std::string& err) {

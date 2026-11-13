@@ -47,8 +47,8 @@ class TestGate(unittest.TestCase):
     def test_gate_spec_is_consistent(self):
         self.assertEqual(spec_consistency_errors(Q.GATE_SPEC.to_dict(), Q.GATE), [])
 
-    def test_declared_is_proposed(self):
-        self.assertIn("PROPOSED 2026-11-13, not yet confirmed by the owner", Q.DECLARED)
+    def test_declared_in_round_50(self):
+        self.assertIn("round 50", Q.DECLARED)
 
     def test_one_row_per_tier_against_back_face(self):
         self.assertEqual(Q.GATE_SPEC.min_units, 3)

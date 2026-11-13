@@ -545,8 +545,8 @@ void BuildPlan(std::span<const Triangle> tris, const Topology& topo, const Group
 /// the back-face step, because MarkBackfaceRemoval overwrites every entry), then ApplyBallVeto at the camera position with
 /// radius 0. Sets armSlot[a] to firstSlot + j for the j-th slot this view adds to viewSlots (identical masks share one
 /// slot), or to 0 when the mask removes nothing or everything. viewSlots and mask are caller-owned, reserved once.
-/// TODO(main session): plan section 3.5 lists the group step before the back-face step; the order here is the union the
-/// contract asks for (x79_contract.hpp, AddGroupRemoval: "called after MarkBackfaceRemoval"). Confirm before the run.
+/// Confirmed by the main session: this order (back-face, then the group union, then the veto) is the contract's and idea
+/// 92's BuildPlan; plan section 3.5 lists the steps in a different order, but the set of removed triangles is the same.
 void BuildViewSlots(std::span<const Triangle> tris, const Topology& topo, const Groups& groups,
                     const std::vector<ArmArg>& arms, std::size_t row, const Camera3D& camera, std::size_t firstSlot,
                     std::vector<std::size_t>& armSlot, std::vector<Slot>& viewSlots, std::vector<std::uint8_t>& mask) {
