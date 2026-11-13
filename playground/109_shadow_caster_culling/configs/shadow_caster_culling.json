@@ -1,0 +1,58 @@
+{
+ "_comment": "Fixed before any run: .ignore/implementation/plan_shadow_caster_culling.md sections 2 to 4. Idea 96's finished inputs are read (state.json), never re-run. The tool's pin is filled after its build; an empty pin ends the run INCOMPLETE. The networks table is filled by the main session after training (idea 100's trainer, plan 3.4); an empty table ends the run INCOMPLETE at the train stage. Every empty pin and digest is a TODO(main session) until the build and the training are done. Gate PROPOSED 2026-11-13, not yet confirmed by the owner: no run before that.",
+ "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "idea100_node_core": "playground/100_occlusion_node_pruning/scripts/node_core.py",
+ "tool": "build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe",
+ "tool_sha256": "",
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 5,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "seeds": [1337, 2024, 7],
+ "quick_seeds": [1337],
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "state_sha256": ""
+  },
+  "quick": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+   "state_sha256": ""
+  }
+ },
+ "pins": {
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/tiers_core.py": "",
+  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": "",
+  "playground/100_occlusion_node_pruning/scripts/node_core.py": "",
+  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": ""
+ },
+ "light_poses": {
+  "shells": [2, 4, 8],
+  "directions": 64,
+  "train_seed": 20261113,
+  "heldout_seed": 20261114,
+  "fovy": 90.0,
+  "map_size": 1024,
+  "near_factor": 0.05,
+  "far_factor": 20.0
+ },
+ "labels": {
+  "rays": 128
+ },
+ "network": {
+  "hidden": [256, 256, 256],
+  "hole_budget": 0.001,
+  "onnx_input": "light",
+  "onnx_output": "keep_prob"
+ },
+ "networks": {},
+ "draw": {
+  "draws": 64,
+  "warmup": 5,
+  "repeats": 20,
+  "quick_repeats": 3,
+  "order_seed": 20261309
+ }
+}

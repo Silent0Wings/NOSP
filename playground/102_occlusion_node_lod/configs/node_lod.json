@@ -1,0 +1,66 @@
+{
+ "_comment": "Fixed before any run: .ignore/implementation/plan_occlusion_node_lod.md sections 2 to 4 (PROPOSED 2026-11-13; the gate is not yet confirmed by the owner). Idea 96's and idea 95's finished runs (state.json, the groups.csv files of idea 95's prepare stage) are read, never re-run; their state.json and groups.csv files are pinned below, as are the code and configs of ideas 96, 93 and 100 this idea loads by path. Empty pins end the run INCOMPLETE: the pins are filled by the main session after the files are final. The draw geometry (directions, max_group, margin, width, height) is idea 95's configs/size_tiers.json, read through idea 96's flow. The draw recipe is idea 92's: 512 draws, 5 warm-up and 20 timed rounds, A/A limits as idea 97. The network's trainer settings are idea 100's (its configs/node_pruning.json). The order seed is not in the plan: 20261320 here, to be confirmed with the gate.",
+ "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "tool": "build-variants/x102/bin/nosp_x102_node_lod.exe",
+ "tool_sha256": "",
+ "level_targets": [1.0, 0.5, 0.2],
+ "psnr_min_db": 40.0,
+ "hidden": [256, 256, 256],
+ "learning_rate": 0.001,
+ "max_steps": 3000,
+ "quick_max_steps": 300,
+ "patience": 300,
+ "val_fraction": 0.1,
+ "threads": 1,
+ "seeds": [1337, 2024, 7],
+ "quick_seeds": [1337],
+ "draws": 512,
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 3,
+ "order_seed": 20261320,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 5,
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "state_sha256": "",
+   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/full",
+   "idea95_state_sha256": "",
+   "group_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_1/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_2/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_3/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_1/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_2/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_3/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_1/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_2/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_3/groups.csv": ""
+   }
+  },
+  "quick": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+   "state_sha256": "",
+   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/quick",
+   "idea95_state_sha256": "",
+   "group_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/quick/07_prepare/quick_pair/groups.csv": ""
+   }
+  }
+ },
+ "pins": {
+  "playground/102_occlusion_node_lod/scripts/lod_core.py": "",
+  "playground/102_occlusion_node_lod/scripts/run_flow.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/tiers_core.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/configs/all_meshes.json": "",
+  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": "",
+  "playground/100_occlusion_node_pruning/scripts/node_core.py": "",
+  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": "",
+  "playground/100_occlusion_node_pruning/configs/node_pruning.json": ""
+ }
+}

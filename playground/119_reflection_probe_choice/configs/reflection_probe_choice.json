@@ -1,0 +1,40 @@
+{
+  "_comment": "Fixed before any run: .ignore/implementation/plan_reflection_probe_choice.md sections 2 to 4. The gate is PROPOSED 2026-11-13 and not yet confirmed by the owner. Pins stay empty until idea 96's finished runs, the training rows and the tool are pinned by the main session.",
+  "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+  "tool": "build-variants/x119/bin/nosp_x119_reflection_probe_choice.exe",
+  "tool_sha256": "",
+  "pins": {},
+  "source_runs": {
+    "full": {
+      "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+      "state_sha256": "",
+      "input_pins": {}
+    },
+    "quick": {
+      "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+      "state_sha256": "",
+      "input_pins": {}
+    }
+  },
+  "probes": 8,
+  "atlas_size": 64,
+  "seed_probes": 20261119,
+  "train": {
+    "hidden": 64,
+    "epochs": 200,
+    "learning_rate": 0.001,
+    "batch": 256,
+    "held_out_fraction": 0.1,
+    "seeds": [1337, 2024, 7]
+  },
+  "draws": 512,
+  "warmup": 5,
+  "repeats": 20,
+  "quick_repeats": 3,
+  "order_seed": 20261319,
+  "aa_half_width_max": 0.005,
+  "aa_ratio_max": 0.0025,
+  "renderer_required": "RTX 3080",
+  "allow_battery": false,
+  "min_free_gb": 5
+}

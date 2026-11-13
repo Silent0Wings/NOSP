@@ -1,0 +1,97 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 1.0084294208855904,
+    "ci_lower": 0.9826325702211808,
+    "ci_upper": 1.0346522640174456,
+    "half_width": 0.026009846898132405,
+    "per_mesh": {
+     "quick_pair": 1.0084294208855904
+    },
+    "fails": true
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 1.0926751106369859,
+    "ci_lower": 1.0615612963078127,
+    "ci_upper": 1.1243136801534788,
+    "half_width": 0.03137619192283303,
+    "per_mesh": {
+     "quick_pair": 1.0926751106369859
+    }
+   },
+   "reported": {
+    "gpu_net_vs_full": {
+     "meshes": 1,
+     "median": 1.0059673131255886,
+     "ci_lower": 0.9760774448925615,
+     "ci_upper": 1.036286104835286,
+     "half_width": 0.030104329971362254,
+     "per_mesh": {
+      "quick_pair": 1.0059673131255886
+     }
+    },
+    "backface_vs_full": {
+     "meshes": 1,
+     "median": 1.0901270262611784,
+     "ci_lower": 1.0633826206504249,
+     "ci_upper": 1.1164273762182915,
+     "half_width": 0.026522377783933293,
+     "per_mesh": {
+      "quick_pair": 1.0901270262611784
+     }
+    },
+    "net_vs_backface": {
+     "meshes": 1,
+     "median": 1.0023374196900214,
+     "ci_lower": 0.9795681504103911,
+     "ci_upper": 1.0254279307404537,
+     "half_width": 0.022929890165031275,
+     "per_mesh": {
+      "quick_pair": 1.0023374196900214
+     }
+    },
+    "pick_share_of_full": {
+     "meshes": 1,
+     "median": 0.0867077975113971,
+     "ci_lower": 0.08509078998082688,
+     "ci_upper": 0.08837142656717392,
+     "half_width": 0.001640318293173522,
+     "per_mesh": {
+      "quick_pair": 0.0867077975113971
+     }
+    },
+    "pick_aa": {
+     "meshes": 1,
+     "median": 1.000084529313889,
+     "ci_lower": 0.996229706282164,
+     "ci_upper": 1.0034904680108805,
+     "half_width": 0.0036303808643582403,
+     "per_mesh": {
+      "quick_pair": 1.000084529313889
+     },
+     "fails": false
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "triangles": 1160,
+   "resident_gb": 0.003369408,
+   "pick_ns_mean_net": 192.6631203703703,
+   "gpu_ns_mean_net": 2235.240740740741,
+   "gpu_ns_mean_full": 2221.9814814814813,
+   "worst_seed_ratio": 1.0926751106369859
+  }
+ },
+ "hole_shares": {
+  "quick_pair": 0.031791907514450865
+ }
+}

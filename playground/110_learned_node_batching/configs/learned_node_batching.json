@@ -1,0 +1,70 @@
+{
+ "_comment": "Fixed before any run: .ignore/implementation/plan_learned_node_batching.md sections 2 to 4 (PROPOSED 2026-11-13, not yet confirmed by the owner). Idea 96's finished run (state.json and its merged meshes and poses) is read, never re-run; the pins are empty until the main session fills them. Empty pins, groups_file, labels_root, train_cli and tool_sha256 end the run INCOMPLETE. Fixed depth 6 is the baseline; tau 0.5 the walk's threshold; max_batch 64 the cut label rule; materials are synthetic (split_materials, seed 20261110).",
+ "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "idea100_nodes": "playground/100_occlusion_node_pruning/scripts/node_core.py",
+ "tool": "build-variants/x110/bin/nosp_x110_learned_node_batching.exe",
+ "tool_sha256": "",
+ "fixed_depth": 6,
+ "tau": 0.5,
+ "max_batch": 64,
+ "materials": 4,
+ "materials_seed": 20261110,
+ "train_seeds": [1337, 2024, 7],
+ "train_cli": [],
+ "labels_root": "",
+ "groups_file": "",
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 3,
+ "order_seed": 20261310,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 5,
+ "bytes_per_triangle": 84,
+ "vram_limit_gb": 6.0,
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "state_sha256": "",
+   "input_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_2.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_1.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_2.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_3.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_1.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_1/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_2/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_3/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_1/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_2/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_3/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_1/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_2/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_3/poses.csv": ""
+   },
+   "mask_pins": {}
+  },
+  "quick": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+   "state_sha256": "",
+   "input_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/quick/04_merge/quick_pair.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/quick/05_costs/quick_pair/poses.csv": ""
+   },
+   "mask_pins": {}
+  }
+ },
+ "pins": {
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/tiers_core.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/configs/all_meshes.json": "",
+  "playground/100_occlusion_node_pruning/scripts/node_core.py": "",
+  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": ""
+ }
+}

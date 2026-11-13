@@ -1,0 +1,53 @@
+{
+ "_comment": "Fixed before any run: .ignore/implementation/plan_frustum_early_stop.md sections 2 to 4. Implementation only (2026-11-13): every pin below is empty, so the run ends INCOMPLETE at the source stage until the main session fills them after reading each file. Idea 96's finished runs (state.json, input and check outputs) are read, never re-run. The walk is CPU only (no GL window): the tool is built by cpp/build_tool.bat into build-variants/x120 and its pin is filled after the build. The values marked TODO(main session) are proposals, confirmed or replaced before the first run.",
+ "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "idea100_nodes": "playground/100_occlusion_node_pruning/scripts/node_core.py",
+ "idea100_train": "playground/100_occlusion_node_pruning/scripts/train_nodes.py",
+ "tool": "build-variants/x120/bin/nosp_x120_frustum_early_stop.exe",
+ "tool_sha256": "",
+ "unit_radius": null,
+ "fovy_deg": 60.0,
+ "near_units": 0.05,
+ "far_units": 10.0,
+ "orientation_max_deg": 20.0,
+ "eval_seed": 20261121,
+ "train_orient_seed": 20261123,
+ "train_seed": 20261122,
+ "train_views_per_mesh": 2000,
+ "train_radius": [1.0, 3.0],
+ "net": {
+  "hidden": [256, 256, 256],
+  "learning_rate": 0.001,
+  "max_steps": 4000,
+  "patience": 200,
+  "val_fraction": 0.1,
+  "threads": 4
+ },
+ "accept_budget": 0.001,
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 3,
+ "walks": 256,
+ "order_seed": 20261120,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "min_free_gb": 2,
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "state_sha256": ""
+  },
+  "quick": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+   "state_sha256": ""
+  }
+ },
+ "pins": {
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/tiers_core.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/configs/all_meshes.json": "",
+  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": "",
+  "playground/100_occlusion_node_pruning/scripts/node_core.py": "",
+  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": ""
+ }
+}

@@ -53,7 +53,135 @@ un_measured.bat 93_pooled_gpu_draw`. About 25 minutes of drawing (as idea 92). A
 - [x] 🆕 **occlusion-mesh-size-tiers** (owner round 46, 2026-11-12): idea 93's GPU question per size tier (about 100k, 250k and 500k triangles, 3 merged Objaverse meshes each). Plan: `plan_occlusion_mesh_size_tiers.md`. Folder: `playground/95_occlusion_mesh_size_tiers/`. Built and audited 2026-11-12, not run.
   - [x] 🔥 **HIGH PRIORITY** `run-occlusion-mesh-size-tiers` (2026-11-12): run idea 95 on a quiet machine, quick then full (`playground
 - [x] 🆕 **occlusion-size-tiers-all-meshes** (owner round 48, 2026-11-13): idea 95's 9 merged meshes and masks drawn on the GPU without idea 89's hole demotion. Plan: `plan_occlusion_size_tiers_all_meshes.md`. Folder: `playground/96_occlusion_size_tiers_all_meshes/`.
-  - [x] 🔥 **HIGH PRIORITY** `run-occlusion-size-tiers-all-meshes` (2026-11-13): run idea 96 quick then full (`playgroundun_measured.bat 96_occlusion_size_tiers_all_meshes`); GPU timing only, about 30-60 min. DONE 2026-11-13: PASS, the network kept mesh draws 52 %, 31 % and 34 % faster than exact back-face at about 100k, 250k and 500k triangles (round 48).
+  - [x] 🔥 **HIGH PRIORITY** `run-occlusion-size-tiers-all-meshes` (2026-11-13): run idea 96 quick then full (`playground
+- [x] 🆕 **occlusion-pick-cost** (owner round 49, 2026-11-13): idea 96's GPU gain with the CPU pick (find the entry, bind the kept mesh) counted, per size tier. Plan: `plan_occlusion_pick_cost.md`. Folder: `playground/97_occlusion_pick_cost/`.
+  - [x] 🔥 **HIGH PRIORITY** `run-occlusion-pick-cost` (2026-11-13): run idea 97 quick then full (`playground
+un_measured.bat 97_occlusion_pick_cost`). DONE 2026-11-13: PASS, with the CPU pick counted the network kept mesh costs 59 %, 45 % and 45 % less than the full mesh (round 49).
+- [x] 🆕 **occlusion-real-model** (owner round 49, 2026-11-13): idea 95's recipe and idea 96's draw on one real Objaverse model of 200k-300k triangles. Plan: `plan_occlusion_real_model.md`. Folder: `playground/98_occlusion_real_model/`.
+  - [x] 🔥 **HIGH PRIORITY** `run-occlusion-real-model` (2026-11-13): run idea 98 quick then full (`playground
+- [ ] [currently being worked on , avoid edits ] 🆕 **occlusion-live-onion-cache** (owner, 2026-11-13; NEXT after ideas 97 and 98): idea 79's network run live for a ball around a freely moving camera, answers kept in an onion cache (idea 69), only index lists uploaded on a miss; frame cost against the full mesh per size tier. Plan: `plan_occlusion_live_onion_cache.md` (gate PROPOSED, the owner confirms by multiple choice before any run). Folder: `playground/99_occlusion_live_onion_cache/`. Implementation by workers in progress (no build or run).
+  - [ ] 🔥 **HIGH PRIORITY** `run-occlusion-live-onion-cache` (2026-11-13): after the build, audit and the owner's gate: run idea 99 quick then full.
+- [ ] [currently being worked on , avoid edits ] 🆕 **occlusion-node-pruning** (owner, 2026-11-13; queued after idea 99): a network maps the camera position to keep or drop per node of a tree built once over idea 79's groups, trained on per-pose ray visibility; a dropped node removes its subtree; GPU draw time against exact back-face culling at the camera point. Plan: `plan_occlusion_node_pruning.md` (gate PROPOSED, the owner confirms by multiple choice before any run). Folder: `playground/100_occlusion_node_pruning/`. Implementation by workers (no build, run or training).
+  - [ ] 🔥 **HIGH PRIORITY** `run-occlusion-node-pruning` (2026-11-13): after the build, audit and the owner's gate: run idea 100 quick then full.
+- [ ] [currently being worked on , avoid edits ] 🆕 **occlusion-query-skip** (owner, 2026-11-13; queued after idea 100): learned skipping of GPU occlusion queries. Plan: `plan_occlusion_query_skip.md` (gate PROPOSED, the owner confirms by multiple choice before any run). Folder: `playground/101_occlusion_query_skip/`. Implementation by workers (no build, run or training).
+- [ ] [currently being worked on , avoid edits ] 🆕 **occlusion-node-lod** (owner, 2026-11-13; queued after idea 100): a level of detail per tree node from the camera position. Plan: `plan_occlusion_node_lod.md` (gate PROPOSED, the owner confirms by multiple choice before any run). Folder: `playground/102_occlusion_node_lod/`. Implementation by workers (no build, run or training).
+- [ ] [currently being worked on , avoid edits ] 🆕 **occlusion-ray-subtree-skip** (owner, 2026-11-13; queued after idea 100): ray tracing that skips subtrees the camera's rays will miss. Plan: `plan_occlusion_ray_subtree_skip.md` (gate PROPOSED, the owner confirms by multiple choice before any run). Folder: `playground/103_occlusion_ray_subtree_skip/`. Implementation by workers (no build, run or training).
+- [ ] [currently being worked on , avoid edits ] 🆕 **occlusion-draw-order** (owner, 2026-11-13; queued after idea 100): a learned draw order for early depth rejection. Plan: `plan_occlusion_draw_order.md` (gate PROPOSED, the owner confirms by multiple choice before any run). Folder: `playground/104_occlusion_draw_order/`. Implementation by workers (no build, run or training).
+- [ ] [currently being worked on , avoid edits ] 🆕 **occlusion-streaming-prefetch** (owner, 2026-11-13; queued after idea 100): predictive loading of tree nodes for scenes larger than GPU memory. Plan: `plan_occlusion_streaming_prefetch.md` (gate PROPOSED, the owner confirms by multiple choice before any run). Folder: `playground/105_occlusion_streaming_prefetch/`. Implementation by workers (no build, run or training).
+- [ ] 🆕 **spatial-x-ideas-106-120** (owner, 2026-11-13: "launch sub agents that build them but don't run them"): the 15 picks of `.ignore/ideas_spatial_x_picks_2026-11-13.md`, coded by haiku workers (no build, run or training by them); gates PROPOSED, the owner confirms each before any run. Queued after ideas 99-105.
+  - [ ] **tiled-light-lists** (idea 106): plan `plan_tiled_light_lists.md`, folder `playground/106_tiled_light_lists/`; coded, not built or run; gate PROPOSED.
+  - [ ] **clustered-depth-slices** (idea 107): plan `plan_clustered_depth_slices.md`, folder `playground/107_clustered_depth_slices/`; coded, not built or run; gate PROPOSED.
+  - [ ] **adaptive-froxels** (idea 108): plan `plan_adaptive_froxels.md`, folder `playground/108_adaptive_froxels/`; coded, not built or run; gate PROPOSED.
+  - [ ] **shadow-caster-culling** (idea 109): plan `plan_shadow_caster_culling.md`, folder `playground/109_shadow_caster_culling/`; coded, not built or run; gate PROPOSED.
+  - [ ] **learned-node-batching** (idea 110): plan `plan_learned_node_batching.md`, folder `playground/110_learned_node_batching/`; coded, not built or run; gate PROPOSED.
+  - [ ] **instance-culling** (idea 111): plan `plan_instance_culling.md`, folder `playground/111_instance_culling/`; coded, not built or run; gate PROPOSED.
+  - [ ] **state-sort-order** (idea 112): plan `plan_state_sort_order.md`, folder `playground/112_state_sort_order/`; coded, not built or run; gate PROPOSED.
+  - [ ] **mip-residency-prefetch** (idea 113): plan `plan_mip_residency_prefetch.md`, folder `playground/113_mip_residency_prefetch/`; coded, not built or run; gate PROPOSED.
+  - [ ] **pick-ray-first-node** (idea 114): plan `plan_pick_ray_first_node.md`, folder `playground/114_pick_ray_first_node/`; coded, not built or run; gate PROPOSED.
+  - [ ] **gameplay-ray-skip** (idea 115): plan `plan_gameplay_ray_skip.md`, folder `playground/115_gameplay_ray_skip/`; coded, not built or run; gate PROPOSED.
+  - [ ] **broadphase-pair-pruning** (idea 116): plan `plan_broadphase_pair_pruning.md`, folder `playground/116_broadphase_pair_pruning/`; coded, not built or run; gate PROPOSED.
+  - [ ] **proximity-query-radius** (idea 117): plan `plan_proximity_query_radius.md`, folder `playground/117_proximity_query_radius/`; coded, not built or run; gate PROPOSED.
+  - [ ] **refit-or-rebuild** (idea 118): plan `plan_refit_or_rebuild.md`, folder `playground/118_refit_or_rebuild/`; coded, not built or run; gate PROPOSED.
+  - [ ] **reflection-probe-choice** (idea 119): plan `plan_reflection_probe_choice.md`, folder `playground/119_reflection_probe_choice/`; coded, not built or run; gate PROPOSED.
+  - [ ] **frustum-early-stop** (idea 120): plan `plan_frustum_early_stop.md`, folder `playground/120_frustum_early_stop/`; coded, not built or run; gate PROPOSED.
+- [ ] 🆕 **multi-mesh-reruns** (owner, 2026-11-13; TODO only, confirmed before any work): read-only audit `.ignore/audit/fairness_implementation_audit_2026-11-13.md` found these ideas decided on one mesh or a narrow set (UNFAIR-NARROW). Each needs a fresh idea on a wider mesh set already on disk (idea 72's 9-mesh panel, the Objaverse sets of ideas 78/85/89, idea 96's size tiers, idea 98's real model), with a gate declared before any run.
+  - [ ] **multi-mesh-rerun-01**: idea 01: one mesh (bunny, 4968 tris), 6000 views = 1000 dirs x 6 shells (`verdict.json` dataset `bunny_v1000_r64_...`). Sweeping FAIL on one mesh; oracle headroom is only 1.23 % and 52.7 % of held-out views have < 1 % headroom…
+  - [ ] **multi-mesh-rerun-02**: idea 02: bunny only, 6000 views, stopped at G1 (−2.24 %). UNFAIR-NARROW (a camera-facing plane should matter most on elongated/high-depth meshes; idea 07's `elongated_diagonal`, `high_depth_complexity` and idea 72's panel exist). B: 77.8…
+  - [ ] **multi-mesh-rerun-03**: idea 03: bunny only, 6000 views, G1 −0.81 %. UNFAIR-NARROW; same rerun set. B: same overlapping-AABB child penalty plus approximate near-first ordering by the dominant axis (`SplitConstrainedBuilder.hpp:230-251`). The family oracle…
+  - [ ] **multi-mesh-rerun-04**: idea 04: bunny only; FAIL by 0.031 points (0.969 vs 1.0 %, pooled 1.215 % passes). UNFAIR-NARROW. B: a 21-normal family that contains the 3 world axes scores lower than the 3-axis family (0.969 vs 1.231 %), which is impossible for a true…
+  - [ ] **multi-mesh-rerun-05**: idea 05: bunny only; G1 −2.05 %. UNFAIR-NARROW (PCA needs anisotropic meshes). B: same oblique-plane AABB-overlap and ordering penalty; PCA axes 0.1751 stable.…
+  - [ ] **multi-mesh-rerun-06**: idea 06: bunny only, 1000 fixed-radius views (one shell), 600-900 training views per split. The one-shot 7-slot MLP (hidden 256, `model.py:129`) is costlier than the per-view label root alone (1.020 vs 0.993). UNFAIR-NARROW. B: labeling…
+  - [ ] **multi-mesh-rerun-08**: idea 08: IL, Stanford Bunny only, 6000 views (1000 dir × 6 shells, `run_flow.py:355-358`). Plan §7 says "results stated per mesh", yet one mesh decides NOTHING TO LEARN. UNFAIR-NARROW; rerun on idea 72's 9-mesh panel. Impl: audit is a…
+  - [ ] **multi-mesh-rerun-09**: idea 09: SS 3 seeds, bunny only, 240 views (<256 min, integrity REVIEW). Sweeping PASS on 1 mesh: UNFAIR-NARROW; rerun on 72's panel or 78/85/89 Objaverse set. Impl: the unmet latency sub-task (p99 988.9 µs vs 200 µs budget) comes from 4…
+  - [ ] **multi-mesh-rerun-10**: idea 10: IL, bunny, 6144 poses. UNFAIR-NARROW (1 mesh, FAIL). Impl: `CountedFrustumQuery.hpp:17` has no fully-inside shortcut (plan §177 "v1 rule"), so every tree costs ≥ cn+co×visible; at far shells all structures tie (flat share 0.90,…
+  - [ ] **multi-mesh-rerun-11**: idea 11: IL 2/6, bunny, only 384 poses × 32² rays (`run_flow.py:230`), 16× less than siblings. UNFAIR-NARROW. Impl: same cull kernel as 10; gross≈net so chunk-box overhead is not the cause. MAYBE (shared cull…
+  - [ ] **multi-mesh-rerun-12**: idea 12: IL 0/24, bunny, 6144 poses. UNFAIR-NARROW on mesh only; but margins (−14 %, −77 % pooled, gross also negative) are far beyond any kernel fix. Restart booking at `PartitionerGradientLabeler.cpp:396-406` refunds one root test per…
+  - [ ] **multi-mesh-rerun-13**: idea 13: IL, bunny, 6144 poses. UNFAIR-NARROW. Impl: ladders saturate (`gate_d_summary.md:12,58`; README:95): d12 is already the deepest tree at leaf 8, so lower rungs are truncations and W_ray oracle = best fixed exactly (0.000 %). The…
+  - [ ] **multi-mesh-rerun-14**: idea 14: SS (coverage gate), bunny, 6000 poses; VDI 0.40 is a finding only. Grid entrant uses a counted DDA with mailbox (`GridDdaTraversal.cpp:96`), tree entrants a common kernel ("not native traversal", report rows 1,7), so…
+  - [ ] **multi-mesh-rerun-15**: idea 15: see the audit
+  - [ ] **multi-mesh-rerun-16**: idea 16: see the audit
+  - [ ] **multi-mesh-rerun-17**: idea 17: see the audit
+  - [ ] **multi-mesh-rerun-18**: idea 18: see the audit
+  - [ ] **multi-mesh-rerun-19**: idea 19: see the audit
+  - [ ] **multi-mesh-rerun-20**: idea 20: see the audit
+  - [ ] **multi-mesh-rerun-21**: idea 21: see the audit
+  - [ ] **multi-mesh-rerun-22**: idea 22: see the audit
+  - [ ] **multi-mesh-rerun-23**: idea 23: see the audit
+  - [ ] **multi-mesh-rerun-24**: idea 24: see the audit
+  - [ ] **multi-mesh-rerun-25**: idea 25: see the audit
+  - [ ] **multi-mesh-rerun-26**: idea 26: see the audit
+  - [ ] **multi-mesh-rerun-27**: idea 27: see the audit
+  - [ ] **multi-mesh-rerun-28**: idea 28: see the audit
+  - [ ] **multi-mesh-rerun-29**: idea 29: see the audit
+  - [ ] **multi-mesh-rerun-30**: idea 30: see the audit
+  - [ ] **multi-mesh-rerun-31**: idea 31: see the audit
+  - [ ] **multi-mesh-rerun-32**: idea 32: see the audit
+  - [ ] **multi-mesh-rerun-33**: idea 33: see the audit
+  - [ ] **multi-mesh-rerun-36**: idea 36: IL 0/6. Decided on one mesh: bunny, multi-shell 1000-pose dataset (`verdict.json` dataset `bunny_v1000_r64_...nospds`), 3 seeds x 2 splits. A: UNFAIR-NARROW (single mesh; idea 32's reference arm shows the same 0 % hit rate, so…
+  - [ ] **multi-mesh-rerun-37**: idea 37: IL 0/6. A: 3 meshes x 2 layouts (bunny, high_depth_complexity, curved_torus; `configs/scenes.json`), 256 instances. Moderately narrow; two of three meshes have a view-table ceiling < 1 %, so the gate's 5 % was unreachable on 4/6…
+  - [ ] **multi-mesh-rerun-38**: idea 38: IL at pre-check, oracle gain 0.011 % on bunny `v240` fixed dataset, 1 mesh, 240 views. A: UNFAIR-NARROW; rerun pre-check on idea 72's 9 meshes (cheap: label trees only). B: NONE; the oracle is a label-tree comparison, no…
+  - [ ] **multi-mesh-rerun-39**: idea 39: IL at pre-check (0.566 % vs 2 %), same single bunny dataset. A: UNFAIR-NARROW, same rerun. B: IMPL-OVERHEAD. Scoring builds SAH below every predicted node (`README.md:319`), so stopping a node hands it to SAH rather than…
+  - [ ] **multi-mesh-rerun-40**: idea 40: IL 0/6. A: bunny sidecar 6000 poses; 4 other meshes reported only. Narrow but secondary. B: IMPL-OVERHEAD. Both tiers were infeasible on 11/12 fits (`gate_summary.md` Tiers), so the policy always fell to the default. The selector…
+  - [ ] **multi-mesh-rerun-41**: idea 41: IL at pre-check, upper bound 0.9951-0.9996 vs 0.99, bunny 240 views. A: UNFAIR-NARROW. B: MAYBE. 60 epochs split 15 per scheduled-sampling round (`configs/arms.json:11`, README "Choices") under-trains M3; margin missed by 0.5…
+  - [ ] **multi-mesh-rerun-42**: idea 42: IL 0/3, ratios 0.9848-0.9905 vs 0.98, bunny 240 views. A: UNFAIR-NARROW. B: MAYBE. The beam varies only the axis at one predicted `t` (README "A split here is an axis"), so k=3 is the whole space; and SAH completion below 2…
+  - [ ] **multi-mesh-rerun-43**: idea 43: see the audit
+  - [ ] **multi-mesh-rerun-44**: idea 44: see the audit
+  - [ ] **multi-mesh-rerun-45**: idea 45: see the audit
+  - [ ] **multi-mesh-rerun-46**: idea 46: see the audit
+  - [ ] **multi-mesh-rerun-47**: idea 47: see the audit
+  - [ ] **multi-mesh-rerun-48**: idea 48: see the audit
+  - [ ] **multi-mesh-rerun-49**: idea 49: see the audit
+  - [ ] **multi-mesh-rerun-51**: idea 51: see the audit
+  - [ ] **multi-mesh-rerun-52**: idea 52: see the audit
+  - [ ] **multi-mesh-rerun-53**: idea 53: see the audit
+  - [ ] **multi-mesh-rerun-54**: idea 54: see the audit
+  - [ ] **multi-mesh-rerun-55**: idea 55: see the audit
+  - [ ] **multi-mesh-rerun-56**: idea 56: see the audit
+  - [ ] **multi-mesh-rerun-58**: idea 58: IL 0/3). A: bunny only, 972 views, 3 seeds. The proxy gain being tested is 0.2-0.5 %; a one-mesh wall-clock test cannot generalise either way. UNFAIR-NARROW; rerun on idea 72's 9-mesh panel. B: `cpp/src/cwc_arm_timer.cpp:375-397`…
+  - [ ] **multi-mesh-rerun-59**: idea 59: SS 3/3). A: bunny only, 1024 views/256 held out, 3 seeds, baseline is midpoint heuristic (not SAH). Sweeping PASS on 1 mesh and a weak baseline. UNFAIR-NARROW; rerun on 72's panel or 78/85/89 Objaverse sets. B: counted cost;…
+  - [ ] **multi-mesh-rerun-60**: idea 60: IL 0/3). A: bunny only, 1024 views. Ratios 1.0000/0.9997/0.9999 vs SAH: rollback collapses to the SAH tree. UNFAIR-NARROW only formally; result is structural (SAH is inside the choice set, flagged "baseline nested" in the…
+  - [ ] **multi-mesh-rerun-61**: idea 61: SS 3/3). A: bunny only; H1/SAH is 1.010-1.011 (reported), so the PASS is vs node-wise and the midpoint heuristic, both worse than SAH. UNFAIR-NARROW; rerun on 72's panel. B:…
+  - [ ] **multi-mesh-rerun-62**: idea 62: SS 3/3). A: bunny only, 972 views, 4 jitter seeds; margins 0.2-0.5 % with CI upper 0.995-0.999. UNFAIR-NARROW; rerun on 72's panel (idea 58 already shows this margin vanishes in wall clock). B: counted by `rjr_scorer`;…
+  - [ ] **multi-mesh-rerun-63**: idea 63: IL 6/8). A: one dataset (hdc mesh), 1000 views, 8 seeds. FAIL comes from seed 1303 (interleaved eta 0.836 < 0.85) and seed 1606 (cap eta -0.365, a training collapse). Single mesh with an "every seed" gate on a known flaky metric.…
+  - [ ] **multi-mesh-rerun-64**: idea 64: IL 7/8). A: one dataset, `hdc_v1000_r64_seed1337` (`playground/64_hdc_ensemble_fresh_seeds/scripts/run_flow.py`, verdict `dataset`). "hdc" is the project's single default mesh. 8 ensembles x 4 seeds is wide in seeds but 1 mesh.…
+  - [ ] **multi-mesh-rerun-65**: idea 65: IL 2/6). A: bunny, dragon_res4, dragon_res3, 6000 views each. Passes only on the bunny; dragons fail. Three meshes of one family (two are the same dragon at two resolutions). UNFAIR-NARROW, mild. B: MAYBE, two baseline issues:…
+  - [ ] **multi-mesh-rerun-69**: idea 69: SS 3/3). A: 3 meshes of one family; hit rate 0-14 %, merged / classifier 1.000, so the PASS is idea 56's classifier confirmed, not the cache. Fixed plane (0.98529) beats the classifier on dragon_res3 and bunny margin is 0.9977.…
+  - [ ] **multi-mesh-rerun-71**: idea 71: see the audit
+  - [ ] **multi-mesh-rerun-73**: idea 73: see the audit
+  - [ ] **multi-mesh-rerun-74**: idea 74: see the audit
+  - [ ] **multi-mesh-rerun-76**: idea 76: see the audit
+  - [ ] **multi-mesh-rerun-77**: idea 77: see the audit
+  - [ ] **multi-mesh-rerun-79**: idea 79: see the audit
+  - [ ] **multi-mesh-rerun-80**: idea 80: see the audit
+  - [ ] **multi-mesh-rerun-83**: idea 83: see the audit
+  - [ ] **multi-mesh-rerun-84**: idea 84: see the audit
+  - [ ] **multi-mesh-rerun-88**: idea 88: IL 0/3). A: same 48 meshes, but each category's statistic is a median over 8 meshes with a bootstrap CI that must sit below 1; architecture misses at CI upper 1.002 with point 0.952. n=8 per category makes the CI criterion nearly…
+  - [ ] **multi-mesh-rerun-96**: idea 96: see the audit
+  - [ ] **multi-mesh-rerun-97**: idea 97: see the audit
+  - [ ] **multi-mesh-rerun-98**: idea 98: see the audit
+- [ ] 🆕 **impl-overhead-fixes** (owner, 2026-11-13; TODO only, confirmed before any work): the same audit found ideas whose result may come from the code rather than the idea (bad big-O, per-call overhead, a loss or evaluator flaw). Each fix goes in a fresh idea with a gate declared before any run.
+  - [ ] **impl-fix-04**: idea 04: a 21-normal family that contains the 3 world axes scores lower than the 3-axis family (0.969 vs 1.231 %), which is impossible for a true superset; the README pins the cause: the sweep families take t over the triangle-centroid…
+  - [ ] **impl-fix-09**: idea 09: **09 recursive_node_wise_predictor** — PASS 3 seeds, bunny only, 240 views (<256 min, integrity REVIEW). Sweeping PASS on 1 mesh: UNFAIR-NARROW; rerun on 72's panel or 78/85/89 Objaverse set. Impl: the unmet latency sub-task (p99…
+  - [ ] **impl-fix-13**: idea 13: **13 algorithm_depth** — FAIL, bunny, 6144 poses. UNFAIR-NARROW. Impl: ladders saturate (`gate_d_summary.md:12,58`; README:95): d12 is already the deepest tree at leaf 8, so lower rungs are truncations and W_ray oracle = best…
+  - [ ] **impl-fix-16**: idea 16: see the audit
+  - [ ] **impl-fix-39**: idea 39: IMPL-OVERHEAD. Scoring builds SAH below every predicted node (`README.md:319`), so stopping a node hands it to SAH rather than reallocating budget; owner note (`README.md:36`) states SAH completion caps the oracle at 1.94 %,…
+  - [ ] **impl-fix-40**: idea 40: IMPL-OVERHEAD. Both tiers were infeasible on 11/12 fits (`gate_summary.md` Tiers), so the policy always fell to the default. The selector alone scores 0.9436 of global best on interleaved (meets 0.985) and policy/selector would…
+  - [ ] **impl-fix-55**: idea 55: see the audit
+  - [ ] **impl-fix-78**: idea 78: see the audit
+  - [ ] **impl-fix-82**: idea 82: see the audit
+  - [ ] **impl-fix-87**: idea 87: one `DrawMesh` per `GL_TIME_ELAPSED` query (nosp_x87_gpu_draw.cpp:594-597), a few microseconds per draw; A/A half-widths up to 5.6 % against a 0.5 % limit; 33 of 35 controls failed. Timer noise dominates a tiny workload. Fix:…
+  - [ ] **impl-fix-90**: idea 90: `SplitPair::TracePass` calls `second.Intersect(ray)` unconditionally for every ray (x90_tinybvh.cpp:172-173), with no ray-plane early-out (near hit closer than the plane crossing, or ray never reaching the far half-space). On…
+  - [ ] **impl-fix-91**: idea 91: see the audit
+  - [ ] **impl-maybes**: check before any work: ideas 02, 03, 05, 06, 10, 11, 14, 17, 25, 26, 27, 28, 29, 32, 34, 36, 37, 41, 42, 44, 49, 50, 54, 57, 58, 63, 65, 66, 77, 86, 88, 92.
+- [ ] 🆕 **strict-guard-reruns** (SPECULATIVE: the owner confirms before anything is implemented) (owner, 2026-11-13): the read-only audit `.ignore/audit/strict_guard_audit_2026-11-13.md` names likely strict-guard victims (ideas 21, 27, 66, 78; 95 already redone as 96) and about 20 maybes. One entry per idea below. Each needs a fresh idea with a newly declared, tuned guard and a held-out check; nothing is re-scored.
+  - [ ] **guard-21-mean-of-seeds** (SPECULATIVE: the owner confirms before anything is implemented) (victim): idea 21 failed only seed 1337 of 8 (interleaved 0.846 vs 0.85); the other 7 pass, mean cap eta 0.655 vs 0.514. Try mean or median of seeds with a CI instead of every seed; held-out: 8 fresh seeds and a second mesh.
+  - [ ] **guard-27-g1c-threshold** (SPECULATIVE: the owner confirms before anything is implemented) (victim): idea 27 stopped at G1c (10 pp gain and S_ff 0.15 floor, proposed round numbers, never tuned); bunny 6.9 pp and 0.115, but the curved fit beats the plane 2.9x. Try 5-8 pp and 0.10-0.12 or a relative gain; held-out: a third mesh.
+  - [ ] **guard-66-ci-rule** (SPECULATIVE: the owner confirms before anything is implemented) (victim): idea 66 beat SAH in 9 of 9 seed-split cells but by only 0.1-0.5 %; the CI-upper rule blocked it. Try pooled over seeds or a 90 % CI; held-out: idea 62's rejittered ray grids. Small win at best.
+  - [ ] **guard-78-every-mesh** (SPECULATIVE: the owner confirms before anything is implemented) (victim): idea 78's every-mesh rule plus a best-fixed comparison; 4 of 5 failures within 0.3 %. Try a share of meshes (as round 40) or a pooled gate; held-out: new meshes.
+  - [x] **guard-95-hole-rule** (victim): done as idea 96 (PASS, 31-52 % faster).
+  - [ ] **guard-maybes** (SPECULATIVE: the owner confirms before anything is implemented) (maybe; check each before a new idea): 04 (G1 1 % mean missed by 0.031 points), 10, 11, 13 (oracle prechecks, no learned gain measured yet), 19 (one seed 0.004 short), 26 (swap-cost lambda), 33 (view-fraction 0.986 vs 0.99, mean eta), 40 (inherited 0.97 calibration precision), 44 and 46 (design), 53, 63, 64, 70, 73, 74, 76 (each fails only curved_torus with 0.4 % room, every-mesh rule), 82, 87, 89 (hole limit and demotion; partly answered by idea 96), 91, 92 (per-mesh A/A, answered by idea 93).
+un_measured.bat 98_occlusion_real_model`); about 1-2 hours of datagen and training. DONE 2026-11-13: PASS, the network kept mesh draws 4 % faster than exact back-face culling on a real 290k-triangle scan (round 49).
+un_measured.bat 96_occlusion_size_tiers_all_meshes`); GPU timing only, about 30-60 min. DONE 2026-11-13: PASS, the network kept mesh draws 52 %, 31 % and 34 % faster than exact back-face at about 100k, 250k and 500k triangles (round 48).
 un_measured.bat 95_occlusion_mesh_size_tiers`); about 7 hours of datagen (cached, can run in pieces) plus the draws. DONE 2026-11-13: BLOCKED, 2 of 9 merged meshes demoted for back-face holes, nothing drawn (round 47).
 - [ ] 🆕 **nosp-app-link-failure** (owner round 25): the `nosp_app` link fails only in builds with no build type: an inline definition in a header (`ReportExporter.hpp:194,229`, since renamed; see `.ignore/open_questions.md` P4) against `AutomatedReportExporter.cpp:908,938`. Done when a no-build-type build links, checked in a `build-variants/` tree.
 - [ ] 🆕 **orbit-allocation-guard** (owner round 25): add the allocation guard the audit asked for (audit W5 in `.ignore/open_questions.md` section C) to the orbit rig's per-frame path, with a zero-allocation test as `tests/NoAllocTestHarness` does elsewhere.

@@ -1,0 +1,44 @@
+{
+ "_comment": "Fixed before any run: .ignore/implementation/plan_clustered_depth_slices.md sections 2 to 5. PROPOSED gate, not yet confirmed by the owner: no run until it is. Idea 96's finished run (state.json, its inputs) is read, never re-run; its pins are empty until a run is recorded. The tool's pin is filled after its build; an empty pin ends the run INCOMPLETE. The depth slices: 16, tiles 16 x 9, cluster capacity 32, gamma grid 0.5 to 2.0 (baseline gamma 1). The model: ridge on 5 camera features, lambda 1.0. Synthetic lights: 128 per mesh, seeded (split_lights); synthetic training views: 512 per seed (split_train_views).",
+ "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "tool": "build-variants/x107/bin/nosp_x107_clustered_depth_slices.exe",
+ "tool_sha256": "",
+ "slices": 16,
+ "tiles_x": 16,
+ "tiles_y": 9,
+ "cluster_capacity": 32,
+ "lights_per_mesh": 128,
+ "scene_seed": 20261106,
+ "model_seeds": [1337, 2024, 7],
+ "train_views": 512,
+ "ridge_lambda": 1.0,
+ "unit_radius": 1.0,
+ "picks": 512,
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 3,
+ "order_seed": 20261307,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 2,
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "state_sha256": "",
+   "input_pins": {}
+  },
+  "quick": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+   "state_sha256": "",
+   "input_pins": {}
+  }
+ },
+ "pins": {
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/tiers_core.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/configs/all_meshes.json": "",
+  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": ""
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "_comment": "Fixed before any run: .ignore/implementation/plan_tiled_light_lists.md sections 2 to 4 (PROPOSED 2026-11-13; the gate is not yet confirmed by the owner). Idea 96's finished runs (state.json and recorded inputs, check outputs) are read, never re-run; they are pinned here, as are idea 96's code and config. The tool's pin is filled after its build; an empty pin ends the run INCOMPLETE. Every pin below is empty until the main session fills it.",
+ "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "tool": "build-variants/x106/bin/nosp_x106_tiled_light_lists.exe",
+ "tool_sha256": "",
+ "image": {"width": 1024, "height": 1024, "tile": 64},
+ "scene": {
+  "seed": 20261106,
+  "centre": [0.0, 0.0, 0.0],
+  "region_radius": 1.0,
+  "view_distances": [2.0, 4.0, 8.0]
+ },
+ "calibrate_views": 256,
+ "train_views": 1024,
+ "mlp_hidden": [128, 128],
+ "max_pos_weight": 1000.0,
+ "learning_rate": 0.001,
+ "epochs": 20,
+ "batch": 4096,
+ "budget": 0.001,
+ "seeds": [1337, 2024, 7],
+ "quick_seeds": [1337],
+ "inner": 64,
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 3,
+ "order_seed": 20261113,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 5,
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "state_sha256": "",
+   "input_pins": {}
+  },
+  "quick": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+   "state_sha256": "",
+   "input_pins": {}
+  }
+ },
+ "pins": {
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/tiers_core.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/configs/all_meshes.json": "",
+  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": ""
+ }
+}
