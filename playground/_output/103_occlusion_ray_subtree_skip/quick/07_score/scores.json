@@ -1,0 +1,67 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 1.015114586579135,
+    "ci_lower": 0.9962355687107304,
+    "ci_upper": 1.0346692937644917,
+    "half_width": 0.01921686252688065,
+    "per_mesh": {
+     "quick_pair": 1.015114586579135
+    },
+    "fails": true
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 1.00673988483718,
+    "ci_lower": 0.9829037325699224,
+    "ci_upper": 1.0321840764029933,
+    "half_width": 0.024640171916535447,
+    "per_mesh": {
+     "quick_pair": 1.00673988483718
+    }
+   },
+   "reported": {
+    "nodes_visited_vs_full": {
+     "meshes": 1,
+     "median": 0.9999759342962532,
+     "ci_lower": 0.9999562387130068,
+     "ci_upper": 0.9999912557153458,
+     "half_width": 1.7508501169494206e-05,
+     "per_mesh": {
+      "quick_pair": 0.9999759342962532
+     }
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "triangles": 1160,
+   "worst_seed_ratio": 1.00673988483718,
+   "ns_mean_full": 216923.14814814815,
+   "ns_mean_skip": {
+    "skip_seed1337": 218385.1851851852
+   },
+   "hole_share": {
+    "full": 0.0,
+    "full_b": 0.0,
+    "skip_seed1337": 0.0
+   },
+   "removed_share": {
+    "skip_seed1337": 0.08463441890166028
+   },
+   "blocks_off_mean": {
+    "skip_seed1337": 15.925925925925926
+   },
+   "hit_share_vs_full": {
+    "skip_seed1337": 1.0
+   }
+  }
+ }
+}

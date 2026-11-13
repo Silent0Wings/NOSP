@@ -19,8 +19,7 @@
 // Timing. Per view: R x R primary rays through the pose's camera (GenerateRayGrid, the pose's fovy, aspect 1, as idea 79's
 // cost grid). Each arm's skip state is built untimed, and the arm is traced once untimed for nodes_visited and changed_hits.
 // Then --warmup rounds and --repeats rounds: each round times every arm once, in a std::mt19937 order seeded by
-// --order-seed. Each arm owns its own tree, so no two draws in a round share a tree and idea 80's rule holds by
-// construction. ns_median and ns_min are per PASS: the time of tracing all R x R rays of the view once.
+// --order-seed, reshuffled when its first arm would repeat the previous round's last. Each arm owns its own tree. ns_median and ns_min are per PASS: the time of tracing all R x R rays of the view once.
 //
 // Output PREFIX_trace.csv, columns view,arm,rays,nodes_visited,ns_median,ns_min,changed_hits (one row per view and arm,
 // arms in the order full, full_b, then the --probs names). Lines starting with '#' are the header. Exit codes: 0 ok,
@@ -403,6 +402,9 @@ struct TraceRow {
     double median = 0.0; ///< ns per pass (all rays of the view once)
     double minimum = 0.0;
     std::uint64_t changedHits = 0;
+    std::uint64_t removedTris = 0; ///< triangles the arm removes on this view (0 for full and full_b)
+    std::uint64_t blocksOff = 0;   ///< tree blocks the arm skips on this view
+    std::uint64_t hits = 0;        ///< rays with a closest hit in the arm's untimed trace
 };
 
 int Run(const Args& a, std::span<const Triangle> tris) {
@@ -489,6 +491,10 @@ int Run(const Args& a, std::span<const Triangle> tris) {
 
     std::vector<float> xyz;
     ToXyz(tris, xyz);
+    // A throwaway tree built first and kept to the end (main session): the first quick run's full arm, the first tree
+    // built, timed 7 % slower than its identical copy full_b, so no timed tree is the allocator's first.
+    nosp::x103::WideTree warmupTree;
+    warmupTree.Build(xyz);
     std::vector<ArmUnit> units;
     units.reserve(kReservedArms + skips.size());
     for (const char* name : { "full", "full_b" }) {
@@ -525,6 +531,12 @@ int Run(const Args& a, std::span<const Triangle> tris) {
     for (auto& s : samples) s.reserve(a.repeats);
     std::vector<std::uint64_t> visited(armCount, 0);
     std::vector<std::uint64_t> changed(armCount, 0);
+    std::vector<std::uint64_t> removedTris(armCount, 0);
+    std::vector<std::uint64_t> blocksOff(armCount, 0);
+    std::vector<std::uint64_t> hitCount(armCount, 0);
+    std::vector<float> refT(rayCount, 0.0f);
+    std::vector<std::uint32_t> refIntersect(rayCount, kNoPrim);
+    std::uint64_t walkMismatches = 0; // custom walk vs tinybvh's Intersect on the full tree, over every view
     std::vector<std::size_t> order(armCount);
     std::vector<TraceRow> traceRows;
     traceRows.reserve(rows.size() * armCount);
@@ -555,10 +567,22 @@ int Run(const Args& a, std::span<const Triangle> tris) {
                 }
                 MarkGroupRemoval(groups, removeGroup, removeTri);
                 u.tree.MarkDisabled(removeTri, u.blockOff);
+                removedTris[k] = static_cast<std::uint64_t>(std::count(removeTri.begin(), removeTri.end(), std::uint8_t{ 1 }));
+                blocksOff[k] = static_cast<std::uint64_t>(std::count(u.blockOff.begin(), u.blockOff.end(), std::uint8_t{ 1 }));
             }
             const std::span<std::uint32_t> out = k == 0 ? std::span<std::uint32_t>(refPrim)
                                                         : std::span<std::uint32_t>(armPrim);
             visited[k] = u.tree.Pass(primRays, u.blockOff, tOut, out);
+            hitCount[k] = static_cast<std::uint64_t>(std::count_if(out.begin(), out.end(),
+                                                                   [](std::uint32_t p) { return p != kNoPrim; }));
+            if (k == 0) {
+                // Parity (audit S2): the custom walk's hit distances against tinybvh's own Intersect on the full tree.
+                u.tree.ReferencePass(primRays, refT, refIntersect);
+                for (std::size_t i = 0; i < rayCount; ++i) {
+                    const bool a1 = refIntersect[i] != kNoPrim, a2 = out[i] != kNoPrim;
+                    if (a1 != a2 || (a1 && std::fabs(refT[i] - tOut[i]) > 1e-4f * std::max(1.0f, refT[i]))) ++walkMismatches;
+                }
+            }
             if (k == 0) {
                 changed[k] = 0;
             } else {
@@ -572,7 +596,11 @@ int Run(const Args& a, std::span<const Triangle> tris) {
         for (auto& s : samples) s.clear();
         const std::uint32_t rounds = a.warmup + a.repeats;
         for (std::uint32_t rd = 0; rd < rounds; ++rd) {
-            ShuffleIndices(orderRng, order);
+            // Idea 80's rule across rounds (pre-run audit S2): no arm runs twice in a row.
+            const std::size_t previousLast = rd > 0 ? order.back() : order.size();
+            do {
+                ShuffleIndices(orderRng, order);
+            } while (order.size() > 1 && order.front() == previousLast);
             for (const std::size_t k : order) {
                 ArmUnit& u = units[k];
                 const auto t0 = std::chrono::steady_clock::now();
@@ -592,6 +620,9 @@ int Run(const Args& a, std::span<const Triangle> tris) {
             t.rays = rayCount;
             t.nodesVisited = visited[k];
             t.changedHits = changed[k];
+            t.removedTris = removedTris[k];
+            t.blocksOff = blocksOff[k];
+            t.hits = hitCount[k];
             MedianMin(samples[k], t.median, t.minimum);
             traceRows.push_back(std::move(t));
         }
@@ -616,11 +647,14 @@ int Run(const Args& a, std::span<const Triangle> tris) {
     std::snprintf(buf, sizeof buf, "# triangles=%zu groups=%zu views=%zu arms=%zu max_group=%u seconds=%.3f\n",
                   triCount, groupCount, rows.size(), armCount, a.maxGroup, seconds);
     csv += buf;
-    csv += "view,arm,rays,nodes_visited,ns_median,ns_min,changed_hits\n";
+    std::snprintf(buf, sizeof buf, "# walk_mismatches=%llu\n", static_cast<unsigned long long>(walkMismatches));
+    csv += buf;
+    csv += "view,arm,rays,nodes_visited,ns_median,ns_min,changed_hits,removed_tris,blocks_off,hits\n";
     for (const TraceRow& t : traceRows) {
-        std::snprintf(buf, sizeof buf, "%u,%s,%zu,%llu,%.3f,%.3f,%llu\n", t.view, t.arm.c_str(), t.rays,
+        std::snprintf(buf, sizeof buf, "%u,%s,%zu,%llu,%.3f,%.3f,%llu,%llu,%llu,%llu\n", t.view, t.arm.c_str(), t.rays,
                       static_cast<unsigned long long>(t.nodesVisited), t.median, t.minimum,
-                      static_cast<unsigned long long>(t.changedHits));
+                      static_cast<unsigned long long>(t.changedHits), static_cast<unsigned long long>(t.removedTris),
+                      static_cast<unsigned long long>(t.blocksOff), static_cast<unsigned long long>(t.hits));
         csv += buf;
     }
     if (!WriteText(a.outPrefix + "_trace.csv", csv)) return 1;

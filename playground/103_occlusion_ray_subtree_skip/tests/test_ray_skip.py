@@ -81,15 +81,29 @@ class TestGroupProbs(unittest.TestCase):
         self.triangles = np.array([10, 20, 30, 40, 50])
         self.tree = N100.build_tree(self.centroids, self.triangles)
 
-    def test_each_group_takes_its_leaf_probability(self):
+    def test_each_group_takes_the_smallest_probability_on_its_path(self):
         n = int(self.tree.left.shape[0])
-        keep = np.arange(n, dtype=np.float64)[None, :] / float(n)  # (1, N), distinct per node
+        keep = np.linspace(1.0, 0.1, n)[None, :]  # (1, N), distinct per node
         out = Q.group_probs(keep, self.tree)
         self.assertEqual(out.dtype, np.float32)
         self.assertEqual(out.shape, (1, 5))
-        leaves = np.flatnonzero(self.tree.left < 0)
-        for leaf in leaves:
-            self.assertAlmostEqual(float(out[0, int(self.tree.group[leaf])]), float(keep[0, leaf]), places=6)
+        parent = np.full(n, -1)
+        for k in range(n):
+            for c in (self.tree.left[k], self.tree.right[k]):
+                if c >= 0:
+                    parent[c] = k
+        for leaf in np.flatnonzero(self.tree.left < 0):
+            path, k = [], int(leaf)
+            while k >= 0:
+                path.append(float(keep[0, k]))
+                k = int(parent[k])
+            self.assertAlmostEqual(float(out[0, int(self.tree.group[leaf])]), min(path), places=6)
+
+    def test_a_dropped_root_drops_every_group(self):
+        n = int(self.tree.left.shape[0])
+        keep = np.ones((1, n))
+        keep[0, 0] = 0.0
+        self.assertTrue((Q.group_probs(keep, self.tree) == 0.0).all())
 
     def test_shape_mismatch(self):
         with self.assertRaises(ValueError):
@@ -127,22 +141,24 @@ class TestDisabledNodes(unittest.TestCase):
 
 def _row(view, arm, rays=4, nodes=3, med=10.0, lo=9.0, changed=0):
     return {"view": view, "arm": arm, "rays": rays, "nodes_visited": nodes, "ns_median": med, "ns_min": lo,
-            "changed_hits": changed}
+            "changed_hits": changed, "removed_tris": 0, "blocks_off": 0, "hits": rays}
 
 
 class TestTraceRows(unittest.TestCase):
     def test_reads_typed_rows(self):
-        body = ["view,arm,rays,nodes_visited,ns_median,ns_min,changed_hits", "3,full,4096,120,1500.5,1400.25,0"]
+        body = ["view,arm,rays,nodes_visited,ns_median,ns_min,changed_hits,removed_tris,blocks_off,hits",
+                "3,full,4096,120,1500.5,1400.25,0,0,0,4000"]
         rows = Q.read_trace_rows(body)
         self.assertEqual(rows, [{"view": 3, "arm": "full", "rays": 4096, "nodes_visited": 120, "ns_median": 1500.5,
-                                 "ns_min": 1400.25, "changed_hits": 0}])
+                                 "ns_min": 1400.25, "changed_hits": 0, "removed_tris": 0, "blocks_off": 0, "hits": 4000}])
 
     def test_wrong_columns_refused(self):
         with self.assertRaises(ValueError):
             Q.read_trace_rows(["view,arm,rays", "1,full,4"])
 
     def test_bad_number_refused(self):
-        body = ["view,arm,rays,nodes_visited,ns_median,ns_min,changed_hits", "1,full,4,x,1.0,1.0,0"]
+        body = ["view,arm,rays,nodes_visited,ns_median,ns_min,changed_hits,removed_tris,blocks_off,hits",
+                "1,full,4,x,1.0,1.0,0,0,0,4"]
         with self.assertRaises(ValueError):
             Q.read_trace_rows(body)
 
@@ -250,7 +266,7 @@ class TestText(unittest.TestCase):
 
     def test_tool_flags_named_by_the_flow(self):
         text = RUN_FLOW.read_text(encoding="utf-8")
-        for needle in ('"--mode", "labels"', "Q.timing_arguments(", "Q.tool_header_problems(", "_trace.csv"):
+        for needle in ("Q.timing_arguments(", "Q.tool_header_problems(", "_trace.csv", 'ctx.out["idea100"]'):
             self.assertIn(needle, text)
 
     def test_timing_stage_passes_no_flag_the_tool_rejects(self):

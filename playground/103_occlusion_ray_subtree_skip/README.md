@@ -4,7 +4,7 @@
 
 **Abstract:** A primary ray walks a fixed BVH from its root. From one camera region many subtrees are never hit. A network that reads the camera position disables those subtrees in the fixed tree (no rebuild, unlike idea 91, which rebuilt a tree over the kept triangles), so the walk skips them.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **INCOMPLETE** (full run 2026-11-13).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the same walk over the full mesh's BVH8_CPU with no node skipped, the same rays and the same timed rounds.
 
-Note: Declared by the owner in the goal of 2026-11-13 (owner_decisions.md, round 50) before any run; not run yet.
+Note: Declared by the owner in the goal of 2026-11-13 (owner_decisions.md, round 50) before any run; not run yet. Full run 2026-11-13 INCOMPLETE, recorded BLOCKED (hardware record VALID): the network-must-decide guard fired: on T100k_1 idea 100's seed-1337 network removes nothing (the network idea 100 recorded as keeping every group). No re-run: the networks are idea 100's, so no fix inside this idea can change them. Diagnostic from the same traces (not a verdict): the skip arms removed 25-45 % of the triangles on the other 26 mesh-seeds and kept 100 % of the hits, but per mesh and seed the skip / full trace time was 0.99-1.03 (worst seed per mesh 0.998-1.031): the skipped subtrees are ones the closest-hit walk never entered, so skipping them saves nothing. Per-mesh A/A 0.995-1.015 (T250k_1 1.0149).
 
 - **Folder:** [`playground/103_occlusion_ray_subtree_skip/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** PLANNED, implementation only; gate proposed, not confirmed; not built, not run.
+**Status:** BLOCKED (full run 2026-11-13). Full run 2026-11-13 INCOMPLETE, recorded BLOCKED (hardware record VALID): the network-must-decide guard fired: on T100k_1 idea 100's seed-1337 network removes nothing (the network idea 100 recorded as keeping every group). No re-run: the networks are idea 100's, so no fix inside this idea can change them. Diagnostic from the same traces (not a verdict): the skip arms removed 25-45 % of the triangles on the other 26 mesh-seeds and kept 100 % of the hits, but per mesh and seed the skip / full trace time was 0.99-1.03 (worst seed per mesh 0.998-1.031): the skipped subtrees are ones the closest-hit walk never entered, so skipping them saves nothing. Per-mesh A/A 0.995-1.015 (T250k_1 1.0149).
 
 **Plan:** `.ignore/implementation/plan_occlusion_ray_subtree_skip.md` (planned 2026-11-13, "no running, just coding"). Backlog: `occlusion-ray-subtree-skip`.
 
