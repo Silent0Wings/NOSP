@@ -85,7 +85,7 @@ for every size tier (T100k: 80k to 150k triangles, T250k: 200k to 300k, T500k: 4
 - The quick run keeps idea 79's 32 directions per shell, because idea 92's tool reads the masks with that geometry.
 - A merged mesh is a scene of separate objects on a grid, not one large model.
 - GPU memory: idea 92's tool keeps every kept mesh resident and does not check for out-of-memory, so the score stage adds up each mesh's resident triangles (84 bytes each) and ends the run INCOMPLETE above 6 GB (`vram_limit_gb`).
-- After `prepare`, the `closure` stage checks that idea 79's closed triangles per merged mesh equal the members' sum, so a merging error stops the run before the labels and training.
+- After `prepare`, the `closure` stage reports idea 79's closed triangles per merged mesh against the members' sum (they differ by 0.1 % to 4.2 %: moving members onto the grid rounds some vertices together or apart) and stops the run before the labels and training only when a merged mesh is no longer gated (owner round 47).
 - After `inputs`, `meshes` holds the draw entries, so `--only` on one of idea 79's stages needs a run from `prepare`.
 - Idea 93's per-mesh figures on its 10 largest meshes were seen before this gate.
 
