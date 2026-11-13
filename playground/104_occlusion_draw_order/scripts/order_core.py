@@ -1,0 +1,139 @@
+"""
+Idea 104 (a learned draw order for early depth rejection): the gate sentence, its note, its GateSpec and the pure order
+rules. Numbers and trees in, group orders out; numpy only, no import of another idea (only the engine's gate_spec, as idea
+97's pick_core does). The tree is idea 100's node_core.Tree, passed in by run_flow.py (its fields are read by name here).
+Plan: .ignore/implementation/plan_occlusion_draw_order.md sections 2 and 3.
+
+    GATE, DECLARED, GATE_SPEC      the proposed gate sentence (plan section 2, verbatim), its note and its GateSpec
+    FRONT, FRONT_B, learned_arm    the arm names of the draw (front_to_back, its A/A twin, learned_seed<S>)
+    nearest_box_distance           distance from the camera to the nearest point of each tree node's box
+    order_groups                   the learned order: children by descending score, groups in leaf order
+    front_to_back                  the baseline order: children by ascending nearest-point distance, the same walk
+    regression_targets             the network's target per node and view: log1p of the visible pixels
+    check_order                    a per-view order must be a permutation of the groups (ValueError otherwise)
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from typing import Any, List
+
+import numpy as np
+
+_SHARED = Path(__file__).resolve().parents[2] / "_shared"
+if str(_SHARED) not in sys.path:
+    sys.path.insert(0, str(_SHARED))
+
+from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
+
+# The sentence of plan section 2, verbatim (one string, split across literals only for line length). PROPOSED: the owner
+# confirms or changes it by multiple choice before any run.
+GATE = ("for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-out far cap views, taking each "
+        "mesh's worst of 3 seeds: the median over the tier's meshes of the pooled GPU time (N = 512 draws per timer query) "
+        "of drawing all of the mesh's groups in the network's node order / in front-to-back order of the node boxes' "
+        "nearest points, with a fragment shader of fixed cost (64 dependent arithmetic steps per pixel, so rejected pixels "
+        "matter), < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), "
+        "resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (front-to-back drawn from two "
+        "uploads) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded "
+        "BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the RTX 3080. Overdraw is "
+        "reported.")
+DECLARED = ("Gate declared 2026-11-13 by the owner in the goal (round 50), before any run "
+            "(plan_occlusion_draw_order.md section 2)")
+
+UNITS_EXPECTED = 3
+
+GATE_SPEC = GateSpec(
+    quantifier="every", unit="tier",
+    criteria=(Criterion("median_ratio_vs_front_to_back", "<", 1.0), Criterion("ci_upper_vs_front_to_back", "<", 1.0)),
+    quantifier_phrase="for every size tier",
+    min_units=UNITS_EXPECTED,
+    model_scored=True,
+    baseline="the same groups drawn in front-to-back order of the node boxes' nearest points (idea 92's draw, no network)",
+    notes="one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed "
+          "pooled ratio (GPU draw in the network's node order) / (GPU draw in front-to-back order), with a percentile CI "
+          "from resampling the shared cap direction ids jointly across the tier's meshes (idea 56's draws, 10000, seed "
+          "20261109); the tier's pooled A/A control (front_to_back_b / front_to_back, the same statistic) is read before "
+          "the gate; the overdraw per arm and idea 89's hole shares are reported, never gated")
+
+FRONT = "front_to_back"
+FRONT_B = "front_to_back_b"
+
+
+def learned_arm(seed: Any) -> str:
+    """The draw arm of the network trained with this seed (learned_seed1337, ...)."""
+    return f"learned_seed{int(seed)}"
+
+
+# -- the order rules (plan section 3) ---------------------------------------------------------------------------------
+
+def nearest_box_distance(box_min: Any, box_max: Any, camera: Any) -> np.ndarray:
+    """(N,) float64: the distance from the camera to the nearest point of each node's box (zero inside the box). box_min
+    and box_max are (N, 3) and equal in shape; camera is a (3,) position. ValueError for a shape mismatch or a value that
+    is not finite."""
+    lo = np.asarray(box_min, np.float64)
+    hi = np.asarray(box_max, np.float64)
+    cam = np.asarray(camera, np.float64).reshape(-1)
+    if lo.ndim != 2 or lo.shape[1] != 3 or lo.shape != hi.shape:
+        raise ValueError(f"box_min and box_max must be equal (N, 3) arrays, got {lo.shape} and {hi.shape}")
+    if cam.shape != (3,):
+        raise ValueError(f"camera must be a (3,) position, got {cam.shape}")
+    if not (np.isfinite(lo).all() and np.isfinite(hi).all() and np.isfinite(cam).all()):
+        raise ValueError("a box bound or the camera position is not finite")
+    nearest = np.clip(cam[None, :], lo, hi)
+    return np.linalg.norm(nearest - cam[None, :], axis=1)
+
+
+def _leaf_order(tree: Any, key: np.ndarray) -> np.ndarray:
+    """The groups in leaf order of a depth-first walk from the root: at each inner node the child with the lower key goes
+    first. A tie keeps the left child first, as node_core.build_tree numbers the left child lower. key is (N,) per node."""
+    left = np.asarray(tree.left, np.int64)
+    right = np.asarray(tree.right, np.int64)
+    group = np.asarray(tree.group, np.int64)
+    out: List[int] = []
+    stack = [0]
+    while stack:
+        k = stack.pop()
+        if left[k] < 0:
+            out.append(int(group[k]))
+            continue
+        lk, rk = int(left[k]), int(right[k])
+        first, second = (lk, rk) if key[lk] <= key[rk] else (rk, lk)
+        stack.append(second)  # popped last, so the first child is walked first
+        stack.append(first)
+    return np.asarray(out, np.int64)
+
+
+def order_groups(scores: Any, tree: Any) -> np.ndarray:
+    """The learned order of one view: the network's score per tree node (N,), children by descending score, groups in leaf
+    order (plan section 3). Returns the G group indices. ValueError for a score count that is not the node count or a score
+    that is not finite."""
+    s = np.asarray(scores, np.float64).reshape(-1)
+    nodes = int(np.asarray(tree.left).shape[0])
+    if s.shape[0] != nodes:
+        raise ValueError(f"{s.shape[0]} scores for {nodes} tree nodes")
+    if not np.isfinite(s).all():
+        raise ValueError("a node score is not finite")
+    return _leaf_order(tree, -s)
+
+
+def front_to_back(tree: Any, camera: Any) -> np.ndarray:
+    """The baseline order of one view: children by ascending distance from the camera to the node box's nearest point, the
+    same walk as order_groups (plan section 3). Returns the G group indices."""
+    return _leaf_order(tree, nearest_box_distance(tree.box_min, tree.box_max, camera))
+
+
+def regression_targets(pixels: Any) -> np.ndarray:
+    """float32 targets of the network (MSE): log1p of the visible pixel count per node and view (plan section 3). ValueError
+    for a count that is negative or not finite."""
+    p = np.asarray(pixels, np.float64)
+    if not np.isfinite(p).all() or (p < 0.0).any():
+        raise ValueError("pixel counts must be finite and not negative")
+    return np.log1p(p).astype(np.float32)
+
+
+def check_order(order: Any, groups: int) -> np.ndarray:
+    """The order as int64 (G,) when it lists every group 0..G-1 exactly once, else ValueError."""
+    o = np.asarray(order, np.int64).reshape(-1)
+    if o.shape[0] != int(groups) or not np.array_equal(np.sort(o), np.arange(int(groups), dtype=np.int64)):
+        raise ValueError(f"order is not a permutation of the {groups} groups")
+    return o

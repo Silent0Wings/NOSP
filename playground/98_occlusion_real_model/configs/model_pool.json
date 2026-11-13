@@ -1,0 +1,70 @@
+{
+ "seed": 20261249,
+ "shards_read": [
+  "000-064",
+  "000-016"
+ ],
+ "pool_size": 22,
+ "first": [
+  {
+   "uid": "1ff792eefa5a4658ade10af2a0ec07a5",
+   "faceCount": 290476,
+   "license": "by",
+   "name": "Scan 2022-06-06T14:05:59.237Z"
+  },
+  {
+   "uid": "48241e37f61e4b2e8281c28433e7660d",
+   "faceCount": 249999,
+   "license": "by",
+   "name": "Saguaro scan (test)"
+  },
+  {
+   "uid": "a6fd3c3313f34c2aa36888373b2dc3c3",
+   "faceCount": 200704,
+   "license": "by",
+   "name": "Killer Whale-007uvb"
+  },
+  {
+   "uid": "08d281797e3e4772949c717437f5b3db",
+   "faceCount": 264972,
+   "license": "by",
+   "name": "Dragonhead01"
+  },
+  {
+   "uid": "1c4882885c8e4c838eeace070ce9e596",
+   "faceCount": 280704,
+   "license": "by",
+   "name": "Untitled Scan"
+  },
+  {
+   "uid": "31fee386c4164dfa86714313c20691af",
+   "faceCount": 211232,
+   "license": "by",
+   "name": "Wall 10"
+  },
+  {
+   "uid": "856e858ae804482a923409f758c1f7b1",
+   "faceCount": 291512,
+   "license": "by",
+   "name": "Untitled Scan"
+  },
+  {
+   "uid": "360cd5b8f30e4b87adbff637f65ca851",
+   "faceCount": 245884,
+   "license": "by",
+   "name": "Genie - Alexander Shatohin"
+  },
+  {
+   "uid": "209ecd0781f2454094ebbdb2884725d7",
+   "faceCount": 221430,
+   "license": "by",
+   "name": "The Standing boy"
+  },
+  {
+   "uid": "8e535d9fc61e4e9dab8a18b01b7b108d",
+   "faceCount": 204098,
+   "license": "by",
+   "name": "Survey Scan #136"
+  }
+ ]
+}

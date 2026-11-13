@@ -1,0 +1,51 @@
+{
+ "seed": 20261249,
+ "triangles": [
+  200000,
+  300000
+ ],
+ "terms": [
+  "character",
+  "creature",
+  "animal",
+  "statue",
+  "sculpture",
+  "scan"
+ ],
+ "min_closed_share": 0.5,
+ "max_fetch": 10,
+ "tried": [
+  {
+   "uid": "1ff792eefa5a4658ade10af2a0ec07a5",
+   "category": "single",
+   "file": "single_1ff792eefa5a4658ade10af2a0ec07a5.obj",
+   "title": "Scan 2022-06-06T14:05:59.237Z",
+   "license": "by",
+   "author": "Dicci",
+   "author_url": "https://sketchfab.com/Dicci",
+   "url": "https://sketchfab.com/3d-models/1ff792eefa5a4658ade10af2a0ec07a5",
+   "triangles": 290476,
+   "obj_sha256": "057ff25d505a6b7c8c61fa2134c9054ed1cb107252124548394d84e2b59f247f",
+   "glb_sha256": "42b1ac79ee93647f22735649fc379443e7b18c780d7d9d832afa50a17f732c9e",
+   "path": "external/downloads/objaverse_98/meshes/single_1ff792eefa5a4658ade10af2a0ec07a5.obj",
+   "closed_triangles": 290476,
+   "closed_share": 1.0
+  }
+ ],
+ "chosen": {
+  "uid": "1ff792eefa5a4658ade10af2a0ec07a5",
+  "category": "single",
+  "file": "single_1ff792eefa5a4658ade10af2a0ec07a5.obj",
+  "title": "Scan 2022-06-06T14:05:59.237Z",
+  "license": "by",
+  "author": "Dicci",
+  "author_url": "https://sketchfab.com/Dicci",
+  "url": "https://sketchfab.com/3d-models/1ff792eefa5a4658ade10af2a0ec07a5",
+  "triangles": 290476,
+  "obj_sha256": "057ff25d505a6b7c8c61fa2134c9054ed1cb107252124548394d84e2b59f247f",
+  "glb_sha256": "42b1ac79ee93647f22735649fc379443e7b18c780d7d9d832afa50a17f732c9e",
+  "path": "external/downloads/objaverse_98/meshes/single_1ff792eefa5a4658ade10af2a0ec07a5.obj",
+  "closed_triangles": 290476,
+  "closed_share": 1.0
+ }
+}

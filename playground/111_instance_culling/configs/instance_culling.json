@@ -1,0 +1,44 @@
+{
+ "_comment": "Idea 111 (per-instance culling). Draft config, PROPOSED 2026-11-13: the gate (plan_instance_culling.md section 2) is not yet confirmed by the owner. Every pin is empty on purpose: the run ends INCOMPLETE until idea 96's finished runs, the network and the tool are pinned after their build and review. The tool is build-variants/x111 (cpp/build_tool.bat). The order seed 20261113 and the instance count 1024 are proposed choices, not yet reviewed.",
+ "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "idea100_core": "playground/100_occlusion_node_pruning/scripts/node_core.py",
+ "tool": "build-variants/x111/bin/nosp_x111_instance_culling.exe",
+ "tool_sha256": "",
+ "instances": 1024,
+ "instance_seed": 20261113,
+ "views": 64,
+ "view_seed": 20261113,
+ "network_seeds": [1337, 2024, 7],
+ "budget_visible_lo": 0.001,
+ "budget_hidden_hi": 0.01,
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 3,
+ "order_seed": 20261113,
+ "bootstrap_resamples": 10000,
+ "bootstrap_seed": 20261109,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 5,
+ "vram_limit_gb": 6.0,
+ "source_runs": {
+  "full": {
+   "root": "",
+   "state_sha256": "",
+   "input_pins": {}
+  },
+  "quick": {
+   "root": "",
+   "state_sha256": "",
+   "input_pins": {}
+  }
+ },
+ "pins": {
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "",
+  "playground/100_occlusion_node_pruning/scripts/node_core.py": "",
+  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": "",
+  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": ""
+ }
+}

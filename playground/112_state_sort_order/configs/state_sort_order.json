@@ -1,0 +1,73 @@
+{
+ "_comment": "Fixed before any run: .ignore/implementation/plan_state_sort_order.md sections 2 to 4 (PROPOSED gate, owner confirmation pending). Idea 96's finished run (state.json and its input files: the merged meshes and poses) is read, never re-run; it and its code and config are pinned here. The draw: idea 112's tool (a copy of idea 97's tool with the arms changed), 512 draws per sample, 5 warm-up and 20 timed rounds, order seed 20261112; the synthetic state ids use state_seed 20261112 (plan 3.2). Every pin and tool_sha256 is empty: the flow ends INCOMPLETE until the main session fills them after the build.",
+ "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "tool": "build-variants/x112/bin/nosp_x112_state_sort_order.exe",
+ "tool_sha256": "",
+ "draws": 512,
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 3,
+ "order_seed": 20261112,
+ "state_seed": 20261112,
+ "shaders": 6,
+ "textures": 32,
+ "window": 0.05,
+ "rays": 128,
+ "train_seeds": [1337, 2024, 7],
+ "quick_train_seeds": [1337],
+ "train": {
+  "hidden": [128, 128, 128],
+  "lr": 0.001,
+  "batch": 4096,
+  "epochs": 200,
+  "patience": 10,
+  "held_out": 0.1,
+  "max_rows": 20000000,
+  "opset": 17
+ },
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 5,
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "state_sha256": "",
+   "input_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_3/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_1/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_2.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_2/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_3.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_3/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_2.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_2/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_1.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_1/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_3/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_1.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_1/poses.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_2/poses.csv": ""
+   }
+  },
+  "quick": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+   "state_sha256": "",
+   "input_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/quick/04_merge/quick_pair.obj": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/quick/05_costs/quick_pair/poses.csv": ""
+   }
+  }
+ },
+ "pins": {
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/tiers_core.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/configs/all_meshes.json": "",
+  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": ""
+ }
+}

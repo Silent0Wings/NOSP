@@ -1,0 +1,172 @@
+"""
+Idea 117: the gate, the config, the grid geometry, the query paths, the loss and the stage list. Pure tests only: no binary
+is run, no torch is imported, the flow module is read as text and the pinned files are hashed.
+Run: python -m unittest discover playground/117_proximity_query_radius/tests
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+IDEA = Path(__file__).resolve().parents[1]
+REPO = IDEA.parents[1]
+sys.path.insert(0, str(IDEA / "scripts"))
+sys.path.insert(0, str(IDEA.parent / "_shared"))
+
+import proximity_query_radius_core as Q  # noqa: E402
+from gate_spec import spec_consistency_errors  # type: ignore # noqa: E402
+
+PLAN = REPO / ".ignore" / "implementation" / "plan_proximity_query_radius.md"
+RUN_FLOW = IDEA / "scripts" / "run_flow.py"
+TOOL_SRC = IDEA / "cpp" / "src" / "nosp_x117_proximity_query_radius.cpp"
+CFG = json.loads((IDEA / "configs" / "proximity_query_radius.json").read_text(encoding="utf-8"))
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class TestGate(unittest.TestCase):
+    def test_gate_is_verbatim_in_the_plan(self):
+        self.assertIn(Q.GATE, PLAN.read_text(encoding="utf-8"))
+
+    def test_gate_spec_is_consistent(self):
+        self.assertEqual(spec_consistency_errors(Q.GATE_SPEC.to_dict(), Q.GATE), [])
+
+    def test_one_row_per_tier(self):
+        self.assertEqual(Q.GATE_SPEC.min_units, 3)
+        self.assertEqual({c.metric for c in Q.GATE_SPEC.criteria},
+                         {"median_ratio_vs_baseline", "ci_upper_vs_baseline"})
+
+    def test_declared_as_proposed(self):
+        self.assertEqual(Q.DECLARED, "PROPOSED 2026-11-13, not yet confirmed by the owner "
+                                     "(plan_proximity_query_radius.md section 2)")
+
+    def test_correctness_reported_only(self):
+        self.assertIn("are reported only", Q.GATE)
+
+
+class TestGrid(unittest.TestCase):
+    def test_dims_and_centres_flat_order(self):
+        self.assertEqual(Q.grid_dims([0, 0, 0], [1, 1, 1], 0.5), (3, 3, 3))
+        centres = Q.cell_centres([0, 0, 0], 0.5, (3, 3, 3))
+        self.assertEqual(centres.shape, (27, 3))
+        np.testing.assert_allclose(centres[0], [0.25, 0.25, 0.25])
+        np.testing.assert_allclose(centres[1], [0.25, 0.25, 0.75])  # z is the fastest index
+        np.testing.assert_allclose(centres[9], [0.75, 0.25, 0.25])  # (ix * ny + iy) * nz + iz with ix = 1
+
+    def test_cell_counts_clip_to_the_grid(self):
+        counts = Q.cell_counts([[0.1, 0.1, 0.1], [0.9, 0.9, 0.9], [5.0, 0.0, 0.0]], [0, 0, 0], 0.5, (2, 2, 2))
+        self.assertEqual(counts.sum(), 3)
+        self.assertEqual(counts[0], 1)
+        self.assertEqual(counts[-1], 1)
+        self.assertEqual(counts[4], 1)  # the far point is clipped into the cell at x = 1, y = 0, z = 0
+
+    def test_local_counts_over_neighbourhood(self):
+        counts = np.zeros((3, 3, 3))
+        counts[1, 1, 1] = 1.0
+        np.testing.assert_allclose(Q.local_counts(counts, (3, 3, 3)), np.ones(27))
+        counts = np.zeros((4, 1, 1))
+        counts[0, 0, 0] = 1.0
+        np.testing.assert_allclose(Q.local_counts(counts, (4, 1, 1)), [1, 1, 0, 0])
+
+    def test_box_distance(self):
+        d = Q.box_distance(np.array([[2.0, 0.5, 0.5], [0.5, 0.5, 0.5]]), [0, 0, 0], [1, 1, 1])
+        np.testing.assert_allclose(d, [1.0, 0.0])
+
+    def test_cell_features_shape_and_bias(self):
+        f = Q.cell_features(np.array([[0.5, 0.5, 0.5]]), [0, 0, 0], [1, 1, 1], [3.0])
+        self.assertEqual(f.shape, (1, 5))
+        np.testing.assert_allclose(f[0], [0.5, 0.5, 0.5, np.log1p(3.0), 1.0])
+
+
+class TestRadiusAndLoss(unittest.TestCase):
+    def test_radius_is_clipped_fraction(self):
+        np.testing.assert_allclose(Q.radius_from_fraction([-0.5, 0.5, 2.0], 0.2), [0.0, 0.1, 0.2])
+
+    def test_pinball_at_99_percent(self):
+        tau = 0.99
+        np.testing.assert_allclose(Q.pinball([1.0], [0.5], tau), [0.495])
+        np.testing.assert_allclose(Q.pinball([0.0], [0.5], tau), [0.005])
+
+
+class TestQueryPaths(unittest.TestCase):
+    def test_deterministic_and_inside_the_box(self):
+        a = Q.split_query_paths("test", 20261117, [0, 0, 0], [1, 2, 3], 5, 20, 0.01)
+        b = Q.split_query_paths("test", 20261117, [0, 0, 0], [1, 2, 3], 5, 20, 0.01)
+        np.testing.assert_array_equal(a, b)
+        self.assertEqual(a.shape, (5, 20, 3))
+        self.assertTrue(np.all(a >= 0) and np.all(a[..., 0] <= 1) and np.all(a[..., 2] <= 3))
+
+    def test_splits_do_not_share_a_stream(self):
+        a = Q.split_query_paths("train", 20261117, [0, 0, 0], [1, 1, 1], 4, 10, 0.01)
+        b = Q.split_query_paths("test", 20261117, [0, 0, 0], [1, 1, 1], 4, 10, 0.01)
+        self.assertFalse(np.allclose(a, b))
+
+    def test_unknown_split_refused(self):
+        with self.assertRaises(ValueError):
+            Q.split_query_paths("val", 1, [0, 0, 0], [1, 1, 1], 1, 1, 0.01)
+
+    def test_steps_have_the_given_length_before_clipping(self):
+        walk = Q.split_query_paths("test", 7, [-10, -10, -10], [10, 10, 10], 2, 30, 0.05)
+        steps = np.linalg.norm(np.diff(walk, axis=1), axis=2)
+        self.assertTrue(np.all(steps <= 0.05 + 1e-9))
+
+
+class TestTables(unittest.TestCase):
+    def test_path_values_one_per_path(self):
+        rows = [{"path": "0", "arm": "a", "x": "1.5"}, {"path": "1", "arm": "a", "x": "2.5"}]
+        np.testing.assert_allclose(Q.path_values(rows, "a", "x", 2), [1.5, 2.5])
+
+    def test_path_values_refuses_missing_and_repeated(self):
+        with self.assertRaises(ValueError):
+            Q.path_values([{"path": "0", "arm": "a", "x": "1"}], "a", "x", 2)
+        with self.assertRaises(ValueError):
+            Q.path_values([{"path": "0", "arm": "a", "x": "1"}, {"path": "0", "arm": "a", "x": "1"}], "a", "x", 1)
+
+    def test_arm_names(self):
+        self.assertEqual(Q.arm_names([1337, 7]), ["baseline", "baseline_b", "learned_seed1337", "learned_seed7"])
+
+
+class TestConfig(unittest.TestCase):
+    def test_pins_are_empty_or_current(self):
+        pins = {v["obj"]: v["sha256"] for v in CFG["meshes"].values()}
+        for rel, want in pins.items():
+            with self.subTest(rel=rel):
+                path = REPO / rel
+                if want:
+                    self.assertEqual(_sha(path), want)
+
+    def test_nine_merged_meshes_in_three_tiers(self):
+        tiers = [v["tier"] for k, v in CFG["meshes"].items() if v["tier"] != CFG["quick_tier"]]
+        self.assertEqual(len(tiers), 9)
+        self.assertEqual(sorted(set(tiers)), sorted(CFG["tiers"]))
+
+    def test_recipe(self):
+        self.assertEqual((CFG["paths"], CFG["steps"], CFG["warmup"], CFG["repeats"], CFG["order_seed"]),
+                         (64, 200, 5, 20, 20261117))
+        self.assertEqual(CFG["seeds"], [1337, 2024, 7])
+
+
+class TestFlowText(unittest.TestCase):
+    def test_stage_list_in_order(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        names = ["source", "tool", "queries", "labels", "train", "timing", "score", "summary"]
+        positions = [text.index(f'Stage("{n}"') for n in names]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_tool_name_and_flags_match_the_source(self):
+        src = TOOL_SRC.read_text(encoding="utf-8")
+        for flag in ("--self-check", "--mode", "--radius-frac", "--cell-frac", "--arm", "--order-seed", "--warmup"):
+            self.assertIn(flag, src)
+        self.assertIn("path,step,cell,need_frac", src)
+        self.assertIn("path,arm,queries,cells_scanned,objects_tested,found,oracle_found,ns_median,ns_min", src)
+
+
+if __name__ == "__main__":
+    unittest.main()

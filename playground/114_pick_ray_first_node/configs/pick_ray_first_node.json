@@ -1,0 +1,42 @@
+{
+ "_comment": "Fixed before any run: .ignore/implementation/plan_pick_ray_first_node.md sections 2 and 3 (PROPOSED gate, not yet confirmed by the owner). Idea 96's finished run is read, never re-run; its code and config, state.json and inputs are pinned by idea 96's own pins, read through its flow. The tool is idea 114's C++ (build-variants/x114), pinned after its build; an empty pin ends the run INCOMPLETE. The hint network is idea 100's trained ONNX model (not retrained here); its path and sha256 are filled when idea 100's trainer has written it. unit_radius is idea 100's camera-feature radius, null until taken from idea 100's flow. Every pin here is empty until the main session fills it.",
+ "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "idea100_nodes": "playground/100_occlusion_node_pruning/scripts/node_core.py",
+ "tool": "build-variants/x114/bin/nosp_x114_pick_ray_first_node.exe",
+ "tool_sha256": "",
+ "rays": 512,
+ "pixel_seed": 20261114,
+ "hint_k": 8,
+ "unit_radius": null,
+ "order_seed": 20261314,
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 3,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 5,
+ "groups": {
+  "full": "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/{mesh}/groups.csv",
+  "quick": "playground/_output/95_occlusion_mesh_size_tiers/quick/07_prepare/{mesh}/groups.csv"
+ },
+ "models": {
+  "1337": {"path": "", "sha256": ""},
+  "2024": {"path": "", "sha256": ""},
+  "7": {"path": "", "sha256": ""}
+ },
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "state_sha256": ""
+  },
+  "quick": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+   "state_sha256": ""
+  }
+ },
+ "pins": {
+  "playground/100_occlusion_node_pruning/scripts/node_core.py": ""
+ }
+}

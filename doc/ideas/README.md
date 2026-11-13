@@ -4,17 +4,18 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 96 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 99 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
-| PASS | 22 |
+| PASS | 24 |
 | FAIL | 66 |
 | INCOMPLETE | 8 |
+| NOT RUN | 1 |
 
-**0 of the 96 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 98 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -168,6 +169,9 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 94 | [pooled_culled_wide_tree](../../playground/94_pooled_culled_wide_tree/README.md) | Idea 91's BVH8_CPU question re-timed fresh and decided by one pooled statistic, with one pooled A/A control instead of 35. | **PASS** (1/1 units) | not checked | [folder](../../playground/94_pooled_culled_wide_tree/) | [plan](../../.ignore/implementation/plan_pooled_culled_wide_tree.md) |
 | 95 | [occlusion_mesh_size_tiers](../../playground/95_occlusion_mesh_size_tiers/README.md) | Idea 93's GPU draw question per mesh size tier: 3 merged meshes each at about 100k, 250k and 500k triangles. | **INCOMPLETE** | not checked | [folder](../../playground/95_occlusion_mesh_size_tiers/) | [plan](../../.ignore/implementation/plan_occlusion_mesh_size_tiers.md) |
 | 96 | [occlusion_size_tiers_all_meshes](../../playground/96_occlusion_size_tiers_all_meshes/README.md) | Idea 95's size tiers with all 9 merged meshes drawn on the GPU, idea 89's back-face hole demotion dropped. | **PASS** (3/3 units) | not checked | [folder](../../playground/96_occlusion_size_tiers_all_meshes/) | [plan](../../.ignore/implementation/plan_occlusion_size_tiers_all_meshes.md) |
+| 97 | [occlusion_pick_cost](../../playground/97_occlusion_pick_cost/README.md) | Idea 96's GPU gain with the CPU pick counted: find each view's entry and bind its kept mesh, per size tier. | **PASS** (3/3 units) | not checked | [folder](../../playground/97_occlusion_pick_cost/) | [plan](../../.ignore/implementation/plan_occlusion_pick_cost.md) |
+| 98 | [occlusion_real_model](../../playground/98_occlusion_real_model/README.md) | Idea 96's GPU question on one real model: an Objaverse scan of 290k triangles, idea 95's recipe and idea 92's draw. | **PASS** (1/1 units) | not checked | [folder](../../playground/98_occlusion_real_model/) | [plan](../../.ignore/implementation/plan_occlusion_real_model.md) |
+| 99 | [occlusion_live_onion_cache](../../playground/99_occlusion_live_onion_cache/README.md) | Idea 79's network run live for a ball around a freely moving camera, answers kept in an onion cache; frame cost against the full mesh. | Not run | not checked | [folder](../../playground/99_occlusion_live_onion_cache/) | [plan](../../.ignore/implementation/plan_occlusion_live_onion_cache.md) |
 
 ## Keeping this current
 

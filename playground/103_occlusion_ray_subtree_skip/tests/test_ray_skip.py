@@ -1,0 +1,256 @@
+"""
+Idea 103: the gate, the config, the arms, the group probabilities, the disabled-node rule, the trace rows and the stage list.
+No binaries are run, no torch is imported; the flow module is read as text and the pinned files are hashed. Idea 100's
+node_core is loaded by path (numpy only) for its tree.
+Run: python -m unittest discover playground/103_occlusion_ray_subtree_skip/tests
+"""
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+IDEA = Path(__file__).resolve().parents[1]
+REPO = IDEA.parents[1]
+sys.path.insert(0, str(IDEA / "scripts"))
+sys.path.insert(0, str(IDEA.parent / "_shared"))
+
+import ray_core as Q  # noqa: E402
+from gate_spec import spec_consistency_errors  # type: ignore # noqa: E402
+
+PLAN = REPO / ".ignore" / "implementation" / "plan_occlusion_ray_subtree_skip.md"
+RUN_FLOW = IDEA / "scripts" / "run_flow.py"
+RAY_CORE = IDEA / "scripts" / "ray_core.py"
+CFG = json.loads((IDEA / "configs" / "ray_skip.json").read_text(encoding="utf-8"))
+NODE_CORE = REPO / CFG["node_core"]
+
+
+def _load_node_core():
+    spec = importlib.util.spec_from_file_location("idea100_node_core_for_tests", NODE_CORE)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+N100 = _load_node_core()
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class TestGate(unittest.TestCase):
+    def test_gate_is_verbatim_in_the_plan(self):
+        self.assertIn(Q.GATE, PLAN.read_text(encoding="utf-8"))
+
+    def test_gate_spec_is_consistent(self):
+        self.assertEqual(spec_consistency_errors(Q.GATE_SPEC.to_dict(), Q.GATE), [])
+
+    def test_one_row_per_tier(self):
+        self.assertEqual(Q.GATE_SPEC.min_units, 3)
+        self.assertEqual({c.metric for c in Q.GATE_SPEC.criteria}, {"median_ratio_vs_full", "ci_upper_vs_full"})
+
+    def test_declared_as_proposed(self):
+        self.assertTrue(Q.DECLARED.startswith("PROPOSED 2026-11-13, not yet confirmed by the owner"))
+
+    def test_holes_reported_only(self):
+        self.assertIn("reported only", Q.GATE)
+
+
+class TestArms(unittest.TestCase):
+    def test_arm_names(self):
+        self.assertEqual(Q.arm_names([1337, 2024]), ["full", "full_b", "skip_seed1337", "skip_seed2024"])
+
+    def test_skip_arm_is_an_int_seed(self):
+        self.assertEqual(Q.skip_arm(np.int64(7)), "skip_seed7")
+
+
+class TestGroupProbs(unittest.TestCase):
+    def setUp(self):
+        # Five groups on a line: the tree's leaves hold each group once.
+        self.centroids = np.array([[0.0, 0, 0], [1.0, 0, 0], [2.0, 0, 0], [3.0, 0, 0], [4.0, 0, 0]])
+        self.triangles = np.array([10, 20, 30, 40, 50])
+        self.tree = N100.build_tree(self.centroids, self.triangles)
+
+    def test_each_group_takes_its_leaf_probability(self):
+        n = int(self.tree.left.shape[0])
+        keep = np.arange(n, dtype=np.float64)[None, :] / float(n)  # (1, N), distinct per node
+        out = Q.group_probs(keep, self.tree)
+        self.assertEqual(out.dtype, np.float32)
+        self.assertEqual(out.shape, (1, 5))
+        leaves = np.flatnonzero(self.tree.left < 0)
+        for leaf in leaves:
+            self.assertAlmostEqual(float(out[0, int(self.tree.group[leaf])]), float(keep[0, leaf]), places=6)
+
+    def test_shape_mismatch(self):
+        with self.assertRaises(ValueError):
+            Q.group_probs(np.zeros((2, 3)), self.tree)
+
+    def test_probability_out_of_range(self):
+        n = int(self.tree.left.shape[0])
+        with self.assertRaises(ValueError):
+            Q.group_probs(np.full((1, n), 1.5), self.tree)
+
+
+class TestDisabledNodes(unittest.TestCase):
+    def test_node_disabled_only_when_every_group_is_below_tau(self):
+        p = np.array([0.1, 0.2, 0.9])
+        groups = [[0, 1], [1, 2], [0]]
+        out = Q.disabled_nodes(p, groups, 0.5)
+        np.testing.assert_array_equal(out, [True, False, True])
+
+    def test_tau_is_strict(self):
+        out = Q.disabled_nodes(np.array([0.5]), [[0]], 0.5)
+        np.testing.assert_array_equal(out, [False])
+
+    def test_empty_node_is_refused(self):
+        with self.assertRaises(ValueError):
+            Q.disabled_nodes(np.array([0.1]), [[]], 0.5)
+
+    def test_group_outside_range_is_refused(self):
+        with self.assertRaises(ValueError):
+            Q.disabled_nodes(np.array([0.1]), [[1]], 0.5)
+
+    def test_non_finite_tau_is_refused(self):
+        with self.assertRaises(ValueError):
+            Q.disabled_nodes(np.array([0.1]), [[0]], float("nan"))
+
+
+def _row(view, arm, rays=4, nodes=3, med=10.0, lo=9.0, changed=0):
+    return {"view": view, "arm": arm, "rays": rays, "nodes_visited": nodes, "ns_median": med, "ns_min": lo,
+            "changed_hits": changed}
+
+
+class TestTraceRows(unittest.TestCase):
+    def test_reads_typed_rows(self):
+        body = ["view,arm,rays,nodes_visited,ns_median,ns_min,changed_hits", "3,full,4096,120,1500.5,1400.25,0"]
+        rows = Q.read_trace_rows(body)
+        self.assertEqual(rows, [{"view": 3, "arm": "full", "rays": 4096, "nodes_visited": 120, "ns_median": 1500.5,
+                                 "ns_min": 1400.25, "changed_hits": 0}])
+
+    def test_wrong_columns_refused(self):
+        with self.assertRaises(ValueError):
+            Q.read_trace_rows(["view,arm,rays", "1,full,4"])
+
+    def test_bad_number_refused(self):
+        body = ["view,arm,rays,nodes_visited,ns_median,ns_min,changed_hits", "1,full,4,x,1.0,1.0,0"]
+        with self.assertRaises(ValueError):
+            Q.read_trace_rows(body)
+
+
+class TestTraceProblems(unittest.TestCase):
+    def setUp(self):
+        self.arms = ["full", "full_b", "skip_seed1337"]
+        self.views = [5, 9]
+        self.rows = [_row(v, a, rays=4) for v in self.views for a in self.arms]
+
+    def test_good_rows_have_no_problem(self):
+        self.assertEqual(Q.trace_problems(self.rows, self.views, self.arms, 4), [])
+
+    def test_missing_row(self):
+        rows = self.rows[:-1]
+        self.assertTrue(any("missing" in p for p in Q.trace_problems(rows, self.views, self.arms, 4)))
+
+    def test_extra_row(self):
+        rows = self.rows + [_row(7, "full")]
+        self.assertTrue(any("not asked" in p for p in Q.trace_problems(rows, self.views, self.arms, 4)))
+
+    def test_repeated_row(self):
+        rows = self.rows + [_row(5, "full")]
+        self.assertTrue(any("repeated" in p for p in Q.trace_problems(rows, self.views, self.arms, 4)))
+
+    def test_ray_count(self):
+        self.assertTrue(any("rays" in p for p in Q.trace_problems(self.rows, self.views, self.arms, 8)))
+
+    def test_min_above_median(self):
+        rows = [dict(r) for r in self.rows]
+        rows[0]["ns_min"] = rows[0]["ns_median"] + 1.0
+        self.assertTrue(any("ordered" in p for p in Q.trace_problems(rows, self.views, self.arms, 4)))
+
+    def test_changed_hits_above_rays(self):
+        rows = [dict(r) for r in self.rows]
+        rows[0]["changed_hits"] = 5
+        self.assertTrue(any("changed hits" in p for p in Q.trace_problems(rows, self.views, self.arms, 4)))
+
+
+class TestSeries(unittest.TestCase):
+    def setUp(self):
+        self.rows = [_row(1, "full", med=10.0, changed=1), _row(2, "full", med=20.0, changed=0),
+                     _row(1, "skip_seed1", med=5.0, changed=2), _row(2, "skip_seed1", med=8.0, changed=1)]
+
+    def test_series_in_view_order(self):
+        np.testing.assert_allclose(Q.trace_series(self.rows, "full", [2, 1]), [20.0, 10.0])
+
+    def test_missing_view(self):
+        with self.assertRaises(ValueError):
+            Q.trace_series(self.rows, "full", [1, 3])
+
+    def test_time_must_be_positive(self):
+        rows = [_row(1, "full", med=0.0, lo=0.0)]
+        with self.assertRaises(ValueError):
+            Q.trace_series(rows, "full", [1])
+
+    def test_hole_share(self):
+        # full: 1 changed of 8 rays; the skip arm: 3 of 8.
+        self.assertAlmostEqual(Q.hole_share(self.rows, "full", [1, 2]), 1.0 / 8.0)
+        self.assertAlmostEqual(Q.hole_share(self.rows, "skip_seed1", [1, 2]), 3.0 / 8.0)
+
+
+class TestNoRandomDraws(unittest.TestCase):
+    def test_ray_core_has_no_random_draw_outside_split(self):
+        text = RAY_CORE.read_text(encoding="utf-8")
+        self.assertNotIn("default_rng", text)
+        self.assertNotIn("np.random", text)
+        self.assertNotIn("import torch", text)
+
+
+class TestConfig(unittest.TestCase):
+    def test_seeds_and_recipe(self):
+        self.assertEqual(CFG["seeds"], [1337, 2024, 7])
+        self.assertEqual(CFG["quick_seeds"], [1337])
+        self.assertEqual(CFG["rays_side"], 64)
+        self.assertEqual(CFG["aa_half_width_max"], 0.005)
+        self.assertEqual(CFG["aa_ratio_max"], 0.0025)
+
+    def test_pins_are_empty_or_current(self):
+        pins = dict(CFG["pins"])
+        for run in CFG["source_runs"].values():
+            pins[f"{run['root']}/state.json"] = run["state_sha256"]
+            pins[f"{run['idea95_root']}/state.json"] = run["idea95_state_sha256"]
+            pins.update(run["group_pins"])
+        pins[CFG["tool"]] = CFG["tool_sha256"]
+        pins[CFG["tool100"]] = CFG["tool100_sha256"]
+        for rel, want in pins.items():
+            with self.subTest(rel=rel):
+                if want == "":
+                    continue  # not pinned yet: the flow ends INCOMPLETE
+                self.assertEqual(_sha(REPO / rel), want)
+
+    def test_idea_100_modules_are_the_pinned_paths(self):
+        self.assertTrue(NODE_CORE.is_file())
+        self.assertTrue((REPO / CFG["train_nodes"]).is_file())
+
+
+class TestText(unittest.TestCase):
+    def test_stage_list(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertIn("STAGES = [source_stage(), tool_stage(), tree_stage(), labels_stage(), train_stage(), "
+                      "timing_stage(), score_stage(),", text)
+        self.assertIn("summary_stage()]", text)
+        self.assertIn("ctx.decide_gate(", text)
+
+    def test_tool_flags_named_by_the_plan(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        for needle in ('"--probs"', '"--tau"', '"--mode", "labels"', "_trace.csv"):
+            self.assertIn(needle, text)
+
+
+if __name__ == "__main__":
+    unittest.main()

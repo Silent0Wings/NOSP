@@ -1,0 +1,62 @@
+{
+ "real_model": {
+  "mesh": "real_model",
+  "gate": {
+   "ratio_vs_backface": 0.9964124869160083,
+   "ci_upper_vs_backface": 0.9994738838888568
+  },
+  "per_seed": [
+   {
+    "seed": 1337,
+    "ratio_vs_backface": 0.9964124869160083,
+    "ci_lower_vs_backface": 0.993331649224869,
+    "ci_upper_vs_backface": 0.9994738838888568,
+    "ratio_vs_full": 0.9797550241138515,
+    "ci_upper_vs_full": 0.986080501587584
+   }
+  ],
+  "backface_vs_full": {
+   "ratio": 0.9832825631745009,
+   "ci_lower": 0.9772902681732967,
+   "ci_upper": 0.9891982603848631,
+   "half_width": 0.0059539961057832325
+  },
+  "control": {
+   "ratio": 1.004315147667731,
+   "ci_lower": 0.9995480888682933,
+   "ci_upper": 1.0089915383443002,
+   "half_width": 0.004721724738003474
+  },
+  "control_problems": [
+   "real_model (full copies): the A/A control's ratio is 1.004315, more than 0.250 % from 1; the timing favours one copy of the tree, BLOCKED"
+  ],
+  "kept_triangles": {
+   "full": 290476.0,
+   "full_b": 290476.0,
+   "backface": 284157.00925925927,
+   "net_seed1337": 283381.52777777775
+  },
+  "upload": {
+   "full": {
+    "entries": 1,
+    "mean_upload_ns": 15331700.0
+   },
+   "full_b": {
+    "entries": 1,
+    "mean_upload_ns": 16959000.0
+   },
+   "backface": {
+    "entries": 24,
+    "mean_upload_ns": 18284620.833333332
+   },
+   "net_seed1337": {
+    "entries": 18,
+    "mean_upload_ns": 15218533.333333334
+   }
+  },
+  "views": 108,
+  "full_served_views": 0,
+  "resident_gb": 1.041655608,
+  "hole_share": 0.001389854065323141
+ }
+}

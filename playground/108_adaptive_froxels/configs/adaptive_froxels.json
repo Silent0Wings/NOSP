@@ -1,0 +1,45 @@
+{
+ "_comment": "Idea 108 (adaptive froxel resolution per region from the camera position). PROPOSED with the gate in .ignore/implementation/plan_adaptive_froxels.md section 2; nothing here is confirmed by the owner. Empty pins and an empty tool_sha256 end a run INCOMPLETE until the main session fills them after a build and a read of the source run. Idea 96's finished runs are read, never re-run.",
+ "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "idea100_node_core": "playground/100_occlusion_node_pruning/scripts/node_core.py",
+ "tool": "build-variants/x108/bin/nosp_x108_adaptive_froxels.exe",
+ "tool_sha256": "",
+ "grid": {"base": [160, 90, 64], "level_scale": [0.5, 1.0, 2.0], "depth_slices": 64, "reference_level": 2, "fixed_level": 1},
+ "tree_depth": 4,
+ "eps": 0.002,
+ "passes_per_query": 64,
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 3,
+ "order_seed": 20261308,
+ "scene_seed": 20261108,
+ "train_seed": 20261108,
+ "train_fraction": 0.9,
+ "steps": 2000,
+ "lr": 0.1,
+ "l2": 1e-4,
+ "seeds": [1337, 2024, 7],
+ "quick_seeds": [1337],
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 5,
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "state_sha256": ""
+  },
+  "quick": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+   "state_sha256": ""
+  }
+ },
+ "pins": {
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/tiers_core.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/configs/all_meshes.json": "",
+  "playground/100_occlusion_node_pruning/scripts/node_core.py": "",
+  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": ""
+ }
+}

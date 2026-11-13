@@ -1,0 +1,197 @@
+{
+ "gated": {
+  "real_model": {
+   "triangles": 290476,
+   "gate": {
+    "ratio_vs_sah": 0.9370984665625125,
+    "ci_upper": 0.9398225910619212,
+    "ratio_vs_bvh_index": 0.9204114549943766,
+    "ratio_vs_best_fixed": 0.9379469809157551,
+    "ratio_vs_backface": 0.9997468376128338,
+    "worst_view_hole_share": 0.001389854065323141,
+    "panel_beaten_fraction": 1.0
+   },
+   "per_seed": [
+    {
+     "seed": 1337,
+     "gate": {
+      "ratio_vs_sah": 0.9370984665625125,
+      "ci_upper": 0.9398225910619212,
+      "panel_beaten_fraction": 1.0,
+      "ratio_vs_bvh_index": 0.9204114549943766,
+      "ratio_vs_best_fixed": 0.9379469809157551,
+      "ratio_vs_backface": 0.9997468376128338,
+      "worst_view_hole_share": 0.001389854065323141
+     },
+     "bar": {
+      "unit": "real_model",
+      "ratio_vs_sah": 0.9370984665625125,
+      "ci_upper": 0.9398225910619212,
+      "panel_beaten": 2,
+      "panel_members": 2,
+      "panel_beaten_fraction": 1.0,
+      "best_member": "default-sah",
+      "ratio_vs_best_member": 0.9370984665625125,
+      "rank_among_panel": 1,
+      "panel_beaten_names": [
+       "default-sah",
+       "bvh-index"
+      ],
+      "pooled_cost": 1026748.8031191826,
+      "pooled_sah": 1095668.0004882812,
+      "rows": 108,
+      "directions": 36
+     },
+     "pooled": 9506.933362214653,
+     "views_left_out": 0
+    }
+   ],
+   "demoted": false,
+   "demoted_reason": "",
+   "arms_vs_sah": {
+    "backface": 0.9373357647222859,
+    "lookup": 0.8932782578224188,
+    "margin": 0.9303128343941187,
+    "measured": 0.9140849257435681,
+    "net_seed1337": 0.9370984665625125,
+    "plain": 1.0181299477289076,
+    "view_exact": 0.9187356047339885
+   },
+   "measured_vs_plain": 0.9167252040621028,
+   "view_exact_vs_plain": 0.902375582589793,
+   "measured_vs_plain_cap": 0.897807718732341,
+   "constant_plane": 27,
+   "static_plane": 67,
+   "constant_vs_sah": 0.999095349342226,
+   "static_vs_bvh_index": 0.9846788850204777,
+   "interleaved_far": {
+    "rows": 72,
+    "net_ratio_vs_sah": {
+     "1337": 0.9914395804788273
+    }
+   },
+   "closed_triangle_share": 1.0,
+   "arm_bytes": {
+    "backface": 633236048,
+    "measured": 381035900,
+    "lookup": 330759936,
+    "margin": 548583092,
+    "net_seed1337": 572455244
+   },
+   "precheck_parity": {
+    "plain_vs_panel": 0.0,
+    "sah_vs_sahcost": 0.0
+   },
+   "backface_worst_hole_share": 0.002415458904579282,
+   "reported": {
+    "arms": {
+     "backface": {
+      "cull_visible": 284157.00925925927,
+      "cull_nodes": 188772.2962962963,
+      "mean_hole_share": 9.377410013332951e-05,
+      "worst_hole_share": 0.0007027406886858749,
+      "fallback_views": 0,
+      "mean_removed_triangles": 74900.04166666667,
+      "mean_build_seconds": 0.37391114375,
+      "stress_worst_hole_share": 0.002415458904579282,
+      "path_swaps": 39,
+      "path_fallback_frames": 0,
+      "path_cost": 4537589.609830618,
+      "path_worst_hole_share": 0.0031545741949230433
+     },
+     "lookup": {
+      "cull_visible": 190996.85185185185,
+      "cull_nodes": 127043.72222222222,
+      "mean_hole_share": 0.1885564449760875,
+      "worst_hole_share": 0.3987231572838073,
+      "fallback_views": 0,
+      "mean_removed_triangles": 178011.16666666666,
+      "mean_build_seconds": 0.175867834375,
+      "stress_worst_hole_share": 0.4327440559864044,
+      "path_swaps": 39,
+      "path_fallback_frames": 0,
+      "path_cost": 4492936.809453726,
+      "path_worst_hole_share": 0.13994911313056946
+     },
+     "margin": {
+      "cull_visible": 278215.3703703704,
+      "cull_nodes": 184693.72222222222,
+      "mean_hole_share": 0.0006190554155943404,
+      "worst_hole_share": 0.004062681369704005,
+      "fallback_views": 0,
+      "mean_removed_triangles": 103696.90625,
+      "mean_build_seconds": 0.30761689583333335,
+      "stress_worst_hole_share": 0.2666666805744171,
+      "path_swaps": 39,
+      "path_fallback_frames": 0,
+      "path_cost": 4526601.609743834,
+      "path_worst_hole_share": 0.041871920228004456
+     },
+     "measured": {
+      "cull_visible": 230716.5648148148,
+      "cull_nodes": 153339.92592592593,
+      "mean_hole_share": 0.08127622215980497,
+      "worst_hole_share": 0.4399303540336622,
+      "fallback_views": 0,
+      "mean_removed_triangles": 160803.13541666666,
+      "mean_build_seconds": 0.248300484375,
+      "stress_worst_hole_share": 0.481675386428833,
+      "path_swaps": 39,
+      "path_fallback_frames": 0,
+      "path_cost": 4501944.809527397,
+      "path_worst_hole_share": 0.0912453755736351
+     },
+     "net_seed1337": {
+      "cull_visible": 283381.52777777775,
+      "cull_nodes": 188243.92592592593,
+      "mean_hole_share": 0.000134836467487355,
+      "worst_hole_share": 0.001389854065323141,
+      "fallback_views": 0,
+      "mean_removed_triangles": 95602.55208333333,
+      "mean_build_seconds": 0.35069731458333325,
+      "stress_worst_hole_share": 0.14705882966518402,
+      "path_swaps": 39,
+      "path_fallback_frames": 0,
+      "path_cost": 4536444.009816885,
+      "path_worst_hole_share": 0.014193548820912838
+     },
+     "plain": {
+      "cull_visible": 290476.0,
+      "cull_nodes": 192771.0,
+      "mean_hole_share": 0.0,
+      "worst_hole_share": 0.0,
+      "fallback_views": 108,
+      "mean_removed_triangles": NaN,
+      "mean_build_seconds": NaN,
+      "stress_worst_hole_share": NaN,
+      "path_swaps": 0,
+      "path_fallback_frames": 0,
+      "path_cost": 0,
+      "path_worst_hole_share": NaN
+     },
+     "view_exact": {
+      "cull_visible": 266771.8796296296,
+      "cull_nodes": 177097.77777777778,
+      "mean_hole_share": 0.0001000050955971648,
+      "worst_hole_share": 0.0007027406886858749,
+      "fallback_views": 0,
+      "mean_removed_triangles": NaN,
+      "mean_build_seconds": NaN,
+      "stress_worst_hole_share": NaN,
+      "path_swaps": 0,
+      "path_fallback_frames": 0,
+      "path_cost": 0,
+      "path_worst_hole_share": NaN
+     }
+    },
+    "normal_cone_triangles": 287597.0740740741
+   },
+   "rows": {
+    "far": 720,
+    "train_far": 612,
+    "cap_far": 108
+   }
+  }
+ },
+ "beside": {}
+}

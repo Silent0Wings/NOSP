@@ -1,0 +1,35 @@
+{
+ "_comment": "PLANNED 2026-11-13: .ignore/implementation/plan_gameplay_ray_skip.md sections 2 to 4. The gate (section 2) is PROPOSED and not confirmed by the owner; nothing is built or run. Idea 96's, idea 95's and idea 103's finished runs are read, never re-run: idea 103's source stage (its pins), its tree and train stages (the per-mesh trees and the per-seed group keep probabilities and taus) are pinned through idea 103's state.json. Empty pins end the run INCOMPLETE: the pins are filled by the main session after the files are final. ASSUMPTIONS, not in the plan: the targets seed 20261115 and the order seed 20261315 are new; warmup 5 and repeats 20 follow idea 97's and idea 103's recipes; 512 queries per view follow the plan's gate. TODO(main session): confirm them, and confirm the baseline (closest-hit, plan section 5) before the gate is declared.",
+ "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "idea103_flow": "playground/103_occlusion_ray_subtree_skip/scripts/run_flow.py",
+ "tool": "build-variants/x115/bin/nosp_x115_gameplay_ray_skip.exe",
+ "tool_sha256": "",
+ "idea103_runs": {
+  "full": {
+   "root": "playground/_output/103_occlusion_ray_subtree_skip/full",
+   "state_sha256": ""
+  },
+  "quick": {
+   "root": "playground/_output/103_occlusion_ray_subtree_skip/quick",
+   "state_sha256": ""
+  }
+ },
+ "pins": {
+  "playground/103_occlusion_ray_subtree_skip/scripts/ray_core.py": "",
+  "playground/100_occlusion_node_pruning/scripts/node_core.py": "",
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "",
+  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": ""
+ },
+ "queries": 512,
+ "target_seed": 20261115,
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 3,
+ "order_seed": 20261315,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "allow_battery": false,
+ "min_free_gb": 5,
+ "seeds": [1337, 2024, 7],
+ "quick_seeds": [1337]
+}
