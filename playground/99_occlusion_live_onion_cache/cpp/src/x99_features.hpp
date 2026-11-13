@@ -54,8 +54,10 @@ struct GroupStats {
 void LiveFeatures(const GroupStats& g, Vector3 ballCentre, float ballRadius, Vector3 rigCentre, double unitRadius,
                   int maxGroup, std::span<float> out) noexcept;
 
-/// The live ball's radius for a camera: scale * |camera - rigCentre| * sin(coveringRadiusRad), in double, stored as float.
-[[nodiscard]] float LiveBallRadius(Vector3 camera, Vector3 rigCentre, double coveringRadiusRad, double scale) noexcept;
+/// The live ball's radius for a camera: scale * 2 |camera - rigCentre| sin(coveringRadiusRad / 2) (1 + margin), idea 79's
+/// entry-ball radius at that distance (x79_contract.hpp), in double, stored as float.
+[[nodiscard]] float LiveBallRadius(Vector3 camera, Vector3 rigCentre, double coveringRadiusRad, double margin,
+                                   double scale) noexcept;
 
 /// Hand-computed check of LiveFeatures on one group and one ball. Returns true when every column is within 1e-6.
 /// On failure, \p err names the columns that differ.

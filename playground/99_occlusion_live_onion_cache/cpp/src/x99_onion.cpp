@@ -93,13 +93,16 @@ std::int32_t OnionCache::Find(CellKey key, Vector3 camera) const noexcept {
     for (std::size_t i = 0; i < slots_.size(); ++i) {
         const Slot& s = slots_[i];
         if (!s.used || !(s.key == key)) continue;
-        const double dot = s.dir.x * d.x + s.dir.y * d.y + s.dir.z * d.z;
-        if (dot >= cosReuse_) return static_cast<std::int32_t>(i);
+        const double dx = static_cast<double>(camera.x) - static_cast<double>(s.centre.x);
+        const double dy = static_cast<double>(camera.y) - static_cast<double>(s.centre.y);
+        const double dz = static_cast<double>(camera.z) - static_cast<double>(s.centre.z);
+        const double r = static_cast<double>(s.radius);
+        if (dx * dx + dy * dy + dz * dz <= r * r) return static_cast<std::int32_t>(i);
     }
     return -1;
 }
 
-std::int32_t OnionCache::Insert(CellKey key, Vector3 camera) noexcept {
+std::int32_t OnionCache::Insert(CellKey key, Vector3 camera, float radius) noexcept {
     // First unused slot, else the least recently used one.
     std::size_t pick = 0;
     for (std::size_t i = 0; i < slots_.size(); ++i) {
@@ -114,6 +117,8 @@ std::int32_t OnionCache::Insert(CellKey key, Vector3 camera) noexcept {
     s.used = true;
     s.lastUse = ++clock_;
     if (!DirOf(camera, s.dir)) s.dir = OnionDir{};
+    s.centre = camera;
+    s.radius = radius;
     return static_cast<std::int32_t>(pick);
 }
 
@@ -142,22 +147,22 @@ bool OnionSelfCheck(std::string& err) {
     expect(keyA.shell == 2, "a point at unit * 1.25^2.5 is in shell 2");
 
     // Insert, then the same camera hits the slot.
-    const std::int32_t slotA = cache.Insert(keyA, a);
+    const std::int32_t slotA = cache.Insert(keyA, a, 0.2f);
     expect(cache.Find(keyA, a) == slotA, "a camera with the inserted direction hits its slot");
 
     // A camera 0.5 rad away in the same shell is outside reuse (0.1 rad): a miss.
     const Vector3 far{ static_cast<float>(r * std::cos(0.5)), static_cast<float>(r * std::sin(0.5)), 0.0f };
-    expect(cache.Find(keyA, far) == -1, "a camera 0.5 rad from the stored one misses (reuse 0.1 rad)");
+    expect(cache.Find(keyA, far) == -1, "a camera 0.5 rad from the stored one misses (outside its 0.2 ball)");
 
     // LRU with two slots: insert B (+y) and C (+z), touch the slot of B, so C is the oldest and is evicted by D (-x).
     const Vector3 b{ 0.0f, static_cast<float>(r), 0.0f };
     const Vector3 c{ 0.0f, 0.0f, static_cast<float>(r) };
     const Vector3 d{ static_cast<float>(-r), 0.0f, 0.0f };
-    const std::int32_t slotB = cache.Insert(cache.Cell(b), b);
-    const std::int32_t slotC = cache.Insert(cache.Cell(c), c);
+    const std::int32_t slotB = cache.Insert(cache.Cell(b), b, 0.2f);
+    const std::int32_t slotC = cache.Insert(cache.Cell(c), c, 0.2f);
     expect(slotB != slotC, "two inserts into two slots use different slots");
     cache.Touch(slotB);
-    const std::int32_t slotD = cache.Insert(cache.Cell(d), d);
+    const std::int32_t slotD = cache.Insert(cache.Cell(d), d, 0.2f);
     expect(slotD == slotC, "with two slots, the least recently used slot (C) is evicted");
     expect(cache.Find(cache.Cell(c), c) == -1, "the evicted cell C misses");
     expect(cache.Find(cache.Cell(b), b) == slotB, "the touched cell B still hits");

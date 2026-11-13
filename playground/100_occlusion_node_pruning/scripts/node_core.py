@@ -4,7 +4,7 @@ spatial tree over idea 79's groups, the node labels, the walk, the threshold rul
 Numbers in, numbers out; numpy only, no import of another idea (only the engine's gate_spec, as idea 97's pick_core does).
 Plan: .ignore/implementation/plan_occlusion_node_pruning.md sections 2, 3.1, 3.3 (threshold), 3.4.
 
-    GATE, DECLARED, GATE_SPEC      the proposed gate sentence (plan section 2, verbatim), its note and its GateSpec
+    GATE, DECLARED, GATE_SPEC      the gate sentence (plan section 2, verbatim), its note and its GateSpec
     Tree, build_tree               the binary tree over the groups (plan 3.1), nodes in breadth-first order
     node_labels                    a node is visible on a pose when any group under it is (plan 3.1)
     walk, walk_batch               the walk from the root with the threshold tau (plan 3.4)
@@ -26,8 +26,7 @@ if str(_SHARED) not in sys.path:
 
 from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
 
-# The sentence of plan section 2, verbatim (one string, split across literals only for line length). PROPOSED: the owner
-# confirms or changes it by multiple choice before any run.
+# The sentence of plan section 2, verbatim (one string, split across literals only for line length). Declared by the owner in round 50.
 GATE = ("for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out far cap "
         "views (cap_holdout at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: pooled median GPU time on "
         "the RTX 3080 of N = 512 repeated draws per timer query of the kept mesh of the node-pruning network (its kept tree "

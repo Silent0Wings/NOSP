@@ -4,7 +4,7 @@
 
 **Abstract:** Ideas 96 and 97 bake the network's answer for 96 fixed view balls. This idea runs idea 79's trained network (idea 95's ONNX models) live for a ball around the camera on 8 camera paths per mesh, caches the answers in an onion cache (shells and directions, least recently used), uploads only index lists on a miss, and decides per size tier on (CPU cache work, features, inference and upload + GPU draw) / the full mesh's GPU draw, with a joint whole-path CI and a pooled A/A control.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **FAIL** (0/3 units, full run 2026-11-13).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the full mesh's GPU draw time of the same frames (the full arm, drawn in the same run), with no cache or CPU time added.
 
-Note: Declared by the owner in the goal of 2026-11-13 (owner_decisions.md, round 50) before any run; the code was written by haiku workers and fixed by the main session. Ideas 96 and 97's figures were seen before this gate.
+Note: Declared by the owner in the goal of 2026-11-13 (owner_decisions.md, round 50) before any run; the code was written by haiku workers and fixed by the main session. Ideas 96 and 97's figures were seen before this gate. Full run 2026-11-13 FAIL, 0/3 tiers: pooled (CPU cache work + live network GPU draw) / full GPU draw 17.5 (CI 13.2-21.3) at T100k, 17.0 (13.1-20.7) at T250k, 17.1 (13.1-20.7) at T500k; pooled A/A 1.0000-1.0001. The GPU draw alone is 0.40-0.55 of the full mesh (as idea 96), but 6 % of frames miss the cache (hit rate 0.940) and a miss costs 5-28 ms on the CPU (features over every group, ONNX inference, the removal mask over every triangle, the index build and upload), which outweighs everything. The hardware record is INVALID: one of 55 load samples read 8.5 % foreign load (RuntimeBroker for about 2 minutes) against an 8 % limit; every other sample was 0.2-4.5 %. A 17x ratio cannot be moved by that load, so the FAIL is kept as final (round 50 item 3). [ambigious] [need revision]
 
 - **Folder:** [`playground/99_occlusion_live_onion_cache/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -34,10 +34,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** PLANNED, implementation only; gate proposed, not confirmed; not built, not run.
+**Status:** FAIL (full run 2026-11-13): pooled (CPU cache work + live network GPU draw) / full GPU draw 17.5 (CI 13.2-21.3) at T100k, 17.0 (13.1-20.7) at T250k, 17.1 (13.1-20.7) at T500k; pooled A/A 1.0000-1.0001. The GPU draw alone is 0.40-0.55 of the full mesh (as idea 96), but 6 % of frames miss the cache (hit rate 0.940) and a miss costs 5-28 ms on the CPU (features over every group, ONNX inference, the removal mask over every triangle, the index build and upload), which outweighs everything. The hardware record is INVALID: one of 55 load samples read 8.5 % foreign load (RuntimeBroker for about 2 minutes) against an 8 % limit; every other sample was 0.2-4.5 %. A 17x ratio cannot be moved by that load, so the FAIL is kept as final (round 50 item 3). [ambigious] [need revision] Owner round 50.
 
-The gate in section 2 of the plan is a proposal by the main session. The owner confirms or changes it by multiple choice
-before any run. Until then no verdict exists and `run_all.bat` must not be run for a result.
+The gate in section 2 of the plan was declared by the owner in round 50.
 
 **Abstract:** Ideas 96 and 97 bake the network's answers for 96 fixed view balls, so a camera between balls gets the nearest
 ball's answer. This idea runs idea 79's trained network live, for a ball around the moving camera, and keeps the answers in an
@@ -85,7 +84,7 @@ draw below 1, with its joint whole-path CI upper end below 1, and does a pooled 
     score       per tier: the pooled A/A control of the composite and the pooled worst-seed median with its joint CI
     summary     the gate (GateSpec, one row per tier) and gate_summary.md
 
-## Gate (verbatim from the plan, proposed)
+## Gate (verbatim from the plan)
 
 for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes with idea 95's trained networks (3 seeds), on 8 camera paths per mesh of 240 frames each (seed 20261299, frames inside idea 89's far shells and cap), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over frames of (CPU time of the frame's cache lookup, and on a miss its features, inference, index build and index upload + the GPU draw time of the frame's live network kept mesh) / the pooled sum of the full mesh's GPU draw time < 1, and the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (two separate uploads of the full mesh, the same statistic) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. Holes are reported only.
 

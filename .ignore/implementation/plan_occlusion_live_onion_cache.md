@@ -1,6 +1,6 @@
 # Plan: the occlusion mesh with live inference and an onion cache (idea 99)
 
-**Plan Status:** PLANNED 2026-11-13. Implementation only (owner, 2026-11-13: "pure implementation", no build or run); queued after ideas 97 and 98. The gate in section 2 was declared by the owner in round 50. Backlog: `occlusion-live-onion-cache`. Folder: `playground/99_occlusion_live_onion_cache/`.
+**Plan Status:** DONE 2026-11-13: FAIL (owner round 50). Was PLANNED 2026-11-13. Implementation only (owner, 2026-11-13: "pure implementation", no build or run); queued after ideas 97 and 98. The gate in section 2 was declared by the owner in round 50. Backlog: `occlusion-live-onion-cache`. Folder: `playground/99_occlusion_live_onion_cache/`.
 
 **Source:** the owner's question of 2026-11-13: "can we use the onion solution + buckets to reduce the overhead of the inference of the model? ... the camera moves freely and a model live occludes and strips the model before it reaches the GPU".
 
@@ -62,6 +62,10 @@ The main session then builds, reviews, has a fable audit, asks the owner to conf
 - One laptop GPU; the paths are synthetic.
 
 ## 6. Execution log
+
+2026-11-13: audit (fable, read-only): no S0. S1 fixed: (1) one draw per GPU timer query, too short to time (ideas 87 and 92): each query now holds draws = 64 draws of the arm's range, divided back per draw; (2) a hit's CPU time included an idle glFinish: only a miss waits for its upload; (3) the tool's header lacked reuse_angle_scale and began with a bare word the reader drops: the cache settings are now plain key=value pairs. S2 fixed: (4) a hit is now the exactness condition (the camera inside the stored ball, same cell), not the reuse angle (the angle is only recorded); (5) the live ball uses idea 79's radius 2 d sin(c/2)(1 + margin). Noted, not changed: idea 79's ApplyBallVeto allocates once per miss inside the timed window (another idea's code); the expected result leans toward FAIL when misses are frequent (a miss is milliseconds against a draw of tens of microseconds).
+
+2026-11-13 (main session, round 50): fixed before any run: the tool built clean after one fix (an unqualified GlFinish); the cache work is now timed to completion (a glFinish drains queued draws before the clock and another ends it); index slots per live arm are sized per mesh so all live arms' pools fit index_pool_gb 3.0 (512 slots up to 86k triangles, 296 at 211k, 142 at 440k); the feature port matches idea 79's bucket_core.features on a two-group case; pins filled (idea 95's state and 27 ONNX models); unit tests pass. Inherited rules that can drop meshes or stop the run: pin mismatches (StepFailed), no AC power, the renderer not the RTX 3080, under the free-disk limit, a tier with fewer than 3 meshes, a failed A/A, a seed without tau (idea 95's calibration), the VRAM bound (all INCOMPLETE): kept; none enforces holes (idea 89's demotion is not read here).
 
 2026-11-13: implemented by three haiku workers (A: features and cache, B: the tool, C: the Python side); nothing built, run or tested. Open for the main session before any build: (1) reconcile the tool's CLI (worker B) with the flow's (worker C: --net-arm NAME=ONNX:TAU split on the last colon, the cache flags) and worker A's OnionCache constructor types (uint32 arguments); (2) GPU memory: worker B sizes each live arm's index pool as cache-slots x 3T x 4 bytes, about 600 MB per arm at 100k triangles and 3 GB at 500k, so cache_slots must shrink (or slots must hold kept-size ranges) to stay under the 6 GB limit; (3) upload CPU time is measured as submitted, not completed (a glFinish or fence may be needed); (4) the removal rule is confirmed as idea 79's mask_from_probs (probability below tau is removed); (5) holes on path frames are not wired.
 

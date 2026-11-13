@@ -60,6 +60,7 @@ NOSP asks whether knowing where the camera is can make a spatial partition cheap
 | 96 | Idea 95's size tiers with all 9 merged meshes drawn, idea 89's hole demotion dropped (round 48) | **PASS** (2026-11-13): network / exact back-face GPU time 0.479 at T100k, 0.690 at T250k, 0.664 at T500k (52 %, 31 %, 34 % faster); A/A within 0.02 % (round 48) |
 | 97 | Idea 96's gain with the CPU pick counted (find the entry, bind the kept mesh; round 49) | **PASS** (2026-11-13): (pick + net GPU) / full GPU 0.414, 0.552, 0.548 per tier (59 %, 45 %, 45 % cheaper); the pick is about 0.2 microseconds per view |
 | 98 | Idea 96's question on one real model (an Objaverse scan of 290k triangles; round 49) | **PASS** (2026-11-13): net / back-face 0.9595 (4 % faster), CI upper 0.962, A/A 1.0002 |
+| 99 | Idea 79's network run live with an onion cache on moving-camera paths (round 50) | **FAIL** (2026-11-13): a frame costs about 17x the full mesh's draw; cache misses (6 % of frames) cost 5-28 ms each on the CPU |
 
 ## 4. What is open
 

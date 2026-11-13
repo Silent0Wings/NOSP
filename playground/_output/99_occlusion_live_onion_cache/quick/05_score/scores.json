@@ -1,0 +1,87 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 0.9965219571041376,
+    "ci_lower": 0.9940705299367111,
+    "ci_upper": 0.9985461282143753,
+    "half_width": 0.0022377991388320972,
+    "per_mesh": {
+     "quick_pair": 0.9965219571041376
+    },
+    "fails": true
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 37.529876701812654,
+    "ci_lower": 27.098780451837435,
+    "ci_upper": 51.09482538815514,
+    "half_width": 11.998022468158851,
+    "per_mesh": {
+     "quick_pair": 37.529876701812654
+    }
+   },
+   "reported": {
+    "gpu_net_vs_full": {
+     "meshes": 1,
+     "median": 0.884112237384261,
+     "ci_lower": 0.8723207476756827,
+     "ci_upper": 0.8970809707833866,
+     "half_width": 0.012380111553851936,
+     "per_mesh": {
+      "quick_pair": 0.884112237384261
+     }
+    },
+    "backface_vs_full": {
+     "meshes": 1,
+     "median": 12.687097557536543,
+     "ci_lower": 10.054306307624762,
+     "ci_upper": 15.695909063647902,
+     "half_width": 2.82080137801157,
+     "per_mesh": {
+      "quick_pair": 12.687097557536543
+     }
+    },
+    "net_vs_backface": {
+     "meshes": 1,
+     "median": 2.9581136687578087,
+     "ci_lower": 2.182961841832541,
+     "ci_upper": 3.9312047448879404,
+     "half_width": 0.8741214515276996,
+     "per_mesh": {
+      "quick_pair": 2.9581136687578087
+     }
+    },
+    "cpu_share_of_full": {
+     "meshes": 1,
+     "median": 36.645764464428396,
+     "ci_lower": 26.210515837904797,
+     "ci_upper": 50.21275249614167,
+     "half_width": 12.001118329118436,
+     "per_mesh": {
+      "quick_pair": 36.645764464428396
+     }
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "triangles": 1160,
+   "index_gb_bound": 0.01425408,
+   "hit_rate": 0.9401041666666666,
+   "hit_cpu_ns_mean": 855.623268698061,
+   "miss_cpu_ns_mean": 312005.2173913043,
+   "kept_triangles_mean": 732.4348958333334,
+   "live_ns_per_frame_net": 19962.454166666666,
+   "live_gpu_ns_net": 470.26666666666665,
+   "full_gpu_ns": 531.9083333333333,
+   "idea96_net_gpu_ns": 2235.240740740741
+  }
+ }
+}

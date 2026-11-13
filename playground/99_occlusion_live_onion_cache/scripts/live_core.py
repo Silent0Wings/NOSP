@@ -1,7 +1,7 @@
 """
 Idea 99 (the occlusion mesh with live inference and an onion cache): the gate sentence, its note, its GateSpec, the camera
 paths and the composite sums. Numbers in, numbers out; numpy only, no import of another idea. Plan:
-.ignore/implementation/plan_occlusion_live_onion_cache.md section 2 (the gate is a proposal until the owner confirms it).
+.ignore/implementation/plan_occlusion_live_onion_cache.md section 2 (declared by the owner in round 50).
 
     GATE, DECLARED, GATE_SPEC     the gate sentence (plan section 2, verbatim), its note and its GateSpec (one row per tier)
     split_camera_paths            smooth random camera paths inside the far shells and the cap (the only random draws)
@@ -23,7 +23,7 @@ if str(_SHARED) not in sys.path:
 
 from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
 
-# The sentence of plan section 2, verbatim (the proposal of 2026-11-13; the owner confirms or changes it before any run).
+# The sentence of plan section 2, verbatim (declared by the owner in round 50, 2026-11-13).
 # One string, split across literals only for line length.
 GATE = ("for every size tier of idea 95 (T100k, T250k, T500k), on idea "
         "96's 9 merged meshes with idea 95's trained networks (3 seeds), on 8 camera paths per mesh of 240 frames each (seed "

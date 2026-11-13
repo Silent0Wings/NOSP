@@ -3,8 +3,7 @@ Idea 99 - the occlusion mesh with live inference and an onion cache: idea 96's k
 ball, with the network's answer kept in an onion cache (a miss computes it, a hit reuses it), on 8 smooth camera paths per
 mesh. The CPU work of every frame (the cache lookup, and on a miss the features, inference, index build and upload) is
 added to the GPU draw time, against the full mesh's GPU draw time. Per size tier, on idea 96's 9 merged meshes.
-Plan: .ignore/implementation/plan_occlusion_live_onion_cache.md (sections 2 to 4). The gate is a proposal until the owner
-confirms it (multiple choice); no run is made before that.
+Plan: .ignore/implementation/plan_occlusion_live_onion_cache.md (sections 2 to 4). The gate was declared by the owner in round 50.
 
 How the reuse works. Idea 96's flow is loaded by path under a private name (it loads idea 95's, which loads ideas 79, 85,
 89, 92 and 93); nothing of theirs is rebound or edited. Used from them: idea 96's inputs (merged meshes, rig centres, far
@@ -276,7 +275,8 @@ def live_args(info: Mapping[str, Any], prep: Mapping[str, Any], trained: Mapping
             "--cache-directions", str(int(CFG["cache_directions"])),
             "--reuse-angle-scale", _num(CFG["reuse_angle_scale"]), "--cache-slots", str(int(slots)),
             "--path", str(paths_csv), "--out", str(prefix),
-            "--warmup", str(int(CFG["warmup"])), "--repeats", str(int(repeats)), "--order-seed", str(int(CFG["order_seed"])),
+            "--warmup", str(int(CFG["warmup"])), "--repeats", str(int(repeats)), "--draws", str(int(CFG["draws"])),
+            "--order-seed", str(int(CFG["order_seed"])),
             "--arm", "backface=backface_live", *nets]
 
 
@@ -308,6 +308,8 @@ def live_stage() -> Stage:
                 raise Incomplete(f"{mesh}: {problem}; the verdict is INCOMPLETE (BLOCKED), the GPU must be the RTX 3080")
             problems = G.header_problems(header, order_seed=int(CFG["order_seed"]), warmup=int(CFG["warmup"]),
                                          repeats=ctx.p["repeats"], allow_battery=bool(CFG["allow_battery"]))
+            if header.get("draws") != str(int(CFG["draws"])):
+                problems.append(f"draws {header.get('draws')!r}, expected {CFG['draws']}")
             for key in CACHE_SETTINGS:
                 want = slots if key == "cache_slots" else CFG[key]
                 try:
@@ -320,7 +322,7 @@ def live_stage() -> Stage:
             check_frames(rows, int(CFG["paths"]), int(CFG["frames"]), arms)
             out[mesh] = {"dir": folder.relative_to(ctx.root).as_posix(), "frames": frames_path.relative_to(ctx.root).as_posix(),
                          "header": dict(header), "cache_slots": slots}
-            print(f"  {mesh}: {len(rows)} frame rows, {sum(r['hit'] for r in rows if r['arm'] != 'full')} hits on the "
+            print(f"  {mesh}: {len(rows)} frame rows, {sum(r['hit'] for r in rows if r['arm'].startswith('net_'))} hits on the "
                   "non-full arms")
         return {"live": out}
     return Stage("live", guarded(fn), "per mesh, the tool with --path: live arms with the onion cache, full arms; header and "
@@ -462,7 +464,7 @@ def summary_stage() -> Stage:
                   "- The paths are synthetic, and the bootstrap resamples only 8 of them, so the CI is wide by construction.",
                   "- The live ball reuses networks trained on idea 79's bucket balls; a camera far from every trained ball is "
                   "outside their training range (plan section 5). Holes are not measured in this version.",
-                  "- The gate is a proposal, not declared: the owner confirms or changes it before any run (plan section 2).",
+                  "- The gate was declared by the owner in round 50 (plan section 2).",
                   f"- Quick runs use idea 96's quick pair, one seed and {CFG['quick_repeats']} timed rounds, and are never a "
                   "verdict.", ""]
         report = ctx.stage_dir / "gate_summary.md"

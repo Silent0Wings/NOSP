@@ -130,6 +130,7 @@ struct Args {
     float fovy = 0.0f;
     std::uint32_t warmup = 0;
     std::uint32_t repeats = 0;
+    std::uint32_t draws = 0; ///< N draws of the arm's range inside one timer query (idea 92's lesson: one draw is too short to time)
     std::uint32_t orderSeed = 0;
     double unitRadius = 0.0;
     double coveringRadiusRad = 0.0;
@@ -147,7 +148,7 @@ void Usage() {
                  "usage: nosp_x99_live_cache --self-check\n"
                  "       nosp_x99_live_cache [--mesh OBJ] --target x,y,z --shell-distances a,b,c --directions N\n"
                  "                        --max-group N --margin X --path CSV --out PREFIX [--width W] [--height H]\n"
-                 "                        --fovy F --warmup W --repeats R --order-seed S --unit-radius X\n"
+                 "                        --fovy F --warmup W --repeats R --draws N --order-seed S --unit-radius X\n"
                  "                        --covering-radius-rad X [--live-radius-scale X] [--shell-ratio X]\n"
                  "                        [--cache-directions N] [--reuse-angle-scale X] [--cache-slots N]\n"
                  "                        [--arm NAME=backface_live]... [--net-arm NAME=ONNXPATH:TAU]...\n"
@@ -278,6 +279,7 @@ bool SetArg(const std::string& flag, const std::string& v, Args& a) {
     if (flag == "--directions") a.directions = u;
     else if (flag == "--max-group") a.maxGroup = u;
     else if (flag == "--repeats") a.repeats = u;
+    else if (flag == "--draws") a.draws = u;
     else if (flag == "--cache-directions") a.cacheDirections = u;
     else if (flag == "--cache-slots") a.cacheSlots = u;
     else if (flag == "--width") {
@@ -295,7 +297,7 @@ bool SetArg(const std::string& flag, const std::string& v, Args& a) {
 bool ParseArgs(int argc, char** argv, Args& a) {
     static const char* const kValueFlags[] = {
         "--mesh", "--target", "--shell-distances", "--directions", "--max-group", "--margin", "--path", "--out",
-        "--width", "--height", "--fovy", "--warmup", "--repeats", "--order-seed", "--arm", "--net-arm",
+        "--width", "--height", "--fovy", "--warmup", "--repeats", "--draws", "--order-seed", "--arm", "--net-arm",
         "--unit-radius", "--covering-radius-rad", "--live-radius-scale", "--shell-ratio", "--cache-directions",
         "--reuse-angle-scale", "--cache-slots"};
     for (int i = 1; i < argc; ++i) {
@@ -329,9 +331,10 @@ bool Need(const Args& a, const char* flag) {
 
 bool ValidateArgs(const Args& a) {
     if (a.selfCheck) return true;
+    if (a.draws < 1) return Bad("--draws", "an integer >= 1 (draws per timer query)");
     bool ok = true;
     for (const char* f : {"--target", "--shell-distances", "--directions", "--max-group", "--margin", "--path", "--out",
-                          "--fovy", "--warmup", "--repeats", "--order-seed", "--unit-radius", "--covering-radius-rad"}) {
+                          "--fovy", "--warmup", "--repeats", "--draws", "--order-seed", "--unit-radius", "--covering-radius-rad"}) {
         ok = Need(a, f) && ok;
     }
     return ok;
@@ -604,6 +607,7 @@ struct Context {
     double unitRadius = 1.0;
     double coveringRad = 0.0;
     float liveScale = 1.0f;
+    double margin = 0.0;   ///< idea 79's ball margin (--margin)
     int maxGroup = 1;
     Scratch scratch;
 };
@@ -728,10 +732,10 @@ bool CacheLookup(Context& c, LiveArm& arm, Vector3 eye, std::size_t maxIndices, 
     if (hit) {
         arm.cache.Touch(slot);
     } else {
-        slot = arm.cache.Insert(key, eye);
+        const float radius = nosp::x99::LiveBallRadius(eye, c.rig, c.coveringRad, c.margin, c.liveScale);
+        slot = arm.cache.Insert(key, eye, radius);
         if (slot < 0) throw std::runtime_error("onion cache returned no slot");
         const auto s = static_cast<std::size_t>(slot);
-        const float radius = nosp::x99::LiveBallRadius(eye, c.rig, c.coveringRad, c.liveScale);
         const std::uint32_t kept = BuildKept(c, arm, eye, radius);
         arm.indices.Upload(s * maxIndices, std::span<const std::uint32_t>(c.scratch.kept.data(), 3 * std::size_t{ kept }));
         arm.keptTris[s] = kept;
@@ -741,11 +745,11 @@ bool CacheLookup(Context& c, LiveArm& arm, Vector3 eye, std::size_t maxIndices, 
     return hit;
 }
 
-/// One GL_TIME_ELAPSED query around ONE glDrawElements of \p bound, into the offscreen target, as idea 92's DrawUnit: begin
+/// One GL_TIME_ELAPSED query around \p draws consecutive glDrawElements of \p bound (the caller divides by draws), into the offscreen target, as idea 92's DrawUnit: begin
 /// texture mode, clear, camera, flush, the query around the draw, end. The shader, its matrix and the colour are set before
 /// the query begins. Allocates nothing.
 void DrawBound(RenderTexture2D target, const Camera3D& camera, const Bound& bound, const ShaderRefs& sh,
-               nosp::x99::GpuDrawTimer& timer, std::size_t query) {
+               nosp::x99::GpuDrawTimer& timer, std::size_t query, std::uint32_t draws) {
     BeginTextureMode(target);
     ClearBackground(BLACK);
     BeginMode3D(camera);
@@ -759,7 +763,7 @@ void DrawBound(RenderTexture2D target, const Camera3D& camera, const Bound& boun
     }
     sh.api.vertexAttrib4f(3, 1.0f, 1.0f, 1.0f, 1.0f); // colour attribute: the arrays carry positions only
     timer.Begin(query);
-    bound.buffer->Draw(bound.first, bound.count);
+    for (std::uint32_t d = 0; d < draws; ++d) bound.buffer->Draw(bound.first, bound.count);
     timer.End();
     rlDisableShader();
     EndMode3D();
@@ -792,6 +796,7 @@ int Run(const Args& a, std::span<const Triangle> tris, const std::vector<LiveArm
     ctx.unitRadius = a.unitRadius;
     ctx.coveringRad = a.coveringRadiusRad;
     ctx.liveScale = static_cast<float>(a.liveRadiusScale);
+    ctx.margin = static_cast<double>(a.margin);
     ctx.maxGroup = static_cast<int>(a.maxGroup);
     ctx.scratch.features.assign(groupCount * kFeat, 0.0f);
     ctx.scratch.probs.assign(groupCount, 0.0f);
@@ -962,7 +967,7 @@ int Run(const Args& a, std::span<const Triangle> tris, const std::vector<LiveArm
                     nosp::x99::GlFinish();
                     const auto t0 = std::chrono::steady_clock::now();
                     const bool h = CacheLookup(ctx, arm, pf.pos, maxIndices, bound[u]);
-                    nosp::x99::GlFinish();
+                    if (!h) nosp::x99::GlFinish(); // a miss uploaded indices: wait for them (audit S1)
                     const auto t1 = std::chrono::steady_clock::now();
                     hit[u] = static_cast<std::uint8_t>(h ? 1 : 0);
                     cpuNs[u] = static_cast<std::uint64_t>(
@@ -970,11 +975,11 @@ int Run(const Args& a, std::span<const Triangle> tris, const std::vector<LiveArm
                     keptTris[u] = static_cast<std::uint32_t>(bound[u].count / 3);
                     sink = sink ^ static_cast<std::int32_t>(bound[u].first);
                 }
-                DrawBound(target.Get(), camera, bound[u], sh, timer, u);
+                DrawBound(target.Get(), camera, bound[u], sh, timer, u, a.draws);
             }
             nosp::x99::GlFinish();
             if (r >= a.warmup) {
-                for (std::size_t u = 0; u < unitCount; ++u) gpu[u * repeats + (r - a.warmup)] = timer.Elapsed(u);
+                for (std::size_t u = 0; u < unitCount; ++u) gpu[u * repeats + (r - a.warmup)] = timer.Elapsed(u) / a.draws; // ns per draw
             }
         }
 
@@ -1010,6 +1015,8 @@ int Run(const Args& a, std::span<const Triangle> tris, const std::vector<LiveArm
     std::snprintf(buf, sizeof buf, "# order_seed=%u\n# adjacent_same_mesh=%llu\n", a.orderSeed,
                   static_cast<unsigned long long>(adjacent));
     csv += buf;
+    std::snprintf(buf, sizeof buf, "# draws=%u\n", a.draws);
+    csv += buf;
     std::snprintf(buf, sizeof buf, "# warmup=%u repeats=%u path_csv=%s frames=%zu\n", a.warmup, a.repeats,
                   a.pathCsv.c_str(), frames.size());
     csv += buf;
@@ -1022,9 +1029,10 @@ int Run(const Args& a, std::span<const Triangle> tris, const std::vector<LiveArm
                   triCount, groupCount, specs.size(), slots, maxIndices, seconds);
     csv += buf;
     std::snprintf(buf, sizeof buf,
-                  "# cache shell_ratio=%.9g cache_directions=%u reuse_angle_rad=%.9g unit_radius=%.9g "
+                  "# shell_ratio=%.9g cache_directions=%u reuse_angle_scale=%.9g reuse_angle_rad=%.9g unit_radius=%.9g "
                   "covering_radius_rad=%.9g live_radius_scale=%.9g\n",
-                  a.shellRatio, a.cacheDirections, reuseAngle, a.unitRadius, a.coveringRadiusRad, a.liveRadiusScale);
+                  a.shellRatio, a.cacheDirections, a.reuseAngleScale, reuseAngle, a.unitRadius, a.coveringRadiusRad,
+                  a.liveRadiusScale);
     csv += buf;
     std::snprintf(buf, sizeof buf, "# bucket flags (recorded only, the live ball does not use them): directions=%u "
                                    "margin=%.9g shell_distances=%zu\n", a.directions, static_cast<double>(a.margin),
@@ -1035,7 +1043,7 @@ int Run(const Args& a, std::span<const Triangle> tris, const std::vector<LiveArm
     csv += "\n";
     std::snprintf(buf, sizeof buf, "# sink=%d\n", static_cast<int>(sink));
     csv += buf;
-    csv += "# cpu_ns: steady_clock of the first timed round's cache work (upload submitted, not waited for).\n"
+    csv += "# cpu_ns: steady_clock of the first timed round's cache work (upload waited for on a miss).\n"
            "# gpu_ns: GL_TIME_ELAPSED of one glDrawElements; median and minimum over the timed rounds.\n";
     csv += "frame,path,arm,hit,kept_triangles,cpu_ns,gpu_ns_median,gpu_ns_min\n";
     for (const FrameRow& row : rows) {
