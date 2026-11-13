@@ -26,7 +26,7 @@ MIN_ABSTRACT_CHARS = 150
 
 
 def playground_ideas():
-    return sorted(p.name for p in PLAYGROUND.iterdir() if p.is_dir() and re.match(r"\d\d_", p.name))
+    return sorted(p.name for p in PLAYGROUND.iterdir() if p.is_dir() and re.match(r"\d{2,3}_", p.name))
 
 
 def dead_links(text: str, base: Path):
@@ -101,7 +101,7 @@ class Index(unittest.TestCase):
     def test_agents_rule_lists_every_idea_path(self):
         text = (REPO / ".agents" / "AGENTS.md").read_text(encoding="utf-8")
         block = re.search(r"<!-- idea-paths:start -->(.*?)<!-- idea-paths:end -->", text, re.DOTALL).group(1)
-        self.assertEqual(sorted(re.findall(r"`playground/(\d\d_[^/`]+)/`", block)), playground_ideas())
+        self.assertEqual(sorted(re.findall(r"`playground/(\d{2,3}_[^/`]+)/`", block)), playground_ideas())
 
     def test_agent_prompts_carry_the_docs_footer(self):
         for name in ("audit_prompt", "bugfix_prompt", "debug", "dependencies", "execute_prompt", "grade_prompt",
