@@ -980,6 +980,7 @@ struct FrameRow {
     std::int64_t maskId = -1;
     std::size_t differCells = 0;
     std::int64_t inferNs = -1;
+    const char* source = "full";  ///< this frame's mask source (main session fix 2026-11-14: was read from the unit at write time)
 };
 
 std::string UnitNameOf(UnitKind kind, const std::string& net) {
@@ -1312,6 +1313,7 @@ int Run(const Args& a, std::span<const Triangle> tris, const std::vector<NetArmS
             row.maskId = un.maskId;
             row.differCells = un.differCells;
             row.inferNs = un.inferNs;
+            row.source = un.source;
         }
     }
 
@@ -1373,7 +1375,7 @@ int Run(const Args& a, std::span<const Triangle> tris, const std::vector<NetArmS
     for (const FrameRow& row : rows) {
         const Unit& un = units[row.unit];
         std::snprintf(buf, sizeof buf, "%u,%u,%s,%s,%zu,%zu,%lld,%lld,%zu,%lld,%.3f,%.3f,%.3f,%llu\n", row.frame, row.path,
-                      un.name.c_str(), un.source, row.cells, row.triangles, static_cast<long long>(row.age),
+                      un.name.c_str(), row.source, row.cells, row.triangles, static_cast<long long>(row.age),
                       static_cast<long long>(row.maskId), row.differCells, static_cast<long long>(row.inferNs), row.cpuNs,
                       row.gpuMedian, row.gpuMin, static_cast<unsigned long long>(un.bytes));
         csv += buf;

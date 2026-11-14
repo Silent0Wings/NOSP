@@ -19,12 +19,12 @@ REPO = IDEA.parents[1]
 sys.path.insert(0, str(IDEA / "scripts"))
 sys.path.insert(0, str(IDEA.parent / "_shared"))
 
-import pooled_core as Q  # noqa: E402
+import pooled_async_core as Q  # noqa: E402
 from gate_spec import spec_consistency_errors  # type: ignore # noqa: E402
 
 PLAN = REPO / ".ignore" / "implementation" / "plan_occlusion_pooled_masks_async.md"
 RUN_FLOW = IDEA / "scripts" / "run_flow.py"
-CORE = IDEA / "scripts" / "pooled_core.py"
+CORE = IDEA / "scripts" / "pooled_async_core.py"
 TOOL_CPP = IDEA / "cpp" / "src" / "nosp_x122_pooled_async.cpp"
 POOL_CPP = IDEA / "cpp" / "src" / "x122_pool.cpp"
 CFG = json.loads((IDEA / "configs" / "pooled_async.json").read_text(encoding="utf-8"))
@@ -281,7 +281,7 @@ class TestContract(unittest.TestCase):
 
     def test_flow_flags_exist_in_the_tool(self):
         cpp = TOOL_CPP.read_text(encoding="utf-8")
-        # The pool and network tokens are built in pooled_core.py, the rest in run_flow.py.
+        # The pool and network tokens are built in pooled_async_core.py, the rest in run_flow.py.
         flow = RUN_FLOW.read_text(encoding="utf-8") + CORE.read_text(encoding="utf-8")
         for flag in ("--tree", "--removable", "--centroids", "--pool-centres", "--pool", "--onnx-arm", "--rig", "--target", "--unit-radius",
                      "--max-group", "--path", "--out", "--width", "--height", "--fovy", "--warmup", "--repeats", "--draws",

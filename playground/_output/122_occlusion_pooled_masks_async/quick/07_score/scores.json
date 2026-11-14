@@ -1,0 +1,197 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 1.0077846664165817,
+    "ci_lower": 1.0043171375029722,
+    "ci_upper": 1.0119694650618372,
+    "half_width": 0.0038261637794324566,
+    "per_mesh": {
+     "quick_pair": 1.0077846664165817
+    },
+    "fails": true
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 9.83220090494435,
+    "ci_lower": 8.917820454612261,
+    "ci_upper": 10.898107772241202,
+    "half_width": 0.9901436588144703,
+    "per_mesh": {
+     "quick_pair": 9.83220090494435
+    }
+   },
+   "memory_worst": 0.6019217570350034,
+   "reported": {
+    "full_vs_backface": {
+     "meshes": 1,
+     "median": 1.052827618028253,
+     "ci_lower": 1.0446039304383758,
+     "ci_upper": 1.0634416978882844,
+     "half_width": 0.009418883724954252,
+     "per_mesh": {
+      "quick_pair": 1.052827618028253
+     }
+    },
+    "pooled_only_vs_backface": {
+     "meshes": 1,
+     "median": 2.27137075596655,
+     "ci_lower": 1.561071644900408,
+     "ci_upper": 3.1258260756359717,
+     "half_width": 0.7823772153677818,
+     "per_mesh": {
+      "quick_pair": 2.27137075596655
+     }
+    },
+    "exact_now_vs_backface": {
+     "meshes": 1,
+     "median": 96.20889680844914,
+     "ci_lower": 85.3519834970535,
+     "ci_upper": 108.12680392368729,
+     "half_width": 11.387410213316898,
+     "per_mesh": {
+      "quick_pair": 96.20889680844914
+     }
+    },
+    "distance_rule_vs_backface": {
+     "meshes": 1,
+     "median": 3.2979522774989505,
+     "ci_lower": 2.49782699622101,
+     "ci_upper": 4.266987898962565,
+     "half_width": 0.8845804513707776,
+     "per_mesh": {
+      "quick_pair": 3.2979522774989505
+     }
+    }
+   },
+   "unearned": true
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "triangles": 1160,
+   "resident_bytes": {
+    "full": 21048,
+    "backface": 34968,
+    "backface_b": 34968,
+    "pooled_async_seed1337": 21048,
+    "pooled_only_seed1337": 21048,
+    "exact_now_seed1337": 21048,
+    "distance_rule_seed1337": 21048
+   },
+   "memory_ratio": {
+    "1337": 0.6019217570350034
+   },
+   "memory_worst": 0.6019217570350034,
+   "degenerate": {
+    "1337": ""
+   },
+   "arms": {
+    "full": {
+     "frames_by_source": {
+      "full": 1920,
+      "pooled": 0,
+      "exact": 0,
+      "rule": 0,
+      "backface": 0
+     },
+     "no_draw_frames": 0,
+     "triangles_mean": 1160.0,
+     "age_mean": NaN,
+     "age_max": -1,
+     "inference_ns_mean": NaN
+    },
+    "backface": {
+     "frames_by_source": {
+      "full": 0,
+      "pooled": 0,
+      "exact": 0,
+      "rule": 0,
+      "backface": 1920
+     },
+     "no_draw_frames": 0,
+     "triangles_mean": 588.3958333333334,
+     "age_mean": NaN,
+     "age_max": -1,
+     "inference_ns_mean": NaN
+    },
+    "backface_b": {
+     "frames_by_source": {
+      "full": 0,
+      "pooled": 0,
+      "exact": 0,
+      "rule": 0,
+      "backface": 1920
+     },
+     "no_draw_frames": 0,
+     "triangles_mean": 588.3958333333334,
+     "age_mean": NaN,
+     "age_max": -1,
+     "inference_ns_mean": NaN
+    },
+    "pooled_async_seed1337": {
+     "frames_by_source": {
+      "full": 0,
+      "pooled": 8,
+      "exact": 1912,
+      "rule": 0,
+      "backface": 0
+     },
+     "no_draw_frames": 0,
+     "triangles_mean": 1058.2640625,
+     "age_mean": 1.0,
+     "age_max": 1,
+     "inference_ns_mean": 45430.23012552301
+    },
+    "pooled_only_seed1337": {
+     "frames_by_source": {
+      "full": 0,
+      "pooled": 1920,
+      "exact": 0,
+      "rule": 0,
+      "backface": 0
+     },
+     "no_draw_frames": 0,
+     "triangles_mean": 1111.9083333333333,
+     "age_mean": NaN,
+     "age_max": -1,
+     "inference_ns_mean": NaN
+    },
+    "exact_now_seed1337": {
+     "frames_by_source": {
+      "full": 0,
+      "pooled": 0,
+      "exact": 1920,
+      "rule": 0,
+      "backface": 0
+     },
+     "no_draw_frames": 0,
+     "triangles_mean": 1058.0354166666666,
+     "age_mean": 0.0,
+     "age_max": 0,
+     "inference_ns_mean": 39801.614583333336
+    },
+    "distance_rule_seed1337": {
+     "frames_by_source": {
+      "full": 0,
+      "pooled": 0,
+      "exact": 0,
+      "rule": 1920,
+      "backface": 0
+     },
+     "no_draw_frames": 0,
+     "triangles_mean": 1077.3020833333333,
+     "age_mean": NaN,
+     "age_max": -1,
+     "inference_ns_mean": NaN
+    }
+   },
+   "ratio_worst_seed": 9.83220090494435
+  }
+ }
+}

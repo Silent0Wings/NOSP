@@ -55,7 +55,7 @@ for _p in (_playground / "_shared", _scripts):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-import pooled_core as Q  # noqa: E402  (this idea's gate, pool, frame time, arguments and binary layouts)
+import pooled_async_core as Q  # noqa: E402  (renamed 2026-11-14 from pooled_core: it shadowed idea 93's pooled_core; this idea's gate, pool, frame time, arguments and binary layouts)
 import flow_common as fc  # type: ignore # noqa: E402
 from pipeline import Context, Incomplete, Params, Pipeline, Stage  # type: ignore # noqa: E402
 
