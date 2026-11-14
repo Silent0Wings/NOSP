@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every size tier of idea 95 where a mesh applies (T100k, T250k, T500k), on idea 96's 9 merged meshes, on the held-out light poses (split_light_poses, seed 20261114, distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over light poses of the GPU time of the shadow-map pass drawing the learned kept mesh (its kept tree nodes' groups, from the shadow-caster network at the light pose) / the same pass drawing the light-frustum culled mesh (every group's box tested exactly against the light's view frustum at the pose, the usual engine technique for shadow casters) < 1, and the upper end of its 95 % bootstrap CI over whole light directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (two separate uploads of the full mesh, drawn in the same rounds) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. Shadow-map differences (light-visible groups dropped by the network) are reported only.
+> for every size tier of idea 95 where a mesh applies (T100k, T250k, T500k), on idea 96's 9 merged meshes, on the held-out light poses (split_light_poses, seed 20261114, distance shells 1.25 and 1.75 times the mesh's bounding radius R about its rig centre, field of view 30 degrees, so the light frustum covers part of the mesh), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over light poses of the GPU time of the shadow-map pass drawing the learned kept mesh (its kept groups from the shadow-caster network at the light pose) / the same pass drawing the light-frustum culled mesh (every group's box tested exactly against the light's view frustum at the pose, the usual engine technique for shadow casters) < 1, and the upper end of its 95 % bootstrap CI over whole light directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. A run is BLOCKED, never a verdict, when on any mesh and seed the network keeps every group, keeps none, keeps the same groups on every view, keeps exactly the light-frustum groups, or when the light-frustum culling keeps more than 90 % on any shell of the groups. A PASS is unearned, and recorded with the PASS verdict kept, when a calibrated ablation (the constant or the distance rule, each calibrated inside the light frustum to the hole budget) is at least as fast as the network. Per tier, a pooled A/A control (two separate uploads of the full mesh, drawn in the same rounds) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. The calibrated constant and distance ablations and the light-visible groups the network drops (holes) are reported only, never a reason to stop the run.
 
 Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
@@ -21,7 +21,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 | `median_ratio_vs_lightfrustum` | `< 1` |
 | `ci_upper_vs_lightfrustum` | `< 1` |
 
-Baseline: exact light-frustum culling of every group's box at the light pose (arm lightfrustum, drawn in the same rounds on the same light poses).
+Baseline: exact light-frustum culling of every group's box at the light pose, field of view 30 degrees (arm lightfrustum, drawn in the same rounds on the same light poses).
 
 Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
 
@@ -34,7 +34,12 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** PLANNED, implementation only; gate proposed; not built, not run. The gate is PROPOSED 2026-11-13 and must be confirmed by the owner before any run.
+**Status:** REDESIGNED 2026-11-13 after the re-audits (owner round 51): implementation only; not built, not run. The gate is REDESIGNED and tagged [ambigious] [need revision]; the owner reads it before any run.
+
+Plan: `.ignore/implementation/plan_shadow_caster_culling.md`.
+
+
+**Status:** REDESIGNED 2026-11-13 after the pre-run audit (owner round 51): implementation only; not built, not run. The gate is REDESIGNED and tagged [ambigious] [need revision] for the owner to read before any run.
 
 Plan: `.ignore/implementation/plan_shadow_caster_culling.md`.
 
@@ -46,8 +51,8 @@ A shadow map is drawn from each light's point of view, so every triangle in the 
 
 - A tree over idea 79's groups is built once per mesh with idea 100's `build_tree`, loaded by path.
 - Synthetic light poses come from `split_light_poses` (fixed seeds). Lights are absent from the meshes, so they are generated here.
-- The tool `cpp/` (`build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe`) times the shadow pass per light pose: a depth-only draw of the arm's kept groups into a 1024 x 1024 shadow map, 64 draws per query, 20 timed rounds, idea 80's order rule. Arms: `full`, `full_b` (A/A), `lightfrustum` (the baseline), and one `net` arm per seed.
-- The flow (`scripts/run_flow.py`) runs the stages source, tool, tree, poses, labels, train, masks, draw, score and summary. Idea 96's flow and idea 100's `node_core` are loaded by path; nothing of theirs is edited.
+- The tool `cpp/` (`build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe`) has two modes: labels (a depth prepass and sample queries on the 1024 x 1024 shadow map: which groups own a texel) and draw (a depth-only draw of the arm's kept groups, 64 draws per query, 20 timed rounds, idea 80's order rule). Arms: `full`, `full_b` (A/A), `lightfrustum` (the baseline), one `net` arm per seed, and two ablations (`const_ablation`, `dist_ablation`, reported only).
+- The flow (`scripts/run_flow.py`) runs the stages source, tool, tree, poses, labels, train, masks, draw, guard, score and summary. The guards end a run BLOCKED (never a verdict) when the network decides nothing or the baseline does no work. Holes are reported, never a reason to stop. Idea 96's flow and idea 100's `node_core` are loaded by path; nothing of theirs is edited.
 
 ## Files
 
@@ -59,21 +64,15 @@ A shadow map is drawn from each light's point of view, so every triangle in the 
 - `tests/test_shadow_caster_culling.py` - pure tests: the gate text, the light poses, the features, the threshold on a hand case, the mask rows, the empty pins and the stage list. They run no binaries.
 - `run_all.bat` - the entry point (`--quick`, `--list`, `--from`, `--only`).
 
-## Gate (PROPOSED; verbatim from the plan)
+## Gate (REDESIGNED 2026-11-13, [ambigious] [need revision]; verbatim from the plan)
 
-for every size tier of idea 95 where a mesh applies (T100k, T250k, T500k), on idea 96's 9 merged meshes, on the held-out light poses (split_light_poses, seed 20261114, distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over light poses of the GPU time of the shadow-map pass drawing the learned kept mesh (its kept tree nodes' groups, from the shadow-caster network at the light pose) / the same pass drawing the light-frustum culled mesh (every group's box tested exactly against the light's view frustum at the pose, the usual engine technique for shadow casters) < 1, and the upper end of its 95 % bootstrap CI over whole light directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (two separate uploads of the full mesh, drawn in the same rounds) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. Shadow-map differences (light-visible groups dropped by the network) are reported only.
+for every size tier of idea 95 where a mesh applies (T100k, T250k, T500k), on idea 96's 9 merged meshes, on the held-out light poses (split_light_poses, seed 20261114, distance shells 1.25 and 1.75 times the mesh's bounding radius R about its rig centre, field of view 30 degrees, so the light frustum covers part of the mesh), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over light poses of the GPU time of the shadow-map pass drawing the learned kept mesh (its kept groups from the shadow-caster network at the light pose) / the same pass drawing the light-frustum culled mesh (every group's box tested exactly against the light's view frustum at the pose, the usual engine technique for shadow casters) < 1, and the upper end of its 95 % bootstrap CI over whole light directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. A run is BLOCKED, never a verdict, when on any mesh and seed the network keeps every group, keeps none, keeps the same groups on every view, keeps exactly the light-frustum groups, or when the light-frustum culling keeps more than 90 % on any shell of the groups. A PASS is unearned, and recorded with the PASS verdict kept, when a calibrated ablation (the constant or the distance rule, each calibrated inside the light frustum to the hole budget) is at least as fast as the network. Per tier, a pooled A/A control (two separate uploads of the full mesh, drawn in the same rounds) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. The calibrated constant and distance ablations and the light-visible groups the network drops (holes) are reported only, never a reason to stop the run.
 
-## Open items (TODO(main session))
+## Open items
 
-- Idea 79's prepare output (groups and the triangle-to-group map) is not read yet (`_groups_for` in `run_flow.py`).
-- Idea 96's inputs may not carry `unit_radius` (`_geometry`).
-- Idea 100's `train_nodes.py` is not wired; the networks are pinned in the config after training.
-- Labels mode needs idea 79's closest-hit code (`RunLabels` in the tool).
-- The power check (plan section 4) is not wired in the tool; exit 3 is never returned yet.
-- The header keys of the `# key=value` lines must match idea 87's `read_draw_csv` and `header_problems`; not confirmed.
-- The tool's pins (`tool_sha256`) and the network table are empty until the build and training are done.
-- The mesh loader is raylib's `LoadModel`; the triangle-to-group map must be in the same triangle order.
+- The tool's pin (`tool_sha256`) is empty until the build is done (main session).
+- The owner must read the gate (plan section 2, tagged [ambigious] [need revision]) before any run.
 
 ## Not built, not run
 
-Nothing here has been compiled, tested or run. The gate is PROPOSED and needs the owner's confirmation first.
+Nothing here has been compiled or run. The gate is REDESIGNED and needs the owner's reading first.

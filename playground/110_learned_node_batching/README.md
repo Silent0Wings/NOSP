@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled GPU time on the RTX 3080 of the visible groups drawn in the batches of the learned cut (one draw call per batch; the batches are the stop nodes of the walk on the network's per-node batch probabilities from the camera position, split by synthetic material) / the pooled GPU time of the same visible groups drawn in fixed-depth batches (one draw call per tree node at depth 6 and material) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the fixed-depth batches timed twice, from two separate uploads) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. Image quality and correctness are reported only.
+> for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout) of those distance shells among 2, 4 and 8 on which, on the training views and before any training, the modelled cost of the optimal cut is below that of the root cut (the shells are recorded per mesh), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled frame cost on the RTX 3080 of the learned cut's draws / the pooled frame cost of the best fixed depth's draws < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. A draw is one draw call of one tree node (or leaf) and one synthetic material, and it draws every group under that node with that material, hidden groups included. The learned cut is the topmost node of the walk on the network's per-node keep probabilities (threshold 0.5) from the camera position. The cost of a draw is fitted per mesh on a few training views: the measured pass time is fitted as a draws + b triangles, and a call costs a / b triangles. The best fixed depth is the one of d-1, d and d+1 (d the depth of least fitted cost on the training views) with the least measured frame cost on the calibration views. The frame cost of a view, per pass, is the larger of its CPU submission time and its GPU time (the bound of an overlapped frame). Per tier, a pooled A/A control (the best fixed depth's draws timed twice, from two separate uploads) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. If no shell qualifies on a mesh, the run ends INCOMPLETE, recorded BLOCKED: no shell where a cut beats the root. A learned network whose output is the same on every view, that keeps or drops every node on every view, or whose cut is one constant depth's cut on every view ends the run INCOMPLETE, recorded BLOCKED, never PASS. A PASS is recorded as unearned, not as a verdict, if the best fixed depth is depth 0, or if the depth-0 cut (measured) or the leaf cut (modelled) is at least as fast as the worst seed of the learned cut on a tier. Depth 0 and the leaf cut are reported ablations. Hole shares, image quality and correctness are reported only.
 
 Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
@@ -21,7 +21,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 | `median_ratio_vs_fixed` | `< 1` |
 | `ci_upper_vs_fixed` | `< 1` |
 
-Baseline: the same visible groups drawn in fixed-depth batches (one draw per tree node at depth 6 and material), timed in the same rounds on the same cap views.
+Baseline: the best fixed depth per mesh (fitted cost on the training views, measured among d-1, d, d+1 on the calibration views), its draws timed in the same rounds on the same cap views of the qualifying shells; frame cost = max(CPU submission, GPU) per pass.
 
 Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
 
@@ -34,37 +34,44 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** PLANNED, implementation only; gate proposed (not yet confirmed by the owner); not built, not run.
+**Status:** REDESIGNED twice 2026-11-13 (owner round 51 item 5; second redesign after the coordinator's re-audit), coded, not built, not run. The gate is tagged [ambigious] [need revision] and awaits the owner's reading and a fable re-audit before any run.
 
-Plan: `.ignore/implementation/plan_learned_node_batching.md`. The gate in section 2 of that plan is PROPOSED 2026-11-13 and must be confirmed by the owner (multiple choice) before any run.
+Plan: `.ignore/implementation/plan_learned_node_batching.md`. Section 2 holds the gate sentence, word for word the one in `scripts/learned_node_batching_core.py`.
 
 ## What it asks
 
-Draw calls cost CPU time and state changes. Fixed-depth batching of a spatial tree is the usual engine technique; does a network that reads the camera position and cuts the tree per region draw the same visible groups in fewer or better batches, measured as GPU time on the RTX 3080? Per size tier, on idea 96's 9 merged meshes, on idea 89's held-out far cap views.
+A draw call costs CPU time and a state change. A tree node drawn as one batch also draws its hidden groups (wasted triangles). Does a camera-conditioned cut of the tree (a network per mesh) draw the visible groups for less frame cost than the best fixed depth, chosen per mesh on the training views? Per size tier, on idea 96's 9 merged meshes, on idea 96's held-out far cap views.
 
 ## How
 
-- Visibility is idea 100's label set for both arms; the materials are synthetic (`split_materials`, seed 20261110), so a batch never mixes materials.
-- Baseline: fixed-depth batches (depth 6, one draw per node and material). Learned: the batching network's per-node probability, walked from the root with tau 0.5, one draw per stop node and material.
-- The tool (`cpp/`, target `nosp_x110_learned_node_batching`) reads one int32 batch file per arm and issues one draw per batch. It is not wired yet (see its TODOs).
-- Shared basis by path: idea 96's flow (meshes, poses, held-out views), idea 100's `build_tree` and `camera_features`, idea 93's pooled_core, idea 92's write_rows and CSV helpers.
+- Visibility is idea 100's labels for both arms; materials are synthetic (`split_materials`, seed 20261110).
+- A draw is one tree node (or leaf) and one material; it draws every group under the node with that material, hidden included.
+- Gated baseline `fixed`: the measured best of d-1, d, d+1, where d is the constant depth of least fitted cost on the training views.
+- Gate views: the held-out far cap views of the shells where, on the training views, the optimal cut beats the root.
+- Ablations (reported): `depth0` (the root cut, timed) and `leaves` (one draw per visible group, modelled only).
+- Learned: idea 100's MLP per mesh and seed, trained on the cost-optimal cut labels, walked from the root with tau 0.5.
+- Guard: a learned output that is the same on every view, keeps or drops every node, or gives one constant depth's cut on every view ends the run BLOCKED. A PASS on a tier where depth 0 or the leaf cut is at least as fast is recorded unearned.
+- Frame cost per pass = the larger of CPU submission and GPU time.
+- The tool (`cpp/`, target `nosp_x110_learned_node_batching`) uploads each arm's draws in draw order and issues one `rlDrawVertexArray` per draw, through the default shader; 64 passes per GL timer query.
 
 ## Files
 
 - `scripts/run_flow.py` - the flow (source, tool, tree, train, batches, timing, score, summary).
-- `scripts/learned_node_batching_core.py` - the gate sentence, its GateSpec and the pure batching rules.
-- `configs/learned_node_batching.json` - the settings; pins, `tool_sha256`, `groups_file`, `labels_root` and `train_cli` are empty.
-- `cpp/` - the tool's sources, CMake and `build_tool.bat`.
-- `tests/test_learned_node_batching.py` - pure tests; they run no binaries.
+- `scripts/learned_node_batching_core.py` - the gate sentence, its GateSpec, the cost model, the cut rules and the guard.
+- `configs/learned_node_batching.json` - the settings; pins (including idea 100's label files) and `tool_sha256` are empty until the main session fills them.
+- `cpp/` - the tool's sources, CMake and `build_tool.bat` (standalone; no onnxruntime).
+- `tests/test_learned_node_batching.py` - pure tests; they run no binaries (`python -m unittest discover tests`).
 - `run_all.bat` - the entry point.
 
 ## Open items (TODO(main session))
 
-- Idea 79's groups file for `read_groups`; idea 100's label folder for `read_visible`; the held-out camera positions key.
-- The batching network trainer command (`train_cli`).
-- The C++ mesh upload, draw loop, GPU timer and AC-power check.
-- Pins and `tool_sha256`, after the source runs are confirmed.
+- Pins, `tool_sha256`, and the label file names: the flow checks that the pinned label files equal the set idea 100's state record names.
+- Build the tool (`cpp/build_tool.bat`); it was written, not compiled.
+- The draw cost is fitted per mesh by the calibrate stage (pass time = a draws + b triangles). Check the R^2 on the quick run; the gate covers only the shells where the fitted optimal cut beats the root.
+- The owner confirms the gate sentence and a fable re-audit runs before any run.
+- Quick run first, to measure the training and timing time assumed in plan section 4.
+- The idea card above is generated by `tools/docs/build_ideas_docs.py`; regenerate it after the owner's reading (its text still describes the first redesign).
 
-## Gate (proposed, from the plan)
+## Gate (redesigned, [ambigious] [need revision])
 
-for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled GPU time on the RTX 3080 of the visible groups drawn in the batches of the learned cut (one draw call per batch; the batches are the stop nodes of the walk on the network's per-node batch probabilities from the camera position, split by synthetic material) / the pooled GPU time of the same visible groups drawn in fixed-depth batches (one draw call per tree node at depth 6 and material) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the fixed-depth batches timed twice, from two separate uploads) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. Image quality and correctness are reported only.
+The sentence is in plan section 2 and in `GATE` in `scripts/learned_node_batching_core.py`.

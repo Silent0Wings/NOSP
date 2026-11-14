@@ -1,4 +1,4 @@
-# Playground idea 114 (mouse picking that tests the likely-hit tree node first): the CPU pick-time tool, as a STANDALONE project.
+# Playground idea 114 (mouse picking, the child the network keeps is entered first): the CPU pick-time tool, as a STANDALONE project.
 # Plan: .ignore/implementation/plan_pick_ray_first_node.md, sections 3.4 and 3.5.
 #
 # It is never add_subdirectory'd from the root CMakeLists.txt and never writes to build/bin. It is configured and built by
@@ -56,9 +56,13 @@ foreach(_src ${X79_SOURCES} "${X79_SRC}/x79_contract.hpp")
     endif()
 endforeach()
 
+# tinybvh (external/tinybvh) is compiled in ONE translation unit, src/x114_tinybvh.cpp, for the reported reference arm
+# (NAME=tinybvh). Nothing else includes tiny_bvh.h. Link risk, as idea 103: build/nosp_core.lib may hold a tinybvh
+# implementation, so a duplicate-symbol link error (LNK2005) is possible; the orchestrator resolves it at link time.
 add_executable(nosp_x114_pick_ray_first_node
     src/nosp_x114_pick_ray_first_node.cpp
     src/x114_bvh.cpp
+    src/x114_tinybvh.cpp
     src/x114_gl_info.cpp
     ${X79_SOURCES}
     "${NOSP_ROOT}/src/tools/PowerStatusWin.cpp")
@@ -76,6 +80,7 @@ target_include_directories(nosp_x114_pick_ray_first_node PRIVATE "${NOSP_ROOT}/i
 target_include_directories(nosp_x114_pick_ray_first_node SYSTEM PRIVATE
     "${X79_SRC}"
     "${NOSP_ROOT}/external"
+    "${NOSP_ROOT}/external/tinybvh"
     "${NOSP_ROOT}/external/Indexicon-Spatial-Library-main/indexes"
     "${NOSP_ROOT}/external/Octree/include"
     "${NOSP_ROOT}/external/Octree/single_include"

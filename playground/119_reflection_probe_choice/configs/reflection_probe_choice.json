@@ -1,6 +1,7 @@
 {
-  "_comment": "Fixed before any run: .ignore/implementation/plan_reflection_probe_choice.md sections 2 to 4. The gate is PROPOSED 2026-11-13 and not yet confirmed by the owner. Pins stay empty until idea 96's finished runs, the training rows and the tool are pinned by the main session.",
+  "_comment": "Fixed before any run: .ignore/implementation/plan_reflection_probe_choice.md sections 2 to 4 (REDESIGNED 2026-11-13, owner round 51 item 5; the gate is tagged [ambigious] [need revision]). Pins stay empty until idea 96's and idea 95's finished runs, the tool and the code are pinned by the main session; an empty pin ends the run INCOMPLETE. Draw recipe and A/A limits as idea 96 (idea 92's recipe, 512 draws, 5 warm-up and 20 timed rounds, order seed 20261319 here).",
   "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+  "idea100_node_core": "playground/100_occlusion_node_pruning/scripts/node_core.py",
   "tool": "build-variants/x119/bin/nosp_x119_reflection_probe_choice.exe",
   "tool_sha256": "",
   "pins": {},
@@ -8,24 +9,31 @@
     "full": {
       "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
       "state_sha256": "",
+      "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/full",
+      "idea95_state_sha256": "",
       "input_pins": {}
     },
     "quick": {
       "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
       "state_sha256": "",
+      "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/quick",
+      "idea95_state_sha256": "",
       "input_pins": {}
     }
   },
   "probes": 8,
   "atlas_size": 64,
   "seed_probes": 20261119,
+  "seed_env": 20261129,
+  "min_blend_share": 0.2,
   "train": {
     "hidden": 64,
     "epochs": 200,
     "learning_rate": 0.001,
     "batch": 256,
     "held_out_fraction": 0.1,
-    "seeds": [1337, 2024, 7]
+    "seeds": [1337, 2024, 7],
+    "split_seed": 20261119
   },
   "draws": 512,
   "warmup": 5,

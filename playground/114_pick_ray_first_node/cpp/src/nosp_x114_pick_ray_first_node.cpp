@@ -1,17 +1,21 @@
-// nosp_x114_pick_ray_first_node - idea 114 (mouse picking that tests the likely-hit tree node first): the CPU time per ray of
-// the mouse pick, single thread. Each arm is either the standard near-first walk of the tree (kind bvh) or the same walk after
-// the view's hinted leaves are tested first (kind hint:PATH). Both return the exact closest hit.
-// Plan: .ignore/implementation/plan_pick_ray_first_node.md, sections 3.4 and 3.5. Geometry: x114_bvh (own code); the tree is
-// idea 100's, written by the flow; the mesh is idea 96's OBJ, read by the engine loader.
+// nosp_x114_pick_ray_first_node - idea 114 (mouse picking, the child the network keeps is entered first): the CPU time per ray
+// of the mouse pick, single thread. Every arm is the same exact near-first walk of the tree; the arms differ only in the rule
+// that orders the two children of a node (x114_bvh.hpp, Policy): bvh (ray entry, the baseline), const and camdist (the two
+// ablations), order:PATH (the network's keep probability per node, the learned arm).
+// Plan: .ignore/implementation/plan_pick_ray_first_node.md, sections 3.4 and 3.5. Geometry: x114_bvh (own code); the groups are
+// idea 79's (BuildGroups, same max group size as idea 79's prepare); the tree is idea 100's, written by the flow; the mesh is
+// idea 96's OBJ, read by the engine loader.
 //
 //   nosp_x114_pick_ray_first_node --self-check
-//   nosp_x114_pick_ray_first_node --mesh OBJ --tree FILE --poses CSV --view-rows FILE --pixels FILE --out PREFIX
+//   nosp_x114_pick_ray_first_node --mesh OBJ --max-group G --tree FILE --poses CSV --view-rows FILE --pixels FILE --out PREFIX
 //                        --width W --height H --fovy F --warmup W --repeats R --order-seed S
-//                        --arm NAME=bvh --arm NAME=hint:PATH [--arm ...] [--no-discrete] [--allow-battery]
+//                        --arm NAME=bvh | const | camdist | order:PATH  [--arm ...] [--no-discrete] [--allow-battery]
 //
-// Writes PREFIX_pick.csv: `#` header lines, then the columns view,arm,rays,hits,tri_tests,box_tests,median_ns,min_ns,
-// hit_checksum. median_ns and min_ns are PER RAY: the steady_clock time of one round over all the view's rays, divided by the
-// ray count. hit_checksum is the sum over rays of (triangle index + 1, 0 for a miss), read only to compare arms.
+// Writes PREFIX_pick.csv: `#` header lines, then the columns view,arm,rays,hits,tri_tests,box_tests,both_hit,order_flips,
+// median_ns,min_ns,hit_checksum. median_ns and min_ns are PER RAY: the steady_clock time of one round over all the view's rays,
+// divided by the ray count. both_hit counts the inner nodes with both children hit; order_flips counts those where the arm
+// entered first the child the ray-entry rule would not. The tinybvh reference arm (NAME=tinybvh) has zero tests and flips.
+// hit_checksum is the sum over rays of (triangle index + 1, 0 for a miss), read only to compare arms.
 // Exit codes: 0 ok, 1 write failure, 2 usage or input error, 3 not on AC power without --allow-battery.
 //
 // Round order: idea 80's rule, one std::mt19937 stream seeded by --order-seed, redrawn until no arm is timed twice in a row,
@@ -22,6 +26,7 @@
 
 #include "x114_bvh.hpp"
 #include "x114_gl_info.hpp"
+#include "x114_tinybvh.hpp"
 
 #include "PowerStatus.hpp"
 #include "nosp/camera/OrbitRig.hpp"
@@ -86,14 +91,13 @@ struct Pixel {
     std::uint32_t y = 0;
 };
 
-/// One user arm: the standard walk (bvh) or the walk after the hinted leaves (hint, one row of k group ids per view).
+/// One user arm: the child-order rule of Policy. order:PATH carries the keep file's floats (views x nodes, row-major).
 struct ArmArg {
-    enum class Kind { Bvh, Hint };
     std::string name;
-    Kind kind = Kind::Bvh;
-    std::string hintPath;
-    std::vector<std::int32_t> hints; ///< Hint only: views x k, row-major, -1 padded
-    std::size_t k = 0;               ///< Hint only: entries per view
+    Policy::Kind kind = Policy::Kind::Bvh;
+    bool reference = false; ///< the reported tinybvh reference arm (NAME=tinybvh); no child order
+    std::string keepPath;
+    std::vector<float> keep; ///< Order only: views x nodes, row-major
 };
 
 struct Args {
@@ -107,6 +111,7 @@ struct Args {
     std::string viewRowsPath;
     std::string pixelsPath;
     std::string outPrefix;
+    std::uint32_t maxGroup = 0;
     std::uint32_t width = 0;
     std::uint32_t height = 0;
     float fovy = 0.0f;
@@ -119,9 +124,10 @@ struct Args {
 void Usage() {
     std::fprintf(stderr,
                  "usage: nosp_x114_pick_ray_first_node --self-check\n"
-                 "       nosp_x114_pick_ray_first_node --mesh OBJ --tree FILE --poses CSV --view-rows FILE --pixels FILE\n"
-                 "                        --out PREFIX --width W --height H --fovy F --warmup W --repeats R --order-seed S\n"
-                 "                        --arm NAME=bvh | --arm NAME=hint:PATH  [--arm ...] [--no-discrete] [--allow-battery]\n"
+                 "       nosp_x114_pick_ray_first_node --mesh OBJ --max-group G --tree FILE --poses CSV --view-rows FILE\n"
+                 "                        --pixels FILE --out PREFIX --width W --height H --fovy F --warmup W --repeats R\n"
+                 "                        --order-seed S --arm NAME=bvh|const|camdist|order:PATH|tinybvh  [--arm ...] [--no-discrete]\n"
+                 "                        [--allow-battery]\n"
                  "exit codes: 0 ok, 1 write failure, 2 usage or input error, 3 not on AC power without --allow-battery\n");
 }
 
@@ -162,6 +168,12 @@ bool SetArg(const std::string& flag, const std::string& v, Args& a) {
     if (flag == "--pixels") { a.pixelsPath = v; return true; }
     if (flag == "--out") { a.outPrefix = v; return true; }
     if (flag == "--arm") { a.armSpecs.push_back(v); return true; }
+    if (flag == "--max-group") {
+        std::uint32_t g = 0;
+        if (!ParseU32(v, g) || g == 0) return Bad(flag, "an integer > 0");
+        a.maxGroup = g;
+        return true;
+    }
     if (flag == "--fovy") {
         float f = 0.0f;
         if (!ParseFloat(v, f) || !(f > 0.0f)) return Bad(flag, "a finite value > 0");
@@ -189,7 +201,7 @@ bool SetArg(const std::string& flag, const std::string& v, Args& a) {
 bool ParseArgs(int argc, char** argv, Args& a) {
     static const char* const kValueFlags[] = {
         "--mesh", "--tree", "--poses", "--view-rows", "--pixels", "--out", "--width", "--height", "--fovy", "--warmup",
-        "--repeats", "--order-seed", "--arm"};
+        "--repeats", "--order-seed", "--arm", "--max-group"};
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         if (arg == "--help" || arg == "-h") return false;
@@ -222,8 +234,8 @@ bool Need(const Args& a, const char* flag) {
 bool ValidateArgs(const Args& a) {
     if (a.selfCheck) return true;
     bool ok = true;
-    for (const char* f : {"--mesh", "--tree", "--poses", "--view-rows", "--pixels", "--out", "--width", "--height", "--fovy",
-                          "--warmup", "--repeats", "--order-seed"}) {
+    for (const char* f : {"--mesh", "--max-group", "--tree", "--poses", "--view-rows", "--pixels", "--out", "--width", "--height",
+                          "--fovy", "--warmup", "--repeats", "--order-seed"}) {
         ok = Need(a, f) && ok;
     }
     if (a.armSpecs.empty()) {
@@ -233,7 +245,7 @@ bool ValidateArgs(const Args& a) {
     return ok;
 }
 
-// NAME=bvh | NAME=hint:PATH. NAME is [A-Za-z0-9_.-]+.
+// NAME=bvh | const | camdist | order:PATH | tinybvh. NAME is [A-Za-z0-9_.-]+.
 bool NameIsValid(const std::string& name) {
     return !name.empty() && std::all_of(name.begin(), name.end(), [](char c) {
         return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '.';
@@ -243,26 +255,38 @@ bool NameIsValid(const std::string& name) {
 bool ParseArmArg(const std::string& text, ArmArg& spec, std::string& err) {
     const std::size_t eq = text.find('=');
     if (eq == std::string::npos || !NameIsValid(text.substr(0, eq))) {
-        err = "--arm needs NAME=bvh or NAME=hint:PATH (NAME: [A-Za-z0-9_.-]+): " + text;
+        err = "--arm needs NAME=KIND with KIND bvh, const, camdist or order:PATH (NAME: [A-Za-z0-9_.-]+): " + text;
         return false;
     }
     spec = ArmArg{};
     spec.name = text.substr(0, eq);
     const std::string kind = text.substr(eq + 1);
     if (kind == "bvh") {
-        spec.kind = ArmArg::Kind::Bvh;
+        spec.kind = Policy::Kind::Bvh;
         return true;
     }
-    if (kind.rfind("hint:", 0) == 0) {
-        spec.hintPath = kind.substr(std::string("hint:").size());
-        if (spec.hintPath.empty()) {
-            err = "--arm " + spec.name + " hint needs a hint path";
+    if (kind == "const") {
+        spec.kind = Policy::Kind::Const;
+        return true;
+    }
+    if (kind == "camdist") {
+        spec.kind = Policy::Kind::CamDist;
+        return true;
+    }
+    if (kind == "tinybvh") {
+        spec.reference = true;
+        return true;
+    }
+    if (kind.rfind("order:", 0) == 0) {
+        spec.keepPath = kind.substr(std::string("order:").size());
+        if (spec.keepPath.empty()) {
+            err = "--arm " + spec.name + " order needs a keep file path";
             return false;
         }
-        spec.kind = ArmArg::Kind::Hint;
+        spec.kind = Policy::Kind::Order;
         return true;
     }
-    err = "--arm " + spec.name + ": unknown kind (use bvh or hint:PATH)";
+    err = "--arm " + spec.name + ": unknown kind (use bvh, const, camdist or order:PATH)";
     return false;
 }
 
@@ -364,19 +388,30 @@ struct Outcome {
     RayStats stats{};
 };
 
-/// CPU time of one round: every ray of the view through ClosestHit, with the arm's hinted groups (empty for bvh). Returns ns.
-std::uint64_t TimeRays(std::span<const Triangle> tris, const Tree& tree, std::span<const Ray> rays,
-                       std::span<const std::int32_t> hinted, Outcome& out, volatile std::int32_t& sink) {
+/// CPU time of one round: every ray of the view through ClosestHit with the arm's child-order policy. Returns ns.
+std::uint64_t TimeRays(std::span<const Triangle> tris, const Tree& tree, std::span<const Ray> rays, const Policy& policy,
+                       Outcome& out, volatile std::int32_t& sink) {
     out = Outcome{};
     const auto t0 = std::chrono::steady_clock::now();
     for (const Ray& r : rays) {
         float t = 0.0f;
-        const std::int32_t hit = ClosestHit(tris, tree, r.o, r.d, hinted, out.stats, t);
+        const std::int32_t hit = ClosestHit(tris, tree, r.o, r.d, policy, out.stats, t);
         if (hit >= 0) ++out.hits;
         out.checksum += static_cast<std::uint64_t>(static_cast<std::int64_t>(hit) + 1);
         sink = sink ^ hit; // written by every ray, so the walk cannot be optimised away
     }
     const auto t1 = std::chrono::steady_clock::now();
+    return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count());
+}
+
+/// CPU time of one round of the reference arm (tinybvh's binary BVH, closest hit). The rays and the output are preallocated;
+/// the checksum is taken after the timer stops. Returns ns. Its stats stay zero (tinybvh does not count tests).
+std::uint64_t TimeReference(const RefBvh& ref, std::span<const RefRay> rays, std::span<std::int32_t> prims, Outcome& out) {
+    out = Outcome{};
+    const auto t0 = std::chrono::steady_clock::now();
+    out.hits = ref.Trace(rays, prims);
+    const auto t1 = std::chrono::steady_clock::now();
+    for (const std::int32_t p : prims) out.checksum += static_cast<std::uint64_t>(static_cast<std::int64_t>(p) + 1);
     return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count());
 }
 
@@ -440,16 +475,31 @@ struct PickRow {
     double minimum = 0.0; ///< ns per ray
 };
 
+/// The groups of this mesh: idea 79's BuildGroups with the same max group size as its prepare stage (plan 3.2).
+/// Returns the group count and fills groupOf (one group id per triangle).
+std::size_t MeshGroups(std::span<const Triangle> tris, std::uint32_t maxGroup, std::vector<std::uint32_t>& groupOf) {
+    const nosp::x79::Topology topo = nosp::x79::AnalyseTopology(tris);
+    const nosp::x79::Groups groups = nosp::x79::BuildGroups(tris, topo, maxGroup);
+    groupOf = groups.groupOf;
+    return groups.desc.size();
+}
+
 // ---- the run -------------------------------------------------------------------------------------------------------
 
 int Run(const Args& a, std::span<const Triangle> tris) {
     std::string err;
     Tree tree;
-    if (!LoadTree(a.treePath, tris, tree, err)) {
+    if (!LoadTree(a.treePath, tree, err)) {
         std::fprintf(stderr, "%s tree %s: %s\n", kTag, a.treePath.c_str(), err.c_str());
         return 2;
     }
-    const std::size_t groupCount = tree.offsets.size() - 1;
+    std::vector<std::uint32_t> groupOf;
+    const std::size_t groupCount = MeshGroups(tris, a.maxGroup, groupOf);
+    if (!AttachGroups(tris, groupOf, groupCount, tree, err)) {
+        std::fprintf(stderr, "%s tree %s does not match this mesh's groups (max group %u): %s\n", kTag, a.treePath.c_str(),
+                     a.maxGroup, err.c_str());
+        return 2;
+    }
 
     std::vector<Pixel> pixels;
     if (!ReadPixels(a.pixelsPath, a.width, a.height, pixels, err)) {
@@ -488,20 +538,29 @@ int Run(const Args& a, std::span<const Triangle> tris) {
                 return 2;
             }
         }
-        if (spec.kind == ArmArg::Kind::Hint) {
-            if (!ReadHints(spec.hintPath, rows.size(), spec.hints, spec.k, err)) {
+        if (spec.kind == Policy::Kind::Order) {
+            if (!ReadKeep(spec.keepPath, rows.size(), tree.left.size(), spec.keep, err)) {
                 std::fprintf(stderr, "%s arm %s: %s\n", kTag, spec.name.c_str(), err.c_str());
                 return 2;
             }
-            for (const std::int32_t g : spec.hints) {
-                if (g < -1 || g >= static_cast<std::int32_t>(groupCount)) {
-                    std::fprintf(stderr, "%s arm %s: hint group %d is outside the %zu groups\n", kTag, spec.name.c_str(), g,
-                                 groupCount);
-                    return 2;
-                }
-            }
         }
         arms.push_back(std::move(spec));
+    }
+
+    // The reference arm (reported only): tinybvh's binary BVH over the same triangles, built once, untimed.
+    RefBvh ref;
+    const bool anyReference = std::any_of(arms.begin(), arms.end(), [](const ArmArg& u) { return u.reference; });
+    if (anyReference) {
+        std::vector<float> xyz;
+        xyz.reserve(tris.size() * 9);
+        for (const Triangle& t : tris) {
+            for (const Vector3 v : { t.v0, t.v1, t.v2 }) {
+                xyz.push_back(v.x);
+                xyz.push_back(v.y);
+                xyz.push_back(v.z);
+            }
+        }
+        ref.Build(xyz);
     }
 
     // Power: a laptop on battery throttles about 3x, so the timing refuses to run unless --allow-battery.
@@ -534,6 +593,9 @@ int Run(const Args& a, std::span<const Triangle> tris) {
     int previous = kNoUnit;
     std::vector<Ray> rays;
     rays.reserve(pixels.size());
+    std::vector<RefRay> refRays;
+    refRays.reserve(pixels.size());
+    std::vector<std::int32_t> refPrims(pixels.size(), -1);
     std::vector<PickRow> pickRows;
     pickRows.reserve(rows.size() * arms.size());
     const auto clock0 = std::chrono::steady_clock::now();
@@ -541,6 +603,10 @@ int Run(const Args& a, std::span<const Triangle> tris) {
     for (std::size_t i = 0; i < rows.size(); ++i) {
         const std::uint32_t row = rows[i];
         BuildRays(poses[row].camera, pixels, a.width, a.height, rays);
+        refRays.clear();
+        for (const Ray& r : rays) {
+            refRays.push_back(RefRay{ r.o.x, r.o.y, r.o.z, r.d.x, r.d.y, r.d.z });
+        }
 
         std::vector<int> keys(arms.size());
         for (std::size_t u = 0; u < arms.size(); ++u) keys[u] = static_cast<int>(u);
@@ -556,11 +622,16 @@ int Run(const Args& a, std::span<const Triangle> tris) {
                 const std::size_t u = order[k];
                 if (keys[u] == previous) ++adjacent; // DrawOrder keeps this at 0
                 previous = keys[u];
-                std::span<const std::int32_t> hinted{};
-                if (arms[u].kind == ArmArg::Kind::Hint) {
-                    hinted = std::span<const std::int32_t>(arms[u].hints.data() + i * arms[u].k, arms[u].k);
+                if (arms[u].reference) {
+                    round[u] = TimeReference(ref, refRays, refPrims, outcomes[u]);
+                    continue;
                 }
-                round[u] = TimeRays(tris, tree, rays, hinted, outcomes[u], sink);
+                // The policy is built outside the timed region: the view's camera and its row of keep probabilities.
+                Policy policy;
+                policy.kind = arms[u].kind;
+                policy.camera = poses[row].camera.position;
+                if (policy.kind == Policy::Kind::Order) policy.keep = arms[u].keep.data() + i * tree.left.size();
+                round[u] = TimeRays(tris, tree, rays, policy, outcomes[u], sink);
             }
             if (r >= a.warmup) {
                 for (std::size_t u = 0; u < arms.size(); ++u) samples[u].push_back(round[u]);
@@ -600,19 +671,22 @@ int Run(const Args& a, std::span<const Triangle> tris) {
     pickCsv += buf;
     std::snprintf(buf, sizeof buf, "# warmup=%u repeats=%u rays=%zu\n", a.warmup, a.repeats, pixels.size());
     pickCsv += buf;
-    std::snprintf(buf, sizeof buf, "# width=%u height=%u fovy=%.9g\n", a.width, a.height, static_cast<double>(a.fovy));
+    std::snprintf(buf, sizeof buf, "# width=%u height=%u fovy=%.9g max_group=%u\n", a.width, a.height,
+                  static_cast<double>(a.fovy), a.maxGroup);
     pickCsv += buf;
     std::snprintf(buf, sizeof buf, "# triangles=%zu groups=%zu views=%zu arms=%zu seconds=%.3f\n", tris.size(), groupCount,
                   rows.size(), arms.size(), seconds);
     pickCsv += buf;
     std::snprintf(buf, sizeof buf, "# sink=%d\n", static_cast<int>(sink));
     pickCsv += buf;
-    pickCsv += "view,arm,rays,hits,tri_tests,box_tests,median_ns,min_ns,hit_checksum\n";
+    pickCsv += "view,arm,rays,hits,tri_tests,box_tests,both_hit,order_flips,median_ns,min_ns,hit_checksum\n";
     for (const PickRow& d : pickRows) {
-        std::snprintf(buf, sizeof buf, "%u,%s,%zu,%llu,%llu,%llu,%.3f,%.3f,%llu\n", d.view, d.arm.c_str(), d.rays,
+        std::snprintf(buf, sizeof buf, "%u,%s,%zu,%llu,%llu,%llu,%llu,%llu,%.3f,%.3f,%llu\n", d.view, d.arm.c_str(), d.rays,
                       static_cast<unsigned long long>(d.outcome.hits),
                       static_cast<unsigned long long>(d.outcome.stats.triTests),
-                      static_cast<unsigned long long>(d.outcome.stats.boxTests), d.median, d.minimum,
+                      static_cast<unsigned long long>(d.outcome.stats.boxTests),
+                      static_cast<unsigned long long>(d.outcome.stats.bothHit),
+                      static_cast<unsigned long long>(d.outcome.stats.orderFlips), d.median, d.minimum,
                       static_cast<unsigned long long>(d.outcome.checksum));
         pickCsv += buf;
     }
@@ -635,12 +709,17 @@ int RunToolSelfCheck() {
     // The arm parser: accepted forms and the rejected ones.
     ArmArg spec;
     std::string err;
-    expect(ParseArmArg("a=bvh", spec, err) && spec.name == "a" && spec.kind == ArmArg::Kind::Bvh, "NAME=bvh is parsed");
-    expect(ParseArmArg("b=hint:C:/tmp/x.bin", spec, err) && spec.kind == ArmArg::Kind::Hint && spec.hintPath == "C:/tmp/x.bin",
-           "NAME=hint:PATH keeps a drive-letter path");
+    expect(ParseArmArg("a=bvh", spec, err) && spec.name == "a" && spec.kind == Policy::Kind::Bvh, "NAME=bvh is parsed");
+    expect(ParseArmArg("e=const", spec, err) && spec.kind == Policy::Kind::Const, "NAME=const is parsed");
+    expect(ParseArmArg("f=camdist", spec, err) && spec.kind == Policy::Kind::CamDist, "NAME=camdist is parsed");
+    expect(ParseArmArg("b=order:C:/tmp/x.bin", spec, err) && spec.kind == Policy::Kind::Order &&
+               spec.keepPath == "C:/tmp/x.bin",
+           "NAME=order:PATH keeps a drive-letter path");
     expect(!ParseArmArg("=bvh", spec, err), "an empty name is rejected");
-    expect(!ParseArmArg("c=hint:", spec, err), "a hint arm without a path is rejected");
+    expect(!ParseArmArg("c=order:", spec, err), "an order arm without a path is rejected");
     expect(!ParseArmArg("d=other", spec, err), "an unknown kind is rejected");
+    expect(!ParseArmArg("g=hint:x.bin", spec, err), "the retired hint kind is rejected");
+    expect(ParseArmArg("h=tinybvh", spec, err) && spec.reference, "NAME=tinybvh is the reference arm");
     expect(!ParseArmArg("bad name=bvh", spec, err), "a name with a space is rejected");
     expect(!ParseArmArg("noequals", spec, err), "a missing = is rejected");
 
@@ -678,8 +757,8 @@ int RunToolSelfCheck() {
     }
 
     // A two-triangle scene with a three-node tree: group 0 is a far triangle (z = 5), group 1 a near one (z = 3). A ray from
-    // the origin along +z hits the near triangle at t = 3, with or without the hint of group 0; a ray along -z misses.
-    // TODO(main session): the brace initialiser of Triangle assumes an aggregate with v0, v1, v2 first; confirm in x79_contract.hpp.
+    // the origin along +z hits the near triangle at t = 3 under every rule; a ray along -z misses.
+    // The Triangle aggregate is v0, v1, v2 (x79_contract.hpp, using spatial::Triangle).
     const std::vector<Triangle> scene = {
         Triangle{ Vector3{ -10.0f, -10.0f, 5.0f }, Vector3{ 10.0f, -10.0f, 5.0f }, Vector3{ 0.0f, 10.0f, 5.0f } },
         Triangle{ Vector3{ -1.0f, -1.0f, 3.0f }, Vector3{ 1.0f, -1.0f, 3.0f }, Vector3{ 0.0f, 1.0f, 3.0f } },
@@ -688,26 +767,68 @@ int RunToolSelfCheck() {
     tree.left = { 1, -1, -1 };
     tree.right = { 2, -1, -1 };
     tree.group = { -1, 0, 1 };
-    tree.offsets = { 0, 1, 2 };
-    tree.tris = { 0, 1 };
+    tree.groupCounts = { 1, 1 };
     std::string treeErr;
-    expect(FinishTree(scene, tree, treeErr), "a small tree is accepted");
-    const std::int32_t hinted0[1] = { 0 };
-    RayStats stats;
-    float t = 0.0f;
-    const std::int32_t walk = ClosestHit(scene, tree, Vector3{ 0.0f, 0.0f, 0.0f }, Vector3{ 0.0f, 0.0f, 1.0f },
-                                         std::span<const std::int32_t>{}, stats, t);
-    expect(walk == 1 && std::fabs(t - 3.0f) < 1.0e-4f, "the standard walk finds the near triangle at t = 3");
-    RayStats hintStats;
-    float th = 0.0f;
-    const std::int32_t hinted = ClosestHit(scene, tree, Vector3{ 0.0f, 0.0f, 0.0f }, Vector3{ 0.0f, 0.0f, 1.0f },
-                                           std::span<const std::int32_t>(hinted0, 1), hintStats, th);
-    expect(hinted == walk && std::fabs(th - t) < 1.0e-6f, "the hinted pick gives the same exact hit");
+    expect(AttachGroups(scene, std::vector<std::uint32_t>{ 0, 1 }, 2, tree, treeErr), "a two-group tree is attached");
+    Tree wrongCount = tree;
+    wrongCount.groupCounts = { 2, 1 };
+    std::string countErr;
+    expect(!AttachGroups(scene, std::vector<std::uint32_t>{ 0, 1 }, 2, wrongCount, countErr),
+           "a tree whose group count differs from the mesh is rejected");
+
+    // Every rule is exact: the same hit at t = 3. Ray entry: the near child (node 2) is entered first, no flip. Const enters
+    // the far child first (one flip). Order follows the keep values: node 2 kept more, no flip; node 1 kept more, one flip.
+    const Vector3 origin{ 0.0f, 0.0f, 0.0f };
+    const Vector3 forward{ 0.0f, 0.0f, 1.0f };
+    const float keepRightFirst[3] = { 0.0f, 0.2f, 0.9f };
+    const float keepLeftFirst[3] = { 0.0f, 0.9f, 0.2f };
+    struct Case { Policy policy; std::uint64_t flips; const char* what; };
+    Policy pBvh;
+    Policy pConst;
+    pConst.kind = Policy::Kind::Const;
+    Policy pCam;
+    pCam.kind = Policy::Kind::CamDist;
+    pCam.camera = origin;
+    Policy pOrderRight;
+    pOrderRight.kind = Policy::Kind::Order;
+    pOrderRight.keep = keepRightFirst;
+    Policy pOrderLeft;
+    pOrderLeft.kind = Policy::Kind::Order;
+    pOrderLeft.keep = keepLeftFirst;
+    const Case cases[] = {
+        { pBvh, 0, "the ray-entry rule" },
+        { pConst, 1, "the constant rule" },
+        { pCam, 0, "the camera-distance rule (the near box centre is nearer the origin)" },
+        { pOrderRight, 0, "the network order that keeps the near child more" },
+        { pOrderLeft, 1, "the network order that keeps the far child more" },
+    };
+    for (const Case& c : cases) {
+        RayStats st;
+        float th = 0.0f;
+        const std::int32_t hit = ClosestHit(scene, tree, origin, forward, c.policy, st, th);
+        expect(hit == 1 && std::fabs(th - 3.0f) < 1.0e-4f, c.what);
+        expect(st.orderFlips == c.flips, c.what);
+    }
     RayStats missStats;
     float tm = 0.0f;
-    const std::int32_t miss = ClosestHit(scene, tree, Vector3{ 0.0f, 0.0f, 0.0f }, Vector3{ 0.0f, 0.0f, -1.0f },
-                                         std::span<const std::int32_t>(hinted0, 1), missStats, tm);
+    const std::int32_t miss = ClosestHit(scene, tree, origin, Vector3{ 0.0f, 0.0f, -1.0f }, pOrderLeft, missStats, tm);
     expect(miss == -1, "a ray away from the scene misses");
+
+    // The tinybvh reference (reported arm) finds the same near triangle along +z and misses the ray along -z.
+    RefBvh refBvh;
+    std::vector<float> sceneXyz;
+    for (const Triangle& t : scene) {
+        for (const Vector3 v : { t.v0, t.v1, t.v2 }) {
+            sceneXyz.push_back(v.x);
+            sceneXyz.push_back(v.y);
+            sceneXyz.push_back(v.z);
+        }
+    }
+    refBvh.Build(sceneXyz);
+    const RefRay refRays[2] = { RefRay{ 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f }, RefRay{ 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f } };
+    std::int32_t refPrims[2] = { -2, -2 };
+    const std::size_t refHits = refBvh.Trace(std::span<const RefRay>(refRays, 2), std::span<std::int32_t>(refPrims, 2));
+    expect(refHits == 1 && refPrims[0] == 1 && refPrims[1] == -1, "the tinybvh reference finds the near triangle, misses the far ray");
 
     // The reader rejects a tree whose child id points backwards.
     Tree bad = tree;

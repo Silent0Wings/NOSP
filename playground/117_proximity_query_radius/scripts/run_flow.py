@@ -2,8 +2,9 @@
 Idea 117 - a learned search radius per cell for nearby-object queries. Per size tier, on idea 96's 9 merged meshes (their
 vertices are the objects of a uniform grid), the CPU time of a learned radius query (each query's search radius is read from
 its grid cell, a small network trained on query positions) against the same grid's exact radius query.
-Plan: .ignore/implementation/plan_proximity_query_radius.md. The tool: cpp/ (build-variants/x117). PROPOSED gate, not yet
-confirmed by the owner: nothing here is run until the owner confirms it.
+Plan: .ignore/implementation/plan_proximity_query_radius.md. The tool: cpp/ (build-variants/x117). Gate DECLARED 2026-11-13
+(owner round 51, item 1); the guard (network must decide; misses are holes, reported only) and the two report-only
+ablations (a constant fraction, the distance rule) are in plan section 2 and 3.5.
 
 How the reuse works. Idea 96's flow is loaded by path under a private name (it loads idea 95's, which loads ideas 79, 85,
 89, 92 and 93); nothing of theirs is rebound or edited. Used from them: idea 93's pooled_core (P), idea 56's bootstrap
@@ -14,10 +15,12 @@ draws (K), idea 73's CI constants (BAR) and idea 96's tier check (Z).
     queries     per mesh, synthetic query paths: train (4 x paths) and test (paths), split_query_paths, as CSV
     labels      per mesh, the tool's labels on the train paths (the farthest object within the radius, per query)
     train       per mesh and seed, a small network per grid cell (torch, CPU, pinball loss at tau = 1 - budget); the
-                radius table for every cell, float32 (learned radius = network fraction x radius)
-    timing      per mesh, the tool on the test paths: arms baseline, baseline_b (the A/A pair) and one learned arm per seed
-    score       per tier: the pooled A/A control of the exact query and the pooled worst-seed median with its joint CI
-    summary     the gate (GateSpec, one row per tier) and gate_summary.md
+                radius table for every cell, float32 (learned radius = network fraction x radius); the two ablation tables
+    timing      per mesh, the tool on the test paths: arms baseline, baseline_b (the A/A pair), one learned arm per seed,
+                and the two report-only ablations
+    score       per tier: the pooled A/A control of the exact query and the pooled worst-seed median with its joint CI;
+                the network guard per mesh and seed (INCOMPLETE "BLOCKED: degenerate" when it decides nothing)
+    summary     the gate (GateSpec, one row per tier) and gate_summary.md; the found share per seed is reported only
 
   run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list] [--describe-gate]
 """
@@ -26,6 +29,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 from types import ModuleType
 from typing import Any, Dict, List
@@ -132,6 +136,23 @@ def train_radius_net(x: np.ndarray, y: np.ndarray, tau: float, seed: int) -> Any
     return net
 
 
+# The report-only ablation arms and the table each one reads (train writes both, timing reads both).
+ABLATION_TABLE = {"ablation_constant": "constant", "ablation_distance": "distance"}
+
+
+def _dims_path(table: Path) -> Path:
+    """The grid dims a table was made on, next to it (the tool's table is raw float32 with no header)."""
+    return table.with_suffix(".dims")
+
+
+def _write_dims(table: Path, dims: Any) -> None:
+    _dims_path(table).write_text(",".join(str(int(d)) for d in dims), encoding="utf-8")
+
+
+def _read_dims(table: Path) -> tuple:
+    return tuple(int(v) for v in _dims_path(table).read_text(encoding="utf-8").split(","))
+
+
 # -- stages ---------------------------------------------------------------------------------------------------------
 
 def source_stage() -> Stage:
@@ -233,13 +254,29 @@ def train_stage() -> Stage:
                 table = Q.radius_from_fraction(frac, radius).astype("<f4")
                 path = folder / f"table_seed{seed}.f32"
                 table.tofile(path)
+                _write_dims(path, dims)
                 tables[mesh][str(seed)] = path.relative_to(ctx.root).as_posix()
                 # The share of the train queries whose learned radius covers their need (a training fit, reported only).
                 cover[mesh][str(seed)] = float(np.mean(frac[cells] >= need))
+            # The report-only ablations, no network: a constant fraction (the 1 - budget quantile of all train needs) and the
+            # distance rule (gap to the nearest occupied cell). Same grid and table format as the learned tables.
+            ablation = {"constant": np.full(len(feats), Q.constant_fraction(need, float(CFG["budget"]))),
+                        "distance": Q.distance_rule_fraction(counts, dims, cell, radius)}
+            for key, frac in ablation.items():
+                path = folder / f"table_{key}.f32"
+                Q.radius_from_fraction(frac, radius).astype("<f4").tofile(path)
+                _write_dims(path, dims)
+                tables[mesh][key] = path.relative_to(ctx.root).as_posix()
             print(f"  {mesh}: {len(seeds)} networks, train cover " +
                   ", ".join(f"{k} {100.0 * v:.2f} %" for k, v in cover[mesh].items()))
         return {"tables": tables, "train_cover": cover}
-    return Stage("train", guarded(fn), "per mesh and seed, a small network on the cells and its radius table (float32)")
+    return Stage("train", guarded(fn), "per mesh and seed, a small network on the cells and its radius table (float32), "
+                                       "and the two report-only ablation tables")
+
+
+def _share(num: Any, den: Any) -> float:
+    """num / den, NaN when the denominator is not positive (never a division by zero)."""
+    return float(num) / float(den) if float(den) > 0.0 else float("nan")
 
 
 def timing_stage() -> Stage:
@@ -247,15 +284,20 @@ def timing_stage() -> Stage:
         if not CFG["cpu_required"]:
             raise Incomplete("configs/proximity_query_radius.json cpu_required is empty; name the laptop's processor")
         seeds = [int(s) for s in ctx.p["seeds"]]
-        out: Dict[str, Any] = {}
         paths = int(ctx.p["paths"])
+        arms_per_mesh = len(Q.arm_names(seeds))
+        out: Dict[str, Any] = {}
+        provenance: List[Dict[str, Any]] = []
         for mesh in ctx.out["order"]:
             folder = ctx.stage_dir / mesh
             prefix = folder / "test"
+            tables = {str(s): ctx.root / ctx.out["tables"][mesh][str(s)] for s in seeds}
+            tables.update({k: ctx.root / ctx.out["tables"][mesh][k] for k in ABLATION_TABLE.values()})
             arms = ["--arm", "baseline=baseline", "--arm", "baseline_b=baseline"]
             for s in seeds:
-                table = ctx.root / ctx.out["tables"][mesh][str(s)]
-                arms += ["--arm", f"{Q.learned_name(s)}=learned:{table}"]
+                arms += ["--arm", f"{Q.learned_name(s)}=learned:{tables[str(s)]}"]
+            for name, key in ABLATION_TABLE.items():
+                arms += ["--arm", f"{name}=learned:{tables[key]}"]
             args = [TOOL, "--mode", "timing", "--mesh", fc.REPO / ctx.out["meshes"][mesh]["obj"],
                     "--queries", ctx.root / ctx.out["queries"][mesh]["test"],
                     "--radius-frac", str(CFG["radius_frac"]), "--cell-frac", str(CFG["cell_frac"]), *arms,
@@ -268,15 +310,27 @@ def timing_stage() -> Stage:
             hdr, rows = Q.read_table(timing)
             if CFG["cpu_required"] not in hdr.get("processor", ""):
                 raise Incomplete(f"{mesh}: the processor is '{hdr.get('processor')}', not the laptop's CPU; BLOCKED")
-            label_dims = Q.header_ints(Q.read_table(ctx.root / ctx.out["labels"][mesh])[0], "dims")
-            if Q.header_ints(hdr, "dims") != label_dims:
+            labels = ctx.root / ctx.out["labels"][mesh]
+            dims = Q.header_ints(hdr, "dims")
+            if dims != Q.header_ints(Q.read_table(labels)[0], "dims"):
                 raise fc.StepFailed(f"{mesh}: the grid of the timing run differs from the labels' grid")
-            if len(rows) != paths * (2 + len(seeds)):
-                raise fc.StepFailed(f"{mesh}: {len(rows)} timing rows, expected {paths * (2 + len(seeds))}")
+            for table in tables.values():
+                if _read_dims(table) != dims:
+                    raise fc.StepFailed(f"{mesh}: {_dims_path(table).name} was made on another grid; rerun train")
+            if len(rows) != paths * arms_per_mesh:
+                raise fc.StepFailed(f"{mesh}: {len(rows)} timing rows, expected {paths * arms_per_mesh}")
+            test_queries = ctx.root / ctx.out["queries"][mesh]["test"]
+            for s in seeds:
+                provenance.append({"csv": timing.relative_to(ctx.root).as_posix(), "mode": "radius-table", "seed": s,
+                                   "rows": len(rows), "table": tables[str(s)].relative_to(ctx.root).as_posix(),
+                                   "model_sha256": fc.sha256_file(tables[str(s)]),
+                                   "train_dataset_sha256": fc.sha256_file(labels),
+                                   "eval_dataset_sha256": fc.sha256_file(test_queries)})
             out[mesh] = {"timing": timing.relative_to(ctx.root).as_posix(), "objects": int(hdr["objects"])}
-            print(f"  {mesh}: {paths} paths timed, {len(seeds)} learned arms")
-        return {"timed": out}
-    return Stage("timing", guarded(fn), "per mesh, the tool on the test paths: exact query twice, one learned arm per seed")
+            print(f"  {mesh}: {paths} paths timed, {len(seeds)} learned arms, 2 ablation arms")
+        return {"timed": out, "prediction_provenance": provenance}
+    return Stage("timing", guarded(fn), "per mesh, the tool on the test paths: exact query twice, one learned arm per seed, "
+                                        "and the two report-only ablations")
 
 
 def score_stage() -> Stage:
@@ -286,33 +340,54 @@ def score_stage() -> Stage:
         order = list(ctx.out["order"])
         arms = Q.arm_names(seeds)
         nets = [Q.learned_name(s) for s in seeds]
+        abls = list(Q.ABLATIONS)
         half, limit = float(CFG["aa_half_width_max"]), float(CFG["aa_ratio_max"])
         draws = K.split_bootstrap_draws(paths, BAR.CI_RESAMPLES, BAR.CI_SEED)
         level = BAR.CI_LEVEL
         ns: Dict[str, Dict[str, np.ndarray]] = {}
         cells: Dict[str, Dict[str, np.ndarray]] = {}
         found: Dict[str, Dict[str, np.ndarray]] = {}
+        reach: Dict[str, Dict[str, Dict[str, np.ndarray]]] = {}
         oracle: Dict[str, np.ndarray] = {}
+        empty: Dict[str, np.ndarray] = {}
+        queries: Dict[str, np.ndarray] = {}
         per_mesh: Dict[str, Any] = {}
+        degenerate: List[str] = []
         problems: List[str] = []
         for mesh in order:
             hdr, rows = Q.read_table(ctx.root / ctx.out["timed"][mesh]["timing"])
             ns[mesh] = {a: Q.path_values(rows, a, "ns_median", paths) for a in arms}
             cells[mesh] = {a: Q.path_values(rows, a, "cells_scanned", paths) for a in arms}
             found[mesh] = {a: Q.path_values(rows, a, "found", paths) for a in arms}
+            reach[mesh] = {n: {c: Q.path_values(rows, n, f"reach_{c}_frac", paths) for c in ("mean", "min", "max")}
+                           for n in nets}
             oracle[mesh] = Q.path_values(rows, "baseline", "oracle_found", paths)
+            empty[mesh] = Q.path_values(rows, "baseline", "oracle_empty", paths)
+            queries[mesh] = Q.path_values(rows, "baseline", "queries", paths)
             # Correctness is reported, never gated: the exact query must find the oracle's objects, and a learned query can
             # only miss some (its cells are a subset of the exact query's cells).
             if np.any(found[mesh]["baseline"] != oracle[mesh]):
                 raise fc.StepFailed(f"{mesh}: the exact query does not find the oracle's objects")
-            for n in nets:
+            for n in nets + abls:
                 if np.any(found[mesh][n] > oracle[mesh]):
                     raise fc.StepFailed(f"{mesh}: {n} finds more objects than the oracle")
+            if not oracle[mesh].sum() > 0.0:
+                degenerate.append(f"{mesh}: the exact query finds nothing on the test paths (a do-nothing baseline)")
+            found_ratio = {n: _share(found[mesh][n].sum(), oracle[mesh].sum()) for n in nets + abls}
+            # The network must decide something on every mesh and seed (a guard, never a verdict).
+            for n in nets:
+                r = reach[mesh][n]
+                why = Q.network_guard(r["mean"], r["min"], r["max"], cells[mesh][n], cells[mesh]["baseline"],
+                                      queries[mesh])
+                if why:
+                    degenerate.append(f"{mesh} {n}: " + ", ".join(why))
             per_mesh[mesh] = {"tier": ctx.out["meshes"][mesh]["tier"], "objects": ctx.out["timed"][mesh]["objects"],
-                              "miss_share": {n: float((oracle[mesh] - found[mesh][n]).sum() / oracle[mesh].sum())
-                                             for n in nets},
+                              "found_ratio": found_ratio,
+                              "empty_share": _share(empty[mesh].sum(), queries[mesh].sum()),
                               "ns_mean_baseline": float(ns[mesh]["baseline"].mean()),
-                              "ns_mean_net": {n: float(ns[mesh][n].mean()) for n in nets}}
+                              "ns_mean": {n: float(ns[mesh][n].mean()) for n in nets + abls}}
+        if degenerate:
+            raise Incomplete("BLOCKED: degenerate " + "; ".join(degenerate))
         tier_names = [*CFG["tiers"], CFG["quick_tier"]]
         by_tier = {t: [m for m in order if ctx.out["meshes"][m]["tier"] == t] for t in tier_names}
         units: Dict[str, Any] = {}
@@ -325,8 +400,18 @@ def score_stage() -> Stage:
                                "cells_vs_baseline": P.pooled_median_ci({m: [cells[m][n] for n in nets] for m in meshes},
                                                                        {m: cells[m]["baseline"] for m in meshes},
                                                                        draws, level),
-                               "found_vs_oracle": P.pooled_median_ci({m: [found[m][n] for n in nets] for m in meshes},
-                                                                     {m: oracle[m] for m in meshes}, draws, level)}}
+                               # Worst seed = the smallest share found (the gate's worst seed is the largest time).
+                               "found_vs_oracle_worst_seed": float(np.median(
+                                   [min(per_mesh[m]["found_ratio"][n] for n in nets) for m in meshes])),
+                               "empty_share": float(np.median([per_mesh[m]["empty_share"] for m in meshes])),
+                               # Ablations: the share found (median over meshes), beside the gate, never gated.
+                               "found_ablation": {a: float(np.median([per_mesh[m]["found_ratio"][a] for m in meshes]))
+                                                  for a in abls},
+                               # Train cover (the share of train queries the network's radius covers), worst seed.
+                               "train_cover_worst_seed": float(np.median(
+                                   [min(ctx.out["train_cover"][m][str(s)] for s in seeds) for m in meshes])),
+                               "ablation": {a: P.pooled_median_ci({m: [ns[m][a]] for m in meshes}, base, draws, level)
+                                            for a in abls}}}
             ctx.metrics[f"median_ratio_vs_baseline_{unit}"] = round(float(gate["median"]), 9)
             ctx.metrics[f"ci_upper_vs_baseline_{unit}"] = round(float(gate["ci_upper"]), 9)
             ctx.metrics[f"aa_pooled_ratio_{unit}"] = round(float(control["median"]), 9)
@@ -348,7 +433,7 @@ def score_stage() -> Stage:
             raise Incomplete("BLOCKED: " + "; ".join(problems))
         return {"tier_scores": str(path)}
     return Stage("score", guarded(fn), "per tier: the pooled A/A control of the exact query, the pooled worst-seed median "
-                                       "and its joint CI; reported figures")
+                                       "and its joint CI, the network guards; reported figures")
 
 
 def summary_stage() -> Stage:
@@ -362,8 +447,16 @@ def summary_stage() -> Stage:
             rows.append({"unit": unit, "median_ratio_vs_baseline": u["gate"]["median"],
                          "ci_upper_vs_baseline": u["gate"]["ci_upper"]})
         result = GATE_SPEC.evaluate(rows, expected=int(ctx.p["expected_units"]))
+        # The PASS is recorded unearned when an ablation is at least as fast and finds at least as much (no training needed).
+        unearned: List[str] = []
+        for unit, u in units.items():
+            r = u["reported"]
+            for a in Q.ABLATIONS:
+                if r["ablation"][a]["median"] <= u["gate"]["median"] and r["found_ablation"][a] >= r["found_vs_oracle_worst_seed"]:
+                    unearned.append(f"{unit} {a}")
+        status = "PASS unearned" if result.verdict == "PASS" and unearned else result.verdict
         lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "", DECLARED + ".", "",
-                 f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail}).", "",
+                 f"Decision: {status}, {result.passed}/{result.total} tiers pass ({result.detail}).", "",
                  "| tier | meshes | learned / exact CPU (pooled, worst seed) | CI lower | CI upper | A/A | A/A "
                  "half-width | gate |", "|---|---:|---:|---:|---:|---:|---:|---|"]
         for row in rows:
@@ -375,17 +468,29 @@ def summary_stage() -> Stage:
         lines += ["", f"CI: 95 % percentile bootstrap, the query paths resampled jointly across the tier's meshes "
                   f"({BAR.CI_RESAMPLES} resamples, seed {BAR.CI_SEED}). Grid: cell {CFG['cell_frac']} x the query radius "
                   f"({CFG['radius_frac']} x the mesh diagonal); order seed {CFG['order_seed']}.", "",
-                  "## Per tier, reported with the gate", "",
-                  "| tier | cells scanned, learned / exact | found, learned / oracle |", "|---|---:|---:|"]
+                  f"Earned check: " + ("an ablation is at least as fast with a found share at least as high in "
+                                       + ", ".join(unearned) + "; the PASS is recorded unearned."
+                                       if unearned else "no ablation is at least as fast with a found share at least as high."),
+                  "",
+                  "## Per tier, reported with the gate (never gated)", "",
+                  "| tier | cells scanned, learned / exact | found, learned / oracle (worst seed) | found, constant / oracle "
+                  "| found, distance / oracle | train cover, learned (worst seed) | oracle queries finding nothing | "
+                  "constant ablation / exact CPU | distance-rule ablation / exact CPU |",
+                  "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
         for unit, u in units.items():
             r = u["reported"]
-            lines.append(f"| {unit} | {_f(r['cells_vs_baseline']['median'])} | {_f(r['found_vs_oracle']['median'])} |")
+            lines.append(f"| {unit} | {_f(r['cells_vs_baseline']['median'])} | "
+                         f"{_f(r['found_vs_oracle_worst_seed'])} | {_f(r['found_ablation']['ablation_constant'])} | "
+                         f"{_f(r['found_ablation']['ablation_distance'])} | {_f(r['train_cover_worst_seed'])} | "
+                         f"{100.0 * r['empty_share']:.2f} % | "
+                         f"{_f(r['ablation']['ablation_constant']['median'])} | "
+                         f"{_f(r['ablation']['ablation_distance']['median'])} |")
         lines += ["", "## Per mesh (reported, never gated)", "",
-                  "| mesh | tier | objects | mean CPU ns per path (exact) | mean CPU ns per path, learned (per seed) | "
-                  "share of oracle objects missed (per seed) |", "|---|---|---:|---:|---|---|"]
+                  "| mesh | tier | objects | mean CPU ns per path (exact) | mean CPU ns per path, per arm | "
+                  "share of oracle objects missed, per arm |", "|---|---|---:|---:|---|---|"]
         for m, s in per_mesh.items():
-            net = ", ".join(f"{k} {v:.1f}" for k, v in s["ns_mean_net"].items())
-            miss = ", ".join(f"{k} {100.0 * v:.3f} %" for k, v in s["miss_share"].items())
+            net = ", ".join(f"{k} {v:.1f}" for k, v in s["ns_mean"].items())
+            miss = ", ".join(f"{k} {100.0 * (1.0 - v):.3f} %" for k, v in s["found_ratio"].items())
             lines.append(f"| {m} | {s['tier']} | {s['objects']} | {s['ns_mean_baseline']:.1f} | {net} | {miss} |")
         lines += ["", "## What this does not say", "",
                   "- The objects are the mesh's vertices and the queries are synthetic walks; a game's agents, objects and "
@@ -393,21 +498,25 @@ def summary_stage() -> Stage:
                   "- The cell radius is learned from query positions only; objects that move need new labels and training.",
                   "- CPU time is timed hot, single thread, one tool process per mesh; the learned arm also pays one cell "
                   "index and one table read per query, which the exact arm does not.",
-                  "- Misses (neighbours beyond the learned radius) are reported as data, not as a caveat; no fallback is "
-                  "run, so a learned answer can be incomplete.",
+                  "- Misses (neighbours beyond the learned radius) are holes: reported as data (the share found per seed), "
+                  "never a stop or a demotion.",
+                  "- The constant and distance-rule ablations are reported beside the gate, never gated: they show what a "
+                  "rule without training does on the same paths. The distance rule is [ambigious] [need revision].",
                   f"- Quick runs use one mesh, one seed and {CFG['quick_repeats']} timed rounds, and are never a verdict.", ""]
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
         print("\n".join(lines[:8]))
+        if status != result.verdict:
+            result = replace(result, detail=result.detail + "; PASS UNEARNED: " + ", ".join(unearned))
         return ctx.decide_gate(result, report=report.relative_to(ctx.root).as_posix(), note=DECLARED)
     return Stage("summary", guarded(fn), "gate_summary.md and the PASS/FAIL decision (GateSpec, one row per tier)")
 
 
 PARAMS = Params(
-    # The digests of every pinned file are part of the params, so a resumed run cannot skip `source` onto changed files.
+    # The pins are part of the params, so a resumed run cannot skip `source` onto changed files; the source stage checks
+    # each file against its pin on every run, so the files are not hashed again at import.
     common=dict(config=CFG, tool_sha256=CFG["tool_sha256"],
-                pinned_sha256={v["obj"]: (fc.sha256_file(fc.REPO / v["obj"]) if (fc.REPO / v["obj"]).is_file() else "")
-                               for v in CFG["meshes"].values()}),
+                pinned_sha256={v["obj"]: v["sha256"] for v in CFG["meshes"].values()}),
     # Full: idea 96's 9 merged meshes, all three seeds, 20 timed rounds of the test paths.
     full=dict(mesh_names=FULL_MESHES, units=FULL_MESHES, expected_units=Q.UNITS_EXPECTED,
               seeds=list(CFG["seeds"]), repeats=int(CFG["repeats"]), paths=int(CFG["paths"])),

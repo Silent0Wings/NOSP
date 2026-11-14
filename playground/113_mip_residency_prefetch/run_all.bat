@@ -6,7 +6,8 @@ rem   run_all.bat               full run: idea 96's 9 merged meshes, the stall t
 rem   run_all.bat --quick       smoke run: idea 96's quick pair, one seed, 3 timed rounds, wiring only, never a verdict
 rem   run_all.bat --list        list the stages
 rem Needs idea 96's finished runs (pinned), idea 113's tool (cpp/build_tool.bat, pinned), the RTX 3080 laptop on AC power.
-rem The gate is PROPOSED and waits for the owner (plan_mip_residency_prefetch.md section 2): nothing here runs it yet.
+rem The gate is REDESIGNED and tagged [ambigious] [need revision] for the owner (plan_mip_residency_prefetch.md section 2):
+rem nothing here runs it before the owner reads it.
 setlocal
 
 call "%~dp0..\_shared\env.bat"

@@ -4,7 +4,7 @@ rem Idea 115 - gameplay raycasts that reuse idea 103's subtree skip: line-of-sig
 rem   run_all.bat               full run: idea 96's 9 merged meshes, idea 103's network, one pooled gate row per tier
 rem   run_all.bat --quick       smoke run: idea 96's quick pair, one seed, 3 timed rounds, wiring only, never a verdict
 rem   run_all.bat --list        list the stages
-rem PLANNED, implementation only; the gate is PROPOSED and not confirmed by the owner. Not built, not run.
+rem Fixed after the pre-run audit; the gate is declared by the owner (round 51). Not built, not run.
 rem Needs idea 96's and idea 103's finished runs (pinned), idea 115's tool (cpp/build_tool.bat, pinned), the laptop on AC power.
 setlocal
 

@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every size tier of idea 95 (T100k, T250k, T500k) where the meshes apply, on idea 96's 9 merged meshes with the instance layout of split_instances, on idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the GPU plus CPU time of the draw pass of the per-instance culling network (instances with keep_prob at or above tau_hi drawn without a test, below tau_lo dropped without a test, the rest tested against the six frustum planes by their bounding spheres; then one instanced draw of the kept instances) / the same sum for the baseline (a CPU bounding-sphere test of every instance against the six frustum planes, then the same instanced draw of the survivors) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the baseline timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the RTX 3080. Image quality and correctness (instances wrongly dropped, hole share) are reported only.
+> for every size tier of idea 95 (T100k, T250k, T500k) where the meshes apply, on idea 96's 9 merged meshes, each with its own instance scene (split_scene: 1024 instances placed from the mesh's own bounds, rig centre and unit radius, drawn from a per-mesh seed, so the 3 meshes of a tier are 3 different measurements), on idea 89's held-out far cap views (all of idea 96's cap_far_rows, three far shells per direction, pooled per direction before the joint CI), each mesh's network trained on idea 79's training poses, taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the CPU time of the cull pass of the per-instance culling network (instances with keep_prob at or above tau_hi kept without a test, below tau_lo dropped without a test, the rest tested against the six frustum planes by their bounding spheres; the kept transforms written) / the same sum for the baseline (a CPU bounding-sphere test of every instance against the six frustum planes; the kept transforms written) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Only the cull pass is timed: the instanced draw lies outside the timed region and is reported only. The network's inference is timed per view and reported beside the saving (inference_ns and gap_ns); a PASS whose inference exceeds the saving is marked unearned as a saving. Per tier, a pooled A/A control (the baseline timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes, the machine is not the RTX 3080 laptop on AC power, or the network's output is degenerate (the network-must-decide guard). Image quality, correctness (instances wrongly dropped, hole share, measurable only as the frustum-level wrong-drop share here), the instances drawn and the constant and distance ablations are reported only; an ablation at least as fast as the baseline is marked unearned.
 
 Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
@@ -21,7 +21,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 | `median_ratio_vs_baseline` | `< 1` |
 | `ci_upper_vs_baseline` | `< 1` |
 
-Baseline: a CPU bounding-sphere frustum test of every instance, then the same instanced draw of the survivors (the usual engine technique), timed in the same rounds on the same cap views.
+Baseline: a CPU bounding-sphere frustum test of every instance, the kept transforms written (the usual engine technique), timed in the same rounds on the same held-out far cap views; only the cull pass is timed.
 
 Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
 
@@ -34,20 +34,20 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** PLANNED, implementation only; gate proposed; not built, not run.
+**Status:** REDESIGNED 2026-11-13 (owner round 51, wiring round); not built, not run.
 
-The gate is PROPOSED 2026-11-13 and must be confirmed by the owner before any run (plan section 2). The C++ tool is a draft: it is not built, the GPU timer, the OBJ loader and the `--labels` mode are TODO(main session). The per-instance network is not trained; the train stage ends the run INCOMPLETE until it is wired to idea 100's trainer.
+The gate is tagged [ambigious] [need revision] and the owner confirms it before any run (plan section 2). Only the CPU cull pass is timed: the instanced draw is outside the timed region and is reported only, because a draw identical in both arms swamped the measurement. Each mesh has its own instance scene (placed from its bounds, per-mesh seed). The evaluated views are idea 89's held-out far cap views (idea 96's cap_far_rows). Each mesh's network is idea 100's trainer, loaded by path and trained on idea 79's training poses. The network-must-decide guard (BLOCKED when the network makes no real choice) and the constant and distance ablations are in place. The C++ tool is standalone CPU code (no raylib, no GPU). The flow is wired end to end; it ends INCOMPLETE until the pins, the source runs and the tool digest are filled.
 
-**Idea:** one mesh drawn many times (trees, rocks, crowds). A small network reads the camera position and says, per instance, whether it is surely visible (drawn with no test) or surely hidden (dropped with no test). Only the unsure instances get the CPU bounding-sphere frustum test. The baseline is that test on every instance, then the same instanced draw.
+**Idea:** one mesh drawn many times (trees, rocks, crowds). A small network reads the camera position and says, per instance, whether it is surely visible (drawn with no test) or surely hidden (dropped with no test). Only the unsure instances get the CPU bounding-sphere frustum test. The baseline is that test on every instance.
 
 - **Plan:** [`plan_instance_culling.md`](../../.ignore/implementation/plan_instance_culling.md)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py) (stages: source, tool, data, train, timing, score, summary)
-- **Core:** [`scripts/instance_culling_core.py`](./scripts/instance_culling_core.py) (gate, `split_*` synthetic layout with fixed seeds, frustum, threshold band, per-view rule, statistics, CSV checks)
-- **Tool:** [`cpp/`](./cpp) (`build_tool.bat` builds `build-variants/x111`)
-- **Config:** [`configs/instance_culling.json`](./configs/instance_culling.json) (pins empty)
-- **Tests:** [`tests/test_instance_culling.py`](./tests/test_instance_culling.py) (pure tests only)
+- **Core:** [`scripts/instance_culling_core.py`](./scripts/instance_culling_core.py) (gate, per-mesh scene, frustum, frustum labels, threshold band, per-view rule, ablations, guards, statistics, CSV checks)
+- **Tool:** [`cpp/`](./cpp) (`build_tool.bat` builds `build-variants/x111`; Windows API only)
+- **Config:** [`configs/instance_culling.json`](./configs/instance_culling.json) (pins and tool digest empty)
+- **Tests:** [`tests/test_instance_culling.py`](./tests/test_instance_culling.py) (pure tests only; `python -m pytest -q playground/111_instance_culling/tests`)
 - **Runner:** `run_all.bat [--quick | --list]`
 
-Reused by path, not copied: idea 96's flow (meshes, idea 95's configs), idea 100's camera features and trainer, idea 93's pooled core, idea 92's tool and timing recipe, idea 80's order rule, the engine's `gate_spec`.
+Reused by path, not copied: idea 96's flow (mesh names, idea 95's tiers and mesh source), idea 100's `node_core` and `train_nodes` (camera features, trainer, held-out split, ONNX inference), idea 93's pooled core (direction sums, joint CI, A/A control), the engine's `gate_spec`.
 
-Open items are the `TODO(main session)` markers in the files: the GPU timer, the OBJ loader, the `--labels` mode, the trainer wiring, idea 89's cap views in place of the synthetic orbit, and the renderer string in the CSV header.
+Open items: the pins and source-run roots, the build and the tool digest, the look target of idea 100's orbit cameras (assumed to be the rig centre), the trainer's run time (estimated, not measured), and the wrong-drop share as the only stand-in for the hole share (no image).

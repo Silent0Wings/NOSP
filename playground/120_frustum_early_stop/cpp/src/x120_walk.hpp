@@ -5,12 +5,12 @@
 //
 // The baseline is the standard hierarchical frustum walk (Ericson, Real-Time Collision Detection, ch. 7; positive and
 // negative vertex tests against six planes): every reached node's box is tested, and the children of every node that is
-// not outside are reached. The learned arm adds two early stops: a node whose keep_prob is at least tau_hi is accepted as
-// fully inside without a box test, and a node whose box lies fully inside the frustum accepts its subtree without
-// testing the children (the exact early stop). Both accept a whole subtree; the leaves under it are kept.
+// not outside are reached. The exact early stop additionally accepts a subtree whose root box lies fully inside the
+// frustum. The learned arm adds a probability early stop: a node whose keep_prob is at least tau_hi is accepted with no
+// box test. Every accept keeps the whole subtree's leaves.
 //
-// Zero allocation in the walk: the two stacks and the kept array are reserved by the caller at construction and only
-// cleared (capacity kept) per walk.
+// Zero allocation in the walk: the two stacks are reserved by the caller at construction. The kept array is NOT cleared
+// by Walk (that would be timed work common to every arm); the caller clears it with ClearKept before a counting walk.
 
 #include <algorithm>
 #include <cstddef>
@@ -61,10 +61,11 @@ struct TreeView {
     return intersect ? BoxClass::Intersect : BoxClass::Inside;
 }
 
-/// What one walk did: box tests run, and subtrees accepted without (further) tests.
+/// What one walk did: box tests run, subtrees accepted (by box or by probability), and the probability accepts alone.
 struct WalkCounts {
     std::uint64_t box_tests = 0;
     std::uint64_t accepted = 0;
+    std::uint64_t prob_accepts = 0;
 };
 
 class FrustumWalker {
@@ -74,17 +75,20 @@ public:
     FrustumWalker(TreeView tree, std::size_t groups)
         : tree_(tree), groups_(groups), stack_(tree.Nodes()), sub_(tree.Nodes()) {}
 
+    /// Zeroes the kept array (groups bytes). Called outside the timed loops.
+    void ClearKept(std::uint8_t* kept) const noexcept { std::fill_n(kept, groups_, std::uint8_t{0}); }
+
     /// One walk. \p exact_stop: a node whose box is Inside accepts its subtree. \p prob (nullptr for none): a node with
-    /// prob[node] >= tau_hi accepts its subtree without a box test. \p kept (groups bytes) is zeroed, then 1 is written for
-    /// every kept group. The caller passes the same kept array for every arm of a view.
+    /// prob[node] >= tau_hi accepts its subtree without a box test. \p kept (groups bytes) must be zeroed by the caller
+    /// (ClearKept) before a walk whose kept groups are read; 1 is written for every kept group.
     WalkCounts Walk(const Frustum& f, bool exact_stop, const float* prob, float tau_hi, std::uint8_t* kept) noexcept {
         WalkCounts c;
-        std::fill_n(kept, groups_, std::uint8_t{0});
         top_ = 0;
         stack_[top_++] = 0;
         while (top_ > 0) {
             const auto node = static_cast<std::size_t>(stack_[--top_]);
             if (prob != nullptr && prob[node] >= tau_hi) {
+                ++c.prob_accepts;
                 Accept(node, kept, c);
                 continue;
             }

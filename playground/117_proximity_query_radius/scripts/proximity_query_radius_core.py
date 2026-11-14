@@ -4,15 +4,18 @@ geometry, the synthetic query paths, the labels' fraction and the pinball loss. 
 of another idea (only the engine's gate_spec, as idea 97's pick_core does). Plan: .ignore/implementation/
 plan_proximity_query_radius.md sections 2 and 3.
 
-    GATE, DECLARED, GATE_SPEC      the proposed gate sentence (plan section 2, verbatim), its note and its GateSpec (one row per tier)
+    GATE, DECLARED, GATE_SPEC      the gate sentence (plan section 2, verbatim), its note and its GateSpec (one row per tier)
     grid_dims, cell_centres        the uniform grid's shape and cell centres, flat order (ix * ny + iy) * nz + iz (plan 3.2)
     cell_counts, local_counts      objects per cell, and the sum over each cell's 3 x 3 x 3 neighbourhood (network input)
     cell_features                  the 5 network inputs per cell (plan 3.3)
     radius_from_fraction           the learned radius of a cell from the network's fraction of the query radius (plan 3.3)
+    constant_fraction              the report-only constant ablation's fraction (plan 3.5)
+    distance_rule_fraction         the report-only distance-rule ablation's fraction (plan 3.5)
+    network_guard, FRAC_TOL        the reasons a learned output decides nothing (plan 2, guards) and its fraction tolerance
     pinball                        the quantile loss the network is trained with (plan 3.3)
     split_query_paths              the synthetic query paths, per split and seed (plan 3.1)
     read_table, path_values        the CSV readers the flow uses: header comments, rows, one value per path and arm
-    arm_names, learned_name        the arm names of the timing (plan 3.4)
+    arm_names, learned_name        the arm names of the timing (plan 3.4), ABLATIONS the two report-only arms
 """
 from __future__ import annotations
 
@@ -29,8 +32,8 @@ if str(_SHARED) not in sys.path:
 
 from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
 
-# The sentence of plan section 2, verbatim (one string, split across literals only for line length). PROPOSED: the owner
-# confirms or changes it by multiple choice before any run.
+# The sentence of plan section 2, verbatim (one string, split across literals only for line length). Kept by the owner
+# (round 51, item 1) after the pre-run audit; the guards of plan section 2 are not part of it.
 GATE = ("for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on a deterministic set of query "
         "paths over each mesh's bounding box (split test, 64 paths of 200 steps), taking each mesh's worst of 3 seeds: the "
         "median over the tier's meshes of the pooled sum over query paths of the median CPU time of the learned radius query "
@@ -43,7 +46,8 @@ GATE = ("for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 me
         "not, if a tier has fewer than 3 meshes, or if the processor is not the laptop's CPU named in the config, the "
         "verdict is INCOMPLETE, recorded BLOCKED. Cells scanned, objects tested and the neighbours the learned radius misses "
         "are reported only.")
-DECLARED = ("PROPOSED 2026-11-13, not yet confirmed by the owner (plan_proximity_query_radius.md section 2)")
+DECLARED = ("DECLARED 2026-11-13 by the owner (round 51, item 1), kept after the pre-run audit "
+            "(plan_proximity_query_radius.md section 2)")
 
 UNITS_EXPECTED = 3
 
@@ -116,6 +120,74 @@ def radius_from_fraction(fraction: Any, radius: float) -> np.ndarray:
     return np.clip(np.asarray(fraction, np.float64), 0.0, 1.0) * float(radius)
 
 
+def constant_fraction(need: Any, budget: float) -> float:
+    """The constant ablation's fraction: the 1 - budget quantile of all train needs (the best constant for the pinball loss)."""
+    need_a = np.asarray(need, np.float64)
+    if need_a.size == 0:
+        raise ValueError("no train labels, so no constant")
+    return float(np.quantile(need_a, 1.0 - float(budget)))
+
+
+def _dilate(mask: np.ndarray) -> np.ndarray:
+    """Cells with an occupied cell in their 3 x 3 x 3 neighbourhood (zero padding at the grid's edge)."""
+    nx, ny, nz = mask.shape
+    pad = np.pad(mask, 1)
+    out = np.zeros_like(mask)
+    for dx in range(3):
+        for dy in range(3):
+            for dz in range(3):
+                out |= pad[dx:dx + nx, dy:dy + ny, dz:dz + nz]
+    return out
+
+
+def distance_rule_fraction(counts: Any, dims: Sequence[int], cell: float, radius: float) -> np.ndarray:
+    """The distance-rule ablation (no network, no training) [ambigious] [need revision]: a cell's reach is the full radius
+    (fraction 1) when its Chebyshev gap to the nearest occupied cell, times the cell size, is at most R + cell, and 0 (no
+    search beyond its own cell) otherwise. Occupied cells have gap 0, so they reach R. Flat order, as the tool."""
+    nx, ny, nz = (int(d) for d in dims)
+    occupied = np.asarray(counts, np.float64).reshape(nx, ny, nz) > 0
+    frac = np.zeros((nx, ny, nz), np.float64)
+    frac[occupied] = 1.0
+    reached = occupied.copy()
+    steps = int(np.floor((float(radius) + float(cell)) / float(cell) + 1e-12))
+    for k in range(1, steps + 1):
+        grown = _dilate(reached)
+        new = grown & ~reached
+        if k * float(cell) <= float(radius) + float(cell):
+            frac[new] = 1.0
+        reached = grown
+    return frac.ravel()
+
+
+# A fraction this small is zero for the search: far below the cell size (0.5 R), no neighbour box comes into reach.
+FRAC_TOL = 1e-3
+
+
+def network_guard(reach_mean: Any, reach_min: Any, reach_max: Any, cells_learned: Any, cells_baseline: Any,
+                  queries: Any, frac_tol: float = FRAC_TOL, tol: float = 1e-9) -> List[str]:
+    """Why a learned output decides nothing, per mesh and seed, from its per-view columns (one value per query path).
+    An empty list means the network decided something. Reasons: the same on every view; keeps everything (every query's
+    reach is the full radius, within frac_tol); drops everything (every reach is 0, within frac_tol); scans one cell per
+    query (the cells scanned equal the queries on every path: only the query's own cell); changes nothing beyond the
+    baseline (the cells scanned equal the exact query's on every path)."""
+    mean = np.asarray(reach_mean, np.float64)
+    lo = np.asarray(reach_min, np.float64)
+    hi = np.asarray(reach_max, np.float64)
+    learned = np.asarray(cells_learned, np.float64)
+    reasons: List[str] = []
+    if mean.size and float(np.ptp(mean)) <= tol:
+        reasons.append("the same on every view")
+    if lo.size and bool(np.all(lo >= 1.0 - frac_tol)):
+        reasons.append("keeps everything")
+    if hi.size and bool(np.all(hi <= frac_tol)):
+        reasons.append("drops everything")
+    if learned.size and np.array_equal(learned, np.asarray(queries, np.float64)):
+        reasons.append("scans one cell per query")
+    if np.array_equal(learned, np.asarray(cells_baseline, np.float64)):
+        reasons.append("changes nothing beyond the baseline")
+    return reasons
+
+
 def pinball(y: Any, f: Any, tau: float) -> np.ndarray:
     """Quantile (pinball) loss per sample; tau = 1 - budget makes f a cover for all but `budget` of the samples."""
     err = np.asarray(y, np.float64) - np.asarray(f, np.float64)
@@ -184,6 +256,10 @@ def learned_name(seed: int) -> str:
     return f"learned_seed{int(seed)}"
 
 
+ABLATIONS = ("ablation_constant", "ablation_distance")
+
+
 def arm_names(seeds: Sequence[int]) -> List[str]:
-    """The timing arms: the exact radius query twice (the A/A pair), then one learned arm per training seed."""
-    return ["baseline", "baseline_b", *[learned_name(s) for s in seeds]]
+    """The timing arms: the exact radius query twice (the A/A pair), one learned arm per training seed, then the two
+    report-only ablations (a constant radius fraction and the distance rule)."""
+    return ["baseline", "baseline_b", *[learned_name(s) for s in seeds], *ABLATIONS]

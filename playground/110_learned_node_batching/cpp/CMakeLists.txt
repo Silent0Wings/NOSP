@@ -1,11 +1,12 @@
-# Playground idea 110 (learned batching of tree nodes per camera region): the draw-call tool, as a STANDALONE project. It is idea
-# 92's tool with the removal rows replaced by a batch table (one int32 file per arm), one draw call per batch.
-# Plan: .ignore/implementation/plan_learned_node_batching.md, sections 3.3 and 3.4.
+# Playground idea 110 (learned batching of tree nodes per camera region): the frame-cost tool, as a STANDALONE project. One
+# int32 batch file per arm; one draw call per batch. Plan: .ignore/implementation/plan_learned_node_batching.md, sections 3.3
+# and 3.4 (REDESIGNED 2026-11-13).
 #
 # It is never add_subdirectory'd from the root CMakeLists.txt and never writes to build/bin. It is configured and built by
-# cpp/build_tool.bat into build-variants/x110, and links the engine's already-built libraries (build/nosp_core.lib, raylib,
-# onnxruntime) in place. Engine code is not copied. Idea 79's bucket sources are compiled BY PATH, and idea 97's GL timer
-# (its copy of idea 92's timer) is compiled by path too. src/tools/PowerStatusWin.cpp is compiled in place for the AC check.
+# cpp/build_tool.bat into build-variants/x110, and links the engine's already-built libraries (build/nosp_core.lib, raylib)
+# in place. Engine code is not copied. Idea 79's topology and group sources are compiled BY PATH (the grouping rule of the
+# groups.csv the flow reads), and idea 97's GL timer is compiled by path too. src/tools/PowerStatusWin.cpp is compiled in place
+# for the AC check. The batch tables need no ONNX runtime: the network runs in the flow, not here.
 #
 # Option NOSP_X110_DISCRETE_EXPORTS (default ON) compiles the NvOptimusEnablement and AmdPowerXpressRequestHighPerformance
 # exports into the exe; the driver reads them when the exe starts, so a build with the option OFF is a different binary.
@@ -38,19 +39,16 @@ set(X97_SRC "${NOSP_ROOT}/playground/97_occlusion_pick_cost/cpp/src")
 
 set(NOSP_CORE_LIB "${NOSP_BUILD}/nosp_core.lib")
 set(NOSP_RAYLIB_LIB "${NOSP_BUILD}/_deps/raylib-build/raylib/raylib.lib")
-set(NOSP_ORT_LIB "${NOSP_ROOT}/external/onnxruntime/lib/onnxruntime.lib")
-foreach(_lib "${NOSP_CORE_LIB}" "${NOSP_RAYLIB_LIB}" "${NOSP_ORT_LIB}")
+foreach(_lib "${NOSP_CORE_LIB}" "${NOSP_RAYLIB_LIB}")
     if(NOT EXISTS "${_lib}")
         message(FATAL_ERROR "missing ${_lib}; build the engine first (cmake --build build --target nosp_structsel)")
     endif()
 endforeach()
 
-# Idea 79's bucket sources (the mesh upload's geometry, TODO(main session)), compiled by path (never copied).
+# Idea 79's topology and grouping sources, compiled by path (never copied).
 set(X79_SOURCES
     "${X79_SRC}/x79_topology.cpp"
-    "${X79_SRC}/x79_groups.cpp"
-    "${X79_SRC}/x79_bucket.cpp"
-    "${X79_SRC}/x79_removal.cpp")
+    "${X79_SRC}/x79_groups.cpp")
 foreach(_src ${X79_SOURCES} "${X79_SRC}/x79_contract.hpp" "${X97_SRC}/x97_gl_timer.cpp" "${X97_SRC}/x97_gl_timer.hpp")
     if(NOT EXISTS "${_src}")
         message(FATAL_ERROR "missing source ${_src}")
@@ -66,7 +64,6 @@ add_executable(nosp_x110_learned_node_batching
 
 target_compile_definitions(nosp_x110_learned_node_batching PRIVATE
     GRAPHICS_API_OPENGL_33
-    NOSP_ENABLE_ONNXRUNTIME=1
     PLATFORM_DESKTOP
     NOSP_X110_DISCRETE_EXPORTS=${NOSP_X110_DISCRETE_EXPORTS_VALUE}
     _CRT_SECURE_NO_WARNINGS)
@@ -84,10 +81,10 @@ target_include_directories(nosp_x110_learned_node_batching SYSTEM PRIVATE
     "${NOSP_ROOT}/external/sparse_spatial_hash/include"
     "${NOSP_ROOT}/external/bvh/src"
     "${NOSP_BUILD}/_deps/raylib-src/src"
-    "${NOSP_ROOT}/external/onnxruntime/include")
+    )
 
 target_link_libraries(nosp_x110_learned_node_batching PRIVATE
-    "${NOSP_CORE_LIB}" "${NOSP_RAYLIB_LIB}" "${NOSP_ORT_LIB}"
+    "${NOSP_CORE_LIB}" "${NOSP_RAYLIB_LIB}"
     opengl32.lib glu32.lib winmm.lib
     kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib)
 target_link_options(nosp_x110_learned_node_batching PRIVATE /INCREMENTAL:NO /SUBSYSTEM:CONSOLE)
@@ -96,10 +93,3 @@ set_target_properties(nosp_x110_learned_node_batching PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
     RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/bin"
     RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
-
-# The exe imports onnxruntime.dll through nosp_core.lib; keep a copy beside it so it starts.
-if(EXISTS "${NOSP_ROOT}/external/onnxruntime/lib/onnxruntime.dll")
-    add_custom_command(TARGET nosp_x110_learned_node_batching POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "${NOSP_ROOT}/external/onnxruntime/lib/onnxruntime.dll" "$<TARGET_FILE_DIR:nosp_x110_learned_node_batching>")
-endif()

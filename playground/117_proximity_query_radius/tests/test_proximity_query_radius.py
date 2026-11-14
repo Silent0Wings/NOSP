@@ -43,9 +43,10 @@ class TestGate(unittest.TestCase):
         self.assertEqual({c.metric for c in Q.GATE_SPEC.criteria},
                          {"median_ratio_vs_baseline", "ci_upper_vs_baseline"})
 
-    def test_declared_as_proposed(self):
-        self.assertEqual(Q.DECLARED, "PROPOSED 2026-11-13, not yet confirmed by the owner "
-                                     "(plan_proximity_query_radius.md section 2)")
+    def test_declared_by_the_owner_in_round_51(self):
+        self.assertTrue(Q.DECLARED.startswith("DECLARED 2026-11-13 by the owner (round 51, item 1)"))
+        self.assertNotIn("PROPOSED", Q.DECLARED)
+        self.assertNotIn("PROPOSED", Q.GATE)
 
     def test_correctness_reported_only(self):
         self.assertIn("are reported only", Q.GATE)
@@ -130,8 +131,47 @@ class TestTables(unittest.TestCase):
             Q.path_values([{"path": "0", "arm": "a", "x": "1"}, {"path": "0", "arm": "a", "x": "1"}], "a", "x", 1)
 
     def test_arm_names(self):
-        self.assertEqual(Q.arm_names([1337, 7]), ["baseline", "baseline_b", "learned_seed1337", "learned_seed7"])
+        self.assertEqual(Q.arm_names([1337, 7]), ["baseline", "baseline_b", "learned_seed1337", "learned_seed7",
+                                                  "ablation_constant", "ablation_distance"])
 
+    def test_constant_ablation_is_the_quantile(self):
+        need = np.linspace(0.0, 1.0, 101)
+        self.assertAlmostEqual(Q.constant_fraction(need, 0.01), 0.99, places=9)
+        with self.assertRaises(ValueError):
+            Q.constant_fraction([], 0.01)
+
+    def test_distance_rule_reaches_r_within_r_plus_a_cell(self):
+        # 6 cells in a row, cell 0.5, radius 1: a gap g reaches R when g * 0.5 <= R + 0.5, i.e. gaps 0 to 3
+        frac = Q.distance_rule_fraction([1, 0, 0, 0, 0, 0], (6, 1, 1), 0.5, 1.0)
+        np.testing.assert_allclose(frac, [1.0, 1.0, 1.0, 1.0, 0.0, 0.0])
+
+    def test_distance_rule_on_a_grid_is_flat_order(self):
+        counts = np.zeros((3, 3, 3))
+        counts[1, 1, 1] = 4
+        frac = Q.distance_rule_fraction(counts.ravel(), (3, 3, 3), 0.5, 1.0)
+        self.assertEqual(frac.shape, (27,))
+        self.assertEqual(frac[13], 1.0)  # the occupied centre cell (flat index 13) reaches R
+        self.assertEqual(frac[0], 1.0)   # a corner is one cell away (gap 1): reaches R too
+
+    def test_guard_names_each_degenerate_output(self):
+        ok = np.array([0.2, 0.5, 0.9])
+        flat = np.array([0.3, 0.3, 0.3])
+        cells_a = np.array([10.0, 12.0, 9.0])
+        cells_b = np.array([11.0, 12.0, 9.0])
+        q = np.array([200.0, 200.0, 200.0])
+        self.assertEqual(Q.network_guard(ok, ok * 0.5, ok * 2 - 0.1, cells_a, cells_b, q), [])
+        self.assertIn("the same on every view", Q.network_guard(flat, flat, flat, cells_a, cells_b, q))
+        full = np.ones(3)
+        self.assertIn("keeps everything", Q.network_guard(full, full, full, cells_a, cells_b, q))
+        zero = np.zeros(3)
+        self.assertIn("drops everything", Q.network_guard(zero, zero, zero, cells_a, cells_b, q))
+        # a float32 sigmoid collapsed to about 1e-5 of the radius is still dropping everything
+        tiny = np.full(3, 1e-5)
+        self.assertIn("drops everything", Q.network_guard(tiny * 1.0001, tiny, tiny * 1.0002, cells_a, cells_b, q))
+        self.assertIn("changes nothing beyond the baseline",
+                      Q.network_guard(ok, ok * 0.5, ok, cells_a, cells_a, q))
+        one_cell = np.array([200.0, 200.0, 200.0])
+        self.assertIn("scans one cell per query", Q.network_guard(ok, ok * 0.5, ok, one_cell, cells_b, q))
 
 class TestConfig(unittest.TestCase):
     def test_pins_are_empty_or_current(self):
@@ -165,7 +205,24 @@ class TestFlowText(unittest.TestCase):
         for flag in ("--self-check", "--mode", "--radius-frac", "--cell-frac", "--arm", "--order-seed", "--warmup"):
             self.assertIn(flag, src)
         self.assertIn("path,step,cell,need_frac", src)
-        self.assertIn("path,arm,queries,cells_scanned,objects_tested,found,oracle_found,ns_median,ns_min", src)
+        self.assertIn("path,arm,queries,cells_scanned,objects_tested,found,oracle_found,ns_median,ns_min,reach_mean_frac,",
+                      src)
+        self.assertIn("reach_min_frac,reach_max_frac,oracle_empty", src)
+        self.assertIn("prevLast", src)  # the order rule across rounds (idea 80)
+
+    def test_flow_reads_the_tool_columns_it_is_given(self):
+        flow = RUN_FLOW.read_text(encoding="utf-8")
+        for column in ("ns_median", "cells_scanned", "found", "oracle_found", "oracle_empty", "queries"):
+            self.assertIn(f'"{column}"', flow)
+        self.assertIn('f"reach_{c}_frac"', flow)  # the three per-view reach columns
+
+    def test_no_dead_gate_wording_left(self):
+        flow = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertNotIn("PROPOSED", flow)
+        self.assertIn("BLOCKED: degenerate", flow)
+        self.assertNotIn("PASS not earned", flow)  # misses are holes: reported only, never a stop
+        self.assertNotIn("miss_floor", flow)
+        self.assertNotIn("floor_fail", flow)
 
 
 if __name__ == "__main__":

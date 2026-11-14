@@ -1,30 +1,43 @@
 {
- "_comment": "Fixed before any run: .ignore/implementation/plan_state_sort_order.md sections 2 to 4 (PROPOSED gate, owner confirmation pending). Idea 96's finished run (state.json and its input files: the merged meshes and poses) is read, never re-run; it and its code and config are pinned here. The draw: idea 112's tool (a copy of idea 97's tool with the arms changed), 512 draws per sample, 5 warm-up and 20 timed rounds, order seed 20261112; the synthetic state ids use state_seed 20261112 (plan 3.2). Every pin and tool_sha256 is empty: the flow ends INCOMPLETE until the main session fills them after the build.",
+ "_comment": "REDESIGNED 2026-11-13 (owner round 51, item 5: a reduced design of about 6 hours, plan_state_sort_order.md section 3, reduced design). Pins: idea 96 (its code, config, state.json), idea 95 (state.json, groups.csv of each mesh), idea 93 (pooled_core) are recorded by the main session; every pin here is empty, so the flow ends INCOMPLETE until they are filled. Fixed values: 9 meshes (3 per tier), 12 held-out directions at far shells 2, 4 and 8, 3 seeds, N = 64 passes per timer query, 2 warm-up and 10 timed rounds, 200 training poses per mesh at 64 rays per side. Re-audit (second): 6 shaders x 4 textures = 24 states; learned, distance and constant orders are cut into 3 depth buckets, state-sorted inside each (runs <= 3 x 24); fragment cost 256 texture taps per pixel.",
  "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
  "tool": "build-variants/x112/bin/nosp_x112_state_sort_order.exe",
  "tool_sha256": "",
- "draws": 512,
- "warmup": 5,
- "repeats": 20,
+ "draws": 64,
+ "warmup": 2,
+ "repeats": 10,
  "quick_repeats": 3,
  "order_seed": 20261112,
  "state_seed": 20261112,
  "shaders": 6,
- "textures": 32,
- "window": 0.05,
- "rays": 128,
- "train_seeds": [1337, 2024, 7],
- "quick_train_seeds": [1337],
+ "textures": 4,
+ "rays": 64,
+ "directions": 12,
+ "train_poses": 200,
+ "train_seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "quick_train_seeds": [
+  1337
+ ],
  "train": {
-  "hidden": [128, 128, 128],
+  "hidden": [
+   128,
+   128,
+   128
+  ],
   "lr": 0.001,
   "batch": 4096,
-  "epochs": 200,
-  "patience": 10,
+  "epochs": 40,
+  "patience": 5,
   "held_out": 0.1,
-  "max_rows": 20000000,
+  "max_rows": 2000000,
   "opset": 17
  },
+ "tie_max": 0.05,
+ "spearman_min": 0.5,
  "aa_half_width_max": 0.005,
  "aa_ratio_max": 0.0025,
  "renderer_required": "RTX 3080",
@@ -34,33 +47,27 @@
   "full": {
    "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
    "state_sha256": "",
-   "input_pins": {
-    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj": "",
-    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_3/poses.csv": "",
-    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj": "",
-    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_1/poses.csv": "",
-    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_2.obj": "",
-    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_2/poses.csv": "",
-    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_3.obj": "",
-    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_3/poses.csv": "",
-    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_2.obj": "",
-    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_2/poses.csv": "",
-    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_1.obj": "",
-    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_1/poses.csv": "",
-    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj": "",
-    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_3/poses.csv": "",
-    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_1.obj": "",
-    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_1/poses.csv": "",
-    "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj": "",
-    "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_2/poses.csv": ""
+   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/full",
+   "idea95_state_sha256": "",
+   "group_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_1/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_2/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_3/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_1/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_2/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_3/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_1/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_2/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_3/groups.csv": ""
    }
   },
   "quick": {
    "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
    "state_sha256": "",
-   "input_pins": {
-    "playground/_output/95_occlusion_mesh_size_tiers/quick/04_merge/quick_pair.obj": "",
-    "playground/_output/95_occlusion_mesh_size_tiers/quick/05_costs/quick_pair/poses.csv": ""
+   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/quick",
+   "idea95_state_sha256": "",
+   "group_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/quick/07_prepare/quick_pair/groups.csv": ""
    }
   }
  },
@@ -69,5 +76,7 @@
   "playground/96_occlusion_size_tiers_all_meshes/scripts/tiers_core.py": "",
   "playground/96_occlusion_size_tiers_all_meshes/configs/all_meshes.json": "",
   "playground/93_pooled_gpu_draw/scripts/pooled_core.py": ""
- }
+ },
+ "buckets": 3,
+ "taps": 256
 }

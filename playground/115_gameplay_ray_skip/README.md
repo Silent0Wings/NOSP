@@ -34,9 +34,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** PLANNED, implementation only; gate proposed; not built, not run.
+**Status:** fixed after the pre-run audit; gate declared by the owner (round 51); not built, not run.
 
-Plan: `.ignore/implementation/plan_gameplay_ray_skip.md` (section 2 holds the PROPOSED gate, not yet confirmed by the owner).
+Plan: `.ignore/implementation/plan_gameplay_ray_skip.md` (section 2 holds the declared gate).
 
 ## What it asks
 
@@ -44,7 +44,7 @@ Gameplay code asks the mesh many questions per frame: line of sight from a camer
 
 ## Files
 
-- `cpp/src/nosp_x115_gameplay_ray_skip.cpp`: the timing tool (`--self-check`, the run). It compiles idea 103's `x103_tinybvh.cpp` and idea 79's topology, groups and removal by path.
+- `cpp/src/nosp_x115_gameplay_ray_skip.cpp`: the timing tool (`--self-check`, the run). It builds the walk from `cpp/src/x115_tinybvh.cpp`, a copy of idea 103's tinybvh wrapper with a segment end (idea 103's files are not edited), and idea 79's topology, groups and removal by path. The ten trace columns are idea 103's, so its `ray_core` reads them.
 - `cpp/CMakeLists.txt`, `cpp/build_tool.bat`: standalone build into `build-variants/x115`.
 - `scripts/gameplay_ray_skip_core.py`: the gate, the arms, `split_targets` (the only random draw, seeded) and the removal rule.
 - `scripts/run_flow.py`: stages `source` (idea 103's source stage, by path), `run103`, `tool`, `targets`, `timing`, `score`, `summary`.
@@ -54,9 +54,9 @@ Gameplay code asks the mesh many questions per frame: line of sight from a camer
 
 ## Before any run
 
-1. The owner confirms the gate (multiple choice) and the baseline (closest-hit walk, or an any-hit walk as the usual engine technique for line of sight; see the plan's section 5).
+1. The gate is declared (round 51). The baseline is the closest-hit walk (kept by the owner; an any-hit walk is named as a caveat in the plan's section 5).
 2. Idea 103's full run must finish first (its `state.json` with `tree` and `train` stages is pinned here).
 3. Fill the pins and `tool_sha256`, after building the tool with `cpp/build_tool.bat`.
 4. Plug the laptop in. The tool refuses to time on battery unless `--allow-battery` is given.
 
-TODO(main session): confirm the seeds (targets 20261115, order 20261315), warmup and repeats, and that idea 96's `mesh_args` carry `--mesh <OBJ>` as idea 97's tool expects.
+The seeds (targets 20261115, order 20261315), warmup and repeats are the worker's assumptions, kept in the config; the main session confirms them at the pre-run step, with idea 96's `mesh_args` check.

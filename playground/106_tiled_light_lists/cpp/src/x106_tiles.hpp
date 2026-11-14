@@ -70,6 +70,14 @@ std::size_t CullLearned(std::span<const TileFrustum> frusta, Vec3 eye, std::span
 /// Sets mask[p] = 1 for every pair p in list[0..) and 0 elsewhere. mask holds tiles * lights bytes.
 void MarkPairs(std::span<const std::uint32_t> list, std::span<std::uint8_t> mask) noexcept;
 
+/// Number of tiles with at least one kept pair. The list is tile-major (pairs t * lights + l in increasing order, as the
+/// culls write it), so the lit tiles are the changes of t = pair / lightCount.
+[[nodiscard]] std::size_t LitTiles(std::span<const std::uint32_t> list, std::size_t lightCount) noexcept;
+
+/// FNV-1a 64-bit hash of the kept pair indices, in order. The same pairs in the same order hash alike; the flow reads it
+/// to tell when a learned list is the same on every view (the network-must-decide guard).
+[[nodiscard]] std::uint64_t ListHash(std::span<const std::uint32_t> list) noexcept;
+
 /// Pairs the exact mask keeps and the learned mask skips (the holes, reported only).
 [[nodiscard]] std::size_t CountHoles(std::span<const std::uint8_t> exact, std::span<const std::uint8_t> learned) noexcept;
 

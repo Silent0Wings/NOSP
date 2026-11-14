@@ -1,12 +1,14 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
-rem Idea 120 - a frustum test that stops early on tree nodes fully inside the view: the learned early stop against the standard
-rem hierarchical frustum walk, CPU time per view, per size tier.
+rem Idea 120 - a frustum test that stops early on tree nodes fully inside the view: the learned early stop against the exact
+rem early stop and the standard hierarchical frustum walk, CPU time per view, per size tier, with the learned walk plus its
+rem inference reported beside the gate.
 rem   run_all.bat               full run: idea 96's 9 merged meshes, all seeds, one pooled gate row per tier
 rem   run_all.bat --quick       smoke run: idea 96's quick pair, one seed, 3 timed rounds, wiring only, never a verdict
 rem   run_all.bat --list        list the stages
-rem Needs idea 96's finished runs (pinned), idea 120's tool (cpp/build_tool.bat, pinned). CPU only: no GPU or display is used.
-rem Status: PLANNED, implementation only; the gate is PROPOSED and not confirmed by the owner. Not built, not run.
+rem Needs idea 96's finished runs (pinned), idea 120's tool (cpp/build_tool.bat, pinned), AC power (the timing stage checks
+rem it: the walks are not timed on battery). CPU only: no GPU or display is used.
+rem Status: REDESIGNED 2026-11-13 (owner round 51); the gate is tagged [ambigious] [need revision] for the owner. Not built, not run.
 setlocal
 
 call "%~dp0..\_shared\env.bat"

@@ -1,6 +1,6 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
-rem Idea 117 - a learned search radius per cell for nearby-object queries (PROPOSED gate, not yet confirmed by the owner).
+rem Idea 117 - a learned search radius per cell for nearby-object queries (gate DECLARED 2026-11-13, owner round 51).
 rem   run_all.bat               full run: idea 96's 9 merged meshes, the learned radius against the exact grid query, one row per tier
 rem   run_all.bat --quick       smoke run: one mesh, one seed, 3 timed rounds, wiring only, never a verdict
 rem   run_all.bat --list        list the stages

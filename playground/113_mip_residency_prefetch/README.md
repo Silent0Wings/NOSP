@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every size tier of idea 95 (T100k: 80k to 150k triangles, T250k: 200k to 300k, T500k: 400k to 600k), on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the synchronous mip upload stall per view (the time, timed by idea 113's tool, of the mip levels the view needs that are not resident after the residency plan made from the camera path with the learned scores at the same byte budget as the baseline) / the same pooled sum for the previous-frame feedback residency (the plan made from the previous view's needed mips) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the baseline timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. Image quality and missed texels are reported only.
+> for every size tier of idea 95 (T100k: 80k to 150k triangles, T250k: 200k to 300k, T500k: 400k to 600k), on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8) visited as one ordered camera path per mesh (the greedy nearest-neighbour walk over the views' poses, from the lowest view row), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over the path's views from the third view on, excluding views where every arm uploads nothing, of the synchronous mip upload stall per view (the time, timed by idea 113's tool, of the mip levels the view needs that are not resident after the residency plan made from the two previous poses on the path with the learned scores at the same byte budget as the baseline) / the same pooled sum for the previous-frame feedback residency (the plan made from the previous view's needed mips, filled with the previous residency and then with the coarse mips, at the same byte budget) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the baseline timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; a learned arm that is degenerate on any mesh and seed (its output the same on every view, its plan keeping or dropping every entry, its plan equal to the baseline's on every view, or no needed mip missed on any view), or a byte budget that holds every mip any view needs, ends the run BLOCKED (degenerate); if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. The constant (keep the coarse mips) and distance-rule ablations, image quality and missed texels are reported only.
 
 Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
@@ -21,7 +21,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 | `median_ratio_vs_baseline` | `< 1` |
 | `ci_upper_vs_baseline` | `< 1` |
 
-Baseline: the previous-frame feedback residency at the same byte budget (the plan made from the previous view's needed mips), its synchronous upload stall timed by the same tool.
+Baseline: the previous-frame feedback residency at the same byte budget (the plan made from the previous view's needed mips, filled with the previous residency and then with the coarse mips), its synchronous upload stall timed by the same tool.
 
 Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
 
@@ -34,40 +34,38 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** PLANNED, implementation only; gate proposed; not built, not run.
+**Status:** REDESIGNED 2026-11-13 after the pre-run audit; implementation only, the gate is tagged [ambigious] [need revision] for the owner; not built, not run.
 
-Plan: `.ignore/implementation/plan_mip_residency_prefetch.md` (status PLANNED 2026-11-13; the gate in its section 2 is PROPOSED and must be confirmed by the owner before any run).
+Plan: `.ignore/implementation/plan_mip_residency_prefetch.md` (section 2 holds the redesigned gate; section 6 the audit and the fixes).
 
 ## What it asks
 
-A renderer streams texture mips on demand, and a view that needs a mip which is not resident stalls on a synchronous upload. Does a small model that reads the camera path, trained on synthetic textures and a training camera path, prefetch the mips the next view needs and cut that stall against the usual previous-frame feedback residency, at the same byte budget? Per size tier, on idea 96's 9 merged meshes, on idea 89's held-out far cap views.
+A renderer streams texture mips on demand, and a view that needs a mip which is not resident stalls on a synchronous upload. Does a small model that reads the camera path, trained on synthetic textures and a synthetic training path, prefetch the mips the next view needs and cut that stall against the usual previous-frame feedback residency, at the same byte budget? Per size tier, on idea 96's 9 merged meshes, on idea 89's held-out far cap views, visited as one ordered camera path.
 
 ## How
 
 - Idea 96's runs are read, not re-run: its inputs, its check outputs and its direction ids are used through its flow, loaded by path.
-- The texture patches and the training camera path are synthetic, generated by `split_*` functions with fixed seeds.
-- The learned arms use a one-hidden-layer model (numpy) on the pose of the previous view; the baseline plans residency from the previous view's needed mips.
-- `cpp/` builds `build-variants/x113/bin/nosp_x113_mip_residency_prefetch.exe`: a standalone timing tool. It times, per view and arm, the synchronous `glTexSubImage2D` uploads of the mips that the plan misses, followed by `glFinish`. It decides nothing.
-- The gate takes the pooled worst-seed median of learned over baseline stall with idea 93's joint CI, and the pooled A/A of the baseline timed twice.
+- The texture patches (count = triangles times 0.001) and the training camera path are synthetic, generated by `split_*` functions with fixed seeds.
+- The learned arm uses a one-hidden-layer model (numpy) on the poses of the two previous views. The baseline fills the budget from the previous view's needed mips and residency. Two ablations, a constant (keep the coarse mips) and a distance rule, are timed and reported, never gated.
+- A degenerate learned arm (the same output on every view, the plan keeping or dropping everything, the plan equal to the baseline's, or no miss) or a budget that holds every needed mip ends the run BLOCKED before any ratio is read.
+- `cpp/` builds `build-variants/x113/bin/nosp_x113_mip_residency_prefetch.exe`: a standalone timing tool. One timed sample replays a view's missing uploads 64 times (`--inner`) with `glTexSubImage2D`, then `glFinish`. It decides nothing.
+- The gate takes the pooled worst-seed median of learned over baseline stall with the joint CI, and the pooled A/A of the baseline timed twice.
 
 ## Files
 
 - `scripts/run_flow.py` - the flow (source, tool, data, train, schedule, stall, score, summary).
-- `scripts/mip_residency_prefetch_core.py` - the gate sentence, its `GateSpec`, the synthetic content, the needs, the residency plans and the model.
-- `configs/mip_residency_prefetch.json` - the settings and the pins (empty until the run is set up).
+- `scripts/mip_residency_prefetch_core.py` - the gate sentence, its `GateSpec`, the synthetic content, the ordered path, the arms' scores, the residency plans, the guard and the model.
+- `configs/mip_residency_prefetch.json` - the settings, the cost limits and the pins (empty until the run is set up).
 - `cpp/` - the tool's source, `CMakeLists.txt` and `build_tool.bat`.
-- `tests/test_mip_residency_prefetch.py` - pure tests: the gate, the spec, the synthetic content, the plans, the model, the pins and the stage list. They run no binaries.
+- `tests/test_mip_residency_prefetch.py` - pure tests: the gate, the spec, the synthetic content, the path, the plans, the guard, the model, the pins and the stage list. They run no binaries.
 - `run_all.bat` - the entry point.
 
 ## Gate
 
-Proposed in `plan_mip_residency_prefetch.md` section 2 (not yet confirmed by the owner). Summary: for every size tier, the worst-of-3-seeds pooled stall ratio of learned over baseline is below 1 with its joint 95 % bootstrap CI upper below 1; the pooled A/A control must be within 0.5 % half-width and 0.25 % of 1; image quality and missed texels are reported only.
+Redesigned in `plan_mip_residency_prefetch.md` section 2 (tagged for the owner). Summary: for every size tier, the worst-of-3-seeds pooled stall ratio of learned over baseline is below 1 with its joint 95 % bootstrap CI upper below 1; the pooled A/A control must be within 0.5 % half-width and 0.25 % of 1; a degenerate learned arm ends BLOCKED; the constant and distance-rule ablations, image quality and missed texels are reported only.
 
-## Open TODOs (main session)
+## Open items (main session)
 
-- Confirm idea 95's `poses.csv` column names (the reader expects `px,py,pz` and `fx,fy,fz`) and that the poses are indexed by view row. `scripts/run_flow.py`, `read_poses`.
-- Confirm that the shell radius is the largest of idea 96's distances. `scripts/run_flow.py`, `data_stage`.
-- Confirm idea 100's `build_tree` signature and wire the tree into the flow (not built yet; the plan reports its node count only).
-- Confirm that `PowerStatusWin.cpp` needs no `nosp_core` symbol. `cpp/CMakeLists.txt`.
-- Owner to confirm or change the gate in plan section 2 before any run.
+- The owner confirms or changes the redesigned gate (plan section 2) before any run.
 - Fill `tool_sha256` after the build, and the source pins after idea 96's run is pinned.
+- The schedule stage prints the timing estimate before any timing; a run above 5.5 hours ends BLOCKED.

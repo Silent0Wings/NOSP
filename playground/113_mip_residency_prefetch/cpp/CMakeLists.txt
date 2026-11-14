@@ -5,7 +5,7 @@
 # It is never add_subdirectory'd from the root CMakeLists.txt and never writes to build/bin. It is configured and built by
 # cpp/build_tool.bat into build-variants/x113, and links the engine's already-built raylib in place. Engine code is not
 # copied. src/tools/PowerStatusWin.cpp is compiled in place by path for the AC-power check, as idea 97 does.
-# TODO(main session): confirm PowerStatusWin.cpp needs no nosp_core.lib symbol; this project links raylib only.
+# PowerStatusWin.cpp includes only windows.h and PowerStatus.hpp (checked by the pre-run audit), so no nosp_core.lib symbol is needed.
 cmake_minimum_required(VERSION 3.25)
 project(nosp_x113_mip_residency_prefetch LANGUAGES CXX)
 

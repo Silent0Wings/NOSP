@@ -1,11 +1,12 @@
 #pragma once
 
-// Idea 110 (learned batching of tree nodes per camera region): the batch table the timed tool reads. Plan:
-// .ignore/implementation/plan_learned_node_batching.md, section 3.3. Host code only: no GL, no engine state.
+// Idea 110 (learned batching of tree nodes per camera region): the draw lists the timed tool reads. Plan:
+// .ignore/implementation/plan_learned_node_batching.md, section 3.3 (REDESIGNED 2026-11-13, second redesign). Host code only:
+// no GL, no engine state.
 //
-// The flow writes one int32 file per arm: (views, groups) row-major, value = the draw batch of that group in that view
-// (dense per view), -1 = not drawn (hidden). One draw call per batch id. BuildRuns turns one view's row into the order of
-// the drawn groups (sorted by batch id, then group index) and the runs of equal id.
+// The flow writes one int32 stream per arm and mesh. For each view, in order: ndraws, then for each draw: count (>= 1), then
+// count group indices (0..G-1). A draw is one node of the tree (or one leaf) and one material: it draws EVERY group under the
+// node with that material, hidden ones too (the wasted triangles of a coarse batch). The tool draws each draw as one call.
 
 #include <cstddef>
 #include <cstdint>
@@ -15,36 +16,34 @@
 
 namespace nosp::x110 {
 
-/// One draw call: `count` entries of the view's order array, starting at `first`, all with batch id `id`.
-struct BatchRun {
-    std::uint32_t first = 0;
+/// One draw call of a view: `count` group indices starting at `offset` in the view's member list.
+struct Draw {
+    std::uint32_t offset = 0;
     std::uint32_t count = 0;
-    std::int32_t id = -1;
 };
 
-class BatchTable {
+class DrawLists {
 public:
-    /// Reads the int32 file (views x groups, row-major). False with `error` on an open, size or value failure.
+    /// Reads the int32 stream (little endian, as numpy writes it). False with `error` on an open, size, count or value failure.
     [[nodiscard]] bool Load(const std::string& path, std::uint32_t views, std::uint32_t groups, std::string& error);
 
-    /// Takes the values directly (self-check and tests). False when the size differs or a value is below -1.
-    [[nodiscard]] bool Assign(std::uint32_t views, std::uint32_t groups, std::span<const std::int32_t> values);
+    /// Takes the stream values directly (self-check and tests). False with `error` when the stream is malformed.
+    [[nodiscard]] bool Assign(std::uint32_t views, std::uint32_t groups, std::span<const std::int32_t> stream, std::string& error);
 
-    /// Fills `order` with the drawn groups of `view` (ordered by batch id, ties by group index) and `runs` with one run per
-    /// batch id. Both vectors are cleared, not shrunk; the caller reserves `groups` entries of each before the timed loop, so
-    /// the timed loop never allocates. Returns the number of runs (the draw calls). An out-of-range view gives 0 runs.
-    std::size_t BuildRuns(std::uint32_t view, std::vector<std::uint32_t>& order, std::vector<BatchRun>& runs) const;
+    /// The draws of `view` (empty for an out-of-range view) and the group indices they draw, in draw order.
+    [[nodiscard]] std::span<const Draw> Draws(std::uint32_t view) const;
+    [[nodiscard]] std::span<const std::uint32_t> Members(std::uint32_t view) const;
 
-    /// Sum of `triangles[g]` over the drawn groups of `view`. `triangles` must hold one entry per group; otherwise 0.
-    [[nodiscard]] std::uint64_t KeptTriangles(std::uint32_t view, std::span<const std::uint32_t> triangles) const;
-
-    [[nodiscard]] std::uint32_t Views() const noexcept { return views_; }
+    [[nodiscard]] std::uint32_t Views() const noexcept { return static_cast<std::uint32_t>(views_.size()); }
     [[nodiscard]] std::uint32_t Groups() const noexcept { return groups_; }
 
 private:
-    std::uint32_t views_ = 0;
+    struct View {
+        std::vector<Draw> draws;
+        std::vector<std::uint32_t> members;
+    };
     std::uint32_t groups_ = 0;
-    std::vector<std::int32_t> ids_;
+    std::vector<View> views_;
 };
 
 }  // namespace nosp::x110

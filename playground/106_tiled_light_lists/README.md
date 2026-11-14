@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the CPU time per view of the tiled light list build (for each of the 256 screen tiles of 64 px on the 1024 x 1024 image, the learned list: the lights with keep_prob at or above tau tested exactly against the tile's frustum) / the same build by the exact per-tile frustum test of every light (the usual tiled light culling pass, on the same tile frusta) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the exact baseline timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. Holes (lights the exact test keeps that the learned list skips) are reported only, as image quality.
+> for every size tier of idea 95 (T100k, T250k, T500k), on each of idea 96's 9 merged meshes, each with its own synthetic light set (128 point lights in a ball of the mesh's extent around its rig centre, drawn by a fixed seed) and its own networks (one per seed, trained on that mesh's synthetic views on its own far shells), on that mesh's held-out far cap views (idea 96's cap_far_rows, from idea 95's poses), where each view moves the light ball by a seeded offset within half the mesh's extent, so the lit tiles vary across the screen, taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the CPU time per view of the tiled light list build (for each of the 256 screen tiles of 64 px on the 1024 x 1024 image, the learned list: the lights with keep_prob at or above the mesh's calibrated tau tested exactly against the tile's frustum) / the same build by the exact per-tile frustum test of every light (the usual tiled light culling pass, on the same tile frusta) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the exact baseline timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. A run is BLOCKED, never a verdict, when on any mesh and seed the learned list is the same on every held-out view, keeps or drops every pair on every view, or skips no pair on any view, or when the exact list keeps less than 0.1 % or more than 50 % of the pairs on average. A PASS is recorded unearned when a tier's constant list or distance-rule list, each calibrated the same way, is at least as fast as the learned list. The holes (lights the exact test keeps that the learned list skips), the lit tiles and the exact kept share per shell are reported only, never gated.
 
 Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
@@ -21,7 +21,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 | `median_ratio_vs_full` | `< 1` |
 | `ci_upper_vs_full` | `< 1` |
 
-Baseline: the exact per-tile frustum test of every light (the usual tiled light culling pass, CPU, single thread), on the same tile frusta and the same held-out views.
+Baseline: the exact per-tile frustum test of every light (the usual tiled light culling pass, CPU, single thread), on the same tile frusta and the same held-out views of each mesh.
 
 Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
 
@@ -34,9 +34,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** PLANNED, implementation only; gate proposed; not built, not run.
+**Status:** REDESIGNED 2026-11-13 (owner round 51), implementation only; the gate is tagged [ambigious] [need revision] and is not yet confirmed by the owner. Nothing here has been compiled, trained, timed or run.
 
-The gate is PROPOSED 2026-11-13 and must be confirmed by the owner before any run (`.ignore/implementation/plan_tiled_light_lists.md`, section 2). Nothing here has been compiled, trained, timed or tested by a run.
+The gate is in `.ignore/implementation/plan_tiled_light_lists.md`, section 2. The card above is generated from the catalog and still shows the earlier proposal until the main session regenerates it.
 
 ## What it asks
 
@@ -44,24 +44,25 @@ Tiled and clustered shading test every light against every screen tile to build 
 
 ## How
 
-- A synthetic light set (fixed seed, shared by all meshes) and synthetic training views (fixed seeds) give the labels: the exact per-tile lists, written by the tool in `--mode labels`.
-- One small MLP per seed (torch, CPU) predicts the keep probability of each light for each tile; a threshold tau per seed is calibrated on separate calibration views, dropping at most 0.1 % of the visible pairs.
-- The tool (`cpp/`, `build-variants/x106`) times, per held-out view, the exact baseline, its A/A twin, and the learned list per seed. The frusta are built outside the timed part. Round order follows idea 80's rule.
+- Each mesh has its own synthetic light set, drawn in the mesh's extent around its rig centre (fixed seed), and its own views on its far shells. The labels are the exact per-tile lists, written by the tool in `--mode labels`.
+- One small MLP per mesh and seed (torch, CPU) predicts the keep probability of each light for each tile. A threshold tau per mesh and arm is calibrated on that mesh's calibration views, dropping at most 0.1 % of the visible pairs.
+- Two ablations are reported, never gated: a constant list (the training label share per pair) and a distance rule (1 - d / dmax), both calibrated the same way.
+- The tool (`cpp/`, `build-variants/x106`) times, per held-out view, the exact baseline, its A/A twin, and each learned arm. The frusta are built outside the timed part. Round order follows idea 80's rule.
+- The flow refuses to give a verdict (BLOCKED) when, on any mesh and seed, the learned list is the same on every view, keeps or drops every pair on every view, or skips no pair; and when the exact list keeps less than 0.1 % or more than 50 % of the pairs on average.
 - Idea 93's pooled statistic and joint whole-direction CI decide each tier, with a pooled A/A control of the baseline.
 
 ## Files
 
-- `scripts/run_flow.py` - the flow (source, tool, labels, train, calibrate, probs, time, score, summary).
-- `scripts/tiled_light_lists_core.py` - the gate sentence, its `GateSpec`, the scene and camera generators, the tile grid, the network features, the threshold rule and a numpy reference of the tile test.
-- `cpp/` - the tool (`x106_tiles` culling, the timing and the outputs) and `build_tool.bat`.
+- `scripts/run_flow.py` - the flow (source, scene, tool, labels, train, calibrate, probs, time, score, summary).
+- `scripts/tiled_light_lists_core.py` - the gate sentence, its `GateSpec`, the per-mesh scene generators, the tile grid, the network features, the threshold rule, the ablation tables, the tool's CSV reader and checks, and the guard.
+- `cpp/` - the tool (`x106_tiles` culling and list hash, the timing and the outputs) and `build_tool.bat`.
 - `configs/tiled_light_lists.json` - the settings and the pins (all empty until the main session fills them).
-- `tests/test_tiled_light_lists.py` - the gate, the config, the tile grid, the scene generators, the threshold rule and the stage list. They run no binaries.
+- `tests/test_tiled_light_lists.py` - the gate, the config, the tile grid, the scene generators, the ablations, the reader, the guard and the stage list. They run no binaries and no training.
 - `run_all.bat` - the entry point.
 
 ## Open items (TODO main session)
 
-- Pins: the tool's sha256 after its build, idea 96's code, config, state and input files.
-- Held-out camera rows: convert idea 96's poses at `cap_far_rows` to the camera CSV (`run_flow._held_out_cameras`).
-- Scene scale: the lights use a unit region around the origin; confirm the meshes are normalised that way.
-- Idea 93's `mesh_sums` and idea 92's `G.net_arm` naming must match the arm names used here (`full`, `full_b`, `net_seedS`).
-- Torch is imported in the training stages only; check it is in the flow's Python environment.
+- Pins: the tool's sha256 after its build, idea 96's code, config, state and inputs, and `mesh_pins` (each mesh's poses CSV and merged OBJ, both full and quick).
+- Regenerate the card above from the catalog once the owner has answered the gate question.
+- Check that torch is in the flow's Python environment.
+- Build the tool with `cpp/build_tool.bat` (not done here; the GL 3.3 renderer string is the only GPU use).

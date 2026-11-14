@@ -7,6 +7,14 @@
 //       [--warmup W] [--repeats R] [--walks K] [--order-seed S]
 //   KIND is hier (the baseline), exact (the exact early stop) or learned:PROBSNAME:TAUHI (the learned early stop).
 // Output: PREFIX_walk.csv (plan section 3.5). Exit codes: 0 ok, 1 error, 2 usage.
+// The header writes "# power,ac|battery|unknown" (the host's AC line state, read once before the timed loops).
+
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
 #include "x120_io.hpp"
 #include "x120_walk.hpp"
@@ -151,6 +159,18 @@ Frustum LoadFrustum(const float* p) {
     return f;
 }
 
+// The host's AC line state. "unknown" off Windows or when the call fails.
+std::string PowerLine() {
+#ifdef _WIN32
+    SYSTEM_POWER_STATUS status{};
+    if (GetSystemPowerStatus(&status)) {
+        if (status.ACLineStatus == 1) return "ac";
+        if (status.ACLineStatus == 0) return "battery";
+    }
+#endif
+    return "unknown";
+}
+
 // The walk on a three-node tree, by hand: root 0 (intersects the plane z >= 0), leaf 1 (z in [1, 2], inside), leaf 2
 // (z in [-2, -1], outside). The other five planes contain everything. Expected counts are the ones plan section 3.3 gives.
 int RunSelfCheck() {
@@ -170,19 +190,25 @@ int RunSelfCheck() {
     FrustumWalker walker(tree, 2);
     std::uint8_t kept[2] = {0, 0};
     bool ok = true;
-    auto expect = [&](const char* what, WalkCounts c, std::uint64_t box, std::uint64_t acc, std::uint8_t k0,
-                      std::uint8_t k1) {
-        const bool good = c.box_tests == box && c.accepted == acc && kept[0] == k0 && kept[1] == k1;
+    // Every walk starts from a cleared kept array (ClearKept), as the tool's counting walks do.
+    auto expect = [&](const char* what, WalkCounts c, std::uint64_t box, std::uint64_t acc, std::uint64_t prob_acc,
+                      std::uint8_t k0, std::uint8_t k1) {
+        const bool good = c.box_tests == box && c.accepted == acc && c.prob_accepts == prob_acc && kept[0] == k0 &&
+                          kept[1] == k1;
         if (!good) {
-            std::fprintf(stderr, "self-check %s: box %llu accepted %llu kept %u %u\n", what,
+            std::fprintf(stderr, "self-check %s: box %llu accepted %llu prob %llu kept %u %u\n", what,
                          static_cast<unsigned long long>(c.box_tests), static_cast<unsigned long long>(c.accepted),
-                         static_cast<unsigned>(kept[0]), static_cast<unsigned>(kept[1]));
+                         static_cast<unsigned long long>(c.prob_accepts), static_cast<unsigned>(kept[0]),
+                         static_cast<unsigned>(kept[1]));
         }
         ok = ok && good;
     };
-    expect("hier", walker.Walk(f, false, nullptr, 0.0f, kept), 3, 0, 1, 0);
-    expect("exact", walker.Walk(f, true, nullptr, 0.0f, kept), 3, 1, 1, 0);
-    expect("learned", walker.Walk(f, true, prob, 0.5f, kept), 0, 1, 1, 1);
+    walker.ClearKept(kept);
+    expect("hier", walker.Walk(f, false, nullptr, 0.0f, kept), 3, 0, 0, 1, 0);
+    walker.ClearKept(kept);
+    expect("exact", walker.Walk(f, true, nullptr, 0.0f, kept), 3, 1, 0, 1, 0);
+    walker.ClearKept(kept);
+    expect("learned", walker.Walk(f, true, prob, 0.5f, kept), 0, 1, 1, 1, 1);
     const bool classes = ClassifyBox(f, &bmin[3], &bmax[3]) == BoxClass::Inside &&
                          ClassifyBox(f, &bmin[6], &bmax[6]) == BoxClass::Outside &&
                          ClassifyBox(f, &bmin[0], &bmax[0]) == BoxClass::Intersect;
@@ -243,6 +269,8 @@ int RunTiming(const Options& o) {
     std::vector<std::size_t> order(arms.size());
     std::vector<WalkCounts> counts(arms.size());
     std::uint64_t sink = 0;  // read at the end, so the timed walks cannot be optimised away
+    const std::string power = PowerLine();
+    if (power != "ac") std::printf("  power state %s; the flow requires ac\n", power.c_str());
 
     const std::string path = o.out + "_walk.csv";
     std::ofstream csv(path);
@@ -258,24 +286,37 @@ int RunTiming(const Options& o) {
         << "# nodes," << nodes << "\n"
         << "# groups," << tree.groups << "\n"
         << "# views," << views << "\n"
-        << "# power,unchecked (CPU only; see plan section 3.5)\n"
-        << "view,arm,box_tests,accepted_nodes,kept_groups,extra_groups,missed_groups,cpu_ns_median,cpu_ns_min\n";
+        << "# power," << power << "\n"
+        << "view,arm,box_tests,accepted_nodes,prob_accepts,kept_groups,extra_groups,missed_groups,cpu_ns_median,"
+           "cpu_ns_min\n";
 
     const int total = o.warmup + o.repeats;
+    std::size_t prev_last = arms.size();  // the arm that ran last in the previous repeat; none before the first
     for (std::size_t v = 0; v < views; ++v) {
         const Frustum f = LoadFrustum(planes.data() + 24 * v);
         // The reference: the baseline walk, untimed, against which the arms' kept groups are counted.
+        walker.ClearKept(ref.data());
         walker.Walk(f, false, nullptr, 0.0f, ref.data());
         for (auto& s : samples) s.assign(static_cast<std::size_t>(o.repeats), 0.0);
+        // The kept array is cleared once here, outside the timing; the timed walks only write 1s into it.
+        walker.ClearKept(kept.data());
         for (int rep = 0; rep < total; ++rep) {
-            // Order rule: a seeded Fisher-Yates shuffle of the arms for every (view, repeat), so no arm always runs first.
-            for (std::size_t a = 0; a < arms.size(); ++a) order[a] = a;
-            std::uint64_t state = SplitMix(o.order_seed ^ (static_cast<std::uint64_t>(v) * 1000003ull +
-                                                             static_cast<std::uint64_t>(rep)));
-            for (std::size_t i = arms.size(); i > 1; --i) {
-                state = SplitMix(state);
-                std::swap(order[i - 1], order[state % i]);
+            // Order rule (idea 80's): a seeded Fisher-Yates shuffle of the arms per (view, repeat). A shuffle whose first
+            // arm is the arm that ran last before it is drawn again, so no arm runs twice in a row, across repeats and
+            // views too. Every draw comes from SplitMix, so the order is the same on every platform.
+            std::uint64_t base = SplitMix(o.order_seed ^ (static_cast<std::uint64_t>(v) * 1000003ull +
+                                                            static_cast<std::uint64_t>(rep)));
+            for (;;) {
+                for (std::size_t a = 0; a < arms.size(); ++a) order[a] = a;
+                std::uint64_t state = base;
+                for (std::size_t i = arms.size(); i > 1; --i) {
+                    state = SplitMix(state);
+                    std::swap(order[i - 1], order[state % i]);
+                }
+                if (arms.size() < 2 || prev_last >= arms.size() || order[0] != prev_last) break;
+                base = SplitMix(base);
             }
+            prev_last = order[arms.size() - 1];
             for (std::size_t idx : order) {
                 const Arm& arm = arms[idx];
                 const bool exact = arm.kind != ArmKind::Hier;
@@ -291,11 +332,12 @@ int RunTiming(const Options& o) {
                 }
             }
         }
-        // Counts and correctness: one untimed walk per arm. Extra groups are kept but not in the reference (overdraw);
-        // missed groups are in the reference but not kept (a correctness failure, expected 0 for every arm).
+        // Counts and correctness: one untimed walk per arm from a cleared kept array. Extra groups are kept but not in the
+        // reference (overdraw); missed groups are in the reference but not kept (a correctness failure, expected 0).
         for (std::size_t a = 0; a < arms.size(); ++a) {
             const Arm& arm = arms[a];
             const float* prob = arm.kind == ArmKind::Learned ? probs[arm.probs].values.data() + v * nodes : nullptr;
+            walker.ClearKept(kept.data());
             counts[a] = walker.Walk(f, arm.kind != ArmKind::Hier, prob, arm.tau, kept.data());
             std::uint64_t kept_n = 0, extra = 0, missed = 0;
             for (std::size_t g = 0; g < tree.groups; ++g) {
@@ -309,8 +351,9 @@ int RunTiming(const Options& o) {
                                             : (s.size() % 2 == 1 ? s[s.size() / 2]
                                                                  : 0.5 * (s[s.size() / 2 - 1] + s[s.size() / 2]));
             const double minimum = s.empty() ? 0.0 : s.front();
-            csv << v << ',' << arm.name << ',' << counts[a].box_tests << ',' << counts[a].accepted << ',' << kept_n << ','
-                << extra << ',' << missed << ',' << median << ',' << minimum << '\n';
+            csv << v << ',' << arm.name << ',' << counts[a].box_tests << ',' << counts[a].accepted << ','
+                << counts[a].prob_accepts << ',' << kept_n << ',' << extra << ',' << missed << ',' << median << ','
+                << minimum << '\n';
         }
         if (v % 64 == 0) std::printf("  view %zu of %zu\n", v, views);
     }

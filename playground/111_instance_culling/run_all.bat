@@ -1,10 +1,11 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
-rem Idea 111 - per-instance culling of many copies of one mesh (extends idea 37). DRAFT: the gate is PROPOSED, not confirmed.
+rem Idea 111 - per-instance culling of many copies of one mesh (extends idea 37). REDESIGNED 2026-11-13: the gate is tagged
+rem [ambigious] [need revision]; the owner confirms it before any run. Only the CPU cull pass is timed.
 rem   run_all.bat               full run: idea 96's 9 merged meshes, the network's keep rule against the sphere test, one row per tier
 rem   run_all.bat --quick       smoke run: idea 96's quick pair, one seed, 3 timed rounds, wiring only, never a verdict
 rem   run_all.bat --list        list the stages
-rem Needs idea 96's finished runs (pinned), idea 111's tool (cpp/build_tool.bat, pinned), the trained networks (not wired yet),
+rem Needs idea 96's finished runs (pinned), idea 111's tool (cpp/build_tool.bat, pinned), the trained networks (idea 100 trainer, per mesh and seed),
 rem and the RTX 3080 laptop on AC power.
 setlocal
 

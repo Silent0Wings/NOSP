@@ -2,7 +2,7 @@
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
 rem Idea 119 - learned reflection probe choice per region from the camera position: one probe sample per fragment against
 rem   the nearest-containing-probe blend, on idea 96's 9 merged meshes, one pooled gate row per tier.
-rem   run_all.bat               full run (PROPOSED gate, not yet confirmed by the owner: no verdict is read as final)
+rem   run_all.bat               full run (REDESIGNED gate, tagged [ambigious] [need revision]: the owner reads it before any run)
 rem   run_all.bat --quick       smoke run: idea 96's quick pair, one seed, 3 timed rounds, wiring only, never a verdict
 rem   run_all.bat --list        list the stages
 rem Needs idea 96's finished runs (pinned), idea 119's tool (cpp/build_tool.bat, pinned), torch and onnxruntime, and the RTX

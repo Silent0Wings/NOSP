@@ -6,16 +6,16 @@
 //   nosp_x113_mip_residency_prefetch --self-check
 //   nosp_x113_mip_residency_prefetch --view-rows FILE --textures N --mips M --base-side S --arm NAME=UPLOADS.csv
 //                        [--arm NAME=UPLOADS.csv ...] --out PREFIX [--width 1024] [--height 1024]
-//                        --warmup W --repeats R --order-seed S [--allow-battery]
+//                        --warmup W --repeats R [--inner 64] --order-seed S [--allow-battery]
 //
 // UPLOADS.csv: a header line "view,tex,mip,side", then one row per mip upload that the arm's residency plan misses for
 // that view. An upload is side*side*4 bytes (RGBA8). The tool decides nothing: it times the uploads each arm asks for.
 // --view-rows lists the view numbers in replay order, one per line; a view with no rows is timed as an empty pass.
 //
-// Writes PREFIX_stall.csv (columns view,arm,uploads,bytes,stall_ns_median,stall_ns_min). Per view and arm, stall_ns is the
-// steady_clock time of that view's uploads followed by glFinish, one sample per timed round. stall_ns_median is the upper
-// middle sample for an even count. Exit codes: 0 ok, 1 write failure, 2 usage or input error, 3 not on AC power without
-// --allow-battery.
+// Writes PREFIX_stall.csv (columns view,arm,uploads,bytes,stall_ns_median,stall_ns_min). One timed sample is one view's
+// upload list replayed --inner times (at least 64, so a sample is long enough to time) followed by one glFinish; stall_ns is
+// the steady_clock time of that sample, one per timed round. stall_ns_median is the upper middle sample for an even count.
+// Exit codes: 0 ok, 1 write failure, 2 usage or input error, 3 not on AC power without --allow-battery.
 //
 // Round order: idea 80's rule, one std::mt19937 stream seeded by --order-seed, redrawn until no arm is timed twice in a row,
 // including across rounds. Warm-up rounds are timed and discarded.
@@ -72,6 +72,7 @@ constexpr unsigned int kGlUnsignedByte = 0x1401;
 constexpr unsigned int kGlVendor = 0x1F00;
 constexpr unsigned int kGlRenderer = 0x1F01;
 constexpr std::uint64_t kBytesPerTexel = 4;
+constexpr std::uint32_t kMinInner = 64; // replays per timed sample: a sample must be long enough to time
 
 struct Upload {
     std::uint32_t tex = 0;
@@ -98,6 +99,7 @@ struct Args {
     std::uint32_t height = 1024;
     std::uint32_t warmup = 5;
     std::uint32_t repeats = 20;
+    std::uint32_t inner = kMinInner;
     std::uint32_t orderSeed = 0;
 };
 
@@ -106,7 +108,7 @@ void PrintUsage() {
                  "usage: nosp_x113_mip_residency_prefetch --self-check\n"
                  "       nosp_x113_mip_residency_prefetch --view-rows FILE --textures N --mips M --base-side S\n"
                  "                 --arm NAME=UPLOADS.csv [--arm ...] --out PREFIX [--width 1024] [--height 1024]\n"
-                 "                 --warmup W --repeats R --order-seed S [--allow-battery]\n"
+                 "                 --warmup W --repeats R [--inner 64] --order-seed S [--allow-battery]\n"
                  "exit codes: 0 ok, 1 write failure, 2 usage or input error, 3 not on AC power without --allow-battery\n");
 }
 
@@ -315,7 +317,7 @@ bool ParseArgs(int argc, char** argv, Args& a, std::string& error) {
             }
             a.arms.emplace_back(value.substr(0, eq), value.substr(eq + 1));
         } else if (arg == "--textures" || arg == "--mips" || arg == "--base-side" || arg == "--width" || arg == "--height" ||
-                   arg == "--warmup" || arg == "--repeats" || arg == "--order-seed") {
+                   arg == "--warmup" || arg == "--repeats" || arg == "--inner" || arg == "--order-seed") {
             if (!ToU32(value, n)) {
                 error = arg + " wants a whole number";
                 return false;
@@ -327,6 +329,7 @@ bool ParseArgs(int argc, char** argv, Args& a, std::string& error) {
             else if (arg == "--height") a.height = n;
             else if (arg == "--warmup") a.warmup = n;
             else if (arg == "--repeats") a.repeats = n;
+            else if (arg == "--inner") a.inner = n;
             else {
                 a.orderSeed = n;
                 a.haveSeed = true;
@@ -351,6 +354,10 @@ bool ParseArgs(int argc, char** argv, Args& a, std::string& error) {
     }
     if (a.repeats == 0 || a.width == 0 || a.height == 0) {
         error = "--repeats, --width and --height must be positive";
+        return false;
+    }
+    if (a.inner < kMinInner) {
+        error = "--inner must be at least 64 (one timed sample replays the uploads that many times)";
         return false;
     }
     if (!a.haveSeed) {
@@ -437,10 +444,12 @@ int RunTool(const Args& a) {
             const Arm& arm = arms[k];
             for (std::size_t v = 0; v < views.size(); ++v) {
                 const auto t0 = std::chrono::steady_clock::now();
-                for (const Upload& u : arm.perView[v]) {
-                    glBindTexture(kGlTexture2D, ids[u.tex]);
-                    glTexSubImage2D(kGlTexture2D, static_cast<int>(u.mip), 0, 0, static_cast<int>(u.side),
-                                    static_cast<int>(u.side), kGlRgba, kGlUnsignedByte, host.data());
+                for (std::uint32_t rep = 0; rep < a.inner; ++rep) {
+                    for (const Upload& u : arm.perView[v]) {
+                        glBindTexture(kGlTexture2D, ids[u.tex]);
+                        glTexSubImage2D(kGlTexture2D, static_cast<int>(u.mip), 0, 0, static_cast<int>(u.side),
+                                        static_cast<int>(u.side), kGlRgba, kGlUnsignedByte, host.data());
+                    }
                 }
                 glFinish();
                 const auto t1 = std::chrono::steady_clock::now();
@@ -469,7 +478,8 @@ int RunTool(const Args& a) {
     std::snprintf(buf, sizeof buf, "# power_start=%d\n# power_end=%d\n# allow_battery=%d\n", powerStart, powerEnd,
                   a.allowBattery ? 1 : 0);
     csv += buf;
-    std::snprintf(buf, sizeof buf, "# order_seed=%u\n# warmup=%u\n# repeats=%u\n", a.orderSeed, a.warmup, a.repeats);
+    std::snprintf(buf, sizeof buf, "# order_seed=%u\n# warmup=%u\n# repeats=%u\n# inner=%u\n", a.orderSeed, a.warmup,
+                  a.repeats, a.inner);
     csv += buf;
     std::snprintf(buf, sizeof buf, "# width=%u\n# height=%u\n# textures=%u\n# mips=%u\n# base_side=%u\n", a.width, a.height,
                   a.textures, a.mips, a.baseSide);

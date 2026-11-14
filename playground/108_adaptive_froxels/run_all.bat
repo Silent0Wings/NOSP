@@ -1,7 +1,7 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
 rem Idea 108 - adaptive froxel resolution per region from the camera position: the learned per-region froxel levels against
-rem the fixed 160 x 90 x 64 grid, on idea 96's 9 merged meshes, per size tier. The gate is PROPOSED (not yet confirmed).
+rem the fixed 160 x 90 x 64 grid, on idea 96's 9 merged meshes, per size tier. The gate is REDESIGNED 2026-11-13 ([ambigious] [need revision]; the owner confirms it).
 rem   run_all.bat               full run: idea 96's 9 merged meshes, all 3 seeds, one pooled gate row per tier
 rem   run_all.bat --quick       smoke run: idea 96's quick pair, one seed, 3 timed rounds, wiring only, never a verdict
 rem   run_all.bat --list        list the stages
