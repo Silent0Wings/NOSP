@@ -8,27 +8,27 @@
   "key_metrics": {
     "median_ratio_vs_distance_T100k": 1.0,
     "ci_upper_vs_distance_T100k": 1.0,
-    "aa_pooled_ratio_T100k": 1.000049469,
-    "aa_pooled_half_width_T100k": 0.000517502,
-    "median_ratio_vs_distance_T250k": 0.985688019,
+    "aa_pooled_ratio_T100k": 0.999941635,
+    "aa_pooled_half_width_T100k": 0.000531277,
+    "median_ratio_vs_distance_T250k": 0.985406046,
     "ci_upper_vs_distance_T250k": 1.0,
-    "aa_pooled_ratio_T250k": 1.00044676,
-    "aa_pooled_half_width_T250k": 0.000643498,
+    "aa_pooled_ratio_T250k": 0.99958037,
+    "aa_pooled_half_width_T250k": 0.000589086,
     "median_ratio_vs_distance_T500k": 1.0,
     "ci_upper_vs_distance_T500k": 1.0,
-    "aa_pooled_ratio_T500k": 1.000188422,
-    "aa_pooled_half_width_T500k": 0.000537825
+    "aa_pooled_ratio_T500k": 0.99979263,
+    "aa_pooled_half_width_T500k": 0.000457097
   },
   "mode": "full",
   "dataset": null,
   "report": "10_summary/gate_summary.md",
   "detail": "every tier must satisfy median_ratio_vs_distance < 1 and ci_upper_vs_distance < 1: 0/3 pass; Gate declared 2026-11-13 by the owner in the goal (round 50), before any run (plan_occlusion_node_lod.md section 2)",
-  "finished_utc": "2026-11-13T21:03:58+00:00",
+  "finished_utc": "2026-11-14T10:28:53+00:00",
   "provenance": {
     "flow_sha256": "db266028eae3c8a3840ab465d2b40632f5b3c6681533bac0707582cc6268d061",
     "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {},
-    "git_commit": "5bdaf1a0d897cc1c614fad53975c75e97318d10f",
+    "git_commit": "4694371233c7392940699cd26d877c4b842e6f05",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -74,43 +74,43 @@
     "stages": [
       {
         "name": "source",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
         "finished_utc": "2026-11-13T18:43:48+00:00"
       },
       {
         "name": "tool",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
         "finished_utc": "2026-11-13T18:43:48+00:00"
       },
       {
         "name": "tree",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
         "finished_utc": "2026-11-13T18:43:49+00:00"
       },
       {
         "name": "labels",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
         "finished_utc": "2026-11-13T18:46:16+00:00"
       },
       {
         "name": "distance",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
         "finished_utc": "2026-11-13T18:54:52+00:00"
       },
       {
         "name": "train",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
         "finished_utc": "2026-11-13T20:32:34+00:00"
       },
       {
         "name": "levels",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
         "finished_utc": "2026-11-13T20:32:45+00:00"
       },
@@ -118,19 +118,19 @@
         "name": "draw",
         "status": "ran",
         "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
-        "finished_utc": "2026-11-13T21:03:51+00:00"
+        "finished_utc": "2026-11-14T10:28:44+00:00"
       },
       {
         "name": "score",
         "status": "ran",
         "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
-        "finished_utc": "2026-11-13T21:03:51+00:00"
+        "finished_utc": "2026-11-14T10:28:44+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
         "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
-        "finished_utc": "2026-11-13T21:03:51+00:00"
+        "finished_utc": "2026-11-14T10:28:44+00:00"
       }
     ],
     "gate_spec": {

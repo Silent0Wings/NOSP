@@ -4,7 +4,7 @@
 
 **Abstract:** Level of detail usually follows distance only. Hidden or grazing parts of a mesh can take a coarse version too. A network reads the camera position and picks a level per tree node; the frame must keep its image quality.
 
-**Current status:** **FAIL** (0/3 units, full run 2026-11-13).
+**Current status:** **FAIL** (0/3 units, full run 2026-11-14).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the distance-only level rule fitted on the training views, drawn in the same rounds on the same cap views (the full mesh's GPU draw time is the reported full arm, not the gate's denominator).
 
-Note: Declared by the owner in the goal of 2026-11-13 (owner_decisions.md, round 50) before any run. Full run 2026-11-13 FAIL, 0/3 tiers: pooled learned levels / fitted distance rule 1.0000 (CI upper 1.0000) at T100k, 0.9857 (CI 0.9642-1.0000) at T250k, 1.0000 (1.0000) at T500k; pooled A/A 1.0000-1.0004, half-width 0.05-0.06 % (hardware record INVALID: foreign load up to 14 % from an IDE installer during samples 51-52 and 63; kept as FAIL because the ratios are exact ties and the A/A holds, as for idea 99). The network decided at the root only (the walk visited 1.0-1.1 nodes per view): one level for the whole mesh per view, the same draw as the distance rule on 87-100 % of views. Per mesh, worst seed 0.94-1.11. Both level-of-detail arms draw at 34-45 % of the full mesh's time (reported). The network did decide something (level shares differ from the distance rule) but never per node, so the idea's claim (a level per node) was not tested.
+Note: Declared by the owner in the goal of 2026-11-13 (owner_decisions.md, round 50) before any run. Full run 2026-11-13 FAIL, 0/3 tiers: pooled learned levels / fitted distance rule 1.0000 (CI upper 1.0000) at T100k, 0.9857 (CI 0.9642-1.0000) at T250k, 1.0000 (1.0000) at T500k; pooled A/A 1.0000-1.0004, half-width 0.05-0.06 % (hardware record INVALID: foreign load up to 14 % from an IDE installer during samples 51-52 and 63; kept as FAIL because the ratios are exact ties and the A/A holds, as for idea 99). The network decided at the root only (the walk visited 1.0-1.1 nodes per view): one level for the whole mesh per view, the same draw as the distance rule on 87-100 % of views. Per mesh, worst seed 0.94-1.11. Both level-of-detail arms draw at 34-45 % of the full mesh's time (reported). The network did decide something (level shares differ from the distance rule) but never per node, so the idea's claim (a level per node) was not tested. Re-time 2 (2026-11-14, draw stage, one clean chain): FAIL again, pooled learned / distance 1.0000 (CI upper 1.0000) at T100k, 0.9854 (1.0000) at T250k, 1.0000 (1.0000) at T500k; pooled A/A 0.9996-0.9999, half-width 0.046-0.059 %. Hardware record INVALID again: the foreign load was this session's own git commits (about 110 % of a core at 5 samples) and its read-only/coding agents during the timing (owner rule broken by the main session, not by the run). The verdict stays FAIL with an INVALID record; a third quiet re-time is queued after idea 104, with no commits or agents during the timing.
 
 - **Folder:** [`playground/102_occlusion_node_lod/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

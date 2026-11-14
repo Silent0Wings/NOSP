@@ -3786,7 +3786,7 @@
               "nodes": "2743",
               "arms": "4",
               "views": "108",
-              "seconds": "67.424"
+              "seconds": "68.803"
             },
             "views": 108
           },
@@ -3814,7 +3814,7 @@
               "nodes": "2927",
               "arms": "4",
               "views": "108",
-              "seconds": "87.935"
+              "seconds": "87.030"
             },
             "views": 108
           },
@@ -3842,7 +3842,7 @@
               "nodes": "3803",
               "arms": "4",
               "views": "108",
-              "seconds": "136.813"
+              "seconds": "134.611"
             },
             "views": 108
           },
@@ -3870,7 +3870,7 @@
               "nodes": "6353",
               "arms": "4",
               "views": "108",
-              "seconds": "165.874"
+              "seconds": "163.440"
             },
             "views": 108
           },
@@ -3898,7 +3898,7 @@
               "nodes": "6567",
               "arms": "4",
               "views": "108",
-              "seconds": "177.729"
+              "seconds": "175.836"
             },
             "views": 108
           },
@@ -3926,7 +3926,7 @@
               "nodes": "6629",
               "arms": "4",
               "views": "108",
-              "seconds": "181.434"
+              "seconds": "179.233"
             },
             "views": 108
           },
@@ -3954,7 +3954,7 @@
               "nodes": "12615",
               "arms": "4",
               "views": "108",
-              "seconds": "317.992"
+              "seconds": "314.853"
             },
             "views": 108
           },
@@ -3982,7 +3982,7 @@
               "nodes": "12635",
               "arms": "4",
               "views": "108",
-              "seconds": "341.990"
+              "seconds": "331.752"
             },
             "views": 108
           },
@@ -4010,16 +4010,16 @@
               "nodes": "13777",
               "arms": "4",
               "views": "108",
-              "seconds": "357.658"
+              "seconds": "357.181"
             },
             "views": 108
           }
         }
       },
-      "seconds": 1865.8,
+      "seconds": 1839.7,
       "metrics": {},
       "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
-      "finished_utc": "2026-11-13T21:03:51+00:00",
+      "finished_utc": "2026-11-14T10:28:44+00:00",
       "binaries": [
         {
           "path": "build-variants/x102/bin/nosp_x102_node_lod.exe",
@@ -4032,23 +4032,23 @@
       "outputs": {
         "tier_scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\102_occlusion_node_lod\\full\\09_score\\scores.json"
       },
-      "seconds": 0.1,
+      "seconds": 0.2,
       "metrics": {
         "median_ratio_vs_distance_T100k": 1.0,
         "ci_upper_vs_distance_T100k": 1.0,
-        "aa_pooled_ratio_T100k": 1.000049469,
-        "aa_pooled_half_width_T100k": 0.000517502,
-        "median_ratio_vs_distance_T250k": 0.985688019,
+        "aa_pooled_ratio_T100k": 0.999941635,
+        "aa_pooled_half_width_T100k": 0.000531277,
+        "median_ratio_vs_distance_T250k": 0.985406046,
         "ci_upper_vs_distance_T250k": 1.0,
-        "aa_pooled_ratio_T250k": 1.00044676,
-        "aa_pooled_half_width_T250k": 0.000643498,
+        "aa_pooled_ratio_T250k": 0.99958037,
+        "aa_pooled_half_width_T250k": 0.000589086,
         "median_ratio_vs_distance_T500k": 1.0,
         "ci_upper_vs_distance_T500k": 1.0,
-        "aa_pooled_ratio_T500k": 1.000188422,
-        "aa_pooled_half_width_T500k": 0.000537825
+        "aa_pooled_ratio_T500k": 0.99979263,
+        "aa_pooled_half_width_T500k": 0.000457097
       },
       "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
-      "finished_utc": "2026-11-13T21:03:51+00:00",
+      "finished_utc": "2026-11-14T10:28:44+00:00",
       "binaries": []
     },
     "summary": {
@@ -4064,7 +4064,7 @@
       "seconds": 0.0,
       "metrics": {},
       "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
-      "finished_utc": "2026-11-13T21:03:51+00:00",
+      "finished_utc": "2026-11-14T10:28:44+00:00",
       "binaries": []
     }
   }
