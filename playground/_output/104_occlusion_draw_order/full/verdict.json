@@ -6,29 +6,29 @@
   "passed": 0,
   "total": 3,
   "key_metrics": {
-    "median_ratio_vs_front_to_back_T100k": 1.000055158,
-    "ci_upper_vs_front_to_back_T100k": 1.000512699,
-    "aa_pooled_ratio_T100k": 0.99998245,
-    "aa_pooled_half_width_T100k": 0.000336505,
-    "median_ratio_vs_front_to_back_T250k": 1.00047672,
-    "ci_upper_vs_front_to_back_T250k": 1.000946759,
-    "aa_pooled_ratio_T250k": 1.000108711,
-    "aa_pooled_half_width_T250k": 0.000448612,
-    "median_ratio_vs_front_to_back_T500k": 1.000477247,
-    "ci_upper_vs_front_to_back_T500k": 1.001036727,
-    "aa_pooled_ratio_T500k": 1.000068838,
-    "aa_pooled_half_width_T500k": 0.000468758
+    "median_ratio_vs_front_to_back_T100k": 1.000216499,
+    "ci_upper_vs_front_to_back_T100k": 1.000607908,
+    "aa_pooled_ratio_T100k": 1.000094528,
+    "aa_pooled_half_width_T100k": 0.000383236,
+    "median_ratio_vs_front_to_back_T250k": 1.000240199,
+    "ci_upper_vs_front_to_back_T250k": 1.000734718,
+    "aa_pooled_ratio_T250k": 1.000286334,
+    "aa_pooled_half_width_T250k": 0.000483056,
+    "median_ratio_vs_front_to_back_T500k": 0.999884821,
+    "ci_upper_vs_front_to_back_T500k": 1.00064064,
+    "aa_pooled_ratio_T500k": 1.000059607,
+    "aa_pooled_half_width_T500k": 0.000538139
   },
   "mode": "full",
   "dataset": null,
   "report": "09_summary/gate_summary.md",
   "detail": "every tier must satisfy median_ratio_vs_front_to_back < 1 and ci_upper_vs_front_to_back < 1: 0/3 pass; Gate redesigned 2026-11-13 by the owner (round 51, item 5: the depth buffer cleared before each draw) [ambigious] [need revision] (plan_occlusion_draw_order.md section 2)",
-  "finished_utc": "2026-11-14T00:54:41+00:00",
+  "finished_utc": "2026-11-14T12:26:30+00:00",
   "provenance": {
     "flow_sha256": "abcfbeabf3dfd7703e80e2234f126bbcc981b0eb65ccf005ab8683d25e52a40e",
     "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {},
-    "git_commit": "53568e02a436b8e75fac453702b88440650ce0c3",
+    "git_commit": "dbdb4115b7b999a3101b8e3b08de664d81df5554",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -74,37 +74,37 @@
     "stages": [
       {
         "name": "source",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "78d241f26a472c1ffc66d3fe672a5785e5d22f1ab9e853fa2a5a99960d5acf0e",
         "finished_utc": "2026-11-13T22:10:57+00:00"
       },
       {
         "name": "tool",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "78d241f26a472c1ffc66d3fe672a5785e5d22f1ab9e853fa2a5a99960d5acf0e",
         "finished_utc": "2026-11-13T22:10:58+00:00"
       },
       {
         "name": "tree",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "78d241f26a472c1ffc66d3fe672a5785e5d22f1ab9e853fa2a5a99960d5acf0e",
         "finished_utc": "2026-11-13T22:10:58+00:00"
       },
       {
         "name": "labels",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "78d241f26a472c1ffc66d3fe672a5785e5d22f1ab9e853fa2a5a99960d5acf0e",
         "finished_utc": "2026-11-13T22:12:07+00:00"
       },
       {
         "name": "train",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "78d241f26a472c1ffc66d3fe672a5785e5d22f1ab9e853fa2a5a99960d5acf0e",
         "finished_utc": "2026-11-13T23:49:07+00:00"
       },
       {
         "name": "orders",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "78d241f26a472c1ffc66d3fe672a5785e5d22f1ab9e853fa2a5a99960d5acf0e",
         "finished_utc": "2026-11-13T23:49:19+00:00"
       },
@@ -112,19 +112,19 @@
         "name": "draw",
         "status": "ran",
         "code_sha256": "78d241f26a472c1ffc66d3fe672a5785e5d22f1ab9e853fa2a5a99960d5acf0e",
-        "finished_utc": "2026-11-14T00:54:33+00:00"
+        "finished_utc": "2026-11-14T12:26:21+00:00"
       },
       {
         "name": "score",
         "status": "ran",
         "code_sha256": "78d241f26a472c1ffc66d3fe672a5785e5d22f1ab9e853fa2a5a99960d5acf0e",
-        "finished_utc": "2026-11-14T00:54:33+00:00"
+        "finished_utc": "2026-11-14T12:26:22+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
         "code_sha256": "78d241f26a472c1ffc66d3fe672a5785e5d22f1ab9e853fa2a5a99960d5acf0e",
-        "finished_utc": "2026-11-14T00:54:33+00:00"
+        "finished_utc": "2026-11-14T12:26:22+00:00"
       }
     ],
     "gate_spec": {
