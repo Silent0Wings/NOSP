@@ -162,3 +162,5 @@ The main session then builds, reviews, asks the owner to confirm the gate (multi
 - S3-9: idea 93's pooled_core is loaded by path; the core's own joint CI is removed.
 - Gate sentence updated (cap rows pooled per direction; inference reported beside the saving). Tags unchanged.
 - Open: pins and roots empty (INCOMPLETE); tool not built; rig-centre look target to check against idea 100's tool; trainer time is an estimate.
+
+2026-11-14: unearned fix (open item from the last audit): an ablation is marked unearned when it is at least as fast as the learned arm (the gate's worst-seed ratio), not when it is at least as fast as the baseline (`run_flow.py` score stage); 64 pure tests pass; not built or run.
