@@ -495,17 +495,18 @@ def levels_stage() -> Stage:
                     logit_rows.append(lg[0])
                 learned = Q.learned_levels(np.stack(logit_rows))
                 arms[f"learned_seed{seed}"] = learned
-                prec = pr["trained"][m][str(seed)]
-                keep = TN.predict_keep(fc.REPO / pr["root"] / prec["onnx"], feats)
-                kept, tested = N100.walk_batch(keep, float(prec["tau"]), p_tree)
-                drawn = Q.drawn_groups(kept, removable)
-                arms[f"pruned_seed{seed}"] = Q.pruned_levels(drawn, zeros)
-                arms[f"pruned_distance_seed{seed}"] = Q.pruned_levels(drawn, distance)
                 per_seed[str(seed)] = {"inference_us_median": float(np.median(times)) * 1e6,
                                        "inference_us_mean": float(np.mean(times)) * 1e6,
-                                       "tie_share_vs_distance": float((learned == distance).mean()),
-                                       "pruned_kept_groups_mean": float(drawn.sum(axis=1).mean()),
-                                       "pruned_nodes_tested_mean": float(tested.mean())}
+                                       "tie_share_vs_distance": float((learned == distance).mean())}
+                if seed == seeds[0]:  # the pruning arms for the first seed only (owner, 2026-11-14: arms cut to fit 6 h)
+                    prec = pr["trained"][m][str(seed)]
+                    keep = TN.predict_keep(fc.REPO / pr["root"] / prec["onnx"], feats)
+                    kept, tested = N100.walk_batch(keep, float(prec["tau"]), p_tree)
+                    drawn = Q.drawn_groups(kept, removable)
+                    arms[f"pruned_seed{seed}"] = Q.pruned_levels(drawn, zeros)
+                    arms[f"pruned_distance_seed{seed}"] = Q.pruned_levels(drawn, distance)
+                    per_seed[str(seed)].update({"pruned_kept_groups_mean": float(drawn.sum(axis=1).mean()),
+                                                "pruned_nodes_tested_mean": float(tested.mean())})
             arm_paths: Dict[str, str] = {}
             for name, lv in arms.items():
                 path = ctx.stage_dir / m / f"arm_{name}.bin"
@@ -543,7 +544,7 @@ def _guard(ctx: Context) -> None:
 
 def draw_stage() -> Stage:
     """Idea 92's draw on the RTX 3080 (this idea's tool with every level arm): the network guard and the cost check first;
-    per mesh, the header and the rows checked. Arms: distance, learned_seed<S>, pruned_seed<S>, pruned_distance_seed<S>,
+    per mesh, the header and the rows checked. Arms: distance, learned_seed<S>, pruned_seed<S0>, pruned_distance_seed<S0>,
     constant (level files, (views, groups) uint8); full and full_b are the tool's fixed arms."""
     def fn(ctx: Context):
         seeds = [int(s) for s in ctx.p["seeds"]]
@@ -660,8 +661,9 @@ def score_stage() -> Stage:
                                        draws, level, limit, half)
             gate = pooled(sums, learned, sums, "distance", meshes)
             reported: Dict[str, Any] = {a: pooled(sums, [a], sums, "full", meshes) for a in names}
-            # Reported only: the pruning arm plus the distance rule over the learned arm, per seed (the unearned mark).
-            pd_over_learned = {str(s): pooled(sums, [f"pruned_distance_seed{s}"], sums, f"learned_seed{s}", meshes)
+            # Reported only: the pruning arm plus the distance rule (first seed only) over each seed's learned arm (the
+            # unearned mark: any seed listed means it is at least as fast as the worst learned seed).
+            pd_over_learned = {str(s): pooled(sums, [f"pruned_distance_seed{seeds[0]}"], sums, f"learned_seed{s}", meshes)
                                for s in seeds}
             units[unit] = {"meshes": meshes, "control": control, "gate": gate, "reported": reported,
                            "pruned_distance_over_learned": pd_over_learned}

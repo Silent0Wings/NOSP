@@ -200,10 +200,12 @@ class TestArms(unittest.TestCase):
 
     def test_arm_names_per_seed(self):
         names = Q.arm_names([1337, 2024, 7])
-        self.assertEqual(len(names), 1 + 3 + 3 + 3 + 1)
+        self.assertEqual(len(names), 1 + 3 + 1 + 1 + 1)
         self.assertEqual(len(set(names)), len(names))
-        for want in ("distance", "learned_seed1337", "pruned_seed7", "pruned_distance_seed2024", "constant"):
+        for want in ("distance", "learned_seed1337", "learned_seed7", "pruned_seed1337", "pruned_distance_seed1337", "constant"):
             self.assertIn(want, names)
+        for absent in ("pruned_seed7", "pruned_distance_seed2024"):
+            self.assertNotIn(absent, names)
 
 
 class TestGuard(unittest.TestCase):

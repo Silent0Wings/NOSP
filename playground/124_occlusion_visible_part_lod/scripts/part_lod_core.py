@@ -303,9 +303,11 @@ def pruned_levels(drawn: Any, levels: Any) -> np.ndarray:
 
 def arm_names(seeds: Sequence[int]) -> List[str]:
     """The arms drawn by the tool's --mode draw, besides the two fixed arms full and full_b: the distance rule, the learned
-    arm, the pruning arm, the pruning plus distance arm (per seed) and the constant map."""
-    return ["distance", *[f"learned_seed{int(s)}" for s in seeds], *[f"pruned_seed{int(s)}" for s in seeds],
-            *[f"pruned_distance_seed{int(s)}" for s in seeds], "constant"]
+    arm per seed, the pruning arm and the pruning plus distance arm for the first seed only (owner, 2026-11-14: arms cut to
+    fit 6 h) and the constant map."""
+    first = [int(s) for s in seeds][:1]
+    return ["distance", *[f"learned_seed{int(s)}" for s in seeds], *[f"pruned_seed{s}" for s in first],
+            *[f"pruned_distance_seed{s}" for s in first], "constant"]
 
 
 # -- the guards and the reported figures ---------------------------------------------------------------------------------
@@ -361,7 +363,8 @@ def level_shares(levels: Any) -> List[float]:
 
 
 def unearned_seeds(pruned_distance_over_learned: Dict[str, float]) -> List[str]:
-    """The seeds whose pooled median of (pruning plus distance) over the learned arm is at most 1: that arm is at least as fast
+    """The seeds whose pooled median of (pruning plus distance, first seed only) over that seed's learned arm is at most 1;
+    any seed listed means the arm is at least as fast as the worst learned seed. That arm is at least as fast
     as the network, so a PASS is marked unearned (owner round 51, item 8, as quoted in plan section 2). The verdict is kept."""
     return sorted(s for s, r in pruned_distance_over_learned.items() if np.isfinite(r) and r <= 1.0)
 
