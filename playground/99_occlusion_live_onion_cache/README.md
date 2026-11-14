@@ -4,7 +4,7 @@
 
 **Abstract:** Ideas 96 and 97 bake the network's answer for 96 fixed view balls. This idea runs idea 79's trained network (idea 95's ONNX models) live for a ball around the camera on 8 camera paths per mesh, caches the answers in an onion cache (shells and directions, least recently used), uploads only index lists on a miss, and decides per size tier on (CPU cache work, features, inference and upload + GPU draw) / the full mesh's GPU draw, with a joint whole-path CI and a pooled A/A control.
 
-**Current status:** **FAIL** (0/3 units, full run 2026-11-13).
+**Current status:** **FAIL** (0/3 units, full run 2026-11-14).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the full mesh's GPU draw time of the same frames (the full arm, drawn in the same run), with no cache or CPU time added.
 
-Note: Declared by the owner in the goal of 2026-11-13 (owner_decisions.md, round 50) before any run; the code was written by haiku workers and fixed by the main session. Ideas 96 and 97's figures were seen before this gate. Full run 2026-11-13 FAIL, 0/3 tiers: pooled (CPU cache work + live network GPU draw) / full GPU draw 17.5 (CI 13.2-21.3) at T100k, 17.0 (13.1-20.7) at T250k, 17.1 (13.1-20.7) at T500k; pooled A/A 1.0000-1.0001. The GPU draw alone is 0.40-0.55 of the full mesh (as idea 96), but 6 % of frames miss the cache (hit rate 0.940) and a miss costs 5-28 ms on the CPU (features over every group, ONNX inference, the removal mask over every triangle, the index build and upload), which outweighs everything. The hardware record is INVALID: one of 55 load samples read 8.5 % foreign load (RuntimeBroker for about 2 minutes) against an 8 % limit; every other sample was 0.2-4.5 %. A 17x ratio cannot be moved by that load, so the FAIL is kept as final (round 50 item 3). [ambigious] [need revision]
+Note: Declared by the owner in the goal of 2026-11-13 (owner_decisions.md, round 50) before any run; the code was written by haiku workers and fixed by the main session. Ideas 96 and 97's figures were seen before this gate. Full run 2026-11-13 FAIL, 0/3 tiers: pooled (CPU cache work + live network GPU draw) / full GPU draw 17.5 (CI 13.2-21.3) at T100k, 17.0 (13.1-20.7) at T250k, 17.1 (13.1-20.7) at T500k; pooled A/A 1.0000-1.0001. The GPU draw alone is 0.40-0.55 of the full mesh (as idea 96), but 6 % of frames miss the cache (hit rate 0.940) and a miss costs 5-28 ms on the CPU (features over every group, ONNX inference, the removal mask over every triangle, the index build and upload), which outweighs everything. The hardware record is INVALID: one of 55 load samples read 8.5 % foreign load (RuntimeBroker for about 2 minutes) against an 8 % limit; every other sample was 0.2-4.5 %. A 17x ratio cannot be moved by that load, so the FAIL is kept as final (round 50 item 3). [ambigious] [need revision] Re-time 2026-11-14 (owner, multiple choice: re-time the INVALID runs): the live stage re-run on a quiet machine, hardware record VALID: FAIL again, pooled (CPU + live net GPU) / full GPU 17.64 (CI upper 21.40) at T100k, 16.89 (20.66) at T250k, 17.45 (21.03) at T500k; pooled A/A 1.0000-1.0001, half-width 0.005-0.006 %. The VALID record replaces the INVALID one.
 
 - **Folder:** [`playground/99_occlusion_live_onion_cache/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
