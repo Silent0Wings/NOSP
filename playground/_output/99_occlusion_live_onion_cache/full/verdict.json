@@ -6,29 +6,29 @@
   "passed": 0,
   "total": 3,
   "key_metrics": {
-    "median_ratio_vs_full_T100k": 17.536397014,
-    "ci_upper_vs_full_T100k": 21.287937462,
-    "aa_pooled_ratio_T100k": 1.00013161,
-    "aa_pooled_half_width_T100k": 5.1468e-05,
-    "median_ratio_vs_full_T250k": 17.007835195,
-    "ci_upper_vs_full_T250k": 20.676391086,
-    "aa_pooled_ratio_T250k": 1.00000458,
-    "aa_pooled_half_width_T250k": 3.9083e-05,
-    "median_ratio_vs_full_T500k": 17.065005196,
-    "ci_upper_vs_full_T500k": 20.657260584,
-    "aa_pooled_ratio_T500k": 1.000017843,
-    "aa_pooled_half_width_T500k": 3.7489e-05
+    "median_ratio_vs_full_T100k": 17.641630481,
+    "ci_upper_vs_full_T100k": 21.403891438,
+    "aa_pooled_ratio_T100k": 1.000095234,
+    "aa_pooled_half_width_T100k": 5.6224e-05,
+    "median_ratio_vs_full_T250k": 16.890146305,
+    "ci_upper_vs_full_T250k": 20.655827447,
+    "aa_pooled_ratio_T250k": 1.000012443,
+    "aa_pooled_half_width_T250k": 4.6901e-05,
+    "median_ratio_vs_full_T500k": 17.447775475,
+    "ci_upper_vs_full_T500k": 21.032471376,
+    "aa_pooled_ratio_T500k": 1.000046885,
+    "aa_pooled_half_width_T500k": 4.8805e-05
   },
   "mode": "full",
   "dataset": null,
   "report": "06_summary/gate_summary.md",
   "detail": "every tier must satisfy median_ratio_vs_full < 1 and ci_upper_vs_full < 1: 0/3 pass; Gate declared 2026-11-13 by the owner in the goal (round 50), before any run (plan_occlusion_live_onion_cache.md section 2)",
-  "finished_utc": "2026-11-13T15:07:52+00:00",
+  "finished_utc": "2026-11-14T07:57:29+00:00",
   "provenance": {
     "flow_sha256": "2313403b96b457c4b66b2c2c0cfc6c28634d9e2b066115ac78e78738111e6f5a",
     "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {},
-    "git_commit": "ad9387184f56181481cf77f51ba3a38dcf741ead",
+    "git_commit": "8858a69977f4ad224342f9db4f8667f18da34901",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -69,19 +69,19 @@
     "stages": [
       {
         "name": "source",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "27f4460b6b4c870e8fe50ed248785246f139c3c3e1add29e57bc7a7946dd435f",
         "finished_utc": "2026-11-13T13:14:36+00:00"
       },
       {
         "name": "tool",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "27f4460b6b4c870e8fe50ed248785246f139c3c3e1add29e57bc7a7946dd435f",
         "finished_utc": "2026-11-13T13:14:36+00:00"
       },
       {
         "name": "paths",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "27f4460b6b4c870e8fe50ed248785246f139c3c3e1add29e57bc7a7946dd435f",
         "finished_utc": "2026-11-13T13:14:36+00:00"
       },
@@ -89,19 +89,19 @@
         "name": "live",
         "status": "ran",
         "code_sha256": "27f4460b6b4c870e8fe50ed248785246f139c3c3e1add29e57bc7a7946dd435f",
-        "finished_utc": "2026-11-13T15:07:44+00:00"
+        "finished_utc": "2026-11-14T07:57:21+00:00"
       },
       {
         "name": "score",
         "status": "ran",
         "code_sha256": "27f4460b6b4c870e8fe50ed248785246f139c3c3e1add29e57bc7a7946dd435f",
-        "finished_utc": "2026-11-13T15:07:44+00:00"
+        "finished_utc": "2026-11-14T07:57:22+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
         "code_sha256": "27f4460b6b4c870e8fe50ed248785246f139c3c3e1add29e57bc7a7946dd435f",
-        "finished_utc": "2026-11-13T15:07:44+00:00"
+        "finished_utc": "2026-11-14T07:57:22+00:00"
       }
     ],
     "gate_spec": {
