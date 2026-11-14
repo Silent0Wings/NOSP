@@ -69,6 +69,7 @@ NOSP asks whether knowing where the camera is can make a spatial partition cheap
 | 105 | Learned prefetch of tree nodes under a 50 % GPU budget (round 50, budget round 51) | **BLOCKED** (2026-11-13): A/A failed on 2 tiers, and on 1 tier in the quiet re-run; the prefetch made the critical path 50-90 % slower (it evicts nodes the next frames need) |
 | 107 | Learned depth-slice spacing for clustered lights (round 51) | **BLOCKED** before any run (2026-11-13): three audits; the light-binning timer cannot show the shading saving the network learns |
 | 110 | Learned batching of tree nodes per camera region (round 51) | **BLOCKED** before any run (2026-11-14): owner, after three audits; at a realistic draw-call cost one batch at the root wins on most meshes |
+| 121 | One mesh + per-cell mask from idea 100's network, multi-draw (round 51) | **BLOCKED** (2026-11-14): idea 100's seed-1337 network keeps every cell on T100k_1, so the network-must-decide guard stops the run before any timing |
 
 ## 4. What is open
 
