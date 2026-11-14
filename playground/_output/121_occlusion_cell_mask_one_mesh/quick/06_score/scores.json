@@ -1,0 +1,104 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 1.0542960953891818,
+    "ci_lower": 0.9692546314942075,
+    "ci_upper": 1.14329168242304,
+    "half_width": 0.08701852546441619,
+    "per_mesh": {
+     "quick_pair": 1.0542960953891818
+    },
+    "fails": true
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 1.9835109485181062,
+    "ci_lower": 1.7563118833039244,
+    "ci_upper": 2.21572337729909,
+    "half_width": 0.22970574699758273,
+    "per_mesh": {
+     "quick_pair": 1.9835109485181062
+    }
+   },
+   "vs_full": {
+    "meshes": 1,
+    "median": 1.9144874878460671,
+    "ci_lower": 1.7269769015471836,
+    "ci_upper": 2.1028100971743946,
+    "half_width": 0.18791659781360548,
+    "per_mesh": {
+     "quick_pair": 1.9144874878460671
+    }
+   },
+   "full_over_full_copy": {
+    "meshes": 1,
+    "median": 0.9277405877605279,
+    "ci_lower": 0.8613837031626576,
+    "ci_upper": 0.9995081014799864,
+    "half_width": 0.0690621991586644,
+    "per_mesh": {
+     "quick_pair": 0.9277405877605279
+    }
+   },
+   "memory_ratio_worst": 1.0110224249334854,
+   "memory_ok": true
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "triangles": 1160,
+   "views_timed": 108,
+   "views_skipped": 0,
+   "worst_seed_ratio_vs_backface": 1.9835109485181062,
+   "worst_seed_ratio_vs_full": 1.9144874878460671,
+   "worst_seed_ratio_vs_copies": 1.976594283298991,
+   "worst_seed_mask_over_cells": 1.9561307189542483,
+   "worst_seed_cells_over_backface": 1.0139971369492604,
+   "full_over_full_copy": 0.9277405877605279,
+   "memory_ratio": {
+    "1337": 1.0110224249334854
+   },
+   "memory_ratio_worst": 1.0110224249334854,
+   "memory_ok": true,
+   "bytes": {
+    "full": 21048,
+    "full_b": 21048,
+    "full_copy": 2273184,
+    "mask_seed1337": 21280,
+    "copies_seed1337": 2131728,
+    "cells_backface_seed1337": 21048,
+    "backface_point": 21048
+   },
+   "queries_per_view": {
+    "full": 1.0,
+    "full_b": 1.0,
+    "full_copy": 1.0,
+    "mask_seed1337": 3.324074074074074,
+    "copies_seed1337": 1.0,
+    "cells_backface_seed1337": 1.0,
+    "backface_point": 1.0
+   },
+   "kept_triangles_mean": {
+    "full": 1160.0,
+    "full_b": 1160.0,
+    "full_copy": 1160.0,
+    "mask_seed1337": 1061.8240740740741,
+    "copies_seed1337": 1061.8240740740741,
+    "cells_backface_seed1337": 589.0,
+    "backface_point": 589.0
+   },
+   "share_drawn": {
+    "1337": 0.9074074074074074
+   },
+   "hole_share_pooled": {
+    "1337": 0.0
+   }
+  }
+ }
+}

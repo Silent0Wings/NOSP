@@ -131,3 +131,5 @@ Haiku workers write the code; nothing is built, run or trained by them. The main
 - The summary marks a PASS UNEARNED when the distance rule or the constant draws no more cells than the network (medians over the tier's meshes); the ablations are not timed, so 'as fast' is read as cells drawn. The verdict string is unchanged; the label and the note carry UNEARNED.
 - Tool: kind `cells:` added, reserved name `full_copy`, unit numbering moved (kFirstArm = 3). Not compiled (brief: no build); the C++ is read by the main session's build and audit.
 - Cost estimate revised: 13 units per view instead of 9 (about 3 hours of draw time); resident GPU memory still under 100 MB.
+
+2026-11-14 (main session): built clean into build-variants/x121 (10 s); 90 pins filled (tool, idea 96/95/100 states, 9 groups.csv, idea 100 labels and ONNX models, code pins); --self-check ok; 43 tests pass. Quick run (wiring only, never a verdict): every stage ran; INCOMPLETE on the quick A/A (median 1.0543, half-width 8.7 %, 1 mesh x 3 rounds), hardware record INVALID; reported quick figures: masked / backface_point 1.98, masked / full 1.91 (a warning, not a result). Full run next (about 3 h).
