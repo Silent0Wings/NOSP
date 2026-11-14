@@ -4,7 +4,7 @@
 
 **Abstract:** A scene bigger than GPU memory keeps only some nodes resident and loads the rest when they come into view, which stalls frames. A network that reads the camera's position and motion predicts which nodes will be needed soon, so they are loaded ahead.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **INCOMPLETE** (full run 2026-11-14).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every size tier of idea 95, on idea 96's 9 merged meshes under a GPU budget of 25 % of each mesh's bytes, on 8 camera paths per mesh of 240 frames (idea 99's split_camera_paths, seed 20261299), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over frames of the measured upload time on the critical path (nodes a frame needs that are not resident) with the network's prefetch (at most 5 % of the budget prefetched per frame) / with load on demand and least-recently-used eviction < 1, and the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the load-on-demand schedule replayed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the RTX 3080. A frame's needed nodes are idea 100's tree nodes over its ray-visible groups.
+> for every size tier of idea 95, on idea 96's 9 merged meshes under a GPU budget of 50 % of each mesh's bytes, on 8 camera paths per mesh of 240 frames (idea 99's split_camera_paths, seed 20261299), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over frames of the measured upload time on the critical path (nodes a frame needs that are not resident) with the network's prefetch (at most 5 % of the budget prefetched per frame) / with load on demand and least-recently-used eviction < 1, and the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the load-on-demand schedule replayed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the RTX 3080. A frame's needed nodes are idea 100's tree nodes over its ray-visible groups.
 
 Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: load on demand with least-recently-used eviction, the same frames, the same budget and the same timed tool, critical-path upload time only.
 
-Note: Declared by the owner in the goal of 2026-11-13 (owner_decisions.md, round 50) before any run; not run yet.
+Note: Declared by the owner in the goal of 2026-11-13 (owner_decisions.md, round 50) before any run; not run yet. Full run 2026-11-13 INCOMPLETE, recorded BLOCKED: the pooled A/A control failed on T100k (median 1.0037, half-width 0.642 %) and T500k (1.0035, 0.310 %); T250k's A/A held (1.0021, 0.329 %). Reported (not a verdict): pooled learned prefetch / load on demand critical-path upload time 1.4955 (CI upper 2.3497) at T100k, 1.9189 (2.4150) at T250k, 1.7532 (2.7153) at T500k; the seeded random prefetch 4.6-6.4. The prefetch made the critical path 50-90 % slower: at a 50 % budget it evicts nodes the next frames need. The network-must-decide guard passed. Hardware record INVALID (foreign load). No re-run: an A/A fix could at best confirm a FAIL, so the one allowed re-run was not spent (main session, [ambigious] [need revision]).
 
 - **Folder:** [`playground/105_occlusion_streaming_prefetch/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -34,13 +34,13 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** PLANNED, implementation only; gate proposed, not confirmed; not built, not run.
+**Status:** BLOCKED (full run 2026-11-13). Full run 2026-11-13 INCOMPLETE, recorded BLOCKED: the pooled A/A control failed on T100k (median 1.0037, half-width 0.642 %) and T500k (1.0035, 0.310 %); T250k's A/A held (1.0021, 0.329 %). Reported (not a verdict): pooled learned prefetch / load on demand critical-path upload time 1.4955 (CI upper 2.3497) at T100k, 1.9189 (2.4150) at T250k, 1.7532 (2.7153) at T500k; the seeded random prefetch 4.6-6.4. The prefetch made the critical path 50-90 % slower: at a 50 % budget it evicts nodes the next frames need. The network-must-decide guard passed. Hardware record INVALID (foreign load). No re-run: an A/A fix could at best confirm a FAIL, so the one allowed re-run was not spent (main session, [ambigious] [need revision]).
 
-Plan: `.ignore/implementation/plan_occlusion_streaming_prefetch.md` (no gate is declared until the owner confirms it by multiple choice).
+Plan: `.ignore/implementation/plan_occlusion_streaming_prefetch.md` (the gate was redesigned by the owner in round 51, item 7, before any run).
 
 ## What it asks
 
-A scene bigger than GPU memory keeps only some tree nodes resident and loads the rest when they come into view, which stalls frames. Does a network that reads the camera's position and motion, and loads the nodes it predicts for the next 60 frames, cut the critical-path upload time against load on demand with least-recently-used eviction, under the same GPU budget (25 % of each mesh's node bytes)? Per size tier, on idea 96's 9 merged meshes.
+A scene bigger than GPU memory keeps only some tree nodes resident and loads the rest when they come into view, which stalls frames. Does a network that reads the camera's position and motion, and loads the nodes it predicts for the next 60 frames, cut the critical-path upload time against load on demand with least-recently-used eviction, under the same GPU budget (50 % of each mesh's node bytes)? Per size tier, on idea 96's 9 merged meshes.
 
 ## How
 
@@ -48,7 +48,10 @@ A scene bigger than GPU memory keeps only some tree nodes resident and loads the
 - Camera paths: 8 gated paths of 240 frames (seed 20261299) and 8 training paths (seed 20261298).
 - Needed nodes per frame: idea 100's tree nodes over the frame's ray-visible groups (its `--mode labels`).
 - Network: 5 camera features (idea 100's `camera_features`) plus the camera velocity over the last 4 frames; 8 inputs, one output per node; trained on the training paths, targets "needed within the next 60 frames".
-- Simulation (`scripts/prefetch_core.py`, `simulate`): two policies, `lru_demand` and `learned_prefetch` (the highest-probability non-resident nodes, at most 5 % of the budget per frame).
+- Simulation (`scripts/prefetch_core.py`, `simulate`): `lru_demand` and `learned_prefetch` (the highest-probability non-resident nodes, at most 5 % of the budget per frame). The network outputs the leaves only (inner nodes cost 0 bytes).
+- Guards (owner round 51): the run is BLOCKED (INCOMPLETE) when a frame needs more bytes than the budget, when the network's output is degenerate on any mesh and seed (the same on every view, keeps or drops everything, prefetches nothing, or changes nothing beyond load on demand), and when the learned prefetch is not below a seeded random prefetch with the same bytes per frame.
+- Ablations, reported and never gated: a constant (the training base rate per leaf) and a distance rule (1 / (1 + distance to the node's box / unit radius)).
+- Timing: each timed span repeats its uploads 64 times; the estimated time is checked against `max_hours` (6) before the first timed run.
 - Timing: idea 105's tool (`build-variants/x105`) replays each schedule on the RTX 3080 and writes per-frame critical and prefetch bytes and times.
 - Score: per tier, idea 93's pooled statistic (worst of 3 seeds per mesh, median over meshes, joint bootstrap CI over paths), with the A/A control of load on demand replayed twice.
 
@@ -57,15 +60,15 @@ A scene bigger than GPU memory keeps only some tree nodes resident and loads the
 - `scripts/prefetch_core.py` - the gate sentence, its `GateSpec`, node bytes, the cache simulation, prefetch selection, targets, features and schedule rows.
 - `scripts/run_flow.py` - the flow (source, tool, tree, paths, labels, train, schedule, timing, score, summary).
 - `configs/prefetch.json` - the settings and the pins (empty until the main session fills them).
-- `cpp/` - the tool's sources and `build_tool.bat` (worker A).
+- `cpp/` - the tool's sources and `build_tool.bat`.
 - `tests/test_prefetch.py` - the gate, node bytes, the simulation, targets, features, schedule rows and the stage list. They run no binaries and import no torch.
 - `run_all.bat` - the entry point.
 
-## Gate (proposed, verbatim from the plan)
+## Gate (declared by the owner, verbatim from the plan)
 
-for every size tier of idea 95, on idea 96's 9 merged meshes under a GPU budget of 25 % of each mesh's bytes, on 8 camera paths per mesh of 240 frames (idea 99's split_camera_paths, seed 20261299), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over frames of the measured upload time on the critical path (nodes a frame needs that are not resident) with the network's prefetch (at most 5 % of the budget prefetched per frame) / with load on demand and least-recently-used eviction < 1, and the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the load-on-demand schedule replayed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the RTX 3080. A frame's needed nodes are idea 100's tree nodes over its ray-visible groups.
+for every size tier of idea 95, on idea 96's 9 merged meshes under a GPU budget of 50 % of each mesh's bytes, on 8 camera paths per mesh of 240 frames (idea 99's split_camera_paths, seed 20261299), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over frames of the measured upload time on the critical path (nodes a frame needs that are not resident) with the network's prefetch (at most 5 % of the budget prefetched per frame) / with load on demand and least-recently-used eviction < 1, and the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the load-on-demand schedule replayed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the RTX 3080. A frame's needed nodes are idea 100's tree nodes over its ray-visible groups.
 
-## Run (after the owner confirms the gate and the main session builds and pins)
+## Run (after the main session builds and pins the tool and the flow's pins)
 
     playground\105_occlusion_streaming_prefetch\run_all.bat --quick
     playground\105_occlusion_streaming_prefetch\run_all.bat

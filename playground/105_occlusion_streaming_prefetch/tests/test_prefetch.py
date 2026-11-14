@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -45,10 +46,12 @@ class TestGate(unittest.TestCase):
         self.assertTrue(Q.GATE_SPEC.model_scored)
 
     def test_holes_reported_only(self):
-        self.assertIn("Holes are reported only", Q.GATE)
+        # The sentence belongs to the plan's common rules (section 3), not to the gate sentence itself.
+        self.assertIn("Holes are reported only", PLAN.read_text(encoding="utf-8"))
+        self.assertNotIn("Holes are reported only", Q.GATE)
 
     def test_declared_by_the_owner(self):
-        self.assertTrue(Q.DECLARED.startswith("Gate declared 2026-11-13 by the owner in the goal (round 50)"))
+        self.assertTrue(Q.DECLARED.startswith("Gate redesigned 2026-11-13 by the owner (round 51, item 7"))
 
 
 class TestNodeBytes(unittest.TestCase):
@@ -80,7 +83,9 @@ class TestSimulate(unittest.TestCase):
         probs = np.array([[0.0, 0.0, 0.9], [0.0, 0.0, 0.0]])
         res = Q.simulate(needed, probs, [4, 4, 4], 8, 4, "learned_prefetch")
         self.assertEqual(res["critical"].tolist(), [4, 0])
-        self.assertEqual(res["prefetched"].tolist(), [4, 0])
+        # Frame 0 prefetches node 2 (p 0.9). Frame 1 needs node 2 (a hit) and still fills its prefetch bytes with the next
+        # candidate (node 1, p 0, lower index), evicting node 0. The plan fills the budget; the flow's guard judges the output.
+        self.assertEqual(res["prefetched"].tolist(), [4, 4])
 
     def test_prefetch_never_exceeds_its_bytes_per_frame(self):
         needed = np.zeros((2, 4), bool)
@@ -88,6 +93,13 @@ class TestSimulate(unittest.TestCase):
         res = Q.simulate(needed, probs, [4, 4, 4, 4], 16, 8, "learned_prefetch")
         self.assertTrue((res["prefetched"] <= 8).all())
         self.assertTrue((res["resident"] <= 16).all())
+
+    def test_prefetch_skips_when_no_room_without_evicting_a_needed_node(self):
+        needed = np.array([[1, 0]], bool)
+        probs = np.array([[0.0, 1.0]])
+        res = Q.simulate(needed, probs, [4, 4], 4, 4, "learned_prefetch")
+        self.assertEqual(res["prefetched"].tolist(), [0])
+        self.assertEqual(res["critical"].tolist(), [4])
 
     def test_zero_byte_nodes_are_free(self):
         needed = np.array([[1, 0]], bool)
@@ -162,6 +174,105 @@ class TestFeatures(unittest.TestCase):
             Q.prefetch_features(np.zeros((1, 5)), np.zeros((1, 3)), [0], 0.0)
 
 
+class TestLeavesAndBytes(unittest.TestCase):
+    def test_outputs_cover_leaves_only(self):
+        cols = Q.leaf_columns([0, 4, 0, 8])
+        self.assertEqual(cols.tolist(), [1, 3])
+        full = Q.leaf_to_full(np.array([[0.2, 0.7]]), cols, 4, fill=0.0)
+        np.testing.assert_allclose(full, [[0.0, 0.2, 0.0, 0.7]])
+
+    def test_leaf_to_full_shape_check(self):
+        with self.assertRaises(ValueError):
+            Q.leaf_to_full(np.zeros((2, 3)), [0, 1], 4)
+
+    def test_frame_need_bytes(self):
+        need = np.array([[1, 1, 0], [0, 1, 1]], bool)
+        np.testing.assert_array_equal(Q.frame_need_bytes(need, [4, 6, 8]), [10, 14])
+
+
+class TestNetworkGuard(unittest.TestCase):
+    SIZE = np.array([4.0, 4.0, 4.0, 4.0])
+    PF = 8  # the top two leaves (4 bytes each) per view
+
+    def _ok_probs(self):
+        rng = np.random.default_rng(1)
+        return rng.random((20, 4)) * 0.8 + 0.1
+
+    def _call(self, p, pre=None, crit=None, lru=None):
+        n = p.shape[0]
+        pre = [4] * n if pre is None else pre
+        crit = [4 if f % 2 else 0 for f in range(n)] if crit is None else crit
+        lru = [8] * n if lru is None else lru
+        return Q.network_guard(p, pre, crit, lru, self.SIZE, self.PF)
+
+    def test_a_working_network_passes(self):
+        self.assertEqual(self._call(self._ok_probs()), [])
+
+    def test_the_same_on_every_view_is_blocked(self):
+        reasons = self._call(np.tile(np.array([0.2, 0.9, 0.4, 0.6]), (20, 1)))
+        self.assertTrue(any("same on every view" in r for r in reasons))
+
+    def test_the_same_top_set_on_every_view_is_blocked(self):
+        base = np.array([0.2, 0.9, 0.4, 0.6])
+        p = np.stack([base * (1.0 + 0.01 * f) for f in range(20)])  # values change, the top two never do
+        reasons = self._call(p)
+        self.assertTrue(any("prefetches the same leaves" in r for r in reasons))
+        self.assertFalse(any("same on every view" in r for r in reasons))
+
+    def test_a_top_set_that_differs_on_under_ten_percent_of_views_is_blocked(self):
+        base = np.array([0.2, 0.9, 0.4, 0.6])
+        p = np.stack([base * (1.0 + 1e-3 * f) for f in range(20)])
+        p[19] = np.array([0.9, 0.2, 0.4, 0.6])  # one view of twenty (5 %) takes another pair
+        reasons = self._call(p)
+        self.assertTrue(any("prefetches the same leaves" in r for r in reasons))
+
+    def test_a_top_set_that_differs_on_ten_percent_of_views_passes(self):
+        base = np.array([0.2, 0.9, 0.4, 0.6])
+        p = np.stack([base * (1.0 + 1e-3 * f) for f in range(20)])
+        p[17:] = np.array([0.9, 0.2, 0.4, 0.6])  # three views of twenty (15 %)
+        reasons = self._call(p)
+        self.assertFalse(any("prefetches the same leaves" in r for r in reasons))
+
+    def test_changes_nothing_beyond_the_baseline_is_blocked(self):
+        p = self._ok_probs()
+        crit = [4 if f % 2 else 0 for f in range(20)]
+        reasons = self._call(p, crit=crit, lru=crit)
+        self.assertTrue(any("changes nothing" in r for r in reasons))
+
+    def test_prefetching_nothing_is_blocked(self):
+        reasons = self._call(self._ok_probs(), pre=[0] * 20)
+        self.assertTrue(any("prefetches nothing" in r for r in reasons))
+
+
+class TestHitRateAndAblations(unittest.TestCase):
+    def test_hit_rate_counts_prefetches_needed_in_the_horizon(self):
+        targets = np.array([[True, False], [False, False], [False, True]])
+        events = [(0, "critical", 0, 4), (0, "prefetch", 0, 4), (1, "prefetch", 1, 4)]
+        count, rate = Q.prefetch_hit_rate(events, targets)
+        self.assertEqual(count, 2)
+        self.assertAlmostEqual(rate, 0.5)
+
+    def test_hit_rate_is_nan_without_prefetches(self):
+        count, rate = Q.prefetch_hit_rate([], np.zeros((1, 1), bool))
+        self.assertEqual(count, 0)
+        self.assertTrue(np.isnan(rate))
+
+    def test_distance_rule_is_one_inside_and_falls_with_distance(self):
+        cams = np.array([[0.0, 0.0, 0.0], [10.0, 0.0, 0.0]])
+        box_min = np.array([[-1.0, -1.0, -1.0], [20.0, 0.0, 0.0]])
+        box_max = np.array([[1.0, 1.0, 1.0], [21.0, 1.0, 1.0]])
+        out = Q.distance_probs(cams, box_min, box_max, 1.0, chunk=1)
+        self.assertEqual(out.shape, (2, 2))
+        self.assertAlmostEqual(float(out[0, 0]), 1.0)  # camera inside the first box
+        self.assertLess(float(out[0, 1]), float(out[0, 0]))
+        self.assertAlmostEqual(float(out[1, 1]), 1.0 / (1.0 + 10.0))  # the near face of the box is 10 units from the camera
+
+    def test_constant_arm_is_the_same_on_every_view(self):
+        out = Q.constant_probs([0.1, 0.5], 3)
+        self.assertEqual(out.shape, (3, 2))
+        self.assertTrue((out == out[0]).all())
+
+
 class TestSchedule(unittest.TestCase):
     def test_rows_per_frame_with_marker_rows(self):
         events = [(0, "critical", 0, 4), (2, "prefetch", 1, 4)]
@@ -176,18 +287,24 @@ class TestConfig(unittest.TestCase):
     def test_settings_of_the_plan(self):
         self.assertEqual(CFG["seeds"], [1337, 2024, 7])
         self.assertEqual(CFG["quick_seeds"], [1337])
-        self.assertEqual(CFG["budget_fraction"], 0.25)
+        self.assertEqual(CFG["budget_fraction"], 0.5)
         self.assertEqual(CFG["prefetch_fraction"], 0.05)
         self.assertEqual((CFG["paths"], CFG["frames"], CFG["path_seed"]), (8, 240, 20261299))
         self.assertEqual(CFG["train_path_seed"], 20261298)
         self.assertEqual(CFG["horizon_frames"], 60)
         self.assertEqual(CFG["velocity_frames"], 4)
 
-    def test_pins_empty_until_the_main_session_fills_them(self):
-        self.assertEqual(CFG["tool_sha256"], "")
-        for rel, want in CFG["pins"].items():
-            with self.subTest(rel=rel):
-                self.assertEqual(want, "")
+    def test_pins_are_empty_or_a_sha256(self):
+        pins = [CFG["tool_sha256"], CFG["label_tool_sha256"], *CFG["pins"].values()]
+        for want in pins:
+            with self.subTest(pin=want):
+                self.assertTrue(want == "" or re.fullmatch(r"[0-9a-f]{64}", want) is not None)
+
+    def test_timing_settings(self):
+        self.assertEqual(CFG["samples_per_span"], 64)
+        self.assertGreaterEqual(CFG["samples_per_span"], 64)
+        self.assertEqual(CFG["threads"], 8)
+        self.assertGreater(CFG["max_hours"], 0)
 
     def test_source_runs_list_the_nine_group_tables(self):
         self.assertEqual(len(CFG["source_runs"]["full"]["group_pins"]), 9)
@@ -210,13 +327,15 @@ class TestToolFormats(unittest.TestCase):
 
     def test_frames_csv_columns_are_the_tools_columns(self):
         text = RUN_FLOW.read_text(encoding="utf-8")
-        self.assertIn('FRAMES_COLUMNS = ("frame", "path", "policy", "critical_bytes", "prefetch_bytes", "critical_ns", '
-                      '"prefetch_ns")', text)
+        self.assertIn('"critical_ns", "prefetch_ns",', text)
+        self.assertIn('"critical_uploads", "prefetch_uploads")', text)
+        self.assertIn("critical_uploads,prefetch_uploads", (IDEA / "cpp" / "src" / "nosp_x105_prefetch.cpp").read_text(
+            encoding="utf-8"))
 
     def test_frames_header_keys_are_the_tools_keys(self):
         text = RUN_FLOW.read_text(encoding="utf-8")
-        self.assertIn('FRAMES_HEADER_KEYS = ("renderer", "vendor", "power_start", "power_end", "order_seed", "warmup", '
-                      '"repeats")', text)
+        self.assertIn('"repeats", "samples_per_span")', text)
+        self.assertIn("samples_per_span=%zu", (IDEA / "cpp" / "src" / "nosp_x105_prefetch.cpp").read_text(encoding="utf-8"))
         self.assertNotIn("adjacent_same_mesh", text)
 
     def test_poses_header_is_the_readers_prefix(self):
@@ -231,10 +350,33 @@ class TestText(unittest.TestCase):
                       "schedule_stage(),\n          timing_stage(), score_stage(), summary_stage()]", text)
         self.assertIn("ctx.decide_gate(", text)
 
-    def test_core_draws_no_random_numbers(self):
+    def test_unearned_pass_is_recorded_and_marked_not_withheld(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertIn("PASS UNEARNED", text)
+        self.assertNotIn('raise Incomplete("BLOCKED: PASS unearned', text)
+        self.assertIn("note=note", text)
+
+    def test_timing_is_critical_only_and_prefetch_is_issued_untimed(self):
+        cpp = (IDEA / "cpp" / "src" / "nosp_x105_prefetch.cpp").read_text(encoding="utf-8")
+        self.assertIn("IssueUploads(ring, source.data(), uploads.subspan(fs.prefBegin, fs.prefCount))", cpp)
+        self.assertNotIn("TimeUploads(ring, source.data(), uploads.subspan(fs.prefBegin", cpp)
+
+    def test_the_timing_bound_is_computed_in_labels(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        labels_part = text.split("def labels_stage()")[1].split("def train_stage()")[0]
+        self.assertIn("timing_hours_estimate", labels_part)
+        labels_part = text.split("def labels_stage()")[1].split("def train_stage()")[0]
+        self.assertIn("frame_need_max_bytes", labels_part)
+        schedule_part = text.split("def schedule_stage()")[1].split("def timing_stage()")[0]
+        self.assertNotIn("Q.frame_need_bytes(needed, nb)", schedule_part)
+
+    def test_core_draws_random_numbers_only_in_split_random_scores(self):
+        # Rule 9: the random control arm's seeded draw lives in one split_ function; nowhere else in the core.
         text = CORE.read_text(encoding="utf-8")
-        self.assertNotIn("np.random", text)
-        self.assertNotIn("default_rng", text)
+        rest = text.split("def split_random_scores(")[0]
+        self.assertNotIn("np.random", rest)
+        self.assertNotIn("default_rng", rest)
+        self.assertEqual(text.count("default_rng"), 1)
 
     def test_core_imports_no_torch_at_module_level(self):
         for line in CORE.read_text(encoding="utf-8").splitlines():

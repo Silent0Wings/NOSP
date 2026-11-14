@@ -1,6 +1,7 @@
 // nosp_x107_clustered_depth_slices - idea 107 (learned depth slicing of the camera-aligned light clusters): the CPU time of
-// the clustered binning of each view, single thread, for each arm of the plan (fixed logarithmic slices, or the learned
-// gamma). Plan: .ignore/implementation/plan_clustered_depth_slices.md, sections 3.5 and 4. The binning is in x107_binning.
+// the clustered binning of each view, single thread, for each arm of the plan (fixed logarithmic slices, a constant gamma,
+// or the learned gamma). Plan: .ignore/implementation/plan_clustered_depth_slices.md, sections 3.5 and 4. The binning is in
+// x107_binning. Only the arm-dependent binning is timed; the view transform of each view is prepared before the rounds.
 //
 //   nosp_x107_clustered_depth_slices --self-check
 //   nosp_x107_clustered_depth_slices --poses CSV --lights CSV --plan CSV --view-rows FILE --out PREFIX
@@ -11,14 +12,18 @@
 // a CSV with the header x,y,z,r. --plan is a CSV with the header view,arm,gamma,near,far (one row per view and arm, written
 // by the flow). --view-rows is one pose index per line.
 //
-// Writes PREFIX_pick.csv: '# key=value' header lines (renderer, vendor, warmup, repeats, picks, order_seed, slices, tiles_x,
-// tiles_y, capacity, power, no_discrete), then the columns view,arm,light_tests,empty_clusters,overfull_clusters,median_ns,
-// min_ns. median_ns and min_ns are PER BINNING: the steady_clock time of N = --picks consecutive binnings divided by N.
+// Writes PREFIX_pick.csv: '# key=value' header lines (renderer, vendor, warmup, repeats, picks, order_seed, order, slices,
+// tiles_x, tiles_y, capacity, lights, power, no_discrete, adjacent_same_arm), then the columns
+// view,arm,light_tests,empty_clusters,overfull_clusters,occupied_clusters,active_lights,median_ns,min_ns (active_lights:
+// the lights on the screen in front of the camera, the only ones binned). median_ns and min_ns are PER BINNING: the
+// steady_clock time of N = --picks consecutive binnings divided by N.
 // Exit codes: 0 ok, 1 write failure, 2 usage or input error, 3 not on AC power without --allow-battery.
 //
-// Round order: one std::mt19937 stream seeded by --order-seed; each round shuffles the (view, arm) pairs, and a round is
-// redrawn when its first pair is the last pair of the round before (no pair is timed twice in a row). Warm-up rounds are
-// discarded. --no-discrete only records the request in the header (the exports are compiled in by CMake).
+// Round order (idea 80's rule): one std::mt19937 stream seeded by --order-seed; each round is drawn one pair at a time from
+// the pairs whose arm differs from the arm before it, so no two adjacent pairs share an arm, across round boundaries and
+// through the warm-up. A dead end redraws the round. adjacent_same_arm counts the adjacent equal arms actually timed and must
+// be 0. The order is drawn before each round's timer starts. --no-discrete only records the request in the header (the
+// exports are compiled in by CMake).
 
 #include "x107_binning.hpp"
 
@@ -26,11 +31,9 @@
 
 #include "raylib.h"
 
-#include <GL/gl.h>
-
 #include <algorithm>
 #include <chrono>
-#include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -41,10 +44,20 @@
 #include <string>
 #include <vector>
 
+// glGetString is GL 1.1, exported by opengl32. Declared here, as idea 97 does, so <GL/gl.h> and the Windows headers stay out
+// of this file (windows.h would define near and far as macros). Global scope: C linkage.
+#if defined(_WIN32)
+extern "C" __declspec(dllimport) const unsigned char* __stdcall glGetString(unsigned int name);
+#else
+extern "C" const unsigned char* glGetString(unsigned int name);
+#endif
+
 using nosp::x107::BinCounts;
 using nosp::x107::Binner;
 using nosp::x107::Light;
 using nosp::x107::Pose;
+using nosp::x107::PreparedView;
+using nosp::x107::PrepareView;
 using nosp::x107::Vec3;
 
 // Hybrid-graphics hints, as idea 97's: read by the driver when the exe starts.
@@ -64,13 +77,14 @@ constexpr int kDiscreteExportsCompiled = 0;
 namespace {
 
 constexpr const char* kTag = "[x107_binning]";
+constexpr const char* kOrderRule = "idea80_no_adjacent_same_arm";
 
 struct PlanRow {
     int view = 0;
     std::string arm;
     double gamma = 1.0;
-    double near = 0.0;
-    double far = 0.0;
+    double zNear = 0.0;
+    double zFar = 0.0;
 };
 
 struct Args {
@@ -239,9 +253,9 @@ bool LoadPlan(const std::string& path, std::vector<PlanRow>& plan, std::vector<s
         p.view = std::atoi(r[cv].c_str());
         p.arm = r[ca];
         p.gamma = std::atof(r[cg].c_str());
-        p.near = std::atof(r[cn].c_str());
-        p.far = std::atof(r[cf].c_str());
-        if (!(p.near > 0.0 && p.far > p.near && p.gamma > 0.0)) return false;
+        p.zNear = std::atof(r[cn].c_str());
+        p.zFar = std::atof(r[cf].c_str());
+        if (!(p.zNear > 0.0 && p.zFar > p.zNear && p.gamma > 0.0)) return false;
         plan.push_back(p);
         if (std::find(arms.begin(), arms.end(), p.arm) == arms.end()) arms.push_back(p.arm);
     }
@@ -264,26 +278,40 @@ struct PairKey {
     std::size_t arm;   // index into the arm list
 };
 
-// One round's order: shuffled, and redrawn while its first pair is the last pair of the round before.
-std::vector<PairKey> RoundOrder(std::mt19937& rng, std::vector<PairKey> pairs, const PairKey* previousLast) {
-    for (int attempt = 0; attempt < 10000; ++attempt) {
-        std::shuffle(pairs.begin(), pairs.end(), rng);
-        if (previousLast == nullptr || pairs.empty() ||
-            !(pairs.front().view == previousLast->view && pairs.front().arm == previousLast->arm)) {
-            break;
+// One round's order (idea 80's rule): drawn one pair at a time from the pairs whose arm differs from the arm before it, the
+// previous round's last arm included. A dead end (only the previous arm is left) draws the round again.
+bool RoundOrder(std::mt19937& rng, const std::vector<PairKey>& pairs, bool hasPrevious, std::size_t previousArm,
+                std::vector<PairKey>& out) {
+    for (int attempt = 0; attempt < 1000; ++attempt) {
+        std::vector<PairKey> left = pairs;
+        out.clear();
+        bool havePrev = hasPrevious;
+        std::size_t prev = previousArm;
+        bool deadEnd = false;
+        while (!left.empty()) {
+            std::vector<std::size_t> eligible;
+            for (std::size_t i = 0; i < left.size(); ++i) {
+                if (!havePrev || left[i].arm != prev) eligible.push_back(i);
+            }
+            if (eligible.empty()) {
+                deadEnd = true;
+                break;
+            }
+            std::uniform_int_distribution<std::size_t> pick(0, eligible.size() - 1);
+            const std::size_t i = eligible[pick(rng)];
+            out.push_back(left[i]);
+            prev = left[i].arm;
+            havePrev = true;
+            left.erase(left.begin() + static_cast<std::ptrdiff_t>(i));
         }
+        if (!deadEnd) return true;
     }
-    return pairs;
+    return false;
 }
 
-std::string RendererName() {
-    const unsigned char* r = glGetString(GL_RENDERER);
-    return r ? reinterpret_cast<const char*>(r) : "unknown";
-}
-
-std::string VendorName() {
-    const unsigned char* v = glGetString(GL_VENDOR);
-    return v ? reinterpret_cast<const char*>(v) : "unknown";
+std::string GlText(unsigned int name) {
+    const unsigned char* s = glGetString(name);
+    return s ? reinterpret_cast<const char*>(s) : "unknown";
 }
 
 } // namespace
@@ -317,6 +345,10 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "%s could not read the poses, lights, plan or view rows\n", kTag);
         return 2;
     }
+    if (arms.size() < 2) {
+        std::fprintf(stderr, "%s the order rule needs at least two arms (the plan has %zu)\n", kTag, arms.size());
+        return 2;
+    }
     for (const int v : viewRows) {
         if (poses.find(v) == poses.end()) {
             std::fprintf(stderr, "%s view %d has no pose\n", kTag, v);
@@ -342,58 +374,69 @@ int main(int argc, char** argv) {
     SetConfigFlags(FLAG_WINDOW_HIDDEN);
     InitWindow(64, 64, "nosp_x107_clustered_depth_slices");
     if (IsWindowReady()) {
-        renderer = RendererName();
-        vendor = VendorName();
+        renderer = GlText(0x1F01);  // GL_RENDERER
+        vendor = GlText(0x1F00);    // GL_VENDOR
         CloseWindow();
     }
 
-    // Pairs of (view, arm): the plan row of each pair gives its gamma, near and far.
+    // The plan row of each (view, arm) pair, looked up once here (not inside the timed loop).
     std::map<std::pair<int, std::string>, const PlanRow*> rowOf;
     for (const auto& p : plan) rowOf[{p.view, p.arm}] = &p;
     std::vector<PairKey> pairs;
+    std::vector<const PlanRow*> rowOfSlot;  // index view * arms + arm
     for (std::size_t v = 0; v < viewRows.size(); ++v) {
         for (std::size_t k = 0; k < arms.size(); ++k) {
-            if (rowOf.find({viewRows[v], arms[k]}) == rowOf.end()) {
+            const auto it = rowOf.find({viewRows[v], arms[k]});
+            if (it == rowOf.end()) {
                 std::fprintf(stderr, "%s the plan has no row for view %d arm %s\n", kTag, viewRows[v], arms[k].c_str());
                 return 2;
             }
             pairs.push_back(PairKey{v, k});
+            rowOfSlot.push_back(it->second);
         }
     }
 
-    Binner binner;
-    binner.Reserve(lights.size(), a.slices, a.tilesX, a.tilesY, a.capacity);
+    // The arm-independent part of every view, prepared once, outside the timed loop.
     const double aspect = static_cast<double>(a.width) / static_cast<double>(a.height);
+    std::vector<PreparedView> prepared(viewRows.size());
+    for (std::size_t v = 0; v < viewRows.size(); ++v) {
+        PrepareView(poses[viewRows[v]], lights.data(), lights.size(), a.tilesX, a.tilesY, aspect, prepared[v]);
+    }
+    Binner binner;
+    binner.Reserve(a.slices, a.tilesX, a.tilesY, a.capacity);
 
     std::vector<std::vector<double>> samples(pairs.size());
     std::vector<BinCounts> lastCounts(pairs.size());
     std::mt19937 rng(a.orderSeed);
     const std::uint32_t rounds = a.warmup + a.repeats;
-    const PairKey* previousLast = nullptr;
-    PairKey last{};
+    bool havePrevious = false;
+    std::size_t previousArm = 0;
+    std::uint64_t adjacentSameArm = 0;
+    std::vector<PairKey> order;
     volatile std::uint64_t sink = 0;
     for (std::uint32_t round = 0; round < rounds; ++round) {
-        const std::vector<PairKey> order = RoundOrder(rng, pairs, previousLast);
+        if (!RoundOrder(rng, pairs, havePrevious, previousArm, order)) {
+            std::fprintf(stderr, "%s the order rule drew no round in 1000 attempts\n", kTag);
+            return 2;
+        }
         for (const PairKey& key : order) {
-            const int view = viewRows[key.view];
-            const PlanRow& row = *rowOf[{view, arms[key.arm]}];
-            const Pose& pose = poses[view];
-            BinCounts counts{};
+            if (havePrevious && key.arm == previousArm) ++adjacentSameArm;
+            havePrevious = true;
+            previousArm = key.arm;
+            const PlanRow& row = *rowOfSlot[key.view * arms.size() + key.arm];
+            const PreparedView& view = prepared[key.view];
             const auto t0 = std::chrono::steady_clock::now();
             for (std::uint32_t i = 0; i < a.picks; ++i) {
-                binner.Run(pose, lights.data(), lights.size(), row.near, row.far, row.gamma, aspect, counts);
-                sink = sink + counts.tests;
+                sink = sink + binner.Run(view, row.zNear, row.zFar, row.gamma);
             }
             const auto t1 = std::chrono::steady_clock::now();
             const std::size_t slot = key.view * arms.size() + key.arm;
             if (round >= a.warmup) {
                 const double ns = std::chrono::duration<double, std::nano>(t1 - t0).count() / static_cast<double>(a.picks);
                 samples[slot].push_back(ns);
-                lastCounts[slot] = counts;
+                binner.Summarise(lastCounts[slot]);  // untimed: the counters of this arm's last binning
             }
-            last = key;
         }
-        previousLast = &last;
     }
 
     // Output: the header, then one row per (view, arm).
@@ -406,11 +449,12 @@ int main(int argc, char** argv) {
     out << "# renderer=" << renderer << "\n";
     out << "# vendor=" << vendor << "\n";
     out << "# warmup=" << a.warmup << "\n# repeats=" << a.repeats << "\n# picks=" << a.picks << "\n";
-    out << "# order_seed=" << a.orderSeed << "\n# slices=" << a.slices << "\n# tiles_x=" << a.tilesX << "\n";
-    out << "# tiles_y=" << a.tilesY << "\n# capacity=" << a.capacity << "\n# lights=" << lights.size() << "\n";
-    out << "# power=" << acStatus << "\n# no_discrete=" << (a.noDiscrete ? 1 : 0) << "\n";
+    out << "# order_seed=" << a.orderSeed << "\n# order=" << kOrderRule << "\n# slices=" << a.slices << "\n";
+    out << "# tiles_x=" << a.tilesX << "\n# tiles_y=" << a.tilesY << "\n# capacity=" << a.capacity << "\n";
+    out << "# lights=" << lights.size() << "\n# power=" << acStatus << "\n# no_discrete=" << (a.noDiscrete ? 1 : 0) << "\n";
     out << "# discrete_exports_compiled=" << kDiscreteExportsCompiled << "\n";
-    out << "view,arm,light_tests,empty_clusters,overfull_clusters,median_ns,min_ns\n";
+    out << "# adjacent_same_arm=" << adjacentSameArm << "\n";
+    out << "view,arm,light_tests,empty_clusters,overfull_clusters,occupied_clusters,active_lights,median_ns,min_ns\n";
     for (std::size_t v = 0; v < viewRows.size(); ++v) {
         for (std::size_t k = 0; k < arms.size(); ++k) {
             const std::size_t slot = v * arms.size() + k;
@@ -420,13 +464,14 @@ int main(int argc, char** argv) {
             const double minimum = s.empty() ? 0.0 : s.front();
             const BinCounts& c = lastCounts[slot];
             out << viewRows[v] << "," << arms[k] << "," << c.tests << "," << c.empty << "," << c.overfull << ","
-                << median << "," << minimum << "\n";
+                << c.occupied << "," << prepared[v].Count() << "," << median << "," << minimum << "\n";
         }
     }
     if (!out) {
         std::fprintf(stderr, "%s write failed for %s\n", kTag, outPath.c_str());
         return 1;
     }
-    std::printf("%s wrote %s (%zu views, %zu arms, %u rounds)\n", kTag, outPath.c_str(), viewRows.size(), arms.size(), rounds);
+    std::printf("%s wrote %s (%zu views, %zu arms, %u rounds, adjacent same arm %llu)\n", kTag, outPath.c_str(), viewRows.size(),
+                arms.size(), rounds, static_cast<unsigned long long>(adjacentSameArm));
     return 0;
 }
