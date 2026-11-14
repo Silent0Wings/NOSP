@@ -673,12 +673,14 @@ def score_stage() -> Stage:
             units[unit] = {"meshes": meshes, "control": control, "gate": gate, "memory_ratio_worst": memory_worst,
                            "upload_bytes_worst": upload_worst, "reported": reported}
             # Unearned: a PASS where a rule that makes no learned choice (the distance rule or the constant mask) is at least as
-            # fast as the gated arm is not a verdict the network earned. Recorded as a block, never a PASS.
+            # fast as the gated arm is not a verdict the network earned. Recorded as unearned with the verdict kept (owner
+            # round 51 item 8), never a block.
             reference = min(float(pooled([Q.distance_arm(s) for s in seeds], Q.BACKFACE_ARM, meshes)["median"]),
                             float(pooled([Q.CONSTANT_ARM], Q.BACKFACE_ARM, meshes)["median"]))
+            units[unit]["unearned"] = ""
             if float(gate["median"]) < 1.0 and float(gate["ci_upper"]) < 1.0 and reference <= float(gate["median"]):
-                problems.append(f"{unit}: unearned, the distance rule or the constant mask ({_f(reference)}) is at least as fast "
-                                f"as the gated arm ({_f(gate['median'])}) against backface_point")
+                units[unit]["unearned"] = (f"{unit}: the distance rule or the constant mask ({_f(reference)}) is at least as "
+                                           f"fast as the gated arm ({_f(gate['median'])}) against backface_point")
             ctx.metrics[f"median_ratio_vs_backface_{unit}"] = round(float(gate["median"]), 9)
             ctx.metrics[f"ci_upper_vs_backface_{unit}"] = round(float(gate["ci_upper"]), 9)
             ctx.metrics[f"memory_ratio_worst_vs_full_{unit}"] = round(float(memory_worst), 9)
@@ -783,10 +785,15 @@ def summary_stage() -> Stage:
                   "- One laptop and GPU model (RTX 3080 Laptop); the resident bytes are the tool's own count of what it uploads.",
                   f"- Quick runs use idea 96's quick pair, one seed and {CFG['quick_repeats']} timed rounds, and are never a "
                   "verdict.", ""]
+        unearned = [u["unearned"] for u in units.values() if u.get("unearned")]
+        lines += ["## Unearned check", ""]
+        lines += [f"- {x}" for x in unearned] if unearned else ["- none: no rule without a learned choice is at least as fast"]
+        lines += [""]
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
         print("\n".join(lines[:8]))
-        return ctx.decide_gate(result, report=_rel(ctx, report), note=DECLARED)
+        note = DECLARED if not unearned else DECLARED + ". UNEARNED PASS, recorded with the verdict kept: " + "; ".join(unearned)
+        return ctx.decide_gate(result, report=_rel(ctx, report), note=note)
     return Stage("summary", guarded(fn), "gate_summary.md and the PASS/FAIL decision (GateSpec, one row per tier)")
 
 

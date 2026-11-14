@@ -124,3 +124,5 @@ Haiku workers write the code; nothing is built, run or trained by them. The main
 - S2-4: idea 100's recorded tau is read per network; the flow fails if its recomputed tau differs.
 - S2-5: unearned mark: a gate PASS is blocked when the distance rule or the constant mask is at least as fast against backface_point.
 - S3-6: `const` dropped from `xi` in mlp.comp. S3-7: one ONNX warm-up before the timed inference loop. S3-8: README score row updated.
+
+2026-11-14: unearned fix (owner round 51 item 8): a PASS that the distance rule or the constant mask matches is recorded as unearned with the verdict kept (summary section and verdict note), no longer BLOCKED; 51 pure tests pass; not built or run.
