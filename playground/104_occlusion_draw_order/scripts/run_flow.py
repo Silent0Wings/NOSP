@@ -16,12 +16,12 @@ its tree, its camera features and its walk-free helpers; its train_nodes.py (bin
     tool        the draw tool at its pin, then --self-check
     tree        per mesh: the binary tree over idea 79's group centroids (node_core.build_tree)
     labels      per mesh: the group pixel counts of the training poses (the tool's --mode labels), summed per tree node here
-    train       per mesh and seed: the MSE node network on log1p(pixels). TODO(main session): not written yet; ends INCOMPLETE
-    orders      per mesh: the front-to-back order of each held-out far cap view; the learned orders once train has run
+    train       per mesh and seed: the MSE node-score network on log1p(pixels) (train_mse.py), exported to ONNX
+    orders      per mesh: the front-to-back order of each held-out far cap view and each seed's learned order; the
+                network-must-decide guard ends the run BLOCKED (INCOMPLETE) when a learned order is degenerate
     draw        per mesh: the tool's --mode draw (arms front_to_back, front_to_back_b, learned_seedS), header and rows checked
     score       per tier: the pooled A/A control (front_to_back_b / front_to_back) and the pooled worst-seed median of the
-                learned orders / front_to_back, with the joint CI; overdraw reported
-    summary     the gate (GateSpec, one row per tier) and gate_summary.md
+                learned orders / front_to_back, with the joint CI; overdraw (its own file) reported
 
   run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list] [--describe-gate]
 """
@@ -46,6 +46,7 @@ for _p in (_playground / "_shared", _scripts):
         sys.path.insert(0, str(_p))
 
 import order_core as Q  # noqa: E402  (this idea's gate, arms and order rules)
+import train_mse as TM  # noqa: E402  (this idea's node-score trainer)
 import flow_common as fc  # type: ignore # noqa: E402
 from pipeline import Context, Incomplete, Params, Pipeline, Stage  # type: ignore # noqa: E402
 
@@ -162,9 +163,47 @@ def read_rows(path: Path) -> np.ndarray:
     return np.asarray([int(v) for v in path.read_text(encoding="utf-8").split()], np.int64)
 
 
+def read_overdraw(path: Path) -> Dict[Tuple[int, str], float]:
+    """PREFIX_overdraw.csv (view,arm,overdraw), written by the tool apart from the draw CSV: the overdraw of each (view, arm),
+    nan where nothing is covered. A wrong layout or a repeated row is a StepFailed."""
+    with open(path, newline="", encoding="utf-8") as f:
+        lines = [line for line in f if not line.startswith("#")]
+    reader = csv.DictReader(lines)
+    if tuple(reader.fieldnames or ()) != ("view", "arm", "overdraw"):
+        raise fc.StepFailed(f"{path}: columns {list(reader.fieldnames or [])} are not ['view', 'arm', 'overdraw']")
+    out: Dict[Tuple[int, str], float] = {}
+    for r in reader:
+        key = (int(r["view"]), r["arm"])
+        if key in out:
+            raise fc.StepFailed(f"{path}: repeated row for view {key[0]} arm {key[1]}")
+        out[key] = float(r["overdraw"])
+    return out
+
+
+def read_clear(path: Path) -> Dict[int, Tuple[float, float]]:
+    """PREFIX_clear.csv (view,median_ns,min_ns): the clear-only query of each view, ns per clear. Reported only."""
+    with open(path, newline="", encoding="utf-8") as f:
+        lines = [line for line in f if not line.startswith("#")]
+    reader = csv.DictReader(lines)
+    if tuple(reader.fieldnames or ()) != ("view", "median_ns", "min_ns"):
+        raise fc.StepFailed(f"{path}: columns {list(reader.fieldnames or [])} are not ['view', 'median_ns', 'min_ns']")
+    out: Dict[int, Tuple[float, float]] = {}
+    for r in reader:
+        if int(r["view"]) in out:
+            raise fc.StepFailed(f"{path}: repeated row for view {r['view']}")
+        out[int(r["view"])] = (float(r["median_ns"]), float(r["min_ns"]))
+    return out
+
+
+def _mean_finite(values: List[float]) -> float:
+    """The mean of the finite values (nan when there are none): a view with nothing covered has no overdraw figure."""
+    finite = [v for v in values if np.isfinite(v)]
+    return float(np.mean(finite)) if finite else float("nan")
+
+
 def predict_scores(onnx_path: Any, features: Any) -> np.ndarray:
-    """(V, N) float32 node scores from the exported network, CPU provider, one thread. TODO(main session): the output name
-    "score" is the name the trainer must export (not written yet); confirm it when the trainer exists."""
+    """(V, N) float32 node scores from the exported network (output "score", as train_mse exports it), CPU provider, one
+    thread."""
     import onnxruntime as ort  # imported here so the pure modules load without it
 
     options = ort.SessionOptions()
@@ -310,11 +349,12 @@ def labels_stage() -> Stage:
 
 
 def train_stage() -> Stage:
-    """Per mesh and seed: the MSE network on log1p(pixels) (plan section 3), trained like idea 100's trainer, exported to
-    ONNX. TODO(main session): the trainer is not written yet. Idea 100's train_nodes.py is BCE on visibility labels and is
-    not reused, so this stage ends the run INCOMPLETE until the regression trainer exists."""
+    """Per mesh and seed: the MSE node-score network on log1p(pixels) (plan section 3), trained by train_mse.py and exported
+    to ONNX (input "camera", output "score"). Each seed trains its own network on the same features and targets."""
     def fn(ctx: Context):
         bind(ctx)
+        seeds = [int(s) for s in ctx.p["seeds"]]
+        cfg = {**CFG, "max_steps": int(ctx.p["max_steps"])}
         trained: Dict[str, Any] = {}
         for m in ctx.out["order"]:
             info, lab = ctx.out["meshes"][m], ctx.out["labels"][m]
@@ -324,13 +364,18 @@ def train_stage() -> Stage:
             nodes = int(ctx.out["trees"][m]["nodes"])
             pixels = np.fromfile(ctx.root / lab["pixels_train"], np.float32).reshape(rows.size, nodes)
             targets = Q.regression_targets(pixels)
-            # TODO(main session): fit the MSE network on `targets` (features `feats`; fit and held-out rows from
-            # train_nodes.split_holdout with cfg val_fraction; Adam, early stop as idea 100). Export ONNX with input "camera"
-            # and output "score" (predict_scores reads that name), then record trained[m][str(seed)] = {"onnx": <rel path>}.
-            raise Incomplete(f"{m}: the MSE node-score trainer is not written yet (TODO(main session)); "
-                             f"{feats.shape[0]} poses, {targets.shape[1]} node targets")
+            trained[m] = {}
+            folder = ctx.stage_dir / m
+            for seed in seeds:
+                rec = TM.train_score_net(feats, targets, seed=seed, cfg=cfg, out_dir=folder)
+                trained[m][str(seed)] = {"onnx": _rel(ctx, Path(rec["onnx"])), "steps_run": rec["steps_run"],
+                                         "best_step": rec["best_step"], "val_loss": rec["val_loss"],
+                                         "final_loss": rec["final_loss"], "fit_rows": rec["fit_rows"],
+                                         "held_rows": rec["held_rows"]}
+                print(f"  {m} seed {seed}: {rec['steps_run']} steps, best held-out loss {rec['val_loss']:.4f} at step "
+                      f"{rec['best_step']}")
         return {"trained": trained}
-    return Stage("train", guarded(fn), "per mesh and seed: the MSE node network on log1p(pixels) (not written yet)")
+    return Stage("train", guarded(fn), "per mesh and seed: the MSE node-score network on log1p(pixels), exported to ONNX")
 
 
 def orders_stage() -> Stage:
@@ -351,16 +396,27 @@ def orders_stage() -> Stage:
             front = np.stack([Q.check_order(Q.front_to_back(tree, poses[int(v)]), groups) for v in cap]).astype(np.int32)
             front_path = folder / "front_to_back.i32"
             front.tofile(front_path)
-            rec: Dict[str, Any] = {"front_to_back": _rel(ctx, front_path), "views": int(cap.size), "learned": {}}
+            rec: Dict[str, Any] = {"front_to_back": _rel(ctx, front_path), "views": int(cap.size), "learned": {},
+                                   "rank_distance": {}}
+            # The reported constant arm (re-audit item 3): the leaf order for every view, what a constant output gives.
+            constant_path = folder / "constant.i32"
+            Q.constant_order(tree, cap.size).astype(np.int32).tofile(constant_path)
+            rec["constant"] = _rel(ctx, constant_path)
             feats = N100.camera_features(poses[cap], info["rig_centre"], info["unit_radius"])
             for seed in seeds:
                 onnx = ctx.root / ctx.out["trained"][m][str(seed)]["onnx"]
                 scores = predict_scores(onnx, feats)
                 learned = np.stack([Q.check_order(Q.order_groups(scores[i], tree), groups)
                                     for i in range(cap.size)]).astype(np.int32)
+                # The network must decide something (owner round 51 item 3): a degenerate order is never drawn or passed.
+                problems = Q.degenerate_problems(learned, front)
+                if problems:
+                    raise Incomplete(f"BLOCKED: degenerate learned order on {m}, seed {seed}: " + "; ".join(problems)
+                                     + " (the network decides nothing on this mesh and seed; no verdict)")
                 path = folder / f"learned_seed{seed}.i32"
                 learned.tofile(path)
                 rec["learned"][str(seed)] = _rel(ctx, path)
+                rec["rank_distance"][str(seed)] = Q.mean_rank_distance(learned, front)  # reported only
             orders[m] = rec
             print(f"  {m}: front-to-back and {len(seeds)} learned orders on {cap.size} held-out far cap views")
         return {"orders": orders}
@@ -372,7 +428,7 @@ def draw_stage() -> Stage:
     order file, two uploads) and learned_seed<S>, each given as --order NAME=PATH. Header and rows checked."""
     def fn(ctx: Context):
         seeds = [int(s) for s in ctx.p["seeds"]]
-        arms = [Q.FRONT, Q.FRONT_B, *[Q.learned_arm(s) for s in seeds]]
+        arms = [Q.FRONT, Q.FRONT_B, *[Q.learned_arm(s) for s in seeds], Q.CONSTANT]
         drawn: Dict[str, Any] = {}
         for m in ctx.out["order"]:
             info, rec = ctx.out["meshes"][m], ctx.out["orders"][m]
@@ -385,7 +441,7 @@ def draw_stage() -> Stage:
             rows_file = F92.write_rows(folder / "view_rows.txt", views)
             prefix = folder / "run"
             paths = {Q.FRONT: rec["front_to_back"], Q.FRONT_B: rec["front_to_back"],
-                     **{Q.learned_arm(s): rec["learned"][str(s)] for s in seeds}}
+                     **{Q.learned_arm(s): rec["learned"][str(s)] for s in seeds}, Q.CONSTANT: rec["constant"]}
             order_tokens: List[str] = []
             for arm in arms:
                 order_tokens += ["--order", f"{arm}={ctx.root / paths[arm]}"]
@@ -403,9 +459,20 @@ def draw_stage() -> Stage:
             if proc.returncode == 3:
                 raise Incomplete(f"{m}: the tool reports no AC power; plug in and re-run")
             draw_path = Path(f"{prefix}_draw.csv")
-            if not draw_path.is_file():
-                raise fc.StepFailed(f"{m}: the tool wrote no {draw_path.name} (exit {proc.returncode})")
+            overdraw_path = Path(f"{prefix}_overdraw.csv")
+            if not (draw_path.is_file() and overdraw_path.is_file()):
+                raise fc.StepFailed(f"{m}: the tool wrote no {draw_path.name} or no {overdraw_path.name} (exit "
+                                    f"{proc.returncode})")
             header, rows = G.read_draw_csv(draw_path)
+            overdraw = read_overdraw(overdraw_path)
+            if set(overdraw) != {(v, a) for v in views for a in arms}:
+                raise fc.StepFailed(f"{m}: {overdraw_path.name} does not hold one row per (view, arm)")
+            clear_path = Path(f"{prefix}_clear.csv")
+            if not clear_path.is_file():
+                raise fc.StepFailed(f"{m}: the tool wrote no {clear_path.name}")
+            clear_views = read_clear(clear_path)
+            if sorted(clear_views) != sorted(views):
+                raise fc.StepFailed(f"{m}: {clear_path.name} does not hold one row per view")
             renderer = G.renderer_problem(header, CFG["renderer_required"])
             if renderer:
                 raise Incomplete(f"{m}: {renderer}; the verdict is INCOMPLETE (BLOCKED), the GPU must be the RTX 3080")
@@ -414,7 +481,8 @@ def draw_stage() -> Stage:
             if problems:
                 raise fc.StepFailed(f"{m}: draw.csv header: " + "; ".join(problems))
             G.check_rows(rows, views, arms)
-            drawn[m] = {"dir": _rel(ctx, folder), "draw": _rel(ctx, draw_path), "header": dict(header)}
+            drawn[m] = {"dir": _rel(ctx, folder), "draw": _rel(ctx, draw_path), "overdraw": _rel(ctx, overdraw_path),
+                        "clear": _rel(ctx, clear_path), "header": dict(header)}
             print(f"  {m}: {len(views)} views drawn in {len(arms)} arms")
         return {"drawn": drawn}
     return Stage("draw", guarded(fn), "per mesh: the draw in the three arms' orders, header and rows checked")
@@ -424,9 +492,10 @@ def score_stage() -> Stage:
     def fn(ctx: Context):
         seeds = [int(s) for s in ctx.p["seeds"]]
         order = list(ctx.out["order"])
-        if ctx.mode == "full" and len(order) < P.UNITS_EXPECTED:
-            raise Incomplete(f"{len(order)} meshes drawn, fewer than the gate's {P.UNITS_EXPECTED}; INCOMPLETE")
-        arms = [Q.FRONT, Q.FRONT_B, *[Q.learned_arm(s) for s in seeds]]
+        expected_meshes = len(Z.group_names())  # idea 96's 9 merged meshes (the gate's tiers are checked below)
+        if ctx.mode == "full" and len(order) < expected_meshes:
+            raise Incomplete(f"{len(order)} meshes drawn, fewer than the {expected_meshes} merged meshes of the gate; INCOMPLETE")
+        arms = [Q.FRONT, Q.FRONT_B, *[Q.learned_arm(s) for s in seeds], Q.CONSTANT]
         ids = np.asarray(ctx.out["direction_ids"], np.int64)
         half, limit = float(CFG["aa_half_width_max"]), float(CFG["aa_ratio_max"])
         sums: Dict[str, Dict[str, np.ndarray]] = {}
@@ -435,11 +504,17 @@ def score_stage() -> Stage:
             info = ctx.out["meshes"][mesh]
             views, directions = info["cap_far_rows"], np.asarray(info["direction_id"], np.int64)
             _, rows = G.read_draw_csv(ctx.root / ctx.out["drawn"][mesh]["draw"])
+            over = read_overdraw(ctx.root / ctx.out["drawn"][mesh]["overdraw"])
+            clear = read_clear(ctx.root / ctx.out["drawn"][mesh]["clear"])
             sums[mesh] = {arm: P.direction_sums(G.series(rows, arm, views), directions, ids) for arm in arms}
-            per_mesh[mesh] = {"tier": info["tier"], "triangles": info["triangles"],
-                              "ns_mean": {arm: float(G.series(rows, arm, views).mean()) for arm in arms},
-                              "overdraw_mean": {arm: float(G.series(rows, arm, views, value="overdraw").mean())
-                                                for arm in arms}}
+            ns_mean = {arm: float(G.series(rows, arm, views).mean()) for arm in arms}
+            clear_ns = float(np.median([clear[v][0] for v in views]))  # ns per clear, reported only
+            per_mesh[mesh] = {"tier": info["tier"], "triangles": info["triangles"], "ns_mean": ns_mean,
+                              "overdraw_mean": {arm: _mean_finite([over[(v, arm)] for v in views]) for arm in arms},
+                              "clear_ns_per_clear": clear_ns,
+                              # the clears' share of one front-to-back draw set: N clears against N draws (reported)
+                              "clear_share_of_front": float(clear_ns * int(CFG["draws"]) / ns_mean[Q.FRONT]),
+                              "rank_distance": {str(s): float(v) for s, v in ctx.out["orders"][mesh]["rank_distance"].items()}}
         draws = K.split_bootstrap_draws(len(ids), BAR.CI_RESAMPLES, BAR.CI_SEED)
         level = BAR.CI_LEVEL
         tier_names = [t.name for t in Z.TIERS] + [Z.QUICK_TIER]
@@ -451,14 +526,18 @@ def score_stage() -> Stage:
                                        draws, level, limit, half)
             gate = P.pooled_median_ci({m: [sums[m][Q.learned_arm(s)] for s in seeds] for m in meshes},
                                       {m: sums[m][Q.FRONT] for m in meshes}, draws, level)
-            units[unit] = {"meshes": meshes, "control": control, "gate": gate}
+            # The constant arm (reported, never gated): its pooled ratio to front-to-back, read against the learned gate.
+            constant = P.pooled_median_ci({m: [sums[m][Q.CONSTANT]] for m in meshes},
+                                          {m: sums[m][Q.FRONT] for m in meshes}, draws, level)
+            unearned = bool(float(constant["median"]) <= float(gate["median"]))
+            units[unit] = {"meshes": meshes, "control": control, "gate": gate, "constant": constant, "unearned": unearned}
             ctx.metrics[f"median_ratio_vs_front_to_back_{unit}"] = round(float(gate["median"]), 9)
             ctx.metrics[f"ci_upper_vs_front_to_back_{unit}"] = round(float(gate["ci_upper"]), 9)
             ctx.metrics[f"aa_pooled_ratio_{unit}"] = round(float(control["median"]), 9)
             ctx.metrics[f"aa_pooled_half_width_{unit}"] = round(float(control["half_width"]), 9)
             print(f"  {unit}: {len(meshes)} meshes, learned / front-to-back {_f(gate['median'])} (CI upper "
-                  f"{_f(gate['ci_upper'])}), pooled A/A {_f(control['median'])} half-width "
-                  f"{100.0 * control['half_width']:.3f} %")
+                  f"{_f(gate['ci_upper'])}), constant / front-to-back {_f(constant['median'])}, pooled A/A "
+                  f"{_f(control['median'])} half-width {100.0 * control['half_width']:.3f} %")
             if control["fails"]:
                 problems.append(f"{unit}: pooled A/A control failed, median {_f(control['median'])}, half-width "
                                 f"{100.0 * control['half_width']:.3f} % (limits {100.0 * limit:.2f} % from 1, "
@@ -477,7 +556,8 @@ def score_stage() -> Stage:
             raise Incomplete("BLOCKED: " + "; ".join(problems))
         return {"tier_scores": str(path)}
     return Stage("score", guarded(fn), "per tier: the pooled A/A control (front_to_back_b / front_to_back), the pooled "
-                                       "worst-seed median of the learned orders and its joint CI; overdraw reported")
+                                       "worst-seed median of the learned orders and its joint CI; the constant arm, the "
+                                       "clear-only query, rank distances and overdraw reported")
 
 
 def summary_stage() -> Stage:
@@ -491,38 +571,51 @@ def summary_stage() -> Stage:
             rows.append({"unit": unit, "median_ratio_vs_front_to_back": u["gate"]["median"],
                          "ci_upper_vs_front_to_back": u["gate"]["ci_upper"]})
         result = GATE_SPEC.evaluate(rows, expected=int(ctx.p["expected_units"]))
+        # Main-session rule: a PASS is UNEARNED where the constant arm is at least as fast as the learned arm in some tier.
+        unearned = [unit for unit, u in units.items() if u.get("unearned")]
+        mark = ""
+        if result.verdict == "PASS" and unearned:
+            mark = (" UNEARNED PASS: the constant arm is at least as fast as the learned arm in "
+                    + ", ".join(unearned) + ".")
         lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "", DECLARED + ".", "",
-                 f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail}).", "",
+                 f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail}).{mark}", "",
                  "| tier | meshes | learned / front-to-back (pooled, worst seed) | CI lower | CI upper | A/A | A/A "
-                 "half-width | gate |", "|---|---:|---:|---:|---:|---:|---:|---|"]
+                 "half-width | constant / front-to-back (reported) | gate |", "|---|---:|---:|---:|---:|---:|---:|---:|---|"]
         for row in rows:
             u = units[row["unit"]]
             g, c = u["gate"], u["control"]
             lines.append(f"| {row['unit']} | {len(u['meshes'])} | {_f(g['median'])} | {_f(g['ci_lower'])} | "
                          f"{_f(g['ci_upper'])} | {_f(c['median'])} | {100.0 * c['half_width']:.3f} % | "
-                         f"{'pass' if GATE_SPEC.unit_passes(row) else 'fail'} |")
+                         f"{_f(u['constant']['median'])} | {'pass' if GATE_SPEC.unit_passes(row) else 'fail'} |")
         lines += ["", f"CI: 95 % percentile bootstrap, the shared cap direction ids resampled jointly across the tier's "
                   f"meshes ({BAR.CI_RESAMPLES} resamples, seed {BAR.CI_SEED}). {CFG['draws']} draws per timer query, "
                   f"order seed {CFG['order_seed']}.", "", "## Per mesh (reported, never gated)", "",
                   "| mesh | tier | triangles | overdraw (front_to_back / learned, per seed) | ns per draw, front_to_back | "
-                  "idea 89's worst hole share |", "|---|---|---:|---|---:|---:|"]
+                  "ns per clear (clear-only query) | clears' share of a front-to-back draw set | mean rank distance, learned "
+                  "(per seed) | idea 89's worst hole share |", "|---|---|---:|---|---:|---:|---:|---|---:|"]
         for m, s in per_mesh.items():
             over = s["overdraw_mean"]
             learned = ", ".join(f"{_f(over[a])}" for a in over if a.startswith("learned_seed"))
+            ranks = ", ".join(f"{v:.2f}" for _, v in sorted(s["rank_distance"].items()))
             lines.append(f"| {m} | {s['tier']} | {s['triangles']} | {_f(over[Q.FRONT])} / {learned} | "
-                         f"{s['ns_mean'][Q.FRONT]:.1f} | {_f(shares.get(m))} |")
+                         f"{s['ns_mean'][Q.FRONT]:.1f} | {s['clear_ns_per_clear']:.2f} | "
+                         f"{100.0 * s['clear_share_of_front']:.1f} % | {ranks} | {_f(shares.get(m))} |")
         lines += ["", "## What this does not say", "",
                   "- Front-to-back is a heuristic order, not the best order; the gate compares the learned order with it.",
                   "- The labels are the pixels of the full mesh; a learned order that never sees the pixels of its own view is "
                   "tested only on held-out far cap views.",
-                  "- One draw per timer query, the shader is a fixed-cost loop; a real frame's fragment cost differs.",
+                  f"- {CFG['draws']} draws per timer query, the depth buffer cleared before each draw (in every arm); the shader "
+                  "is a fixed-cost loop, and a real frame's fragment cost differs.",
+                  "- The constant arm (one order for every view, the network's output replaced by a constant) and the "
+                  "clear-only query are reported, never gated.",
                   "- Holes are reported as raw data, not a caveat (owner round 45).",
                   f"- Quick runs use idea 96's quick pair, {len(CFG['quick_seeds'])} seed and {CFG['quick_repeats']} timed "
                   "rounds, and are never a verdict.", ""]
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
         print("\n".join(lines[:8]))
-        return ctx.decide_gate(result, report=report.relative_to(ctx.root).as_posix(), note=DECLARED)
+        note = DECLARED + ("." + mark if mark else "")
+        return ctx.decide_gate(result, report=report.relative_to(ctx.root).as_posix(), note=note)
     return Stage("summary", guarded(fn), "gate_summary.md and the PASS/FAIL decision (GateSpec, one row per tier)")
 
 

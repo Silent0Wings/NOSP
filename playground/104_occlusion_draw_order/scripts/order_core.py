@@ -4,14 +4,17 @@ rules. Numbers and trees in, group orders out; numpy only, no import of another 
 97's pick_core does). The tree is idea 100's node_core.Tree, passed in by run_flow.py (its fields are read by name here).
 Plan: .ignore/implementation/plan_occlusion_draw_order.md sections 2 and 3.
 
-    GATE, DECLARED, GATE_SPEC      the gate sentence (plan section 2, verbatim, declared by the owner in round 50), its note
-                                   and its GateSpec
+    GATE, DECLARED, GATE_SPEC      the gate sentence (plan section 2, verbatim, redesigned by the owner in round 51 item 5:
+                                   the depth buffer is cleared before each draw), its note and its GateSpec
     FRONT, FRONT_B, learned_arm    the arm names of the draw (front_to_back, its A/A twin, learned_seed<S>)
     nearest_box_distance           distance from the camera to the nearest point of each tree node's box
     order_groups                   the learned order: children by descending score, groups in leaf order
     front_to_back                  the baseline order: children by ascending nearest-point distance, the same walk
     regression_targets             the network's target per node and view: log1p of the visible pixels
     check_order                    a per-view order must be a permutation of the groups (ValueError otherwise)
+    degenerate_problems            the network-must-decide guard of one mesh and seed (owner round 51 item 3, 90 % rule)
+    mean_rank_distance             reported: mean rank displacement of the learned order from front-to-back
+    constant_order                 reported ablation: the constant network output, one order for every view
     leaf_node_of_group             the --node-of-group map of the tool: the leaf node holding each group
     subtree_pixel_sums             per node, the pixels of the groups under it (the tool sums per leaf only)
 """
@@ -29,19 +32,19 @@ if str(_SHARED) not in sys.path:
 
 from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
 
-# The sentence of plan section 2, verbatim (one string, split across literals only for line length). Declared by the
-# owner in round 50.
+# The sentence of plan section 2, verbatim (one string, split across literals only for line length). Redesigned by the owner
+# in round 51 item 5 (the depth buffer is cleared before each draw, in every arm); tagged for the owner to read.
 GATE = ("for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-out far cap views, taking each "
-        "mesh's worst of 3 seeds: the median over the tier's meshes of the pooled GPU time (N = 512 draws per timer query) "
-        "of drawing all of the mesh's groups in the network's node order / in front-to-back order of the node boxes' "
-        "nearest points, with a fragment shader of fixed cost (64 dependent arithmetic steps per pixel, so rejected pixels "
-        "matter), < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), "
-        "resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (front-to-back drawn from two "
-        "uploads) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded "
-        "BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the RTX 3080. Overdraw is "
-        "reported.")
-DECLARED = ("Gate declared 2026-11-13 by the owner in the goal (round 50), before any run "
-            "(plan_occlusion_draw_order.md section 2)")
+        "mesh's worst of 3 seeds: the median over the tier's meshes of the pooled GPU time (N = 512 draws per timer query, "
+        "the depth buffer cleared before each draw in every arm) of drawing all of the mesh's groups in the network's node "
+        "order / in front-to-back order of the node boxes' nearest points, with a fragment shader of fixed cost (64 dependent "
+        "arithmetic steps per pixel, so rejected pixels matter), < 1, and the upper end of its 95 % bootstrap CI over whole "
+        "directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A "
+        "control (front-to-back drawn from two uploads) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % "
+        "of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the "
+        "RTX 3080. Overdraw is reported.")
+DECLARED = ("Gate redesigned 2026-11-13 by the owner (round 51, item 5: the depth buffer cleared before each draw) "
+            "[ambigious] [need revision] (plan_occlusion_draw_order.md section 2)")
 
 UNITS_EXPECTED = 3
 
@@ -56,10 +59,12 @@ GATE_SPEC = GateSpec(
           "pooled ratio (GPU draw in the network's node order) / (GPU draw in front-to-back order), with a percentile CI "
           "from resampling the shared cap direction ids jointly across the tier's meshes (idea 56's draws, 10000, seed "
           "20261109); the tier's pooled A/A control (front_to_back_b / front_to_back, the same statistic) is read before "
-          "the gate; the overdraw per arm and idea 89's hole shares are reported, never gated")
+          "the gate; the depth buffer is cleared before each of the N draws in every arm, so the clear is timed equally in "
+          "all arms; the overdraw per arm and idea 89's hole shares are reported, never gated")
 
 FRONT = "front_to_back"
 FRONT_B = "front_to_back_b"
+CONSTANT = "constant"  # reported ablation: the network replaced by a constant output (never gated)
 
 
 def learned_arm(seed: Any) -> str:
@@ -123,6 +128,58 @@ def front_to_back(tree: Any, camera: Any) -> np.ndarray:
     """The baseline order of one view: children by ascending distance from the camera to the node box's nearest point, the
     same walk as order_groups (plan section 3). Returns the G group indices."""
     return _leaf_order(tree, nearest_box_distance(tree.box_min, tree.box_max, camera))
+
+
+DEGENERATE_SHARE = 0.9  # owner re-audit item 4: more than this share of views sharing one order is degenerate
+
+
+def _views_sharing_one(lo: np.ndarray) -> float:
+    """The share of views (rows) that equal the most common row of lo."""
+    counts: dict = {}
+    for row in map(tuple, lo.tolist()):
+        counts[row] = counts.get(row, 0) + 1
+    return max(counts.values()) / float(lo.shape[0])
+
+
+def degenerate_problems(learned: Any, front: Any, limit: float = DEGENERATE_SHARE) -> List[str]:
+    """The network-must-decide guard of one mesh and seed (owner round 51 item 3, re-audit item 4): the reasons the learned
+    order decides nothing, [] when it decides. learned and front are (views, G) per-view group orders; rows are compared
+    whole. Named: more than `limit` (90 %) of the views share one learned order (the constant output), or more than `limit`
+    of the views equal front_to_back (it changes nothing beyond the baseline). Keeping or dropping groups does not apply: an
+    order draws every group. ValueError for a shape mismatch."""
+    lo = np.asarray(learned, np.int64)
+    fr = np.asarray(front, np.int64)
+    if lo.ndim != 2 or lo.shape != fr.shape or lo.shape[0] == 0:
+        raise ValueError(f"learned and front must be equal (views, G) arrays, got {lo.shape} and {fr.shape}")
+    problems: List[str] = []
+    shared = _views_sharing_one(lo)
+    if shared > limit:
+        problems.append(f"{100.0 * shared:.1f} % of views share one learned order (limit {100.0 * limit:.0f} %): the "
+                        "network's output is the same on almost every view")
+    same = float(np.mean((lo == fr).all(axis=1)))
+    if same > limit:
+        problems.append(f"{100.0 * same:.1f} % of views have the learned order equal to front-to-back (limit "
+                        f"{100.0 * limit:.0f} %): it changes nothing beyond the baseline")
+    return problems
+
+
+def mean_rank_distance(learned: Any, front: Any) -> float:
+    """Reported, never gated (re-audit item 4): the mean over views and groups of |rank in the learned order - rank in
+    front-to-back|, in group positions. 0 when the orders agree everywhere. ValueError for a shape mismatch."""
+    lo = np.asarray(learned, np.int64)
+    fr = np.asarray(front, np.int64)
+    if lo.ndim != 2 or lo.shape != fr.shape or lo.shape[0] == 0:
+        raise ValueError(f"learned and front must be equal (views, G) arrays, got {lo.shape} and {fr.shape}")
+    rank_l = np.argsort(lo, axis=1)
+    rank_f = np.argsort(fr, axis=1)
+    return float(np.mean(np.abs(rank_l - rank_f)))
+
+
+def constant_order(tree: Any, views: int) -> np.ndarray:
+    """The reported constant arm (re-audit item 3): order_groups(zeros, tree), the leaf order, the same for every view (what a
+    network with a constant output gives). (views, G) int64, one row repeated."""
+    row = order_groups(np.zeros(int(np.asarray(tree.left).shape[0])), tree)
+    return np.tile(check_order(row, row.shape[0]), (int(views), 1))
 
 
 def regression_targets(pixels: Any) -> np.ndarray:

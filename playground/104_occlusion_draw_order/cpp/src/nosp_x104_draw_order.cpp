@@ -12,12 +12,16 @@
 // Draw mode. Every --order file is (rows x G) int32, little-endian, row k for the k-th row of --view-rows: the group order
 // of that view, a permutation of 0..G-1 (G = the group count of --max-group). Each arm draws the whole mesh with its groups
 // in that order (a fresh upload per view, as idea 92), with a fixed-cost fragment shader of --shader-steps dependent steps.
-// Writes PREFIX_draw.csv (columns view,entry,arm,kept_triangles,median_ns,min_ns,overdraw), PREFIX_upload.csv (columns
-// entry,arm,kept_triangles,upload_ns), PREFIX_cpu.csv (columns view,arm,cpu_ns) and PREFIX_cover.csv (columns
-// view,covered_pixels). Every per-view arm reports entry -2. median_ns and min_ns are PER DRAW: the query time of the
-// N = --draws consecutive DrawMesh calls, divided by N. overdraw is the GL_SAMPLES_PASSED count of one depth-only draw of
-// the arm's mesh divided by covered_pixels (nan when nothing is covered). Round order: idea 80's rule, one std::mt19937
-// stream seeded by --order-seed, redrawn until no two draws of one mesh are adjacent, including across rounds.
+// Writes PREFIX_draw.csv (columns view,entry,arm,kept_triangles,median_ns,min_ns: idea 92's layout, read by idea 87's
+// gpu_core), PREFIX_clear.csv (columns view,median_ns,min_ns: the N depth clears alone, per clear, reported only),
+// PREFIX_overdraw.csv (columns view,arm,overdraw), PREFIX_upload.csv (columns entry,arm,kept_triangles,
+// upload_ns), PREFIX_cpu.csv (columns view,arm,cpu_ns) and PREFIX_cover.csv (columns view,covered_pixels). Every per-view
+// arm reports entry -2. median_ns and min_ns are PER DRAW: the query time of the N = --draws consecutive draws, divided by
+// N. Each draw is preceded by a clear of the depth buffer (colour untouched, the same in every arm), so every one of the N
+// draws starts from an empty depth buffer and meets the draw-order effect (owner round 51). overdraw is the
+// GL_SAMPLES_PASSED count of one depth-only draw of the arm's mesh divided by covered_pixels (nan when nothing is covered).
+// Round order: idea 80's rule, one std::mt19937 stream seeded by --order-seed, redrawn until no two draws of one mesh are
+// adjacent, including across rounds.
 //
 // Labels mode (plan section 3, labels). For each row of --view-rows, the full mesh is drawn with each triangle stamped with its
 // group (the stamp is group + 1 in the colour's red, green and blue), and the pixels of each group are counted. Writes
@@ -53,6 +57,7 @@
 #include <cstdlib>
 #include <exception>
 #include <fstream>
+#include <initializer_list>
 #include <iterator>
 #include <limits>
 #include <numeric>
@@ -484,10 +489,13 @@ std::vector<std::size_t> DrawOrder(std::mt19937& rng, std::span<const int> keys,
 
 // ---- the draws -----------------------------------------------------------------------------------------
 
-/// \p draws consecutive DrawMesh calls of \p mesh inside ONE timer query, into the offscreen target. The batch is flushed
-/// before the query begins and after the last draw, so the query brackets the draws alone; the clear is before it.
-/// Returns the CPU time spent submitting the draws (steady_clock from the query's begin to its end), reported only: when
-/// it is close to the GPU query time, the GPU was waiting on submission and the query measures the CPU (audit S1).
+/// \p draws consecutive draws of \p mesh inside ONE timer query, into the offscreen target. Before EACH draw the depth
+/// buffer is cleared inside the query (GlClearDepth, the same in every arm), so every draw starts from an empty depth buffer
+/// and the draw order decides its early depth rejection (owner round 51; audit S0 item 1: without the clear only the first
+/// of the N draws would see the order). The batch is flushed before the query begins and after the last draw, so the query
+/// brackets the clears and the draws only; the colour clear is before it. Returns the CPU time spent submitting the draws
+/// (steady_clock from the query's begin to its end), reported only: when it is close to the GPU query time, the GPU was
+/// waiting on submission and the query measures the CPU (audit S1).
 std::uint64_t DrawUnit(RenderTexture2D target, const Camera3D& camera, const Mesh& mesh, const Material& material,
                        GlQueryPool& timer, std::size_t slot, std::uint32_t draws) {
     BeginTextureMode(target);
@@ -496,7 +504,10 @@ std::uint64_t DrawUnit(RenderTexture2D target, const Camera3D& camera, const Mes
     rlDrawRenderBatchActive();
     const auto c0 = std::chrono::steady_clock::now();
     timer.Begin(slot);
-    for (std::uint32_t d = 0; d < draws; ++d) DrawMesh(mesh, material, MatrixIdentity());
+    for (std::uint32_t d = 0; d < draws; ++d) {
+        GlClearDepth();
+        DrawMesh(mesh, material, MatrixIdentity());
+    }
     rlDrawRenderBatchActive();
     timer.End();
     const auto c1 = std::chrono::steady_clock::now();
@@ -590,6 +601,13 @@ struct UploadRow {
 struct CoverRow {
     std::uint32_t view = 0;
     std::uint64_t covered = 0;
+};
+
+/// The clear-only query of one view: the N depth clears alone, per clear (ns), reported and never gated (re-audit item 2).
+struct ClearRow {
+    std::uint32_t view = 0;
+    double median = 0.0;  ///< ns per clear
+    double minimum = 0.0; ///< ns per clear
 };
 
 /// One order arm: the group order of every view row, (rows x G) int32, row-major.
@@ -696,7 +714,9 @@ int RunDraw(const Args& a, std::span<const Triangle> tris) {
     std::fprintf(stderr, "%s renderer: %s\n", kTag, renderer.c_str());
 
     // Declared after the window so they are released before CloseWindow: the fixed-cost program, the stamp program, and
-    // raylib's default material with each program swapped in (the default material's maps are owned by raylib).
+    // raylib's default material with each program swapped in. The default material is not unloaded here, as in idea 92:
+    // its maps (the shapes texture) and default shader belong to raylib, and UnloadMaterial would free them under raylib.
+    // Only the two copies' shaders differ; they are our own programs, released by their GlShader owners.
     const std::string costSource = BuildCostFragmentSource(a.shaderSteps);
     GlShader costShader(kStampVertexSource, costSource.c_str());
     GlShader stampShader(kStampVertexSource, kStampFragmentSource);
@@ -717,6 +737,7 @@ int RunDraw(const Args& a, std::span<const Triangle> tris) {
     std::vector<DrawRow> drawRows;
     std::vector<UploadRow> uploadRows;
     std::vector<CoverRow> coverRows;
+    std::vector<ClearRow> clearRows;
     drawRows.reserve(rows.size() * arms.size());
     uploadRows.reserve(rows.size() * arms.size());
     coverRows.reserve(rows.size());
@@ -786,6 +807,34 @@ int RunDraw(const Args& a, std::span<const Triangle> tris) {
             }
         }
 
+        // Clear-only query (reported, never gated): the same timer shape as a timed draw query, with the N depth clears and no
+        // draw, so the clears' share of every timed figure is known. One warm-up query, then --repeats queries; slot 0 is
+        // free here because the timed rounds are over.
+        {
+            std::vector<std::uint64_t> clearSamples;
+            clearSamples.reserve(a.repeats);
+            BeginTextureMode(target.Get());
+            ClearBackground(BLACK);
+            BeginMode3D(camera);
+            rlDrawRenderBatchActive();
+            for (std::uint32_t rd = 0; rd < a.warmup + a.repeats; ++rd) {
+                timer.Begin(0);
+                for (std::uint32_t d = 0; d < a.draws; ++d) GlClearDepth();
+                rlDrawRenderBatchActive();
+                timer.End();
+                GlFinish();
+                if (rd >= a.warmup) clearSamples.push_back(timer.Result(0));
+            }
+            EndMode3D();
+            EndTextureMode();
+            ClearRow cr;
+            cr.view = row;
+            double clearMin = 0.0;
+            Stats(clearSamples, a.draws, cr.median, clearMin);
+            cr.minimum = clearMin;
+            clearRows.push_back(cr);
+        }
+
         // Overdraw: one depth-only pass per arm, after the timed rounds, so it cannot disturb them.
         for (std::size_t u = 0; u < arms.size(); ++u) {
             DrawSamples(target.Get(), camera, gpu[u].Get(), stampMaterial, samples, u);
@@ -836,12 +885,17 @@ int RunDraw(const Args& a, std::span<const Triangle> tris) {
     std::snprintf(buf, sizeof buf, "# triangles=%zu groups=%zu arms=%zu views=%zu seconds=%.3f\n", triCount, groupCount,
                   arms.size(), rows.size(), seconds);
     drawCsv += buf;
-    drawCsv += "view,entry,arm,kept_triangles,median_ns,min_ns,overdraw\n";
+    drawCsv += "# depth_clear=per_draw\n";
+    drawCsv += "view,entry,arm,kept_triangles,median_ns,min_ns\n";
     for (const DrawRow& d : drawRows) {
-        std::snprintf(buf, sizeof buf, "%u,%d,%s,%zu,%.3f,%.3f,", d.view, d.entry, d.arm.c_str(), d.kept, d.median,
+        std::snprintf(buf, sizeof buf, "%u,%d,%s,%zu,%.3f,%.3f\n", d.view, d.entry, d.arm.c_str(), d.kept, d.median,
                       d.minimum);
         drawCsv += buf;
-        drawCsv += OverdrawText(d.overdraw) + "\n";
+    }
+
+    std::string overdrawCsv = "view,arm,overdraw\n";
+    for (const DrawRow& d : drawRows) {
+        overdrawCsv += std::to_string(d.view) + "," + d.arm + "," + OverdrawText(d.overdraw) + "\n";
     }
 
     std::string cpuCsv = "view,arm,cpu_ns\n";
@@ -864,6 +918,14 @@ int RunDraw(const Args& a, std::span<const Triangle> tris) {
     }
 
     if (!WriteText(a.outPrefix + "_draw.csv", drawCsv)) return 1;
+    std::string clearCsv = "view,median_ns,min_ns\n";
+    for (const ClearRow& c : clearRows) {
+        std::snprintf(buf, sizeof buf, "%u,%.3f,%.3f\n", c.view, c.median, c.minimum);
+        clearCsv += buf;
+    }
+
+    if (!WriteText(a.outPrefix + "_overdraw.csv", overdrawCsv)) return 1;
+    if (!WriteText(a.outPrefix + "_clear.csv", clearCsv)) return 1;
     if (!WriteText(a.outPrefix + "_upload.csv", uploadCsv)) return 1;
     if (!WriteText(a.outPrefix + "_cpu.csv", cpuCsv)) return 1;
     if (!WriteText(a.outPrefix + "_cover.csv", coverCsv)) return 1;
