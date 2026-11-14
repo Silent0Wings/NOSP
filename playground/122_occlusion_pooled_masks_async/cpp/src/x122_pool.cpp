@@ -351,7 +351,8 @@ int PoolSelfCheck(const char* tag) {
         const std::string mb("\x01\x00\x00\x01", 4);
         RegionPool rp;
         std::string perr;
-        expect(ParsePool(mb, cb, 2, rp, perr) && rp.centres == 2 && rp.groups == 2 && PoolBytes(rp) == 4 * 4 + 8 * 4,
+        // PoolBytes: P x G = 4 mask bytes (one byte each) + 8 float32 centre values (main session fix 2026-11-14: was 4 * 4).
+        expect(ParsePool(mb, cb, 2, rp, perr) && rp.centres == 2 && rp.groups == 2 && PoolBytes(rp) == 4 + 8 * 4,
                "a 2 x 2 pool parses with P = centre bytes / 16");
         expect(!ParsePool(mb.substr(0, 3), cb, 2, rp, perr), "a short pool mask image is rejected");
         bool hit = false;

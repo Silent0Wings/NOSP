@@ -1,0 +1,199 @@
+{
+  "fingerprint": "b5ce354ab0488fd7",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "quick_pair": {
+            "triangles": 1160,
+            "fovy": 45.0,
+            "tier": "quick",
+            "rig_centre": [
+              0.982081831,
+              0.255393684,
+              0.5
+            ],
+            "distances": [
+              6.79898453,
+              13.5979691,
+              27.1959381
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\quick\\04_merge\\quick_pair.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/quick/07_prepare/quick_pair/groups.csv"
+          }
+        },
+        "order": [
+          "quick_pair"
+        ],
+        "prep": {
+          "quick_pair": {
+            "unit_radius": 3.39949226,
+            "cap_min_y": 0.7225454392213148,
+            "covering_radius_rad": 0.48621442567157147
+          }
+        },
+        "trained": {
+          "quick_pair": {
+            "1337": {
+              "onnx": "playground/_output/100_occlusion_node_pruning/quick/05_train/quick_pair/seed1337/node_net_seed1337.onnx",
+              "tau": 4.470348358154297e-07
+            }
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "6bff1ca4cc9e1ae16d3a569929b6e165babbfed99179a10c247a29781d4dae6c",
+      "finished_utc": "2026-11-14T20:42:19+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x122/bin/nosp_x122_pooled_async.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "6bff1ca4cc9e1ae16d3a569929b6e165babbfed99179a10c247a29781d4dae6c",
+      "finished_utc": "2026-11-14T20:42:19+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x122/bin/nosp_x122_pooled_async.exe",
+          "sha256": "adb737ed12b1b5e5e8d06769f2194a04d027bcf50500f8ee05d748df963e2897",
+          "stage": "tool"
+        }
+      ]
+    },
+    "tree": {
+      "outputs": {
+        "trees": {
+          "quick_pair": {
+            "npz": "03_tree/quick_pair/tree.npz",
+            "bin": "03_tree/quick_pair/tree.bin",
+            "removable": "03_tree/quick_pair/removable.bin",
+            "centroids": "03_tree/quick_pair/centroids.bin",
+            "groups": 29,
+            "removable_groups": 29,
+            "nodes": 57
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "6bff1ca4cc9e1ae16d3a569929b6e165babbfed99179a10c247a29781d4dae6c",
+      "finished_utc": "2026-11-14T20:42:19+00:00",
+      "binaries": []
+    },
+    "pool": {
+      "outputs": {
+        "pool": {
+          "quick_pair": {
+            "centres": "04_pool/quick_pair/pool_centres.bin",
+            "count": 100,
+            "seeds": {
+              "1337": {
+                "masks": "04_pool/quick_pair/pool_seed1337.bin",
+                "regions": 100,
+                "groups": 29,
+                "bytes": 2900,
+                "kept_share_mean": 0.9468965517241379
+              }
+            }
+          }
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "6bff1ca4cc9e1ae16d3a569929b6e165babbfed99179a10c247a29781d4dae6c",
+      "finished_utc": "2026-11-14T20:42:19+00:00",
+      "binaries": []
+    },
+    "paths": {
+      "outputs": {
+        "camera_paths": {
+          "quick_pair": {
+            "paths": "05_paths/quick_pair/camera_paths.csv",
+            "rows": 1920
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "6bff1ca4cc9e1ae16d3a569929b6e165babbfed99179a10c247a29781d4dae6c",
+      "finished_utc": "2026-11-14T20:42:19+00:00",
+      "binaries": []
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "quick_pair": {
+            "dir": "06_timing/quick_pair",
+            "frames": "06_timing/quick_pair/run_frames.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261322",
+              "adjacent_same_mesh": "0",
+              "warmup": "5",
+              "repeats": "3",
+              "draws": "64",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "target": "0.982081831,0.255393684,0.5",
+              "rig": "0.982081831,0.255393684,0.5",
+              "unit_radius": "3.39949226",
+              "triangles": "1160",
+              "groups": "29",
+              "frames": "1920",
+              "net_arms": "1",
+              "tree_nodes": "57",
+              "pool_centres": "100",
+              "async_threads": "1",
+              "seconds": "8.556",
+              "pool_bytes": "4500",
+              "tree_bytes": "2056",
+              "full_mesh_bytes": "21048",
+              "bytes_full": "21048",
+              "bytes_backface": "34968",
+              "bytes_backface_b": "34968",
+              "bytes_pooled_async_seed1337": "21048",
+              "bytes_pooled_only_seed1337": "21048",
+              "bytes_exact_now_seed1337": "21048",
+              "bytes_distance_rule_seed1337": "21048",
+              "": ""
+            },
+            "resident_bytes": {
+              "full": 21048,
+              "backface": 34968,
+              "backface_b": 34968,
+              "pooled_async_seed1337": 21048,
+              "pooled_only_seed1337": 21048,
+              "exact_now_seed1337": 21048,
+              "distance_rule_seed1337": 21048
+            }
+          }
+        }
+      },
+      "seconds": 10.2,
+      "metrics": {},
+      "code_sha256": "6bff1ca4cc9e1ae16d3a569929b6e165babbfed99179a10c247a29781d4dae6c",
+      "finished_utc": "2026-11-14T20:42:29+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x122/bin/nosp_x122_pooled_async.exe",
+          "sha256": "adb737ed12b1b5e5e8d06769f2194a04d027bcf50500f8ee05d748df963e2897",
+          "stage": "timing"
+        }
+      ]
+    }
+  }
+}

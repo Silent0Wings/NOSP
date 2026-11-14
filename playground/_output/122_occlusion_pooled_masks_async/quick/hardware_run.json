@@ -1,0 +1,158 @@
+{
+  "command": [
+    "cmd",
+    "/c",
+    "call",
+    "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\122_occlusion_pooled_masks_async\\run_all.bat",
+    "--quick"
+  ],
+  "started_utc": "2026-11-14T20:42:17+00:00",
+  "record_only": true,
+  "load_limit_pct": 8.0,
+  "load_sampler": "powershell",
+  "facts_before": {
+    "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+    "cores": 8,
+    "threads": 16,
+    "ram_gb": 31.4,
+    "os": "Microsoft Windows 11 Pro 10.0.26200",
+    "gpus": [
+      {
+        "name": "Meta Virtual Monitor",
+        "driver": "11.1.45.729"
+      },
+      {
+        "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "driver": "32.0.16.1088"
+      },
+      {
+        "name": "AMD Radeon(TM) Graphics",
+        "driver": "31.0.21924.61"
+      }
+    ],
+    "battery_status": 2,
+    "power_plan": "Performance",
+    "cpu_perf_pct": 123.7,
+    "cpu_temp_c": null,
+    "nvidia": {
+      "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+      "pstate": "P0",
+      "temp_c": "57",
+      "clock_mhz": "1245 MHz",
+      "clock_max_mhz": "2100 MHz",
+      "event_reasons": "0x0000000000000001",
+      "slowdown": []
+    },
+    "load": {
+      "utc": "2026-11-14T20:42:17Z",
+      "foreign_pct": 0.9,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 5988,
+          "core_pct": 11.6,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 23240,
+          "core_pct": 3.1,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        }
+      ]
+    },
+    "collected_utc": "2026-11-14T20:42:17+00:00"
+  },
+  "checks_before": [
+    [
+      "P1 machine",
+      "PASS",
+      "amd-5900hs-laptop (AMD Ryzen 9 5900HS with Radeon Graphics)"
+    ],
+    [
+      "P2 gpu",
+      "WARN",
+      "hybrid machine (NVIDIA GeForce RTX 3080 Laptop GPU, AMD Radeon(TM) Graphics): pass --expect-gpu and check the report's renderer line"
+    ],
+    [
+      "P3 power",
+      "PASS",
+      "AC (BatteryStatus 2); plan Performance = registry"
+    ],
+    [
+      "P4 load",
+      "PASS",
+      "foreign CPU load 0.9 % (limit 8 %, provisional); top: claude 11.6 % of a core, claude 3.1 % of a core"
+    ],
+    [
+      "P6 thermal",
+      "PASS",
+      "NVIDIA P0 57 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 123.7 % of base, CPU temperature unreadable (needs admin)"
+    ]
+  ],
+  "status": "VALID",
+  "exit": 3,
+  "ended_utc": "2026-11-14T20:42:40+00:00",
+  "duration_s": 22.812000000005355,
+  "command_exit": 3,
+  "launch_error": null,
+  "samples": [
+    {
+      "utc": "2026-11-14T20:42:40Z",
+      "foreign_pct": 1.6,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 5988,
+          "core_pct": 8.6,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 23240,
+          "core_pct": 3.1,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "grep",
+          "pid": 28072,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"==|frame_tables|fresh|SAH|frames with|Traceback|Error|cost/baseline\""
+        },
+        {
+          "name": "grep",
+          "pid": 5024,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|INCOMPLETE|VERDICT|Decision|StepFailed|po"
+        },
+        {
+          "name": "grep",
+          "pid": 22300,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|VERDICT|Decision|StepFailed|pooled net|=="
+        }
+      ],
+      "label": "end"
+    }
+  ],
+  "sample_errors": [],
+  "check_during": [
+    "P4 load (during)",
+    "PASS",
+    "foreign load end 1.6 % (limit 8 %)"
+  ],
+  "nvidia_after": {
+    "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "pstate": "P0",
+    "temp_c": "59",
+    "clock_mhz": "1245 MHz",
+    "clock_max_mhz": "2100 MHz",
+    "event_reasons": "0x0000000000000001",
+    "slowdown": []
+  },
+  "check_after": [
+    "P6 thermal (after run)",
+    "PASS",
+    "NVIDIA P0 59 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001"
+  ]
+}

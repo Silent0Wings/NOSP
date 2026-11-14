@@ -43,7 +43,7 @@ mask for an earlier camera is ready on a second thread; from then on the exact m
 first version is dropped). So no frame waits for the network, which was the cause of idea 99's slow frames.
 
 **Gate (REDESIGNED 2026-11-13, owner round 51 item 5; [ambigious] [need revision]):** plan section 2, verbatim in
-`scripts/pooled_core.py`. It compares the frame time of the pooled-then-async arm with the back-face baseline's, per size tier,
+`scripts/pooled_async_core.py`. It compares the frame time of the pooled-then-async arm with the back-face baseline's, per size tier,
 with a joint bootstrap interval over camera paths, a pooled A/A control on the baseline, and the network-must-decide guard. The
 memory figure, the full mesh, and the distance rule (marked UNEARNED where it is at least as fast) are reported, not gated.
 
@@ -54,7 +54,7 @@ memory figure, the full mesh, and the distance rule (marked UNEARNED where it is
 
 | File | What it holds |
 |---|---|
-| `scripts/pooled_core.py` | The gate, the GateSpec, the region centres (`split_pool_centres`, the only random draws), region masks, the pooled choice per frame, the frame time, the degeneracy guard, the memory rule, arm names and tool arguments, binary layouts |
+| `scripts/pooled_async_core.py` | The gate, the GateSpec, the region centres (`split_pool_centres`, the only random draws), region masks, the pooled choice per frame, the frame time, the degeneracy guard, the memory rule, arm names and tool arguments, binary layouts |
 | `scripts/run_flow.py` | The flow: source, tool, tree, pool, paths, timing, score, summary |
 | `configs/pooled_async.json` | Settings and pins. Every pin and the tool's hash are empty, so a run ends INCOMPLETE until the main session fills them |
 | `tests/test_pooled_async.py` | Pure tests: the gate text against the plan, the pool geometry, the masks, the choice, the guard, the memory figure, the layouts, the config |
