@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the best fixed depth per mesh (fitted cost on the training views, measured among d-1, d, d+1 on the calibration views), its draws timed in the same rounds on the same cap views of the qualifying shells; frame cost = max(CPU submission, GPU) per pass.
 
-Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
+Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13). BLOCKED 2026-11-14 before any run (owner, multiple choice: record BLOCKED instead of a 4th pass). Third audit: NEEDS REDESIGN; at a realistic draw-call cost the root cut (one batch for the whole mesh) is best on most meshes, so the network has little or nothing to choose and a run would most likely end an honest FAIL; open 4th-pass items (shell index, unearned verdict kept, 5 % qualification margin) were not applied.
 
 - **Folder:** [`playground/110_learned_node_batching/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
