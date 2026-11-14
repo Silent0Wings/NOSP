@@ -40,3 +40,5 @@ The main session then builds, reviews, has a fable audit, asks the owner to conf
 ## 5. Execution log
 
 2026-11-13: planned (owner request: write and code it, run nothing).
+
+2026-11-14: coded by two haiku workers (C++ tool, Python flow); nothing built or run; 43 pure tests pass. Open for the main session before any build: (1) the label for level 3 treats a removed group's pixels as background, ignoring what it would reveal behind; (2) group boxes are centroids (groups.csv has no extents); (3) all-shell cap rows come from idea 95's mesh source (idea 96's state records far rows only); (4) cost: 13 timed arms (3 learned, 3 pruned, 3 pruned_distance, distance, constant, full, full_b) likely exceed 6 h at idea 102's rate, so the reported arms must be cut (e.g. pruned and pruned_distance for one seed only) before any run [ambigious] [need revision]; (5) the tool is uncompiled; a fable read-only audit runs before any run.
