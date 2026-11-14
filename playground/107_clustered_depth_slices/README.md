@@ -12,18 +12,18 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the CPU time per view of the clustered binning with the learned depth slices / the same pooled sum with the fixed logarithmic slices (gamma 1) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the logarithmic binning timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. Image quality and correctness are reported only, and so are the light tests, the empty clusters and the overfull clusters.
+> for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout at distances 2, 4 and 8 times each mesh's unit radius, which is half its nearest far shell), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the CPU time per view of the clustered binning with the learned depth slices / the same pooled sum with the best constant gamma (the grid gamma with the least summed cost over the training views, the cost stated in plan section 3.4) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. The verdict is INCOMPLETE, recorded BLOCKED, when on any mesh and seed the learned gamma is the same on every gate view (standard deviation of log gamma below 0.1) or sits at a grid end (0.25 or 4) on every gate view, when its light tests, empty clusters and overfull clusters equal the constant's on every gate view, or when the logarithmic slices leave fewer than 16 lights in view on any gate view. Per tier, a pooled A/A control (the constant binning timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. The logarithmic slices (gamma 1), the overfull and occupied clusters, the light tests, the lights per occupied cluster and idea 89's hole shares are reported only, never gated.
 
 Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 | Criterion | Must be |
 |---|---|
-| `median_ratio_vs_full` | `< 1` |
-| `ci_upper_vs_full` | `< 1` |
+| `median_ratio_vs_const` | `< 1` |
+| `ci_upper_vs_const` | `< 1` |
 
-Baseline: the fixed logarithmic depth slices (gamma 1, the usual exponential slicing) on the same views and lights.
+Baseline: the best constant gamma (the grid gamma with the least summed training cost: light tests plus the shading proxy) on the same views and lights.
 
-Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
+Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13). BLOCKED 2026-11-13 before any run (owner, multiple choice, after three read-only audits: stop redesigning). First audit: isotropic lights made the best slicing view-independent, so the network could only tie a constant. Second: the light-tests label rewarded collapsing every light into one slice (gamma 4 at the grid end on all 9 meshes). Third: the label cost is 89 % an untimed shading proxy, while the tool times only the light tests, so the learned arm pays timed tests for untimed savings (timed headroom about 0 %) and the fastest fixed gamma in time is the degenerate collapse. The light-binning timer cannot show what the network is good at.
 
 - **Folder:** [`playground/107_clustered_depth_slices/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -34,9 +34,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** PLANNED, implementation only; gate proposed; not built, not run.
+**Status:** BLOCKED 2026-11-13 before any run (owner, multiple choice, after three read-only audits: stop redesigning). First audit: isotropic lights made the best slicing view-independent, so the network could only tie a constant. Second: the light-tests label rewarded collapsing every light into one slice (gamma 4 at the grid end on all 9 meshes). Third: the label cost is 89 % an untimed shading proxy, while the tool times only the light tests, so the learned arm pays timed tests for untimed savings (timed headroom about 0 %) and the fastest fixed gamma in time is the degenerate collapse. The light-binning timer cannot show what the network is good at.
 
-The gate in the plan is PROPOSED on 2026-11-13 by the main session and is not yet confirmed by the owner. No run is made until the owner confirms it (`.ignore/implementation/plan_clustered_depth_slices.md`, section 2).
+The gate in the plan is REDESIGNED on 2026-11-13 and tagged [ambigious] [need revision]; the owner has not declared it. No run is made until the owner has read it and a fable re-audit finds no S0 or S1 (`.ignore/implementation/plan_clustered_depth_slices.md`, section 2).
 
 Plan: `.ignore/implementation/plan_clustered_depth_slices.md`.
 
@@ -47,10 +47,10 @@ Clustered shading slices the view in depth, and the usual slicing is fixed and l
 ## How
 
 - Idea 96's runs are read, not re-run (pins in `configs/clustered_depth_slices.json`; empty until a run is recorded).
-- Synthetic scene content, seeded (rule 9): `split_lights` gives 128 lights per mesh around the rig; `split_train_views` gives the training cameras, which are never gate views.
-- Labels: for each training view, the grid gamma (0.5 to 2.0) with the fewest light tests. Model: ridge regression of log(gamma) on 5 camera features (the small model; no deep net).
-- `cpp/` builds `build-variants/x107/bin/nosp_x107_clustered_depth_slices.exe`: a single-thread CPU timing of the binning for each view and arm, plus the light tests, empty and overfull clusters. A hidden window gives the renderer name for the header.
-- The gate: the pooled binning time of the learned slices over the baseline (gamma 1), per tier, with idea 93's pooled statistic and a joint whole-direction CI; a pooled A/A control of the baseline.
+- Scale: each mesh's unit radius is half its nearest far shell, so the gate views sit at 2, 4 and 8 unit radii. Synthetic scene content, seeded (rule 9): `split_lights` gives 1024 anisotropic lights per mesh (six clusters on one side of the rig); `split_train_views` gives training cameras at 1.5 to 9 unit radii, which are never gate views.
+- Labels: for each training view, the grid gamma (0.25 to 4, 25 values) with the least cost (light tests plus a shading proxy, plan section 3.4). Model: ridge regression of log(gamma) on 5 camera features (the small model; no deep net). Constant arm (the gate's comparison): the one grid gamma with the least summed training cost per mesh; gamma 1 is reported only.
+- `cpp/` builds `build-variants/x107/bin/nosp_x107_clustered_depth_slices.exe`: a single-thread CPU timing of the binning for each view and arm (the view transform is prepared outside the timer), plus the light tests, empty and overfull clusters. A hidden window gives the renderer name for the header. Arms are shuffled with idea 80's no-adjacent-arm rule.
+- The gate: the pooled binning time of the learned slices over the baseline (gamma 1), per tier, with idea 93's pooled statistic and a joint whole-direction CI; a pooled A/A control of the baseline. Degenerate networks (same gamma on every view, grid ends, no count changed) and a baseline with fewer than 16 lights in view end the run BLOCKED.
 
 ## Files
 
@@ -61,9 +61,9 @@ Clustered shading slices the view in depth, and the usual slicing is fixed and l
 - `tests/test_clustered_depth_slices.py` - pure tests: the gate text, the slices, the cluster counts on hand cases, the model and the synthetic content. They run no binary.
 - `run_all.bat` - the entry point.
 
-## Gate (PROPOSED, verbatim from the plan)
+## Gate (REDESIGNED 2026-11-13, owner round 51 item 5; [ambigious] [need revision]), verbatim from the plan
 
-for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the CPU time per view of the clustered binning with the learned depth slices / the same pooled sum with the fixed logarithmic slices (gamma 1) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the logarithmic binning timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. Image quality and correctness are reported only, and so are the light tests, the empty clusters and the overfull clusters.
+for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout at distances 2, 4 and 8 times each mesh's unit radius, which is half its nearest far shell), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the CPU time per view of the clustered binning with the learned depth slices / the same pooled sum with the best constant gamma (the grid gamma with the least summed cost over the training views, the cost stated in plan section 3.4) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. The verdict is INCOMPLETE, recorded BLOCKED, when on any mesh and seed the learned gamma is the same on every gate view (standard deviation of log gamma below 0.1) or sits at a grid end (0.25 or 4) on every gate view, when its light tests, empty clusters and overfull clusters equal the constant's on every gate view, or when the logarithmic slices leave fewer than 16 lights in view on any gate view. Per tier, a pooled A/A control (the constant binning timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. The logarithmic slices (gamma 1), the overfull and occupied clusters, the light tests, the lights per occupied cluster and idea 89's hole shares are reported only, never gated.
 
 ## Run (after the owner confirms the gate)
 
@@ -81,6 +81,8 @@ for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged mesh
 
 - Pins: `tool_sha256`, idea 96's `state_sha256` and the pins of the files the flow leans on are empty.
 - The poses and view-rows formats are read as idea 95's `poses.csv` and idea 92's row file; confirm against a real run.
-- The tool's round order is a shuffle with a no-repeat-at-the-boundary check, not idea 80's exact rule; confirm the rule to use.
+- The round order follows idea 80's rule as the redesign reads it (no two adjacent pairs with the same arm, across round boundaries); the uniform draw uses the standard library's `uniform_int_distribution`, which may differ between C++ libraries. Confirm the rule with the owner.
 - The tool's light tests and the Python count use the same definition, but a light exactly on a slice or tile boundary may differ in float precision (reported, not gated).
 - The tool file, the CMake target and the `build-variants/x107` path are unbuilt; the first build may need include-path fixes.
+- The gate sentence is [ambigious] [need revision]: the owner reads it before any run. The generated idea card above still shows the first, PROPOSED gate: the catalog (`doc/ideas/catalog.json`) is not edited by this worker, so the card is refreshed by the main session.
+- Unchecked assumption: idea 96's `distances` list is ordered as the far shells (3, 4, 5); the unit radius uses its smallest entry.

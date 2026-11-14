@@ -7,17 +7,23 @@
 //                      [--no-discrete] [--allow-battery]
 //
 // The schedule CSV has the header frame,path,policy,kind,bytes (x105_schedule.hpp). Each run (path, policy) replays its
-// frames in order. A frame's critical uploads run first, then glFinish; its prefetch uploads run next, then glFinish. Each
+// frames in order. A frame's critical uploads run first, timed; its prefetch uploads are issued once after them, untimed
+// (no glFinish, so the next frame's glFinish before its span waits for them). Each
 // upload is a glBufferSubData of its bytes (raylib's rlUpdateVertexBuffer) into one of 4 vertex buffers of --budget-bytes
 // each, used in turn. Every timed span is steady_clock from before the first upload to after the glFinish, with the finish
-// before it outside the span. The CPU fill of the source bytes is done once, before the rounds.
+// before it outside the span. A critical span replays its uploads kSamplesPerSpan (64) times, so one sample holds enough work
+// to outlast the glFinish cost; the reported ns are the span divided by 64 (per single pass). Only the critical path is
+// timed (the gate's quantity); prefNs is written as 0. The CPU fill of the source bytes
+// is done once, before the rounds.
 //
 // Rounds: --warmup + --repeats rounds. Each round shuffles the runs with one std::mt19937 stream seeded by --order-seed, so
-// no policy keeps a fixed place in the GPU's state. The warmup rounds are discarded.
+// no policy keeps a fixed place in the GPU's state. A round's first run never equals the previous round's last run (idea
+// 80's order rule; a reshuffle draws from the same stream). The warmup rounds are discarded.
 //
-// Writes PREFIX_frames.csv: columns frame,path,policy,critical_bytes,prefetch_bytes,critical_ns,prefetch_ns. The ns columns
-// are the median over the --repeats rounds of that frame. Header lines start with '#'. The bytes columns come from the
-// schedule, so the file pairs with the simulation's own counts.
+// Writes PREFIX_frames.csv: columns frame,path,policy,critical_bytes,prefetch_bytes,critical_ns,prefetch_ns,
+// critical_uploads,prefetch_uploads. The ns columns are the median over the --repeats rounds of that frame (per single pass).
+// The upload columns count the uploads of nonzero bytes (a 0-byte marker row counts 0). Header lines start with '#'. The
+// bytes columns come from the schedule, so the file pairs with the simulation's own counts.
 //
 // Exit codes: 0 ok, 1 write failure, 2 usage or input error, 3 not on AC power without --allow-battery.
 // --no-discrete only records the request in the header. The discrete-GPU exports are compiled in (NOSP_X105_DISCRETE_EXPORTS,
@@ -71,6 +77,7 @@ constexpr const char* kTag = "[x105_prefetch]";
 constexpr std::size_t kRingBuffers = 4;          ///< vertex buffers the uploads rotate through
 constexpr int kWindowSide = 64;                  ///< the hidden window only provides a GL context
 constexpr std::uint64_t kMaxBudget = 2147483647; ///< rlLoadVertexBuffer takes an int size
+constexpr std::size_t kSamplesPerSpan = 64;      ///< a timed span replays its uploads this many times (at least 64)
 
 // ---- arguments -----------------------------------------------------------------------------------------
 
@@ -245,19 +252,36 @@ private:
 
 // ---- the timed replay ----------------------------------------------------------------------------------
 
-/// Uploads \p sizes into \p ring from \p source (the first bytes of it), then waits for the GPU. Returns the nanoseconds from
-/// before the first upload to after the glFinish. The glFinish before the first upload is outside the span, so the span holds
-/// the uploads alone. An empty list is not timed and reports 0.
+/// Uploads \p sizes into \p ring from \p source (the first bytes of it), kSamplesPerSpan times over, then waits for the GPU.
+/// Returns the nanoseconds of the whole span, from before the first upload to after the glFinish. The glFinish before the
+/// first upload is outside the span, so the span holds the uploads alone. An empty list is not timed and reports 0.
 std::uint64_t TimeUploads(UploadRing& ring, const void* source, std::span<const std::uint64_t> sizes) noexcept {
     if (sizes.empty()) return 0;
     GlFinish();
     const auto t0 = std::chrono::steady_clock::now();
-    for (const std::uint64_t bytes : sizes) {
-        if (bytes > 0) ring.Upload(source, bytes);
+    for (std::size_t rep = 0; rep < kSamplesPerSpan; ++rep) {
+        for (const std::uint64_t bytes : sizes) {
+            if (bytes > 0) ring.Upload(source, bytes);
+        }
     }
     GlFinish();
     const auto t1 = std::chrono::steady_clock::now();
     return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count());
+}
+
+/// Issues \p sizes once into \p ring with no timer and no wait: the next TimeUploads starts with a glFinish, which waits for
+/// them outside its span. Prefetch uploads of a frame use this.
+void IssueUploads(UploadRing& ring, const void* source, std::span<const std::uint64_t> sizes) noexcept {
+    for (const std::uint64_t bytes : sizes) {
+        if (bytes > 0) ring.Upload(source, bytes);
+    }
+}
+
+/// The number of uploads of nonzero bytes in \p sizes.
+std::uint64_t CountUploads(std::span<const std::uint64_t> sizes) noexcept {
+    std::uint64_t n = 0;
+    for (const std::uint64_t bytes : sizes) n += bytes > 0 ? 1 : 0;
+    return n;
 }
 
 int Run(const Args& a) {
@@ -318,18 +342,21 @@ int Run(const Args& a) {
     const std::uint32_t rounds = a.warmup + a.repeats;
 
     const auto clock0 = std::chrono::steady_clock::now();
+    std::size_t prevLast = 0;
     for (std::uint32_t rd = 0; rd < rounds; ++rd) {
         ShuffleIndices(rng, runOrder);
+        // Idea 80's order rule: a round's first run is never the previous round's last run (reshuffle from the same stream).
+        while (runCount > 1 && rd > 0 && runOrder.front() == prevLast) ShuffleIndices(rng, runOrder);
+        prevLast = runOrder.back();
         for (const std::size_t r : runOrder) {
             const RunSpec& run = sched.runs[r];
             for (std::size_t f = run.frameBegin; f < run.frameBegin + run.frameCount; ++f) {
                 const FrameSpec& fs = sched.frames[f];
                 const std::uint64_t cNs = TimeUploads(ring, source.data(), uploads.subspan(fs.critBegin, fs.critCount));
-                const std::uint64_t pNs = TimeUploads(ring, source.data(), uploads.subspan(fs.prefBegin, fs.prefCount));
+                IssueUploads(ring, source.data(), uploads.subspan(fs.prefBegin, fs.prefCount)); // untimed, once
                 if (rd >= a.warmup) {
                     const std::size_t slot = f * repeats + (rd - a.warmup);
                     critNs[slot] = cNs;
-                    prefNs[slot] = pNs;
                 }
             }
         }
@@ -355,19 +382,20 @@ int Run(const Args& a) {
     csv += buf;
     std::snprintf(buf, sizeof buf, "# order_seed=%u\n", a.orderSeed);
     csv += buf;
-    std::snprintf(buf, sizeof buf, "# warmup=%u repeats=%u budget_bytes=%llu ring_buffers=%zu\n", a.warmup, a.repeats,
-                  static_cast<unsigned long long>(a.budgetBytes), kRingBuffers);
+    std::snprintf(buf, sizeof buf, "# warmup=%u repeats=%u budget_bytes=%llu ring_buffers=%zu samples_per_span=%zu\n", a.warmup,
+                  a.repeats, static_cast<unsigned long long>(a.budgetBytes), kRingBuffers, kSamplesPerSpan);
     csv += buf;
     std::snprintf(buf, sizeof buf, "# runs=%zu frames=%zu rows=%zu seconds=%.3f\n", runCount, frameCount, sched.rowCount,
                   seconds);
     csv += buf;
-    csv += "frame,path,policy,critical_bytes,prefetch_bytes,critical_ns,prefetch_ns\n";
+    csv += "frame,path,policy,critical_bytes,prefetch_bytes,critical_ns,prefetch_ns,critical_uploads,prefetch_uploads\n";
 
     std::vector<double> samples;
     samples.reserve(repeats);
-    const auto medianOf = [&samples, repeats](const std::vector<std::uint64_t>& all, std::size_t f) {
+    const double perPass = static_cast<double>(kSamplesPerSpan);
+    const auto medianOf = [&samples, repeats, perPass](const std::vector<std::uint64_t>& all, std::size_t f) {
         samples.clear();
-        for (std::size_t k = 0; k < repeats; ++k) samples.push_back(static_cast<double>(all[f * repeats + k]));
+        for (std::size_t k = 0; k < repeats; ++k) samples.push_back(static_cast<double>(all[f * repeats + k]) / perPass);
         return Median(samples);
     };
     for (const RunSpec& run : sched.runs) {
@@ -375,8 +403,11 @@ int Run(const Args& a) {
             const FrameSpec& fs = sched.frames[f];
             const double cMed = medianOf(critNs, f);
             const double pMed = medianOf(prefNs, f);
-            std::snprintf(buf, sizeof buf, ",%llu,%llu,%.3f,%.3f\n", static_cast<unsigned long long>(fs.criticalBytes),
-                          static_cast<unsigned long long>(fs.prefetchBytes), cMed, pMed);
+            const std::uint64_t cUploads = CountUploads(uploads.subspan(fs.critBegin, fs.critCount));
+            const std::uint64_t pUploads = CountUploads(uploads.subspan(fs.prefBegin, fs.prefCount));
+            std::snprintf(buf, sizeof buf, ",%llu,%llu,%.3f,%.3f,%llu,%llu\n", static_cast<unsigned long long>(fs.criticalBytes),
+                          static_cast<unsigned long long>(fs.prefetchBytes), cMed, pMed,
+                          static_cast<unsigned long long>(cUploads), static_cast<unsigned long long>(pUploads));
             csv += std::to_string(fs.frame) + "," + run.path + "," + run.policy + buf;
         }
     }

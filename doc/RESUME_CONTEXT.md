@@ -66,6 +66,8 @@ NOSP asks whether knowing where the camera is can make a spatial partition cheap
 | 102 | A level of detail per tree node from the camera position, against a fitted distance rule (round 50) | **FAIL** (2026-11-13): the network chose one level per view at the root, tying the distance rule (ratio 0.99-1.00); both are 55-66 % faster than the full mesh |
 | 103 | Learned skipping of BVH subtrees for primary rays, with idea 100's networks (round 50) | **BLOCKED** (2026-11-13): idea 100's seed-1337 network on T100k_1 removes nothing (guard); on the other mesh-seeds skipping saved nothing (0.99-1.03 of the full walk), the skipped subtrees are never entered |
 | 104 | A learned draw order per view against front-to-back, depth cleared per draw (round 50, redesigned round 51) | **FAIL** (2026-11-13): learned order 1.0001-1.0005 of front-to-back, with more overdraw; the network did not beat sorting by distance |
+| 105 | Learned prefetch of tree nodes under a 50 % GPU budget (round 50, budget round 51) | **BLOCKED** (2026-11-13): A/A failed on 2 tiers; the prefetch made the critical path 50-90 % slower (it evicts nodes the next frames need) |
+| 107 | Learned depth-slice spacing for clustered lights (round 51) | **BLOCKED** before any run (2026-11-13): three audits; the light-binning timer cannot show the shading saving the network learns |
 
 ## 4. What is open
 

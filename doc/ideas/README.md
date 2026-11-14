@@ -12,10 +12,10 @@ This index covers all 123 ideas. Project overview: [root README](../../README.md
 |---|---|
 | PASS | 26 |
 | FAIL | 69 |
-| INCOMPLETE | 9 |
-| NOT RUN | 19 |
+| INCOMPLETE | 10 |
+| NOT RUN | 18 |
 
-**0 of the 104 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 105 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -177,7 +177,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 10 | [_occlusion_node_lod](../../playground/102_occlusion_node_lod/README.md) | A level of detail per tree node from the camera position. | **FAIL** (0/3 units) | not checked | [folder](../../playground/102_occlusion_node_lod/) | [plan](../../.ignore/implementation/plan_occlusion_node_lod.md) |
 | 10 | [_occlusion_ray_subtree_skip](../../playground/103_occlusion_ray_subtree_skip/README.md) | Ray tracing that skips subtrees the camera's rays will miss. | **INCOMPLETE** | not checked | [folder](../../playground/103_occlusion_ray_subtree_skip/) | [plan](../../.ignore/implementation/plan_occlusion_ray_subtree_skip.md) |
 | 10 | [_occlusion_draw_order](../../playground/104_occlusion_draw_order/README.md) | A learned draw order for early depth rejection. | **FAIL** (0/3 units) | not checked | [folder](../../playground/104_occlusion_draw_order/) | [plan](../../.ignore/implementation/plan_occlusion_draw_order.md) |
-| 10 | [_occlusion_streaming_prefetch](../../playground/105_occlusion_streaming_prefetch/README.md) | Predictive loading of tree nodes for scenes larger than GPU memory. | Not run | not checked | [folder](../../playground/105_occlusion_streaming_prefetch/) | [plan](../../.ignore/implementation/plan_occlusion_streaming_prefetch.md) |
+| 10 | [_occlusion_streaming_prefetch](../../playground/105_occlusion_streaming_prefetch/README.md) | Predictive loading of tree nodes for scenes larger than GPU memory. | **INCOMPLETE** | not checked | [folder](../../playground/105_occlusion_streaming_prefetch/) | [plan](../../.ignore/implementation/plan_occlusion_streaming_prefetch.md) |
 | 10 | [_tiled_light_lists](../../playground/106_tiled_light_lists/README.md) | A learned light list per screen tile from the camera position. | Not run | not checked | [folder](../../playground/106_tiled_light_lists/) | [plan](../../.ignore/implementation/plan_tiled_light_lists.md) |
 | 10 | [_clustered_depth_slices](../../playground/107_clustered_depth_slices/README.md) | Learned depth slicing of the camera-aligned light clusters. | Not run | not checked | [folder](../../playground/107_clustered_depth_slices/) | [plan](../../.ignore/implementation/plan_clustered_depth_slices.md) |
 | 10 | [_adaptive_froxels](../../playground/108_adaptive_froxels/README.md) | Adaptive froxel resolution per region from the camera position. | Not run | not checked | [folder](../../playground/108_adaptive_froxels/) | [plan](../../.ignore/implementation/plan_adaptive_froxels.md) |

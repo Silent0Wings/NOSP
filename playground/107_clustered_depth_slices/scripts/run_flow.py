@@ -1,22 +1,36 @@
 """
 Idea 107 - learned depth slicing of the camera-aligned light clusters: the CPU time of the clustered binning with slices
-from a small model (ridge on the camera position) against the fixed logarithmic slices (gamma 1), per size tier, on idea
-96's 9 merged meshes and idea 89's held-out far cap views. Plan: .ignore/implementation/plan_clustered_depth_slices.md.
-The gate is PROPOSED and is not confirmed by the owner: this flow must not be run until it is (plan section 2).
+from a small model (ridge on the camera position) against the best constant gamma, per size tier, on idea 96's 9 merged
+meshes and idea 89's held-out far cap views. Plan: .ignore/implementation/plan_clustered_depth_slices.md. The gate is
+REDESIGNED 2026-11-13 (third re-audit, owner round 51 item 5; [ambigious] [need revision]) and is not yet declared by the
+owner: this flow must not be run until it is (plan section 2).
 
 How the reuse works. Idea 96's flow is loaded by path under a private name (it loads idea 95's, which loads ideas 79, 85,
 89, 92 and 93); nothing of theirs is rebound or edited. Used from them: idea 93's pooled_core (P), idea 92's bootstrap
 draws (K) and CI constants (BAR), idea 92's write_rows (the tool's view rows), idea 95's configs/size_tiers.json (the
 image size, as idea 96 drew with it).
 
+Scale. Each mesh has its own unit radius: half its nearest far shell (idea 96's distances[0] / 2). The lights are
+anisotropic clusters on one side of the rig (1024 per mesh), the training cameras sit at 1.5 to 9 unit radii, the gate views
+at 2, 4 and 8 unit radii.
+
+Cost (plan section 3.4). cost(gamma) = light tests (cluster memberships) + kappa * the shading proxy, the shading proxy being
+the sum over slices of the slice's share of the surface band times its memberships. kappa = pixels per tile / 64. The
+label of a training view is the grid gamma with the least cost; the constant is the grid gamma with the least cost summed
+over the training views of every seed.
+
+Arms. base (gamma 1, reported only), const (the constant, the gate's comparison), const_b (the constant again, the A/A
+control), learned_seedS (the ridge model of seed S, the gated arm).
+
     source      the pins and idea 96's recorded outputs (state.json: source, inputs, check), read, not re-run
     tool        this idea's tool at its pin, then --self-check
     data        per mesh: synthetic lights (split_lights, the scene seed); per model seed: synthetic training views
-                (split_train_views) and their labels (label_gamma, the grid gamma with the fewest light tests)
-    train       per mesh and model seed: ridge regression of log(gamma) on the camera features
-    plan        per mesh and gate view: near, far and gamma (gamma 1 for the baseline arms, the models for learned arms)
-    time        per mesh, the tool on the gate views; header and rows checked; light tests compared with the Python count
-    score       per tier: the pooled A/A control of the baseline and the pooled worst-seed median with its joint CI
+                (split_train_views), their labels (the cheapest grid gamma) and the 25 grid costs
+    train       per mesh and model seed: ridge regression of log(gamma) on the camera features; the constant's gamma
+    plan        per mesh and gate view: near, far and each arm's gamma; the degenerate-network and in-view guards end the run
+    time        per mesh, the tool on the gate views; header and rows checked (order rule, no adjacent same arm)
+    score       per tier: the pooled A/A control of the constant, the learned pooled statistic against the constant with its
+                CI; the guard that the learned arm changed some count; reported rows against gamma 1
     summary     the gate (GateSpec, one row per tier) and gate_summary.md
 
   run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list] [--describe-gate]
@@ -42,11 +56,12 @@ for _p in (_playground / "_shared", _scripts):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-import clustered_depth_slices_core as Q  # noqa: E402  (this idea's gate, slices, labels and model)
+import clustered_depth_slices_core as Q  # noqa: E402  (this idea's gate, slices, costs, labels and model)
 import flow_common as fc  # type: ignore # noqa: E402
 from pipeline import Context, Incomplete, Params, Pipeline, Stage  # type: ignore # noqa: E402
 
 CFG: Dict[str, Any] = json.loads((IDEA / "configs" / "clustered_depth_slices.json").read_text(encoding="utf-8"))
+ORDER_RULE = "idea80_no_adjacent_same_arm"  # the tool's header value (cpp/src, kOrderRule)
 
 
 def _load(name: str, rel: str) -> ModuleType:
@@ -73,7 +88,7 @@ GATE_SPEC = Q.GATE_SPEC
 
 TOOL = fc.REPO / CFG["tool"]
 guarded = F95.guarded
-ARMS_FIXED = ("base", "base_b")  # the baseline (gamma 1) and its A/A twin
+ARMS_FIXED = ("base", "const", "const_b")  # gamma 1 (reported), the constant (the comparison), its A/A twin
 
 
 def learned_arm(seed: int) -> str:
@@ -82,6 +97,17 @@ def learned_arm(seed: int) -> str:
 
 def arm_names(seeds: List[int]) -> List[str]:
     return [*ARMS_FIXED, *(learned_arm(s) for s in seeds)]
+
+
+def unit_of(info: Dict[str, Any]) -> float:
+    """The mesh's unit radius: half its nearest far shell (idea 96's distances, the smallest first)."""
+    return float(min(info["distances"])) * float(CFG["unit_radius_of_nearest_far_shell"])
+
+
+def kappa_value() -> float:
+    """Shading weight: pixels per tile divided by the weight of one binning test in shading units (plan section 3.4)."""
+    pixels_per_tile = (float(CFG95["width"]) / float(CFG["tiles_x"])) * (float(CFG95["height"]) / float(CFG["tiles_y"]))
+    return pixels_per_tile / float(CFG["binning_to_shading_ratio"])
 
 
 def _f(v: Any) -> str:
@@ -132,9 +158,10 @@ def tan_halves(fovy_deg: float) -> tuple:
     return ty * CFG95["width"] / CFG95["height"], ty
 
 
-def scene_lights(ctx: Context, index: int, rig: List[float]) -> np.ndarray:
+def scene_lights(index: int, rig: List[float], unit: float) -> np.ndarray:
     """The mesh's synthetic lights (the scene seed, offset by the mesh's position in the run order)."""
-    return Q.split_lights(int(CFG["scene_seed"]) + 1000 * index, rig, int(CFG["lights_per_mesh"]), float(CFG["unit_radius"]))
+    return Q.split_lights(int(CFG["scene_seed"]) + 1000 * index, rig, int(CFG["lights_per_mesh"]), unit,
+                          clusters=int(CFG["light_clusters"]))
 
 
 # -- stages ---------------------------------------------------------------------------------------------------------
@@ -181,93 +208,128 @@ def tool_stage() -> Stage:
 
 
 def data_stage() -> Stage:
-    """Per mesh: the scene's lights; per model seed: the training views and their labels, written as a CSV per pair."""
+    """Per mesh: the scene's lights; per model seed: the training views, their cheapest-gamma labels and their grid costs,
+    one CSV per pair (columns camera_x, camera_y, camera_z, label_gamma, cost_<gamma> for each grid gamma)."""
     def fn(ctx: Context):
         out: Dict[str, Any] = {}
+        kappa = kappa_value()
+        header = "camera_x,camera_y,camera_z,label_gamma," + ",".join(f"cost_{g:.4f}" for g in Q.GAMMAS)
         for index, mesh in enumerate(ctx.out["order"]):
             info = ctx.out["meshes"][mesh]
             rig = [float(v) for v in info["rig_centre"]]
-            lights = scene_lights(ctx, index, rig)
+            unit = unit_of(info)
+            lights = scene_lights(index, rig, unit)
             folder = ctx.stage_dir / mesh
             folder.mkdir(parents=True, exist_ok=True)
             lights_path = folder / "lights.csv"
             np.savetxt(lights_path, lights, delimiter=",", header="x,y,z,r", comments="", fmt="%.9g")
             tan_x, tan_y = tan_halves(info["fovy"])
-            out[mesh] = {"lights": lights_path.relative_to(ctx.root).as_posix(), "labels": {}}
+            out[mesh] = {"lights": lights_path.relative_to(ctx.root).as_posix(), "unit_radius": unit, "labels": {}}
             for seed in ctx.p["model_seeds"]:
-                cams = Q.split_train_views(int(seed), rig, int(CFG["train_views"]), float(CFG["unit_radius"]))
-                labels = []
+                cams = Q.split_train_views(int(seed), rig, int(CFG["train_views"]), unit, tuple(CFG["train_shell_range"]))
+                table = []
                 for cam in cams:
                     fwd, rgt, up = Q.view_frame(cam, rig, [0.0, 1.0, 0.0])
                     vl = np.column_stack([Q.to_view(lights[:, :3], cam, fwd, rgt, up), lights[:, 3]])
-                    labels.append(Q.label_gamma(vl, float(CFG["unit_radius"]), int(CFG["slices"]), int(CFG["tiles_x"]),
-                                                int(CFG["tiles_y"]), tan_x, tan_y, int(CFG["cluster_capacity"])))
-                table = np.column_stack([cams, np.asarray(labels)])
+                    band = Q.surface_band(cam, rig, [0.0, 1.0, 0.0], rig, unit)
+                    costs = Q.grid_costs(vl, unit, int(CFG["slices"]), int(CFG["tiles_x"]), int(CFG["tiles_y"]), tan_x, tan_y,
+                                         band, kappa)
+                    label = Q.GAMMAS[int(np.argmin(costs))]  # ties to the lower gamma
+                    table.append(np.concatenate([cam, [label], costs]))
                 path = folder / f"train_seed{int(seed)}.csv"
-                np.savetxt(path, table, delimiter=",", header="camera_x,camera_y,camera_z,label_gamma", comments="",
-                           fmt="%.9g")
+                np.savetxt(path, np.asarray(table), delimiter=",", header=header, comments="", fmt="%.9g")
                 out[mesh]["labels"][str(int(seed))] = path.relative_to(ctx.root).as_posix()
-            print(f"  {mesh}: lights {len(lights)}, training labels for {len(ctx.p['model_seeds'])} seeds")
-        return {"data": out}
-    return Stage("data", guarded(fn), "per mesh: split_lights (scene seed); per model seed: split_train_views and the labels "
-                                      "(label_gamma: fewest light tests on the 16 grid gammas)")
+            print(f"  {mesh}: unit radius {unit:.4f}, lights {len(lights)}, training views for {len(ctx.p['model_seeds'])} seeds")
+        return {"data": out, "kappa": kappa}
+    return Stage("data", guarded(fn), "per mesh: split_lights (scene seed, unit radius = half the nearest far shell); per model "
+                                      "seed: split_train_views, the cheapest-gamma label and the 25 grid costs")
 
 
 def train_stage() -> Stage:
-    """Per mesh and model seed: ridge regression of log(gamma) on the 5 camera features (lambda from the config)."""
+    """Per mesh and model seed: ridge regression of log(gamma) on the 5 camera features (lambda from the config). Per mesh:
+    the constant arm's gamma, the grid gamma with the least cost summed over every training view of every seed."""
     def fn(ctx: Context):
         models: Dict[str, Any] = {}
         for mesh in ctx.out["order"]:
             info = ctx.out["meshes"][mesh]
             rig = [float(v) for v in info["rig_centre"]]
+            unit = unit_of(info)
             models[mesh] = {}
+            summed = np.zeros(len(Q.GAMMAS))
             for seed in ctx.p["model_seeds"]:
                 table = np.loadtxt(ctx.root / ctx.out["data"][mesh]["labels"][str(int(seed))], delimiter=",", skiprows=1)
-                cams, gammas = table[:, :3], table[:, 3]
-                feats = Q.camera_features(cams, rig, float(CFG["unit_radius"]))
+                cams, gammas, costs = table[:, :3], table[:, 3], table[:, 4:]
+                summed += costs.sum(axis=0)
+                feats = Q.camera_features(cams, rig, unit)
                 weights = Q.ridge_fit(feats, np.log(gammas), float(CFG["ridge_lambda"]))
                 fit = Q.predict_gamma(weights, feats)
                 models[mesh][str(int(seed))] = {"weights": weights.tolist(),
                                                 "train_mean_abs_log_error": float(np.mean(np.abs(np.log(fit) - np.log(gammas))))}
+            models[mesh]["const_gamma"] = Q.constant_gamma(summed)
+            models[mesh]["const_summed_cost"] = summed.tolist()
         path = ctx.stage_dir / "models.json"
         path.write_text(json.dumps(models, indent=1), encoding="utf-8")
-        return {"models": str(path)}
-    return Stage("train", guarded(fn), "per mesh and model seed: ridge regression of log(gamma) on the camera features")
+        return {"models": path.relative_to(ctx.root).as_posix()}
+    return Stage("train", guarded(fn), "per mesh and model seed: ridge regression of log(gamma) on the camera features; the "
+                                       "constant arm's gamma from the summed training costs")
 
 
 def plan_stage() -> Stage:
-    """Per mesh and gate view: the view's near, far and the gammas of each arm, one plan CSV per mesh."""
+    """Per mesh and gate view: near, far and each arm's gamma, one plan CSV per mesh. Guards before any timing: the baseline
+    leaves enough lights in view on every gate view, and no learned arm made no choice (degenerate_gammas)."""
     def fn(ctx: Context):
-        models = json.loads(Path(ctx.out["models"]).read_text(encoding="utf-8"))
+        models = json.loads((ctx.root / ctx.out["models"]).read_text(encoding="utf-8"))
         seeds = [int(s) for s in ctx.p["model_seeds"]]
+        min_in_view = int(CFG["min_lights_in_view"])
         plans: Dict[str, Any] = {}
         for mesh in ctx.out["order"]:
             info = ctx.out["meshes"][mesh]
             rig = [float(v) for v in info["rig_centre"]]
+            unit = unit_of(info)
+            tan_x, tan_y = tan_halves(info["fovy"])
             poses = read_poses(_path(info["poses"]))
             lights = np.loadtxt(ctx.root / ctx.out["data"][mesh]["lights"], delimiter=",", skiprows=1)
-            unit = float(CFG["unit_radius"])
-            folder = ctx.stage_dir / mesh
-            path = folder / "plan.csv"
-            rows = [["view", "arm", "gamma", "near", "far"]]
-            for view in info["cap_far_rows"]:
+            views: List[int] = [int(v) for v in info["cap_far_rows"]]
+            cams, nears, fars, feats = [], [], [], []
+            for view in views:
                 pose = pose_of(poses, view)
                 cam = np.asarray(pose["camera"], np.float64)
                 fwd, rgt, up = Q.view_frame(cam, pose["target"], pose["up"])
                 vl = np.column_stack([Q.to_view(lights[:, :3], cam, fwd, rgt, up), lights[:, 3]])
                 near, far = Q.view_range(vl, unit)
-                feats = Q.camera_features(cam[None, :], rig, unit)
-                gammas = {"base": Q.BASELINE_GAMMA, "base_b": Q.BASELINE_GAMMA}
+                n_in = Q.lights_in_view(vl, tan_x, tan_y)
+                if n_in < min_in_view:
+                    raise Incomplete(f"BLOCKED: {mesh} view {view}: only {n_in} lights in view (need {min_in_view}); the "
+                                     "baseline does no real work there, so the verdict is INCOMPLETE")
+                cams.append(cam)
+                nears.append(near)
+                fars.append(far)
+                feats.append(Q.camera_features(cam[None, :], rig, unit)[0])
+            feat = np.asarray(feats)
+            learned: Dict[int, np.ndarray] = {}
+            for seed in seeds:
+                w = np.asarray(models[mesh][str(seed)]["weights"], np.float64)
+                learned[seed] = Q.predict_gamma(w, feat)
+                reason = Q.degenerate_gammas(learned[seed])
+                if reason:
+                    raise Incomplete(f"BLOCKED: degenerate network on {mesh} seed {seed}: {reason}")
+            const = float(models[mesh]["const_gamma"])
+            folder = ctx.stage_dir / mesh
+            path = folder / "plan.csv"
+            rows = [["view", "arm", "gamma", "near", "far"]]
+            for i, view in enumerate(views):
+                gammas = {"base": Q.BASELINE_GAMMA, "const": const, "const_b": const}
                 for seed in seeds:
-                    w = np.asarray(models[mesh][str(seed)]["weights"], np.float64)
-                    gammas[learned_arm(seed)] = float(Q.predict_gamma(w, feats)[0])
+                    gammas[learned_arm(seed)] = float(learned[seed][i])
                 for arm in arm_names(seeds):
-                    rows.append([str(int(view)), arm, f"{gammas[arm]:.9g}", f"{near:.9g}", f"{far:.9g}"])
+                    rows.append([str(view), arm, f"{gammas[arm]:.9g}", f"{nears[i]:.9g}", f"{fars[i]:.9g}"])
             folder.mkdir(parents=True, exist_ok=True)
             path.write_text("\n".join(",".join(r) for r in rows) + "\n", encoding="utf-8")
             plans[mesh] = path.relative_to(ctx.root).as_posix()
+            print(f"  {mesh}: {len(views)} gate views, every view has at least {min_in_view} lights in view; constant gamma {const}")
         return {"plans": plans}
-    return Stage("plan", guarded(fn), "per mesh and gate view: near, far and each arm's gamma (plan CSV for the tool)")
+    return Stage("plan", guarded(fn), "per mesh and gate view: near, far and each arm's gamma (plan CSV for the tool); guards: "
+                                      "lights in view, degenerate network")
 
 
 def time_mesh(ctx: Context, mesh: str, info: Dict[str, Any], folder: Path) -> Dict[str, Any]:
@@ -295,6 +357,9 @@ def time_mesh(ctx: Context, mesh: str, info: Dict[str, Any], folder: Path) -> Di
         raise Incomplete(f"{mesh}: renderer {header.get('renderer')!r} is not the RTX 3080; the verdict is INCOMPLETE (BLOCKED)")
     if header.get("picks") != str(int(CFG["picks"])) or header.get("order_seed") != str(int(CFG["order_seed"])):
         raise fc.StepFailed(f"{mesh}: pick.csv header picks or order seed differ from the config")
+    if header.get("order") != ORDER_RULE or header.get("adjacent_same_arm") != "0":
+        raise fc.StepFailed(f"{mesh}: pick.csv order rule {header.get('order')!r}, adjacent same arm "
+                            f"{header.get('adjacent_same_arm')!r} (expected {ORDER_RULE!r} and 0)")
     check_rows(rows, info["cap_far_rows"], arm_names([int(s) for s in ctx.p["model_seeds"]]))
     return {"pick": pick_path.relative_to(ctx.root).as_posix(), "header": dict(header)}
 
@@ -314,6 +379,7 @@ def read_pick_csv(path: Path) -> tuple:
     for r in csv.DictReader(body):
         rows.append({"view": int(r["view"]), "arm": r["arm"], "light_tests": int(r["light_tests"]),
                      "empty_clusters": int(r["empty_clusters"]), "overfull_clusters": int(r["overfull_clusters"]),
+                     "occupied_clusters": int(r["occupied_clusters"]), "active_lights": int(r["active_lights"]),
                      "median_ns": float(r["median_ns"]), "min_ns": float(r["min_ns"])})
     return header, rows
 
@@ -360,14 +426,26 @@ def score_stage() -> Stage:
             views, directions = [int(v) for v in info["cap_far_rows"]], [int(d) for d in info["direction_id"]]
             _, rows = read_pick_csv(ctx.root / ctx.out["timed"][mesh]["pick"])
             by_pair = {(r["view"], r["arm"]): r for r in rows}
+            # Guard: a learned arm that changed no count against the constant made no choice beyond it.
+            for seed in seeds:
+                same = all((by_pair[(v, learned_arm(seed))]["light_tests"], by_pair[(v, learned_arm(seed))]["empty_clusters"],
+                            by_pair[(v, learned_arm(seed))]["overfull_clusters"]) ==
+                           (by_pair[(v, "const")]["light_tests"], by_pair[(v, "const")]["empty_clusters"],
+                            by_pair[(v, "const")]["overfull_clusters"]) for v in views)
+                if same:
+                    raise Incomplete(f"BLOCKED: degenerate network on {mesh} seed {seed}: the learned slices give the same light "
+                                     "tests, empty and overfull clusters as the constant gamma on every gate view")
             ns[mesh], tests[mesh] = {}, {}
             for arm in arms:
                 ns[mesh][arm] = Q.direction_sums([by_pair[(v, arm)]["median_ns"] for v in views], directions, ids)
                 tests[mesh][arm] = Q.direction_sums([by_pair[(v, arm)]["light_tests"] for v in views], directions, ids)
-            # The tool's light tests against the Python count of the same plan (reported, never gated).
-            per_mesh[mesh] = {"tier": info["tier"], "triangles": info["triangles"],
-                              "light_tests_ratio": {a: float(tests[mesh][a].sum() / max(tests[mesh]["base"].sum(), 1.0))
-                                                    for a in arms}}
+            per_mesh[mesh] = {
+                "tier": info["tier"], "triangles": info["triangles"],
+                "light_tests_ratio": {a: float(tests[mesh][a].sum() / max(tests[mesh]["const"].sum(), 1.0)) for a in arms},
+                "lights_per_occupied": {a: float(sum(by_pair[(v, a)]["light_tests"] for v in views) /
+                                                 max(sum(by_pair[(v, a)]["occupied_clusters"] for v in views), 1)) for a in arms},
+                "overfull_clusters": {a: int(sum(by_pair[(v, a)]["overfull_clusters"] for v in views)) for a in arms},
+                "active_lights_mean": float(np.mean([by_pair[(v, "const")]["active_lights"] for v in views]))}
             renderer = ctx.out["timed"][mesh]["header"].get("renderer", "")
             if CFG["renderer_required"] not in renderer:
                 problems.append(f"{mesh}: renderer {renderer!r} is not the RTX 3080")
@@ -377,20 +455,23 @@ def score_stage() -> Stage:
         by_tier = {t: [m for m in order if ctx.out["meshes"][m]["tier"] == t] for t in tier_names}
         units: Dict[str, Any] = {}
         for unit, meshes in ((t, ms) for t, ms in by_tier.items() if ms):
-            # The A/A control: the baseline timed twice, the same statistic as the gate.
-            control = P.pooled_control({m: ns[m]["base_b"] for m in meshes}, {m: ns[m]["base"] for m in meshes},
+            # The A/A control: the constant timed twice, the same statistic as the gate.
+            control = P.pooled_control({m: ns[m]["const_b"] for m in meshes}, {m: ns[m]["const"] for m in meshes},
                                        draws, level, limit, half)
             gate = P.pooled_median_ci({m: [ns[m][learned_arm(s)] for s in seeds] for m in meshes},
-                                      {m: ns[m]["base"] for m in meshes}, draws, level)
-            units[unit] = {"meshes": meshes, "control": control, "gate": gate,
-                           "reported": {"light_tests_vs_base": P.pooled_median_ci(
-                               {m: [tests[m][learned_arm(s)] for s in seeds] for m in meshes},
-                               {m: tests[m]["base"] for m in meshes}, draws, level)}}
-            ctx.metrics[f"median_ratio_vs_base_{unit}"] = round(float(gate["median"]), 9)
-            ctx.metrics[f"ci_upper_vs_base_{unit}"] = round(float(gate["ci_upper"]), 9)
+                                      {m: ns[m]["const"] for m in meshes}, draws, level)
+            units[unit] = {"meshes": meshes, "control": control, "gate": gate, "reported": {
+                "learned_vs_base": P.pooled_median_ci({m: [ns[m][learned_arm(s)] for s in seeds] for m in meshes},
+                                                      {m: ns[m]["base"] for m in meshes}, draws, level),
+                "const_vs_base": P.pooled_median_ci({m: [ns[m]["const"]] for m in meshes},
+                                                    {m: ns[m]["base"] for m in meshes}, draws, level),
+                "light_tests_vs_const": P.pooled_median_ci({m: [tests[m][learned_arm(s)] for s in seeds] for m in meshes},
+                                                           {m: tests[m]["const"] for m in meshes}, draws, level)}}
+            ctx.metrics[f"median_ratio_vs_const_{unit}"] = round(float(gate["median"]), 9)
+            ctx.metrics[f"ci_upper_vs_const_{unit}"] = round(float(gate["ci_upper"]), 9)
             ctx.metrics[f"aa_pooled_ratio_{unit}"] = round(float(control["median"]), 9)
             ctx.metrics[f"aa_pooled_half_width_{unit}"] = round(float(control["half_width"]), 9)
-            print(f"  {unit}: {len(meshes)} meshes, learned / base binning time {_f(gate['median'])} (CI upper "
+            print(f"  {unit}: {len(meshes)} meshes, learned / constant binning time {_f(gate['median'])} (CI upper "
                   f"{_f(gate['ci_upper'])}), pooled A/A {_f(control['median'])} half-width "
                   f"{100.0 * control['half_width']:.3f} %")
             if control["fails"]:
@@ -405,24 +486,24 @@ def score_stage() -> Stage:
         # Every figure above is kept either way; a failing control, a short tier or another GPU says nothing about the arms.
         if problems:
             raise Incomplete("BLOCKED: " + "; ".join(problems))
-        return {"tier_scores": str(path)}
-    return Stage("score", guarded(fn), "per tier: the pooled A/A control of the baseline, the pooled worst-seed median of the "
-                                       "learned slices and its joint CI; reported figures")
+        return {"tier_scores": path.relative_to(ctx.root).as_posix()}
+    return Stage("score", guarded(fn), "per tier: the pooled A/A control of the constant, the learned pooled worst-seed median "
+                                       "against the constant with its joint CI; gamma 1 and the counts reported")
 
 
 def summary_stage() -> Stage:
     def fn(ctx: Context):
-        scores = json.loads(Path(ctx.out["tier_scores"]).read_text(encoding="utf-8"))
+        scores = json.loads((ctx.root / ctx.out["tier_scores"]).read_text(encoding="utf-8"))
         units, per_mesh, shares = scores["units"], scores["per_mesh"], scores["hole_shares"]
         rows = []
         for unit, u in units.items():
             if not (np.isfinite(u["gate"]["median"]) and np.isfinite(u["gate"]["ci_upper"])):
                 raise fc.StepFailed(f"{unit}: the pooled statistic is not finite; no verdict is read from it")
-            rows.append({"unit": unit, "median_ratio_vs_full": u["gate"]["median"], "ci_upper_vs_full": u["gate"]["ci_upper"]})
+            rows.append({"unit": unit, "median_ratio_vs_const": u["gate"]["median"], "ci_upper_vs_const": u["gate"]["ci_upper"]})
         result = GATE_SPEC.evaluate(rows, expected=int(ctx.p["expected_units"]))
         lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "", DECLARED + ".", "",
                  f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail}).", "",
-                 "| tier | meshes | learned / base binning time (pooled, worst seed) | CI lower | CI upper | A/A | A/A "
+                 "| tier | meshes | learned / constant binning time (pooled, worst seed) | CI lower | CI upper | A/A | A/A "
                  "half-width | gate |", "|---|---:|---:|---:|---:|---:|---:|---|"]
         for row in rows:
             u = units[row["unit"]]
@@ -432,23 +513,31 @@ def summary_stage() -> Stage:
                          f"{'pass' if GATE_SPEC.unit_passes(row) else 'fail'} |")
         lines += ["", f"CI: 95 % percentile bootstrap, the shared cap direction ids resampled jointly across the tier's "
                   f"meshes ({BAR.CI_RESAMPLES} resamples, seed {BAR.CI_SEED}). Order seed {CFG['order_seed']}, "
-                  f"{CFG['picks']} binnings per sample.", "", "## Per tier, reported with the gate", "",
-                  "| tier | light tests, learned / base (pooled) | light tests A/A half-width |", "|---|---:|---:|"]
+                  f"{CFG['picks']} binnings per sample.", "", "## Per tier, reported with the gate (never gated)", "",
+                  "| tier | constant / gamma 1 binning time | learned / gamma 1 binning time | light tests, learned / constant | "
+                  "A/A half-width (constant) |", "|---|---:|---:|---:|---:|"]
         for unit, u in units.items():
-            r = u["reported"]["light_tests_vs_base"]
-            lines.append(f"| {unit} | {_f(r['median'])} | {100.0 * r['half_width']:.3f} % |")
+            r = u["reported"]
+            lines.append(f"| {unit} | {_f(r['const_vs_base']['median'])} | {_f(r['learned_vs_base']['median'])} | "
+                         f"{_f(r['light_tests_vs_const']['median'])} | {100.0 * u['control']['half_width']:.3f} % |")
         lines += ["", "## Per mesh (reported, never gated)", "",
-                  "| mesh | tier | triangles | light tests ratio (per seed) | idea 89's worst hole share |",
-                  "|---|---|---:|---|---:|"]
+                  "| mesh | tier | triangles | active lights (mean per view) | light tests ratio to the constant (per arm) | "
+                  "lights per occupied cluster (per arm) | overfull clusters (per arm) | idea 89's worst hole share |",
+                  "|---|---|---:|---:|---|---|---|---:|"]
         for m, s in per_mesh.items():
             ratios = ", ".join(f"{k} {_f(v)}" for k, v in s["light_tests_ratio"].items())
-            lines.append(f"| {m} | {s['tier']} | {s['triangles']} | {ratios} | {_f(shares.get(m))} |")
+            per_occ = ", ".join(f"{k} {_f(v)}" for k, v in s["lights_per_occupied"].items())
+            overfull = ", ".join(f"{k} {v}" for k, v in s["overfull_clusters"].items())
+            lines.append(f"| {m} | {s['tier']} | {s['triangles']} | {_f(s['active_lights_mean'])} | {ratios} | {per_occ} | "
+                         f"{overfull} | {_f(shares.get(m))} |")
         lines += ["", "## What this does not say", "",
                   "- Only the CPU binning is timed. The shading pass that reads the clusters is not, so no frame time is "
-                  "claimed.",
+                  "claimed; the shading proxy in the cost is a model, not a measurement.",
                   "- The lights are synthetic and seeded (split_lights); a real scene's light layout is not measured.",
                   "- Moving lights and moving objects are not modelled.",
-                  "- The binning is timed hot: one view's pairs in a shuffled order, the data in cache, one thread.",
+                  "- The binning is timed hot: the view transform and the off-screen test are outside the timer, the data in "
+                  "cache, one thread.",
+                  "- The constant arm is one gamma per mesh chosen on the training views; gamma 1 is reported only.",
                   f"- Quick runs use idea 96's quick pair, one model seed and {CFG['quick_repeats']} timed rounds, and are "
                   "never a verdict.", ""]
         report = ctx.stage_dir / "gate_summary.md"

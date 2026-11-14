@@ -1,6 +1,6 @@
 """
 Idea 105 - predictive loading of tree nodes for scenes bigger than GPU memory. Per size tier, on idea 96's 9 merged meshes,
-a GPU budget of 25 % of each mesh's node bytes holds the nodes the camera paths need. Load on demand with least-recently-used
+a GPU budget of 50 % of each mesh's node bytes holds the nodes the camera paths need. Load on demand with least-recently-used
 eviction (the denominator) is replayed against the same budget with a network's prefetch (at most 5 % of the budget per
 frame), and the critical-path upload times are timed on the RTX 3080 by idea 105's tool (build-variants/x105). Plan:
 .ignore/implementation/plan_occlusion_streaming_prefetch.md (sections 2, 3).
@@ -16,11 +16,15 @@ constants (BAR), idea 87's gpu_core (G), idea 95's size_core (Z). Nothing of the
     tree        per mesh: idea 100's tree over idea 79's groups (build_tree), saved
     paths       per mesh: the gated camera paths (seed 20261299) and the training paths (seed 20261298), poses written
     labels      per mesh: the ray-visible groups of every path frame (idea 100's --mode labels), the needed nodes
-    train       per mesh and seed: the prefetch network on the training paths (targets: needed within 60 frames), ONNX,
-                and its keep probabilities on the gated paths
-    schedule    per mesh: the simulated upload schedules (load on demand, once per replay; learned per seed), CSV for the tool
-    timing      per mesh: idea 105's tool replays the schedules on the RTX 3080 (header and rows checked)
-    score       per tier: the pooled A/A control, the pooled worst-seed median and its joint CI over the paths
+    train       per mesh and seed: the prefetch network on the training paths (outputs: the leaves; targets: needed within the
+                horizon), ONNX, and its keep probabilities on the gated paths; the training base rate per leaf (ablation)
+    schedule    per mesh: the frame-size check (every frame must fit the budget), the network-must-decide guard (owner round
+                51, item 3), the simulated upload schedules: load on demand (twice, for the A/A control), learned prefetch per
+                seed, random prefetch per seed (same bytes per frame), and the ablations constant and distance (reported only)
+    timing      per mesh: idea 105's tool replays the schedules on the RTX 3080 (header and rows checked); the estimated time
+                is checked against the cap before the first timed run
+    score       per tier: the pooled A/A control, the pooled worst-seed median and its joint CI over the paths, and the
+                guard against a random prefetch (learned must be below random)
     summary     the gate (GateSpec, one row per tier) and gate_summary.md
 
   run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list] [--describe-gate]
@@ -82,6 +86,12 @@ TOOL = fc.REPO / CFG["tool"]
 LABEL_TOOL = fc.REPO / CFG["label_tool"]
 guarded = F95.guarded
 
+# The ablation and guard arms: names used in the schedule CSV, the sim arrays and the score.
+RANDOM_PREFIX = "random_seed"
+LEARNED_PREFIX = "learned_seed"
+CONSTANT = "constant"
+DISTANCE = "distance"
+
 
 def _f(v: Any) -> str:
     return f"{v:.4f}" if isinstance(v, (int, float)) and np.isfinite(v) else "n/a"
@@ -89,6 +99,23 @@ def _f(v: Any) -> str:
 
 def _num(v: Any) -> str:
     return f"{float(v):.9g}"
+
+
+def budget_bytes(node_bytes: Any, mode: str = "full") -> int:
+    """The GPU budget of a mesh: budget_fraction (owner round 51, item 7: 50 %) of its node bytes. The quick run (never a
+    verdict) uses quick_budget_fraction: idea 96's quick pair has 29 groups and a frame can see most of them, so 50 % cannot
+    hold it and the quick run would stop before it exercises the later stages."""
+    frac = CFG["quick_budget_fraction"] if mode == "quick" else CFG["budget_fraction"]
+    return int(float(frac) * int(np.asarray(node_bytes, np.int64).sum()))
+
+
+def timing_hours(critical_bytes: float, frames: int, policies: int, rounds: int) -> float:
+    """Estimated hours of the timing for `policies` replays of `frames` frames over `rounds` rounds: the critical uploads
+    (critical_bytes is the total over the policies) x samples per span, at the ASSUMED upload rate, plus the glFinish calls
+    (two per frame and policy and round) at the ASSUMED cost. Prefetch uploads are untimed and cost nothing here."""
+    upload_s = float(critical_bytes) * int(CFG["samples_per_span"]) * rounds / (float(CFG["assumed_upload_gb_per_s"]) * 1e9)
+    finish_s = frames * 2 * policies * rounds * float(CFG["assumed_glfinish_s"])
+    return (upload_s + finish_s) / 3600.0
 
 
 def _rel(ctx: Context, path: Path) -> str:
@@ -107,8 +134,9 @@ def source96_root(ctx: Context) -> Path:
 
 
 POSES_HEADER = "index,px,py,pz,tx,ty,tz,ux,uy,uz,fovy,azimuth_deg,elevation_deg,radius"  # nosp::spatial::ReadPosesCsv
-FRAMES_COLUMNS = ("frame", "path", "policy", "critical_bytes", "prefetch_bytes", "critical_ns", "prefetch_ns")
-FRAMES_HEADER_KEYS = ("renderer", "vendor", "power_start", "power_end", "order_seed", "warmup", "repeats")
+FRAMES_COLUMNS = ("frame", "path", "policy", "critical_bytes", "prefetch_bytes", "critical_ns", "prefetch_ns",
+                  "critical_uploads", "prefetch_uploads")
+FRAMES_HEADER_KEYS = ("renderer", "vendor", "power_start", "power_end", "order_seed", "warmup", "repeats", "samples_per_span")
 
 
 def write_poses(path: Path, cameras: np.ndarray, target: Any, fovy: float) -> Path:
@@ -141,20 +169,22 @@ def read_frames_csv(path: Path) -> Tuple[Dict[str, str], List[Dict[str, Any]]]:
         for r in reader:
             rows.append({"frame": int(r["frame"]), "path": int(r["path"]), "policy": r["policy"],
                          "critical_bytes": int(r["critical_bytes"]), "prefetch_bytes": int(r["prefetch_bytes"]),
-                         "critical_ns": float(r["critical_ns"]), "prefetch_ns": float(r["prefetch_ns"])})
+                         "critical_ns": float(r["critical_ns"]), "prefetch_ns": float(r["prefetch_ns"]),
+                         "critical_uploads": int(r["critical_uploads"]), "prefetch_uploads": int(r["prefetch_uploads"])})
     except (KeyError, ValueError, TypeError) as exc:
         raise fc.StepFailed(f"{path}: a row does not parse ({exc})") from exc
     return header, rows
 
 
-def frames_header_problems(header: Mapping[str, str], *, order_seed: int, warmup: int, repeats: int,
+def frames_header_problems(header: Mapping[str, str], *, order_seed: int, warmup: int, repeats: int, samples_per_span: int,
                            allow_battery: bool = False) -> List[str]:
     """The timing tool's header checks (its keys, not idea 87's draw header: there are no draws or adjacent draws here)."""
     missing = [k for k in FRAMES_HEADER_KEYS if k not in header]
     if missing:
         return [f"header lacks {missing}"]
     problems: List[str] = []
-    for key, want in (("order_seed", order_seed), ("warmup", warmup), ("repeats", repeats)):
+    for key, want in (("order_seed", order_seed), ("warmup", warmup), ("repeats", repeats),
+                      ("samples_per_span", samples_per_span)):
         if G._int_or_none(header[key]) != int(want):
             problems.append(f"{key} {header[key]!r}, expected {want}")
     if not allow_battery:
@@ -194,7 +224,7 @@ def _sim_arrays(name: str, res: Mapping[str, Any]) -> Dict[str, np.ndarray]:
             f"{name}_prefetch": np.asarray(res["prefetched"], np.int64)}
 
 
-def check_frames(rows: Sequence[Mapping[str, str]], sim: Mapping[str, np.ndarray], policies: Sequence[str],
+def check_frames(rows: Sequence[Mapping[str, Any]], sim: Mapping[str, np.ndarray], policies: Sequence[str],
                  frames: int) -> List[str]:
     """Each policy's rows: one per frame, in frame order, with the same bytes the simulation wrote for that frame."""
     problems: List[str] = []
@@ -214,17 +244,17 @@ def check_frames(rows: Sequence[Mapping[str, str]], sim: Mapping[str, np.ndarray
 
 
 def train_prefetch_net(features: Any, targets: Any, *, seed: int, cfg: Dict[str, Any], out_dir: Any) -> Dict[str, Any]:
-    """The prefetch network: N_FEATURES inputs per frame, one logit per node (multi-label: needed within the horizon). Trained
+    """The prefetch network: N_FEATURES inputs per frame, one logit per leaf (multi-label: needed within the horizon). Trained
     as idea 100's train_node_net: BCE with a positive weight from the label balance, Adam, full batch, early stop on the
     held-out tenth (idea 100's split_holdout), the lowest held-out loss kept, exported to out_dir/prefetch_seed{seed}.onnx
-    (input "camera" (batch, 8), output "keep_prob" (batch, N), sigmoid). torch is imported here only; the seed fixes the
+    (input "camera" (batch, 8), output "keep_prob" (batch, L), sigmoid). torch is imported here only; the seed fixes the
     weights (torch.manual_seed) and the held-out split. Returns the record the flow stores."""
     x_np = np.asarray(features, np.float32)
     y_np = np.asarray(targets, bool)
     if x_np.ndim != 2 or x_np.shape[1] != Q.N_FEATURES or x_np.shape[0] < 2:
         raise ValueError(f"features must be (P, {Q.N_FEATURES}) with at least 2 rows, got {x_np.shape}")
     if y_np.ndim != 2 or y_np.shape[0] != x_np.shape[0] or y_np.shape[1] == 0:
-        raise ValueError(f"targets must be (P, N) with P = {x_np.shape[0]}, got {y_np.shape}")
+        raise ValueError(f"targets must be (P, L) with P = {x_np.shape[0]}, got {y_np.shape}")
     fit, held = TN.split_holdout(x_np.shape[0], seed, float(cfg["val_fraction"]))
 
     import torch
@@ -233,13 +263,13 @@ def train_prefetch_net(features: Any, targets: Any, *, seed: int, cfg: Dict[str,
 
     torch.set_num_threads(int(cfg["threads"]))
     torch.manual_seed(int(seed))
-    n_nodes = int(y_np.shape[1])
+    n_out = int(y_np.shape[1])
     layers: list = []
     prev = Q.N_FEATURES
     for width in cfg["hidden"]:
         layers += [nn.Linear(prev, int(width)), nn.ReLU()]
         prev = int(width)
-    layers.append(nn.Linear(prev, n_nodes))
+    layers.append(nn.Linear(prev, n_out))
     net = nn.Sequential(*layers)
     parameters = int(sum(int(p.numel()) for p in net.parameters()))
 
@@ -308,7 +338,7 @@ _SESSIONS: Dict[str, Any] = {}
 
 
 def predict_probs(onnx_path: Any, features: Any) -> np.ndarray:
-    """float32 (V, N) keep probabilities from the exported graph, CPU provider, one thread, in input order."""
+    """float32 (V, L) keep probabilities of the leaves from the exported graph, CPU provider, one thread, in input order."""
     import onnxruntime as ort
 
     key = str(onnx_path)
@@ -434,10 +464,14 @@ def labels_stage() -> Stage:
     nodes of each frame (idea 100's node_labels over those groups). Each run's rows and byte count are checked."""
     def fn(ctx: Context):
         labels: Dict[str, Any] = {}
+        blocked: List[str] = []
+        est_total = 0.0
         for m in ctx.out["order"]:
             info = ctx.out["meshes"][m]
             tree, _ = F100.load_tree(ctx.root / ctx.out["trees"][m]["file"])
             groups = int(ctx.out["trees"][m]["groups"])
+            nb = Q.node_bytes(tree.group, tree.triangles, int(CFG["bytes_per_triangle"]))
+            budget = budget_bytes(nb, ctx.mode)
             folder = ctx.stage_dir / m
             folder.mkdir(parents=True, exist_ok=True)
             rec: Dict[str, Any] = {}
@@ -466,15 +500,44 @@ def labels_stage() -> Stage:
                 np.savez_compressed(npz, needed=needed)
                 rec[name] = {"needed": _rel(ctx, npz), "frames": n_rows, "nodes": int(needed.shape[1]),
                              "visible_share": float(visible.mean())}
+                if name == "gated":
+                    # The frame-size check (audit S1, moved here from schedule so a BLOCK comes in minutes): no gated frame
+                    # may need more bytes than the budget.
+                    worst = int(Q.frame_need_bytes(needed, nb).max())
+                    rec[name]["frame_need_max_bytes"] = worst
+                    rec[name]["budget_bytes"] = budget
+                    if worst > budget:
+                        blocked.append(f"{m}: a frame needs {worst} bytes, above the budget of {budget} bytes "
+                                       f"({100.0 * worst / budget:.1f} % of it); the budget cannot hold that frame")
+                    # The timing bound, before any training: load on demand needs no network, so its critical bytes are
+                    # exact; every other policy is estimated with the same bytes. Prefetch bytes are untimed (reported).
+                    # A frame above the budget is already BLOCKED above; the simulation would reject it, so it is skipped.
+                    policies = 2 + 2 * len(ctx.p["seeds"]) + 2
+                    lru_total = (0 if worst > budget else
+                                 int(Q.simulate(needed, None, nb, budget, 0, "lru_demand")["critical"].sum()))
+                    rec[name]["critical_bytes_lru"] = lru_total
+                    rec[name]["prefetch_bytes_bound"] = int(float(CFG["prefetch_fraction"]) * budget) * n_rows * (policies - 2)
+                    rec[name]["timing_hours_estimate"] = timing_hours(lru_total * policies, n_rows, policies,
+                                                                       int(CFG["warmup"]) + int(ctx.p["repeats"]))
             labels[m] = rec
-            print(f"  {m}: needed nodes on {rec['gated']['frames']} gated and {rec['train']['frames']} training frames")
+            est_total += rec["gated"]["timing_hours_estimate"]
+            print(f"  {m}: needed nodes on {rec['gated']['frames']} gated and {rec['train']['frames']} training frames, "
+                  f"worst frame {rec['gated']['frame_need_max_bytes']} of budget {rec['gated']['budget_bytes']} bytes")
+        print(f"  estimated timing for the whole run: {est_total:.2f} h (LRU critical bytes as the estimate, ASSUMED rates)")
+        if est_total > float(CFG["max_hours"]):
+            blocked.append(f"the timing is estimated at {est_total:.1f} h, above the {CFG['max_hours']} h cap (an estimate; "
+                           "the exact check runs before the timed runs)")
+        if blocked:
+            raise Incomplete("BLOCKED: " + "; ".join(blocked))
         return {"labels": labels}
-    return Stage("labels", guarded(fn), "per mesh: the ray-visible groups of every path frame and the needed tree nodes")
+    return Stage("labels", guarded(fn), "per mesh: the ray-visible groups of every path frame, the needed tree nodes and the "
+                                         "frame-size check against the budget")
 
 
 def train_stage() -> Stage:
     """Per mesh and seed: the prefetch network on the training paths (features: idea 100's camera features and the velocity;
-    targets: needed within the horizon), its keep probabilities on the gated paths (saved for the schedule)."""
+    outputs: the leaves, the only nodes with bytes; targets: needed within the horizon), its keep probabilities on the gated
+    paths (leaf columns, saved for the schedule). The training base rate per leaf is saved for the constant ablation."""
     def fn(ctx: Context):
         cfg = {"hidden": [int(w) for w in CFG["hidden"]], "learning_rate": float(CFG["learning_rate"]),
                "max_steps": int(ctx.p["max_steps"]), "patience": int(CFG["patience"]),
@@ -483,88 +546,141 @@ def train_stage() -> Stage:
         for m in ctx.out["order"]:
             info = ctx.out["meshes"][m]
             unit = float(info["unit_radius"])
+            tree, _ = F100.load_tree(ctx.root / ctx.out["trees"][m]["file"])
+            leaf = Q.leaf_columns(Q.node_bytes(tree.group, tree.triangles, int(CFG["bytes_per_triangle"])))
             tr = np.load(ctx.root / ctx.out["paths"][m]["train"]["file"])
             ga = np.load(ctx.root / ctx.out["paths"][m]["gated"]["file"])
             feats_tr = _features(tr["cameras"], tr["path"], info["rig_centre"], unit)
             feats_g = _features(ga["cameras"], ga["path"], info["rig_centre"], unit)
             need_tr = np.load(ctx.root / ctx.out["labels"][m]["train"]["needed"])["needed"]
-            targets = Q.prefetch_targets(need_tr, tr["path"], int(CFG["horizon_frames"]))
+            targets = Q.prefetch_targets(need_tr, tr["path"], int(CFG["horizon_frames"]))[:, leaf]
+            base_path = ctx.stage_dir / m / "base_rate.npy"
+            base_path.parent.mkdir(parents=True, exist_ok=True)
+            np.save(base_path, targets.mean(axis=0).astype(np.float32))
             per_seed: Dict[str, Any] = {}
             for seed in ctx.p["seeds"]:
                 out = ctx.stage_dir / m / f"seed{int(seed)}"
                 res = train_prefetch_net(feats_tr, targets, seed=int(seed), cfg=cfg, out_dir=out)
                 probs = predict_probs(res["onnx"], feats_g)
                 probs_path = ctx.stage_dir / m / f"probs_seed{int(seed)}.npy"
-                probs_path.parent.mkdir(parents=True, exist_ok=True)
                 np.save(probs_path, probs)
                 per_seed[str(seed)] = {"onnx": _rel(ctx, Path(res["onnx"])), "probs": _rel(ctx, probs_path),
                                        "first_loss": float(res["first_loss"]), "final_loss": float(res["final_loss"]),
                                        "val_loss": float(res["val_loss"]), "best_step": int(res["best_step"]),
                                        "steps_run": int(res["steps_run"]), "parameters": int(res["parameters"]),
                                        "fit_rows": int(res["fit_rows"]), "held_rows": int(res["held_rows"]),
-                                       "target_share": float(targets.mean()), "threads": int(res["threads"]),
-                                       "torch_version": res["torch_version"]}
+                                       "target_share": float(targets.mean()), "leaves": int(leaf.size),
+                                       "threads": int(res["threads"]), "torch_version": res["torch_version"]}
                 print(f"  {m} seed {seed}: loss {res['first_loss']:.4f} -> {res['final_loss']:.4f}, best step "
                       f"{res['best_step']} of {res['steps_run']}")
-            trained[m] = per_seed
+            trained[m] = {"base_rate": _rel(ctx, base_path), "seeds": per_seed}
         return {"trained": trained}
     return Stage("train", guarded(fn), "per mesh and seed: the prefetch network (ONNX) on the training paths, and its keep "
-                                       "probabilities on the gated paths")
+                                       "probabilities on the gated paths; the training base rate per leaf")
 
 
 def schedule_stage() -> Stage:
-    """Per mesh: the budget (25 % of the node bytes) and the prefetch bytes per frame (5 % of the budget); the simulated
-    upload schedules: load on demand (written twice, as lru_demand and lru_demand_b, for the A/A control) and the learned
-    prefetch per seed. One CSV for the tool and the simulated bytes per frame (checked against the tool's rows later)."""
+    """Per mesh: the budget (50 % of the node bytes) and the prefetch bytes per frame (5 % of the budget). The frame-size check
+    ran in labels_stage (before training). Then the simulated upload
+    schedules: load on demand (written twice, as lru_demand and lru_demand_b, for the A/A control), the learned prefetch per
+    seed (with the network-must-decide guard, owner round 51 item 3), the random prefetch per seed (same bytes per frame, seeded)
+    and the two ablations constant and distance (reported only). One CSV for the tool and the simulated bytes per frame."""
     def fn(ctx: Context):
         sched: Dict[str, Any] = {}
+        blocked: List[str] = []
+        seeds = [int(s) for s in ctx.p["seeds"]]
         for m in ctx.out["order"]:
             info = ctx.out["meshes"][m]
             tree, _ = F100.load_tree(ctx.root / ctx.out["trees"][m]["file"])
             nb = Q.node_bytes(tree.group, tree.triangles, int(CFG["bytes_per_triangle"]))
+            leaf = Q.leaf_columns(nb)
             total = int(nb.sum())
-            budget = int(float(CFG["budget_fraction"]) * total)
+            budget = budget_bytes(nb, ctx.mode)
             pf = int(float(CFG["prefetch_fraction"]) * budget)
             if budget <= 0:
                 raise fc.StepFailed(f"{m}: the GPU budget is {budget} bytes")
             ga = np.load(ctx.root / ctx.out["paths"][m]["gated"]["file"])
             pids = np.asarray(ga["path"], np.int64)
+            cams = np.asarray(ga["cameras"], np.float64)
             needed = np.load(ctx.root / ctx.out["labels"][m]["gated"]["needed"])["needed"]
+
+            # The frame-size check ran in labels_stage (before training); its number is read here.
+            worst = int(ctx.out["labels"][m]["gated"]["frame_need_max_bytes"])
+
             try:
                 lru = Q.simulate(needed, None, nb, budget, 0, "lru_demand")
                 rows = Q.schedule_rows("lru_demand", lru["events"], pids) + \
                     Q.schedule_rows("lru_demand_b", lru["events"], pids)
                 arrays = {**_sim_arrays("lru_demand", lru), **_sim_arrays("lru_demand_b", lru)}
                 names = ["lru_demand", "lru_demand_b"]
-                for seed in ctx.p["seeds"]:
-                    probs = np.load(ctx.root / ctx.out["trained"][m][str(seed)]["probs"])
-                    res = Q.simulate(needed, probs, nb, budget, pf, "learned_prefetch")
-                    name = f"learned_seed{int(seed)}"
-                    rows += Q.schedule_rows(name, res["events"], pids)
+
+                def add_arm(name: str, probs_full: np.ndarray) -> Dict[str, Any]:
+                    res = Q.simulate(needed, probs_full, nb, budget, pf, "learned_prefetch")
+                    rows.extend(Q.schedule_rows(name, res["events"], pids))
                     arrays.update(_sim_arrays(name, res))
                     names.append(name)
+                    return res
+
+                targets_g = Q.prefetch_targets(needed, pids, int(CFG["horizon_frames"]))
+                base = np.load(ctx.root / ctx.out["trained"][m]["base_rate"])
+                hit: Dict[str, Any] = {}
+                for seed in seeds:
+                    probs_leaf = np.load(ctx.root / ctx.out["trained"][m]["seeds"][str(seed)]["probs"])
+                    learned = add_arm(f"{LEARNED_PREFIX}{seed}", Q.leaf_to_full(probs_leaf, leaf, nb.size))
+                    reasons = Q.network_guard(probs_leaf, learned["prefetched"], learned["critical"], lru["critical"],
+                                              nb[leaf], pf)
+                    if reasons:
+                        blocked.append(f"{m} seed {seed}: degenerate network output, " + "; ".join(reasons))
+                    count, rate = Q.prefetch_hit_rate(learned["events"], targets_g)
+                    hit[str(seed)] = {"prefetch_uploads": int(count), "hit_rate": float(rate)}
+                    # The random arm: a seeded draw per leaf and frame, the same per-frame prefetch bytes.
+                    rnd = Q.split_random_scores(seed, pids.size, leaf.size)
+                    add_arm(f"{RANDOM_PREFIX}{seed}", Q.leaf_to_full(rnd, leaf, nb.size))
+                    del rnd
+                add_arm(CONSTANT, Q.leaf_to_full(Q.constant_probs(base, pids.size), leaf, nb.size))
+                add_arm(DISTANCE, Q.distance_probs(cams, tree.box_min, tree.box_max, float(info["unit_radius"])))
             except ValueError as e:
                 raise fc.StepFailed(f"{m}: {e}") from e
             folder = ctx.stage_dir / m
             csv_path = write_schedule(folder / "schedule.csv", rows)
             sim_path = folder / "sim.npz"
             np.savez(sim_path, **arrays)
+            critical_total = int(sum(int(a.sum()) for k, a in arrays.items() if k.endswith("_critical")))
+            prefetch_total = int(sum(int(a.sum()) for k, a in arrays.items() if k.endswith("_prefetch")))
             sched[m] = {"schedule": _rel(ctx, csv_path), "sim": _rel(ctx, sim_path), "policies": names,
                         "budget_bytes": budget, "prefetch_bytes": pf, "node_bytes_total": total,
+                        "frame_need_max_bytes": worst, "critical_bytes_total": critical_total,
+                        "prefetch_bytes_total": prefetch_total, "hit": hit,
                         "uploads": len(rows), "frames": int(pids.size)}
-            print(f"  {m}: budget {budget} bytes, prefetch {pf} bytes per frame, {len(rows)} schedule rows")
+            print(f"  {m}: budget {budget} bytes, prefetch {pf} bytes per frame, worst frame {worst} bytes, "
+                  f"{len(rows)} schedule rows, {len(names)} policies")
+        if blocked:
+            raise Incomplete("BLOCKED: " + "; ".join(blocked))
         return {"sched": sched}
-    return Stage("schedule", guarded(fn), "per mesh: the simulated upload schedules (load on demand twice, learned per seed) "
-                                          "and the tool's CSV")
+    return Stage("schedule", guarded(fn), "per mesh: the frame-size check, the simulated upload schedules (load on demand, "
+                                          "learned, random, constant and distance) with the network guard, and the tool's CSV")
 
 
 def timing_stage() -> Stage:
     """Per mesh: idea 105's tool replays the schedules on the RTX 3080 (power, renderer and order checks on its header, the
     keys it writes); the frame rows are checked against the simulated bytes of every policy. The flags are exactly the
-    tool's ParseArgs flags (nosp_x105_prefetch.cpp: --schedule, --budget-bytes, --warmup, --repeats, --order-seed, --out)."""
+    tool's ParseArgs flags (nosp_x105_prefetch.cpp: --schedule, --budget-bytes, --warmup, --repeats, --order-seed, --out).
+    Before the first timed run, the estimated time (uploads x samples per span x rounds at the assumed rate, plus the
+    glFinish cost) is checked against max_hours: above it the run is BLOCKED with the estimate."""
     def fn(ctx: Context):
+        order = list(ctx.out["order"])
+        rounds = int(CFG["warmup"]) + int(ctx.p["repeats"])
+        hours = 0.0
+        for m in order:
+            s_m = ctx.out["sched"][m]
+            hours += timing_hours(s_m["critical_bytes_total"], int(s_m["frames"]), len(s_m["policies"]), rounds)
+        if hours > float(CFG["max_hours"]):
+            raise Incomplete(f"BLOCKED: the timing is estimated at {hours:.1f} h, above the {CFG['max_hours']} h cap for this "
+                             "laptop; the design is recorded BLOCKED")
+        print(f"  estimated timing: {hours:.2f} h (critical uploads at the ASSUMED {CFG['assumed_upload_gb_per_s']} GB/s, "
+              f"glFinish at the ASSUMED {CFG['assumed_glfinish_s'] * 1000:.2f} ms per call; not measured)")
         timed: Dict[str, Any] = {}
-        for m in ctx.out["order"]:
+        for m in order:
             problem = G.disk_problem(shutil.disk_usage(ctx.stage_dir).free, CFG["min_free_gb"])
             if problem:
                 raise Incomplete(f"{m}: {problem}")
@@ -586,7 +702,8 @@ def timing_stage() -> Stage:
             if renderer:
                 raise Incomplete(f"{m}: {renderer}; the verdict is INCOMPLETE (BLOCKED), the GPU must be the RTX 3080")
             problems = frames_header_problems(header, order_seed=int(CFG["order_seed"]), warmup=int(CFG["warmup"]),
-                                              repeats=int(ctx.p["repeats"]), allow_battery=bool(CFG["allow_battery"]))
+                                              repeats=int(ctx.p["repeats"]), samples_per_span=int(CFG["samples_per_span"]),
+                                              allow_battery=bool(CFG["allow_battery"]))
             if problems:
                 raise fc.StepFailed(f"{m}: frames header: " + "; ".join(problems))
             sim = dict(np.load(ctx.root / s["sim"]))
@@ -601,14 +718,16 @@ def timing_stage() -> Stage:
 
 def score_stage() -> Stage:
     """Per tier: the pooled A/A control (load on demand replayed twice), the pooled worst-seed median of learned / load on
-    demand over the paths' critical-path times with its joint CI (idea 93's pooled_core, idea 56's draws); reported figures."""
+    demand over the paths' critical-path times with its joint CI (idea 93's pooled_core, idea 56's draws), the random prefetch
+    (worst seed) for the guard (learned must be below random, else BLOCKED), and the two ablations (reported only)."""
     def fn(ctx: Context):
         seeds = [int(s) for s in ctx.p["seeds"]]
         order = list(ctx.out["order"])
         ids = np.arange(int(CFG["paths"]), dtype=np.int64)
         half, limit = float(CFG["aa_half_width_max"]), float(CFG["aa_ratio_max"])
-        nets = [f"learned_seed{s}" for s in seeds]
-        names = ["lru_demand", "lru_demand_b", *nets]
+        nets = [f"{LEARNED_PREFIX}{s}" for s in seeds]
+        rands = [f"{RANDOM_PREFIX}{s}" for s in seeds]
+        names = ["lru_demand", "lru_demand_b", *nets, *rands, CONSTANT, DISTANCE]
         problems: List[str] = []
         sums: Dict[str, Dict[str, np.ndarray]] = {}
         per_mesh: Dict[str, Any] = {}
@@ -620,13 +739,16 @@ def score_stage() -> Stage:
                 mine = [r for r in rows if r["policy"] == name]
                 sums[m][name] = L99.frame_sums([float(r["critical_ns"]) for r in mine], [int(r["path"]) for r in mine], ids)
             lru_rows = [r for r in rows if r["policy"] == "lru_demand"]
+            s_m = ctx.out["sched"][m]
             per_mesh[m] = {"tier": info["tier"], "triangles": info["triangles"],
+                           "frame_need_max_bytes": int(s_m["frame_need_max_bytes"]), "budget_bytes": int(s_m["budget_bytes"]),
                            "critical_bytes_lru_mean": float(np.mean([int(r["critical_bytes"]) for r in lru_rows])),
                            "critical_bytes_learned_mean": float(np.mean([int(r["critical_bytes"]) for r in rows
                                                                          if r["policy"] in nets])),
                            "prefetch_bytes_learned_mean": float(np.mean([int(r["prefetch_bytes"]) for r in rows
                                                                          if r["policy"] in nets])),
-                           "critical_ns_lru_mean": float(sums[m]["lru_demand"].mean())}
+                           "critical_ns_lru_mean": float(sums[m]["lru_demand"].mean()),
+                           "hit": s_m["hit"]}
         draws = K.split_bootstrap_draws(ids.size, BAR.CI_RESAMPLES, BAR.CI_SEED)
         level = BAR.CI_LEVEL
 
@@ -641,30 +763,40 @@ def score_stage() -> Stage:
             control = P.pooled_control({m: sums[m]["lru_demand_b"] for m in meshes}, {m: sums[m]["lru_demand"] for m in meshes},
                                        draws, level, limit, half)
             gate = pooled(nets, "lru_demand", meshes)
+            random_worst = pooled(rands, "lru_demand", meshes)
             units[unit] = {"meshes": meshes, "control": control, "gate": gate,
-                           "reported": {n: pooled([n], "lru_demand", meshes) for n in nets}}
+                           "reported": {n: pooled([n], "lru_demand", meshes) for n in nets},
+                           "random": random_worst,
+                           "ablations": {n: pooled([n], "lru_demand", meshes) for n in (CONSTANT, DISTANCE)}}
             ctx.metrics[f"median_ratio_vs_full_{unit}"] = round(float(gate["median"]), 9)
             ctx.metrics[f"ci_upper_vs_full_{unit}"] = round(float(gate["ci_upper"]), 9)
             ctx.metrics[f"aa_pooled_ratio_{unit}"] = round(float(control["median"]), 9)
             ctx.metrics[f"aa_pooled_half_width_{unit}"] = round(float(control["half_width"]), 9)
+            ctx.metrics[f"random_pooled_ratio_{unit}"] = round(float(random_worst["median"]), 9)
             print(f"  {unit}: {len(meshes)} meshes, pooled learned / load on demand {_f(gate['median'])} (CI upper "
-                  f"{_f(gate['ci_upper'])}), pooled A/A {_f(control['median'])} half-width "
-                  f"{100.0 * control['half_width']:.3f} %")
+                  f"{_f(gate['ci_upper'])}), random {_f(random_worst['median'])}, pooled A/A {_f(control['median'])} "
+                  f"half-width {100.0 * control['half_width']:.3f} %")
             if control["fails"]:
                 problems.append(f"{unit}: pooled A/A control failed, median {_f(control['median'])}, half-width "
                                 f"{100.0 * control['half_width']:.3f} % (limits {100.0 * limit:.2f} % from 1, "
                                 f"{100.0 * half:.2f} %)")
+            # The guard (plan section 3, audit S0): a learned choice that is not better than a random one is no evidence.
+            if not (np.isfinite(gate["median"]) and np.isfinite(random_worst["median"])
+                    and gate["median"] < random_worst["median"]):
+                problems.append(f"{unit}: the learned prefetch is not below a random prefetch (median ratio "
+                                f"{_f(gate['median'])} against random {_f(random_worst['median'])}); the network made no "
+                                "better choice than chance")
         if ctx.mode == "full":
             problems += Z.tier_shortfalls({m: ctx.out["meshes"][m]["tier"] for m in order}, order)
         out = {"units": units, "per_mesh": per_mesh}
         path = ctx.stage_dir / "scores.json"
         path.write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
-        # Every figure above is kept either way; a failing control or a short tier says nothing about the policies.
+        # Every figure above is kept either way; a failing control, a short tier or a failing guard says nothing about the policies.
         if problems:
             raise Incomplete("BLOCKED: " + "; ".join(problems))
         return {"tier_scores": str(path)}
-    return Stage("score", guarded(fn), "per tier: the pooled A/A control, the pooled worst-seed median and its joint CI; "
-                                       "reported figures")
+    return Stage("score", guarded(fn), "per tier: the pooled A/A control, the pooled worst-seed median and its joint CI, the "
+                                       "random-prefetch guard; reported figures")
 
 
 def summary_stage() -> Stage:
@@ -677,8 +809,18 @@ def summary_stage() -> Stage:
                 raise fc.StepFailed(f"{unit}: the pooled statistic is not finite; no verdict is read from it")
             rows.append({"unit": unit, "median_ratio_vs_full": u["gate"]["median"], "ci_upper_vs_full": u["gate"]["ci_upper"]})
         result = GATE_SPEC.evaluate(rows, expected=int(ctx.p["expected_units"]))
+        # Owner round 51, item 5: a PASS is unearned when the constant or distance ablation is at least as fast (a ratio no
+        # larger than the learned one) in any tier. The report says so, and no PASS is recorded.
+        unearned: List[str] = []
+        if result.verdict == "PASS":
+            for unit, u in units.items():
+                for name in (CONSTANT, DISTANCE):
+                    if u["ablations"][name]["median"] <= u["gate"]["median"]:
+                        unearned.append(f"{unit}: the {name} ablation ratio {_f(u['ablations'][name]['median'])} is at least "
+                                        f"as fast as the learned {_f(u['gate']['median'])}")
         lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "", DECLARED + ".", "",
                  f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail}).", "",
+                 *([f"PASS UNEARNED: {'; '.join(unearned)}. No PASS is recorded.", ""] if unearned else []),
                  "| tier | meshes | learned / load on demand (pooled, worst seed) | CI lower | CI upper | A/A | A/A "
                  "half-width | gate |", "|---|---:|---:|---:|---:|---:|---:|---|"]
         for row in rows:
@@ -694,23 +836,34 @@ def summary_stage() -> Stage:
                   "| tier | " + " | ".join(f"learned seed {s} / load on demand" for s in ctx.p["seeds"]) + " |",
                   "|---|" + "---:|" * len(ctx.p["seeds"])]
         for unit, u in units.items():
-            cells = " | ".join(_f(u["reported"][f"learned_seed{int(s)}"]["median"]) for s in ctx.p["seeds"])
+            cells = " | ".join(_f(u["reported"][f"{LEARNED_PREFIX}{int(s)}"]["median"]) for s in ctx.p["seeds"])
             lines.append(f"| {unit} | {cells} |")
+        lines += ["", "## Guard and ablations, per tier (reported, never gated)", "",
+                  "The guard needs the learned prefetch below the random prefetch (both worst of seeds, load on demand as the "
+                  "denominator). The ablations replace the network by a constant (training base rate per leaf) or a distance "
+                  "rule (1 / (1 + distance to the node's box / unit radius)).", "",
+                  "| tier | learned (gate) | random (guard) | constant ablation | distance ablation |",
+                  "|---|---:|---:|---:|---:|"]
+        for unit, u in units.items():
+            lines.append(f"| {unit} | {_f(u['gate']['median'])} | {_f(u['random']['median'])} | "
+                         f"{_f(u['ablations'][CONSTANT]['median'])} | {_f(u['ablations'][DISTANCE]['median'])} |")
         lines += ["", "## Per mesh (reported, never gated)", "",
-                  "| mesh | tier | triangles | critical bytes per frame: load on demand | learned (mean of seeds) | "
-                  "prefetch bytes per frame (mean of seeds) | load on demand critical ns per path |",
-                  "|---|---|---:|---:|---:|---:|---:|"]
+                  "| mesh | tier | triangles | budget bytes | worst frame needs (bytes) | critical bytes per frame: load on demand | "
+                  "learned (mean of seeds) | prefetch bytes per frame (mean of seeds) | prefetch hit rate by seed | "
+                  "load on demand critical ns per path |",
+                  "|---|---|---:|---:|---:|---:|---:|---:|---|---:|"]
         for unit, u in units.items():
             for m in u["meshes"]:
                 s = per_mesh[m]
-                lines.append(f"| {m} | {unit} | {s['triangles']} | {s['critical_bytes_lru_mean']:.0f} | "
-                             f"{s['critical_bytes_learned_mean']:.0f} | {s['prefetch_bytes_learned_mean']:.0f} | "
-                             f"{s['critical_ns_lru_mean']:.0f} |")
+                hits = ", ".join(f"{k}: {_f(v['hit_rate'])}" for k, v in s["hit"].items())
+                lines.append(f"| {m} | {unit} | {s['triangles']} | {s['budget_bytes']} | {s['frame_need_max_bytes']} | "
+                             f"{s['critical_bytes_lru_mean']:.0f} | {s['critical_bytes_learned_mean']:.0f} | "
+                             f"{s['prefetch_bytes_learned_mean']:.0f} | {hits} | {s['critical_ns_lru_mean']:.0f} |")
         lines += ["", "## What this does not say", "",
                   "- The critical path is the upload of the nodes a frame needs and does not have; the draw, the labels and "
                   "the network's inference are not timed here.",
                   "- The schedule is replayed on one laptop and GPU (RTX 3080 Laptop), with the uploads as glBufferSubData "
-                  "into a ring of the budget size; a real renderer streams differently.",
+                  "into a ring of the budget size, each critical span repeated 64 times, prefetch uploads issued untimed; a real renderer streams differently.",
                   "- The needed nodes come from ray-visible groups of the paths only; a moving object or a changed mesh needs "
                   "new labels and training.",
                   "- Holes are reported as raw data, not a caveat (owner round 45).",
@@ -719,7 +872,9 @@ def summary_stage() -> Stage:
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
         print("\n".join(lines[:8]))
-        return ctx.decide_gate(result, report=_rel(ctx, report), note=DECLARED)
+        # Owner rule (round 51, items 3 and 8; precedent idea 101): a PASS is recorded and marked unearned, not withheld.
+        note = DECLARED if not unearned else DECLARED + ". PASS UNEARNED (recorded, not earned): " + "; ".join(unearned)
+        return ctx.decide_gate(result, report=_rel(ctx, report), note=note)
     return Stage("summary", guarded(fn), "gate_summary.md and the PASS/FAIL decision (GateSpec, one row per tier)")
 
 
