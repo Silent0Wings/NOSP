@@ -52,6 +52,10 @@ struct GlQueryApi {
 /// glFinish, from opengl32. Needs a current context.
 void GlFinish() noexcept;
 
+/// glClear of the depth buffer only (GL_DEPTH_BUFFER_BIT), from opengl32. Needs a current context. The colour buffer is
+/// not touched, so the clear costs the same in every arm; the draw tool calls it before every draw of a timed query.
+void GlClearDepth() noexcept;
+
 /// glGetString as text ("unknown" when the driver returns null). Needs a current context.
 [[nodiscard]] std::string GlString(unsigned int name);
 

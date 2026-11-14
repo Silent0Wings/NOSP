@@ -10,10 +10,15 @@
 #if defined(_WIN32)
 extern "C" __declspec(dllimport) void __stdcall glFinish(void);
 extern "C" __declspec(dllimport) const unsigned char* __stdcall glGetString(unsigned int name);
+extern "C" __declspec(dllimport) void __stdcall glClear(unsigned int mask);
 #else
 extern "C" void glFinish(void);
 extern "C" const unsigned char* glGetString(unsigned int name);
+extern "C" void glClear(unsigned int mask);
 #endif
+
+// GL_DEPTH_BUFFER_BIT (OpenGL 3.3 headers).
+inline constexpr unsigned int kGlDepthBufferBit = 0x00000100u;
 
 // GLFW's loader, linked statically into raylib.lib (same declaration as NeuralIndexDemo and glfw3.h).
 extern "C" void (*glfwGetProcAddress(const char* procname))(void);
@@ -48,6 +53,8 @@ bool LoadGlQueryApi(GlQueryApi& api, std::string& error) {
 }
 
 void GlFinish() noexcept { glFinish(); }
+
+void GlClearDepth() noexcept { glClear(kGlDepthBufferBit); }
 
 std::string GlString(unsigned int name) {
     const unsigned char* s = glGetString(name);

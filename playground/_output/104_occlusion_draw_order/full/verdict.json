@@ -1,0 +1,163 @@
+{
+  "idea": "104_occlusion_draw_order",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-out far cap views, taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled GPU time (N = 512 draws per timer query, the depth buffer cleared before each draw in every arm) of drawing all of the mesh's groups in the network's node order / in front-to-back order of the node boxes' nearest points, with a fragment shader of fixed cost (64 dependent arithmetic steps per pixel, so rejected pixels matter), < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (front-to-back drawn from two uploads) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the RTX 3080. Overdraw is reported.",
+  "passed": 0,
+  "total": 3,
+  "key_metrics": {
+    "median_ratio_vs_front_to_back_T100k": 1.000055158,
+    "ci_upper_vs_front_to_back_T100k": 1.000512699,
+    "aa_pooled_ratio_T100k": 0.99998245,
+    "aa_pooled_half_width_T100k": 0.000336505,
+    "median_ratio_vs_front_to_back_T250k": 1.00047672,
+    "ci_upper_vs_front_to_back_T250k": 1.000946759,
+    "aa_pooled_ratio_T250k": 1.000108711,
+    "aa_pooled_half_width_T250k": 0.000448612,
+    "median_ratio_vs_front_to_back_T500k": 1.000477247,
+    "ci_upper_vs_front_to_back_T500k": 1.001036727,
+    "aa_pooled_ratio_T500k": 1.000068838,
+    "aa_pooled_half_width_T500k": 0.000468758
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "09_summary/gate_summary.md",
+  "detail": "every tier must satisfy median_ratio_vs_front_to_back < 1 and ci_upper_vs_front_to_back < 1: 0/3 pass; Gate redesigned 2026-11-13 by the owner (round 51, item 5: the depth buffer cleared before each draw) [ambigious] [need revision] (plan_occlusion_draw_order.md section 2)",
+  "finished_utc": "2026-11-14T00:54:41+00:00",
+  "provenance": {
+    "flow_sha256": "abcfbeabf3dfd7703e80e2234f126bbcc981b0eb65ccf005ab8683d25e52a40e",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {},
+    "git_commit": "53568e02a436b8e75fac453702b88440650ce0c3",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x104/bin/nosp_x104_draw_order.exe",
+        "sha256": "0887b3ef09c8c8e1674414782efd476228fea35bd1f2d57c96c41b1e32462bcb",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x104/bin/nosp_x104_draw_order.exe",
+        "sha256": "0887b3ef09c8c8e1674414782efd476228fea35bd1f2d57c96c41b1e32462bcb",
+        "stage": "labels"
+      },
+      {
+        "path": "build-variants/x104/bin/nosp_x104_draw_order.exe",
+        "sha256": "0887b3ef09c8c8e1674414782efd476228fea35bd1f2d57c96c41b1e32462bcb",
+        "stage": "draw"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "78d241f26a472c1ffc66d3fe672a5785e5d22f1ab9e853fa2a5a99960d5acf0e",
+        "finished_utc": "2026-11-13T22:10:57+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "78d241f26a472c1ffc66d3fe672a5785e5d22f1ab9e853fa2a5a99960d5acf0e",
+        "finished_utc": "2026-11-13T22:10:58+00:00"
+      },
+      {
+        "name": "tree",
+        "status": "ran",
+        "code_sha256": "78d241f26a472c1ffc66d3fe672a5785e5d22f1ab9e853fa2a5a99960d5acf0e",
+        "finished_utc": "2026-11-13T22:10:58+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "78d241f26a472c1ffc66d3fe672a5785e5d22f1ab9e853fa2a5a99960d5acf0e",
+        "finished_utc": "2026-11-13T22:12:07+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "78d241f26a472c1ffc66d3fe672a5785e5d22f1ab9e853fa2a5a99960d5acf0e",
+        "finished_utc": "2026-11-13T23:49:07+00:00"
+      },
+      {
+        "name": "orders",
+        "status": "ran",
+        "code_sha256": "78d241f26a472c1ffc66d3fe672a5785e5d22f1ab9e853fa2a5a99960d5acf0e",
+        "finished_utc": "2026-11-13T23:49:19+00:00"
+      },
+      {
+        "name": "draw",
+        "status": "ran",
+        "code_sha256": "78d241f26a472c1ffc66d3fe672a5785e5d22f1ab9e853fa2a5a99960d5acf0e",
+        "finished_utc": "2026-11-14T00:54:33+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "78d241f26a472c1ffc66d3fe672a5785e5d22f1ab9e853fa2a5a99960d5acf0e",
+        "finished_utc": "2026-11-14T00:54:33+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "78d241f26a472c1ffc66d3fe672a5785e5d22f1ab9e853fa2a5a99960d5acf0e",
+        "finished_utc": "2026-11-14T00:54:33+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_front_to_back",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_front_to_back",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the same groups drawn in front-to-back order of the node boxes' nearest points (idea 92's draw, no network)",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio (GPU draw in the network's node order) / (GPU draw in front-to-back order), with a percentile CI from resampling the shared cap direction ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control (front_to_back_b / front_to_back, the same statistic) is read before the gate; the depth buffer is cleared before each of the N draws in every arm, so the clear is timed equally in all arms; the overdraw per arm and idea 89's hole shares are reported, never gated",
+      "describe": "every tier: median_ratio_vs_front_to_back < 1 and ci_upper_vs_front_to_back < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

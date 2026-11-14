@@ -19,6 +19,7 @@ IDEA = Path(__file__).resolve().parents[1]
 REPO = IDEA.parents[1]
 sys.path.insert(0, str(IDEA / "scripts"))
 sys.path.insert(0, str(IDEA.parent / "_shared"))
+sys.path.insert(0, str(IDEA / "scripts"))
 
 import order_core as Q  # noqa: E402
 from gate_spec import spec_consistency_errors  # type: ignore # noqa: E402
@@ -66,9 +67,13 @@ class TestGate(unittest.TestCase):
         self.assertEqual({c.metric for c in Q.GATE_SPEC.criteria},
                          {"median_ratio_vs_front_to_back", "ci_upper_vs_front_to_back"})
 
-    def test_declared_by_the_owner(self):
-        self.assertIn("by the owner in the goal (round 50)", Q.DECLARED)
+    def test_redesign_is_tagged_for_the_owner(self):
+        self.assertIn("round 51", Q.DECLARED)
+        self.assertIn("[ambigious] [need revision]", Q.DECLARED)
         self.assertNotIn("PROPOSED", Q.DECLARED)
+
+    def test_clear_per_draw_is_in_the_gate_sentence(self):
+        self.assertIn("the depth buffer cleared before each draw in every arm", Q.GATE)
 
     def test_holes_and_overdraw_reported_only(self):
         self.assertIn("Overdraw is reported", Q.GATE)
@@ -154,6 +159,29 @@ class TestOrders(unittest.TestCase):
         with self.assertRaises(ValueError):
             Q.subtree_pixel_sums(np.zeros((2, 3)), tree)
 
+    def test_degenerate_same_on_every_view(self):
+        front = [[0, 1, 2, 3], [3, 2, 1, 0]]
+        learned = [[1, 0, 2, 3], [1, 0, 2, 3]]
+        problems = Q.degenerate_problems(learned, front)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("share one learned order", problems[0])
+
+    def test_degenerate_equal_to_front_to_back(self):
+        front = [[0, 1, 2, 3], [3, 2, 1, 0]]
+        learned = [[0, 1, 2, 3], [3, 2, 1, 0]]
+        problems = Q.degenerate_problems(learned, front)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("equal to front-to-back", problems[0])
+
+    def test_decided_order_passes_the_guard(self):
+        front = [[0, 1, 2, 3], [3, 2, 1, 0]]
+        learned = [[0, 1, 2, 3], [1, 0, 3, 2]]
+        self.assertEqual(Q.degenerate_problems(learned, front), [])
+
+    def test_degenerate_guard_rejects_shape(self):
+        with self.assertRaises(ValueError):
+            Q.degenerate_problems([[0, 1]], [[0, 1], [1, 0]])
+
     def test_no_random_draw_outside_split_functions(self):
         text = (IDEA / "scripts" / "order_core.py").read_text(encoding="utf-8")
         self.assertNotIn("default_rng", text)
@@ -190,8 +218,10 @@ class TestConfig(unittest.TestCase):
 class TestText(unittest.TestCase):
     def test_stage_list(self):
         text = RUN_FLOW.read_text(encoding="utf-8")
-        self.assertIn("STAGES = [source_stage(), tool_stage(), tree_stage(), labels_stage(), train_stage(), "
-                      "orders_stage(), draw_stage(), score_stage(), summary_stage()]", text)
+        stages = re.search(r"STAGES = \[(.*?)\]", text, re.S).group(1)
+        self.assertEqual(" ".join(stages.split()),
+                         "source_stage(), tool_stage(), tree_stage(), labels_stage(), train_stage(), orders_stage(), "
+                         "draw_stage(), score_stage(), summary_stage()")
         self.assertIn("ctx.decide_gate(", text)
 
     def test_tool_cli_names(self):
@@ -215,11 +245,141 @@ class TestText(unittest.TestCase):
         self.assertIn('_group_pixels.bin"', text)
         self.assertIn('_rows.txt"', text)
         self.assertIn('f"{prefix}_node_pixels.f32"', text)
+        self.assertIn('_overdraw.csv"', text)
         self.assertNotIn("G.tool_arguments", text)
 
     def test_readme_status_line(self):
-        self.assertIn("PLANNED, implementation only; gate proposed, not confirmed; not built, not run",
-                      README.read_text(encoding="utf-8"))
+        self.assertIn("gate redesigned by the owner (round 51)", README.read_text(encoding="utf-8"))
+        self.assertIn("not built, not run", README.read_text(encoding="utf-8"))
+
+    def test_no_stale_round_50_gate_wording(self):
+        text = README.read_text(encoding="utf-8")
+        self.assertNotIn("gate proposed", text)
+        self.assertNotIn("not confirmed by the owner", text)
+
+    def test_overdraw_is_a_separate_file_not_a_draw_column(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertNotIn('value="overdraw"', text)
+        self.assertIn('_overdraw.csv"', text)
+
+    def test_summary_text_says_512_draws_not_one(self):
+        self.assertNotIn("One draw per timer query", RUN_FLOW.read_text(encoding="utf-8"))
+
+    def test_trainer_is_wired_and_guard_is_called(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertIn("TM.train_score_net(", text)
+        self.assertIn("Q.degenerate_problems(learned, front)", text)
+        self.assertNotIn("not written yet", text)
+        self.assertNotIn("TODO(main session)", text)
+
+    def test_no_stale_train_nodes_pin(self):
+        self.assertNotIn("train_nodes.py", json.dumps(CFG["pins"]))
+
+
+class TestCpp(unittest.TestCase):
+    def test_depth_is_cleared_before_every_draw_of_the_timed_query(self):
+        text = (IDEA / "cpp" / "src" / "nosp_x104_draw_order.cpp").read_text(encoding="utf-8")
+        start = text.index("std::uint64_t DrawUnit(")
+        body = text[start:text.index("timer.End();", start)]
+        loop = body.index("for (std::uint32_t d = 0; d < draws; ++d)")
+        clear = body.index("GlClearDepth();")
+        draw = body.index("DrawMesh(mesh, material")
+        self.assertGreater(clear, loop)
+        self.assertLess(clear, draw)
+        self.assertGreater(body.index("timer.Begin(slot);"), body.index("ClearBackground(BLACK);"))
+
+    def test_overdraw_is_written_to_its_own_file(self):
+        text = (IDEA / "cpp" / "src" / "nosp_x104_draw_order.cpp").read_text(encoding="utf-8")
+        self.assertIn('"_overdraw.csv"', text)
+        self.assertIn('"view,entry,arm,kept_triangles,median_ns,min_ns\\n"', text)
+
+    def test_initializer_list_is_included(self):
+        text = (IDEA / "cpp" / "src" / "nosp_x104_draw_order.cpp").read_text(encoding="utf-8")
+        self.assertIn("#include <initializer_list>", text)
+
+
+class TestTrainer(unittest.TestCase):
+    def test_split_is_disjoint_sorted_and_repeatable(self):
+        import train_mse as TM
+        fit, held = TM.split_holdout(50, 1337, 0.1)
+        self.assertEqual(held.size, 5)
+        self.assertEqual(sorted(set(fit.tolist()) | set(held.tolist())), list(range(50)))
+        self.assertEqual(set(fit.tolist()) & set(held.tolist()), set())
+        fit2, held2 = TM.split_holdout(50, 1337, 0.1)
+        np.testing.assert_array_equal(held, held2)
+
+    def test_split_rejects_too_few_rows(self):
+        import train_mse as TM
+        with self.assertRaises(ValueError):
+            TM.split_holdout(1, 1337, 0.1)
+
+
+class TestReaudit(unittest.TestCase):
+    """Owner re-audit items (2026-11-13): the 90 % guard, the reported rank distance, the constant arm, the clear query."""
+
+    def test_ninety_percent_shared_order_blocks(self):
+        front = [[0, 1, 2, 3]] * 11
+        learned = [[1, 0, 2, 3]] * 10 + [[0, 2, 1, 3]]  # 10 of 11 views (90.9 %) share one order
+        problems = Q.degenerate_problems(learned, front)
+        self.assertTrue(any("share one learned order" in p for p in problems))
+
+    def test_ninety_percent_front_match_blocks(self):
+        front = [[0, 1, 2, 3], [3, 2, 1, 0]] * 6  # 12 views, all distinct rows within the pattern
+        learned = [list(r) for r in front]
+        learned[0] = [1, 0, 2, 3]
+        learned[1] = [2, 3, 0, 1]  # 10 of 12 (83 %) match front-to-back: not above 90 %
+        self.assertEqual(Q.degenerate_problems(learned, front), [])
+        learned[1] = list(front[1])  # 11 of 12 (92 %) match front-to-back
+        problems = Q.degenerate_problems(learned, front)
+        self.assertTrue(any("equal to front-to-back" in p for p in problems))
+
+    def test_exactly_ninety_percent_is_not_degenerate(self):
+        front = [[0, 1, 2, 3]] * 10
+        learned = [[1, 0, 2, 3]] * 9 + [[0, 2, 1, 3]]  # 9 of 10 = 90 %, the limit is "more than 90 %"
+        self.assertEqual(Q.degenerate_problems(learned, front), [])
+
+    def test_mean_rank_distance(self):
+        front = [[0, 1, 2, 3]]
+        self.assertEqual(Q.mean_rank_distance(front, front), 0.0)
+        # order [1, 0, 2, 3]: group 0 sits at rank 1 (front rank 0), group 1 at rank 0 (front rank 1): mean |d| = 0.5
+        self.assertAlmostEqual(Q.mean_rank_distance([[1, 0, 2, 3]], front), 0.5)
+
+    def test_constant_order_is_the_leaf_order_for_every_view(self):
+        tree = _four_group_tree()
+        rows = Q.constant_order(tree, 3)
+        self.assertEqual(rows.shape, (3, 4))
+        self.assertEqual(rows.tolist(), [[0, 1, 2, 3]] * 3)
+
+    def test_constant_arm_is_drawn_and_reported_not_gated(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertIn("Q.CONSTANT", text)
+        self.assertIn('"constant"', (IDEA / "scripts" / "order_core.py").read_text(encoding="utf-8"))
+        self.assertNotIn("Q.CONSTANT)]", text.split("def summary_stage")[0].split("def score_stage")[1].split("criteria")[0])
+
+    def test_unearned_mark_is_in_the_summary(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertIn('constant["median"]) <= float(gate["median"])', text)
+        self.assertIn("UNEARNED PASS", text)
+
+    def test_clear_only_query_is_written_per_view(self):
+        text = (IDEA / "cpp" / "src" / "nosp_x104_draw_order.cpp").read_text(encoding="utf-8")
+        self.assertIn('"_clear.csv"', text)
+        self.assertIn('"view,median_ns,min_ns\\n"', text)
+        self.assertIn("timer.Begin(0);", text)
+
+    def test_threads_match_idea_100(self):
+        self.assertEqual(CFG["threads"], 8)
+
+    def test_run_all_bat_has_no_stale_proposed_text(self):
+        text = (IDEA / "run_all.bat").read_text(encoding="utf-8")
+        self.assertNotIn("proposed", text)
+        self.assertIn("round 51", text)
+
+    def test_readme_run_paths_are_intact(self):
+        text = README.read_text(encoding="utf-8")
+        self.assertIn(r"playground\104_occlusion_draw_order\cpp\build_tool.bat", text)
+        self.assertIn(r"playground\104_occlusion_draw_order\run_all.bat --quick", text)
+        self.assertFalse(any(ord(c) < 32 and c not in "\r\n\t" for c in text))
 
 
 if __name__ == "__main__":
