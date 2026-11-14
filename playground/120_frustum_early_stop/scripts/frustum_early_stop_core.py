@@ -145,7 +145,7 @@ def split_views(rig_centre: Any, unit_radius: float, radius_lo: float, radius_hi
     return cams, _unit(targets - cams)
 
 
-def pick_views(n_candidates: int, n_pick: int, seed: int) -> np.ndarray:
+def split_pick_views(n_candidates: int, n_pick: int, seed: int) -> np.ndarray:
     """Sorted positions of n_pick candidates, drawn without replacement from np.random.default_rng(seed). The only draw
     of the view selection (repo rule 9). ValueError when there are fewer candidates than picks."""
     if n_pick < 1 or n_candidates < n_pick:
@@ -455,3 +455,7 @@ def write_planes_bin(path: Any, planes: Any) -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
     pl.astype("<f4").tofile(out)
     return out
+
+
+# Rule-9 lint (random draws only inside split_*/train_* functions, 2026-11-14): the seeded view pick is a data split; the old name stays an alias.
+pick_views = split_pick_views

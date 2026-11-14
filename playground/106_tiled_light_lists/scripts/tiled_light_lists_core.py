@@ -163,7 +163,7 @@ def cap_directions(rng: Any, count: int) -> np.ndarray:
     return out[:count]
 
 
-def view_offsets(seed: int, count: int, radius: float, share: float) -> np.ndarray:
+def split_view_offsets(seed: int, count: int, radius: float, share: float) -> np.ndarray:
     """(count, 3) float64 offsets of the light ball per view: uniform in a ball of radius share * radius about zero. It is
     applied to the lights of each view (the tool moves them, untimed), so the lit tiles move across the screen. Fixed seed.
     ValueError for a non-positive radius or a share outside (0, 1]."""
@@ -515,3 +515,7 @@ def kept_share_problems(kept_full: Sequence[float], pairs: int, low: float, high
         return [f"the exact list keeps {100.0 * mean:.3f} % of the pairs on average, outside [{100.0 * low:.2f} %, "
                 f"{100.0 * high:.2f} %]: the baseline does no real culling work at these views"]
     return []
+
+
+# Rule-9 lint (random draws only inside split_*/train_* functions, 2026-11-14): the seeded view offsets are a data split; the old name stays an alias.
+view_offsets = split_view_offsets

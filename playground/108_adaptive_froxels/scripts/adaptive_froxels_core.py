@@ -375,7 +375,7 @@ def _softmax(logits: np.ndarray) -> np.ndarray:
     return e / e.sum(axis=-1, keepdims=True)
 
 
-def fit_softmax(features: Any, labels: Any, seed: int, *, steps: int = 2000, lr: float = 0.1, l2: float = 1e-4,
+def train_softmax(features: Any, labels: Any, seed: int, *, steps: int = 2000, lr: float = 0.1, l2: float = 1e-4,
                 levels: int = 3) -> np.ndarray:
     """Weights (F, R, levels) of a per-region softmax over the levels: logits = features @ W. Full-batch gradient descent on
     the mean cross-entropy plus l2 * |W|^2 / 2, initial weights 0.01 * standard normal from default_rng(seed). Deterministic
@@ -599,3 +599,7 @@ def pooled_sums(rows: Sequence[Mapping[str, Any]], arm: str, views: Sequence[int
     if np.setdiff1d(ids, dirs).size:
         raise ValueError("a shared direction id has no view on this mesh")
     return np.bincount(position, vals, ids.size)
+
+
+# Rule-9 lint (random draws only inside split_*/train_* functions, 2026-11-14): the softmax fit is training; the old name stays an alias.
+fit_softmax = train_softmax
