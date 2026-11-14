@@ -585,3 +585,34 @@ def column_sums(rows: Sequence[Mapping[str, Any]], arm: str, column: str, scenes
     if not np.isfinite(out).all():
         raise ValueError(f"{column} of arm {arm} is not finite")
     return out
+
+
+# -- audit 4 fixes (2026-11-14) -------------------------------------------------------------------------------------------
+
+def no_history_kept(scores: Any) -> np.ndarray:
+    """Keep scores (..., frames, regions) capped at 1.0, with every frame without history (t = 0) set to 1.0: the features
+    read frames t-1 and t-2, so frame 0 has nothing to decide from and keeps every region (audit 4 S1-3)."""
+    a = np.minimum(np.asarray(scores, np.float32), np.float32(1.0)).copy()
+    if a.ndim < 2:
+        raise ValueError(f"keep scores must be at least (frames, regions), got {a.shape}")
+    a[..., 0, :] = 1.0
+    return a
+
+
+def lag_scores(labels: Any) -> np.ndarray:
+    """The lagged-contact rule (audit 4 S1-1, an ablation with no learned choice): per frame t and region, (label at t-1 +
+    0.5 x label at t-2) / 1.5, in [0, 1]; frames without that history count it as 0. `labels` (frames, regions) of 0/1."""
+    lab = (np.asarray(labels) > 0).astype(np.float32)
+    if lab.ndim != 2:
+        raise ValueError(f"labels must be (frames, regions), got {lab.shape}")
+    out = np.zeros_like(lab)
+    out[1:] += lab[:-1]
+    out[2:] += 0.5 * lab[:-2]
+    return out / np.float32(1.5)
+
+
+def unearned_ablations(ablation_medians: Mapping[str, float], gate_median: float) -> List[str]:
+    """The ablations whose pooled median (learned / sweep) is at most the learned arm's: at least as fast, so a passing tier
+    is recorded unearned with the verdict kept (owner round 51 item 8). Non-finite medians are never counted."""
+    g = float(gate_median)
+    return [k for k, v in ablation_medians.items() if np.isfinite(float(v)) and np.isfinite(g) and float(v) <= g]

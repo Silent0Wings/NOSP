@@ -83,7 +83,7 @@ GATE_SPEC = Q.GATE_SPEC
 
 TOOL = fc.REPO / CFG["tool"]
 guarded = F95.guarded
-ABLATIONS = ("const", "dist")  # reported, never gated: a constant network and a distance rule
+ABLATIONS = ("const", "dist", "lag")  # reported, never gated: a constant network, a distance rule and the lagged-contact rule
 LADDER = [float(b) for b in CFG["hole_budget_ladder"]]  # owner round 51, item 9: strict first, then loosen
 STEPS = [f"step{k}" for k in range(len(LADDER))]
 EVAL, CONFIRM = "test", "confirm"
@@ -293,7 +293,10 @@ def motion_stage() -> Stage:
 
 
 def _store(ctx: Context, folder: Path, mesh: str, key: str, split: str, arr: np.ndarray, networks: Dict[str, Any]) -> None:
-    """Writes one variant's keep scores of one split: calib as npy (for the threshold), the others as the tool's binary."""
+    """Writes one variant's keep scores of one split: calib as npy (for the threshold), the others as the tool's binary.
+    Audit 4 S1-3: a frame without history (t = 0) keeps every region for every variant (score 1.0, the top of the [0, 1]
+    range; the tool keeps a region when its score >= tau and tau is one of the scores, so the frame is always kept)."""
+    arr = Q.no_history_kept(arr)
     if split == "calib":
         path = folder / f"probs_calib_{key}.npy"
         np.save(path, arr)
@@ -359,7 +362,10 @@ def train_stage() -> Stage:
                 _store(ctx, folder, mesh, "const", split, np.full(scenes.shape[:2] + (regions,), rate, np.float32), networks)
                 dist = np.stack([Q.distance_probs(scene, rmin, rmax) for scene in scenes]).astype(np.float32)
                 _store(ctx, folder, mesh, "dist", split, dist, networks)
-            print(f"  {mesh}: ablations written (constant {rate:.4f}, distance rule)")
+                # Audit 4 S1-1: the lagged-contact rule, no learned choice: (label at t-1 + 0.5 x label at t-2) / 1.5.
+                lag = np.stack([Q.lag_scores(scene_inputs(scene, tree)[2]) for scene in scenes]).astype(np.float32)
+                _store(ctx, folder, mesh, "lag", split, lag, networks)
+            print(f"  {mesh}: ablations written (constant {rate:.4f}, distance rule, lagged-contact rule)")
         return {"networks": networks}
     return Stage("train", guarded(fn), "per mesh and seed: the region network on the train scenes; keep scores for calib, test "
                                        "and confirm; the constant and distance-rule ablations")
@@ -395,11 +401,7 @@ def tau_stage() -> Stage:
             for k, budget in enumerate(LADDER):
                 taus[mesh][STEPS[k]] = {}
                 for key in variants:
-                    if key == "dist" and k > 0:
-                        # S3-6 [ambigious] [need revision]: the distance rule's threshold is fixed at step 0 (the strict budget),
-                        # so the ladder moves only the network's threshold; the ablation is the same at every step.
-                        taus[mesh][STEPS[k]][key] = taus[mesh][STEPS[0]][key]
-                        continue
+                    # Audit 4 S1-2: every variant, the distance rule included, gets its threshold at each step's budget.
                     probs = np.load(ctx.root / ctx.out["networks"]["probs_calib"][mesh][key]).reshape(scenes * frames, regions)
                     try:
                         tau = Q.choose_tau(probs, body_region, pair_frame, pair_i, pair_j, budget)
@@ -623,7 +625,7 @@ def summary_stage() -> Stage:
             u = units[row["unit"]]
             if not GATE_SPEC.unit_passes(row):
                 continue
-            faster = [name for name in ABLATIONS if u["ablation"][name]["median"] <= u["gate"]["median"]]
+            faster = Q.unearned_ablations({name: u["ablation"][name]["median"] for name in ABLATIONS}, u["gate"]["median"])
             if faster:
                 unearned[row["unit"]] = ", ".join(faster)
         verdict_text = result.verdict + (" (PASS UNEARNED: an ablation is at least as fast in "
@@ -651,9 +653,11 @@ def summary_stage() -> Stage:
         lines += ["", f"CI: 95 % percentile bootstrap, the scenes resampled jointly across the tier's meshes "
                   f"({BAR.CI_RESAMPLES} resamples, seed {BAR.CI_SEED}). Order seed {CFG['order_seed']}, "
                   f"{CFG['bodies']} bodies per scene.", "", "## Ablations, pooled per tier (reported, never gated)", "",
-                  "| tier | constant network, learned / sweep | distance rule, learned / sweep |", "|---|---:|---:|"]
+                  "| tier | constant network, learned / sweep | distance rule, learned / sweep | lagged-contact rule, learned / "
+                  "sweep |", "|---|---:|---:|---:|"]
         for unit, u in units.items():
-            lines.append(f"| {unit} | {_f(u['ablation']['const']['median'])} | {_f(u['ablation']['dist']['median'])} |")
+            lines.append(f"| {unit} | {_f(u['ablation']['const']['median'])} | {_f(u['ablation']['dist']['median'])} | "
+                         f"{_f(u['ablation']['lag']['median'])} |")
         lines += ["", "## Per mesh (reported, never gated)", "",
                   "| mesh | tier | regions | worst-seed ratio | candidate pairs ratio | missed overlapping share | kept bodies "
                   "share | const ratio | dist ratio | sort-only share | network inference us per frame |",
@@ -665,6 +669,9 @@ def summary_stage() -> Stage:
                          f"{_f(s['sort_share'])} | {_f(s['inference_us_per_frame'])} |")
         lines += ["", "## What this does not say", "",
                   "- The network runs offline; its inference is not in the timed loop (plan 116 section 5).",
+                  "- The lagged labels (the network's features and the lagged-contact rule) come from the full overlap set of every "
+                  "body, which the pruned sweep does not see: in an engine a dropped region's contact stays unseen, so the missed "
+                  "pairs there could be higher than reported here (audit 4 S1-4).",
                   "- The baseline is one-axis sort-and-sweep, cold each pass; a uniform grid, a dynamic BVH or a kept sort order is not in this gate.",
                   "- The motion is synthetic (three attractors on springs); a real scene needs its own data.",
                   "- The regions are a k-d partition of the motion space fitted on the training scenes; the mesh enters only through its bounds.",

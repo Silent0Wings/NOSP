@@ -416,5 +416,39 @@ class TestConfigAndFlow(unittest.TestCase):
         self.assertIn("idea96_flow", text)
 
 
+class TestAudit4Fixes(unittest.TestCase):
+    def test_no_history_frame_keeps_every_region_and_scores_are_capped(self):
+        a = np.array([[[0.2, 0.9], [0.4, 1.3]]], np.float32)  # (scenes, frames, regions)
+        out = Q.no_history_kept(a)
+        self.assertEqual(out[0, 0].tolist(), [1.0, 1.0])
+        self.assertEqual(out[0, 1].tolist(), [np.float32(0.4), 1.0])
+        self.assertEqual(a[0, 0, 0], np.float32(0.2))  # the input is not changed
+
+    def test_frame_zero_is_kept_at_any_threshold_from_the_scores(self):
+        out = Q.no_history_kept(np.array([[0.1, 0.7, 0.3], [0.9, 0.2, 0.6], [0.5, 0.95, 0.05]], np.float32))
+        tau = float(np.unique(out).max())  # the largest threshold choose_tau can return
+        self.assertTrue(bool((out[0] >= tau).all()))
+
+    def test_lag_scores(self):
+        lab = np.array([[1, 0], [0, 1], [1, 1], [0, 0]])
+        out = Q.lag_scores(lab)
+        self.assertEqual(out[0].tolist(), [0.0, 0.0])
+        np.testing.assert_allclose(out[1], [1 / 1.5, 0.0])
+        np.testing.assert_allclose(out[2], [0.5 / 1.5, 1 / 1.5])
+        np.testing.assert_allclose(out[3], [1 / 1.5, 1.5 / 1.5])
+        self.assertTrue(bool((out <= 1.0).all()))
+
+    def test_unearned_ablations(self):
+        self.assertEqual(Q.unearned_ablations({"const": 0.95, "dist": 0.80, "lag": 0.81}, 0.81), ["dist", "lag"])
+        self.assertEqual(Q.unearned_ablations({"const": 0.95, "dist": 0.90, "lag": 0.85}, 0.81), [])
+        self.assertEqual(Q.unearned_ablations({"lag": float("nan")}, 0.81), [])
+
+    def test_flow_has_the_lag_ablation_and_per_step_distance_tau(self):
+        flow = (Path(__file__).resolve().parents[1] / "scripts" / "run_flow.py").read_text(encoding="utf-8")
+        self.assertIn('ABLATIONS = ("const", "dist", "lag")', flow)
+        self.assertNotIn('if key == "dist" and k > 0', flow)
+        self.assertIn("Q.no_history_kept(arr)", flow)
+
+
 if __name__ == "__main__":
     unittest.main()
