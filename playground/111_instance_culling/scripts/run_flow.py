@@ -503,8 +503,10 @@ def score_stage() -> Stage:
                 "inference_ns": inference, "gap_ns": gap, "unearned_saving": bool(inference > gap),
                 "wrong_drop_share": float(np.median([worst_info[m]["wrong_drop_share"] for m in meshes])),
                 "ablation_constant_ratio": c_out["median"], "ablation_distance_ratio": d_out["median"],
-                "ablation_constant_unearned": bool(c_out["median"] <= 1.0),
-                "ablation_distance_unearned": bool(d_out["median"] <= 1.0),
+                # Unearned (owner round 51 item 8): an ablation at least as fast as the learned arm (the gate's worst-seed
+                # ratio; both ratios share the baseline denominator), not merely as fast as the baseline.
+                "ablation_constant_unearned": bool(c_out["median"] <= out["median"]),
+                "ablation_distance_unearned": bool(d_out["median"] <= out["median"]),
             })
         return {"score_rows": rows}
     return Stage("score", guarded(fn), "per tier: pooled ratio and joint CI (idea 93), the A/A control, the ablations, the "
@@ -531,7 +533,7 @@ def summary_stage() -> Stage:
         if unearned:
             note += f"; unearned as a saving in {', '.join(unearned)} (inference exceeds the cull-time gap)"
         if faster:
-            note += f"; an ablation is at least as fast as the baseline in {', '.join(faster)} (unearned)"
+            note += f"; an ablation is at least as fast as the learned arm in {', '.join(faster)} (unearned)"
         lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "", DECLARED + ".", "",
                  f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail}).", "",
                  "| tier | meshes | CPU cull, learned / baseline (pooled, worst seed) | CI lower | CI upper | A/A | "
