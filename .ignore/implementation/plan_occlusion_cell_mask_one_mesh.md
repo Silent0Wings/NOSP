@@ -1,6 +1,6 @@
 # Plan: one mesh on the GPU, a predicted on/off mask per spatial cell (idea 121)
 
-**Plan Status:** REDESIGNED 2026-11-13 (owner round 51, items 5 and 6). The gate in section 2 is the redesigned sentence, tagged [ambigious] [need revision] for the owner to read; nothing is run. Backlog: `occlusion-cell-mask-one-mesh`. Folder: `playground/121_occlusion_cell_mask_one_mesh/`.
+**Plan Status:** DONE 2026-11-14: BLOCKED (idea 100's seed-1337 network keeps everything on T100k_1). Was: REDESIGNED 2026-11-13 (owner round 51, items 5 and 6). The gate in section 2 is the redesigned sentence, tagged [ambigious] [need revision] for the owner to read; nothing is run. Backlog: `occlusion-cell-mask-one-mesh`. Folder: `playground/121_occlusion_cell_mask_one_mesh/`.
 
 **Source:** the owner, 2026-11-13: "a variant that predicts a mask, binary 1/0 for whether each spatial partitioning cell should be rendered, so that one mesh exists and the model just predicts the mask, merging culling into spatial partitioning".
 
@@ -133,3 +133,5 @@ Haiku workers write the code; nothing is built, run or trained by them. The main
 - Cost estimate revised: 13 units per view instead of 9 (about 3 hours of draw time); resident GPU memory still under 100 MB.
 
 2026-11-14 (main session): built clean into build-variants/x121 (10 s); 90 pins filled (tool, idea 96/95/100 states, 9 groups.csv, idea 100 labels and ONNX models, code pins); --self-check ok; 43 tests pass. Quick run (wiring only, never a verdict): every stage ran; INCOMPLETE on the quick A/A (median 1.0543, half-width 8.7 %, 1 mesh x 3 rounds), hardware record INVALID; reported quick figures: masked / backface_point 1.98, masked / full 1.91 (a warning, not a result). Full run next (about 3 h).
+
+2026-11-14: BLOCKED 2026-11-14 (full run, hardware record VALID): the network-must-decide guard ended the run INCOMPLETE before the draw: on T100k_1, idea 100's seed-1337 network keeps every cell (share drawn 1), the same degenerate network that blocked idea 103 and that idea 100's own record notes. Other meshes decide (e.g. T100k_3: 41-47 % of cells drawn, holes 0.05-0.27 %). No fix inside idea 121 exists short of loosening the guard (owner round 51 item 9 forbids it) or changing the gate's worst-of-3-seeds rule, and an unchanged re-run is deterministic, so it is recorded BLOCKED [ambigious] [need revision]. The quick run had shown masked / full 1.91 and masked / backface_point 1.98 (3 rounds, never a verdict).
