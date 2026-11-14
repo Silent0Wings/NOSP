@@ -182,12 +182,16 @@ def load_pruning_tree(path: Path) -> Tuple[Any, np.ndarray]:
         return tree, np.asarray(z["removable"], bool)
 
 
+DRAW_EXTRA_COLUMNS = ("psnr_db", "triangles", "level_counts")  # after idea 92's columns, as the tool writes them
+
+
 def read_draw_psnr(path: Path) -> Tuple[Dict[str, str], List[Dict[str, Any]]]:
-    """PREFIX_draw.csv of this idea: idea 92's columns plus psnr_db. (header, rows); columns checked."""
+    """PREFIX_draw.csv of this idea: idea 92's columns plus psnr_db, triangles and level_counts (the tool's 9 columns,
+    audit 1 S0-1). (header, rows); columns checked."""
     with open(path, newline="", encoding="utf-8") as f:
         header, body = G.split_header(f.read().splitlines())
     reader = csv.DictReader(body)
-    want = (*G.DRAW_COLUMNS, "psnr_db")
+    want = (*G.DRAW_COLUMNS, *DRAW_EXTRA_COLUMNS)
     if tuple(reader.fieldnames or ()) != want:
         raise fc.StepFailed(f"{path}: columns {list(reader.fieldnames or [])} are not {list(want)}")
     rows: List[Dict[str, Any]] = []
@@ -413,6 +417,10 @@ def labels_stage() -> Stage:
         ctx.metrics["estimated_draw_hours"] = round(hours, 3)
         print(f"  estimated draw time {hours:.2f} h ({views_now} cap views x {arms_now} arms; idea 102: {views_ref} views x "
               f"{int(CFG['idea102_arms'])} arms in {float(CFG['idea102_draw_hours'])} h); limit {CFG['hours_limit']} h")
+        if hours > float(CFG["hours_limit"]):  # audit 1 S1-2: stop before training, not after it (the draw stage checks again)
+            raise Incomplete(f"BLOCKED: estimated draw time {hours:.1f} h is above the {float(CFG['hours_limit']):g} h limit "
+                             f"({views_now} cap views x {arms_now} arms; idea 102 measured {float(CFG['idea102_draw_hours']):g} h "
+                             f"for {views_ref} views x {int(CFG['idea102_arms'])} arms)")
         return {"labels": labels, "estimate": estimate}
     return Stage("labels", guarded(fn), "per mesh: the SSE table of the tool's labels mode on the training poses, the greedy "
                                         "group labels within the 40 dB budget, the visibility on the cap views; the cost check")
@@ -498,7 +506,7 @@ def levels_stage() -> Stage:
                 per_seed[str(seed)] = {"inference_us_median": float(np.median(times)) * 1e6,
                                        "inference_us_mean": float(np.mean(times)) * 1e6,
                                        "tie_share_vs_distance": float((learned == distance).mean())}
-                if seed == seeds[0]:  # the pruning arms for the first seed only (owner, 2026-11-14: arms cut to fit 6 h)
+                if f"pruned_seed{seed}" in Q.arm_names(seeds):  # not drawn after the owner's second cut (2026-11-14)
                     prec = pr["trained"][m][str(seed)]
                     keep = TN.predict_keep(fc.REPO / pr["root"] / prec["onnx"], feats)
                     kept, tested = N100.walk_batch(keep, float(prec["tau"]), p_tree)
@@ -534,6 +542,8 @@ def _guard(ctx: Context) -> None:
         lev = ctx.out["levels"][m]
         groups = int(lev["groups"])
         distance = np.fromfile(ctx.root / lev["arms"]["distance"], np.uint8).reshape(lev["views"], groups)
+        if Q.full_mesh_arm(distance):  # audit 1 S1-4: caught before the draw, not after it
+            raise Incomplete(f"BLOCKED: the distance rule on {m} is the full mesh on every view (no level is chosen)")
         for s in seeds:
             learned = np.fromfile(ctx.root / lev["arms"][f"learned_seed{s}"], np.uint8).reshape(lev["views"], groups)
             problems = Q.network_problems(learned, distance)
@@ -544,7 +554,7 @@ def _guard(ctx: Context) -> None:
 
 def draw_stage() -> Stage:
     """Idea 92's draw on the RTX 3080 (this idea's tool with every level arm): the network guard and the cost check first;
-    per mesh, the header and the rows checked. Arms: distance, learned_seed<S>, pruned_seed<S0>, pruned_distance_seed<S0>,
+    per mesh, the header and the rows checked. Arms: distance, learned_seed<S>,
     constant (level files, (views, groups) uint8); full and full_b are the tool's fixed arms."""
     def fn(ctx: Context):
         seeds = [int(s) for s in ctx.p["seeds"]]
@@ -661,12 +671,11 @@ def score_stage() -> Stage:
                                        draws, level, limit, half)
             gate = pooled(sums, learned, sums, "distance", meshes)
             reported: Dict[str, Any] = {a: pooled(sums, [a], sums, "full", meshes) for a in names}
-            # Reported only: the pruning arm plus the distance rule (first seed only) over each seed's learned arm (the
-            # unearned mark: any seed listed means it is at least as fast as the worst learned seed).
-            pd_over_learned = {str(s): pooled(sums, [f"pruned_distance_seed{seeds[0]}"], sums, f"learned_seed{s}", meshes)
-                               for s in seeds}
+            # The unearned mark (audit 1 S1-3; the constant map after the owner's second cut): the learned arms (worst seed
+            # per mesh, as the gate pools them) over the constant map; at least 1 means it is at least as fast as the network.
+            learned_over_constant = pooled(sums, learned, sums, "constant", meshes)
             units[unit] = {"meshes": meshes, "control": control, "gate": gate, "reported": reported,
-                           "pruned_distance_over_learned": pd_over_learned}
+                           "learned_over_constant": learned_over_constant}
             ctx.metrics[f"median_ratio_vs_distance_{unit}"] = round(float(gate["median"]), 9)
             ctx.metrics[f"ci_upper_vs_distance_{unit}"] = round(float(gate["ci_upper"]), 9)
             ctx.metrics[f"aa_pooled_ratio_{unit}"] = round(float(control["median"]), 9)
@@ -704,16 +713,16 @@ def summary_stage() -> Stage:
             rows.append({"unit": unit, "median_ratio_vs_distance": u["gate"]["median"],
                          "ci_upper_vs_distance": u["gate"]["ci_upper"]})
         result = GATE_SPEC.evaluate(rows, expected=int(ctx.p["expected_units"]))
-        unearned = {unit: [f"seed {s} (pruning plus distance / learned {u['pruned_distance_over_learned'][s]['median']:.4f})"
-                           for s in Q.unearned_seeds({k: v["median"] for k, v in u["pruned_distance_over_learned"].items()})]
+        unearned = {unit: ([f"worst-seed learned / constant map {u['learned_over_constant']['median']:.4f}"]
+                           if Q.unearned_worst_seed(u["learned_over_constant"]["median"]) else [])
                     for unit, u in units.items()}
         flagged = [f"{unit}: {', '.join(v)}" for unit, v in unearned.items() if v]
         mark = ""
         if result.verdict == "PASS" and flagged:
-            mark = "; PASS marked unearned, the pruning plus distance arm is at least as fast as the network (" + \
+            mark = "; PASS marked unearned, the constant map is at least as fast as the network (" + \
                    "; ".join(flagged) + ")"
         lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "", DECLARED + ".", "",
-                 f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail}).", "",
+                 f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail}){mark}.", "",
                  "| tier | meshes | learned / distance (pooled, worst seed) | CI lower | CI upper | A/A | A/A half-width | "
                  "gate |", "|---|---:|---:|---:|---:|---:|---:|---|"]
         for row in rows:
@@ -732,10 +741,11 @@ def summary_stage() -> Stage:
         for unit, u in units.items():
             r = u["reported"]
             lines.append(f"| {unit} | " + " | ".join(_f(r[a]["median"]) for a in arm_cols) + f" | {_f(u['control']['median'])} |")
-        lines += ["", "## Pruning plus distance over learned (reported; a PASS is unearned when this is at most 1)", "",
-                  "| tier | " + " | ".join(f"seed {s}" for s in seeds) + " |", "|---|" + "---:|" * len(seeds)]
+        lines += ["", "## Learned (worst seed) over the constant map (reported; a PASS is unearned when this is at least 1)", "",
+                  "| tier | learned / constant | CI upper |", "|---|---:|---:|"]
         for unit, u in units.items():
-            lines.append(f"| {unit} | " + " | ".join(_f(u["pruned_distance_over_learned"][str(s)]["median"]) for s in seeds) + " |")
+            lc = u["learned_over_constant"]
+            lines.append(f"| {unit} | {_f(lc['median'])} | {_f(lc['ci_upper'])} |")
         lines += ["", "## Per mesh (reported, never gated)", "",
                   "| mesh | tier | triangles | cap views | PSNR mean, distance (dB) | PSNR mean, learned (dB) | PSNR min, learned (dB) "
                   "| views floored, learned (share) | holes, learned (pooled / worst view) | worst-seed ratio | full-mesh arms |",

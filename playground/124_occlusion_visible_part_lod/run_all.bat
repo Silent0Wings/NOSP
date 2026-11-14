@@ -2,7 +2,7 @@
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
 rem Idea 124 - a level of detail per mesh part (idea 79 group) from what is visible: idea 96's 9 merged meshes, the network's
 rem   level per group against the per-group distance rule, the 40 dB PSNR floor, one pooled gate row per tier. The gate is
-rem   PROPOSED, not confirmed by the owner; this folder is implementation only and has not been built or run.
+rem   DECLARED by the owner 2026-11-14; not built or run yet.
 rem   run_all.bat               full run: idea 96's 9 merged meshes, all three seeds, one pooled gate row per tier
 rem   run_all.bat --quick       smoke run: idea 96's quick pair, one seed, 3 timed rounds, wiring only, never a verdict
 rem   run_all.bat --list        list the stages

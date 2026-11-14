@@ -52,9 +52,21 @@ class TestGate(unittest.TestCase):
         self.assertEqual(Q.GATE_SPEC.quantifier, "every")
         self.assertEqual({c.metric for c in Q.GATE_SPEC.criteria}, {"median_ratio_vs_distance", "ci_upper_vs_distance"})
 
-    def test_gate_is_proposed_not_declared(self):
-        self.assertTrue(Q.DECLARED.startswith("Gate PROPOSED 2026-11-13"))
-        self.assertIn("not declared", Q.DECLARED)
+    def test_gate_is_declared_by_the_owner(self):
+        self.assertTrue(Q.DECLARED.startswith("Gate DECLARED 2026-11-14 by the owner"))
+        self.assertNotIn("not declared", Q.DECLARED)
+
+    def test_unearned_worst_seed(self):
+        self.assertTrue(Q.unearned_worst_seed(1.0))
+        self.assertTrue(Q.unearned_worst_seed(1.02))
+        self.assertFalse(Q.unearned_worst_seed(0.98))
+        self.assertFalse(Q.unearned_worst_seed(float("nan")))
+
+    def test_draw_columns_match_the_tool(self):
+        tool = (Path(__file__).resolve().parents[1] / "cpp" / "src" / "nosp_x124_part_lod.cpp").read_text(encoding="utf-8")
+        flow = (Path(__file__).resolve().parents[1] / "scripts" / "run_flow.py").read_text(encoding="utf-8")
+        self.assertIn("view,entry,arm,kept_triangles,median_ns,min_ns,psnr_db,triangles,level_counts", tool)
+        self.assertIn('DRAW_EXTRA_COLUMNS = ("psnr_db", "triangles", "level_counts")', flow)
 
     def test_readme_carries_the_gate_and_status(self):
         text = README.read_text(encoding="utf-8")
@@ -200,11 +212,11 @@ class TestArms(unittest.TestCase):
 
     def test_arm_names_per_seed(self):
         names = Q.arm_names([1337, 2024, 7])
-        self.assertEqual(len(names), 1 + 3 + 1 + 1 + 1)
+        self.assertEqual(len(names), 1 + 3 + 1)
         self.assertEqual(len(set(names)), len(names))
-        for want in ("distance", "learned_seed1337", "learned_seed7", "pruned_seed1337", "pruned_distance_seed1337", "constant"):
+        for want in ("distance", "learned_seed1337", "learned_seed7", "constant"):
             self.assertIn(want, names)
-        for absent in ("pruned_seed7", "pruned_distance_seed2024"):
+        for absent in ("pruned_seed1337", "pruned_distance_seed1337"):
             self.assertNotIn(absent, names)
 
 

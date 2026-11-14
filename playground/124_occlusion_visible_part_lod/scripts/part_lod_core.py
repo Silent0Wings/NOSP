@@ -72,8 +72,8 @@ CLASS_WEIGHT_MAX = 20.0           # the class weights of the level network are c
 DEGENERATE_SHARE = 0.9            # the guard's share (plan section 2: more than 90 %)
 UNITS_EXPECTED = 3
 
-# The sentence of plan section 2, verbatim (one string, split across literals only for line length). PROPOSED on
-# 2026-11-13: the owner must confirm it before any run; it is not declared.
+# The sentence of plan section 2, verbatim (one string, split across literals only for line length). Proposed on
+# 2026-11-13; DECLARED by the owner on 2026-11-14 (multiple choice: confirm as written).
 GATE = ("for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-out cap views at all of idea 95's "
         "distance shells, taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled GPU draw time "
         "(N = 512 draws per timer query) of the mesh with the network's level per idea 79 group (0 full, 1 about 50 %, 2 "
@@ -86,8 +86,7 @@ GATE = ("for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 8
         "renderer is not the RTX 3080, or the network decides nothing (on any mesh and seed: one level for every group on "
         "more than 90 % of views, the same levels on every view, or levels equal to the distance rule's on more than 90 % of "
         "group-views). PSNR and holes per view are reported only.")
-DECLARED = ("Gate PROPOSED 2026-11-13 (plan_occlusion_visible_part_lod.md section 2); not declared, the owner must confirm "
-            "it before any run")
+DECLARED = ("Gate DECLARED 2026-11-14 by the owner (plan_occlusion_visible_part_lod.md section 2; proposed 2026-11-13)")
 
 GATE_SPEC = GateSpec(
     quantifier="every", unit="tier",
@@ -303,11 +302,9 @@ def pruned_levels(drawn: Any, levels: Any) -> np.ndarray:
 
 def arm_names(seeds: Sequence[int]) -> List[str]:
     """The arms drawn by the tool's --mode draw, besides the two fixed arms full and full_b: the distance rule, the learned
-    arm per seed, the pruning arm and the pruning plus distance arm for the first seed only (owner, 2026-11-14: arms cut to
-    fit 6 h) and the constant map."""
-    first = [int(s) for s in seeds][:1]
-    return ["distance", *[f"learned_seed{int(s)}" for s in seeds], *[f"pruned_seed{s}" for s in first],
-            *[f"pruned_distance_seed{s}" for s in first], "constant"]
+    arm per seed and the constant map. The pruning arms are not drawn (owner, 2026-11-14, second cut: every shell doubles
+    idea 102's views, so 9 arms would take about 7.2 h; 7 timed arms, about 5.6 h)."""
+    return ["distance", *[f"learned_seed{int(s)}" for s in seeds], "constant"]
 
 
 # -- the guards and the reported figures ---------------------------------------------------------------------------------
@@ -549,3 +546,11 @@ def predict_levels(onnx_path: Any, features: Any) -> np.ndarray:
         raise ValueError(f"features must be a non-empty (V, {N_FEATURES}) array, got {x.shape}")
     out = _session(onnx_path).run(["level_logits"], {"camera": x})[0]
     return np.asarray(out, np.float32).reshape(x.shape[0], -1, N_LEVELS)
+
+
+def unearned_worst_seed(learned_over_pruned_distance: float) -> bool:
+    """Audit 1 S1-3: True when the pooled median of the learned arms (worst seed per mesh) over an ablation (the constant map
+    after the owner's second cut) is at least 1, so it is at least as fast as the network and a PASS is marked unearned
+    (verdict kept, owner round 51 item 8)."""
+    v = float(learned_over_pruned_distance)
+    return bool(np.isfinite(v) and v >= 1.0)
