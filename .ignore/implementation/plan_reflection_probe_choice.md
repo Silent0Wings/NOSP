@@ -115,7 +115,7 @@ The main session then builds, reviews, has a fable re-audit (no S0 or S1), pins,
 
 - Draw (timing): idea 96's logged 4-arm draw of the 9 meshes took 3066 s in total (T100k_1 125 s, T500k_1 541 s; same 108 views, 25 rounds, 512 draws, 1024 x 1024). This design has 7 timed arms, about 1.75 times that: at most about 90 minutes. The reflective shader may cost more per fragment than idea 96's; that is not measured.
 - Quality: 108 views x (7 arms + truth) frames per mesh, 1024 x 1024 read back: about 1 minute per mesh.
-- Labels: at most about 1440 poses per mesh, 9 frames each (truth and 8 probes), read back: a few minutes per mesh, about 25 minutes for the 9 meshes.
+- Labels: at most about 1440 poses per mesh, 9 frames each (truth and 8 probes), read back: a few minutes per mesh, about 25 minutes for the 9 meshes. The last audit put it nearer 1 hour (frame readback at 1024 x 1024 dominates); plan for about 1 hour.
 - Training: 9 meshes x 3 seeds of a 5-64-64-8 MLP on about a thousand poses on the CPU: minutes.
 - Total: about 2.5 hours on the RTX 3080 laptop, under the 6-hour limit.
 - GPU memory: one mesh (at most about 0.4 M triangles), a 64 x 512 atlas, a 1024 x 1024 render target: tens of MB.
@@ -216,3 +216,4 @@ The main session then builds, reviews, has a fable re-audit (no S0 or S1), pins,
 - Unearned PASS: the verdict is kept, the mark is recorded in the summary and the decision note.
 - Tests: 54 pure tests. Open: not built; pins and tool_sha256 empty (main session).
 
+2026-11-14: small polish from the third audit: the probes the network uses on the training poses are reported beside the held-out count (report only; the constant-output guard stays on the held-out views) [ambigious] [need revision]; the summary says there is no render-noise control; labels cost about 1 h in 3.9. Not done: the held-out post-hoc best constant beside the gate (needs every constant probe's quality on the held-out views). 54 pure tests pass; not built or run.

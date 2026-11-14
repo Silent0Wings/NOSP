@@ -397,9 +397,14 @@ def choices_stage() -> Stage:
                 if problems:
                     raise Incomplete(f"BLOCKED: degenerate network output on {mesh} seed {int(seed)}: " + "; ".join(problems))
                 path = Q.write_choice(folder / f"choice_learned_seed{int(seed)}.csv", choice)
+                # Reported only (audit S2-1): the probes the network picks on the training poses as well; the guard above
+                # stays on the held-out views and is never loosened by this figure.
+                train_features = N100.camera_features(poses[_train_rows(mesh), :3], info["rig_centre"], _unit_radius(info))
+                train_choice = Q.learned_choice(session.run(["probe_logits"], {"camera": train_features})[0])
                 out[mesh][str(int(seed))] = {"choice": path.relative_to(ctx.root).as_posix(),
                                              "agreement": Q.agreement(baseline, choice),
-                                             "probes_used": int(np.unique(choice["probe0"]).size)}
+                                             "probes_used": int(np.unique(choice["probe0"]).size),
+                                             "probes_used_train": int(np.unique(train_choice["probe0"]).size)}
         return {"choices": out}
     return Stage("choices", guarded(fn), "the learned choice per held-out view (onnxruntime, offline), one CSV per seed")
 
@@ -615,6 +620,11 @@ def summary_stage() -> Stage:
                   "- The probes are synthetic (split_*), placed on the held-out cap cone; the truth is a synthetic environment on a "
                   "sphere; captured probes and a real environment would change the errors.",
                   "- The A/A control is a determinism check: the blend baseline is rendered twice from the same choice file.",
+                  "- There is no render-noise control: the quality figures come from one deterministic render per view and arm, "
+                  "so the CI covers the spread over directions, not render-to-render noise.",
+                  "- Probes the network uses per seed, held-out / training poses (reported only; the guard reads the held-out "
+                  "views): " + "; ".join(f"{m} seed {k}: {c['probes_used']} / {c.get('probes_used_train', '-')}"
+                                         for m, seeds_ in ctx.out["choices"].items() for k, c in seeds_.items()) + ".",
                   f"- Quick runs use one seed and {CFG['quick_repeats']} timed rounds, and are never a verdict.", ""]
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
