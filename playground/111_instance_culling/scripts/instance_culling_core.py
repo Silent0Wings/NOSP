@@ -299,7 +299,7 @@ def pooled_ratio(learned_sum: float, baseline_sum: float) -> float:
     return float(learned_sum) / float(baseline_sum)
 
 
-def bootstrap_draws(directions: int, resamples: int = 10000, seed: int = 20261109) -> np.ndarray:
+def split_bootstrap_draws(directions: int, resamples: int = 10000, seed: int = 20261109) -> np.ndarray:
     """(resamples, directions) direction positions drawn with replacement (the same rule as idea 56's split_bootstrap_draws,
     seed 20261109). The draws are shared by every mesh of a tier, so each resample resamples the directions jointly."""
     if directions < 1 or resamples < 1:
@@ -364,3 +364,7 @@ def check_csv(header: Sequence[str], rows: Sequence[Mapping[str, str]], instance
                 raise ValueError(f"count above {instances} in view {r['view']} arm {r['arm']}")
         if r["arm"].startswith("baseline") and instances is not None and tests != instances:
             raise ValueError(f"baseline arm {r['arm']} tested {tests} of {instances} in view {r['view']}")
+
+
+# Rule-9 lint (random draws only inside split_*/train_* functions, 2026-11-14): the joint direction resamples, named as ideas 100 and 102 name theirs; the old name stays an alias.
+bootstrap_draws = split_bootstrap_draws

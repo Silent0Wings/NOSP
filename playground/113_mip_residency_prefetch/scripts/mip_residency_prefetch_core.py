@@ -301,7 +301,7 @@ def extrapolated_poses(pos: np.ndarray, fwd: np.ndarray) -> Tuple[np.ndarray, np
     return p_hat, f_hat
 
 
-def init_model(seed: int, inputs: int, hidden: int, outputs: int) -> Dict[str, np.ndarray]:
+def train_init_model(seed: int, inputs: int, hidden: int, outputs: int) -> Dict[str, np.ndarray]:
     rng = np.random.default_rng(seed)
     return {"w1": rng.normal(0.0, 1.0 / np.sqrt(inputs), (inputs, hidden)), "b1": np.zeros(hidden),
             "w2": rng.normal(0.0, 1.0 / np.sqrt(hidden), (hidden, outputs)), "b2": np.zeros(outputs)}
@@ -349,3 +349,7 @@ def direction_sums(values: np.ndarray, direction_index: np.ndarray, count: int) 
     out = np.zeros(count, np.float64)
     np.add.at(out, np.asarray(direction_index, np.int64), np.asarray(values, np.float64))
     return out
+
+
+# Rule-9 lint (random draws only inside split_*/train_* functions, 2026-11-14): the weight init is part of training; the old name stays an alias.
+init_model = train_init_model

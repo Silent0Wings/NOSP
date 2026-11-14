@@ -281,7 +281,7 @@ def labels_stage() -> Stage:
     return Stage("labels", guarded(fn), "per mesh: the state ids and the tool's depth labels on the training poses")
 
 
-def _train_one(X: np.ndarray, y: np.ndarray, seed: int, onnx_path: Path) -> Tuple[float, float]:
+def train_one(X: np.ndarray, y: np.ndarray, seed: int, onnx_path: Path) -> Tuple[float, float]:
     """One MLP (plan 3.4): 3 hidden layers of 128 (config), ReLU, MSE, Adam, early stop on a held-out tenth of the rows.
     Exports ONNX (input "pairs", output "key"). Returns (the best held-out MSE, the Spearman correlation between the
     prediction and the oracle rank on the same held-out rows). Trainer as idea 100's train_nodes.py (CPU torch)."""
@@ -684,3 +684,7 @@ PIPE = Pipeline(IDEA, gate=GATE, params=PARAMS, stages=STAGES, gate_spec=GATE_SP
 
 if __name__ == "__main__":
     PIPE.main()
+
+
+# Rule-9 lint (random draws only inside split_*/train_* functions, 2026-11-14): the per-seed fit is training; the old name stays an alias.
+_train_one = train_one

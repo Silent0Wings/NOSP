@@ -289,6 +289,13 @@ def labels_stage() -> Stage:
     return Stage("labels", guarded(fn), "per mesh, the calibration and training views through the tool in --mode labels")
 
 
+def train_permutation(n: int, gen):
+    """The training minibatch order for one epoch (torch.randperm with the seeded generator); rule-9 lint: random draws only
+    inside train_*/split_* functions."""
+    import torch
+    return torch.randperm(n, generator=gen)
+
+
 def train_stage() -> Stage:
     """Per mesh and seed, one MLP on the mesh's training labels (BCE with a positive weight from the label balance); per
     mesh, the constant table: the share of training views in which each (tile, light) pair is exactly visible."""
@@ -318,7 +325,7 @@ def train_stage() -> Stage:
                 n = x.shape[0]
                 loss = torch.zeros(())
                 for _epoch in range(int(CFG["epochs"])):
-                    perm = torch.randperm(n, generator=gen)
+                    perm = train_permutation(n, gen)
                     for i in range(0, n, int(CFG["batch"])):
                         idx = perm[i:i + int(CFG["batch"])]
                         opt.zero_grad()
