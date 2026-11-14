@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the per-group distance rule (level by the camera's distance to the group's box, thresholds fitted on the training views); the full mesh's GPU draw time is the reported full arm, not the gate's denominator.
 
-Note: PROPOSED 2026-11-13 (owner request), not declared; coded by workers, not built or run. DECLARED 2026-11-14 (owner, multiple choice: confirm the gate as written). Arms cut to fit 6 h (owner, multiple choice): the 3 learned seeds stay; the reported pruned and pruned_distance arms run for one seed only (idea 100's first seed), 9 timed arms, about 4.3 h at idea 102's rate; a PASS is recorded unearned when that pruned_distance arm is at least as fast as the worst learned seed [ambigious] [need revision].
+Note: PROPOSED 2026-11-13 (owner request), not declared; coded by workers, not built or run. DECLARED 2026-11-14 (owner, multiple choice: confirm the gate as written). Arms cut to fit 6 h (owner, multiple choice): the 3 learned seeds stay; the reported pruned and pruned_distance arms run for one seed only (idea 100's first seed), 9 timed arms, about 4.3 h at idea 102's rate; a PASS is recorded unearned when that pruned_distance arm is at least as fast as the worst learned seed [ambigious] [need revision]. Second cut 2026-11-14 (owner): pruning arms dropped, 7 timed arms, about 5.6 h; unearned vs the constant map.
 
 - **Folder:** [`playground/124_occlusion_visible_part_lod/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
