@@ -1,0 +1,135 @@
+{
+  "idea": "121_occlusion_cell_mask_one_mesh",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-out far cap views, taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled GPU time on the RTX 3080 (N = 512 repeated draws per timer query) of drawing the predicted cells of the one shared mesh (one glMultiDrawElements over the cells marked 1, the network's mask) / that of exact back-face culling at the camera point alone (idea 100's backface_point arm, drawn in the same rounds on the same views) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1, with two draws of one mesh never timed back to back; per tier, a pooled A/A control (two separate uploads of the full mesh) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. Holes are reported; the run ends INCOMPLETE, recorded BLOCKED, when on any mesh and seed the pooled hole share on the cap views exceeds 10 x idea 100's hole budget, or more than 90 % of the views share one mask, keeps or drops everything, or equals the complement of the removable cells. The ratio to the full mesh, the resident GPU bytes of the masked arm against the full mesh (against 1.10 x, reported only), the copies, the cells arm, full over full_copy, the draw ranges, the inference time and the ablations are reported, never gated.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "median_ratio_vs_backface_quick": 1.983510949,
+    "ci_upper_vs_backface_quick": 2.215723377,
+    "median_ratio_vs_full_quick": 1.914487488,
+    "full_over_full_copy_quick": 0.927740588,
+    "memory_ratio_worst_vs_full_quick": 1.011022425,
+    "aa_pooled_ratio_quick": 1.054296095,
+    "aa_pooled_half_width_quick": 0.087018525
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "BLOCKED: quick: pooled A/A control failed, median 1.0543, half-width 8.702 % (limits 0.25 % from 1, 0.50 %)",
+  "finished_utc": "2026-11-14T20:20:58+00:00",
+  "provenance": {
+    "flow_sha256": "9670cdee46e53cfe2344ca75b5d1ec550311167231d6bb313f885ae206130380",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {},
+    "git_commit": "07a346cde54f05a8c5b35eb4fd66909dfaceecae",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x121/bin/nosp_x121_cell_mask.exe",
+        "sha256": "408834ace110e014f66b1c9f50a62b1f6d9e8e024a0bf1531b8e959f39c84e08",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x121/bin/nosp_x121_cell_mask.exe",
+        "sha256": "408834ace110e014f66b1c9f50a62b1f6d9e8e024a0bf1531b8e959f39c84e08",
+        "stage": "draw"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "0b8a32e3876db0340f09eb69051281d721fd39c5e4a5e969954aa22f7d4b1b0a",
+        "finished_utc": "2026-11-14T20:20:46+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "0b8a32e3876db0340f09eb69051281d721fd39c5e4a5e969954aa22f7d4b1b0a",
+        "finished_utc": "2026-11-14T20:20:46+00:00"
+      },
+      {
+        "name": "tree",
+        "status": "ran",
+        "code_sha256": "0b8a32e3876db0340f09eb69051281d721fd39c5e4a5e969954aa22f7d4b1b0a",
+        "finished_utc": "2026-11-14T20:20:46+00:00"
+      },
+      {
+        "name": "mask",
+        "status": "ran",
+        "code_sha256": "0b8a32e3876db0340f09eb69051281d721fd39c5e4a5e969954aa22f7d4b1b0a",
+        "finished_utc": "2026-11-14T20:20:46+00:00"
+      },
+      {
+        "name": "draw",
+        "status": "ran",
+        "code_sha256": "0b8a32e3876db0340f09eb69051281d721fd39c5e4a5e969954aa22f7d4b1b0a",
+        "finished_utc": "2026-11-14T20:20:50+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "0b8a32e3876db0340f09eb69051281d721fd39c5e4a5e969954aa22f7d4b1b0a",
+        "finished_utc": "2026-11-14T20:20:50+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_backface",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_backface",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "exact back-face culling at the camera point alone (idea 100's backface_point arm, the tool's own culling and ball veto), drawn in the same rounds on the same cap views",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio (masked draw) / (exact back-face culling at the camera point), with a percentile CI from resampling the shared cap direction ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control (full_b / full, the same statistic) is read before the gate; the ratio to the full mesh, the memory ratio (reported against 1.10 x), the copies and the ablations are reported, never gated; holes are reported, and the hole and degenerate-mask guards end the run INCOMPLETE before any draw",
+      "describe": "every tier: median_ratio_vs_backface < 1 and ci_upper_vs_backface < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}
