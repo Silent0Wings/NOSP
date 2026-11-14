@@ -1,81 +1,81 @@
-// Idea 110: the batch table (plan section 3.3). Host code only.
+// Idea 110: the draw lists (plan section 3.3, second redesign). Host code only.
 
 #include "x110_batches.hpp"
 
-#include <algorithm>
-#include <cstdint>
 #include <fstream>
+#include <iterator>
 #include <limits>
-#include <vector>
 
 namespace nosp::x110 {
 
-bool BatchTable::Load(const std::string& path, std::uint32_t views, std::uint32_t groups, std::string& error) {
+bool DrawLists::Load(const std::string& path, std::uint32_t views, std::uint32_t groups, std::string& error) {
     std::ifstream in(path, std::ios::binary);
     if (!in) {
         error = "cannot open " + path;
         return false;
     }
-    const std::size_t count = static_cast<std::size_t>(views) * groups;
-    const std::size_t bytes = count * sizeof(std::int32_t);
-    std::vector<std::int32_t> values(count);
-    in.read(reinterpret_cast<char*>(values.data()), static_cast<std::streamsize>(bytes));
-    if (static_cast<std::size_t>(in.gcount()) != bytes) {
-        error = path + " is shorter than " + std::to_string(views) + " x " + std::to_string(groups) + " int32";
+    std::vector<std::int32_t> stream;
+    std::int32_t value = 0;
+    while (in.read(reinterpret_cast<char*>(&value), sizeof value)) stream.push_back(value);
+    if (in.gcount() != 0) {  // the last read was partial: the file is not a whole number of int32 values
+        error = path + " is not a whole number of int32 values";
         return false;
     }
-    if (in.peek() != std::ifstream::traits_type::eof()) {
-        error = path + " is longer than " + std::to_string(views) + " x " + std::to_string(groups) + " int32";
-        return false;
-    }
-    if (!Assign(views, groups, values)) {
-        error = path + " holds a batch id below -1";
-        return false;
-    }
-    return true;
+    return Assign(views, groups, stream, error);
 }
 
-bool BatchTable::Assign(std::uint32_t views, std::uint32_t groups, std::span<const std::int32_t> values) {
-    if (values.size() != static_cast<std::size_t>(views) * groups) return false;
-    for (const std::int32_t id : values) {
-        if (id < -1) return false;
-    }
-    ids_.assign(values.begin(), values.end());
-    views_ = views;
+bool DrawLists::Assign(std::uint32_t views, std::uint32_t groups, std::span<const std::int32_t> stream, std::string& error) {
+    views_.assign(views, View{});
     groups_ = groups;
+    std::size_t at = 0;
+    const auto need = [&](std::size_t n) { return at + n <= stream.size(); };
+    for (std::uint32_t v = 0; v < views; ++v) {
+        if (!need(1) || stream[at] < 0) {
+            error = "draw lists end early or hold a negative draw count at view " + std::to_string(v);
+            return false;
+        }
+        const std::int32_t ndraws = stream[at++];
+        View& view = views_[v];
+        for (std::int32_t d = 0; d < ndraws; ++d) {
+            if (!need(1) || stream[at] < 1) {
+                error = "a draw of view " + std::to_string(v) + " has no members";
+                return false;
+            }
+            const std::int32_t count = stream[at++];
+            if (!need(static_cast<std::size_t>(count))) {
+                error = "draw lists of view " + std::to_string(v) + " are shorter than their counts";
+                return false;
+            }
+            Draw draw;
+            draw.offset = static_cast<std::uint32_t>(view.members.size());
+            draw.count = static_cast<std::uint32_t>(count);
+            for (std::int32_t k = 0; k < count; ++k) {
+                const std::int32_t g = stream[at++];
+                if (g < 0 || static_cast<std::uint32_t>(g) >= groups) {
+                    error = "group " + std::to_string(g) + " of view " + std::to_string(v) + " is outside 0.." +
+                            std::to_string(groups - 1);
+                    return false;
+                }
+                view.members.push_back(static_cast<std::uint32_t>(g));
+            }
+            view.draws.push_back(draw);
+        }
+    }
+    if (at != stream.size()) {
+        error = "draw lists hold " + std::to_string(stream.size() - at) + " values after the last view";
+        return false;
+    }
     return true;
 }
 
-std::size_t BatchTable::BuildRuns(std::uint32_t view, std::vector<std::uint32_t>& order,
-                                  std::vector<BatchRun>& runs) const {
-    order.clear();
-    runs.clear();
-    if (view >= views_) return 0;
-    const std::int32_t* row = ids_.data() + static_cast<std::size_t>(view) * groups_;
-    for (std::uint32_t g = 0; g < groups_; ++g) {
-        if (row[g] >= 0) order.push_back(g);
-    }
-    std::sort(order.begin(), order.end(), [row](std::uint32_t a, std::uint32_t b) {
-        return row[a] != row[b] ? row[a] < row[b] : a < b;
-    });
-    for (std::size_t i = 0; i < order.size();) {
-        const std::int32_t id = row[order[i]];
-        std::size_t j = i;
-        while (j < order.size() && row[order[j]] == id) ++j;
-        runs.push_back(BatchRun{static_cast<std::uint32_t>(i), static_cast<std::uint32_t>(j - i), id});
-        i = j;
-    }
-    return runs.size();
+std::span<const Draw> DrawLists::Draws(std::uint32_t view) const {
+    if (view >= views_.size()) return {};
+    return views_[view].draws;
 }
 
-std::uint64_t BatchTable::KeptTriangles(std::uint32_t view, std::span<const std::uint32_t> triangles) const {
-    if (view >= views_ || triangles.size() != groups_) return 0;
-    const std::int32_t* row = ids_.data() + static_cast<std::size_t>(view) * groups_;
-    std::uint64_t sum = 0;
-    for (std::uint32_t g = 0; g < groups_; ++g) {
-        if (row[g] >= 0) sum += triangles[g];
-    }
-    return sum;
+std::span<const std::uint32_t> DrawLists::Members(std::uint32_t view) const {
+    if (view >= views_.size()) return {};
+    return views_[view].members;
 }
 
 }  // namespace nosp::x110

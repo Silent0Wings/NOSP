@@ -12,8 +12,9 @@
 //                                     fraction of the radius (0 when there is none) -> PREFIX_labels.csv
 //   --mode timing --mesh OBJ --queries CSV --radius-frac F --cell-frac C --arm NAME=baseline|NAME=learned:TABLE ...
 //                 --warmup W --repeats R --order-seed S --out PREFIX
-//                                     per path and arm: the counts, and the median and minimum CPU time over the repeats
-//                                     -> PREFIX_timing.csv
+//                                     per path and arm: the counts, the median and minimum CPU time over the repeats, the
+//                                     learned reach per view (mean, smallest, largest, as a fraction of the radius), and
+//                                     per path the oracle's queries that find nothing -> PREFIX_timing.csv
 // Exit codes: 0 ok, 1 error, 2 usage.
 
 #include <algorithm>
@@ -213,6 +214,31 @@ void runPath(const Grid& g, const Queries& q, int path, const Arm& arm, double r
     }
 }
 
+// The learned reach of one path as a fraction of the radius, over its queries (per view: mean, smallest, largest). The
+// exact arm's reach is 1 everywhere. Untimed; the flow's network guard reads it.
+struct ReachStats {
+    double mean = 1.0;
+    double lo = 1.0;
+    double hi = 1.0;
+};
+
+ReachStats reachStats(const Grid& g, const Queries& q, int path, const Arm& arm, double radius) {
+    ReachStats s;
+    const int b = q.pathBegin[static_cast<size_t>(path)];
+    const int e = q.pathBegin[static_cast<size_t>(path) + 1];
+    double sum = 0.0;
+    s.lo = 1e300;
+    s.hi = -1e300;
+    for (int i = b; i < e; ++i) {
+        const double f = reachFor(g, arm, q.pos[static_cast<size_t>(i)], radius) / radius;
+        sum += f;
+        s.lo = std::min(s.lo, f);
+        s.hi = std::max(s.hi, f);
+    }
+    s.mean = sum / static_cast<double>(e - b);
+    return s;
+}
+
 std::vector<Vec3> readObjVertices(const std::string& path) {
     std::ifstream in(path);
     if (!in) {
@@ -351,7 +377,8 @@ int runLabels(const Options& o, const Grid& g, double radius, const Queries& q) 
 }
 
 // Timing. One round runs every arm on every path, the arms in an order drawn from mt19937(order seed + round index).
-// Every sample buffer is sized before the first round; a round allocates nothing.
+// The order rule (idea 80): no arm starts a round right after it ended the previous one, warm-up rounds included; the
+// order is redrawn until it holds. Every sample buffer is sized before the first round; a round allocates nothing.
 void timeArms(const Grid& g, const Queries& q, const std::vector<Arm>& arms, double radius, int warmup, int repeats,
               unsigned orderSeed, std::vector<double>& medians, std::vector<double>& minima, long long& sink) {
     const int paths = static_cast<int>(q.pathBegin.size()) - 1;
@@ -360,10 +387,14 @@ void timeArms(const Grid& g, const Queries& q, const std::vector<Arm>& arms, dou
     std::vector<double> samples(static_cast<size_t>(repeats) * A * P, 0.0);
     std::vector<int> order(A);
     ScanStats acc;
+    int prevLast = -1;
     auto runRound = [&](unsigned index, int rep, bool record) {
         std::iota(order.begin(), order.end(), 0);
         std::mt19937 rng(orderSeed + index);
-        std::shuffle(order.begin(), order.end(), rng);
+        do {
+            std::shuffle(order.begin(), order.end(), rng);
+        } while (A > 1 && order[0] == prevLast);
+        prevLast = order[A - 1];
         for (int a : order) {
             for (int p = 0; p < paths; ++p) {
                 const auto t0 = std::chrono::steady_clock::now();
@@ -414,20 +445,27 @@ int runTiming(const Options& o, const Grid& g, double radius, const Queries& q) 
     const size_t A = arms.size();
     const size_t P = static_cast<size_t>(paths);
 
-    // The counts are exact and deterministic: one untimed pass per arm, and the exact oracle (reach = radius) per path.
+    // The counts are exact and deterministic: one untimed pass per arm (with the learned reach per view), and the exact
+    // oracle (reach = radius) per path, with the number of its queries that find nothing.
     std::vector<ScanStats> counts(A * P);
+    std::vector<ReachStats> reach(A * P);
     std::vector<long long> oracle(P, 0);
+    std::vector<long long> oracleEmpty(P, 0);
     for (size_t a = 0; a < A; ++a) {
         for (int p = 0; p < paths; ++p) {
             runPath(g, q, p, arms[a], radius, counts[a * P + static_cast<size_t>(p)]);
+            reach[a * P + static_cast<size_t>(p)] = reachStats(g, q, p, arms[a], radius);
         }
     }
     for (int p = 0; p < paths; ++p) {
-        ScanStats st;
         for (int i = q.pathBegin[static_cast<size_t>(p)]; i < q.pathBegin[static_cast<size_t>(p) + 1]; ++i) {
-            scan(g, q.pos[static_cast<size_t>(i)], radius, radius, st, nullptr);
+            ScanStats one;
+            scan(g, q.pos[static_cast<size_t>(i)], radius, radius, one, nullptr);
+            oracle[static_cast<size_t>(p)] += one.found;
+            if (one.found == 0) {
+                ++oracleEmpty[static_cast<size_t>(p)];
+            }
         }
-        oracle[static_cast<size_t>(p)] = st.found;
     }
 
     std::vector<double> medians;
@@ -444,15 +482,18 @@ int runTiming(const Options& o, const Grid& g, double radius, const Queries& q) 
     out << "# repeats," << o.repeats << "\n";
     out << "# order_seed," << o.orderSeed << "\n";
     out << "# sink," << sink << "\n";
-    out << "path,arm,queries,cells_scanned,objects_tested,found,oracle_found,ns_median,ns_min\n";
+    out << "path,arm,queries,cells_scanned,objects_tested,found,oracle_found,ns_median,ns_min,reach_mean_frac,"
+           "reach_min_frac,reach_max_frac,oracle_empty\n";
     out << std::setprecision(9);
     for (int p = 0; p < paths; ++p) {
         const long long n = q.pathBegin[static_cast<size_t>(p) + 1] - q.pathBegin[static_cast<size_t>(p)];
         for (size_t a = 0; a < A; ++a) {
-            const ScanStats& st = counts[a * P + static_cast<size_t>(p)];
+            const size_t k = a * P + static_cast<size_t>(p);
+            const ScanStats& st = counts[k];
+            const ReachStats& rs = reach[k];
             out << p << "," << arms[a].name << "," << n << "," << st.cells << "," << st.objects << "," << st.found << ","
-                << oracle[static_cast<size_t>(p)] << "," << medians[a * P + static_cast<size_t>(p)] << ","
-                << minima[a * P + static_cast<size_t>(p)] << "\n";
+                << oracle[static_cast<size_t>(p)] << "," << medians[k] << "," << minima[k] << "," << rs.mean << ","
+                << rs.lo << "," << rs.hi << "," << oracleEmpty[static_cast<size_t>(p)] << "\n";
         }
     }
     std::printf("timing: %d paths, %zu arms, %d repeats -> %s_timing.csv\n", paths, A, o.repeats, o.out.c_str());

@@ -5,7 +5,7 @@ rem   run_all.bat               full run: idea 96's 9 merged meshes, the learned
 rem   run_all.bat --quick       smoke run: idea 96's quick pair, one seed, 3 timed rounds, wiring only, never a verdict
 rem   run_all.bat --list        list the stages
 rem Needs idea 96's finished run (pinned), idea 112's tool (cpp/build_tool.bat, pinned), the RTX 3080 laptop on AC power.
-rem The gate is PROPOSED (plan section 2): no run before the owner confirms it.
+rem The gate is REDESIGNED 2026-11-13 and tagged [ambigious] [need revision] (plan section 2): no run before the owner reads it.
 setlocal
 
 call "%~dp0..\_shared\env.bat"

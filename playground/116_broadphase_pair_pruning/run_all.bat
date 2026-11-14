@@ -4,7 +4,7 @@ rem Idea 116 - a collision broad phase with learned pair pruning per region: the
 rem   run_all.bat               full run: idea 96's 9 merged meshes, held-out test scenes, one pooled gate row per tier
 rem   run_all.bat --quick       smoke run: idea 96's quick pair, one seed, a few scenes, 3 timed rounds, wiring only, never a verdict
 rem   run_all.bat --list        list the stages
-rem PROPOSED gate, not yet confirmed by the owner (plan_broadphase_pair_pruning.md section 2): no run before its confirmation.
+rem DECLARED gate (owner round 51, item 1, 2026-11-13; plan_broadphase_pair_pruning.md section 2).
 rem Needs idea 96's finished runs (pinned), idea 116's tool (cpp/build_tool.bat, pinned) and the timing laptop on AC power.
 setlocal
 

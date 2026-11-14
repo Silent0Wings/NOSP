@@ -1,30 +1,38 @@
 """
-Idea 120 - a frustum test that stops early on tree nodes fully inside the view: the learned early stop against the standard
-hierarchical frustum walk, CPU time per view, per size tier, on idea 96's 9 merged meshes. Plan:
-.ignore/implementation/plan_frustum_early_stop.md (status PLANNED; the gate is PROPOSED and not confirmed by the owner).
+Idea 120 - a frustum test that stops early on tree nodes fully inside the view: the learned early stop against the exact early
+stop and the standard hierarchical frustum walk, CPU time per view, per size tier, on idea 96's 9 merged meshes. Plan:
+.ignore/implementation/plan_frustum_early_stop.md (section 2 redesigned 2026-11-13, second redesign after the re-audit).
 
 How the reuse works. Idea 96's flow is loaded by path under a private name (it loads idea 95's, which loads ideas 79, 85,
-89, 92 and 93); idea 100's node_core (the tree over idea 79's groups) and train_nodes (the MLP, the ONNX export, the held-out
-split) are loaded by path the same way. Nothing of theirs is rebound or edited. Used from them: idea 96's mesh inputs, idea
-93's pooled_core (P), idea 92's bootstrap constants (K, BAR), idea 95's configs/size_tiers.json (the image size) and idea 96's
-tier list (Z).
+89, 92 and 93); idea 100's node_core (the tree) and train_nodes (the MLP, the ONNX export, the held-out split) are loaded by
+path the same way. Nothing of theirs is edited. Used from them: idea 96's state (mesh list, tiers, rig centres, shell
+distances, poses, the merged OBJ path), idea 93's pooled_core (P), idea 92's bootstrap constants (K, BAR), idea 95's
+configs/size_tiers.json (the image size) and idea 96's tier list (Z). The network's input width is set to this idea's 8
+features on idea 100's module instance (N_FEATURES 5 there; the module is not edited).
 
-    source      the pins (this idea's files, idea 96's code and config, idea 100's two files, idea 96's state.json and
-                input pins), read as they are; idea 96's inputs and check outputs taken as they are
+    source      the pins (this idea's files, idea 96's code and config, idea 100's two files, idea 96's state.json and its
+                pins), read as they are; idea 96's mesh list and tiers taken as they are
     tool        this idea's tool at its pin, then --self-check
-    tree        per mesh: idea 100's build_tree over idea 79's groups, boxes bounded by the triangles of each group
-    views       per mesh: the held-out far cap views (planes of the jittered look directions) and the training views
+    tree        per mesh: the merged OBJ's triangles grouped (Morton order, fixed size), idea 100's build_tree over the groups,
+                boxes bounded by the triangle vertices, tree.bin
+    views       per mesh, from tree.bin: idea 95's measured poses whose exact early-stop walk tests 5 % to 80 % of the nodes
+                (48 drawn; geometry only), training and calibration views on shells matched to those poses' radii, their
+                INSIDE shares (train, calibration, evaluated), the distance ablation's probabilities
     train       idea 100's train_node_net, 3 seeds, on the training views' INSIDE labels (8 features)
-    probs       per seed: the keep probabilities of the held-out views (ONNX, timed per view) and tau_hi (choose_accept_tau)
-    timing      per mesh: the tool with arms hier, hier_b (A/A), exact and net_seedS; header and rows checked
-    score       per tier: the pooled A/A control of the hierarchical walk and the pooled worst-seed median with its joint CI
-    summary     the gate (GateSpec, one row per tier) and gate_summary.md
+    probs       per seed: the keep probabilities of the evaluated views (ONNX batch, written for the tool) and a single-view
+                timing of inference per view; tau_hi on the calibration views; the network-must-decide guard
+    timing      per mesh: the tool with arms hier, hier_b (A/A), exact, dist (ablation) and net_seedS; header, rows, missed
+                groups and the learned-arm guard checked
+    score       per tier: the pooled A/A control, the pooled worst-seed medians against the exact stop and the standard walk
+                (joint CIs), the reported line learned walk + inference against the exact stop, the extra kept groups
+    summary     the gate (GateSpec, one row per tier), the unearned marks, and gate_summary.md
 
   run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list] [--describe-gate]
 """
 from __future__ import annotations
 
 import csv
+import dataclasses
 import importlib.util
 import json
 import sys
@@ -42,7 +50,7 @@ for _p in (_playground / "_shared", _scripts):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-import frustum_early_stop_core as Q  # noqa: E402  (this idea's gate, frustum math, walk and threshold)
+import frustum_early_stop_core as Q  # noqa: E402  (this idea's gate, frustum math, walk, threshold and guard)
 import flow_common as fc  # type: ignore # noqa: E402
 from pipeline import Context, Incomplete, Params, Pipeline, Stage  # type: ignore # noqa: E402
 
@@ -67,6 +75,10 @@ P, K, BAR = F93.P, F92.K, F92.BAR
 CFG95 = F95.CFG  # idea 95's configs/size_tiers.json, as idea 96 drew with it
 NODES = _load("idea100_nodes", CFG["idea100_nodes"])  # build_tree (plan 3.1 of idea 100)
 NET = _load("idea100_train", CFG["idea100_train"])  # train_node_net, predict_keep, split_holdout (idea 100)
+# Idea 100's network reads its input width from its module global N_FEATURES (5). This idea feeds 8 features (plan 3.4).
+# The override is on this process's private instance of that module only; idea 100's file is not edited.
+assert NET.N_FEATURES == 5, f"idea 100 declares {NET.N_FEATURES} features; this override was written for 5"
+NET.N_FEATURES = Q.N_FEATURES
 
 GATE = Q.GATE
 DECLARED = Q.DECLARED
@@ -74,6 +86,7 @@ GATE_SPEC = Q.GATE_SPEC
 
 TOOL = fc.REPO / CFG["tool"]
 guarded = F95.guarded
+ARMS_FIXED = ["hier", "hier_b", "exact", "dist"]  # the arms before the learned ones; dist is the ablation (report only)
 
 
 def _f(v: Any) -> str:
@@ -111,45 +124,46 @@ def read_walk_csv(path: Path) -> Tuple[Dict[str, str], List[Dict[str, str]]]:
 
 
 def arm_names(seeds: List[int]) -> List[str]:
-    return ["hier", "hier_b", "exact"] + [f"net_seed{int(s)}" for s in seeds]
+    return list(ARMS_FIXED) + [f"net_seed{int(s)}" for s in seeds]
 
 
-# -- inputs this idea reads from idea 95 (TODO: confirmed by the main session before the first run) ---------------------
+# -- inputs (plan 3.1, 3.2) ---------------------------------------------------------------------------------------------
 
-def read_groups(_info: Dict[str, Any]) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """(centroids (G, 3), triangles (G,), group_lo (G, 3), group_hi (G, 3)) of idea 79's groups for one mesh.
-    TODO(main session): read idea 95's prepare folder 07_prepare/<mesh>/groups.* (file name as in idea 79's
-    nosp_x79_buckets.cpp prepare mode, plan 3.1 of idea 100). The per-group triangle bounds are the boxes the walk tests,
-    so they must cover the triangles, not the centroids. Until this is written the tree stage ends INCOMPLETE."""
-    raise Incomplete("the group reader is not written yet (TODO(main session): idea 79 prepare groups.* and their triangle "
-                     "bounds, read here)")
-
-
-def view_cameras(info: Dict[str, Any], rows: List[int]) -> np.ndarray:
-    """(V, 3) eye positions of the given view rows, in row order, from the mesh's poses file.
-    TODO(main session): confirm idea 95's 05_costs/<mesh>/poses.csv layout. This reads columns view, eye_x, eye_y, eye_z."""
+def read_poses(info: Dict[str, Any]) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(eyes (P, 3), targets (P, 3), fovy (P,)) of idea 95's measured poses for one mesh, in index order. The file starts
+    with a '# poses=...' line, then the header index,px,py,pz,tx,ty,tz,ux,uy,uz,fovy,azimuth_deg,elevation_deg,radius."""
     path = fc.REPO / info["poses"]
     if not path.is_file():
         raise fc.StepFailed(f"poses file missing: {info['poses']}")
     with open(path, encoding="utf-8", newline="") as f:
-        by_view = {int(r["view"]): (float(r["eye_x"]), float(r["eye_y"]), float(r["eye_z"])) for r in csv.DictReader(f)}
-    missing = [v for v in rows if v not in by_view]
-    if missing:
-        raise fc.StepFailed(f"{len(missing)} view rows have no pose, first {missing[:3]}")
-    return np.asarray([by_view[v] for v in rows], np.float64)
+        lines = [line for line in f.read().splitlines() if line.strip() and not line.startswith("#")]
+    rows = sorted(csv.DictReader(lines), key=lambda r: int(r["index"]))
+    if [int(r["index"]) for r in rows] != list(range(len(rows))):
+        raise fc.StepFailed(f"{info['poses']}: the pose indices are not 0..{len(rows) - 1}")
+    eyes = np.asarray([[float(r["px"]), float(r["py"]), float(r["pz"])] for r in rows], np.float64)
+    targets = np.asarray([[float(r["tx"]), float(r["ty"]), float(r["tz"])] for r in rows], np.float64)
+    fovy = np.asarray([float(r["fovy"]) for r in rows], np.float64)
+    return eyes, targets, fovy
 
 
-def _unit_radius() -> float:
-    radius = CFG["unit_radius"]
-    if radius is None:
-        raise Incomplete("configs/frustum_early_stop.json unit_radius is empty (TODO(main session): idea 95's unit radius "
-                         "from its configs/size_tiers.json, the rig's distance scale)")
-    return float(radius)
+def mesh_tree(info: Dict[str, Any]) -> Tuple[Any, np.ndarray, np.ndarray, int]:
+    """Per mesh: the merged OBJ (the --mesh argument of idea 96's state), grouped into this idea's leaves, idea 100's tree over
+    the groups and the boxes bounded by the triangle vertices. Returns (tree, box_min (N, 3), box_max (N, 3), groups)."""
+    obj = Path(info["mesh_args"][1])
+    if not obj.is_file():
+        raise fc.StepFailed(f"merged mesh missing: {obj}")
+    verts, tris = Q.read_obj(obj)
+    if int(tris.shape[0]) != int(info["triangles"]):
+        raise fc.StepFailed(f"{obj.name}: {tris.shape[0]} triangles, idea 96's state says {info['triangles']}")
+    group_of, centroid, counts, g_lo, g_hi = Q.morton_groups(verts, tris, int(CFG["group_triangles"]))
+    tree = NODES.build_tree(centroid, counts)
+    box_min, box_max = Q.bound_boxes(tree.left, tree.right, tree.group, g_lo, g_hi)
+    return tree, box_min, box_max, int(centroid.shape[0])
 
 
-def _planes_for(eyes: np.ndarray, forwards: np.ndarray, aspect: float, unit: float) -> np.ndarray:
-    fovy = float(CFG["fovy_deg"])
-    return np.stack([Q.frustum_planes(Q.view_proj(e, f, fovy, aspect, CFG["near_units"] * unit, CFG["far_units"] * unit))
+def _planes_for(eyes: np.ndarray, forwards: np.ndarray, fovy: Any, aspect: float, unit: float) -> np.ndarray:
+    return np.stack([Q.frustum_planes(Q.view_proj(e, f, float(fovy), aspect, CFG["near_units"] * unit,
+                                                  CFG["far_units"] * unit))
                      for e, f in zip(eyes, forwards)])
 
 
@@ -157,27 +171,26 @@ def _planes_for(eyes: np.ndarray, forwards: np.ndarray, aspect: float, unit: flo
 
 def source_stage() -> Stage:
     """Idea 96's finished run of the same mode, read: every pinned file checked (this idea's files, idea 96's code and config,
-    idea 100's two files, idea 96's state.json and its input pins), then idea 96's inputs and check outputs taken as they are."""
+    idea 100's two files, idea 96's state.json and its input pins), then idea 96's mesh list and tiers taken as they are."""
     def fn(ctx: Context):
         run = CFG["source_runs"][ctx.mode]
         state_rel = f"{run['root']}/state.json"
         run96 = F96.CFG["source_runs"][ctx.mode]
-        pins = {**CFG["pins"], state_rel: run["state_sha256"], **run96.get("input_pins", {}),
+        pins = {**CFG["pins"], state_rel: run["state_sha256"], **run96.get("mask_pins", {}),
                 f"{run96['root']}/state.json": run96["state_sha256"], **F96.CFG["pins"]}
         problems = _pin_problems(pins)
         if problems:
             raise fc.StepFailed("pinned files changed or are missing: " + "; ".join(problems))
         stages = json.loads((fc.REPO / state_rel).read_text(encoding="utf-8"))["stages"]
-        missing = [s for s in ("inputs", "check") if s not in stages]
+        missing = [s for s in ("inputs",) if s not in stages]
         if missing:
             raise Incomplete(f"idea 96's {ctx.mode} run lacks its stages {missing}")
-        out = {"meshes": stages["inputs"]["outputs"]["meshes"], "order": stages["inputs"]["outputs"]["order"],
-               "direction_ids": stages["check"]["outputs"]["direction_ids"]}
+        out = {"meshes": stages["inputs"]["outputs"]["meshes"], "order": stages["inputs"]["outputs"]["order"]}
         if sorted(out["order"]) != sorted(ctx.p["mesh_names"]):
             raise fc.StepFailed(f"idea 96 has {sorted(out['order'])}, expected {sorted(ctx.p['mesh_names'])}")
         print(f"  idea 96's {ctx.mode} run: {len(out['order'])} meshes")
         return out
-    return Stage("source", guarded(fn), "the pins and idea 96's recorded inputs and check outputs, read, not re-run")
+    return Stage("source", guarded(fn), "the pins and idea 96's recorded mesh list, read, not re-run")
 
 
 def tool_stage() -> Stage:
@@ -196,67 +209,106 @@ def tool_stage() -> Stage:
 
 
 def tree_stage() -> Stage:
-    """Per mesh: idea 100's build_tree over the groups' centroids (topology only), then the boxes bounded by the groups'
-    triangles bottom-up, written as the tree file the tool reads."""
+    """Per mesh: the groups, idea 100's build_tree over them, the boxes bounded by the triangles, written as tree.bin."""
     def fn(ctx: Context):
         trees: Dict[str, Any] = {}
         for mesh in ctx.out["order"]:
-            info = ctx.out["meshes"][mesh]
-            centroids, triangles, lo, hi = read_groups(info)
-            tree = NODES.build_tree(centroids, triangles)
-            box_min, box_max = Q.bound_boxes(tree.left, tree.right, tree.group, lo, hi)
+            tree, box_min, box_max, groups = mesh_tree(ctx.out["meshes"][mesh])
             folder = ctx.stage_dir / mesh
             path = Q.write_tree_bin(folder / "tree.bin", tree.left, tree.right, tree.group, box_min, box_max)
-            trees[mesh] = {"tree": path.relative_to(ctx.root).as_posix(), "nodes": int(tree.left.shape[0]),
-                           "groups": int(centroids.shape[0])}
-            print(f"  {mesh}: {trees[mesh]['nodes']} nodes over {trees[mesh]['groups']} groups")
+            trees[mesh] = {"tree": path.relative_to(ctx.root).as_posix(), "nodes": int(tree.left.shape[0]), "groups": groups}
+            print(f"  {mesh}: {trees[mesh]['nodes']} nodes over {groups} groups")
         return {"trees": trees}
-    return Stage("tree", guarded(fn), "per mesh: idea 100's build_tree, boxes bounded by the groups' triangles, tree.bin")
+    return Stage("tree", guarded(fn), "per mesh: triangle groups, idea 100's build_tree, boxes bounded by the triangles, tree.bin")
 
 
 def views_stage() -> Stage:
-    """Per mesh: the held-out far cap views (look directions jittered by split_orientations, seed eval) and the training views
-    (camera positions by split_train_cameras, look directions jittered with seed train_orient). Planes, features and the
-    INSIDE labels of the training views (classify_nodes) go to the stage folder."""
+    """Per mesh, reading tree.bin of the tree stage: the evaluated views (idea 95's poses whose exact early-stop walk tests
+    5 % to 80 % of the nodes, drawn with the eval seed), the training and calibration views on shells matched to the
+    candidates' radii, their INSIDE shares, and the distance ablation's probabilities. Geometry only: nothing is trained here."""
     def fn(ctx: Context):
-        unit = _unit_radius()
         aspect = float(CFG95["width"]) / float(CFG95["height"])
         views: Dict[str, Any] = {}
+        lo_band, hi_band = (float(v) for v in CFG["band"])
         for mesh in ctx.out["order"]:
             info = ctx.out["meshes"][mesh]
-            # The boxes are rebuilt here from the same groups as tree_stage wrote them (plan 3.1), for the labels.
-            centroids, triangles, lo, hi = read_groups(info)
-            tr = NODES.build_tree(centroids, triangles)
-            box_min, box_max = Q.bound_boxes(tr.left, tr.right, tr.group, lo, hi)
+            unit = Q.unit_radius_from_distances(info["distances"])
+            fovy = float(info["fovy"])
+            left, right, group, box_min, box_max = Q.read_tree_bin(ctx.root / ctx.out["trees"][mesh]["tree"])
+            n_nodes = int(left.shape[0])
+            groups = int(ctx.out["trees"][mesh]["groups"])
+            centres = 0.5 * (box_min + box_max)
             rig = np.asarray(info["rig_centre"], np.float64)
             folder = ctx.stage_dir / mesh
             folder.mkdir(parents=True, exist_ok=True)
 
-            eyes = view_cameras(info, list(info["cap_far_rows"]))
-            fwd = Q.split_orientations(Q.look_at_forwards(eyes, rig), CFG["orientation_max_deg"], CFG["eval_seed"])
-            eval_planes = _planes_for(eyes, fwd, aspect, unit)
+            eyes, targets, fovy_col = read_poses(info)
+            if not np.allclose(fovy_col, fovy):
+                raise fc.StepFailed(f"{mesh}: the poses' fovy differs from idea 96's {fovy}")
+            fwd = Q.look_forward(eyes, targets)
+            planes_all = _planes_for(eyes, fwd, fovy, aspect, unit)
+            cls_all = Q.classify_nodes(planes_all, box_min, box_max)
+            exact_share = np.asarray([Q.walk_frustum(cls_all[v], left, right, group, groups, True)[1]
+                                      for v in range(eyes.shape[0])], np.float64) / n_nodes
+            cand = np.flatnonzero((exact_share >= lo_band) & (exact_share <= hi_band))
+            need = int(CFG["eval_views"])
+            if cand.size < need:
+                raise Incomplete(f"BLOCKED: {mesh}: only {cand.size} poses have the exact early-stop walk test "
+                                 f"{100 * lo_band:.0f} % to {100 * hi_band:.0f} % of the nodes (need {need})")
+            rows = cand[Q.pick_views(cand.size, need, int(CFG["eval_seed"]))]
+            cand_dist = np.linalg.norm(eyes[cand] - rig, axis=1) / unit
+            radius_lo, radius_hi = float(cand_dist.min()), float(cand_dist.max())
+            eval_planes = planes_all[rows]
+            eval_features = Q.frustum_features(eyes[rows], fwd[rows], rig, unit)
+            eval_labels = Q.classify_nodes(eval_planes, box_min, box_max) == Q.INSIDE
             planes_path = Q.write_planes_bin(folder / "eval_planes.bin", eval_planes)
-            eval_features = Q.frustum_features(eyes, fwd, rig, unit)
+            eval_dist = Q.distance_probs(eyes[rows], centres)
+            eval_dist_path = folder / "probs_dist_eval.bin"
+            eval_dist.astype("<f4").tofile(eval_dist_path)
 
-            cams = Q.split_train_cameras(rig, unit, CFG["train_radius"][0], CFG["train_radius"][1],
-                                         int(CFG["train_views_per_mesh"]), CFG["train_seed"])
-            tfwd = Q.split_orientations(Q.look_at_forwards(cams, rig), CFG["orientation_max_deg"], CFG["train_orient_seed"])
-            train_planes = _planes_for(cams, tfwd, aspect, unit)
-            labels = Q.classify_nodes(train_planes, box_min, box_max) == Q.INSIDE
-            features = Q.frustum_features(cams, tfwd, rig, unit)
-            np.savez_compressed(folder / "train.npz", features=features, labels=labels)
-            views[mesh] = {"dir": folder.relative_to(ctx.root).as_posix(), "planes": planes_path.relative_to(ctx.root).as_posix(),
-                           "eval_views": int(eyes.shape[0]), "train_views": int(cams.shape[0]),
-                           "eval_features": eval_features.tolist(), "inside_share": float(labels.mean())}
-            print(f"  {mesh}: {views[mesh]['eval_views']} eval views, {views[mesh]['train_views']} training views, "
-                  f"INSIDE share {views[mesh]['inside_share']:.3f}")
-        return {"views": views}
-    return Stage("views", guarded(fn), "per mesh: held-out far cap view planes, training views and their INSIDE labels")
+            cams, tfwd = Q.split_views(rig, unit, radius_lo, radius_hi, CFG["target_frac"],
+                                       int(CFG["train_views_per_mesh"]), int(CFG["train_seed"]))
+            train_planes = _planes_for(cams, tfwd, fovy, aspect, unit)
+            train_labels = Q.classify_nodes(train_planes, box_min, box_max) == Q.INSIDE
+            train_features = Q.frustum_features(cams, tfwd, rig, unit)
+            np.savez_compressed(folder / "train.npz", features=train_features, labels=train_labels)
+
+            ccams, cfwd = Q.split_views(rig, unit, radius_lo, radius_hi, CFG["target_frac"],
+                                        int(CFG["calib_views_per_mesh"]), int(CFG["calib_seed"]))
+            calib_planes = _planes_for(ccams, cfwd, fovy, aspect, unit)
+            calib_labels = Q.classify_nodes(calib_planes, box_min, box_max) == Q.INSIDE
+            calib_features = Q.frustum_features(ccams, cfwd, rig, unit)
+            calib_dist = Q.distance_probs(ccams, centres)
+            calib_dist_path = folder / "probs_dist_calib.bin"
+            calib_dist.astype("<f4").tofile(calib_dist_path)
+            np.savez_compressed(folder / "calib.npz", features=calib_features, labels=calib_labels)
+
+            views[mesh] = {"dir": folder.relative_to(ctx.root).as_posix(),
+                           "planes": planes_path.relative_to(ctx.root).as_posix(),
+                           "dist_eval": eval_dist_path.relative_to(ctx.root).as_posix(),
+                           "dist_calib": calib_dist_path.relative_to(ctx.root).as_posix(),
+                           "eval_views": int(rows.size), "candidate_views": int(cand.size),
+                           "train_views": int(cams.shape[0]), "calib_views": int(ccams.shape[0]),
+                           "eval_features": eval_features.tolist(), "unit_radius": unit,
+                           "train_radius": [radius_lo, radius_hi],
+                           "exact_share_eval": float(exact_share[rows].mean()),
+                           "inside_share_train": float(train_labels.mean()),
+                           "inside_share_calib": float(calib_labels.mean()),
+                           "inside_share_eval": float(eval_labels.mean())}
+            print(f"  {mesh}: {rows.size} evaluated views of {cand.size} candidates (exact walk tests "
+                  f"{100 * views[mesh]['exact_share_eval']:.1f} % of the nodes on average), training radii "
+                  f"[{radius_lo:.2f}, {radius_hi:.2f}] unit; INSIDE share train {views[mesh]['inside_share_train']:.3f}, "
+                  f"calibration {views[mesh]['inside_share_calib']:.3f}, evaluated {views[mesh]['inside_share_eval']:.3f}")
+        counts = {v["eval_views"] for v in views.values()}
+        if len(counts) != 1:
+            raise fc.StepFailed(f"meshes differ in evaluated views: {sorted(counts)}")
+        return {"views": views, "direction_ids": list(range(counts.pop()))}
+    return Stage("views", guarded(fn), "per mesh: evaluated poses (exact walk band), training and calibration views on matched "
+                                       "shells, INSIDE shares, distance ablation")
 
 
 def train_stage() -> Stage:
-    """idea 100's train_node_net on the training views, one network per seed (plan 3.3). The features are the 8 frustum
-    features (N_FEATURES of idea 100's module is 5; see TODO(main session) in the README)."""
+    """idea 100's train_node_net on the training views, one network per seed (plan 3.4), on the 8 frustum features."""
     def fn(ctx: Context):
         seeds = [int(s) for s in ctx.p["seeds"]]
         nets: Dict[str, Dict[str, Any]] = {}
@@ -269,34 +321,48 @@ def train_stage() -> Stage:
                                                      "steps_run": res["steps_run"], "val_loss": res["val_loss"]}
                 print(f"  {mesh} seed {s}: {res['steps_run']} steps, held-out loss {res['val_loss']:.5f}")
         return {"nets": nets}
-    return Stage("train", guarded(fn), "idea 100's train_node_net per seed on the training views' INSIDE labels")
+    return Stage("train", guarded(fn), "idea 100's train_node_net per seed on the training views' INSIDE labels (8 features)")
 
 
 def probs_stage() -> Stage:
-    """Per mesh and seed: keep probabilities of the held-out far cap views (float32 (V, N), timed per view), and tau_hi from
-    the held-out training rows by choose_accept_tau (budget CFG accept_budget, plan 3.4)."""
+    """Per mesh and seed: the keep probabilities of the evaluated views (ONNX batch, the tool's input), the inference time of
+    each evaluated view on its own (one call per view), tau_hi on the calibration views, and the network-must-decide guard.
+    The distance rule's tau on the same calibration views (report only)."""
     def fn(ctx: Context):
         seeds = [int(s) for s in ctx.p["seeds"]]
+        budget = float(CFG["accept_budget"])
         probs: Dict[str, Dict[str, Any]] = {}
         for mesh in ctx.out["order"]:
-            folder = ctx.root / ctx.out["views"][mesh]["dir"]
-            data = np.load(folder / "train.npz")
-            features, labels = data["features"], data["labels"]
-            eval_features = np.asarray(ctx.out["views"][mesh]["eval_features"], np.float32)
+            view = ctx.out["views"][mesh]
+            folder = ctx.root / view["dir"]
+            calib = np.load(folder / "calib.npz")
+            eval_features = np.asarray(view["eval_features"], np.float32)
+            dist_calib = np.fromfile(ctx.root / view["dist_calib"], "<f4").reshape(calib["labels"].shape)
+            tau_dist = Q.choose_accept_tau(dist_calib, calib["labels"], budget)
+            probs.setdefault(mesh, {})["dist"] = {"probs": view["dist_eval"], "tau_hi": tau_dist}
+            print(f"  {mesh} distance rule (report only): tau_hi {tau_dist:.6g}")
             for s in seeds:
                 onnx = ctx.root / ctx.out["nets"][mesh][str(s)]["onnx"]
-                t0 = time.perf_counter()
+                NET.predict_keep(onnx, eval_features[:1])  # the session is built here, outside every timed call
                 keep = np.asarray(NET.predict_keep(onnx, eval_features), np.float32)
-                ms = 1000.0 * (time.perf_counter() - t0) / max(1, eval_features.shape[0])
                 path = folder / f"probs_seed{s}.bin"
                 keep.astype("<f4").tofile(path)
-                _, held = NET.split_holdout(features.shape[0], s, CFG["net"]["val_fraction"])
-                tau = Q.choose_accept_tau(predict(onnx, features[held]), labels[held], float(CFG["accept_budget"]))
-                probs.setdefault(mesh, {})[str(s)] = {"probs": path.relative_to(ctx.root).as_posix(), "tau_hi": tau,
-                                                      "onnx_ms_per_view": ms}
-                print(f"  {mesh} seed {s}: tau_hi {tau:.6g}, ONNX {ms:.4f} ms per view")
+                inference_ns = []
+                for v in range(eval_features.shape[0]):
+                    t0 = time.perf_counter()
+                    NET.predict_keep(onnx, eval_features[v:v + 1])
+                    inference_ns.append(1e9 * (time.perf_counter() - t0))
+                tau = Q.choose_accept_tau(predict(onnx, calib["features"]), calib["labels"], budget)
+                reasons = Q.degenerate_reasons(keep, tau)
+                if reasons:
+                    raise Incomplete(f"BLOCKED: degenerate learned output on {mesh} seed {s}: " + "; ".join(reasons))
+                ms = float(np.mean(inference_ns)) / 1e6
+                probs[mesh][str(s)] = {"probs": path.relative_to(ctx.root).as_posix(), "tau_hi": tau,
+                                       "onnx_ms_per_view": ms, "inference_ns": [float(x) for x in inference_ns]}
+                print(f"  {mesh} seed {s}: tau_hi {tau:.6g}, inference {ms:.4f} ms per view (one view per call), "
+                      "decides on the evaluated views")
         return {"probs": probs}
-    return Stage("probs", guarded(fn), "per mesh and seed: held-out keep probabilities (ONNX, timed) and tau_hi")
+    return Stage("probs", guarded(fn), "per mesh and seed: evaluated keep probabilities, per-view inference time, tau_hi, the guard")
 
 
 def predict(onnx: Path, features: np.ndarray) -> np.ndarray:
@@ -304,8 +370,8 @@ def predict(onnx: Path, features: np.ndarray) -> np.ndarray:
 
 
 def timing_stage() -> Stage:
-    """Per mesh: the tool with arms hier (baseline), hier_b (the same walk, the A/A), exact (exact early stop) and net_seedS
-    (learned early stop with tau_hi of seed S). Header and rows checked; missed groups must be 0 (plan 3.5)."""
+    """Per mesh: the tool with arms hier (baseline), hier_b (the A/A), exact, dist (ablation) and net_seedS. Header, rows,
+    missed groups and the decision guard are checked (plan 3.5)."""
     def fn(ctx: Context):
         seeds = [int(s) for s in ctx.p["seeds"]]
         timed: Dict[str, Any] = {}
@@ -317,9 +383,12 @@ def timing_stage() -> Stage:
                     "--planes", ctx.root / ctx.out["views"][mesh]["planes"], "--out", prefix,
                     "--warmup", str(int(CFG["warmup"])), "--repeats", str(ctx.p["repeats"]),
                     "--walks", str(int(CFG["walks"])), "--order-seed", str(int(CFG["order_seed"]))]
+            args += ["--probs", f"dist={ctx.root / ctx.out['probs'][mesh]['dist']['probs']}"]
             for s in seeds:
                 args += ["--probs", f"seed{s}={ctx.root / ctx.out['probs'][mesh][str(s)]['probs']}"]
-            args += ["--arm", "hier=hier", "--arm", "hier_b=hier", "--arm", "exact=exact"]
+            tau_dist = float(ctx.out["probs"][mesh]["dist"]["tau_hi"])
+            args += ["--arm", "hier=hier", "--arm", "hier_b=hier", "--arm", "exact=exact",
+                     "--arm", f"dist=learned:dist:{tau_dist:.9g}"]
             for s in seeds:
                 tau = ctx.out["probs"][mesh][str(s)]["tau_hi"]
                 args += ["--arm", f"net_seed{s}=learned:seed{s}:{float(tau):.9g}"]
@@ -333,19 +402,31 @@ def timing_stage() -> Stage:
                 problems.append(f"order_seed {head.get('order_seed')!r}")
             if head.get("repeats") != str(ctx.p["repeats"]):
                 problems.append(f"repeats {head.get('repeats')!r}")
+            if head.get("power") != "ac":
+                raise Incomplete(f"BLOCKED: {mesh}: power {head.get('power')!r}; the timing needs AC power")
             if problems:
                 raise fc.StepFailed(f"{mesh}: walk.csv header: " + "; ".join(problems))
-            views = list(ctx.out["meshes"][mesh]["cap_far_rows"])
+            views = list(range(int(ctx.out["views"][mesh]["eval_views"])))
             names = arm_names(seeds)
             seen = {(int(r["view"]), r["arm"]) for r in rows}
             if len(rows) != len(views) * len(names) or len(seen) != len(rows):
                 raise fc.StepFailed(f"{mesh}: {len(rows)} rows, expected {len(views)} views x {len(names)} arms")
             if any(int(r["missed_groups"]) != 0 for r in rows):
                 raise fc.StepFailed(f"{mesh}: an arm dropped a group the hierarchical walk keeps (a walk bug)")
+            by = {(int(r["view"]), r["arm"]): r for r in rows}
+            for s in seeds:
+                learned = [by[(v, f"net_seed{s}")] for v in views]
+                exact = [by[(v, "exact")] for v in views]
+                if sum(int(r["prob_accepts"]) for r in learned) == 0:
+                    raise Incomplete(f"BLOCKED: degenerate learned output on {mesh} seed {s}: the probability early stop "
+                                     "accepted no node on any evaluated view")
+                if all(int(a["box_tests"]) == int(b["box_tests"]) for a, b in zip(learned, exact)):
+                    raise Incomplete(f"BLOCKED: degenerate learned output on {mesh} seed {s}: it changed no box test "
+                                     "beyond the exact early stop on any evaluated view")
             timed[mesh] = {"walk": path.relative_to(ctx.root).as_posix(), "header": head, "arms": names}
-            print(f"  {mesh}: {len(views)} views x {len(names)} arms timed")
+            print(f"  {mesh}: {len(views)} views x {len(names)} arms timed, the learned arms decide")
         return {"timed": timed}
-    return Stage("timing", guarded(fn), "per mesh: the tool's CPU walk timing (hier, hier_b, exact, net per seed), checked")
+    return Stage("timing", guarded(fn), "per mesh: the tool's CPU walk timing (hier, hier_b, exact, dist, net per seed), checked")
 
 
 def score_stage() -> Stage:
@@ -356,26 +437,38 @@ def score_stage() -> Stage:
         half, limit = float(CFG["aa_half_width_max"]), float(CFG["aa_ratio_max"])
         names = arm_names(seeds)
         nets = [f"net_seed{s}" for s in seeds]
+        plus = [f"net_seed{s}_plus" for s in seeds]  # learned walk + its inference, per view (reported line)
         sums: Dict[str, Dict[str, np.ndarray]] = {}
         per_mesh: Dict[str, Any] = {}
         for mesh in order:
             info = ctx.out["meshes"][mesh]
-            views = list(info["cap_far_rows"])
-            directions = np.asarray(info["direction_id"], np.int64)
+            views = list(range(ids.size))
             _, rows = read_walk_csv(ctx.root / ctx.out["timed"][mesh]["walk"])
             by = {(int(r["view"]), r["arm"]): r for r in rows}
             sums[mesh] = {}
             for a in names:
                 vals = [float(by[(v, a)]["cpu_ns_median"]) for v in views]
-                sums[mesh][a] = P.direction_sums(vals, directions, ids)
-            extra = {a: float(np.mean([int(by[(v, a)]["extra_groups"]) for v in views])) for a in nets}
+                sums[mesh][a] = P.direction_sums(vals, views, ids)
+            for s in seeds:
+                inf = ctx.out["probs"][mesh][str(s)]["inference_ns"]
+                vals = [float(by[(v, f"net_seed{s}")]["cpu_ns_median"]) + float(inf[v]) for v in views]
+                sums[mesh][f"net_seed{s}_plus"] = P.direction_sums(vals, views, ids)
             per_mesh[mesh] = {"tier": info["tier"], "triangles": info["triangles"],
+                              "cpu_ns_exact": float(np.mean([float(by[(v, "exact")]["cpu_ns_median"]) for v in views])),
                               "cpu_ns_hier": float(np.mean([float(by[(v, "hier")]["cpu_ns_median"]) for v in views])),
                               "box_tests_hier": float(np.mean([int(by[(v, "hier")]["box_tests"]) for v in views])),
+                              "box_tests_exact": float(np.mean([int(by[(v, "exact")]["box_tests"]) for v in views])),
                               "box_tests_net": {a: float(np.mean([int(by[(v, a)]["box_tests"]) for v in views])) for a in nets},
-                              "extra_groups_net": extra,
+                              "extra_groups_net": {a: float(np.mean([int(by[(v, a)]["extra_groups"]) for v in views]))
+                                                   for a in nets},
+                              "extra_groups_max_net": {a: int(max(int(by[(v, a)]["extra_groups"]) for v in views))
+                                                       for a in nets},
+                              "extra_groups_dist": float(np.mean([int(by[(v, "dist")]["extra_groups"]) for v in views])),
+                              "prob_accepts_dist": float(np.mean([int(by[(v, "dist")]["prob_accepts"]) for v in views])),
                               "onnx_ms_per_view": {str(s): ctx.out["probs"][mesh][str(s)]["onnx_ms_per_view"] for s in seeds},
-                              "worst_seed_ratio": max(float(sums[mesh][a].sum() / sums[mesh]["hier"].sum()) for a in nets)}
+                              "exact_share_eval": ctx.out["views"][mesh]["exact_share_eval"],
+                              "inside_share": {k: ctx.out["views"][mesh][f"inside_share_{k}"]
+                                               for k in ("train", "calib", "eval")}}
         draws = K.split_bootstrap_draws(len(ids), BAR.CI_RESAMPLES, BAR.CI_SEED)
         level = BAR.CI_LEVEL
 
@@ -391,16 +484,22 @@ def score_stage() -> Stage:
         for unit, meshes in ((t, ms) for t, ms in by_tier.items() if ms):
             control = P.pooled_control({m: sums[m]["hier_b"] for m in meshes}, {m: sums[m]["hier"] for m in meshes},
                                        draws, level, limit, half)
-            gate = pooled(sums, nets, "hier", meshes)
-            units[unit] = {"meshes": meshes, "control": control, "gate": gate,
-                           "reported": {"exact_vs_hier": pooled(sums, ["exact"], "hier", meshes)}}
-            ctx.metrics[f"median_ratio_vs_hier_{unit}"] = round(float(gate["median"]), 9)
-            ctx.metrics[f"ci_upper_vs_hier_{unit}"] = round(float(gate["ci_upper"]), 9)
+            vs_exact = pooled(sums, nets, "exact", meshes)
+            vs_hier = pooled(sums, nets, "hier", meshes)
+            units[unit] = {"meshes": meshes, "control": control, "vs_exact": vs_exact, "vs_hier": vs_hier,
+                           "reported": {"exact_vs_hier": pooled(sums, ["exact"], "hier", meshes),
+                                        "dist_vs_exact": pooled(sums, ["dist"], "exact", meshes),
+                                        "plus_vs_exact": pooled(sums, plus, "exact", meshes)}}
+            ctx.metrics[f"median_ratio_vs_exact_{unit}"] = round(float(vs_exact["median"]), 9)
+            ctx.metrics[f"median_ratio_vs_hier_{unit}"] = round(float(vs_hier["median"]), 9)
             ctx.metrics[f"aa_pooled_ratio_{unit}"] = round(float(control["median"]), 9)
             ctx.metrics[f"aa_pooled_half_width_{unit}"] = round(float(control["half_width"]), 9)
-            print(f"  {unit}: {len(meshes)} meshes, learned / hierarchical {_f(gate['median'])} (CI upper "
-                  f"{_f(gate['ci_upper'])}), pooled A/A {_f(control['median'])} half-width "
-                  f"{100.0 * control['half_width']:.3f} %")
+            ctx.metrics[f"median_ratio_plus_vs_exact_{unit}"] = round(float(units[unit]["reported"]["plus_vs_exact"]["median"]), 9)
+            print(f"  {unit}: {len(meshes)} meshes, learned / exact {_f(vs_exact['median'])} (CI upper "
+                  f"{_f(vs_exact['ci_upper'])}), learned / hierarchical {_f(vs_hier['median'])} (CI upper "
+                  f"{_f(vs_hier['ci_upper'])}), learned + inference / exact "
+                  f"{_f(units[unit]['reported']['plus_vs_exact']['median'])}, pooled A/A {_f(control['median'])} "
+                  f"half-width {100.0 * control['half_width']:.3f} %")
             if control["fails"]:
                 problems.append(f"{unit}: pooled A/A control failed, median {_f(control['median'])}, half-width "
                                 f"{100.0 * control['half_width']:.3f} % (limits {100.0 * limit:.2f} % from 1, "
@@ -413,8 +512,8 @@ def score_stage() -> Stage:
         if problems:
             raise Incomplete("BLOCKED: " + "; ".join(problems))
         return {"tier_scores": str(path)}
-    return Stage("score", guarded(fn), "per tier: the pooled A/A control of the hierarchical walk, the pooled worst-seed "
-                                       "median of the learned early stop and its joint CI")
+    return Stage("score", guarded(fn), "per tier: the pooled A/A control, the pooled worst-seed medians of the learned early stop "
+                                       "against the exact and the hierarchical walk, the reported learned + inference line")
 
 
 def summary_stage() -> Stage:
@@ -422,50 +521,75 @@ def summary_stage() -> Stage:
         scores = json.loads(Path(ctx.out["tier_scores"]).read_text(encoding="utf-8"))
         units, per_mesh = scores["units"], scores["per_mesh"]
         rows = []
+        marks: Dict[str, List[str]] = {}
         for unit, u in units.items():
-            if not (np.isfinite(u["gate"]["median"]) and np.isfinite(u["gate"]["ci_upper"])):
+            vals = [u["vs_exact"]["median"], u["vs_exact"]["ci_upper"], u["vs_hier"]["median"], u["vs_hier"]["ci_upper"]]
+            if not all(np.isfinite(v) for v in vals):
                 raise fc.StepFailed(f"{unit}: the pooled statistic is not finite; no verdict is read from it")
-            rows.append({"unit": unit, "median_ratio_vs_hier": u["gate"]["median"],
-                         "ci_upper_vs_hier": u["gate"]["ci_upper"]})
+            rows.append({"unit": unit, "median_ratio_vs_exact": u["vs_exact"]["median"],
+                         "ci_upper_vs_exact": u["vs_exact"]["ci_upper"], "median_ratio_vs_hier": u["vs_hier"]["median"],
+                         "ci_upper_vs_hier": u["vs_hier"]["ci_upper"]})
+            marks[unit] = Q.unearned_flags(u["reported"]["plus_vs_exact"]["median"], u["vs_exact"]["median"],
+                                           u["reported"]["dist_vs_exact"]["median"])
         result = GATE_SPEC.evaluate(rows, expected=int(ctx.p["expected_units"]))
+        unearned = {k: v for k, v in marks.items() if v}
+        if result.verdict == "PASS" and unearned:
+            text = "; ".join(f"{k}: {' and '.join(v)}" for k, v in unearned.items())
+            result = dataclasses.replace(result, detail=result.detail + f"; PASS UNEARNED ({text})")
         lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "", DECLARED + ".", "",
                  f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail}).", "",
-                 "| tier | meshes | learned / hierarchical CPU (pooled, worst seed) | CI lower | CI upper | A/A | A/A "
-                 "half-width | gate |", "|---|---:|---:|---:|---:|---:|---:|---|"]
+                 "| tier | meshes | learned / exact (pooled, worst seed) | CI upper | learned / hierarchical | CI upper | "
+                 "A/A | A/A half-width | gate |", "|---|---:|---:|---:|---:|---:|---:|---:|---|"]
         for row in rows:
             u = units[row["unit"]]
-            g, c = u["gate"], u["control"]
-            lines.append(f"| {row['unit']} | {len(u['meshes'])} | {_f(g['median'])} | {_f(g['ci_lower'])} | "
-                         f"{_f(g['ci_upper'])} | {_f(c['median'])} | {100.0 * c['half_width']:.3f} % | "
+            c = u["control"]
+            lines.append(f"| {row['unit']} | {len(u['meshes'])} | {_f(u['vs_exact']['median'])} | "
+                         f"{_f(u['vs_exact']['ci_upper'])} | {_f(u['vs_hier']['median'])} | "
+                         f"{_f(u['vs_hier']['ci_upper'])} | {_f(c['median'])} | {100.0 * c['half_width']:.3f} % | "
                          f"{'pass' if GATE_SPEC.unit_passes(row) else 'fail'} |")
-        lines += ["", f"CI: 95 % percentile bootstrap, the shared cap direction ids resampled jointly across the tier's "
+        lines += ["", f"CI: 95 % percentile bootstrap, the shared direction indices resampled jointly across the tier's "
                   f"meshes ({BAR.CI_RESAMPLES} resamples, seed {BAR.CI_SEED}). Order seed {CFG['order_seed']}, "
                   f"{CFG['walks']} walks per sample, {CFG['warmup']} warm-up and {ctx.p['repeats']} timed rounds.", "",
-                  "## Per tier, reported with the gate", "",
-                  "| tier | exact early stop / hierarchical |", "|---|---:|"]
+                  "## Per tier, reported with the gate (never gated)", "",
+                  "| tier | exact early stop / hierarchical | learned + inference / exact | distance rule / exact | marks |",
+                  "|---|---:|---:|---:|---|"]
         for unit, u in units.items():
-            lines.append(f"| {unit} | {_f(u['reported']['exact_vs_hier']['median'])} |")
-        lines += ["", "## Per mesh (reported, never gated)", "",
-                  "| mesh | tier | triangles | hierarchical CPU ns per view | box tests hier | box tests learned (mean) | "
-                  "extra kept groups (mean) | ONNX ms per view (mean) |", "|---|---|---:|---:|---:|---:|---:|---:|"]
+            mark = ", ".join(marks[unit]) if marks[unit] else "none"
+            lines.append(f"| {unit} | {_f(u['reported']['exact_vs_hier']['median'])} | "
+                         f"{_f(u['reported']['plus_vs_exact']['median'])} | {_f(u['reported']['dist_vs_exact']['median'])} | "
+                         f"{mark} |")
+        lines += ["", "Marks: 'saving' = the learned walk plus its inference is not faster than the exact early stop; "
+                  "'ablation' = the distance rule is at least as fast as the learned walk. A PASS with a mark is unearned.", "",
+                  "## Per mesh (reported, never gated)", "",
+                  "| mesh | tier | triangles | exact walk tests (share of nodes) | box tests exact | box tests learned (mean) | "
+                  "extra kept groups learned (mean) | extra kept groups learned (per-view max) | extra kept groups "
+                  "distance rule (mean) | distance rule prob accepts (mean) | inside share train / calibration / evaluated | ONNX ms per view (mean) |",
+                  "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|"]
         for m, s in per_mesh.items():
             nets_boxes = float(np.mean(list(s["box_tests_net"].values())))
             nets_extra = float(np.mean(list(s["extra_groups_net"].values())))
+            extra_max = int(max(s["extra_groups_max_net"].values()))
             onnx = float(np.mean(list(s["onnx_ms_per_view"].values())))
-            lines.append(f"| {m} | {s['tier']} | {s['triangles']} | {s['cpu_ns_hier']:.1f} | "
-                         f"{s['box_tests_hier']:.1f} | {nets_boxes:.1f} | {nets_extra:.2f} | {onnx:.4f} |")
+            ins = s["inside_share"]
+            lines.append(f"| {m} | {s['tier']} | {s['triangles']} | {100.0 * s['exact_share_eval']:.1f} % | "
+                         f"{s['box_tests_exact']:.1f} | {nets_boxes:.1f} | {nets_extra:.2f} | {extra_max} | "
+                         f"{s['extra_groups_dist']:.2f} | {s['prob_accepts_dist']:.1f} | {ins['train']:.3f} / {ins['calib']:.3f} / {ins['eval']:.3f} | "
+                         f"{onnx:.4f} |")
         lines += ["", "## What this does not say", "",
                   "- The walk is timed hot: one view's walks repeated back to back, the tree in cache, no other work between.",
                   "- The walk is CPU only; no draw is timed here, so the gain is the test cost, not the frame time.",
                   "- Extra kept groups are overdraw on the learned early stop; they are reported, never gated.",
                   "- The tree is built once per mesh; a moving object needs a new tree or a refit (not measured here).",
+                  "- Inference is timed one view per call on the CPU (ONNX, one thread); the reported line adds it to the walk.",
                   f"- Quick runs use idea 96's quick pair, one seed and {CFG['quick_repeats']} timed rounds, and are "
                   "never a verdict.", ""]
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
         print("\n".join(lines[:8]))
-        return ctx.decide_gate(result, report=report.relative_to(ctx.root).as_posix(), note=DECLARED)
-    return Stage("summary", guarded(fn), "gate_summary.md and the PASS/FAIL decision (GateSpec, one row per tier)")
+        note = DECLARED + ("" if not unearned else " (PASS UNEARNED: " + json.dumps(unearned) + ")")
+        return ctx.decide_gate(result, report=report.relative_to(ctx.root).as_posix(), note=note)
+    return Stage("summary", guarded(fn), "gate_summary.md and the PASS/FAIL decision (GateSpec, one row per tier), with the "
+                                         "unearned marks")
 
 
 PARAMS = Params(

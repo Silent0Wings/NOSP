@@ -1,25 +1,46 @@
 {
- "_comment": "Fixed before any run: .ignore/implementation/plan_tiled_light_lists.md sections 2 to 4 (PROPOSED 2026-11-13; the gate is not yet confirmed by the owner). Idea 96's finished runs (state.json and recorded inputs, check outputs) are read, never re-run; they are pinned here, as are idea 96's code and config. The tool's pin is filled after its build; an empty pin ends the run INCOMPLETE. Every pin below is empty until the main session fills it.",
+ "_comment": "Fixed before any run: .ignore/implementation/plan_tiled_light_lists.md sections 2 to 4 (REDESIGNED 2026-11-13, owner round 51 items 3, 5 and 6; [ambigious] [need revision]). Idea 96's finished runs (state.json, recorded inputs, check outputs) and idea 95's poses and merged meshes are read, never re-run; each is pinned here (mesh_pins, source_runs, pins). Every pin is empty until the main session fills it after the build; an empty pin ends the run INCOMPLETE. Settings are per mesh: the scene (lights, views, network, tau) is drawn around each mesh's own rig centre and extent. Per-view light offsets: light_offset_share times the mesh extent (seeded per set, see run_flow OFFSET_SEEDS); the camera rows are idea 95's poses and idea 96's rows, unchanged.",
  "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
  "tool": "build-variants/x106/bin/nosp_x106_tiled_light_lists.exe",
  "tool_sha256": "",
- "image": {"width": 1024, "height": 1024, "tile": 64},
+ "image": {
+  "width": 1024,
+  "height": 1024,
+  "tile": 64
+ },
  "scene": {
   "seed": 20261106,
-  "centre": [0.0, 0.0, 0.0],
-  "region_radius": 1.0,
-  "view_distances": [2.0, 4.0, 8.0]
+  "light_radius_share": [
+   0.05,
+   0.15
+  ],
+  "region": "per mesh: the largest distance from the rig centre to a vertex of the merged mesh (read from its OBJ)"
  },
  "calibrate_views": 256,
  "train_views": 1024,
- "mlp_hidden": [128, 128],
+ "mlp_hidden": [
+  128,
+  128
+ ],
  "max_pos_weight": 1000.0,
  "learning_rate": 0.001,
  "epochs": 20,
  "batch": 4096,
  "budget": 0.001,
- "seeds": [1337, 2024, 7],
- "quick_seeds": [1337],
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "quick_seeds": [
+  1337
+ ],
+ "ablations": [
+  "const",
+  "dist"
+ ],
+ "kept_share_min": 0.001,
+ "kept_share_max": 0.5,
  "inner": 64,
  "warmup": 5,
  "repeats": 20,
@@ -42,10 +63,33 @@
    "input_pins": {}
   }
  },
+ "mesh_pins": {
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_3/poses.csv": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_1/poses.csv": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_2/poses.csv": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_2.obj": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_3/poses.csv": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_3.obj": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_2/poses.csv": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_2.obj": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T250k_1/poses.csv": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_1.obj": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_3/poses.csv": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_1/poses.csv": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_1.obj": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T500k_2/poses.csv": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/quick/05_costs/quick_pair/poses.csv": "",
+  "playground/_output/95_occlusion_mesh_size_tiers/quick/04_merge/quick_pair.obj": ""
+ },
  "pins": {
   "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "",
   "playground/96_occlusion_size_tiers_all_meshes/scripts/tiers_core.py": "",
   "playground/96_occlusion_size_tiers_all_meshes/configs/all_meshes.json": "",
   "playground/93_pooled_gpu_draw/scripts/pooled_core.py": ""
- }
+ },
+ "light_offset_share": 0.5
 }

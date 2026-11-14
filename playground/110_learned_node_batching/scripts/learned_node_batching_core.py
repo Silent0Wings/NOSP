@@ -1,25 +1,34 @@
 """
-Idea 110 (learned batching of tree nodes per camera region): the gate sentence, its note, its GateSpec, and the pure batching
-rules. Numbers in, numbers out; numpy only, no import of another idea (only the engine's gate_spec, as idea 97's pick_core).
-Plan: .ignore/implementation/plan_learned_node_batching.md, sections 2, 3.1 and 3.2.
+Idea 110 (learned batching of tree nodes per camera region), second redesign: the gate sentence, its GateSpec, and the pure
+rules. Numbers in, numbers out; numpy only, no import of another idea (only the engine's gate_spec).
+Plan: .ignore/implementation/plan_learned_node_batching.md, sections 2, 3.1 to 3.3.
 
-    GATE, DECLARED, GATE_SPEC   the proposed gate sentence (plan section 2, verbatim), its note and its GateSpec (one row per tier)
-    split_materials             synthetic, seeded material id per group: a batch never mixes materials (plan 3.1)
-    parents, depths             tree helpers over idea 100's arrays (left, right: -1 for a leaf; ids breadth-first)
-    ancestors_at_depth          per group, the node at the fixed depth (the fixed-depth baseline, plan 3.2)
-    visible_counts              per pose and node, the visible groups under the node
-    cut_labels                  per pose and node, the training target: the highest node holding at most max_batch groups
-    learned_cover               per pose and group, the stop node the learned walk draws the group under (plan 3.2)
-    batch_ids                   per pose and group, the dense draw batch id per (cover node, material), -1 when hidden
-    draw_calls                  per pose, the number of draw batches
-    rows_complete               problems with a timing file's (view, arm) rows: a missing or repeated pair
-    direction_sums              per direction, the sum of the per-view times over that direction's views
+A cut is a boolean mask over the tree's nodes: the stop nodes. A stop node draws, for each material, EVERY group under it with
+that material (hidden groups too: the wasted triangles of a coarse batch), one draw call per (stop node, material) that has a
+visible group. Modelled cost of a draw = RHO (triangles of one draw call) + its triangles. Everything below follows from that.
+
+    GATE, DECLARED, GATE_SPEC       the redesigned gate sentence (plan section 2), its note and GateSpec (one row per tier)
+    split_materials                 synthetic, seeded material id per group (plan 3.1)
+    parents, depths                 tree helpers (left, right: -1 for a leaf; ids breadth-first)
+    tree_arrays                     per node: its member groups, the triangles per (node, material), leaves, parents, depths
+    node_counts                     per pose, node and material: the visible groups under it (chunked)
+    stop_cost                       per pose and node: the modelled cost of stopping there (sum over its visible materials)
+    optimal_cut                     per pose: the cut the modelled cost picks (the training labels, plan 3.2)
+    fixed_cut                       the constant cut of one depth (depth 0 = root; deep = leaves)
+    walk_cut                        the learned cut: the topmost node with prob >= tau (leaves always stop)
+    cut_stats                       per pose and cut: draw calls, drawn triangles, visible triangles, modelled cost
+    cut_costs                       per pose and constant-cut mask: the modelled cost (the best fixed depth on training views)
+    draw_stream                     per pose: the draws of a cut (node, material, member groups), int32 stream for the tool
+    degenerate_reasons              why a learned network must end BLOCKED (owner round 51 item 3; re-audit S2-4)
+    resident_gb                     the GPU memory of one view's uploaded arm meshes
+    rows_complete                   problems with a timing file's (view, arm) rows
+    direction_sums                  per direction, the sum of the per-view values over that direction's views
 """
 from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Any, Iterable, List, Sequence, Tuple
+from typing import Any, Dict, Iterable, List, Sequence, Tuple
 
 import numpy as np
 
@@ -29,23 +38,42 @@ if str(_SHARED) not in sys.path:
 
 from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
 
-# The sentence of plan section 2, verbatim (one string, split across literals only for line length). PROPOSED: the owner
-# confirms or changes it by multiple choice before any run.
+# The sentence of plan section 2, verbatim (one string, split across literals only for line length). REDESIGNED 2026-11-13,
+# second redesign (coordinator's re-audit): tagged [ambigious] [need revision]; the owner reads it before the run.
 GATE = ("for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out far cap "
-        "views (cap_holdout at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: the median over the tier's "
-        "meshes of the pooled GPU time on the RTX 3080 of the visible groups drawn in the batches of the learned cut (one draw "
-        "call per batch; the batches are the stop nodes of the walk on the network's per-node batch probabilities from the "
-        "camera position, split by synthetic material) / the pooled GPU time of the same visible groups drawn in fixed-depth "
-        "batches (one draw call per tree node at depth 6 and material) < 1, and the upper end of its 95 % bootstrap CI over "
-        "whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a "
-        "pooled A/A control (the fixed-depth batches timed twice, from two separate uploads) must have a CI half-width of at "
-        "most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is "
-        "not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. Image quality and correctness are reported only.")
-DECLARED = "PROPOSED 2026-11-13, not yet confirmed by the owner (plan_learned_node_batching.md section 2)"
+        "views (cap_holdout) of those distance shells among 2, 4 and 8 on which, on the training views and before any training, "
+        "the modelled cost of the optimal cut is below that of the root cut (the shells are recorded per mesh), taking each "
+        "mesh's worst of 3 seeds: the median over the tier's meshes of the pooled frame cost on the RTX 3080 of the learned "
+        "cut's draws / the pooled frame cost of the best fixed depth's draws < 1, and the upper end of its 95 % bootstrap CI "
+        "over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. A draw is one "
+        "draw call of one tree node (or leaf) and one synthetic material, and it draws every group under that node with that "
+        "material, hidden groups included. The learned cut is the topmost node of the walk on the network's per-node keep "
+        "probabilities (threshold 0.5) from the camera position. The cost of a draw is fitted per mesh on a few training views: "
+        "the measured pass time is fitted as a draws + b triangles, and a call costs a / b triangles. The best fixed depth is "
+        "the one of d-1, d and d+1 (d the depth of least fitted cost on the training views) with the least measured frame cost "
+        "on the calibration views. The frame cost of a view, per pass, is the larger of its CPU submission time and its GPU time "
+        "(the bound of an overlapped frame). Per tier, a pooled A/A control (the best fixed depth's draws timed twice, from two "
+        "separate uploads) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier "
+        "has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. If no "
+        "shell qualifies on a mesh, the run ends INCOMPLETE, recorded BLOCKED: no shell where a cut beats the root. A learned "
+        "network whose output is the same on every view, that keeps or drops every node on every view, or whose cut is one "
+        "constant depth's cut on every view ends the run INCOMPLETE, recorded BLOCKED, never PASS. A PASS is recorded as "
+        "unearned, not as a verdict, if the best fixed depth is depth 0, or if the depth-0 cut (measured) or the leaf cut "
+        "(modelled) is at least as fast as the worst seed of the learned cut on a tier. Depth 0 and the leaf cut are reported "
+        "ablations. Hole shares, image quality and correctness are reported only.")
+DECLARED = ("REDESIGNED 2026-11-13, owner round 51 item 5, third redesign after the coordinator's second re-audit; [ambigious] "
+            "[need revision]: not yet confirmed by the owner (plan_learned_node_batching.md section 2)")
 
 UNITS_EXPECTED = 3
 MATERIALS_DEFAULT = 4
-MAX_BATCH_DEFAULT = 64
+CHUNK = 256         # poses per chunk in the per-pose tables (memory bound)
+DEGENERATE_SPREAD = 1e-6
+
+DRAW_COLUMNS: Tuple[str, ...] = ("view", "arm", "kept_triangles", "draw_calls", "median_ns", "min_ns", "cpu_ns_median")
+ROOT_ARM = "depth0"   # ablation: the root cut, every material of the root (reported; timed)
+LEAF_ARM = "leaves"   # ablation: one draw per visible group (reported; modelled only, too many draws to time)
+FIXED_ARM = "fixed"   # the gated baseline: the best fixed depth of the training views
+FIXED_B_ARM = "fixed_b"
 
 GATE_SPEC = GateSpec(
     quantifier="every", unit="tier",
@@ -53,27 +81,17 @@ GATE_SPEC = GateSpec(
     quantifier_phrase="for every size tier",
     min_units=UNITS_EXPECTED,
     model_scored=True,
-    baseline="the same visible groups drawn in fixed-depth batches (one draw per tree node at depth 6 and material), timed "
-             "in the same rounds on the same cap views",
+    baseline="the best fixed depth per mesh (fitted cost on the training views, measured among d-1, d, d+1 on the calibration "
+             "views), its draws timed in the same rounds on the same cap views of the qualifying shells; frame cost = "
+             "max(CPU submission, GPU) per pass",
     notes="one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed "
-          "pooled ratio (learned-cut batches) / (fixed-depth batches), with a percentile CI from resampling the shared cap "
-          "direction ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A "
-          "control (fixed_b / fixed, the same statistic) is read before the gate; the draw calls, the ONNX inference time per "
-          "view and the image quality are reported, never gated")
+          "pooled ratio (learned cut) / (best fixed depth), with a percentile CI from resampling the shared cap direction ids "
+          "jointly across the tier's meshes (10000, seed 20261109); the tier's pooled A/A control (fixed_b / fixed) is read "
+          "before the gate; the depth-0 ablation (measured), the leaf ablation (modelled), the draw calls, the wasted "
+          "triangles, the network inference time and the hole shares are reported, never gated")
 
 
-# -- synthetic content (plan 3.1) ---------------------------------------------------------------------------------------
-
-def split_materials(groups: int, count: int, seed: int) -> np.ndarray:
-    """(G,) int64: a material id in 0..count-1 per group, drawn from numpy's default_rng(seed). Deterministic; ValueError
-    for no group or no material."""
-    if int(groups) < 1 or int(count) < 1:
-        raise ValueError(f"groups and count must be at least 1, got {groups} and {count}")
-    rng = np.random.default_rng(int(seed))
-    return rng.integers(0, int(count), size=int(groups), dtype=np.int64)
-
-
-# -- tree helpers (plan 3.2) --------------------------------------------------------------------------------------------
+# -- tree ----------------------------------------------------------------------------------------------------------------
 
 def _arrays(left: Any, right: Any, group: Any) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     l = np.asarray(left, np.int64).reshape(-1)
@@ -115,108 +133,227 @@ def depths(left: Any, right: Any) -> np.ndarray:
     return dep
 
 
-def ancestors_at_depth(left: Any, right: Any, group: Any, depth: int) -> np.ndarray:
-    """(G,) int64: per group, the node on its root path at `depth`, or the leaf itself when the leaf is shallower. This is the
-    fixed-depth baseline's node of each group. ValueError for a negative depth."""
+class Tree:
+    """The tree arrays every rule needs, computed once per mesh: parents, depths, members per node, triangles per (node,
+    material), and the leaf order. `material` is (G,) ints, `triangles` (G,) ints."""
+
+    def __init__(self, left: Any, right: Any, group: Any, material: Any, triangles: Any):
+        self.l, self.r, self.g = _arrays(left, right, group)
+        self.n = int(self.l.size)
+        self.par = parents(left, right)
+        self.dep = depths(left, right)
+        self.leaves = np.flatnonzero(self.l < 0)
+        self.groups = int(self.leaves.size)
+        self.mat = np.asarray(material, np.int64).reshape(-1)
+        self.tris = np.asarray(triangles, np.int64).reshape(-1)
+        if self.mat.shape[0] != self.groups or self.tris.shape[0] != self.groups:
+            raise ValueError("material and triangles must hold one entry per group")
+        if (self.mat < 0).any():
+            raise ValueError("a material id is negative")
+        self.m = int(self.mat.max()) + 1
+        gl = self.g[self.leaves]
+        # members: the groups under each node (sorted), built bottom-up
+        members: List[np.ndarray] = [np.empty(0, np.int64)] * self.n
+        for k in range(self.n - 1, -1, -1):
+            members[k] = np.array([self.g[k]], np.int64) if self.l[k] < 0 else \
+                np.sort(np.concatenate([members[int(self.l[k])], members[int(self.r[k])]]))
+        self.members = members
+        # triangles per (node, material)
+        t = np.zeros((self.n, self.m), np.int64)
+        t[self.leaves, self.mat[gl]] = self.tris[gl]
+        for k in range(self.n - 1, -1, -1):
+            if self.l[k] >= 0:
+                t[k] = t[int(self.l[k])] + t[int(self.r[k])]
+        self.T = t
+        self.max_depth = int(self.dep.max())
+
+    def counts(self, vis: np.ndarray) -> np.ndarray:
+        """(V, N, M) int32: per pose, node and material, the visible groups under the node."""
+        vis = np.asarray(vis, bool)
+        if vis.ndim != 2 or vis.shape[1] != self.groups:
+            raise ValueError(f"visible must be (V, {self.groups}), got {vis.shape}")
+        c = np.zeros((vis.shape[0], self.n, self.m), np.int32)
+        gl = self.g[self.leaves]
+        c[:, self.leaves, self.mat[gl]] = vis[:, gl]
+        for k in range(self.n - 1, -1, -1):
+            if self.l[k] >= 0:
+                c[:, k] = c[:, int(self.l[k])] + c[:, int(self.r[k])]
+        return c
+
+
+def _chunks(total: int):
+    for a in range(0, total, CHUNK):
+        yield slice(a, min(total, a + CHUNK))
+
+
+def stop_cost(cnt: np.ndarray, tree: Tree, rho: float) -> np.ndarray:
+    """(V, N) float: the modelled cost of stopping at each node: for each material with a visible group under the node, one
+    draw of rho triangles plus the node's triangles of that material (hidden groups included)."""
+    occ = cnt > 0
+    return (occ * (float(rho) + tree.T[None, :, :])).sum(axis=2).astype(np.float64)
+
+
+def fixed_cut(tree: Tree, depth: int) -> np.ndarray:
+    """(N,) bool: the constant cut of one depth: the nodes at that depth and the leaves above it. Depth 0 is the root; a depth
+    past the deepest leaf is the leaf cut. ValueError for a negative depth."""
     if int(depth) < 0:
         raise ValueError("depth must not be negative")
-    l, r, g = _arrays(left, right, group)
-    par = parents(left, right)
-    dep = depths(left, right)
-    leaves = np.flatnonzero(l < 0)
-    out = np.full(leaves.size, -1, np.int64)
-    for leaf in leaves:
-        node = int(leaf)
-        while dep[node] > int(depth) and par[node] >= 0:
-            node = int(par[node])
-        out[int(g[leaf])] = node
+    d = int(depth)
+    return (tree.dep == d) | ((tree.l < 0) & (tree.dep < d))
+
+
+def optimal_cut(visible: Any, tree: Tree, rho: float) -> np.ndarray:
+    """(V, N) bool, the training labels: per pose, the cut of least modelled cost. Bottom-up, a node stops (one draw per visible
+    material of its subtree, all its triangles) or splits (its children's best); the topmost chosen stop nodes form the cut.
+    A node with no visible group is never in the cut."""
+    vis = np.asarray(visible, bool)
+    out = np.zeros((vis.shape[0], tree.n), bool)
+    for sl in _chunks(vis.shape[0]):
+        cnt = tree.counts(vis[sl])
+        sc = stop_cost(cnt, tree, rho)
+        any_vis = cnt.sum(axis=2) > 0
+        best = np.zeros(sc.shape, np.float64)
+        chosen = np.zeros(sc.shape, bool)
+        for k in range(tree.n - 1, -1, -1):
+            if tree.l[k] < 0:
+                best[:, k] = sc[:, k]
+                chosen[:, k] = any_vis[:, k]
+                continue
+            split = best[:, int(tree.l[k])] + best[:, int(tree.r[k])]
+            take = sc[:, k] <= split
+            best[:, k] = np.where(take, sc[:, k], split)
+            chosen[:, k] = take & any_vis[:, k]
+        reach = np.zeros(sc.shape, bool)
+        reach[:, 0] = True
+        cut = np.zeros(sc.shape, bool)
+        for k in range(tree.n):
+            cut[:, k] = reach[:, k] & chosen[:, k]
+            if tree.l[k] >= 0:
+                nxt = reach[:, k] & ~chosen[:, k]
+                reach[:, int(tree.l[k])] = nxt
+                reach[:, int(tree.r[k])] = nxt
+        out[sl] = cut
     return out
 
 
-def visible_counts(visible: Any, left: Any, right: Any, group: Any) -> np.ndarray:
-    """(V, N) int64: per pose and node, the number of visible groups under the node. `visible` is (V, G) bool."""
-    l, r, g = _arrays(left, right, group)
-    vis = np.asarray(visible, bool)
-    if vis.ndim != 2 or vis.shape[1] != int(np.count_nonzero(l < 0)):
-        raise ValueError(f"visible must be (V, {int(np.count_nonzero(l < 0))}), got {vis.shape}")
-    cnt = np.zeros((vis.shape[0], l.size), np.int64)
-    for k in range(l.size - 1, -1, -1):  # children have larger ids: one reverse pass
-        if l[k] < 0:
-            cnt[:, k] = vis[:, int(g[k])]
-        else:
-            cnt[:, k] = cnt[:, int(l[k])] + cnt[:, int(r[k])]
-    return cnt
-
-
-def cut_labels(visible: Any, left: Any, right: Any, group: Any, max_batch: int) -> np.ndarray:
-    """(V, N) bool, the training target: node k is a cut node when it holds 1 to max_batch visible groups and its parent holds
-    more (the root's parent counts as more). The cut nodes cover each visible group exactly once. ValueError for max_batch < 1."""
-    if int(max_batch) < 1:
-        raise ValueError("max_batch must be at least 1")
-    cnt = visible_counts(visible, left, right, group)
-    par = parents(left, right)
-    limit = int(max_batch)
-    parent_cnt = np.where((par >= 0)[None, :], cnt[:, np.maximum(par, 0)], limit + 1)
-    return (cnt >= 1) & (cnt <= limit) & (parent_cnt > limit)
-
-
-def learned_cover(batch_prob: Any, tau: float, left: Any, right: Any, group: Any) -> np.ndarray:
-    """(V, G) int64: per pose and group, the stop node the walk draws the group under. The walk starts at the root: a node with
-    batch_prob >= tau stops it and covers its subtree; a leaf always stops. The topmost stop on a group's root path wins.
-    batch_prob is (V, N) float. ValueError for a shape mismatch or a non-finite probability."""
+def walk_cut(batch_prob: Any, tau: float, tree: Tree) -> np.ndarray:
+    """(V, N) bool: the learned cut. A node with prob >= tau is a stop node (leaves always are); the cut is the stop nodes with
+    no stop ancestor. ValueError for a shape mismatch or a non-finite probability."""
     p = np.asarray(batch_prob, np.float64)
-    l, r, g = _arrays(left, right, group)
-    n = int(l.size)
-    if p.ndim != 2 or p.shape[1] != n:
-        raise ValueError(f"batch_prob must be (V, {n}), got {p.shape}")
+    if p.ndim != 2 or p.shape[1] != tree.n:
+        raise ValueError(f"batch_prob must be (V, {tree.n}), got {p.shape}")
     if not np.isfinite(p).all():
         raise ValueError("a batch probability is not finite")
-    par = parents(left, right)
-    leaf = l < 0
-    stop = (p >= float(tau)) | leaf[None, :]
-    anc = np.full(p.shape, -1, np.int64)
-    for k in range(n):
-        base = anc[:, par[k]] if par[k] >= 0 else np.full(p.shape[0], -1, np.int64)
-        anc[:, k] = np.where(base >= 0, base, np.where(stop[:, k], k, -1))
-    leaves = np.flatnonzero(leaf)
-    cover = np.full((p.shape[0], leaves.size), -1, np.int64)
-    cover[:, g[leaves]] = anc[:, leaves]
-    if (cover < 0).any():
-        raise ValueError("a group has no stop node")
-    return cover
+    stop = (p >= float(tau)) | (tree.l < 0)[None, :]
+    below = np.zeros(p.shape, bool)  # a stop strictly above this node
+    for k in range(tree.n):
+        if tree.par[k] >= 0:
+            pk = int(tree.par[k])
+            below[:, k] = below[:, pk] | stop[:, pk]
+    return stop & ~below
 
 
-def batch_ids(visible: Any, cover: Any, material: Any) -> np.ndarray:
-    """(V, G) int32: per pose, the dense draw batch id of each visible group, one id per distinct (cover node, material) pair
-    in sorted key order; -1 for a hidden group. ValueError for shape mismatches, a negative material or a visible group
-    without a cover node."""
+def cut_stats(visible: Any, tree: Tree, cut: Any, rho: float) -> Dict[str, np.ndarray]:
+    """Per pose, for one cut (V, N): draw calls, drawn triangles (hidden included), visible triangles and the modelled cost."""
     vis = np.asarray(visible, bool)
-    cov = np.asarray(cover, np.int64)
-    mat = np.asarray(material, np.int64).reshape(-1)
-    if vis.ndim != 2 or vis.shape != cov.shape or mat.shape[0] != vis.shape[1]:
-        raise ValueError(f"visible {vis.shape}, cover {cov.shape} and material {mat.shape} must agree")
-    if (mat < 0).any():
-        raise ValueError("a material id is negative")
-    m = int(mat.max()) + 1 if mat.size else 1
-    out = np.full(vis.shape, -1, np.int32)
-    for v in range(vis.shape[0]):
-        idx = np.flatnonzero(vis[v])
-        if idx.size == 0:
-            continue
-        if (cov[v, idx] < 0).any():
-            raise ValueError(f"pose {v}: a visible group has no batch node")
-        key = cov[v, idx] * m + mat[idx]
-        _, inv = np.unique(key, return_inverse=True)
-        out[v, idx] = np.asarray(inv, np.int64).reshape(-1).astype(np.int32)
+    cut = np.asarray(cut, bool)
+    if cut.shape != (vis.shape[0], tree.n):
+        raise ValueError(f"cut must be ({vis.shape[0]}, {tree.n}), got {cut.shape}")
+    draws, drawn, cost = [], [], []
+    for sl in _chunks(vis.shape[0]):
+        cnt = tree.counts(vis[sl])
+        occ = (cnt > 0) & cut[sl][:, :, None]
+        draws.append(occ.sum(axis=(1, 2)).astype(np.int64))
+        drawn.append((occ * tree.T[None]).sum(axis=(1, 2)).astype(np.int64))
+        cost.append((stop_cost(cnt, tree, rho) * cut[sl]).sum(axis=1))
+    visible_tris = vis.astype(np.int64) @ tree.tris
+    return {"draws": np.concatenate(draws), "drawn_tris": np.concatenate(drawn), "visible_tris": visible_tris,
+            "cost": np.concatenate(cost)}
+
+
+def cut_costs(visible: Any, tree: Tree, masks: Any, rho: float) -> np.ndarray:
+    """(V, K) float: per pose, the modelled cost of each constant cut mask (K, N). Used to choose the best fixed depth."""
+    vis = np.asarray(visible, bool)
+    mk = np.asarray(masks, np.float64)
+    if mk.ndim != 2 or mk.shape[1] != tree.n:
+        raise ValueError(f"masks must be (K, {tree.n})")
+    out = np.zeros((vis.shape[0], mk.shape[0]), np.float64)
+    for sl in _chunks(vis.shape[0]):
+        out[sl] = stop_cost(tree.counts(vis[sl]), tree, rho) @ mk.T
     return out
 
 
-def draw_calls(ids: Any) -> np.ndarray:
-    """(V,) int64: per pose, the number of distinct batch ids, i.e. the draw calls of that pose."""
-    a = np.asarray(ids, np.int64)
-    if a.ndim != 2:
-        raise ValueError(f"ids must be (V, G), got {a.shape}")
-    return np.array([np.unique(row[row >= 0]).size for row in a], np.int64)
+def best_fixed_depth(visible: Any, tree: Tree, rho: float, depth_max: int) -> Tuple[int, np.ndarray]:
+    """The depth in 0..depth_max whose constant cut has the least total modelled cost over the given (training) poses, and the
+    per-depth totals. A tie takes the shallower depth."""
+    depth_list = list(range(0, int(depth_max) + 1))
+    masks = np.stack([fixed_cut(tree, d) for d in depth_list])
+    totals = cut_costs(visible, tree, masks, rho).sum(axis=0)
+    return int(depth_list[int(np.argmin(totals))]), totals
+
+
+def draw_stream(visible: Any, tree: Tree, cut: Any) -> np.ndarray:
+    """int32 stream for the tool, one view after another: ndraws, then for each draw its count and its member groups. A draw is
+    one (stop node, material) with a visible group under it, and it lists every group of that material under the node."""
+    vis = np.asarray(visible, bool)
+    cut = np.asarray(cut, bool)
+    out: List[np.ndarray] = []
+    for sl in _chunks(vis.shape[0]):
+        cnt = tree.counts(vis[sl])
+        occ = cnt > 0
+        for i in range(cnt.shape[0]):
+            draws: List[np.ndarray] = []
+            for k in np.flatnonzero(cut[sl][i]):
+                for m in np.flatnonzero(occ[i, k]):
+                    mem = tree.members[int(k)]
+                    draws.append(mem[tree.mat[mem] == m])
+            out.append(np.array([len(draws)], np.int32))
+            for mem in draws:
+                out.append(np.array([mem.size], np.int32))
+                out.append(mem.astype(np.int32))
+    return np.concatenate(out) if out else np.zeros(0, np.int32)
+
+
+def split_materials(groups: int, count: int, seed: int) -> np.ndarray:
+    """(G,) int64: a material id in 0..count-1 per group, drawn from numpy's default_rng(seed). Deterministic; ValueError for
+    no group or no material."""
+    if int(groups) < 1 or int(count) < 1:
+        raise ValueError(f"groups and count must be at least 1, got {groups} and {count}")
+    rng = np.random.default_rng(int(seed))
+    return rng.integers(0, int(count), size=int(groups), dtype=np.int64)
+
+
+# -- the guard (owner round 51 item 3; re-audit S2-4) ----------------------------------------------------------------------
+
+def degenerate_reasons(prob: Any, tau: float, learned_cut: Any, fixed_cut_mask: Any,
+                       constant_masks: Dict[int, Any]) -> List[str]:
+    """Why the learned network made no decision on one mesh and seed. Empty when it decided something. The output is the same
+    on every view; it keeps every node or drops every node on every view; its cut equals the best fixed depth's cut on every
+    view; or its cut equals one constant depth's cut on every view."""
+    p = np.asarray(prob, np.float64)
+    if p.ndim != 2 or p.shape[0] < 1:
+        raise ValueError(f"prob must be (V, N) with at least one view, got {p.shape}")
+    reasons: List[str] = []
+    if p.shape[0] > 1 and float(np.ptp(p, axis=0).max()) <= DEGENERATE_SPREAD:
+        reasons.append("the output is the same on every view")
+    if (p >= float(tau)).all():
+        reasons.append("it keeps every node on every view (the root cut)")
+    if (p < float(tau)).all():
+        reasons.append("it drops every node on every view (the leaf cut)")
+    cut = np.asarray(learned_cut, bool)
+    V = cut.shape[0]
+    if np.array_equal(cut, np.broadcast_to(np.asarray(fixed_cut_mask, bool), cut.shape)):
+        reasons.append("its cut is the best fixed depth's cut on every view")
+    for d, mask in sorted(constant_masks.items()):
+        if np.array_equal(cut, np.broadcast_to(np.asarray(mask, bool), (V, cut.shape[1]))):
+            reasons.append(f"its cut is the constant depth-{int(d)} cut on every view")
+            break
+    return reasons
+
+
+def resident_gb(triangles: int, arms: int, bytes_per_triangle: int) -> float:
+    """GPU memory, in GB, of the uploaded arm meshes of one view: one upload per arm, every draw's triangles."""
+    return float(int(arms) * int(triangles) * int(bytes_per_triangle)) / float(1024 ** 3)
 
 
 # -- checks and sums ----------------------------------------------------------------------------------------------------
@@ -252,3 +389,54 @@ def direction_sums(per_view: Any, directions: Any, direction_ids: Any) -> np.nda
     if (idx >= ids.size).any() or not np.array_equal(ids[np.minimum(idx, ids.size - 1)], d):
         raise ValueError("a view's direction is not in direction_ids")
     return np.bincount(idx, weights=x, minlength=ids.size).astype(np.float64)
+
+
+def net_arm(seed: Any) -> str:
+    """The arm name of the learned cut of one training seed."""
+    return f"learned_seed{int(seed)}"
+
+
+# -- calibration and shells (third redesign) -----------------------------------------------------------------------------
+
+def fit_cost(draws: Any, tris: Any, time_ns: Any) -> Tuple[float, float, float]:
+    """Least squares of time = a * draws + b * triangles (no intercept) over the (view, depth) rows of a calibration. Returns
+    (a, b, R^2). ValueError for fewer than three rows or a non-finite row."""
+    x = np.column_stack([np.asarray(draws, np.float64).reshape(-1), np.asarray(tris, np.float64).reshape(-1)])
+    y = np.asarray(time_ns, np.float64).reshape(-1)
+    if x.shape[0] < 3 or y.size != x.shape[0]:
+        raise ValueError("a fit needs at least three rows of one length")
+    if not (np.isfinite(x).all() and np.isfinite(y).all()):
+        raise ValueError("a calibration row is not finite")
+    coef = np.linalg.lstsq(x, y, rcond=None)[0]
+    res = float(((y - x @ coef) ** 2).sum())
+    tot = float(((y - y.mean()) ** 2).sum())
+    return float(coef[0]), float(coef[1]), (1.0 - res / tot) if tot > 0 else 0.0
+
+
+def shell_index(positions: Any, rig_centre: Any, distances: Any) -> np.ndarray:
+    """(V,) int: per pose, the distance shell (index into `distances`) whose radius is nearest to the camera's distance from the
+    rig centre."""
+    pos = np.asarray(positions, np.float64).reshape(-1, 3)
+    rig = np.asarray(rig_centre, np.float64).reshape(3)
+    d = np.asarray(distances, np.float64).reshape(-1)
+    r = np.linalg.norm(pos - rig, axis=1)
+    return np.argmin(np.abs(r[:, None] - d[None, :]), axis=1).astype(np.int64)
+
+
+def shell_totals(visible: Any, tree: Tree, shells: Any, far: Sequence[int], rho: float) -> Dict[int, Dict[str, Any]]:
+    """Per far shell: the number of training views, their total fitted cost of the root cut and of the optimal cut, and whether
+    the optimal cut is cheaper (qualifies). A shell with no view does not qualify."""
+    vis = np.asarray(visible, bool)
+    sh = np.asarray(shells, np.int64).reshape(-1)
+    root = fixed_cut(tree, 0)
+    out: Dict[int, Dict[str, Any]] = {}
+    for s in far:
+        m = sh == int(s)
+        n = int(m.sum())
+        if n == 0:
+            out[int(s)] = {"views": 0, "root": 0.0, "oracle": 0.0, "qualifies": False}
+            continue
+        root_cost = float(cut_stats(vis[m], tree, np.broadcast_to(root, (n, tree.n)), rho)["cost"].sum())
+        oracle_cost = float(cut_stats(vis[m], tree, optimal_cut(vis[m], tree, rho), rho)["cost"].sum())
+        out[int(s)] = {"views": n, "root": root_cost, "oracle": oracle_cost, "qualifies": bool(oracle_cost < root_cost)}
+    return out

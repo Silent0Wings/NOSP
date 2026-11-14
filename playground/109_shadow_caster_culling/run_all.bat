@@ -5,8 +5,9 @@ rem against the exact light-frustum culled groups, per size tier.
 rem   run_all.bat               full run: idea 96's 9 merged meshes, the shadow pass timed per light pose, one gate row per tier
 rem   run_all.bat --quick       smoke run: idea 96's quick pair, one seed, 3 timed rounds, wiring only, never a verdict
 rem   run_all.bat --list        list the stages
-rem Needs idea 96's finished inputs (pinned), idea 109's tool (cpp/build_tool.bat, pinned), the trained networks (pinned,
-rem TODO(main session)), the RTX 3080 laptop on AC power. The gate is PROPOSED: no full run before the owner confirms it.
+rem Needs idea 96's finished inputs (pinned), idea 109's tool (cpp/build_tool.bat, pinned), the RTX 3080 laptop on AC power.
+rem The networks are trained by the train stage (idea 100's trainer). The gate is REDESIGNED 2026-11-13 [ambigious] [need
+rem revision]: no full run before the owner reads it and a fable re-audit finds no S0 or S1.
 setlocal
 
 call "%~dp0..\_shared\env.bat"

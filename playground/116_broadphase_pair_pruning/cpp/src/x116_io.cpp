@@ -37,12 +37,43 @@ bool ReadRegions(const std::string& path, Regions& out, std::string& error) {
     if (!in) {
         return Fail(error, path, "cannot open");
     }
-    int32_t head[1] = {0};
-    if (!ReadHeader(in, head, 1) || head[0] < 1) {
-        return Fail(error, path, "bad region count");
+    int32_t head[2] = {0, 0};
+    if (!ReadHeader(in, head, 2) || head[0] < 1 || head[1] < 1) {
+        return Fail(error, path, "bad region or node count");
     }
-    if (!ReadArray(in, out.boxes, static_cast<std::size_t>(head[0]))) {
-        return Fail(error, path, "short region data");
+    const int regions = head[0];
+    const std::size_t nodes = static_cast<std::size_t>(head[1]);
+    // The cell boxes follow the arrays; the tool needs only the tree, so they are not read.
+    if (!ReadArray(in, out.left, nodes) || !ReadArray(in, out.right, nodes) || !ReadArray(in, out.region, nodes) ||
+        !ReadArray(in, out.axis, nodes) || !ReadArray(in, out.split, nodes)) {
+        return Fail(error, path, "short tree data");
+    }
+    out.count = regions;
+    // Every region id 0..R-1 once; an inner node (region -1) has a split axis 0..2 and children with larger ids in the file.
+    std::vector<int> seen(static_cast<std::size_t>(regions), 0);
+    for (std::size_t k = 0; k < nodes; ++k) {
+        const int32_t id = out.region[k];
+        if (id < -1 || id >= regions) {
+            return Fail(error, path, "a region id is out of range");
+        }
+        if (id >= 0) {
+            ++seen[static_cast<std::size_t>(id)];
+            continue;
+        }
+        const int64_t l = out.left[k];
+        const int64_t r = out.right[k];
+        const int64_t here = static_cast<int64_t>(k);
+        if (out.axis[k] < 0 || out.axis[k] > 2) {
+            return Fail(error, path, "an inner node has no split axis");
+        }
+        if (l <= here || l >= static_cast<int64_t>(nodes) || r <= here || r >= static_cast<int64_t>(nodes)) {
+            return Fail(error, path, "an inner node has no valid children");
+        }
+    }
+    for (int count : seen) {
+        if (count != 1) {
+            return Fail(error, path, "every region id must appear on exactly one node");
+        }
     }
     return true;
 }

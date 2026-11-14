@@ -1,12 +1,15 @@
 {
- "_comment": "Idea 108 (adaptive froxel resolution per region from the camera position). PROPOSED with the gate in .ignore/implementation/plan_adaptive_froxels.md section 2; nothing here is confirmed by the owner. Empty pins and an empty tool_sha256 end a run INCOMPLETE until the main session fills them after a build and a read of the source run. Idea 96's finished runs are read, never re-run.",
+ "_comment": "Idea 108 (adaptive froxel resolution per region from the camera position), REDESIGNED 2026-11-13 (owner round 51, item 5; [ambigious] [need revision]). The gate is in .ignore/implementation/plan_adaptive_froxels.md section 2 and in scripts/adaptive_froxels_core.py. Nothing here is confirmed by the owner. Empty pins and an empty tool_sha256 end a run INCOMPLETE until the main session fills them after a build and a read of the source runs. Idea 96's and idea 95's finished runs are read, never re-run. The froxel grid, the 10 x 5 screen tiles and the three levels are fixed in the core (plan 3.2) and in the tool's x108_levels.hpp.",
  "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
  "idea100_node_core": "playground/100_occlusion_node_pruning/scripts/node_core.py",
  "tool": "build-variants/x108/bin/nosp_x108_adaptive_froxels.exe",
  "tool_sha256": "",
- "grid": {"base": [160, 90, 64], "level_scale": [0.5, 1.0, 2.0], "depth_slices": 64, "reference_level": 2, "fixed_level": 1},
  "tree_depth": 4,
- "eps": 0.002,
+ "eps": 0.02,
+ "lights": 8,
+ "fog_volumes": 3,
+ "near_fraction": 0.05,
+ "far_factor": 2.0,
  "passes_per_query": 64,
  "warmup": 5,
  "repeats": 20,
@@ -24,15 +27,22 @@
  "aa_ratio_max": 0.0025,
  "renderer_required": "RTX 3080",
  "allow_battery": false,
+ "no_discrete": false,
  "min_free_gb": 5,
  "source_runs": {
   "full": {
    "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
-   "state_sha256": ""
+   "state_sha256": "",
+   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/full",
+   "idea95_state_sha256": "",
+   "group_pins": {}
   },
   "quick": {
    "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
-   "state_sha256": ""
+   "state_sha256": "",
+   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/quick",
+   "idea95_state_sha256": "",
+   "group_pins": {}
   }
  },
  "pins": {

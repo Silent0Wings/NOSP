@@ -12,16 +12,18 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every size tier of idea 95 (T100k, T250k, T500k) where meshes apply, on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8) with their camera orientations from split_orientations, taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the CPU time per view of the frustum walk with the learned early stop (a node whose keep_prob is at least tau_hi is accepted as fully inside without a box test, and a node whose box is fully inside accepts its subtree) / the same pooled sum for the standard hierarchical frustum walk (every reached node's box tested against the six planes) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the hierarchical walk timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, or if a tier has fewer than 3 meshes, the verdict is INCOMPLETE, recorded BLOCKED. Image quality and correctness (extra kept groups, missed kept groups) are reported only.
+> for every size tier of idea 95 (T100k, T250k, T500k) where meshes apply, on idea 96's 9 merged meshes, on 48 of idea 95's measured camera poses per mesh (each kept where the exact early-stop walk tests between 5 % and 80 % of the tree's nodes, drawn with seed 20261121), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the CPU time per view of the frustum walk with the learned early stop (a node whose keep_prob is at least tau_hi is accepted with no box test, and a node whose box is fully inside accepts its subtree) / the same pooled sum for the exact early stop alone (a node whose box is fully inside accepts its subtree) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1; and the same two numbers for the standard hierarchical frustum walk (every reached node's box tested against the six planes) in place of the exact early stop, both < 1. Per tier, a pooled A/A control (the hierarchical walk timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the learned output is degenerate on any mesh and seed (the same on every view, keeps or drops every node, or changes no decision beyond the exact early stop), the verdict is INCOMPLETE, recorded BLOCKED. The distance-rule ablation, the extra kept groups and the missed kept groups are reported only; the learned walk plus its inference per view against the exact early stop is reported beside the gate, and a PASS whose learned walk plus inference is not faster, or whose distance rule is at least as fast as the learned walk, is marked unearned in the summary.
 
 Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 | Criterion | Must be |
 |---|---|
+| `median_ratio_vs_exact` | `< 1` |
+| `ci_upper_vs_exact` | `< 1` |
 | `median_ratio_vs_hier` | `< 1` |
 | `ci_upper_vs_hier` | `< 1` |
 
-Baseline: the standard hierarchical frustum walk over the same tree (every reached node's box tested against the six planes, Ericson 2005 ch. 7), timed on the same views in the same rounds.
+Baseline: the exact early stop alone (a box fully inside the view accepts its subtree) and the standard hierarchical frustum walk (every reached node's box tested against the six planes, Ericson 2005 ch. 7), timed on the same views in the same rounds.
 
 Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
 
@@ -34,24 +36,27 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** PLANNED, implementation only; gate proposed; not built, not run. The gate in `plan_frustum_early_stop.md` section 2 is PROPOSED 2026-11-13 and must be confirmed by the owner before any run.
+**Status:** REDESIGNED 2026-11-13 (owner round 51, item 5), pre-run fixes applied; not built, not run. The gate in `plan_frustum_early_stop.md` section 2 is tagged [ambigious] [need revision] for the owner, and a fable re-audit comes before any run.
 
 Plan: `.ignore/implementation/plan_frustum_early_stop.md`.
 
 ## What it asks
 
-Does a learned early stop on the frustum walk of idea 100's tree cut the CPU time of the view test, against the standard hierarchical frustum walk, on idea 96's 9 merged meshes per size tier (about 100k, 250k and 500k triangles)?
+Does a learned early stop on the frustum walk of idea 100's tree cut the CPU time of the view test beyond the exact early stop, and beyond the standard hierarchical frustum walk, on idea 96's 9 merged meshes per size tier (about 100k, 250k and 500k triangles)? The views are idea 95's measured camera poses where the exact early-stop walk culls a real share of the tree (5 % to 80 % of the nodes tested, chosen before training). The learned walk's own inference is timed one view at a time and reported beside the gate.
 
 ## How
 
-- The tree (idea 100's `node_core.build_tree` over idea 79's groups) is built once per mesh. Its boxes are bounded by each group's triangles, so the walk's tests are conservative.
-- A network (idea 100's `train_node_net`, 3 seeds) maps the camera features and the look direction to one logit per node: fully inside the view or not, on training views from the mesh's own pose shell.
-- The tool (`cpp/`, CPU only) times, per held-out far cap view and arm:
-  - `hier`: the baseline, every reached node's box tested against the six planes;
+- The triangle groups are this idea's own (Morton order of the triangle centroids, 64 triangles per group), read from idea 96's merged OBJ; idea 79's groups have no triangle bounds in their files. The tree is idea 100's `node_core.build_tree` over the group centroids; the boxes are bounded by the triangle vertices, so the walk's tests are conservative.
+- A network (idea 100's `train_node_net`, 3 seeds, 8 frustum features) maps the camera and look direction to one keep probability per node: fully inside the view or not, on seeded training views round the rig. The threshold tau_hi is chosen on separate calibration views.
+- The tool (`cpp/`, CPU only) times, per evaluated pose and arm:
+  - `hier`: the standard walk, every reached node's box tested against the six planes;
   - `hier_b`: the same walk again (the A/A control);
   - `exact`: the exact early stop, a box fully inside the view accepts its subtree;
+  - `dist`: the distance-rule ablation (report only);
   - `net_seedS`: the learned early stop, a node with keep probability at least tau_hi accepts its subtree with no test.
-- The gate is the learned walk's pooled CPU time over the baseline's, per tier, with idea 93's joint whole-direction bootstrap CI.
+- Units: the distance unit is 3 mesh radii (idea 96's shell scale 1), so the training and evaluated shells are small fractions of the scene.
+- The gate is the learned walk's pooled CPU time over the exact early stop's, and over the standard walk's, per tier, with idea 93's joint whole-direction bootstrap CI. The learned walk plus inference against the exact stop is reported beside it; a PASS is marked UNEARNED when that is not faster, or when the distance rule is at least as fast as the learned walk.
+- A network-must-decide guard ends the run BLOCKED (never a verdict) when the learned output is the same on every view, keeps or drops every node, or changes no decision beyond the exact early stop.
 - Correctness is counted and reported, never gated: extra kept groups (overdraw) and missed groups (must be 0 by construction; the flow stops if not).
 
 ## Files
@@ -63,9 +68,9 @@ Does a learned early stop on the frustum walk of idea 100's tree cut the CPU tim
 - `tests/test_frustum_early_stop.py` - the gate, the frustum math, the walk semantics, the threshold, the layouts and the stage list. Pure tests, no binaries.
 - `run_all.bat` - the entry point.
 
-## Gate (PROPOSED, verbatim from the plan)
+## Gate (REDESIGNED 2026-11-13, [ambigious] [need revision], verbatim from the plan)
 
-for every size tier of idea 95 (T100k, T250k, T500k) where meshes apply, on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8) with their camera orientations from split_orientations, taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the CPU time per view of the frustum walk with the learned early stop (a node whose keep_prob is at least tau_hi is accepted as fully inside without a box test, and a node whose box is fully inside accepts its subtree) / the same pooled sum for the standard hierarchical frustum walk (every reached node's box tested against the six planes) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the hierarchical walk timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, or if a tier has fewer than 3 meshes, the verdict is INCOMPLETE, recorded BLOCKED. Image quality and correctness (extra kept groups, missed kept groups) are reported only.
+for every size tier of idea 95 (T100k, T250k, T500k) where meshes apply, on idea 96's 9 merged meshes, on 48 of idea 95's measured camera poses per mesh (each kept where the exact early-stop walk tests between 5 % and 80 % of the tree's nodes, drawn with seed 20261121), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the CPU time per view of the frustum walk with the learned early stop (a node whose keep_prob is at least tau_hi is accepted with no box test, and a node whose box is fully inside accepts its subtree) / the same pooled sum for the exact early stop alone (a node whose box is fully inside accepts its subtree) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1; and the same two numbers for the standard hierarchical frustum walk (every reached node's box tested against the six planes) in place of the exact early stop, both < 1. Per tier, a pooled A/A control (the hierarchical walk timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the learned output is degenerate on any mesh and seed (the same on every view, keeps or drops every node, or changes no decision beyond the exact early stop), the verdict is INCOMPLETE, recorded BLOCKED. The distance-rule ablation, the extra kept groups and the missed kept groups are reported only; the learned walk plus its inference per view against the exact early stop is reported beside the gate, and a PASS whose learned walk plus inference is not faster, or whose distance rule is at least as fast as the learned walk, is marked unearned in the summary.
 
 ## Run
 
@@ -73,14 +78,9 @@ for every size tier of idea 95 (T100k, T250k, T500k) where meshes apply, on idea
     playground\120_frustum_early_stop\run_all.bat --quick
     playground\120_frustum_early_stop\run_all.bat
 
-Nothing here has been built or run. The first run needs the TODO items in `plan_frustum_early_stop.md` section 5 closed.
+Nothing here has been built or run. The first run needs the open items in `plan_frustum_early_stop.md` section 5 closed (pins, the two state digests, `tool_sha256` after the build) and the fable re-audit of the redesign.
 
-## TODO(main session)
+## Open (main session)
 
-- `read_groups` (run_flow.py): idea 79's prepare groups and their triangle bounds from idea 95's `07_prepare/<mesh>/groups.*`.
-- `view_cameras` (run_flow.py): confirm the poses file layout (`05_costs/<mesh>/poses.csv`).
-- `unit_radius` (config): idea 95's unit radius.
-- `train_node_net` (idea 100) asserts 5 features; this idea feeds 8. Generalise the width in idea 100's module or pass it in (not edited here).
-- The tool does not check AC power (idea 97 has `PowerStatusWin`); add it or record the host state.
-- The order rule (seeded shuffle of arms per view and repeat) is this idea's own; confirm it against idea 80's rule.
-- Pins and `tool_sha256` stay empty until each file is read and the tool is built.
+- Pins and the two `state_sha256` values stay empty until each file is read; `tool_sha256` after `cpp/build_tool.bat`.
+- The fable re-audit of the redesign comes before any run; the gate is tagged [ambigious] [need revision] for the owner.

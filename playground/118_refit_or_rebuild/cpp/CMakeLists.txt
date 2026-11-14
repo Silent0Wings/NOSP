@@ -34,7 +34,7 @@ target_compile_definitions(nosp_x118_refit_or_rebuild PRIVATE _CRT_SECURE_NO_WAR
 target_compile_options(nosp_x118_refit_or_rebuild PRIVATE /EHsc /O2 /Ob2 /DNDEBUG /W4 /permissive-)
 target_include_directories(nosp_x118_refit_or_rebuild PRIVATE "${NOSP_ROOT}/src/tools")
 
-# TODO(main session): confirm src/tools/PowerStatusWin.cpp links with kernel32 alone (no other engine symbols) on the first build.
+# PowerStatusWin.cpp needs only kernel32 (GetSystemPowerStatus); no other engine symbol is linked.
 target_link_libraries(nosp_x118_refit_or_rebuild PRIVATE kernel32.lib)
 target_link_options(nosp_x118_refit_or_rebuild PRIVATE /INCREMENTAL:NO /SUBSYSTEM:CONSOLE)
 

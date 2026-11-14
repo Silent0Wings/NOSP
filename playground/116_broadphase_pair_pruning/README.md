@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on held-out body motion (16 test scenes of 100 frames, 512 bodies each, split seed of the test split), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled CPU time per frame of the learned broad phase (per body the region of its centre in the mesh's tree cut, the keep table of the region network at its threshold, then sort-and-sweep over the bodies in kept regions) / the pooled CPU time per frame of sort-and-sweep over all bodies, the same boxes < 1, and the upper end of its 95 % bootstrap CI over whole test scenes (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (sort-and-sweep over all bodies timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the timing host's CPU is not the one named in configs/broadphase_pair_pruning.json, the verdict is INCOMPLETE, recorded BLOCKED. Missed overlapping pairs (correctness) are reported only.
+> for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on held-out body motion (the confirm scenes: 16 fresh scenes of 100 frames, 512 bodies each, split seed 20261119 of the confirm split, at the one hole-budget step chosen on the test scenes, split seed 20261118), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled CPU time per frame of the learned broad phase (per body the region of its centre in the mesh's tree cut, the keep table of the region network at its threshold, then sort-and-sweep over the bodies in kept regions) / the pooled CPU time per frame of sort-and-sweep over all bodies, the same boxes < 1, and the upper end of its 95 % bootstrap CI over whole test scenes (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (sort-and-sweep over all bodies timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the timing host's CPU is not the one named in configs/broadphase_pair_pruning.json, the verdict is INCOMPLETE, recorded BLOCKED. Missed overlapping pairs (correctness) are reported only.
 
 Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
@@ -34,11 +34,11 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** PLANNED, implementation only; gate proposed; not built, not run.
+**Status:** gate DECLARED by the owner; fixed after the pre-run re-audit; not built, not run.
 
-The gate in the plan is PROPOSED by the main session on 2026-11-13 and must be confirmed by the owner (multiple choice) before any build of the tool's data or any run. The card, the verdict and the backlog entry are not written yet; the main session adds them (`doc/ideas/catalog.json`, `.ignore/todo/todo.md`, then the generator).
+The gate in the plan is DECLARED by the owner (round 51, item 1). The card, the verdict and the backlog entry are not written yet; the main session adds them (`doc/ideas/catalog.json`, `.ignore/todo/todo.md`, then the generator).
 
-Plan: `.ignore/implementation/plan_broadphase_pair_pruning.md` (section 2 holds the proposed gate, verbatim here under "Gate").
+Plan: `.ignore/implementation/plan_broadphase_pair_pruning.md` (section 2 holds the declared gate, verbatim here under "Gate").
 
 ## What it asks
 
@@ -46,13 +46,13 @@ Sort-and-sweep, the usual engine broad phase, tests every body against its neigh
 
 ## How
 
-- Idea 96's flow is loaded by path for the meshes and tiers; idea 100's `node_core.py` is loaded by path for `build_tree` (the tree over idea 79's groups, cut at depth 6 into regions).
-- Scenes are `split_motion` (fixed seeds 20261116 to 20261118): bodies pulled towards three drifting attractors, reflected at the mesh's root box.
+- Idea 96's flow is loaded by path for the meshes and tiers. From each mesh only its bounds (the box of idea 79's group centroids) are used. The regions are a k-d partition of the motion space (64 cells, 6 median splits of the train scenes' centres), so every body position falls in exactly one region.
+- Scenes are `split_motion` (fixed seeds 20261116 to 20261118): bodies on damped springs to three drifting attractors (steady state, not constant speed), reflected at the mesh's root box; a sanity check stops the run unless a perfect region oracle keeps under 0.6 of the training bodies.
 - The network is logistic regression in numpy, trained on the train scenes. Its features for frame t come from frames t-1 and t-2 only. The threshold keeps missed overlapping pairs at or below 0.1 % on the calib scenes.
 - `cpp/` builds `build-variants/x116/bin/nosp_x116_broadphase_pair_pruning.exe`: a CPU-only tool (no GPU, no engine library). It times sort-and-sweep over all bodies (`sap`, plus `sap_b` for the A/A control) and the learned pass (region lookup, then sort-and-sweep over the kept bodies), 5 warm-up and 20 timed rounds, with a seeded arm order per round.
 - The gate divides the learned pass's CPU time per frame by sort-and-sweep's, pooled per tier with idea 93's `pooled_core`, and reads the pooled A/A control before it.
 
-## Gate (PROPOSED; from the plan)
+## Gate (DECLARED 2026-11-13; REDESIGNED 2026-11-13 to name the confirm scenes, [ambigious] [need revision]; from the plan)
 
 for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on held-out body motion (16 test scenes of 100 frames, 512 bodies each, split seed of the test split), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled CPU time per frame of the learned broad phase (per body the region of its centre in the mesh's tree cut, the keep table of the region network at its threshold, then sort-and-sweep over the bodies in kept regions) / the pooled CPU time per frame of sort-and-sweep over all bodies, the same boxes < 1, and the upper end of its 95 % bootstrap CI over whole test scenes (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (sort-and-sweep over all bodies timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the timing host's CPU is not the one named in configs/broadphase_pair_pruning.json, the verdict is INCOMPLETE, recorded BLOCKED. Missed overlapping pairs (correctness) are reported only.
 
@@ -73,8 +73,19 @@ Not run. When the owner has confirmed the gate and the main session has built an
     playground\116_broadphase_pair_pruning\run_all.bat --quick
     playground\116_broadphase_pair_pruning\run_all.bat
 
+## Fixes of 2026-11-13 (after the pre-run audit)
+
+- The region of a body is a walk of the k-d partition by plane tests (six compares at most); the regions file holds the axes and split values.
+- Motion: free bodies on weak springs plus resting pairs that stay in contact; the features include the overlap labels of the two previous frames.
+- Third re-audit: the gate names the confirm scenes; the distance rule's threshold is fixed at step 0.
+- The hole budget is a ladder (0.001, 0.003, 0.01); the chosen step is confirmed once on fresh scenes (split `confirm`).
+- The network guard ends the run `BLOCKED: degenerate network` on a constant output, a kept share at least 0.98 or at most 0.02, or no candidate pairs removed.
+- Constant-rate and distance-rule ablations run as arms and are reported, never gated.
+- Timing samples are blocks of 8 passes; the arm order never repeats the previous round's last arm.
+- Also: a reported `sort_only` arm (the sort alone), the distance ablation measured from the nearest overlapping pair, the network's inference time reported, PASS marked unearned when an ablation is at least as fast.
+- Open (declared in plan section 5): both arms sort from the identity order each pass (a cold sort), and every tier times 512 bodies.
+
 ## Open items (main session)
 
-- Group table of idea 79 per mesh (`group_table` in `run_flow.py`, `groups_file` in the config).
 - The laptop's CPU name (`cpu_required`) and the power-state check (the TODO in `cpp/CMakeLists.txt`).
-- Source pins and the tool's sha256; the verdict and the backlog entry.
+- The code pins and the tool's sha256 (empty until the build and review); the owner's decision on the cold sort (plan section 5); the verdict and the backlog entry.

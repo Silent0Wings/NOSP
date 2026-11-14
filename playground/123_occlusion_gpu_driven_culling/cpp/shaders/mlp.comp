@@ -1,0 +1,52 @@
+#version 430
+// Idea 123: one dense layer of the culling network. The tool compiles one program per layer index and inserts
+// "#define NET_LAYER k" after the first line, so each program reads its own row of the layer descriptor buffer.
+// Output j of a layer: act(b[j] + sum_i W[j * in + i] * x[i]). Layer 0 takes the 5 camera features (x123_net.hpp); later
+// layers read the previous layer's outputs from Acts. Hidden layers use ReLU, the last layer a sigmoid, and it writes
+// keep_prob of node j at Acts[dstOff + j]. Weights are idea 100's ONNX weights, exported as float32 by the flow.
+// Local size 64, one invocation per output neuron, no shared memory.
+
+layout(local_size_x = 64) in;
+
+struct LayerDesc {
+    uint inDim;
+    uint outDim;
+    uint wOff;      // float index of W in Weights
+    uint bOff;      // float index of b in Weights
+    uint srcOff;    // float index of the input in Acts (not read by layer 0)
+    uint dstOff;    // float index of the output in Acts
+    uint firstLayer;
+    uint lastLayer;
+};
+
+layout(std430, binding = 0) readonly buffer Weights { float w[]; };
+layout(std430, binding = 1) buffer Acts { float a[]; };
+layout(std430, binding = 2) readonly buffer Desc { LayerDesc desc[]; };
+
+uniform vec3 camera;       // the camera position of this frame (read by layer 0 only)
+uniform vec3 rigCentre;    // the centre of the orbit rig
+uniform float unitRadius;  // the unit of the distance feature
+
+void main() {
+    LayerDesc d = desc[NET_LAYER];
+    uint j = gl_GlobalInvocationID.x;
+    if (j >= d.outDim) {
+        return;
+    }
+    // The five features, computed by every invocation: unit(camera - rig), log(|camera - rig| / unit), 1.
+    vec3 delta = camera - rigCentre;
+    float dist = max(length(delta), 1e-12);
+    float feat[5] = float[5](delta.x / dist, delta.y / dist, delta.z / dist, log(dist / unitRadius), 1.0);
+
+    float acc = w[d.bOff + j];
+    uint row = d.wOff + j * d.inDim;
+    for (uint i = 0u; i < d.inDim; ++i) {
+        float xi = (d.firstLayer != 0u) ? feat[min(i, 4u)] : a[d.srcOff + i];
+        acc += w[row + i] * xi;
+    }
+    if (d.lastLayer != 0u) {
+        a[d.dstOff + j] = 1.0 / (1.0 + exp(-acc));
+    } else {
+        a[d.dstOff + j] = max(acc, 0.0);
+    }
+}

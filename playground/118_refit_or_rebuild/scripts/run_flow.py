@@ -1,10 +1,12 @@
 """
-Idea 118 - a learned refit-or-rebuild decision per tree node in moving scenes. Per size tier, on idea 96's 9 merged meshes, the
-CPU time of one tree update per frame of 8 held-out deterministic moving-object paths: the learned rule (refit every box, then
-rebuild the subtrees the network marks) against the baseline (refit every frame, rebuild the whole tree when its SAH sum has
-grown past 1.2 times its value after the last rebuild). Idea 118's tool times both (single thread, steady_clock). Idea 100's
-tree helpers (its flow's read_groups, save_tree, load_tree and its node_core) and idea 96's flow (meshes, pooled_core, the
-bootstrap draws, the CI constants) are loaded by path. Plan: .ignore/implementation/plan_refit_or_rebuild.md (sections 2, 3.7).
+Idea 118 - a learned refit-or-rebuild decision per tree node in moving scenes (REDESIGNED 2026-11-13). Per size tier, on idea
+96's 9 merged meshes, the single-thread time of one tree update over 8 held-out deterministic moving-object paths: the learned rule
+(refit every box, score the candidate nodes of the top five levels from the live tree, rebuild the subtrees of the top-most
+nodes the network marks) against the baseline (refit every frame, rebuild the whole tree when its SAH sum has grown past 1.2
+times its value after the last rebuild), with constant ablations (always refit, always rebuild, a rebuild every 8 frames)
+reported only. Idea 118's tool times every arm (single thread, steady_clock) and computes the learned features from its own
+tree. Idea 100's tree helpers and idea 96's flow (meshes, pooled_core, the bootstrap draws, the CI constants) are loaded by
+path. Plan: .ignore/implementation/plan_refit_or_rebuild.md (sections 2, 3.7 and 3.8).
 
 How the reuse works. Idea 96's flow is loaded by path under a private name (it loads idea 95's, which loads ideas 79, 85,
 89, 92 and 93); idea 100's flow is loaded the same way (it loads idea 96's). Nothing of theirs is rebound or edited.
@@ -13,9 +15,11 @@ How the reuse works. Idea 96's flow is loaded by path under a private name (it l
     tool       idea 118's tool at its pin, then --self-check
     tree       per mesh: group boxes from idea 79's centroid and area, idea 100's build_tree, the tree files (tool layout)
     motion     per mesh: split_motion_paths (24 paths of 32 frames, seeded), the motion file (tool layout)
-    train      per mesh and seed: the logistic network on 12 training paths, tau on 4 calibration paths, the probability file
-    timing     per mesh: the tool on the 8 held-out paths, arms baseline, baseline_b (A/A) and learned per seed
-    score      per tier: the pooled A/A control (baseline_b / baseline) and the pooled worst-seed median with its joint CI
+    train      per mesh: the labels and features of the 12 training and 4 calibration paths, per seed a bagged logistic
+               network, tau on the calibration paths; the held-out paths' fresh-rebuild SAH sums (reported)
+    timing     per mesh: the tool on the 8 held-out paths, every arm (baseline, baseline_b, learned per seed, ablations)
+    score      per tier: the guards, the pooled A/A control, the pooled worst-seed time ratio with its joint CI, the pooled
+               worst-seed SAH-sum ratio (quality), the ablations (reported)
     summary    the gate (GateSpec, one row per tier) and gate_summary.md
 
   run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list] [--describe-gate]
@@ -40,7 +44,7 @@ for _p in (_playground / "_shared", _scripts):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-import refit_or_rebuild_core as Q  # noqa: E402  (this idea's gate, tree update, network, threshold and motion paths)
+import refit_or_rebuild_core as Q  # noqa: E402  (this idea's gate, tree update, network, guards and motion paths)
 import flow_common as fc  # type: ignore # noqa: E402
 from pipeline import Context, Incomplete, Params, Pipeline, Stage  # type: ignore # noqa: E402
 
@@ -71,6 +75,9 @@ GATE_SPEC = Q.GATE_SPEC
 
 TOOL = fc.REPO / CFG["tool"]
 guarded = F95.guarded
+MAX_DEPTH = int(CFG["max_root_depth"])
+INTERVAL = int(CFG["interval_frames"])
+ABLATIONS = ["always_refit", "always_rebuild", f"interval_{INTERVAL}"]
 
 
 def _f(v: Any) -> str:
@@ -123,8 +130,9 @@ def read_group_table(path: Path) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np
     return removable, centre, area, triangles
 
 
-def write_tool_tree(path: Path, tree: Any, box_min: np.ndarray, box_max: np.ndarray) -> Path:
-    """The tool's tree file: int32 N, then left[N], right[N], group[N], then float32 box_min[3N], box_max[3N]."""
+def write_tool_tree(path: Path, tree: Any, box_min: np.ndarray, box_max: np.ndarray, group_triangles: np.ndarray) -> Path:
+    """The tool's tree file: int32 N, left[N], right[N], group[N], float32 box_min[3N], box_max[3N], then int32 triangles[G]
+    of each group (G = the leaves; the group index is the row)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     n = int(tree.left.shape[0])
     with open(path, "wb") as f:
@@ -133,6 +141,7 @@ def write_tool_tree(path: Path, tree: Any, box_min: np.ndarray, box_max: np.ndar
             np.asarray(arr, "<i4").tofile(f)
         np.asarray(box_min, "<f4").reshape(-1).tofile(f)
         np.asarray(box_max, "<f4").reshape(-1).tofile(f)
+        np.asarray(group_triangles, "<i4").reshape(-1).tofile(f)
     return path
 
 
@@ -155,18 +164,8 @@ def read_motion_bin(path: Path) -> np.ndarray:
     return data.astype(np.float64).reshape(p, frames, groups, 6)
 
 
-def write_probs_bin(path: Path, probs: np.ndarray) -> Path:
-    """The tool's probability file: int32 P, F, N, then float32 (P, F, N) row-major."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    arr = np.asarray(probs)
-    with open(path, "wb") as f:
-        np.array(arr.shape, "<i4").tofile(f)
-        arr.astype("<f4").reshape(-1).tofile(f)
-    return path
-
-
 def read_update_csv(path: Path) -> Tuple[Dict[str, str], List[Dict[str, str]]]:
-    """(header, rows) of the tool's PREFIX_update.csv: `#` lines are key=value, the rest is a CSV table."""
+    """(header, rows) of one of the tool's CSV files: `#` lines are key=value, the rest is a CSV table."""
     header: Dict[str, str] = {}
     body: List[str] = []
     with open(path, encoding="utf-8", newline="") as f:
@@ -182,7 +181,8 @@ def read_update_csv(path: Path) -> Tuple[Dict[str, str], List[Dict[str, str]]]:
 
 def header_problems(header: Dict[str, str], order_seed: int, warmup: int, repeats: int, allow_battery: bool) -> List[str]:
     out: List[str] = []
-    for key, want in (("order_seed", order_seed), ("warmup", warmup), ("repeats", repeats)):
+    for key, want in (("order_seed", order_seed), ("warmup", warmup), ("repeats", repeats), ("max_root_depth", MAX_DEPTH),
+                      ("interval", INTERVAL)):
         if header.get(key) != str(want):
             out.append(f"{key} {header.get(key)!r}, expected {want}")
     if header.get("ac_power") == "0" and not allow_battery:
@@ -215,6 +215,18 @@ def _pin_check(pins: Dict[str, str]) -> None:
             problems.append(f"{rel} is {fc.sha256_file(path)}, pinned {want}")
     if problems:
         raise fc.StepFailed("pinned files changed or are missing: " + "; ".join(problems))
+
+
+def arm_tokens(weights: Dict[str, Any]) -> List[str]:
+    """The tool's --arm tokens, in the order of the gate's arms: baseline and its A/A twin, one learned arm per seed (the
+    weights and tau of plan 3.5 written into the spec), then the three constant ablations."""
+    tokens = ["baseline=baseline", "baseline_b=baseline"]
+    for name in sorted(weights, key=lambda s: int(s.removeprefix("learned_seed"))):
+        info = weights[name]
+        w = ",".join(_num(v) for v in info["weights"])
+        tokens.append(f"{name}=learned:{w}:{_num(info['tau'])}")
+    tokens += ["always_refit=always_refit", "always_rebuild=always_rebuild", f"interval_{INTERVAL}=interval:{INTERVAL}"]
+    return tokens
 
 
 # -- stages ---------------------------------------------------------------------------------------------------------
@@ -272,7 +284,7 @@ def tool_stage() -> Stage:
 
 def tree_stage() -> Stage:
     """Per mesh: the group boxes (idea 79's centroid and area), idea 100's build_tree over the centroids (the frame-0 tree),
-    its save (npz, idea 100's layout) and the tool's tree file with the frame-0 refit boxes."""
+    its save (npz, idea 100's layout) and the tool's tree file with the frame-0 refit boxes and the group triangles."""
     def fn(ctx: Context):
         trees: Dict[str, Any] = {}
         for m in ctx.out["order"]:
@@ -282,10 +294,10 @@ def tree_stage() -> Stage:
             bmin, bmax = Q.refit_boxes(tree, boxes[:, :3], boxes[:, 3:])
             npz = ctx.stage_dir / m / "tree.npz"
             F100.save_tree(npz, tree, removable)
-            bin_path = write_tool_tree(ctx.stage_dir / m / "tree.bin", tree, bmin, bmax)
+            bin_path = write_tool_tree(ctx.stage_dir / m / "tree.bin", tree, bmin, bmax, triangles)
             trees[m] = {"npz": _rel(ctx, npz), "bin": _rel(ctx, bin_path), "groups": int(centre.shape[0]),
-                        "nodes": int(tree.left.shape[0])}
-            print(f"  {m}: {trees[m]['groups']} groups, {trees[m]['nodes']} nodes")
+                        "nodes": int(tree.left.shape[0]), "candidates": int(Q.candidate_nodes(tree, MAX_DEPTH).sum())}
+            print(f"  {m}: {trees[m]['groups']} groups, {trees[m]['nodes']} nodes, {trees[m]['candidates']} candidate roots")
         return {"trees": trees}
     return Stage("tree", guarded(fn), "per mesh: the boxes of idea 79's groups, idea 100's build_tree, the tree files")
 
@@ -309,51 +321,49 @@ def motion_stage() -> Stage:
 
 
 def train_stage() -> Stage:
-    """Per mesh: the frame tables of every path (plan 3.5), then per seed the logistic network on the training paths' inner
-    nodes, tau on the calibration paths, the probabilities of every path. The tables file keeps the SAH totals for the
-    reported quality."""
+    """Per mesh: the labels and features of the training and calibration paths (plan 3.5), per seed a bagged logistic network
+    on the training rows and tau on the calibration rows. The held-out paths get only their fresh-rebuild SAH sums (reported).
+    No probability file is written: the tool computes the features and the probabilities from its own live tree."""
     def fn(ctx: Context):
         sp = split_ids()
         trained: Dict[str, Any] = {}
         for m in ctx.out["order"]:
             tree, _ = F100.load_tree(ctx.root / ctx.out["trees"][m]["npz"])
             motion = read_motion_bin(ctx.root / ctx.out["motions"][m]["file"])
-            # TODO(main session): labels use the frame-0 topology, not the learned arm's own states after rebuilds (plan section 4).
-            tables = [Q.frame_tables(tree, motion[p]) for p in range(motion.shape[0])]
-            feats = np.stack([t["features"] for t in tables])  # (P, F, N, 5)
-            good = np.stack([t["good"] for t in tables])  # (P, F, N)
-            inner = tables[0]["inner"]  # (N,)
-            sa_fresh_total = np.stack([t["sa_fresh"].sum(axis=1) for t in tables])  # (P, F)
-            sa_refit_total = np.stack([t["sa_refit"].sum(axis=1) for t in tables])
-            n = int(inner.shape[0])
+            fit_paths = sp["train"] + sp["calib"]
+            tables = {p: Q.frame_tables(tree, motion[p], MAX_DEPTH, labels=True) for p in fit_paths}
+            held_fresh = np.stack([Q.frame_tables(tree, motion[p], MAX_DEPTH, labels=False, fresh=True)["sa_fresh_total"]
+                                   for p in sp["held"]])  # (H, F)
             tables_path = ctx.stage_dir / m / "tables.npz"
             tables_path.parent.mkdir(parents=True, exist_ok=True)
-            np.savez(tables_path, sa_fresh_total=sa_fresh_total, sa_refit_total=sa_refit_total)
-            rows_x = feats[sp["train"]][:, :, inner, :].reshape(-1, feats.shape[-1])
-            rows_y = good[sp["train"]][:, :, inner].reshape(-1)
+            np.savez(tables_path, sa_fresh_held=held_fresh)
+            cand_count = int(tables[fit_paths[0]]["candidates"].size)
+            rows_x = np.concatenate([tables[p]["features"].reshape(-1, 5) for p in sp["train"]])
+            rows_y = np.concatenate([tables[p]["good"].reshape(-1) for p in sp["train"]])
+            calib_x = np.concatenate([tables[p]["features"].reshape(-1, 5) for p in sp["calib"]])
+            calib_good = np.concatenate([tables[p]["good"].reshape(-1) for p in sp["calib"]]).reshape(-1, cand_count)
             seeds: Dict[str, Any] = {}
             for s in ctx.p["seeds"]:
-                w = Q.fit_logistic(rows_x, rows_y, steps=int(CFG["fit_steps"]), rate=float(CFG["fit_rate"]),
-                                   l2=float(CFG["fit_l2"]))
-                probs = Q.predict_keep(w, feats.reshape(-1, feats.shape[-1])).reshape(feats.shape[0], feats.shape[1], n)
-                calib_p = probs[sp["calib"]].reshape(-1, n)
-                calib_good = (good[sp["calib"]] & inner[None, None, :]).reshape(-1, n)
+                w = Q.train_logistic(rows_x, rows_y, seed=int(s), steps=int(CFG["fit_steps"]), rate=float(CFG["fit_rate"]),
+                                     l2=float(CFG["fit_l2"]))
+                calib_p = Q.predict_keep(w, calib_x).reshape(-1, cand_count)
                 tau = Q.choose_refit_tau(calib_p, calib_good, Q.BUDGET_REBUILT)
                 calib_total = max(int(calib_good.sum()), 1)
                 share = float((calib_good & (calib_p < tau)).sum()) / calib_total
-                probs_path = write_probs_bin(ctx.stage_dir / m / f"probs_seed{s}.bin", probs)
-                seeds[str(s)] = {"probs": _rel(ctx, probs_path), "tau": tau, "calib_rebuild_share": share,
-                                 "train_good_share": float(rows_y.mean()), "weights": [float(v) for v in w]}
-                print(f"  {m} seed {s}: tau {_num(tau)}, calibration rebuild share {share:.4f}")
-            trained[m] = {"seeds": seeds, "tables": _rel(ctx, tables_path), "nodes": n}
+                seeds[str(s)] = {"weights": [float(v) for v in w], "tau": tau, "calib_rebuild_share": share,
+                                 "train_good_share": float(rows_y.mean())}
+                print(f"  {m} seed {s}: tau {_num(tau)}, calibration rebuild share {share:.4f}, "
+                      f"train refit-ok share {float(rows_y.mean()):.4f}")
+            trained[m] = {"seeds": seeds, "tables": _rel(ctx, tables_path), "candidates": cand_count}
         return {"trained": trained}
-    return Stage("train", guarded(fn), "per mesh and seed: the logistic network, tau on the calibration paths, the "
-                                       "probability file of every path")
+    # TODO(main session): labels use tree0's topology, not the learned arm's own states after rebuilds (plan section 4).
+    return Stage("train", guarded(fn), "per mesh: the labels and features of the training and calibration paths, a bagged "
+                                       "logistic network per seed, tau on the calibration paths")
 
 
 def timing_stage() -> Stage:
-    """Per mesh: the tool on the 8 held-out paths, arms baseline, baseline_b and learned per seed. The GPU name is recorded
-    first: the RTX 3080 check is part of the gate (the score stage reads it)."""
+    """Per mesh: the tool on the 8 held-out paths, every arm. The GPU name is recorded first: the RTX 3080 check is part of
+    the gate (the score stage reads it)."""
     def fn(ctx: Context):
         sp = split_ids()
         name = gpu_name()
@@ -364,69 +374,90 @@ def timing_stage() -> Stage:
             folder.mkdir(parents=True, exist_ok=True)
             tree_bin = ctx.root / ctx.out["trees"][m]["bin"]
             motion = ctx.root / ctx.out["motions"][m]["file"]
+            weights = {f"learned_seed{s}": ctx.out["trained"][m]["seeds"][str(s)] for s in ctx.p["seeds"]}
             args: List[str] = [str(TOOL), "--tree", str(tree_bin), "--motion", str(motion)]
-            arms = ["baseline=baseline", "baseline_b=baseline"]
-            for s in ctx.p["seeds"]:
-                info = ctx.out["trained"][m]["seeds"][str(s)]
-                args += ["--probs", f"seed{s}={ctx.root / info['probs']}"]
-                arms.append(f"learned_seed{s}=learned:seed{s}:{_num(info['tau'])}")
-            for arm in arms:
+            for arm in arm_tokens(weights):
                 args += ["--arm", arm]
             prefix = folder / "run"
             args += ["--path-ids", ",".join(str(p) for p in sp["held"]), "--warmup", str(int(CFG["warmup"])),
-                     "--repeats", str(ctx.p["repeats"]), "--order-seed", str(int(CFG["order_seed"])), "--out", str(prefix)]
+                     "--repeats", str(ctx.p["repeats"]), "--order-seed", str(int(CFG["order_seed"])),
+                     "--max-root-depth", str(MAX_DEPTH), "--out", str(prefix)]
             proc = fc.run(args, log=folder / "tool.log", ok_codes=(0, 3))
             if proc.returncode == 3:
                 raise Incomplete(f"{m}: the tool reports the laptop on battery; plug in and re-run")
-            csv_path = Path(f"{prefix}_update.csv")
-            if not csv_path.is_file():
-                raise fc.StepFailed(f"{m}: the tool wrote no {csv_path.name} (exit {proc.returncode})")
-            header, rows = read_update_csv(csv_path)
-            problems = header_problems(header, int(CFG["order_seed"]), int(CFG["warmup"]), ctx.p["repeats"],
-                                       bool(CFG["allow_battery"]))
-            if problems:
-                raise fc.StepFailed(f"{m}: update.csv header: " + "; ".join(problems))
-            expected = len(sp["held"]) * int(CFG["frames"]) * len(arms)
-            if len(rows) != expected:
-                raise fc.StepFailed(f"{m}: {len(rows)} rows, expected {expected}")
-            timed[m] = {"csv": _rel(ctx, csv_path), "header": dict(header), "gpu": name}
-            print(f"  {m}: {len(rows)} rows timed")
+            timing_csv = Path(f"{prefix}_timing.csv")
+            update_csv = Path(f"{prefix}_update.csv")
+            for csv_path in (timing_csv, update_csv):
+                if not csv_path.is_file():
+                    raise fc.StepFailed(f"{m}: the tool wrote no {csv_path.name} (exit {proc.returncode})")
+            arms = len(arm_tokens(weights))
+            for csv_path, want in ((timing_csv, len(sp["held"]) * arms),
+                                   (update_csv, len(sp["held"]) * int(CFG["frames"]) * arms)):
+                header, rows = read_update_csv(csv_path)
+                problems = header_problems(header, int(CFG["order_seed"]), int(CFG["warmup"]), ctx.p["repeats"],
+                                           bool(CFG["allow_battery"]))
+                if problems:
+                    raise fc.StepFailed(f"{m}: {csv_path.name} header: " + "; ".join(problems))
+                if len(rows) != want:
+                    raise fc.StepFailed(f"{m}: {csv_path.name} has {len(rows)} rows, expected {want}")
+            timed[m] = {"timing_csv": _rel(ctx, timing_csv), "update_csv": _rel(ctx, update_csv), "gpu": name}
+            print(f"  {m}: {arms} arms timed on {len(sp['held'])} paths")
         return {"timed": timed}
-    return Stage("timing", guarded(fn), "per mesh: the tool on the 8 held-out paths, baseline, baseline_b and learned "
-                                        "arms, header and rows checked")
+    return Stage("timing", guarded(fn), "per mesh: the tool on the 8 held-out paths, every arm, header and rows checked")
 
 
 def score_stage() -> Stage:
-    """Per tier: the pooled A/A control of the baseline and the pooled worst-seed median of the learned update with its joint
-    CI (the held-out path ids resampled jointly). Tree quality and the rebuild counts are reported."""
+    """Per tier: the guards first (network and baseline), then the pooled A/A control, the pooled worst-seed time ratio with
+    its joint CI (the gate), the pooled worst-seed SAH-sum ratio (the quality criterion) and the constant ablations
+    (reported). The held-out path ids are the bootstrap units."""
     def fn(ctx: Context):
         seeds = [int(s) for s in ctx.p["seeds"]]
         order = list(ctx.out["order"])
         sp = split_ids()
         held = sp["held"]
         pos = {p: i for i, p in enumerate(held)}
+        frames = int(CFG["frames"])
         half, limit = float(CFG["aa_half_width_max"]), float(CFG["aa_ratio_max"])
-        arms = ["baseline", "baseline_b"] + [f"learned_seed{s}" for s in seeds]
-        problems: List[str] = []
+        learned = [f"learned_seed{s}" for s in seeds]
+        arms = ["baseline", "baseline_b"] + learned + ABLATIONS
+        fields = ("rebuilt_roots", "rebuilt_nodes", "sah_sum", "refit_min", "refit_max")
         sums: Dict[str, Dict[str, np.ndarray]] = {}
         per_mesh: Dict[str, Any] = {}
+        guard_reasons: List[str] = []
+        problems: List[str] = []
         for m in order:
-            _, rows = read_update_csv(ctx.root / ctx.out["timed"][m]["csv"])
+            _, trows = read_update_csv(ctx.root / ctx.out["timed"][m]["timing_csv"])
+            _, urows = read_update_csv(ctx.root / ctx.out["timed"][m]["update_csv"])
             acc = {a: np.zeros(len(held)) for a in arms}
-            quality: Dict[str, List[float]] = {a: [] for a in arms}
-            roots: Dict[str, List[int]] = {a: [] for a in arms}
-            with np.load(ctx.root / ctx.out["trained"][m]["tables"]) as z:
-                fresh = np.asarray(z["sa_fresh_total"])
-            for r in rows:
-                p, f, arm = int(r["path"]), int(r["frame"]), r["arm"]
+            for r in trows:
+                p, arm = int(r["path"]), r["arm"]
                 if p in pos and arm in acc:
-                    acc[arm][pos[p]] += float(r["update_ns_median"])
-                    quality[arm].append(float(r["sah_sum"]) / max(float(fresh[p, f]), 1e-12))
-                    roots[arm].append(int(r["rebuilt_roots"]))
+                    acc[arm][pos[p]] = float(r["update_ns_median"])
+            table = {a: {k: np.zeros((len(held), frames)) for k in fields} for a in arms}
+            for r in urows:
+                p, f, arm = int(r["path"]), int(r["frame"]), r["arm"]
+                if p in pos and arm in table:
+                    i = pos[p]
+                    for k in fields:
+                        table[arm][k][i, f] = float(r[k])
             sums[m] = acc
+            sah_total = {a: float(table[a]["sah_sum"].sum()) for a in arms}
+            with np.load(ctx.root / ctx.out["trained"][m]["tables"]) as z:
+                fresh_total = float(np.asarray(z["sa_fresh_held"]).sum())
+            nodes = int(ctx.out["trees"][m]["nodes"])
+            base = table["baseline"]
+            guard_reasons += [f"{m}: {x}" for x in Q.baseline_guard(base["rebuilt_roots"])]
+            for s in seeds:
+                arm = f"learned_seed{s}"
+                reasons = Q.network_guard(table[arm], {"rebuilt_nodes": base["rebuilt_nodes"], "sah_sum": base["sah_sum"]},
+                                          nodes)
+                guard_reasons += [f"{m} seed {s}: {x}" for x in reasons]
+            quality = {a: sah_total[a] / max(sah_total["baseline"], 1e-12) for a in arms}
+            worst = {m: max(quality[a] for a in learned)}
             per_mesh[m] = {"tier": ctx.out["meshes"][m]["tier"], "triangles": ctx.out["meshes"][m]["triangles"],
-                           "sah_vs_fresh": {a: float(np.mean(quality[a])) for a in arms if quality[a]},
-                           "rebuilt_roots_mean": {a: float(np.mean(roots[a])) for a in arms if roots[a]},
+                           "quality_vs_baseline": quality, "quality_worst_seed": worst[m],
+                           "sah_vs_fresh": {a: sah_total[a] / max(fresh_total, 1e-12) for a in arms},
+                           "rebuilt_roots_mean": {a: float(table[a]["rebuilt_roots"].mean()) for a in arms},
                            "gpu": ctx.out["timed"][m]["gpu"]}
         draws = K.split_bootstrap_draws(len(held), BAR.CI_RESAMPLES, BAR.CI_SEED)
         level = BAR.CI_LEVEL
@@ -441,37 +472,46 @@ def score_stage() -> Stage:
         for unit, meshes in ((t, ms) for t, ms in by_tier.items() if ms):
             control = P.pooled_control({m: sums[m]["baseline_b"] for m in meshes}, {m: sums[m]["baseline"] for m in meshes},
                                        draws, level, limit, half)
-            gate = pooled([f"learned_seed{s}" for s in seeds], "baseline", meshes)
+            gate = pooled(learned, "baseline", meshes)
+            quality_median = float(np.median([per_mesh[m]["quality_worst_seed"] for m in meshes]))
+            ablation = {a: {"time": pooled([a], "baseline", meshes),
+                            "quality_median": float(np.median([per_mesh[m]["quality_vs_baseline"][a] for m in meshes]))}
+                        for a in ABLATIONS}
             units[unit] = {"meshes": meshes, "control": control, "gate": gate,
-                           "reported": {"learned_vs_baseline_seed1337": pooled(["learned_seed1337"], "baseline", meshes)
-                                        if 1337 in seeds else None}}
+                           "quality": {"median": quality_median,
+                                       "per_mesh": {m: per_mesh[m]["quality_worst_seed"] for m in meshes}},
+                           "ablations": ablation}
             ctx.metrics[f"median_ratio_vs_baseline_{unit}"] = round(float(gate["median"]), 9)
             ctx.metrics[f"ci_upper_vs_baseline_{unit}"] = round(float(gate["ci_upper"]), 9)
+            ctx.metrics[f"median_quality_vs_baseline_{unit}"] = round(quality_median, 9)
             ctx.metrics[f"aa_pooled_ratio_{unit}"] = round(float(control["median"]), 9)
             ctx.metrics[f"aa_pooled_half_width_{unit}"] = round(float(control["half_width"]), 9)
             print(f"  {unit}: {len(meshes)} meshes, pooled learned / baseline {_f(gate['median'])} (CI upper "
-                  f"{_f(gate['ci_upper'])}), pooled A/A {_f(control['median'])} half-width "
-                  f"{100.0 * control['half_width']:.3f} %")
+                  f"{_f(gate['ci_upper'])}), SAH-sum ratio {_f(quality_median)}, pooled A/A {_f(control['median'])} "
+                  f"half-width {100.0 * control['half_width']:.3f} %")
             if control["fails"]:
                 problems.append(f"{unit}: pooled A/A control failed, median {_f(control['median'])}, half-width "
                                 f"{100.0 * control['half_width']:.3f} % (limits {100.0 * limit:.2f} % from 1, "
                                 f"{100.0 * half:.2f} %)")
         for m in order:
-            if ctx.out["timed"][m]["gpu"] and "RTX 3080" not in ctx.out["timed"][m]["gpu"]:
-                problems.append(f"{m}: the GPU named by nvidia-smi is {ctx.out['timed'][m]['gpu']!r}, not the RTX 3080")
+            want_gpu = str(CFG["renderer_required"])
+            if ctx.out["timed"][m]["gpu"] and want_gpu not in ctx.out["timed"][m]["gpu"]:
+                problems.append(f"{m}: the GPU named by nvidia-smi is {ctx.out['timed'][m]['gpu']!r}, not the {want_gpu}")
             if not ctx.out["timed"][m]["gpu"]:
                 problems.append(f"{m}: nvidia-smi named no GPU")
         if ctx.mode == "full":
             problems += Z.tier_shortfalls({m: ctx.out["meshes"][m]["tier"] for m in order}, order)
-        out = {"units": units, "per_mesh": per_mesh}
+        out = {"units": units, "per_mesh": per_mesh, "guard_reasons": guard_reasons}
         path = ctx.stage_dir / "scores.json"
         path.write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
-        # Every figure above is kept either way; a failing control, a short tier or another GPU says nothing about the arms.
+        # Every figure above is kept either way. A degenerate arm ends the run first: its timing says nothing about the rule.
+        if guard_reasons:
+            raise Incomplete("BLOCKED: degenerate " + "; ".join(guard_reasons))
         if problems:
             raise Incomplete("BLOCKED: " + "; ".join(problems))
         return {"tier_scores": str(path)}
-    return Stage("score", guarded(fn), "per tier: the pooled A/A control of the baseline, the pooled worst-seed median of the "
-                                       "learned update and its joint CI; reported figures")
+    return Stage("score", guarded(fn), "per tier: the network and baseline guards, the pooled A/A control, the pooled "
+                                       "worst-seed time ratio with its joint CI, the SAH-sum ratio and the ablations")
 
 
 def summary_stage() -> Stage:
@@ -480,24 +520,44 @@ def summary_stage() -> Stage:
         units, per_mesh = scores["units"], scores["per_mesh"]
         rows = []
         for unit, u in units.items():
-            if not (np.isfinite(u["gate"]["median"]) and np.isfinite(u["gate"]["ci_upper"])):
+            if not (np.isfinite(u["gate"]["median"]) and np.isfinite(u["gate"]["ci_upper"])
+                    and np.isfinite(u["quality"]["median"])):
                 raise fc.StepFailed(f"{unit}: the pooled statistic is not finite; no verdict is read from it")
             rows.append({"unit": unit, "median_ratio_vs_baseline": u["gate"]["median"],
-                         "ci_upper_vs_baseline": u["gate"]["ci_upper"]})
+                         "ci_upper_vs_baseline": u["gate"]["ci_upper"],
+                         "median_quality_vs_baseline": u["quality"]["median"]})
         result = GATE_SPEC.evaluate(rows, expected=int(ctx.p["expected_units"]))
         lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "", DECLARED + ".", "",
                  f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail}).", "",
-                 "| tier | meshes | learned / baseline update CPU time (pooled, worst seed) | CI lower | CI upper | A/A | A/A "
-                 "half-width | gate |", "|---|---:|---:|---:|---:|---:|---:|---|"]
+                 "| tier | meshes | learned / baseline update time (pooled, worst seed) | CI lower | CI upper | A/A | A/A "
+                 "half-width | SAH sum learned / baseline (median, worst seed) | gate |", "|---|---:|---:|---:|---:|---:|---:|---:|---|"]
         for row in rows:
             u = units[row["unit"]]
             g, c = u["gate"], u["control"]
             lines.append(f"| {row['unit']} | {len(u['meshes'])} | {_f(g['median'])} | {_f(g['ci_lower'])} | "
                          f"{_f(g['ci_upper'])} | {_f(c['median'])} | {100.0 * c['half_width']:.3f} % | "
-                         f"{'pass' if GATE_SPEC.unit_passes(row) else 'fail'} |")
+                         f"{_f(u['quality']['median'])} | {'pass' if GATE_SPEC.unit_passes(row) else 'fail'} |")
+        marks = []
+        for unit, u in units.items():
+            names = Q.unearned_pass(u["gate"]["median"], u["quality"]["median"],
+                                    {a: {"time": v["time"]["median"], "quality": v["quality_median"]}
+                                     for a, v in u["ablations"].items()})
+            if names:
+                marks.append(f"{unit}: {', '.join(names)}")
+        mark = ""
+        if result.verdict == "PASS" and marks:
+            mark = " [PASS unearned, [ambigious] [need revision]: a constant ablation is at least as fast with an SAH sum "
+            mark += "at most the learned arm's; " + "; ".join(marks) + "]"
+            lines += ["", "PASS unearned" + mark, ""]
+        note = DECLARED + mark + "."
+        lines += ["", "## Constant ablations (reported, never gated)", "",
+                  "| tier | arm | update time / baseline (pooled) | SAH sum / baseline (median) |", "|---|---|---:|---:|"]
+        for unit, u in units.items():
+            for a, v in u["ablations"].items():
+                lines.append(f"| {unit} | {a} | {_f(v['time']['median'])} | {_f(v['quality_median'])} |")
         lines += ["", f"CI: 95 % percentile bootstrap, the held-out motion path ids resampled jointly across the tier's meshes "
                   f"({BAR.CI_RESAMPLES} resamples, seed {BAR.CI_SEED}). {CFG['frames']} frames per path, order seed "
-                  f"{CFG['order_seed']}; the arms run in one process, one thread.", "",
+                  f"{CFG['order_seed']}; the arms run in one process, one thread, each path's frames timed as one block.", "",
                   "## Per mesh (reported, never gated)", "",
                   "| mesh | tier | triangles | GPU named | SAH sum / fresh, baseline | SAH sum / fresh, learned (seed 1337) | "
                   "rebuilt roots per frame, baseline | rebuilt roots per frame, learned (seed 1337) |",
@@ -510,14 +570,16 @@ def summary_stage() -> Stage:
                   "- The denominator is the usual engine rule (refit each frame, rebuild the whole tree past 1.2 times the "
                   "SAH sum), not the best possible update.",
                   "- Group boxes are cubes of side sqrt(area) around idea 79's centroid; the motion is synthetic.",
-                  "- The network's inference (numpy) is outside the timed update; its cost is not in the gate.",
-                  "- Holes and image quality do not apply: this idea is tree update cost, reported as tree quality only.",
+                  "- The learned features and probabilities are computed inside the timed update (the tool's own tree), so "
+                  "its cost is in the gate; the network weights were fitted offline in numpy on tree0's topology.",
+                  "- Rebuild roots are inner nodes at depth 4 or less, the root included: choosing the root rebuilds the whole tree in one "
+                  "step, as the baseline does.",
                   f"- Quick runs use idea 96's quick pair, one seed and {CFG['quick_repeats']} timed rounds, and are "
                   "never a verdict.", ""]
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
         print("\n".join(lines[:8]))
-        return ctx.decide_gate(result, report=report.relative_to(ctx.root).as_posix(), note=DECLARED)
+        return ctx.decide_gate(result, report=report.relative_to(ctx.root).as_posix(), note=note)
     return Stage("summary", guarded(fn), "gate_summary.md and the PASS/FAIL decision (GateSpec, one row per tier)")
 
 
@@ -528,7 +590,7 @@ PARAMS = Params(
                                for rel in [*CFG["pins"], CFG["tool"],
                                            *(f"{r['root']}/state.json" for r in CFG["source_runs"].values()),
                                            *(k for r in CFG["source_runs"].values() for k in r["group_pins"])]}),
-    # Full: idea 96's 9 merged meshes, all three seeds, 20 timed rounds.
+    # Full: idea 96's 9 merged meshes, all three seeds, 50 timed rounds (the A/A limit needs them).
     full=dict(mesh_names=Z.group_names(), units=Z.group_names(), expected_units=Q.UNITS_EXPECTED,
               seeds=list(CFG["seeds"]), repeats=int(CFG["repeats"])),
     # Quick: idea 96's quick pair, one seed, 3 timed rounds. It proves the wiring and is never a verdict.

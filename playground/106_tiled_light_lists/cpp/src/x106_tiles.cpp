@@ -111,6 +111,28 @@ void MarkPairs(std::span<const std::uint32_t> list, std::span<std::uint8_t> mask
     for (const std::uint32_t p : list) mask[p] = 1;
 }
 
+std::size_t LitTiles(std::span<const std::uint32_t> list, std::size_t lightCount) noexcept {
+    std::size_t lit = 0;
+    std::size_t last = 0;
+    for (std::size_t i = 0; i < list.size(); ++i) {
+        const std::size_t t = list[i] / lightCount;
+        if (i == 0 || t != last) ++lit;
+        last = t;
+    }
+    return lit;
+}
+
+std::uint64_t ListHash(std::span<const std::uint32_t> list) noexcept {
+    std::uint64_t h = 1469598103934665603ULL;
+    for (const std::uint32_t p : list) {
+        for (int shift = 0; shift < 32; shift += 8) {
+            h ^= static_cast<std::uint64_t>((p >> shift) & 0xFFu);
+            h *= 1099511628211ULL;
+        }
+    }
+    return h;
+}
+
 std::size_t CountHoles(std::span<const std::uint8_t> exact, std::span<const std::uint8_t> learned) noexcept {
     std::size_t holes = 0;
     for (std::size_t i = 0; i < exact.size(); ++i) {

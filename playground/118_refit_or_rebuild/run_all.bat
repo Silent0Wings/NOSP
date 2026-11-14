@@ -1,12 +1,12 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
-rem Idea 118 - a learned refit-or-rebuild decision per tree node in moving scenes: the CPU time of one tree update per frame,
+rem Idea 118 - a learned refit-or-rebuild decision per tree node in moving scenes (REDESIGNED 2026-11-13): the time of one tree update per frame,
 rem learned rule against the usual engine rule, on idea 96's 9 merged meshes, held-out moving-object paths.
 rem   run_all.bat               full run: idea 96's 9 merged meshes, one pooled gate row per tier
 rem   run_all.bat --quick       smoke run: idea 96's quick pair, one seed, 3 timed rounds, wiring only, never a verdict
 rem   run_all.bat --list        list the stages
 rem Needs idea 96's and idea 95's finished runs (pinned), idea 118's tool (cpp/build_tool.bat, pinned), the RTX 3080 laptop on
-rem AC power. The gate is PROPOSED (plan_refit_or_rebuild.md section 2): not confirmed by the owner, so no run is a verdict yet.
+rem AC power. The gate is REDESIGNED (plan_refit_or_rebuild.md section 2), tagged [ambigious] [need revision] for the owner: no run is a verdict until the owner has read it.
 setlocal
 
 call "%~dp0..\_shared\env.bat"

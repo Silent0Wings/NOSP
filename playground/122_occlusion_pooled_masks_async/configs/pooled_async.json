@@ -1,0 +1,105 @@
+{
+ "_comment": "Fixed before any run: .ignore/implementation/plan_occlusion_pooled_masks_async.md sections 2 to 4. The gate is REDESIGNED 2026-11-13 (owner round 51 items 5 and 6; [ambigious] [need revision], the owner reads it before the run); the baseline is exact back-face culling at the camera point; the union rule is dropped; each network has its own pool (--pool NAME=FILE). Idea 96's finished runs (state.json, inputs), idea 95's (state.json, prepare) and idea 100's (state.json, train: the networks and their tau) are read, never re-run; their pins are empty until those files are final, so an empty pin ends the run INCOMPLETE. The tool's pin is filled after its build by the main session. Order seed 20261322; pool of 100 region centres from pool seed 20261323; camera paths of idea 99 (8 paths of 240 frames, seed 20261299). Region balls: idea 79's covering radius at the centre's distance (scale 1, as idea 99), 7 camera points per ball, spread at 0.7 of the radius. The pool margin is the clearance above the cap for the centres' directions (unit-direction y). Draws: 64 per timer query (as idea 99, one draw is too short to time); warm-up 5 and repeats 20 as idea 99.",
+ "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "idea100_node_core": "playground/100_occlusion_node_pruning/scripts/node_core.py",
+ "idea100_train_nodes": "playground/100_occlusion_node_pruning/scripts/train_nodes.py",
+ "idea99_live_core": "playground/99_occlusion_live_onion_cache/scripts/live_core.py",
+ "idea101_query_core": "playground/101_occlusion_query_skip/scripts/query_core.py",
+ "tool": "build-variants/x122/bin/nosp_x122_pooled_async.exe",
+ "tool_sha256": "",
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "quick_seeds": [
+  1337
+ ],
+ "paths": 8,
+ "frames": 240,
+ "path_seed": 20261299,
+ "pool_count": 100,
+ "pool_seed": 20261323,
+ "pool_margin": 0.05,
+ "region_points": 7,
+ "order_seed": 20261322,
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 3,
+ "draws": 64,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 5,
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/full",
+   "idea100_root": "playground/_output/100_occlusion_node_pruning/full",
+   "state_sha256": "",
+   "idea95_state_sha256": "",
+   "idea100_state_sha256": "",
+   "group_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_1/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_2/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_3/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_1/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_2/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_3/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_1/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_2/groups.csv": "",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_3/groups.csv": ""
+   },
+   "idea100_pins": {
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_1/seed1337/node_net_seed1337.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_1/seed2024/node_net_seed2024.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_1/seed7/node_net_seed7.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_2/seed1337/node_net_seed1337.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_2/seed2024/node_net_seed2024.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_2/seed7/node_net_seed7.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_3/seed1337/node_net_seed1337.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_3/seed2024/node_net_seed2024.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_3/seed7/node_net_seed7.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_1/seed1337/node_net_seed1337.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_1/seed2024/node_net_seed2024.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_1/seed7/node_net_seed7.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_2/seed1337/node_net_seed1337.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_2/seed2024/node_net_seed2024.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_2/seed7/node_net_seed7.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_3/seed1337/node_net_seed1337.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_3/seed2024/node_net_seed2024.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_3/seed7/node_net_seed7.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_1/seed1337/node_net_seed1337.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_1/seed2024/node_net_seed2024.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_1/seed7/node_net_seed7.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_2/seed1337/node_net_seed1337.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_2/seed2024/node_net_seed2024.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_2/seed7/node_net_seed7.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_3/seed1337/node_net_seed1337.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_3/seed2024/node_net_seed2024.onnx": "",
+    "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_3/seed7/node_net_seed7.onnx": ""
+   }
+  },
+  "quick": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/quick",
+   "idea100_root": "playground/_output/100_occlusion_node_pruning/quick",
+   "state_sha256": "",
+   "idea95_state_sha256": "",
+   "idea100_state_sha256": "",
+   "group_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/quick/07_prepare/quick_pair/groups.csv": ""
+   },
+   "idea100_pins": {
+    "playground/_output/100_occlusion_node_pruning/quick/05_train/quick_pair/seed1337/node_net_seed1337.onnx": ""
+   }
+  }
+ },
+ "pins": {
+  "playground/100_occlusion_node_pruning/scripts/node_core.py": "",
+  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": "",
+  "playground/99_occlusion_live_onion_cache/scripts/live_core.py": "",
+  "playground/101_occlusion_query_skip/scripts/query_core.py": ""
+ }
+}

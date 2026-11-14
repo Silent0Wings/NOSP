@@ -9,16 +9,24 @@
 
 namespace nosp::broadphase {
 
-// One body or region box: the min corner, then the max corner, float32 (the 24-byte layout of the input files).
+// One body box: the min corner, then the max corner, float32 (the 24-byte layout of the input files).
 struct Box {
     float min[3];
     float max[3];
 };
 static_assert(sizeof(Box) == 24, "Box must match the file layout");
 
-// Regions file: int32 R, then R boxes (the tree cut of idea 100's tree, written by the flow).
+// Regions file: int32 R (the region count), int32 N (the partition's nodes), then N int32 left children, N int32 right
+// children (-1 for a leaf), N int32 region ids (the index of a leaf, -1 above the leaves), N int32 split axes (-1 for a leaf),
+// N float32 split values (0 for a leaf), then N boxes (float32, 6 each; the cells, read by the flow only). Node 0 is the root;
+// children have larger ids than their parent. Read by ReadRegions, which checks the layout and the tree.
 struct Regions {
-    std::vector<Box> boxes;
+    int count = 0;  // R
+    std::vector<std::int32_t> left;
+    std::vector<std::int32_t> right;
+    std::vector<std::int32_t> region;
+    std::vector<std::int32_t> axis;
+    std::vector<float> split;
 };
 
 // Bodies file: int32 S, int32 T, int32 K, then S * T * K boxes, scene-major then frame-major.

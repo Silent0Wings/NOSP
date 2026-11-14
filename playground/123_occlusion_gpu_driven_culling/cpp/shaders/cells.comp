@@ -1,0 +1,68 @@
+#version 430
+// Idea 123: the cell mask and the draw list, one invocation per cell (leaf of the tree, idea 79's group).
+// Cell c is kept when it is not removable, or, in keepMode 0, when every node on its path has keep_prob >= tau (the walk
+// rule of idea 100), or, in keepMode 1, when its byte of MaskWords is non-zero (an uploaded mask).
+// A kept cell writes one DrawElementsIndirectCommand {count, 1, firstIndex, 0, 0}. With compactDraw 1 it takes the next slot
+// through the atomic counter, so the list is dense and the counter is the draw count. With compactDraw 0 it writes its own
+// slot c, with count 0 for a dropped cell (the zero-count fallback). Both modes count the kept cells in Counter, and both
+// write the cell's decision as one uint (1 kept, 0 dropped) into Flags[c], which the tool reads back untimed for each view.
+
+layout(local_size_x = 64) in;
+
+layout(std430, binding = 1) readonly buffer Acts { float a[]; };
+layout(std430, binding = 3) readonly buffer PathOffsets { uint pathOff[]; };
+layout(std430, binding = 4) readonly buffer PathData { uint pathData[]; };
+layout(std430, binding = 5) readonly buffer Removable { uint removable[]; };
+layout(std430, binding = 6) readonly buffer MaskWords { uint maskWords[]; };
+layout(std430, binding = 7) readonly buffer Ranges { uint ranges[]; };     // per cell: first index, index count
+layout(std430, binding = 8) writeonly buffer Commands { uint cmds[]; };    // 5 uint per command
+layout(std430, binding = 9) buffer Counter { uint kept; };
+layout(std430, binding = 10) writeonly buffer Flags { uint flags[]; };     // per cell: 1 kept, 0 dropped
+
+uniform uint cellCount;
+uniform uint keepOff;     // float index of keep_prob in Acts
+uniform float tau;
+uniform uint keepMode;    // 0: the network's keep_prob and the paths, 1: the uploaded mask
+uniform uint compactDraw; // 1: compact through the counter, 0: one slot per cell with count 0 for dropped cells
+
+void writeCommand(uint slot, uint count, uint firstIndex) {
+    uint o = 5u * slot;
+    cmds[o] = count;
+    cmds[o + 1u] = 1u;
+    cmds[o + 2u] = firstIndex;
+    cmds[o + 3u] = 0u;
+    cmds[o + 4u] = 0u;
+}
+
+void main() {
+    uint c = gl_GlobalInvocationID.x;
+    if (c >= cellCount) {
+        return;
+    }
+    bool keep = true;
+    if (removable[c] != 0u) {
+        if (keepMode == 1u) {
+            keep = ((maskWords[c >> 2u] >> ((c & 3u) * 8u)) & 0xFFu) != 0u;
+        } else {
+            uint o = pathOff[c];
+            uint n = pathData[o];
+            for (uint k = 1u; k <= n && keep; ++k) {
+                keep = a[keepOff + pathData[o + k]] >= tau;
+            }
+        }
+    }
+    flags[c] = keep ? 1u : 0u;
+    uint first = ranges[2u * c];
+    uint count = ranges[2u * c + 1u];
+    if (compactDraw != 0u) {
+        if (keep) {
+            uint slot = atomicAdd(kept, 1u);
+            writeCommand(slot, count, first);
+        }
+    } else {
+        if (keep) {
+            atomicAdd(kept, 1u);
+        }
+        writeCommand(c, keep ? count : 0u, first);
+    }
+}

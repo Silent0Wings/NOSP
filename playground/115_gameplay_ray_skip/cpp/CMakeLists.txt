@@ -1,15 +1,15 @@
 # Playground idea 115 (gameplay raycasts that reuse idea 103's subtree skip): the CPU line-of-sight timer, as a STANDALONE
 # project. Plan: .ignore/implementation/plan_gameplay_ray_skip.md, sections 3 and 4. It is idea 103's tool with the ray set
 # replaced by gameplay segments; no window, GL context or discrete-GPU export is built.
+# The tinybvh translation unit is cpp/src/x115_tinybvh.cpp, a COPY of idea 103's x103_tinybvh.cpp with a segment end tMax
+# (idea 103's files are not edited); it is the only copy in this idea.
 #
 # It is never add_subdirectory'd from the root CMakeLists.txt and never writes to build/bin. It is configured and built by
 # cpp/build_tool.bat into build-variants/x115, and links the engine's already-built libraries (build/nosp_core.lib, raylib,
 # onnxruntime) in place. Engine code is not copied. Idea 79's topology, groups and removal sources are compiled BY PATH from
-# playground/79_view_culled_imposter_buckets/cpp/src, and idea 103's tinybvh translation unit BY PATH from
-# playground/103_occlusion_ray_subtree_skip/cpp/src, so the groups, the removals and the BVH8_CPU walk are identical to
-# idea 79's and idea 103's. src/tools/PowerStatusWin.cpp is compiled in place by path for the AC-power check, as idea 103 does.
+# playground/79_view_culled_imposter_buckets/cpp/src, so the groups and the removals are identical to idea 79's. src/tools/PowerStatusWin.cpp is compiled in place by path for the AC-power check, as idea 103 does.
 #
-# tinybvh is compiled in ONE translation unit, idea 103's x103_tinybvh.cpp, with /arch:AVX2 so that BVH8_CPU exists. Nothing
+# tinybvh is compiled in ONE translation unit, cpp/src/x115_tinybvh.cpp, with /arch:AVX2 so that BVH8_CPU exists. Nothing
 # else includes tiny_bvh.h. Link risk: build/nosp_core.lib also contains a tinybvh implementation (without AVX2), so a
 # duplicate-symbol link error (LNK2005) against that library is possible, as idea 86 notes. The orchestrator resolves it at
 # link time; this file does not hide it.
@@ -31,7 +31,6 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")  # -MD, as nosp_core.lib
 get_filename_component(NOSP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
 set(NOSP_BUILD "${NOSP_ROOT}/build")
 set(X79_SRC "${NOSP_ROOT}/playground/79_view_culled_imposter_buckets/cpp/src")
-set(X103_SRC "${NOSP_ROOT}/playground/103_occlusion_ray_subtree_skip/cpp/src")
 
 set(NOSP_CORE_LIB "${NOSP_BUILD}/nosp_core.lib")
 set(NOSP_RAYLIB_LIB "${NOSP_BUILD}/_deps/raylib-build/raylib/raylib.lib")
@@ -53,22 +52,22 @@ foreach(_src ${X79_SOURCES} "${X79_SRC}/x79_contract.hpp")
     endif()
 endforeach()
 
-# Idea 103's tinybvh translation unit and header, compiled by path (never copied).
-set(X103_TINYBVH_SOURCE "${X103_SRC}/x103_tinybvh.cpp")
-foreach(_src "${X103_TINYBVH_SOURCE}" "${X103_SRC}/x103_tinybvh.hpp")
+# The tinybvh translation unit and header of this idea (a copy of idea 103's, with the segment end tMax).
+set(X115_TINYBVH_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/x115_tinybvh.cpp")
+foreach(_src "${X115_TINYBVH_SOURCE}" "${CMAKE_CURRENT_SOURCE_DIR}/src/x115_tinybvh.hpp")
     if(NOT EXISTS "${_src}")
-        message(FATAL_ERROR "missing idea 103 source ${_src}")
+        message(FATAL_ERROR "missing ${_src}")
     endif()
 endforeach()
 
 add_executable(nosp_x115_gameplay_ray_skip
     src/nosp_x115_gameplay_ray_skip.cpp
-    ${X103_TINYBVH_SOURCE}
+    ${X115_TINYBVH_SOURCE}
     ${X79_SOURCES}
     "${NOSP_ROOT}/src/tools/PowerStatusWin.cpp")
 
 # The only translation unit that sees AVX2 (BVH_USEAVX2 is defined by tiny_bvh.h when __AVX2__ is set).
-set_source_files_properties("${X103_TINYBVH_SOURCE}" PROPERTIES COMPILE_OPTIONS "/arch:AVX2")
+set_source_files_properties("${X115_TINYBVH_SOURCE}" PROPERTIES COMPILE_OPTIONS "/arch:AVX2")
 
 target_compile_definitions(nosp_x115_gameplay_ray_skip PRIVATE
     GRAPHICS_API_OPENGL_33
@@ -78,8 +77,7 @@ target_compile_definitions(nosp_x115_gameplay_ray_skip PRIVATE
 
 target_compile_options(nosp_x115_gameplay_ray_skip PRIVATE /EHsc /O2 /Ob2 /DNDEBUG /W4 /permissive- /external:W0)
 
-target_include_directories(nosp_x115_gameplay_ray_skip PRIVATE "${NOSP_ROOT}/include" "${NOSP_ROOT}/src/tools"
-    "${X103_SRC}")
+target_include_directories(nosp_x115_gameplay_ray_skip PRIVATE "${NOSP_ROOT}/include" "${NOSP_ROOT}/src/tools")
 target_include_directories(nosp_x115_gameplay_ray_skip SYSTEM PRIVATE
     "${X79_SRC}"
     "${NOSP_ROOT}/external"

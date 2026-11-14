@@ -1,19 +1,24 @@
 """
 Idea 118 (a learned refit-or-rebuild decision per tree node in moving scenes): the gate sentence, its note and its GateSpec,
-the refit and the SAH terms of a tree whose groups move, the per-frame tables and features, the small logistic network, the
-threshold rule, the learned rebuild roots and the synthetic motion paths. Numbers in, numbers out; numpy only. The tree type
-and its build are idea 100's (loaded by path, as idea 97 loads idea 96's flow); nothing else of another idea is imported.
-Plan: .ignore/implementation/plan_refit_or_rebuild.md sections 2 and 3.
+the refit and the SAH terms of a tree whose groups move, the labels (a subtree is refit-ok when refitting it is within the
+factor of re-splitting it), the five features per candidate node, the small logistic network (bagged by seed), the threshold
+rule, the learned rebuild roots, the network guard, and the synthetic motion paths. Numbers in, numbers out; numpy only. The
+tree type and its build are idea 100's (loaded by path, as idea 97 loads idea 96's flow); nothing else of another idea is
+imported.
+Plan: .ignore/implementation/plan_refit_or_rebuild.md sections 2 and 3 (REDESIGNED 2026-11-13).
 
-    GATE, DECLARED, GATE_SPEC      the proposed gate sentence (plan section 2, verbatim), its note and its GateSpec
+    GATE, DECLARED, GATE_SPEC      the redesigned gate sentence (plan section 2, verbatim), its tag and its GateSpec
     SAH_FACTOR, BUDGET_REBUILT     the baseline's rebuild factor and the calibration budget (plan 3.3)
     refit_boxes, sah_per_node      bottom-up boxes of a tree over moving group boxes, and the SAH term of each node (plan 3.4)
-    node_depths                    the depth of every node (plan 3.5)
-    learned_rebuild_roots          the top-most inner nodes the network marks for a rebuild (plan 3.4)
-    frame_tables                   per frame: refit and fresh SAH, the refit-ok labels and the five features (plan 3.5)
-    fit_logistic, predict_keep     the small network: class-balanced logistic regression, plain gradient descent (plan 3.5)
+    node_depths, candidate_nodes   the depth of every node, and the inner nodes a rebuild root may be (depth at most the cap)
+    subtree_members                the groups and the inner nodes under a node (static topology)
+    resplit_sah                    the SAH sum of a subtree re-split from its own groups, as the tool's RebuildSubtree does
+    learned_rebuild_roots          the top-most candidate nodes the network marks for a rebuild (plan 3.4)
+    frame_tables                   per path: the five features and the refit-ok labels of the candidates (plan 3.5)
+    train_logistic, predict_keep   the small network: class-balanced logistic regression on a seeded bootstrap of the rows
     choose_refit_tau               the largest rebuild threshold whose calibration share of refit-ok nodes rebuilt is within
                                    the budget (plan 3.5)
+    network_guard, baseline_guard  the network-must-decide guard and the baseline-must-act guard, on the tool's rows (plan 3.8)
     split_motion_paths             the synthetic moving-object paths, seeded (plan 3.2)
     group_boxes_from_table         group boxes from idea 79's centroid and area (plan 3.2)
 """
@@ -43,40 +48,49 @@ _spec.loader.exec_module(Q100)
 Tree = Q100.Tree
 build_tree = Q100.build_tree
 
-# The sentence of plan section 2, verbatim (one string, split across literals only for line length). PROPOSED: the owner
-# confirms or changes it by multiple choice before any run.
+# The sentence of plan section 2, verbatim (one string, split across literals only for line length). REDESIGNED 2026-11-13
+# (owner round 51 item 5): tagged [ambigious] [need revision] for the owner to read before a run.
 GATE = ("for every size tier of idea 95 (T100k: 80k to 150k triangles, T250k: 200k to 300k, T500k: 400k to 600k), on idea "
         "96's 9 merged meshes, on 8 held-out deterministic moving-object motion paths per mesh (32 frames each: paths 16 to 23 "
         "of split_motion_paths, the 12 training and 4 calibration paths excluded), taking each mesh's worst of 3 seeds: the "
-        "median over the tier's meshes of the pooled sum over paths and frames of the CPU time per frame of the learned "
-        "refit-or-rebuild update (refit every node's box, then rebuild the subtrees below the network's top-most nodes whose "
-        "refit-ok probability is below tau) / the same pooled sum of the baseline update (refit every frame, rebuild the whole "
-        "tree when its SAH sum has grown past 1.2 times its value after the last rebuild) < 1, and the upper end of its 95 % "
-        "bootstrap CI over whole motion paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, "
-        "< 1. Both updates are timed single-thread by idea 118's tool (build-variants/x118). Per tier, a pooled A/A control "
-        "(the baseline timed twice, baseline_b / baseline) must have a CI half-width of at most 0.5 % and a ratio within "
-        "0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the GPU named by nvidia-smi is not the RTX "
-        "3080, the verdict is INCOMPLETE, recorded BLOCKED. Tree quality (the SAH sum against a fresh rebuild) and the "
-        "correctness checks are reported only.")
-DECLARED = ("PROPOSED 2026-11-13, not yet confirmed by the owner (plan_refit_or_rebuild.md section 2)")
+        "median over the tier's meshes of the pooled sum over paths (each path's frames timed as one block) of the single-thread time of the learned refit-or-rebuild "
+        "update (refit every node's box, compute each candidate node's refit-ok probability from the live tree, then rebuild "
+        "the subtrees of the top-most candidate nodes, depth 4 or less, whose probability is below tau) / the same pooled sum "
+        "of the baseline update (refit every frame, rebuild the whole tree when its SAH sum has grown past 1.2 times its value "
+        "after the last rebuild) < 1, and the upper end of its 95 % bootstrap CI over whole motion paths (10000 resamples, seed "
+        "20261109), resampled jointly across the tier's meshes, < 1, and the median over the tier's meshes of the learned "
+        "update's pooled sum over paths and frames of the tree's SAH sum, divided by the baseline's, <= 1. Both updates are "
+        "timed single-thread by idea 118's tool (build-variants/x118). Per tier, a pooled A/A control (the baseline timed "
+        "twice, baseline_b / baseline) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does "
+        "not, if a tier has fewer than 3 meshes, or if the GPU named by nvidia-smi is not the RTX 3080, the verdict is "
+        "INCOMPLETE, recorded BLOCKED. The network must decide: on any mesh and seed where the learned arm never rebuilds, "
+        "rebuilds the whole tree on every frame, gives the same refit-ok probability to every candidate node on every frame, "
+        "or matches the baseline's rebuilds and SAH sum on every frame, or where the baseline never rebuilds, the verdict is "
+        "INCOMPLETE, recorded BLOCKED (degenerate). The constant ablations (always refit, always rebuild, a rebuild of the whole "
+        "tree every 8 frames) and the SAH sum against a fresh rebuild are reported only.")
+DECLARED = ("REDESIGNED 2026-11-13, owner round 51 item 5; [ambigious] [need revision] (plan_refit_or_rebuild.md section 2)")
 
 UNITS_EXPECTED = 3
 SAH_FACTOR = 1.2  # the baseline rebuilds the whole tree when its SAH sum exceeds this factor times the value after the last rebuild
-BUDGET_REBUILT = 0.05  # the share of refit-ok nodes the threshold may rebuild on the calibration paths
+BUDGET_REBUILT = 0.05  # the share of refit-ok candidate nodes the threshold may rebuild on the calibration paths
+MAX_ROOT_DEPTH = 4  # a rebuild root is an inner node at depth 4 or less (the top five levels; deeper nodes are never roots)
+INTERVAL_FRAMES = 8  # the fixed-interval ablation rebuilds the whole tree after every 8th frame
 
 GATE_SPEC = GateSpec(
     quantifier="every", unit="tier",
-    criteria=(Criterion("median_ratio_vs_baseline", "<", 1.0), Criterion("ci_upper_vs_baseline", "<", 1.0)),
+    criteria=(Criterion("median_ratio_vs_baseline", "<", 1.0), Criterion("ci_upper_vs_baseline", "<", 1.0),
+              Criterion("median_quality_vs_baseline", "<=", 1.0)),
     quantifier_phrase="for every size tier",
     min_units=UNITS_EXPECTED,
     model_scored=True,
     baseline="the usual engine rule for moving trees, timed in the same rounds on the same motion paths: refit every box each "
              "frame, rebuild the whole tree when its SAH sum has grown past 1.2 times its value after the last rebuild",
     notes="one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed "
-          "pooled ratio (learned update CPU time) / (baseline update CPU time), with a percentile CI from resampling the "
-          "held-out motion path ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's "
-          "pooled A/A control (baseline_b / baseline, the same statistic) is read before the gate; the SAH quality against a "
-          "fresh rebuild, the rebuilt roots and nodes, and the network's inference time are reported, never gated")
+          "pooled time ratio (learned update time / baseline update time, a percentile CI from resampling the held-out "
+          "motion path ids jointly across the tier's meshes, idea 56's draws, 10000, seed 20261109) and its worst-seed pooled "
+          "SAH-sum ratio (learned / baseline, over paths and frames, a point ratio); the tier's pooled A/A control "
+          "(baseline_b / baseline) is read before the gate; the network guard and the baseline guard are read before any "
+          "verdict; the constant ablations and the SAH sum against a fresh rebuild are reported, never gated")
 
 
 # -- the tree under moving boxes (plan 3.4) -----------------------------------------------------------------------------
@@ -127,14 +141,55 @@ def node_depths(tree: Tree) -> np.ndarray:
     return depth
 
 
-def learned_rebuild_roots(keep_prob: Any, tau: float, tree: Tree) -> List[int]:
-    """The rebuild roots of one frame (plan 3.4): the top-most inner nodes whose refit-ok probability is below tau. A node
-    under a chosen root is never chosen again, and a leaf is never a root (a single-group subtree has nothing to re-split).
-    The tool's ChooseRoots does the same walk in breadth-first order. ValueError when the probabilities do not cover N."""
+def candidate_nodes(tree: Tree, max_depth: int = MAX_ROOT_DEPTH) -> np.ndarray:
+    """(N,) bool: an inner node at depth max_depth or less. Only these are rebuild roots (the network decides for them); a leaf
+    is never a root (a one-group subtree has nothing to re-split)."""
+    return (~_leaves(tree)) & (node_depths(tree) <= int(max_depth))
+
+
+def subtree_members(tree: Tree, root: int) -> Tuple[np.ndarray, np.ndarray]:
+    """(groups, inner): the leaves' group indices and the inner node ids under `root` (root included when inner)."""
+    groups: List[int] = []
+    inner: List[int] = []
+    stack = [int(root)]
+    while stack:
+        k = stack.pop()
+        if tree.left[k] < 0:
+            groups.append(int(tree.group[k]))
+        else:
+            inner.append(k)
+            stack.append(int(tree.left[k]))
+            stack.append(int(tree.right[k]))
+    return np.asarray(sorted(groups), np.int64), np.asarray(sorted(inner), np.int64)
+
+
+def resplit_sah(ids: Any, centres: Any, group_min: Any, group_max: Any) -> float:
+    """The SAH sum of the inner nodes of a subtree re-split from its own groups `ids` (a rebuild's subtree, the tool's rule):
+    the longest axis of the centroid box (the lowest axis on a tie), the sort key (coordinate, group index), the first half
+    to the left child. Boxes are the union of the groups' boxes. The sum is over the re-split inner nodes only."""
+    ids = np.asarray(ids, np.int64).reshape(-1)
+    if ids.size <= 1:
+        return 0.0
+    c = centres[ids]
+    axis = int(np.argmax(c.max(axis=0) - c.min(axis=0)))
+    order = np.lexsort((ids, c[:, axis]))
+    sorted_ids = ids[order]
+    ext = np.maximum(group_max[ids].max(axis=0) - group_min[ids].min(axis=0), 0.0)
+    own = 2.0 * (ext[0] * ext[1] + ext[1] * ext[2] + ext[2] * ext[0])
+    half = sorted_ids.size // 2
+    return float(own + resplit_sah(sorted_ids[:half], centres, group_min, group_max)
+                 + resplit_sah(sorted_ids[half:], centres, group_min, group_max))
+
+
+def learned_rebuild_roots(keep_prob: Any, tau: float, tree: Tree, max_depth: int = MAX_ROOT_DEPTH) -> List[int]:
+    """The rebuild roots of one frame (plan 3.4): the top-most candidate nodes (inner, depth at most max_depth) whose
+    refit-ok probability is below tau. A node under a chosen root is never chosen again. The tool's ChooseRoots does the same
+    walk in breadth-first order. ValueError when the probabilities do not cover N."""
     p = np.asarray(keep_prob, np.float64).reshape(-1)
     n = int(tree.left.shape[0])
     if p.shape[0] != n:
         raise ValueError(f"keep_prob has {p.shape[0]} values for {n} nodes")
+    cand = candidate_nodes(tree, max_depth)
     covered = np.zeros(n, bool)
     roots: List[int] = []
     for k in range(n):
@@ -143,60 +198,77 @@ def learned_rebuild_roots(keep_prob: Any, tau: float, tree: Tree) -> List[int]:
                 covered[int(tree.left[k])] = True
                 covered[int(tree.right[k])] = True
             continue
-        if tree.left[k] >= 0 and p[k] < float(tau):
+        if cand[k] and p[k] < float(tau):
             roots.append(k)
             covered[int(tree.left[k])] = True
             covered[int(tree.right[k])] = True
     return roots
 
 
-# -- the tables and features of one path (plan 3.5) ---------------------------------------------------------------------
+# -- the labels, the features and the tables of one path (plan 3.5) -----------------------------------------------------
 
-def frame_tables(tree0: Tree, boxes: Any) -> Dict[str, np.ndarray]:
+FEATURES = ("log(1 + triangles under the node / mean triangles per group)", "depth / max depth",
+            "log growth of the node's SAH since frame 0", "the centre's move since the previous frame over the frame-0 "
+            "diagonal", "log(1 + frame)")
+
+
+def frame_tables(tree0: Tree, boxes: Any, max_depth: int = MAX_ROOT_DEPTH, labels: bool = True,
+                 fresh: bool = False) -> Dict[str, np.ndarray]:
     """One path. `boxes` (F, G, 6) float64: the group boxes of each frame (min xyz, max xyz); tree0 is the tree built on frame
-    0 (idea 100's build_tree, group triangle counts in its node sums). Per frame: the SAH term of each node of tree0 with its
-    refit boxes (sa_refit) and of a fresh build on that frame's centroids (sa_fresh; a fresh build has the same topology,
-    checked), good = refit SAH <= SAH_FACTOR * fresh SAH on inner nodes (leaves are never good-counted), and five features
-    per node: log(1 + triangles / mean leaf triangles), depth / max depth, log growth of the node's SAH since frame 0, the
-    centre's move since the previous frame over the frame-0 diagonal, and log(1 + frame). Returns float64/bool arrays."""
+    0 (idea 100's build_tree). For each candidate node k (inner, depth at most max_depth; `candidates` lists them):
+      features (F, C, 5): the five FEATURES of plan 3.5, computed on tree0's own topology and triangle sums;
+      good (F, C) bool: refit-ok, when the subtree of k refit to the frame's boxes (sa_refit summed over its inner nodes) is
+      within SAH_FACTOR of the same groups re-split from their own boxes (resplit_sah). Only when labels is True.
+    sa_refit_total (F,): the SAH sum of tree0 refit to each frame. sa_fresh_total (F,): the SAH sum of a fresh build on each
+    frame's centroids (its own topology), computed only when fresh is True (reported, never gated)."""
     b = np.asarray(boxes, np.float64)
     if b.ndim != 3 or b.shape[2] != 6:
         raise ValueError(f"boxes must be (F, G, 6), got {b.shape}")
     frames, groups = int(b.shape[0]), int(b.shape[1])
     leaves = _leaves(tree0)
-    n = int(tree0.left.shape[0])
     if int(leaves.sum()) != groups:
         raise ValueError(f"{groups} group boxes for {int(leaves.sum())} leaves")
     tri_group = np.zeros(groups, np.int64)
     tri_group[tree0.group[leaves]] = tree0.triangles[leaves]
     mean_tri = max(float(tri_group.mean()), 1.0)
     depth = node_depths(tree0).astype(np.float64)
-    max_depth = max(float(depth.max()), 1.0)
-    tri_ratio = np.log1p(tree0.triangles.astype(np.float64) / mean_tri)
+    max_d = max(float(depth.max()), 1.0)
+    cand = np.flatnonzero((~leaves) & (depth <= float(max_depth)))
+    c = int(cand.size)
+    tri_ratio = np.log1p(tree0.triangles.astype(np.float64)[cand] / mean_tri)
+    depth_norm = depth[cand] / max_d
+    members = {int(k): subtree_members(tree0, int(k)) for k in cand}
     rmin0, rmax0 = refit_boxes(tree0, b[0, :, :3], b[0, :, 3:])
     sa0 = sah_per_node(tree0, rmin0, rmax0)
     diag = np.linalg.norm(rmax0 - rmin0, axis=1) + 1e-6
     prev_centre = 0.5 * (rmin0 + rmax0)
-    sa_refit = np.zeros((frames, n), np.float64)
-    sa_fresh = np.zeros((frames, n), np.float64)
-    good = np.zeros((frames, n), bool)
-    feats = np.zeros((frames, n, 5), np.float64)
+    feats = np.zeros((frames, c, 5), np.float64)
+    good = np.zeros((frames, c), bool)
+    sa_refit_total = np.zeros(frames, np.float64)
+    sa_fresh_total = np.zeros(frames, np.float64)
     for f in range(frames):
         gmin, gmax = b[f, :, :3], b[f, :, 3:]
         rmin, rmax = refit_boxes(tree0, gmin, gmax)
-        sa_refit[f] = sah_per_node(tree0, rmin, rmax)
-        fresh = build_tree(0.5 * (gmin + gmax), tri_group)
-        if not (np.array_equal(fresh.left, tree0.left) and np.array_equal(fresh.right, tree0.right)):
-            raise ValueError("a fresh build changed the topology; the rebuild must keep the node shape")
-        fmin, fmax = refit_boxes(fresh, gmin, gmax)
-        sa_fresh[f] = sah_per_node(fresh, fmin, fmax)
-        good[f] = (sa_refit[f] <= SAH_FACTOR * sa_fresh[f]) & ~leaves
+        sa = sah_per_node(tree0, rmin, rmax)
+        sa_refit_total[f] = float(sa.sum())
         centre = 0.5 * (rmin + rmax)
         move = np.linalg.norm(centre - prev_centre, axis=1) / diag
         prev_centre = centre
-        growth = np.log((sa_refit[f] + 1e-6) / (sa0 + 1e-6))
-        feats[f] = np.column_stack([tri_ratio, depth / max_depth, growth, move, np.full(n, np.log1p(f))])
-    return {"sa_refit": sa_refit, "sa_fresh": sa_fresh, "good": good, "features": feats, "inner": ~leaves}
+        growth = np.log((sa[cand] + 1e-6) / (sa0[cand] + 1e-6))
+        feats[f] = np.column_stack([tri_ratio, depth_norm, growth, move[cand], np.full(c, np.log1p(f))])
+        if labels:
+            cen = 0.5 * (gmin + gmax)
+            for ci, k in enumerate(cand):
+                groups_k, inner_k = members[int(k)]
+                refit_sub = float(sa[inner_k].sum())
+                resplit_sub = resplit_sah(groups_k, cen, gmin, gmax)
+                good[f, ci] = refit_sub <= SAH_FACTOR * resplit_sub
+        if fresh:
+            fresh_tree = build_tree(0.5 * (gmin + gmax), tri_group)
+            fmin, fmax = refit_boxes(fresh_tree, gmin, gmax)
+            sa_fresh_total[f] = float(sah_per_node(fresh_tree, fmin, fmax).sum())
+    return {"candidates": cand, "features": feats, "good": good, "sa_refit_total": sa_refit_total,
+            "sa_fresh_total": sa_fresh_total}
 
 
 # -- the network (plan 3.5) ---------------------------------------------------------------------------------------------
@@ -205,14 +277,20 @@ def _sigmoid(z: np.ndarray) -> np.ndarray:
     return 1.0 / (1.0 + np.exp(-np.clip(z, -30.0, 30.0)))
 
 
-def fit_logistic(features: Any, good: Any, steps: int = 500, rate: float = 0.1, l2: float = 1e-4) -> np.ndarray:
-    """Class-balanced logistic regression by plain gradient descent from zero weights (deterministic, no random draw).
-    `features` (M, D), `good` (M,) bool; returns the (D + 1,) weights, the last one the bias. ValueError when the labels
-    hold one class only."""
+def train_logistic(features: Any, good: Any, seed: int, steps: int = 500, rate: float = 0.1,
+                   l2: float = 1e-4) -> np.ndarray:
+    """Class-balanced logistic regression by plain gradient descent from zero weights, on a bootstrap resample of the rows
+    drawn with np.random.default_rng(seed): the seed names the network (three seeds, three networks). `features` (M, D),
+    `good` (M,) bool; returns the (D + 1,) weights, the last one the bias. ValueError when the labels hold one class only,
+    or when the resample does."""
     x = np.asarray(features, np.float64)
-    y = np.asarray(good, bool).astype(np.float64).reshape(-1)
-    if x.ndim != 2 or x.shape[0] != y.shape[0]:
-        raise ValueError(f"features {x.shape} and labels {y.shape} must cover the same rows")
+    y0 = np.asarray(good, bool).astype(np.float64).reshape(-1)
+    if x.ndim != 2 or x.shape[0] != y0.shape[0]:
+        raise ValueError(f"features {x.shape} and labels {y0.shape} must cover the same rows")
+    rng = np.random.default_rng(int(seed))
+    idx = rng.integers(0, x.shape[0], x.shape[0])
+    x = x[idx]
+    y = y0[idx]
     pos = float(y.mean())
     if not (0.0 < pos < 1.0):
         raise ValueError("the labels need both classes")
@@ -226,7 +304,7 @@ def fit_logistic(features: Any, good: Any, steps: int = 500, rate: float = 0.1, 
 
 
 def predict_keep(weights: Any, features: Any) -> np.ndarray:
-    """The refit-ok probability of each row of `features` (M, D), from fit_logistic's weights (D + 1,)."""
+    """The refit-ok probability of each row of `features` (M, D), from train_logistic's weights (D + 1,)."""
     x = np.asarray(features, np.float64)
     w = np.asarray(weights, np.float64).reshape(-1)
     if x.ndim != 2 or x.shape[1] + 1 != w.shape[0]:
@@ -262,6 +340,54 @@ def choose_refit_tau(probs: Any, good: Any, budget: float) -> float:
         else:
             hi = mid - 1
     return float(candidates[lo])
+
+
+# -- the guards (plan 3.8) ----------------------------------------------------------------------------------------------
+
+def network_guard(learned: Dict[str, Any], baseline: Dict[str, Any], nodes: int) -> List[str]:
+    """Why the learned arm of one mesh and seed made no decision (empty when it did). `learned` holds (held paths, frames)
+    arrays: rebuilt_roots, rebuilt_nodes, sah_sum, refit_min, refit_max (the live refit-ok probabilities of the candidate
+    nodes, min and max over them). `baseline` holds rebuilt_nodes and sah_sum of the baseline arm on the same rows. Reasons:
+    never rebuilds; rebuilds the whole tree on every frame (drops everything); the same probability on every candidate on
+    every frame (same output on every view); matches the baseline's rebuilds and SAH sum on every frame (changes nothing
+    beyond the baseline)."""
+    reasons: List[str] = []
+    roots = np.asarray(learned["rebuilt_roots"], np.int64)
+    nodes_rebuilt = np.asarray(learned["rebuilt_nodes"], np.int64)
+    if int(roots.sum()) == 0:
+        reasons.append("the learned arm never rebuilds (keeps everything)")
+    if nodes_rebuilt.size and bool((nodes_rebuilt == int(nodes)).all()):
+        reasons.append("the learned arm rebuilds the whole tree on every frame (drops everything)")
+    lo = np.asarray(learned["refit_min"], np.float64)
+    hi = np.asarray(learned["refit_max"], np.float64)
+    if lo.size and bool((hi == lo).all()):
+        reasons.append("the learned arm gives the same refit-ok probability to every candidate on every frame")
+    same_nodes = np.array_equal(nodes_rebuilt, np.asarray(baseline["rebuilt_nodes"], np.int64))
+    same_sah = bool(np.allclose(np.asarray(learned["sah_sum"], np.float64), np.asarray(baseline["sah_sum"], np.float64),
+                                rtol=1e-9, atol=0.0))
+    if same_nodes and same_sah and nodes_rebuilt.size:
+        reasons.append("the learned arm changes nothing beyond the baseline (same rebuilds and SAH sum on every frame)")
+    return reasons
+
+
+def unearned_pass(learned_time: float, learned_quality: float, ablations: Dict[str, Dict[str, float]]) -> List[str]:
+    """The constant ablations that already reach the learned arm's result: at least as fast (their time ratio to the baseline
+    at most the learned arm's) with an SAH-sum ratio at most the learned arm's. Each value is {"time": ..., "quality": ...}.
+    A PASS with such an ablation is marked unearned (tagged, the verdict itself is unchanged). NaN never qualifies."""
+    out: List[str] = []
+    for name, v in ablations.items():
+        t, q = float(v["time"]), float(v["quality"])
+        if np.isfinite(t) and np.isfinite(q) and t <= float(learned_time) and q <= float(learned_quality):
+            out.append(name)
+    return out
+
+
+def baseline_guard(baseline_roots: Any) -> List[str]:
+    """Why the baseline did not act on one mesh (empty when it did): it never rebuilt on the held-out frames."""
+    roots = np.asarray(baseline_roots, np.int64)
+    if roots.size and int(roots.sum()) == 0:
+        return ["the baseline never rebuilds on the held-out frames, so the comparison measures two refits"]
+    return []
 
 
 # -- inputs (plan 3.2) --------------------------------------------------------------------------------------------------

@@ -44,9 +44,15 @@ foreach(_src "${X97_SRC}/x97_gl_timer.cpp" "${X97_SRC}/x97_gl_timer.hpp")
     endif()
 endforeach()
 
+if(NOT EXISTS "${NOSP_ROOT}/src/tools/PowerStatusWin.cpp" OR NOT EXISTS "${NOSP_ROOT}/src/tools/PowerStatus.hpp")
+    message(FATAL_ERROR "missing the AC power check (src/tools/PowerStatus.hpp, PowerStatusWin.cpp)")
+endif()
+
+# The AC power check is compiled in place by path, as idea 97 does; the tool uses only AcLineStatus().
 add_executable(nosp_x119_reflection_probe_choice
     src/nosp_x119_reflection_probe_choice.cpp
-    "${X97_SRC}/x97_gl_timer.cpp")
+    "${X97_SRC}/x97_gl_timer.cpp"
+    "${NOSP_ROOT}/src/tools/PowerStatusWin.cpp")
 
 target_compile_definitions(nosp_x119_reflection_probe_choice PRIVATE
     GRAPHICS_API_OPENGL_33
@@ -56,7 +62,7 @@ target_compile_definitions(nosp_x119_reflection_probe_choice PRIVATE
 
 target_compile_options(nosp_x119_reflection_probe_choice PRIVATE /EHsc /O2 /Ob2 /DNDEBUG /W4 /permissive- /external:W0)
 
-target_include_directories(nosp_x119_reflection_probe_choice PRIVATE "${X97_SRC}")
+target_include_directories(nosp_x119_reflection_probe_choice PRIVATE "${X97_SRC}" "${NOSP_ROOT}/src/tools")
 target_include_directories(nosp_x119_reflection_probe_choice SYSTEM PRIVATE
     "${NOSP_BUILD}/_deps/raylib-src/src")
 

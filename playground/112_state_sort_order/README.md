@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on the synthetic material and texture ids of section 3.2 with idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: pooled median GPU time on the RTX 3080 of N = 512 repeated draws per timer query of the mesh's draw set in the learned order (the network's sort key per view, state switches counted, not timed separately) / that of the state sort (the same draw set sorted by shader, then texture, front to back within each state) < 1, the median over the tier's meshes, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1, with two draws of one mesh never timed back to back. Per tier, a pooled A/A control (the state sort timed twice, on two separate uploads of the mesh) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. Image quality and correctness (pixel differences against the state sort) are reported only.
+> for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes (3 per tier), on the synthetic material and texture ids of section 3.2 and on 12 of idea 89's held-out far cap directions (their cap_holdout views at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: pooled median GPU time on the RTX 3080 of N = 64 repeated passes per timer query over the mesh's draw set in the learned order (the network's sort key per view, cut into 3 depth buckets and state-sorted inside each; state switches counted, not timed separately) / that of the state sort (the same draw set sorted by shader, then texture, front to back within each state) < 1, the median over the tier's meshes, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1, with two arms of one view never timed back to back; the network-must-decide guard (plan section 3.6) must pass on every mesh and seed, else the verdict is BLOCKED (degenerate). Per tier, a pooled A/A control (the state sort timed twice, on two separate uploads of the mesh) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. The constant-key and distance-order ablations, the state switches, the ONNX inference time per view, the kept triangles and the pixel differences against the state sort are reported only; holes are reported only, never a demotion or a gate criterion. A PASS is recorded as UNEARNED (verdict kept, the note says so) when the constant-key or the distance-order ablation is at least as fast as the learned order on some tier.
 
 Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
@@ -21,7 +21,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 | `median_ratio_vs_statesort` | `< 1` |
 | `ci_upper_vs_statesort` | `< 1` |
 
-Baseline: the same draw set sorted by shader, then texture, front to back within each state (the usual engine key), timed in the same rounds on the same cap views.
+Baseline: the same draw set sorted by shader, then texture, front to back within each state (the usual engine key), timed in the same rounds on the same held-out views.
 
 Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
 
@@ -34,44 +34,51 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** PLANNED, implementation only; gate proposed; not built, not run. The gate is PROPOSED on 2026-11-13 and waits for the owner's confirmation (plan section 2) before any run.
+**Status:** REDESIGNED 2026-11-13 (owner round 51, item 5): a reduced design of about 6 hours. Implementation only, not built, not run. The gate is tagged `[ambigious] [need revision]` and waits for the owner to read it (plan section 2) before any run.
 
 Plan: `.ignore/implementation/plan_state_sort_order.md`.
 
 ## What it asks
 
-Does a small network that gives each draw a sort key per camera view cut the GPU time of a view's draw set, against the usual engine order (sort by shader, then texture, front to back within each state)? The draw set is the same for both orders, so only the order and its render-state switches differ. Per size tier (about 100k, 250k and 500k triangles), on idea 96's 9 merged meshes.
+Does a small network that gives each draw a sort key per camera view cut the GPU time of a view's draw set, against the usual engine order (sort by shader, then texture, front to back within each state)? The draw set is the same for both orders, so only the order and its render-state switches differ. Per size tier (about 100k, 250k and 500k triangles), on idea 96's 9 merged meshes (3 per tier).
 
-## How
+## How (reduced design, plan section 3.0)
 
-- Idea 96's run is read, not re-run: its state file and input meshes and poses are pinned in `configs/state_sort_order.json`.
+- Idea 96's run is read, not re-run: its state file and idea 95's groups and poses are pinned in `configs/state_sort_order.json`.
 - Synthetic material and texture ids per group come from a fixed seed (`split_materials`); no other scene data is used.
-- Labels: the closest-hit depth of each group on the training poses, turned into an oracle order (a depth window with a state sort inside it).
+- Labels: the closest-hit depth of each group on 200 training poses per mesh (the tool's depth mode), turned into an oracle order.
 - Network: an MLP of 3 layers of 128 on 10 features per (view, group), trained per mesh and seed (1337, 2024, 7), exported to ONNX.
-- `cpp/` builds `build-variants/x112/bin/nosp_x112_state_sort_order.exe`: idea 97's timer by path, with the arms `statesort`, `statesort_b` (A/A) and `learned:PATH`.
+- Orders: the learned, distance and constant orders are cut into 3 depth buckets and state-sorted inside each, so an order has at most 72 state runs; the state sort has at most 24. Six shaders x four textures; each fragment takes 256 texture taps, so overdraw costs time (plan 3.7).
+- Held-out views: 12 directions evenly spaced over idea 96's directions, at the far shells, so at most 36 views per mesh.
+- Timing: `cpp/` builds `build-variants/x112/bin/nosp_x112_state_sort_order.exe`. Arms: `statesort` (baseline), `statesort_b` (A/A on a second upload), `learned_seedS` (three seeds), and the ablations `constant` and `distance` (reported only). One timer query is 64 passes over an arm's runs; 2 warm-up and 10 timed rounds per view.
+- Guard: a network whose output is the same on every view, has tied keys, or only repeats the state sort or the bucketed front-to-back order ends the run `BLOCKED: degenerate`, never a verdict. The held-out rank correlation is reported only.
+- Quick-run check: the distance ablation must beat the state sort on some view, or the run is BLOCKED.
 - The gate divides the learned order's pooled GPU time by the state sort's, with idea 93's pooled_core for the per-tier median and joint CI.
+
+Estimated cost: about 3 to 4.5 hours on the RTX 3080 laptop (plan 3.0); GPU memory well under 6 GB. Not measured yet: the quick run is the first check.
 
 ## Files
 
 - `scripts/run_flow.py` - the flow (source, tool, labels, train, orders, timing, score, summary).
-- `scripts/state_sort_order_core.py` - the gate sentence, its `GateSpec`, the synthetic ids, the baseline and learned orders, the oracle target, the pair features.
-- `configs/state_sort_order.json` - the settings and the pins (empty until the build and the owner's confirmation).
+- `scripts/state_sort_order_core.py` - the gate sentence, its `GateSpec`, the synthetic ids, the baseline and learned orders, the oracle target, the pair features, the ablation keys, the guard, the CSV reader.
+- `configs/state_sort_order.json` - the settings and the pins (empty until the build and the owner's read).
 - `cpp/` - the tool's sources (`nosp_x112_state_sort_order.cpp`, the pure order header `x112_order.hpp`), `CMakeLists.txt` and `build_tool.bat`.
-- `tests/test_state_sort_order.py` - the gate, the config, the orders, the target, the features. They run no binaries.
+- `tests/test_state_sort_order.py` - the gate, the config, the orders, the target, the features, the guard, the CSV reader. They run no binaries.
 - `run_all.bat` - the entry point (`--quick`, `--list`, `--from`, `--only`).
 
-## Open items (TODO(main session))
+## Open items (for the main session)
 
-- The draw path and the depth mode of the tool are not wired yet (idea 92's and idea 97's code, to be read by path).
-- The per-mesh inputs the flow reads (training and held-out camera positions, unit radius, mesh index, groups of idea 79) are not in idea 96's outputs yet.
-- The trainer is to be checked against idea 100's `train_nodes.py`; `F93.mesh_sums` and `G.check_rows` are to be checked for the new arm names.
-- The pins and the tool's sha256 are empty; the flow ends INCOMPLETE until they are filled.
+- The pins and `tool_sha256` are empty; the flow ends INCOMPLETE until they are filled after the build.
+- The tool is written but not built or compiled; the rlgl calls (raylib 5 API) and the uniform order `MatrixMultiply(modelview, projection)` are checked by the build and a render check.
+- The card above is generated from `doc/ideas/catalog.json` (`tools/docs/build_ideas_docs.py`) and still shows the old PROPOSED gate and 512 draws; it is not edited here.
 
-## Gate (PROPOSED, from the plan)
+## Gate (REDESIGNED, from the plan)
 
-for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on the synthetic material and texture ids of section 3.2 with idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: pooled median GPU time on the RTX 3080 of N = 512 repeated draws per timer query of the mesh's draw set in the learned order (the network's sort key per view, state switches counted, not timed separately) / that of the state sort (the same draw set sorted by shader, then texture, front to back within each state) < 1, the median over the tier's meshes, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1, with two draws of one mesh never timed back to back. Per tier, a pooled A/A control (the state sort timed twice, on two separate uploads of the mesh) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. Image quality and correctness (pixel differences against the state sort) are reported only.
+for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes (3 per tier), on the synthetic material and texture ids of section 3.2 and on 12 of idea 89's held-out far cap directions (their cap_holdout views at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: pooled median GPU time on the RTX 3080 of N = 64 repeated passes per timer query over the mesh's draw set in the learned order (the network's sort key per view, cut into 3 depth buckets and state-sorted inside each; state switches counted, not timed separately) / that of the state sort (the same draw set sorted by shader, then texture, front to back within each state) < 1, the median over the tier's meshes, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1, with two arms of one view never timed back to back; the network-must-decide guard (plan section 3.6) must pass on every mesh and seed, else the verdict is BLOCKED (degenerate). Per tier, a pooled A/A control (the state sort timed twice, on two separate uploads of the mesh) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. The constant-key and distance-order ablations, the state switches, the ONNX inference time per view, the kept triangles and the pixel differences against the state sort are reported only; holes are reported only, never a demotion or a gate criterion. A PASS is recorded as UNEARNED (verdict kept, the note says so) when the constant-key or the distance-order ablation is at least as fast as the learned order on some tier.
 
-## Run (after the build and the owner's confirmation)
+## Run (after the build and the owner's read of the gate)
 
-    playground\112_state_sort_order\cpp\build_tool.bat
-    playground\112_state_sort_order\run_all.bat --quick
+From the idea folder `playground/112_state_sort_order/`:
+
+    cpp/build_tool.bat
+    run_all.bat --quick

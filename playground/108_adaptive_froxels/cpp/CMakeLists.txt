@@ -36,7 +36,8 @@ endforeach()
 
 add_executable(nosp_x108_adaptive_froxels
     src/nosp_x108_adaptive_froxels.cpp
-    "${X97_SRC}/x97_gl_timer.cpp")
+    "${X97_SRC}/x97_gl_timer.cpp"
+    "${NOSP_ROOT}/src/tools/PowerStatusWin.cpp")
 
 target_compile_definitions(nosp_x108_adaptive_froxels PRIVATE
     GRAPHICS_API_OPENGL_33
@@ -45,7 +46,7 @@ target_compile_definitions(nosp_x108_adaptive_froxels PRIVATE
 
 target_compile_options(nosp_x108_adaptive_froxels PRIVATE /EHsc /O2 /Ob2 /DNDEBUG /W4 /permissive- /external:W0)
 
-target_include_directories(nosp_x108_adaptive_froxels PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_include_directories(nosp_x108_adaptive_froxels PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src" "${NOSP_ROOT}/src/tools")
 target_include_directories(nosp_x108_adaptive_froxels SYSTEM PRIVATE
     "${X97_SRC}"
     "${NOSP_ROOT}/external"

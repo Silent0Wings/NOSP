@@ -1,4 +1,4 @@
-// Idea 114: the tree file reader, the node boxes and the closest-hit walk (plan 3.2 to 3.4). See x114_bvh.hpp.
+// Idea 114: the tree file reader, the group attach, the node boxes and the closest-hit walk (plan 3.2 to 3.4). See x114_bvh.hpp.
 
 #include "x114_bvh.hpp"
 
@@ -65,7 +65,7 @@ bool TriHit(const nosp::x79::Triangle& tr, Vector3 o, Vector3 d, float tMax, flo
     return true;
 }
 
-/// Tests the triangles of group \p g; returns the hit index, updating \p best and \p tHit when a triangle is nearer.
+/// Tests the triangles of group \p g; returns the hit index, updating \p best when a triangle is nearer.
 std::int32_t TestGroup(std::span<const nosp::x79::Triangle> tris, const Tree& tree, std::int32_t g, Vector3 o, Vector3 d,
                        float& best, std::int32_t hit, RayStats& stats) {
     const auto first = static_cast<std::size_t>(tree.offsets[static_cast<std::size_t>(g)]);
@@ -97,6 +97,15 @@ bool ReadInt32File(const std::string& path, std::vector<std::int32_t>& out, std:
     out.resize(bytes.size() / sizeof(std::int32_t));
     std::memcpy(out.data(), bytes.data(), bytes.size());
     return true;
+}
+
+Vector3 BoxCentre(Vector3 lo, Vector3 hi) {
+    return Vector3{ 0.5f * (lo.x + hi.x), 0.5f * (lo.y + hi.y), 0.5f * (lo.z + hi.z) };
+}
+
+float DistSq(Vector3 a, Vector3 b) {
+    const Vector3 d = Vector3Subtract(a, b);
+    return Vector3DotProduct(d, d);
 }
 
 } // namespace
@@ -151,6 +160,7 @@ bool FinishTree(std::span<const nosp::x79::Triangle> tris, Tree& t, std::string&
     // Boxes bottom-up: a leaf bounds its group's triangles, an inner node bounds its two children.
     t.boxMin.assign(n, Vector3{ kInf, kInf, kInf });
     t.boxMax.assign(n, Vector3{ -kInf, -kInf, -kInf });
+    t.boxCentre.assign(n, Vector3{ 0.0f, 0.0f, 0.0f });
     for (std::size_t k = n; k-- > 0;) {
         if (t.left[k] >= 0) {
             const auto l = static_cast<std::size_t>(t.left[k]);
@@ -159,6 +169,7 @@ bool FinishTree(std::span<const nosp::x79::Triangle> tris, Tree& t, std::string&
                                    std::min(t.boxMin[l].z, t.boxMin[r].z) };
             t.boxMax[k] = Vector3{ std::max(t.boxMax[l].x, t.boxMax[r].x), std::max(t.boxMax[l].y, t.boxMax[r].y),
                                    std::max(t.boxMax[l].z, t.boxMax[r].z) };
+            t.boxCentre[k] = BoxCentre(t.boxMin[k], t.boxMax[k]);
             continue;
         }
         if (t.right[k] >= 0 || t.group[k] < 0 || static_cast<std::size_t>(t.group[k]) >= groups) {
@@ -177,11 +188,12 @@ bool FinishTree(std::span<const nosp::x79::Triangle> tris, Tree& t, std::string&
                 t.boxMax[k] = Vector3{ std::max(t.boxMax[k].x, v.x), std::max(t.boxMax[k].y, v.y), std::max(t.boxMax[k].z, v.z) };
             }
         }
+        t.boxCentre[k] = BoxCentre(t.boxMin[k], t.boxMax[k]);
     }
     return true;
 }
 
-bool LoadTree(const std::string& path, std::span<const nosp::x79::Triangle> tris, Tree& out, std::string& err) {
+bool LoadTree(const std::string& path, Tree& out, std::string& err) {
     std::vector<std::int32_t> raw;
     if (!ReadInt32File(path, raw, err)) return false;
     std::size_t pos = 0;
@@ -198,35 +210,97 @@ bool LoadTree(const std::string& path, std::span<const nosp::x79::Triangle> tris
     }
     const auto n = static_cast<std::size_t>(count[0]);
     if (!take(n, out.left) || !take(n, out.right) || !take(n, out.group) || !take(1, count) || count[0] < 1 ||
-        !take(static_cast<std::size_t>(count[0]) + 1, out.offsets) || !take(raw.size() - pos, out.tris)) {
-        err = "the tree file is shorter than its header says";
+        !take(static_cast<std::size_t>(count[0]), out.groupCounts) || pos != raw.size()) {
+        err = "the tree file does not have the size its header says";
         return false;
     }
-    return FinishTree(tris, out, err);
-}
-
-bool ReadHints(const std::string& path, std::size_t views, std::vector<std::int32_t>& out, std::size_t& k, std::string& err) {
-    if (!ReadInt32File(path, out, err)) return false;
-    if (views == 0 || out.size() % views != 0) {
-        err = path + " does not hold a whole number of hint entries per view";
-        return false;
+    for (const std::int32_t c : out.groupCounts) {
+        if (c < 1) {
+            err = "the tree file names a group with no triangles";
+            return false;
+        }
     }
-    k = out.size() / views;
     return true;
 }
 
-std::int32_t ClosestHit(std::span<const nosp::x79::Triangle> tris, const Tree& tree, Vector3 o, Vector3 d,
-                        std::span<const std::int32_t> hinted, RayStats& stats, float& tHit) {
+bool AttachGroups(std::span<const nosp::x79::Triangle> tris, const std::vector<std::uint32_t>& groupOf, std::size_t groupCount,
+                  Tree& t, std::string& err) {
+    if (groupCount != t.groupCounts.size()) {
+        err = "the mesh has " + std::to_string(groupCount) + " groups, the tree file names " +
+              std::to_string(t.groupCounts.size());
+        return false;
+    }
+    if (groupOf.size() != tris.size()) {
+        err = "the group map does not cover the triangles";
+        return false;
+    }
+    std::vector<std::int32_t> counts(groupCount, 0);
+    for (const std::uint32_t g : groupOf) {
+        if (g >= groupCount) {
+            err = "a triangle is in a group outside the mesh's groups";
+            return false;
+        }
+        ++counts[g];
+    }
+    for (std::size_t g = 0; g < groupCount; ++g) {
+        if (counts[g] != t.groupCounts[g]) {
+            err = "group " + std::to_string(g) + " has " + std::to_string(counts[g]) + " triangles, the tree file names " +
+                  std::to_string(t.groupCounts[g]);
+            return false;
+        }
+    }
+    // Every group id appears on exactly one leaf.
+    std::vector<std::uint8_t> seen(groupCount, 0);
+    for (std::size_t k = 0; k < t.group.size(); ++k) {
+        if (t.group[k] < 0) continue;
+        if (static_cast<std::size_t>(t.group[k]) >= groupCount || seen[static_cast<std::size_t>(t.group[k])] != 0) {
+            err = "the tree's leaf group ids are not each one group once";
+            return false;
+        }
+        seen[static_cast<std::size_t>(t.group[k])] = 1;
+    }
+    // Offsets, then the triangles of each group in increasing triangle index (a counting fill).
+    t.offsets.assign(groupCount + 1, 0);
+    for (std::size_t g = 0; g < groupCount; ++g) t.offsets[g + 1] = t.offsets[g] + counts[g];
+    t.tris.assign(tris.size(), 0);
+    std::vector<std::int32_t> fill(t.offsets.begin(), t.offsets.end() - 1);
+    for (std::size_t ti = 0; ti < groupOf.size(); ++ti) {
+        t.tris[static_cast<std::size_t>(fill[groupOf[ti]]++)] = static_cast<std::int32_t>(ti);
+    }
+    return FinishTree(tris, t, err);
+}
+
+bool ReadKeep(const std::string& path, std::size_t views, std::size_t nodes, std::vector<float>& out, std::string& err) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) {
+        err = "cannot open " + path;
+        return false;
+    }
+    const std::vector<char> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    const std::size_t want = views * nodes * sizeof(float);
+    if (views == 0 || nodes == 0 || bytes.size() != want) {
+        err = path + " holds " + std::to_string(bytes.size()) + " bytes, expected " + std::to_string(want) +
+              " (views x nodes float32)";
+        return false;
+    }
+    out.resize(views * nodes);
+    std::memcpy(out.data(), bytes.data(), bytes.size());
+    for (const float v : out) {
+        if (!std::isfinite(v)) {
+            err = path + " holds a value that is not finite";
+            return false;
+        }
+    }
+    return true;
+}
+
+std::int32_t ClosestHit(std::span<const nosp::x79::Triangle> tris, const Tree& tree, Vector3 o, Vector3 d, const Policy& policy,
+                        RayStats& stats, float& tHit) {
     float best = kInf;
     std::int32_t hit = -1;
 
-    // The hinted leaves first: their triangles only set the bound (the walk below still finds any nearer triangle).
-    for (const std::int32_t g : hinted) {
-        if (g >= 0) hit = TestGroup(tris, tree, g, o, d, best, hit, stats);
-    }
-
-    // The standard near-first walk. Pending nodes carry their entry distance; a pending node whose entry is beyond the best
-    // hit found so far is dropped without a test.
+    // The near-first walk. Pending nodes carry their entry distance; a pending node whose entry is beyond the best hit found
+    // so far is dropped without a test. The order rule only decides which child is popped first, so every rule is exact.
     std::array<std::int32_t, kStackDepth> node{};
     std::array<float, kStackDepth> entry{};
     std::size_t sp = 0;
@@ -253,16 +327,34 @@ std::int32_t ClosestHit(std::span<const nosp::x79::Triangle> tris, const Tree& t
         stats.boxTests += 2;
         const bool hitL = BoxEntry(tree.boxMin[l], tree.boxMax[l], o, d, best, tl);
         const bool hitR = BoxEntry(tree.boxMin[r], tree.boxMax[r], o, d, best, tr);
-        // The farther child is pushed first, so the nearer one is popped first.
         if (hitL && hitR) {
-            const bool leftNear = tl <= tr;
-            const std::size_t farId = leftNear ? r : l;
-            const std::size_t nearId = leftNear ? l : r;
-            node[sp] = static_cast<std::int32_t>(farId);
-            entry[sp] = leftNear ? tr : tl;
+            ++stats.bothHit;
+            const bool leftNear = tl <= tr; // the ray-entry rule (the standard walk's choice)
+            bool leftFirst = leftNear;
+            switch (policy.kind) {
+                case Policy::Kind::Bvh: break;
+                case Policy::Kind::Const: leftFirst = true; break;
+                case Policy::Kind::CamDist:
+                    leftFirst = DistSq(policy.camera, tree.boxCentre[l]) <= DistSq(policy.camera, tree.boxCentre[r]);
+                    break;
+                case Policy::Kind::Order: {
+                    const float pl = policy.keep[l];
+                    const float pr = policy.keep[r];
+                    leftFirst = pl > pr || (pl == pr && leftNear);
+                    break;
+                }
+            }
+            if (leftFirst != leftNear) ++stats.orderFlips;
+            const std::size_t firstId = leftFirst ? l : r;
+            const std::size_t secondId = leftFirst ? r : l;
+            const float firstEntry = leftFirst ? tl : tr;
+            const float secondEntry = leftFirst ? tr : tl;
+            // The second child is pushed first, so the first one is popped first.
+            node[sp] = static_cast<std::int32_t>(secondId);
+            entry[sp] = secondEntry;
             ++sp;
-            node[sp] = static_cast<std::int32_t>(nearId);
-            entry[sp] = leftNear ? tl : tr;
+            node[sp] = static_cast<std::int32_t>(firstId);
+            entry[sp] = firstEntry;
             ++sp;
         } else if (hitL) {
             node[sp] = static_cast<std::int32_t>(l);

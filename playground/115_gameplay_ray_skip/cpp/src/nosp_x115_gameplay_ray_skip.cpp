@@ -1,35 +1,40 @@
 // nosp_x115_gameplay_ray_skip - idea 115 (gameplay raycasts that reuse idea 103's subtree skip): CPU time of line-of-sight
 // queries walked through tinybvh's BVH8_CPU, single thread, with and without idea 103's disabled subtrees.
-// Plan: .ignore/implementation/plan_gameplay_ray_skip.md. Idea 103's tree and skip (x103_tinybvh.hpp/.cpp, compiled by
-// path, never copied) and idea 79's topology, groups and removal (compiled by path) do the work; this file only builds the
-// gameplay queries, the per-view skip bytes and the timing.
+// Plan: .ignore/implementation/plan_gameplay_ray_skip.md. Idea 79's topology, groups and removal (compiled by path) do the
+// geometry; the tree and the walk are x115_tinybvh.hpp/.cpp, a copy of idea 103's with one change (a segment end tMax).
+// Idea 103's files are not edited. This file builds the gameplay queries, the per-view skip bytes and the timing.
 //
 //   nosp_x115_gameplay_ray_skip --self-check
 //   nosp_x115_gameplay_ray_skip --mesh OBJ --max-group N --poses CSV --view-rows FILE --targets CSV --out PREFIX
 //                               --warmup W --repeats R --order-seed S [--probs NAME=PATH --tau NAME=X]...
 //                               [--allow-battery]
 //
-// A query is a segment from the view's camera position to one target (a line of the --targets CSV, x,y,z per line), stopped
-// at 99 % of its length: the segment is blocked when the closest hit lies before its end. The arms are full and full_b (two
-// separate trees over the full mesh: the A/A pair, no node skipped), then one arm per --probs file. A --probs file holds
-// float32 keep probabilities, views x G row-major (row k for the k-th row of --view-rows, G = idea 79's groups); a group
-// is removed when its probability is below its --tau, and the tree skips the blocks whose triangles are all removed.
+// A query is a segment from the view's camera position to one target (a line of the --targets CSV, x,y,z per line). The
+// segment's direction is (target - camera) * 0.99, so the walk runs for tMax = 1 only: a hit with t < 1 is in front of the
+// segment's end and blocks it (the target's own surface never does). The arms are full and full_b (two separate trees over
+// the full mesh: the A/A pair, no node skipped), then one arm per --probs file. A --probs file holds float32 keep
+// probabilities, views x G row-major (row k for the k-th row of --view-rows, G = idea 79's groups); a group is removed when
+// its probability is below its --tau, and the tree skips the blocks whose triangles are all removed.
 //
-// Writes PREFIX_trace.csv (columns view,arm,rays,nodes_visited,ns_median,ns_min,changed_hits). ns_median and ns_min are PER
-// PASS: the steady_clock time of one pass of all the view's queries. changed_hits counts the queries whose blocked answer
-// differs from the full arm's on the same view (the holes; reported only). Exit codes: 0 ok, 1 write failure, 2 usage or
-// input error, 3 not on AC power without --allow-battery.
+// Writes PREFIX_trace.csv. Columns (the same ten as idea 103's trace, read by its ray_core): view,arm,rays,nodes_visited,
+// ns_median,ns_min,changed_hits,removed_tris,blocks_off,hits. ns_median and ns_min are PER PASS: one pass is all the view's
+// queries once, and each timed sample is kPassesPerSample passes divided by their count. changed_hits counts the queries
+// whose blocked answer differs from the full arm's on the same view (the holes; reported only). hits counts the blocked
+// queries of the arm (the answers that say "in the way"). removed_tris and blocks_off are the arm's skip on the view.
+// Exit codes: 0 ok, 1 write failure, 2 usage or input error, 3 not on AC power without --allow-battery.
 //
 // Round order: idea 80's rule, one std::mt19937 stream seeded by --order-seed, redrawn until no arm is timed twice in a row,
-// including across rounds and views. Only the tree pass is inside the timed region; the skip bytes are built before it.
+// including across rounds and views. Only the passes are inside the timed region; the skip bytes and the untimed trace are
+// built before it. A throwaway tree is built first (audit S2: the first tree built is timed slower), and kept to the end.
 
 #include "x79_contract.hpp"
 
-#include "x103_tinybvh.hpp"
+#include "x115_tinybvh.hpp"
 
 #include "PowerStatus.hpp"
 #include "nosp/camera/OrbitRig.hpp"
 #include "nosp/render/MeshAsset.hpp"
+#include "nosp/spatial/DatasetProvenance.hpp"
 
 #include "raylib.h"
 
@@ -62,6 +67,8 @@ constexpr const char* kTag = "[x115_gameplay_ray_skip]";
 constexpr int kNoArm = -3;           // no arm was timed before this round
 constexpr int kMaxOrderDraws = 10000;
 constexpr float kSegmentEnd = 0.99f; // must equal SEGMENT_END in scripts/gameplay_ray_skip_core.py
+constexpr float kSegmentTMax = 1.0f; // the segment's end in the units of its direction (direction = (target - cam) * 0.99)
+constexpr std::uint32_t kPassesPerSample = 8; // passes timed together (audit S2: a single pass is tens of microseconds)
 
 // ---- arguments -----------------------------------------------------------------------------------------
 
@@ -207,7 +214,7 @@ bool SplitNamed(const std::string& text, std::string& name, std::string& value) 
 
 // ---- inputs --------------------------------------------------------------------------------------------
 
-/// One arm: the full walks (probIndex -1) or one learned skip (probIndex into the --probs list).
+/// One arm: the full walks (probIndex -1) or one skip (probIndex into the --probs list).
 struct Arm {
     std::string name;
     int probIndex = -1;
@@ -354,21 +361,20 @@ std::vector<std::size_t> DrawOrder(std::mt19937& rng, std::span<const int> keys,
 // ---- statistics and the reference answer ----------------------------------------------------------------
 
 /// Median and minimum of the samples, in nanoseconds per pass. Allocates, so it runs outside the timed rounds.
-void Stats(const std::vector<std::uint64_t>& samples, double& median, double& minimum) {
+void Stats(const std::vector<double>& samples, double& median, double& minimum) {
     median = 0.0;
     minimum = 0.0;
     if (samples.empty()) return;
-    std::vector<std::uint64_t> sorted = samples;
+    std::vector<double> sorted = samples;
     std::sort(sorted.begin(), sorted.end());
     const std::size_t n = sorted.size();
-    median = (n % 2 == 1) ? static_cast<double>(sorted[n / 2])
-                          : (static_cast<double>(sorted[n / 2 - 1]) + static_cast<double>(sorted[n / 2])) / 2.0;
-    minimum = static_cast<double>(sorted.front());
+    median = (n % 2 == 1) ? sorted[n / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2.0;
+    minimum = sorted.front();
 }
 
 /// A query is blocked when a triangle was hit at a distance below 1 (the segment's end). Same rule as ray_core's blocked().
 bool Blocked(float t, std::uint32_t prim) {
-    return prim != nosp::x103::kNoPrim && t < 1.0f;
+    return prim != nosp::x115::kNoPrim && t < kSegmentTMax;
 }
 
 struct TraceRow {
@@ -379,6 +385,9 @@ struct TraceRow {
     double median = 0.0;
     double minimum = 0.0;
     std::uint64_t changed = 0;
+    std::uint64_t removed = 0; ///< triangles the arm removes on this view (0 for full and full_b)
+    std::uint64_t blocks = 0;  ///< tree blocks the arm skips on this view
+    std::uint64_t hits = 0;    ///< queries blocked in the arm's untimed pass
 };
 
 bool WriteText(const std::string& path, const std::string& text) {
@@ -431,7 +440,7 @@ int Run(const Args& a) {
         std::fprintf(stderr, "%s %s\n", kTag, err.c_str());
         return 2;
     }
-    // Per arm: its keep probabilities (views x groups) when it is a learned arm.
+    // Per arm: its keep probabilities (views x groups) when it is a skip arm.
     std::vector<std::vector<float>> probs(arms.size());
     for (std::size_t i = 0; i < arms.size(); ++i) {
         if (arms[i].probIndex < 0) continue;
@@ -452,7 +461,6 @@ int Run(const Args& a) {
         return 3;
     }
 
-    // One tree per arm, built once (untimed), so the A/A pair is two separate copies of the full tree.
     std::vector<float> xyz(9 * triCount);
     for (std::size_t t = 0; t < triCount; ++t) {
         const Vector3 p[3] = { tris[t].v0, tris[t].v1, tris[t].v2 };
@@ -462,26 +470,45 @@ int Run(const Args& a) {
             xyz[9 * t + 3 * k + 2] = p[k].z;
         }
     }
-    std::vector<nosp::x103::WideTree> trees(arms.size());
+    // A throwaway tree built first and kept to the end (audit S2): the first tree built is timed slower.
+    nosp::x115::WideTree warmupTree;
+    warmupTree.Build(xyz);
+    // One tree per arm, built once (untimed); full and full_b are two separate copies of the full tree (the A/A pair).
+    std::vector<nosp::x115::WideTree> trees(arms.size());
     std::vector<std::vector<std::uint8_t>> blockOff(arms.size());
     for (std::size_t i = 0; i < arms.size(); ++i) {
         trees[i].Build(xyz);
-        blockOff[i].assign(trees[i].BlockCount(), 0);
+        blockOff[i].assign(trees[i].BlockCount(), std::uint8_t{ 0 });
     }
+    std::fprintf(stderr, "%s %zu triangles, %zu groups, %zu arms, %zu views, %zu blocks in full (throwaway tree %zu)\n",
+                 kTag, triCount, groupCount, arms.size(), rows.size(), trees[0].BlockCount(), warmupTree.BlockCount());
 
+    // Scratch, sized here: nothing below allocates inside a timed interval.
     const std::size_t queries = targets.size();
-    std::vector<nosp::x103::PrimaryRay> segments(queries);
+    std::vector<nosp::x115::PrimaryRay> segments(queries);
     std::vector<std::vector<float>> outT(arms.size(), std::vector<float>(queries, 0.0f));
-    std::vector<std::vector<std::uint32_t>> outPrim(arms.size(), std::vector<std::uint32_t>(queries, nosp::x103::kNoPrim));
+    std::vector<std::vector<std::uint32_t>> outPrim(arms.size(), std::vector<std::uint32_t>(queries, nosp::x115::kNoPrim));
+    std::vector<float> refT(queries, 0.0f);
+    std::vector<std::uint32_t> refPrim(queries, nosp::x115::kNoPrim);
+    std::vector<float> timedT(queries, 0.0f);
+    std::vector<std::uint32_t> timedPrim(queries, nosp::x115::kNoPrim);
     std::vector<std::uint8_t> removeGroup(groupCount, 0);
     std::vector<std::uint8_t> removeTri(triCount, 0);
-    std::fprintf(stderr, "%s %zu triangles, %zu groups, %zu arms, %zu views, %zu queries per view\n", kTag, triCount,
-                 groupCount, arms.size(), rows.size(), queries);
+    std::vector<std::vector<double>> samples(arms.size());
+    for (auto& s : samples) s.reserve(a.repeats);
+    std::vector<double> roundNs(arms.size(), 0.0);
+    std::vector<std::uint64_t> nodes(arms.size(), 0);
+    std::vector<std::uint64_t> changed(arms.size(), 0);
+    std::vector<std::uint64_t> removed(arms.size(), 0);
+    std::vector<std::uint64_t> blocks(arms.size(), 0);
+    std::vector<std::uint64_t> hits(arms.size(), 0);
 
     std::vector<TraceRow> traceRows;
     traceRows.reserve(rows.size() * arms.size());
     std::mt19937 orderRng(a.orderSeed);
     std::uint64_t adjacent = 0;
+    std::uint64_t walkMismatches = 0; // the custom walk against tinybvh's Intersect on the full tree, every view
+    std::uint64_t sink = 0;           // the timed passes' visit counts, kept so the walk is observable
     int previous = kNoArm;
     const auto clock0 = std::chrono::steady_clock::now();
 
@@ -492,56 +519,80 @@ int Run(const Args& a) {
     for (std::size_t k = 0; k < rows.size(); ++k) {
         const std::uint32_t view = rows[k];
         const Vector3 cam = poses[view].camera.position;
-        // Segments from the camera to each target, stopped at kSegmentEnd of their length: built before the timed rounds.
+        // Segments from the camera to each target, direction (target - camera) * kSegmentEnd, walked for tMax = 1.
         for (std::size_t q = 0; q < queries; ++q) {
-            const Vector3 d{ (targets[q].x - cam.x) * kSegmentEnd, (targets[q].y - cam.y) * kSegmentEnd,
-                             (targets[q].z - cam.z) * kSegmentEnd };
-            segments[q] = nosp::x103::PrimaryRay{ cam.x, cam.y, cam.z, d.x, d.y, d.z };
+            segments[q] = nosp::x115::PrimaryRay{ cam.x, cam.y, cam.z,
+                                                  (targets[q].x - cam.x) * kSegmentEnd,
+                                                  (targets[q].y - cam.y) * kSegmentEnd,
+                                                  (targets[q].z - cam.z) * kSegmentEnd };
         }
-        // Skip bytes per arm: the groups below the arm's tau are removed (idea 79's removal), then idea 103's block bytes.
-        for (std::size_t i = 0; i < arms.size(); ++i) {
-            if (arms[i].probIndex < 0) {
-                std::fill(blockOff[i].begin(), blockOff[i].end(), std::uint8_t{ 0 });
-                continue;
+        // Untimed, per arm: the skip bytes (the groups below the arm's tau are removed, idea 79's removal; then idea 103's
+        // block bytes), the counts of what it removed and skipped, and one untimed pass for nodes, hits and holes.
+        for (std::size_t u = 0; u < arms.size(); ++u) {
+            if (arms[u].probIndex < 0) {
+                std::fill(blockOff[u].begin(), blockOff[u].end(), std::uint8_t{ 0 });
+                std::fill(removeTri.begin(), removeTri.end(), std::uint8_t{ 0 });
+            } else {
+                const float* p = probs[u].data() + k * groupCount;
+                for (std::size_t g = 0; g < groupCount; ++g) removeGroup[g] = (p[g] < arms[u].tau) ? 1 : 0;
+                std::fill(removeTri.begin(), removeTri.end(), std::uint8_t{ 0 });
+                MarkGroupRemoval(groups, removeGroup, removeTri);
+                trees[u].MarkDisabled(removeTri, blockOff[u]);
             }
-            const float* p = probs[i].data() + k * groupCount;
-            for (std::size_t g = 0; g < groupCount; ++g) removeGroup[g] = (p[g] < arms[i].tau) ? 1 : 0;
-            std::fill(removeTri.begin(), removeTri.end(), std::uint8_t{ 0 });
-            MarkGroupRemoval(groups, removeGroup, removeTri);
-            trees[i].MarkDisabled(removeTri, blockOff[i]);
+            removed[u] = static_cast<std::uint64_t>(std::count(removeTri.begin(), removeTri.end(), std::uint8_t{ 1 }));
+            blocks[u] = static_cast<std::uint64_t>(std::count(blockOff[u].begin(), blockOff[u].end(), std::uint8_t{ 1 }));
+            nodes[u] = trees[u].Pass(segments, blockOff[u], kSegmentTMax, outT[u], outPrim[u]);
+            std::uint64_t blockedCount = 0;
+            for (std::size_t q = 0; q < queries; ++q) blockedCount += Blocked(outT[u][q], outPrim[u][q]) ? 1u : 0u;
+            hits[u] = blockedCount;
+        }
+        for (std::size_t u = 0; u < arms.size(); ++u) {
+            std::uint64_t diff = 0;
+            for (std::size_t q = 0; q < queries; ++q) {
+                diff += Blocked(outT[u][q], outPrim[u][q]) != Blocked(outT[0][q], outPrim[0][q]) ? 1u : 0u;
+            }
+            changed[u] = diff;
+        }
+        // Parity (audit S2 of idea 103, kept): the custom walk against tinybvh's own Intersect, both with tMax.
+        trees[0].ReferencePass(segments, kSegmentTMax, refT, refPrim);
+        for (std::size_t q = 0; q < queries; ++q) {
+            const bool a1 = refPrim[q] != nosp::x115::kNoPrim;
+            const bool a2 = outPrim[0][q] != nosp::x115::kNoPrim;
+            if (a1 != a2 || (a1 && std::fabs(refT[q] - outT[0][q]) > 1e-4f * std::max(1.0f, refT[q]))) ++walkMismatches;
         }
 
-        std::vector<std::vector<std::uint64_t>> samples(arms.size());
-        std::vector<std::uint64_t> nodes(arms.size(), 0);
-        for (auto& s : samples) s.reserve(a.repeats);
+        // Timed rounds: every arm once per round, in a shuffled order. Warmup rounds are not kept.
+        for (auto& s : samples) s.clear();
         for (std::uint32_t r = 0; r < rounds; ++r) {
             const std::vector<std::size_t> order = DrawOrder(orderRng, keys, previous);
-            std::vector<std::uint64_t> round(arms.size(), 0);
             for (std::size_t j = 0; j < arms.size(); ++j) {
                 const std::size_t u = order[j];
                 if (keys[u] == previous) ++adjacent; // DrawOrder keeps this at 0
                 previous = keys[u];
                 const auto t0 = std::chrono::steady_clock::now();
-                nodes[u] = trees[u].Pass(segments, blockOff[u], outT[u], outPrim[u]);
+                for (std::uint32_t p = 0; p < kPassesPerSample; ++p) {
+                    sink += trees[u].Pass(segments, blockOff[u], kSegmentTMax, timedT, timedPrim);
+                }
                 const auto t1 = std::chrono::steady_clock::now();
-                round[u] = static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count());
+                roundNs[u] = static_cast<double>(std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count()) /
+                             static_cast<double>(kPassesPerSample);
             }
             if (r >= a.warmup) {
-                for (std::size_t u = 0; u < arms.size(); ++u) samples[u].push_back(round[u]);
+                for (std::size_t u = 0; u < arms.size(); ++u) samples[u].push_back(roundNs[u]);
             }
         }
 
-        // Holes: queries whose blocked answer differs from the full arm's on this view (the last pass of each arm).
         for (std::size_t u = 0; u < arms.size(); ++u) {
             TraceRow row;
             row.view = view;
             row.arm = arms[u].name;
             row.rays = queries;
             row.nodes = nodes[u];
+            row.changed = changed[u];
+            row.removed = removed[u];
+            row.blocks = blocks[u];
+            row.hits = hits[u];
             Stats(samples[u], row.median, row.minimum);
-            for (std::size_t q = 0; q < queries; ++q) {
-                if (Blocked(outT[u][q], outPrim[u][q]) != Blocked(outT[0][q], outPrim[0][q])) ++row.changed;
-            }
             traceRows.push_back(std::move(row));
         }
     }
@@ -559,23 +610,27 @@ int Run(const Args& a) {
     std::snprintf(buf, sizeof buf, "# power_start=%d power_end=%d allow_battery=%d\n", powerStart, powerEnd,
                   a.allowBattery ? 1 : 0);
     csv += buf;
-    std::snprintf(buf, sizeof buf, "# order_seed=%u\n# adjacent_same_arm=%llu\n", a.orderSeed,
-                  static_cast<unsigned long long>(adjacent));
+    std::snprintf(buf, sizeof buf, "# order_seed=%u warmup=%u repeats=%u queries=%zu passes_per_sample=%u\n", a.orderSeed,
+                  a.warmup, a.repeats, queries, kPassesPerSample);
     csv += buf;
-    std::snprintf(buf, sizeof buf, "# warmup=%u repeats=%u rays=%zu\n", a.warmup, a.repeats, queries);
+    std::snprintf(buf, sizeof buf, "# adjacent_same_arm=%llu walk_mismatches=%llu sink=%llu\n",
+                  static_cast<unsigned long long>(adjacent), static_cast<unsigned long long>(walkMismatches),
+                  static_cast<unsigned long long>(sink));
     csv += buf;
-    std::snprintf(buf, sizeof buf, "# triangles=%zu groups=%zu arms=%zu views=%zu seconds=%.3f\n", triCount, groupCount,
-                  arms.size(), rows.size(), seconds);
+    std::snprintf(buf, sizeof buf, "# triangles=%zu groups=%zu views=%zu arms=%zu max_group=%u seconds=%.3f\n", triCount,
+                  groupCount, rows.size(), arms.size(), a.maxGroup, seconds);
     csv += buf;
-    csv += "view,arm,rays,nodes_visited,ns_median,ns_min,changed_hits\n";
+    csv += "view,arm,rays,nodes_visited,ns_median,ns_min,changed_hits,removed_tris,blocks_off,hits\n";
     for (const TraceRow& r : traceRows) {
-        std::snprintf(buf, sizeof buf, "%u,%s,%zu,%llu,%.3f,%.3f,%llu\n", r.view, r.arm.c_str(), r.rays,
+        std::snprintf(buf, sizeof buf, "%u,%s,%zu,%llu,%.3f,%.3f,%llu,%llu,%llu,%llu\n", r.view, r.arm.c_str(), r.rays,
                       static_cast<unsigned long long>(r.nodes), r.median, r.minimum,
-                      static_cast<unsigned long long>(r.changed));
+                      static_cast<unsigned long long>(r.changed), static_cast<unsigned long long>(r.removed),
+                      static_cast<unsigned long long>(r.blocks), static_cast<unsigned long long>(r.hits));
         csv += buf;
     }
     if (!WriteText(a.outPrefix + "_trace.csv", csv)) return 1;
-    std::fprintf(stderr, "%s done: %zu views, %zu trace rows, %llu adjacent\n", kTag, rows.size(), traceRows.size(),
+    std::fprintf(stderr, "%s done: %zu views, %zu trace rows, %.3f s, walk mismatches %llu, adjacent %llu\n", kTag,
+                 rows.size(), traceRows.size(), seconds, static_cast<unsigned long long>(walkMismatches),
                  static_cast<unsigned long long>(adjacent));
     return 0;
 }
@@ -602,11 +657,12 @@ int RunToolSelfCheck() {
     // Stats are per pass: {300, 100, 200} gives median 200 and minimum 100 (no division by a count).
     double median = 0.0;
     double minimum = 0.0;
-    Stats(std::vector<std::uint64_t>{ 300, 100, 200 }, median, minimum);
+    Stats(std::vector<double>{ 300.0, 100.0, 200.0 }, median, minimum);
     expect(median == 200.0 && minimum == 100.0, "Stats on {300,100,200} gives median 200 and minimum 100");
 
     // The reference answer: blocked only for a hit before the segment's end.
-    expect(Blocked(0.5f, 7u) && !Blocked(1.5f, 7u) && !Blocked(0.5f, nosp::x103::kNoPrim), "blocked: hit before the end only");
+    expect(Blocked(0.5f, 7u) && !Blocked(1.5f, 7u) && !Blocked(0.5f, nosp::x115::kNoPrim), "blocked: hit before the end only");
+    expect(kSegmentEnd > 0.0f && kSegmentEnd < 1.0f && kSegmentTMax == 1.0f, "the segment end is inside (0, 1)");
 
     // The order rule over many rounds, for distinct and repeated keys.
     std::mt19937 rng(20261115u);

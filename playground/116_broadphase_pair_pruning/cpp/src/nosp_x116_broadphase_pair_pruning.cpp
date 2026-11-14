@@ -1,12 +1,15 @@
 // Playground idea 116 (a collision broad phase with learned pair pruning per region): the CPU timing tool. Per (scene, frame)
 // it times sort-and-sweep over every body (the baseline, arm `sap`) and the learned pass (arm `learned:PROBS:TAU`: region
-// lookup, keep the bodies whose region is kept, sort-and-sweep over them), counts the candidate pairs and the overlapping
-// pairs each finds, and writes PREFIX_broadphase.csv. No GPU, no engine library: the network runs offline in the flow.
-// Plan: .ignore/implementation/plan_broadphase_pair_pruning.md, sections 3.6 and 4.
+// lookup by the tree descent, keep the bodies whose region is kept, sort-and-sweep over them), counts the candidate pairs
+// and the overlapping pairs each finds, and writes PREFIX_broadphase.csv. No GPU, no engine library: the network runs
+// offline in the flow. Plan: .ignore/implementation/plan_broadphase_pair_pruning.md, sections 3.6 and 4.
 //
 //   nosp_x116_broadphase_pair_pruning --regions R.bin --bodies B.bin --probs NAME=P.bin [--probs ...]
 //       --arm NAME=sap [--arm NAME=learned:NAME:TAU ...] --warmup W --repeats R --order-seed S --out PREFIX
 //       [--dump-regions PATH] [--self-check]
+//
+// Timing: one sample is kBlock passes back to back, divided by kBlock (one pass is 10 to 100 microseconds, too short for
+// the clock). The arm order of each round is seeded and never repeats the previous round's last arm.
 #include <intrin.h>
 
 #include <algorithm>
@@ -17,6 +20,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <map>
 #include <string>
@@ -38,15 +42,18 @@ using nosp::broadphase::Regions;
 using nosp::broadphase::RegionOf;
 using nosp::broadphase::SapPass;
 using nosp::broadphase::Scratch;
+using nosp::broadphase::SortOnlyPass;
 
 constexpr const char* kToolName = "nosp_x116_broadphase_pair_pruning";
 constexpr int kExitOk = 0;
 constexpr int kExitError = 1;
 constexpr int kExitSelfCheck = 2;
+constexpr int kBlock = 8;  // passes timed back to back per sample
 
 // One timed arm: the baseline, or the learned pass at one probability file and one threshold.
 struct Arm {
     std::string name;
+    bool sort_only = false;       // the sort of the baseline alone (reported, no sweep)
     bool learned = false;
     std::size_t probs_index = 0;  // learned only: index into the probability files
     float tau = 0.0f;             // learned only: keep a region when its probability is at least tau (float32)
@@ -91,9 +98,9 @@ std::vector<std::string> Split(const std::string& text, char sep) {
 // The CPU brand string, recorded in the CSV header so the flow can check the timing host.
 std::string HostCpuName() {
     char brand[49] = {};
-    for (int leaf = 0; leaf < 3; ++leaf) {
+    for (unsigned leaf = 0; leaf < 3; ++leaf) {
         int regs[4] = {0, 0, 0, 0};
-        __cpuid(regs, 0x80000002 + leaf);
+        __cpuid(regs, static_cast<int>(0x80000002u + leaf));
         std::memcpy(brand + 16 * leaf, regs, 16);
     }
     std::string name(brand);
@@ -151,18 +158,24 @@ bool ParseArgs(int argc, char** argv, Options& o, std::string& error) {
     return true;
 }
 
-// NAME=sap, or NAME=learned:PROBSNAME:TAU.
+// NAME=sap, NAME=sort, or NAME=learned:PROBSNAME:TAU.
 bool ParseArm(const std::string& spec, const std::map<std::string, std::size_t>& probs_index, Arm& arm,
               std::string& error) {
     const std::size_t eq = spec.find('=');
     if (eq == std::string::npos || eq == 0) {
-        error = "--arm wants NAME=sap or NAME=learned:PROBSNAME:TAU, got " + spec;
+        error = "--arm wants NAME=sap, NAME=sort or NAME=learned:PROBSNAME:TAU, got " + spec;
         return false;
     }
     arm.name = spec.substr(0, eq);
     const std::string kind = spec.substr(eq + 1);
     if (kind == "sap") {
         arm.learned = false;
+        arm.sort_only = false;
+        return true;
+    }
+    if (kind == "sort") {
+        arm.learned = false;
+        arm.sort_only = true;
         return true;
     }
     if (kind.rfind("learned:", 0) == 0) {
@@ -190,34 +203,47 @@ bool ParseArm(const std::string& spec, const std::map<std::string, std::size_t>&
     return false;
 }
 
+// A hand tree over two regions: the root splits on x at 5.0 (x <= 5.0 goes left); the left leaf is region 0, the right
+// leaf region 1. Used only by the self-check; the flow's regions file is read by ReadRegions.
+Regions HandTree() {
+    Regions tree;
+    tree.count = 2;
+    tree.left = {1, -1, -1};
+    tree.right = {2, -1, -1};
+    tree.region = {-1, 0, 1};
+    tree.axis = {0, -1, -1};
+    tree.split = {5.0f, 0.0f, 0.0f};
+    return tree;
+}
+
 // A fixed four-body scene, checked by hand: A and B overlap (region 0), C and D overlap (region 1). The sweep reports both
-// pairs; the learned pass with region 0 kept and region 1 dropped reports A-B only; a body exactly between two equal
-// regions goes to the lower index.
+// pairs; the learned pass with region 0 kept and region 1 dropped reports A-B only; a body centred exactly on the split
+// (x = 5.0) goes to the left child, region 0, and a body at x = 5.5 to region 1.
 int RunSelfCheck() {
     const std::vector<Box> bodies = {
         {{0.0f, 0.0f, 0.0f}, {1.0f, 1.0f, 1.0f}},
         {{0.5f, 0.5f, 0.5f}, {1.5f, 1.5f, 1.5f}},
         {{10.0f, 0.0f, 0.0f}, {11.0f, 1.0f, 1.0f}},
         {{10.5f, 0.5f, 0.5f}, {11.5f, 1.5f, 1.5f}}};
-    const std::vector<Box> regions = {{{0.0f, 0.0f, 0.0f}, {1.0f, 1.0f, 1.0f}}, {{10.0f, 0.0f, 0.0f}, {11.0f, 1.0f, 1.0f}}};
-    const std::vector<Box> between = {{{5.5f, 0.5f, 0.5f}, {5.5f, 0.5f, 0.5f}}};
+    const Regions tree = HandTree();
+    const Box on_split = {{5.0f, 0.5f, 0.5f}, {5.0f, 0.5f, 0.5f}};
+    const Box right_of_split = {{5.5f, 0.5f, 0.5f}, {5.5f, 0.5f, 0.5f}};
     const int count = static_cast<int>(bodies.size());
-    const int region_count = static_cast<int>(regions.size());
     const float probs_row[2] = {1.0f, 0.0f};
 
     Scratch scratch;
     scratch.Size(count);
     const long long truth = CountOverlaps(bodies.data(), count);
     const PassCounts sap = SapPass(bodies.data(), count, scratch);
-    const PassCounts learned =
-        LearnedPass(bodies.data(), count, regions.data(), region_count, probs_row, 0.5f, scratch);
-    const int region_b = RegionOf(bodies[1], regions.data(), region_count);
-    const int region_c = RegionOf(bodies[2], regions.data(), region_count);
-    const int region_d = RegionOf(bodies[3], regions.data(), region_count);
-    const int region_tie = RegionOf(between[0], regions.data(), region_count);
+    const PassCounts learned = LearnedPass(bodies.data(), count, tree, probs_row, 0.5f, scratch);
+    const int region_b = RegionOf(bodies[1], tree);
+    const int region_c = RegionOf(bodies[2], tree);
+    const int region_d = RegionOf(bodies[3], tree);
+    const int region_tie = RegionOf(on_split, tree);
+    const int region_right = RegionOf(right_of_split, tree);
 
     const bool ok = truth == 2 && sap.reported == 2 && sap.candidates == 2 && learned.kept == 2 &&
-                    learned.reported == 1 && region_b == 0 && region_c == 1 && region_d == 1 && region_tie == 0;
+                    learned.reported == 1 && region_b == 0 && region_c == 1 && region_d == 1 && region_tie == 0 && region_right == 1;
     if (!ok) {
         std::cerr << kToolName << ": self-check failed (truth " << truth << ", sap reported " << sap.reported
                   << ", learned reported " << learned.reported << ", learned kept " << learned.kept << ")\n";
@@ -261,7 +287,7 @@ int main(int argc, char** argv) {
     const int scenes = bodies.scenes;
     const int frames = bodies.frames;
     const int count = bodies.count;
-    const int region_count = static_cast<int>(regions.boxes.size());
+    const int region_count = regions.count;
 
     std::vector<Probs> probs(o.probs.size());
     std::map<std::string, std::size_t> probs_index;
@@ -302,7 +328,7 @@ int main(int argc, char** argv) {
     scratch.Size(count);
     const std::size_t arm_count = arms.size();
     const int rounds = o.warmup + o.repeats;
-    std::vector<std::vector<long long>> samples(arm_count, std::vector<long long>(static_cast<std::size_t>(o.repeats), 0));
+    std::vector<std::vector<double>> samples(arm_count, std::vector<double>(static_cast<std::size_t>(o.repeats), 0.0));
     std::vector<std::size_t> order(arm_count, 0);
     std::vector<PassCounts> counts(arm_count);
     std::vector<std::int32_t> dump;
@@ -327,8 +353,10 @@ int main(int argc, char** argv) {
     out << "# bodies=" << count << "\n";
     out << "# regions=" << region_count << "\n";
     out << "scene,frame,arm,candidates,reported_pairs,true_pairs,kept_bodies,cpu_ns_median,cpu_ns_min\n";
+    out << std::fixed << std::setprecision(3);
 
     volatile long long sink = 0;
+    std::size_t last_arm = arm_count;  // no arm timed yet: the first round may start with any arm
     for (int s = 0; s < scenes; ++s) {
         for (int t = 0; t < frames; ++t) {
             const std::size_t frame = static_cast<std::size_t>(s) * static_cast<std::size_t>(frames) +
@@ -338,15 +366,18 @@ int main(int argc, char** argv) {
             if (want_dump) {
                 for (int i = 0; i < count; ++i) {
                     dump[frame * static_cast<std::size_t>(count) + static_cast<std::size_t>(i)] =
-                        RegionOf(body_ptr[i], regions.boxes.data(), region_count);
+                        RegionOf(body_ptr[i], regions);
                 }
             }
             auto run = [&](const Arm& arm) -> PassCounts {
+                if (arm.sort_only) {
+                    return SortOnlyPass(body_ptr, count, scratch);
+                }
                 if (!arm.learned) {
                     return SapPass(body_ptr, count, scratch);
                 }
                 const float* row = probs[arm.probs_index].values.data() + frame * static_cast<std::size_t>(region_count);
-                return LearnedPass(body_ptr, count, regions.boxes.data(), region_count, row, arm.tau, scratch);
+                return LearnedPass(body_ptr, count, regions, row, arm.tau, scratch);
             };
             for (std::size_t a = 0; a < arm_count; ++a) {
                 counts[a] = run(arms[a]);
@@ -361,20 +392,31 @@ int main(int argc, char** argv) {
                     const std::size_t j = static_cast<std::size_t>(SplitMix64(state) % (i + 1));
                     std::swap(order[i], order[j]);
                 }
+                // No arm twice in a row, across rounds and frames: a round that would start with the previous last arm
+                // rotates by one (still a permutation).
+                if (arm_count > 1 && order[0] == last_arm) {
+                    std::rotate(order.begin(), order.begin() + 1, order.end());
+                }
                 for (std::size_t k = 0; k < arm_count; ++k) {
                     const std::size_t a = order[k];
+                    PassCounts c;
                     const auto t0 = std::chrono::steady_clock::now();
-                    const PassCounts c = run(arms[a]);
+                    for (int b = 0; b < kBlock; ++b) {
+                        c = run(arms[a]);
+                    }
                     const auto t1 = std::chrono::steady_clock::now();
                     sink = c.reported;
+                    last_arm = a;
                     if (round >= o.warmup) {
-                        samples[a][static_cast<std::size_t>(round - o.warmup)] =
-                            std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count();
+                        const double ns = static_cast<double>(
+                                              std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count()) /
+                                          static_cast<double>(kBlock);
+                        samples[a][static_cast<std::size_t>(round - o.warmup)] = ns;
                     }
                 }
             }
             for (std::size_t a = 0; a < arm_count; ++a) {
-                std::vector<long long>& v = samples[a];
+                std::vector<double>& v = samples[a];
                 std::sort(v.begin(), v.end());
                 const PassCounts& c = counts[a];
                 out << s << "," << t << "," << arms[a].name << "," << c.candidates << "," << c.reported << ","

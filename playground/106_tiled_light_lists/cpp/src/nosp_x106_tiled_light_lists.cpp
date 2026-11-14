@@ -3,16 +3,20 @@
 // Idea 97's tool pattern (round order, statistics, power check, renderer header); the culling is x106_tiles (this folder).
 //
 //   nosp_x106_tiled_light_lists --self-check
-//   nosp_x106_tiled_light_lists --lights CSV --cameras CSV --out PREFIX --mode labels [--width W] [--height H] [--tile T]
-//   nosp_x106_tiled_light_lists --lights CSV --cameras CSV --out PREFIX --mode time --warmup W --repeats R --inner N
+//   nosp_x106_tiled_light_lists --lights CSV --cameras CSV --offsets CSV --out PREFIX --mode labels [--width W] [--height H] [--tile T]
+//   nosp_x106_tiled_light_lists --lights CSV --cameras CSV --offsets CSV --out PREFIX --mode time --warmup W --repeats R --inner N
 //                               --order-seed S [--width W] [--height H] [--tile T] [--arm NAME=learned:PROBPATH:TAU]...
 //                               [--allow-battery]
 //
+// offsets: CSV header dx,dy,dz, one row per camera row. Before each view the lights are moved by its offset (the light
+//         ball's centre per view); the move is untimed and the frusta do not change.
 // labels: PREFIX_labels.bin, uint8 (V, tiles, lights), 1 = the light is in the tile's exact list (every camera row).
-// time:   PREFIX_lights.csv, columns view,arm,tests,kept_lights,holes,median_ns,min_ns. median_ns and min_ns are PER BUILD:
-//         the steady_clock time of the N = --inner consecutive builds, divided by N. Units: full (exact baseline), full_b
-//         (the same baseline timed again, the A/A control), then one per --arm (learned list). The frusta are built once per
-//         view, outside the timed part. Round order: idea 80's rule (see DrawOrder).
+// time:   PREFIX_lights.csv, columns view,arm,tests,kept_pairs,lit_tiles,holes,list_hash,median_ns,min_ns. lit_tiles counts
+//         the tiles with a kept pair of the exact list. median_ns and min_ns are
+//         PER BUILD: the steady_clock time of the N = --inner consecutive builds, divided by N. kept_pairs counts the kept
+//         (tile, light) pairs; list_hash is the 16-digit hex ListHash of the kept list (untimed). Units: full (exact
+//         baseline), full_b (the same baseline timed again, the A/A control), then one per --arm (learned list). The frusta
+//         are built once per view, outside the timed part. Round order: idea 80's rule (see DrawOrder).
 // Exit codes: 0 ok, 1 write failure, 2 usage or input error, 3 not on AC power without --allow-battery.
 //
 // The renderer line of the header is the record of which GPU the run used (the window is only for that string).
@@ -73,6 +77,7 @@ struct Args {
     std::string mode = "time";
     std::string lightsPath;
     std::string camerasPath;
+    std::string offsetsPath;
     std::string outPrefix;
     std::uint32_t width = 1024;
     std::uint32_t height = 1024;
@@ -94,9 +99,9 @@ struct CameraRow {
 void Usage() {
     std::fprintf(stderr,
                  "usage: nosp_x106_tiled_light_lists --self-check\n"
-                 "       nosp_x106_tiled_light_lists --lights CSV --cameras CSV --out PREFIX --mode labels\n"
+                 "       nosp_x106_tiled_light_lists --lights CSV --cameras CSV --offsets CSV --out PREFIX --mode labels\n"
                  "                        [--width W] [--height H] [--tile T]\n"
-                 "       nosp_x106_tiled_light_lists --lights CSV --cameras CSV --out PREFIX --mode time --warmup W\n"
+                 "       nosp_x106_tiled_light_lists --lights CSV --cameras CSV --offsets CSV --out PREFIX --mode time --warmup W\n"
                  "                        --repeats R --inner N --order-seed S [--width W] [--height H] [--tile T]\n"
                  "                        [--arm NAME=learned:PROBPATH:TAU]... [--allow-battery]\n"
                  "exit codes: 0 ok, 1 write failure, 2 usage or input error, 3 not on AC power without --allow-battery\n");
@@ -146,6 +151,7 @@ std::string Trim(const std::string& s) {
 bool SetArg(const std::string& flag, const std::string& v, Args& a) {
     if (flag == "--lights") { a.lightsPath = v; return true; }
     if (flag == "--cameras") { a.camerasPath = v; return true; }
+    if (flag == "--offsets") { a.offsetsPath = v; return true; }
     if (flag == "--out") { a.outPrefix = v; return true; }
     if (flag == "--mode") {
         if (v != "time" && v != "labels") return Bad(flag, "time or labels");
@@ -176,7 +182,7 @@ bool SetArg(const std::string& flag, const std::string& v, Args& a) {
 
 bool ParseArgs(int argc, char** argv, Args& a) {
     static const char* const kValueFlags[] = {
-        "--lights", "--cameras", "--out", "--mode", "--arm", "--width", "--height", "--tile", "--warmup", "--repeats",
+        "--lights", "--cameras", "--offsets", "--out", "--mode", "--arm", "--width", "--height", "--tile", "--warmup", "--repeats",
         "--inner", "--order-seed"};
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -208,7 +214,7 @@ bool Need(const Args& a, const char* flag) {
 
 bool ValidateArgs(const Args& a) {
     if (a.selfCheck) return true;
-    bool ok = Need(a, "--lights") && Need(a, "--cameras") && Need(a, "--out");
+    bool ok = Need(a, "--lights") && Need(a, "--cameras") && Need(a, "--offsets") && Need(a, "--out");
     if (a.width % a.tile != 0 || a.height % a.tile != 0) {
         std::fprintf(stderr, "%s the image %ux%u is not a whole number of %u px tiles\n", kTag, a.width, a.height, a.tile);
         ok = false;
@@ -331,6 +337,47 @@ bool ReadCameras(const std::string& path, std::vector<CameraRow>& out, std::stri
     return true;
 }
 
+bool ReadOffsets(const std::string& path, std::size_t count, std::vector<Vec3>& out, std::string& err) {
+    std::ifstream in(path);
+    if (!in) {
+        err = "cannot open offsets " + path;
+        return false;
+    }
+    std::string line;
+    if (!std::getline(in, line) || Trim(line) != "dx,dy,dz") {
+        err = "offsets " + path + " must start with the header dx,dy,dz";
+        return false;
+    }
+    while (std::getline(in, line)) {
+        const std::string t = Trim(line);
+        if (t.empty()) continue;
+        const std::vector<std::string> parts = Split(t, ',');
+        float c[3] = {};
+        bool ok = parts.size() == 3;
+        for (std::size_t i = 0; ok && i < 3; ++i) ok = ParseFloat(parts[i], c[i]);
+        if (!ok) {
+            err = "bad offset row '" + t + "' in " + path;
+            return false;
+        }
+        out.push_back(Vec3{ c[0], c[1], c[2] });
+    }
+    if (out.size() != count) {
+        err = "offsets " + path + " have " + std::to_string(out.size()) + " rows, the cameras " + std::to_string(count);
+        return false;
+    }
+    return true;
+}
+
+/// The lights of one view: the base lights moved by the view's offset (untimed, into a buffer reserved once).
+void ShiftInto(std::vector<Light>& cur, std::span<const Light> base, const Vec3& o) {
+    cur.assign(base.begin(), base.end());
+    for (Light& l : cur) {
+        l.centre.x += o.x;
+        l.centre.y += o.y;
+        l.centre.z += o.z;
+    }
+}
+
 bool ReadProbs(const std::string& path, std::size_t expectedFloats, std::vector<float>& out, std::string& err) {
     std::ifstream in(path, std::ios::binary);
     if (!in) {
@@ -439,6 +486,8 @@ struct UnitCount {
     std::uint64_t tests = 0;
     std::size_t kept = 0;
     std::size_t holes = 0;
+    std::uint64_t hash = 0; ///< ListHash of the kept list
+    std::size_t lit = 0;    ///< tiles with a kept pair
 };
 
 struct OutRow {
@@ -449,7 +498,8 @@ struct OutRow {
     double minimum = 0.0;
 };
 
-int RunLabels(const Args& a, std::span<const Light> lights, const std::vector<CameraRow>& cams) {
+int RunLabels(const Args& a, std::span<const Light> lights, const std::vector<CameraRow>& cams,
+              const std::vector<Vec3>& offsets) {
     const std::size_t across = nosp::x106::TilesAcross(a.width, a.tile);
     const std::size_t down = nosp::x106::TilesDown(a.height, a.tile);
     const std::size_t tiles = across * down;
@@ -460,11 +510,15 @@ int RunLabels(const Args& a, std::span<const Light> lights, const std::vector<Ca
     std::vector<std::uint8_t> mask(pairs);
     std::string bytes;
     bytes.reserve(pairs * cams.size());
-    for (const CameraRow& c : cams) {
+    std::vector<Light> cur(lights.size());
+    for (std::size_t v = 0; v < cams.size(); ++v) {
+        const CameraRow& c = cams[v];
+        ShiftInto(cur, lights, offsets[v]);
+        const std::span<const Light> curLights(cur);
         const View view = nosp::x106::MakeView(c.eye, c.target, c.fovy, aspect);
         nosp::x106::BuildFrusta(view, a.width, a.height, a.tile, frusta);
         std::uint64_t tests = 0;
-        const std::size_t kept = nosp::x106::CullBaseline(frusta, c.eye, lights, list, tests);
+        const std::size_t kept = nosp::x106::CullBaseline(frusta, c.eye, curLights, list, tests);
         nosp::x106::MarkPairs(std::span<const std::uint32_t>(list.data(), kept), mask);
         bytes.append(reinterpret_cast<const char*>(mask.data()), mask.size());
     }
@@ -473,7 +527,8 @@ int RunLabels(const Args& a, std::span<const Light> lights, const std::vector<Ca
     return 0;
 }
 
-int RunTime(const Args& a, std::span<const Light> lights, const std::vector<CameraRow>& cams, std::vector<ArmArg>& arms) {
+int RunTime(const Args& a, std::span<const Light> lights, const std::vector<CameraRow>& cams, std::vector<ArmArg>& arms,
+            const std::vector<Vec3>& offsets) {
     const std::size_t across = nosp::x106::TilesAcross(a.width, a.tile);
     const std::size_t down = nosp::x106::TilesDown(a.height, a.tile);
     const std::size_t tiles = across * down;
@@ -519,6 +574,7 @@ int RunTime(const Args& a, std::span<const Light> lights, const std::vector<Came
     std::vector<std::uint8_t> armMask(pairs);
     std::vector<OutRow> rows;
     rows.reserve(views * units.size());
+    std::vector<Light> cur(lights.size());
 
     std::mt19937 orderRng(a.orderSeed);
     std::uint64_t adjacent = 0;
@@ -528,6 +584,8 @@ int RunTime(const Args& a, std::span<const Light> lights, const std::vector<Came
 
     for (std::size_t v = 0; v < views; ++v) {
         const CameraRow& c = cams[v];
+        ShiftInto(cur, lights, offsets[v]);
+        const std::span<const Light> curLights(cur);
         const View view = nosp::x106::MakeView(c.eye, c.target, c.fovy, aspect);
         nosp::x106::BuildFrusta(view, a.width, a.height, a.tile, frusta);
         std::span<const TileFrustum> fr(frusta);
@@ -536,17 +594,20 @@ int RunTime(const Args& a, std::span<const Light> lights, const std::vector<Came
         std::vector<UnitCount> counts(units.size());
         {
             std::uint64_t tests = 0;
-            const std::size_t kept = nosp::x106::CullBaseline(fr, c.eye, lights, list, tests);
+            const std::size_t kept = nosp::x106::CullBaseline(fr, c.eye, curLights, list, tests);
             nosp::x106::MarkPairs(std::span<const std::uint32_t>(list.data(), kept), exactMask);
-            counts[0] = UnitCount{ tests, kept, 0 };
+            const std::span<const std::uint32_t> keptList(list.data(), kept);
+            counts[0] = UnitCount{ tests, kept, 0, nosp::x106::ListHash(keptList), nosp::x106::LitTiles(keptList, lights.size()) };
             counts[1] = counts[0];
         }
         for (std::size_t k = 0; k < arms.size(); ++k) {
             const std::span<const float> probs(arms[k].probs.data() + v * pairs, pairs);
             std::uint64_t tests = 0;
-            const std::size_t kept = nosp::x106::CullLearned(fr, c.eye, lights, probs, arms[k].tau, list, tests);
+            const std::size_t kept = nosp::x106::CullLearned(fr, c.eye, curLights, probs, arms[k].tau, list, tests);
             nosp::x106::MarkPairs(std::span<const std::uint32_t>(list.data(), kept), armMask);
-            counts[2 + k] = UnitCount{ tests, kept, nosp::x106::CountHoles(exactMask, armMask) };
+            const std::span<const std::uint32_t> keptList(list.data(), kept);
+            counts[2 + k] = UnitCount{ tests, kept, nosp::x106::CountHoles(exactMask, armMask),
+                                       nosp::x106::ListHash(keptList), nosp::x106::LitTiles(keptList, lights.size()) };
         }
 
         std::vector<std::vector<std::uint64_t>> samples(units.size());
@@ -567,8 +628,8 @@ int RunTime(const Args& a, std::span<const Light> lights, const std::vector<Came
                 for (std::uint32_t i = 0; i < a.inner; ++i) {
                     std::uint64_t tests = 0;
                     const std::size_t kept = units[u].learned
-                                                 ? nosp::x106::CullLearned(fr, c.eye, lights, probs, tau, list, tests)
-                                                 : nosp::x106::CullBaseline(fr, c.eye, lights, list, tests);
+                                                 ? nosp::x106::CullLearned(fr, c.eye, curLights, probs, tau, list, tests)
+                                                 : nosp::x106::CullBaseline(fr, c.eye, curLights, list, tests);
                     sink = sink ^ static_cast<std::uint64_t>(kept);
                 }
                 const auto t1 = std::chrono::steady_clock::now();
@@ -615,10 +676,11 @@ int RunTime(const Args& a, std::span<const Light> lights, const std::vector<Came
     csv += buf;
     std::snprintf(buf, sizeof buf, "# views=%zu arms=%zu seconds=%.3f\n", views, arms.size(), seconds);
     csv += buf;
-    csv += "view,arm,tests,kept_lights,holes,median_ns,min_ns\n";
+    csv += "view,arm,tests,kept_pairs,lit_tiles,holes,list_hash,median_ns,min_ns\n";
     for (const OutRow& d : rows) {
-        std::snprintf(buf, sizeof buf, "%u,%s,%llu,%zu,%zu,%.3f,%.3f\n", d.view, d.arm.c_str(),
-                      static_cast<unsigned long long>(d.count.tests), d.count.kept, d.count.holes, d.median, d.minimum);
+        std::snprintf(buf, sizeof buf, "%u,%s,%llu,%zu,%zu,%zu,%016llx,%.3f,%.3f\n", d.view, d.arm.c_str(),
+                      static_cast<unsigned long long>(d.count.tests), d.count.kept, d.count.lit, d.count.holes,
+                      static_cast<unsigned long long>(d.count.hash), d.median, d.minimum);
         csv += buf;
     }
     if (!WriteText(a.outPrefix + "_lights.csv", csv)) return 1;
@@ -677,6 +739,22 @@ int RunToolSelfCheck() {
     tests = 0;
     const std::size_t same = nosp::x106::CullLearned(frusta, view.eye, lights, high, 0.5f, out, tests);
     expect(same == kept && tests == 256 * lights.size(), "a learned list at or above tau equals the baseline");
+
+    // The list hash: equal for equal lists, different for a changed list, and the empty list hashes apart from a one-pair list.
+    expect(nosp::x106::ListHash(std::span<const std::uint32_t>(out.data(), kept)) ==
+               nosp::x106::ListHash(std::span<const std::uint32_t>(out.data(), kept)),
+           "ListHash is equal for the same list");
+    expect(nosp::x106::ListHash(std::span<const std::uint32_t>(out.data(), kept)) !=
+               nosp::x106::ListHash(std::span<const std::uint32_t>(out.data(), kept - 1)),
+           "ListHash differs when a pair is dropped");
+    expect(nosp::x106::ListHash(std::span<const std::uint32_t>()) !=
+               nosp::x106::ListHash(std::span<const std::uint32_t>(out.data(), 1)),
+           "the empty list hashes apart from a one-pair list");
+
+    // Lit tiles: pairs 0, 1 (tile 0) and 12 (tile 3) with 4 lights light two tiles; the empty list lights none.
+    const std::vector<std::uint32_t> litList = { 0u, 1u, 12u };
+    expect(nosp::x106::LitTiles(std::span<const std::uint32_t>(litList), 4) == 2, "LitTiles counts the changes of tile");
+    expect(nosp::x106::LitTiles(std::span<const std::uint32_t>(), 4) == 0, "LitTiles of the empty list is 0");
 
     // Holes: the exact pairs that a learned list with no pairs skips.
     std::vector<std::uint8_t> exact(256 * lights.size());
@@ -743,7 +821,12 @@ int main(int argc, char** argv) {
             std::fprintf(stderr, "%s %s\n", kTag, err.c_str());
             return 2;
         }
-        if (args.mode == "labels") return RunLabels(args, lights, cams);
+        std::vector<Vec3> offsets;
+        if (!ReadOffsets(args.offsetsPath, cams.size(), offsets, err)) {
+            std::fprintf(stderr, "%s %s\n", kTag, err.c_str());
+            return 2;
+        }
+        if (args.mode == "labels") return RunLabels(args, lights, cams, offsets);
 
         std::vector<ArmArg> arms;
         for (const std::string& text : args.armSpecs) {
@@ -760,7 +843,7 @@ int main(int argc, char** argv) {
             }
             arms.push_back(std::move(spec));
         }
-        return RunTime(args, lights, cams, arms);
+        return RunTime(args, lights, cams, arms, offsets);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "%s %s\n", kTag, e.what());
         return 2;

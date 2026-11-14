@@ -1,8 +1,9 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
 rem Idea 106 - a learned light list per screen tile from the camera position: the CPU light-list build of a small network
-rem against the exact per-tile frustum test, per size tier on idea 96's 9 merged meshes. PLANNED, implementation only:
-rem the gate is PROPOSED (plan_tiled_light_lists.md section 2) and the tool is not built or pinned.
+rem against the exact per-tile frustum test, per size tier on idea 96's 9 merged meshes, each mesh with its own lights,
+rem views and networks. REDESIGNED 2026-11-13: the gate is tagged [ambigious] [need revision] (plan_tiled_light_lists.md
+rem section 2), implementation only, and the tool is not built or pinned.
 rem   run_all.bat               full run: idea 96's 9 merged meshes, one pooled gate row per tier
 rem   run_all.bat --quick       smoke run: idea 96's quick pair, one seed, a few timed rounds, wiring only, never a verdict
 rem   run_all.bat --list        list the stages
