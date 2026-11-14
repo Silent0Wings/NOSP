@@ -1,6 +1,6 @@
 # Plan: a level of detail per mesh part, chosen from what is visible (idea 124)
 
-**Plan Status:** PLANNED 2026-11-13. A variant of idea 102 (FAIL), in its own folder. The gate in section 2 is PROPOSED and must be confirmed by the owner before any run. Backlog: `occlusion-visible-part-lod`. Folder: `playground/124_occlusion_visible_part_lod/`.
+**Plan Status:** PLANNED 2026-11-13. A variant of idea 102 (FAIL), in its own folder. The gate in section 2 is DECLARED (owner, 2026-11-14). Backlog: `occlusion-visible-part-lod`. Folder: `playground/124_occlusion_visible_part_lod/`.
 
 **Source:** the owner, 2026-11-13: "write and code it, don't run anything", after idea 102 tied the distance rule.
 
@@ -8,7 +8,7 @@
 
 Idea 102 lost because on far views both the network and the distance rule chose one coarse level for the whole mesh at the tree root: nothing was left to decide. A distance rule knows only how far a part is; idea 100 showed a network reading the camera position also knows which parts are hidden (3-18 % faster than exact back-face culling). Here every part (idea 79 group) gets its own level, hidden or barely visible parts can go coarsest or be dropped, and the test includes near and mid views where parts need different levels.
 
-## 2. Gate (PROPOSED, not declared)
+## 2. Gate (DECLARED 2026-11-14 by the owner)
 
 > for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-out cap views at all of idea 95's distance shells, taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled GPU draw time (N = 512 draws per timer query) of the mesh with the network's level per idea 79 group (0 full, 1 about 50 %, 2 about 20 % of the group's triangles, 3 dropped) / that with the per-group distance rule (level by the camera's distance to the group's box, thresholds fitted on the training views), < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1, where a view whose image is below 40 dB PSNR against the full-detail render counts at the full mesh's time for that arm. Per tier, a pooled A/A control (two uploads of the full mesh) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes, the renderer is not the RTX 3080, or the network decides nothing (on any mesh and seed: one level for every group on more than 90 % of views, the same levels on every view, or levels equal to the distance rule's on more than 90 % of group-views). PSNR and holes per view are reported only.
 
@@ -42,3 +42,5 @@ The main session then builds, reviews, has a fable audit, asks the owner to conf
 2026-11-13: planned (owner request: write and code it, run nothing).
 
 2026-11-14: coded by two haiku workers (C++ tool, Python flow); nothing built or run; 43 pure tests pass. Open for the main session before any build: (1) the label for level 3 treats a removed group's pixels as background, ignoring what it would reveal behind; (2) group boxes are centroids (groups.csv has no extents); (3) all-shell cap rows come from idea 95's mesh source (idea 96's state records far rows only); (4) cost: 13 timed arms (3 learned, 3 pruned, 3 pruned_distance, distance, constant, full, full_b) likely exceed 6 h at idea 102's rate, so the reported arms must be cut (e.g. pruned and pruned_distance for one seed only) before any run [ambigious] [need revision]; (5) the tool is uncompiled; a fable read-only audit runs before any run.
+
+2026-11-14: DECLARED 2026-11-14 (owner, multiple choice: confirm the gate as written). Arms cut to fit 6 h (owner, multiple choice): the 3 learned seeds stay; the reported pruned and pruned_distance arms run for one seed only (idea 100's first seed), 9 timed arms, about 4.3 h at idea 102's rate; a PASS is recorded unearned when that pruned_distance arm is at least as fast as the worst learned seed [ambigious] [need revision]. Not built or run yet; the arm cut is still to be coded.

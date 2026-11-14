@@ -1,6 +1,6 @@
 # Plan: learned batching of tree nodes per camera region (idea 110)
 
-**Plan Status:** REDESIGNED 2026-11-13 (owner round 51, item 5: a baseline that does real work, the network-must-decide guard, a constant ablation reported, a real way for the learned arm to win). The gate in section 2 is REDESIGNED and tagged [ambigious] [need revision]: the owner reads it before any run. Not built, not run. Backlog: `learned-node-batching` (speculative, untouched). Folder: `playground/110_learned_node_batching/`.
+**Plan Status:** DONE 2026-11-14: BLOCKED 2026-11-14 before any run (owner, multiple choice: record BLOCKED instead of a 4th pass). Third audit: NEEDS REDESIGN; at a realistic draw-call cost the root cut (one batch for the whole mesh) is best on most meshes, so the network has little or nothing to choose and a run would most likely end an honest FAIL; open 4th-pass items (shell index, unearned verdict kept, 5 % qualification margin) were not applied. Was REDESIGNED 2026-11-13 (owner round 51, item 5: a baseline that does real work, the network-must-decide guard, a constant ablation reported, a real way for the learned arm to win). The gate in section 2 is REDESIGNED and tagged [ambigious] [need revision]: the owner reads it before any run. Not built, not run. Backlog: `learned-node-batching` (speculative, untouched). Folder: `playground/110_learned_node_batching/`.
 
 **Source:** the owner's line of 2026-11-13, "a tree built once over the mesh plus data from many views (or object motion) trains a small model that cuts X", with X = draw calls (batching). Picked from the assistant's list in `.ignore/ideas_spatial_x_picks_2026-11-13.md` (pick 5), "Learned batching of tree nodes per camera region", optimised for draw calls, uses camera views.
 
@@ -172,3 +172,5 @@ Open TODO(main session) items, as left by the worker:
 - S2: the unearned check: a baseline of depth 0 is unearned; the depth-0 and leaf ablations are compared with the worst learned seed.
 - S3: the tool sets raylib's `colDiffuse` to white; cost estimate rewritten (about 1.5 hours typical, 2.5 hours worst case).
 - Tests: the fit, the shell rule and the new stage order are tested; the gate text checks follow the sentence. Not built, not run, no git.
+
+2026-11-14: BLOCKED 2026-11-14 before any run (owner, multiple choice: record BLOCKED instead of a 4th pass). Third audit: NEEDS REDESIGN; at a realistic draw-call cost the root cut (one batch for the whole mesh) is best on most meshes, so the network has little or nothing to choose and a run would most likely end an honest FAIL; open 4th-pass items (shell index, unearned verdict kept, 5 % qualification margin) were not applied.
