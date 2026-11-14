@@ -4,7 +4,7 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 123 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 124 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
@@ -13,7 +13,7 @@ This index covers all 123 ideas. Project overview: [root README](../../README.md
 | PASS | 26 |
 | FAIL | 69 |
 | INCOMPLETE | 10 |
-| NOT RUN | 18 |
+| NOT RUN | 19 |
 
 **0 of the 105 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
@@ -196,6 +196,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 12 | [_occlusion_cell_mask_one_mesh](../../playground/121_occlusion_cell_mask_one_mesh/README.md) | One mesh on the GPU, its triangles ordered by cell; a network predicts a 1/0 mask per cell and the frame multi-draws the kept cells. | Not run | not checked | [folder](../../playground/121_occlusion_cell_mask_one_mesh/) | [plan](../../.ignore/implementation/plan_occlusion_cell_mask_one_mesh.md) |
 | 12 | [_occlusion_pooled_masks_async](../../playground/122_occlusion_pooled_masks_async/README.md) | Idea 99 iterated: pooled region masks drawn at once, the exact mask inferred on a second thread for the next frame, one mesh on the GPU. | Not run | not checked | [folder](../../playground/122_occlusion_pooled_masks_async/) | [plan](../../.ignore/implementation/plan_occlusion_pooled_masks_async.md) |
 | 12 | [_occlusion_gpu_driven_culling](../../playground/123_occlusion_gpu_driven_culling/README.md) | Learned culling fully on the GPU: the camera in, a compute-shader network, a cell mask and an indirect multi-draw; nothing else crosses the bus. | Not run | not checked | [folder](../../playground/123_occlusion_gpu_driven_culling/) | [plan](../../.ignore/implementation/plan_occlusion_gpu_driven_culling.md) |
+| 12 | [_occlusion_visible_part_lod](../../playground/124_occlusion_visible_part_lod/README.md) | A level of detail per mesh part, chosen from what is visible. | Not run | not checked | [folder](../../playground/124_occlusion_visible_part_lod/) | [plan](../../.ignore/implementation/plan_occlusion_visible_part_lod.md) |
 
 ## Keeping this current
 
