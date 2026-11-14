@@ -7,7 +7,7 @@
     "--from",
     "draw"
   ],
-  "started_utc": "2026-11-14T11:22:20+00:00",
+  "started_utc": "2026-11-14T14:44:10+00:00",
   "record_only": true,
   "load_limit_pct": 8.0,
   "load_sampler": "powershell",
@@ -33,54 +33,54 @@
     ],
     "battery_status": 2,
     "power_plan": "Performance",
-    "cpu_perf_pct": 119.3,
+    "cpu_perf_pct": 117.8,
     "cpu_temp_c": null,
     "nvidia": {
       "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
       "pstate": "P0",
-      "temp_c": "52",
+      "temp_c": "53",
       "clock_mhz": "1245 MHz",
       "clock_max_mhz": "2100 MHz",
       "event_reasons": "0x0000000000000001",
       "slowdown": []
     },
     "load": {
-      "utc": "2026-11-14T11:22:20Z",
-      "foreign_pct": 1,
+      "utc": "2026-11-14T14:44:10Z",
+      "foreign_pct": 1.5,
       "top": [
         {
-          "name": "claude",
-          "pid": 23240,
-          "core_pct": 5.4,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+          "name": "AcPowerNotification",
+          "pid": 3512,
+          "core_pct": 3.9,
+          "cmd": null
         },
         {
-          "name": "claude",
-          "pid": 10076,
-          "core_pct": 4.6,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
-        },
-        {
-          "name": "bash",
-          "pid": 22888,
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 5300,
           "core_pct": 3.1,
-          "cmd": "\"C:\\Program Files\\Git\\bin\\..\\usr\\bin\\bash.exe\" -c \"{ case \\\"${BASH_VERSINFO-}\\\" in '2'|'3') \\builtin printf '%s\\n' '__CLAUDE_CODE_DID_NOT_RUN_BASH_TOO_OLD='\\\"${"
+          "cmd": null
         },
         {
-          "name": "OVRServer_x64",
-          "pid": 9872,
-          "core_pct": 0.8,
-          "cmd": "1bc 1fc"
+          "name": "grep",
+          "pid": 26344,
+          "core_pct": 2.3,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|VERDICT|Decision|StepFailed|pooled net|ru"
+        },
+        {
+          "name": "grep",
+          "pid": 18104,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|INCOMPLETE|PASS|FAIL|Decision|StepFailed\""
         },
         {
           "name": "RemoteDesktopCompanion",
           "pid": 21336,
-          "core_pct": 0.8,
+          "core_pct": 1.6,
           "cmd": "\"C:\\Program Files\\Meta Horizon\\Support\\oculus-remote-desktop\\RemoteDesktopCompanion.exe\" "
         }
       ]
     },
-    "collected_utc": "2026-11-14T11:22:20+00:00"
+    "collected_utc": "2026-11-14T14:44:10+00:00"
   },
   "checks_before": [
     [
@@ -101,42 +101,155 @@
     [
       "P4 load",
       "PASS",
-      "foreign CPU load 1 % (limit 8 %, provisional); top: claude 5.4 % of a core, claude 4.6 % of a core, bash 3.1 % of a core"
+      "foreign CPU load 1.5 % (limit 8 %, provisional); top: AcPowerNotification 3.9 % of a core, ArmouryCrate.UserSessionHelper 3.1 % of a core, grep 2.3 % of a core"
     ],
     [
       "P6 thermal",
       "PASS",
-      "NVIDIA P0 52 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 119.3 % of base, CPU temperature unreadable (needs admin)"
+      "NVIDIA P0 53 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 117.8 % of base, CPU temperature unreadable (needs admin)"
     ]
   ],
-  "status": "INVALID: measured under foreign load",
+  "status": "VALID",
   "exit": 4,
-  "ended_utc": "2026-11-14T12:26:33+00:00",
-  "duration_s": 3853.25,
+  "ended_utc": "2026-11-14T15:47:59+00:00",
+  "duration_s": 3828.5160000000033,
   "command_exit": 4,
   "launch_error": null,
   "samples": [
     {
-      "utc": "2026-11-14T11:24:23Z",
-      "foreign_pct": 0.6,
+      "utc": "2026-11-14T14:46:13Z",
+      "foreign_pct": 0.2,
       "top": [
         {
-          "name": "ArmouryCrate.DenoiseAI",
-          "pid": 18612,
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 2.3,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 9872,
+          "core_pct": 1.6,
+          "cmd": "1bc 1fc"
+        }
+      ],
+      "label": "during #1"
+    },
+    {
+      "utc": "2026-11-14T14:48:16Z",
+      "foreign_pct": 0.1,
+      "top": [
+        {
+          "name": "nvcontainer",
+          "pid": 2592,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\NVIDIA Corporation\\NvContainer\\nvcontainer.exe\" -f \"C:\\ProgramData\\NVIDIA Corporation\\NVIDIA App\\NvContainer\\NvContainerUser%d.log\" -d \"C:\\Pro"
+        },
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        }
+      ],
+      "label": "during #2"
+    },
+    {
+      "utc": "2026-11-14T14:50:19Z",
+      "foreign_pct": 0.3,
+      "top": [
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 5300,
           "core_pct": 2.3,
           "cmd": null
         },
         {
-          "name": "grep",
-          "pid": 28072,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"==|frame_tables|fresh|SAH|frames with|Traceback|Error|cost/baseline\""
+          "name": "MSPCManagerService",
+          "pid": 11948,
+          "core_pct": 1.5,
+          "cmd": null
         },
         {
-          "name": "grep",
-          "pid": 26344,
+          "name": "SearchHost",
+          "pid": 5176,
           "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|VERDICT|Decision|StepFailed|pooled net|ru"
+          "cmd": "\"C:\\WINDOWS\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchHost.exe\" -ServerName:CortanaUI.AppXstmwaab17q5s3y22tp6apqz7a45vwv65.mca"
+        },
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        }
+      ],
+      "label": "during #3"
+    },
+    {
+      "utc": "2026-11-14T14:52:21Z",
+      "foreign_pct": 0.1,
+      "top": [
+        {
+          "name": "OVRServer_x64",
+          "pid": 9872,
+          "core_pct": 0.8,
+          "cmd": "1bc 1fc"
+        },
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        }
+      ],
+      "label": "during #4"
+    },
+    {
+      "utc": "2026-11-14T14:54:24Z",
+      "foreign_pct": 0.5,
+      "top": [
+        {
+          "name": "bash",
+          "pid": 29588,
+          "core_pct": 3.1,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\bash.exe\" /c/Users/Gica/AppData/Local/Temp/claude/102accb9a714f945/ee711c67-63be-4980-a173-79cb51cd70d4/scratchpad/watch_c.sh"
+        },
+        {
+          "name": "RemoteDesktopCompanion",
+          "pid": 21336,
+          "core_pct": 2.3,
+          "cmd": "\"C:\\Program Files\\Meta Horizon\\Support\\oculus-remote-desktop\\RemoteDesktopCompanion.exe\" "
+        },
+        {
+          "name": "taskhostw",
+          "pid": 14636,
+          "core_pct": 0.8,
+          "cmd": "taskhostw.exe {222A245B-E637-4AE9-A93F-A59CA119A75E}"
+        },
+        {
+          "name": "claude",
+          "pid": 26936,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" "
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 9872,
+          "core_pct": 0.8,
+          "cmd": "1bc 1fc"
+        }
+      ],
+      "label": "during #5"
+    },
+    {
+      "utc": "2026-11-14T14:56:27Z",
+      "foreign_pct": 0.3,
+      "top": [
+        {
+          "name": "bash",
+          "pid": 29588,
+          "core_pct": 2.3,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\bash.exe\" /c/Users/Gica/AppData/Local/Temp/claude/102accb9a714f945/ee711c67-63be-4980-a173-79cb51cd70d4/scratchpad/watch_c.sh"
         },
         {
           "name": "tail",
@@ -145,159 +258,10 @@
           "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\tail.exe\" -n +1 -F /c/Users/Gica/AppData/Local/Temp/claude/c--Users-Gica-Github-Clones-NOSP-/9d72fddd-e00a-482c-9afd-6d35bc6e946a/"
         },
         {
-          "name": "PowerToys.ColorPickerUI",
-          "pid": 22212,
+          "name": "explorer",
+          "pid": 13224,
           "core_pct": 0.8,
-          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\PowerToys\\PowerToys.ColorPickerUI.exe\" 4936"
-        }
-      ],
-      "label": "during #1"
-    },
-    {
-      "utc": "2026-11-14T11:26:26Z",
-      "foreign_pct": 0.1,
-      "top": [
-        {
-          "name": "claude",
-          "pid": 26936,
-          "core_pct": 1.6,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" "
-        }
-      ],
-      "label": "during #2"
-    },
-    {
-      "utc": "2026-11-14T11:28:28Z",
-      "foreign_pct": 1.8,
-      "top": [
-        {
-          "name": "BackgroundDownload",
-          "pid": 8840,
-          "core_pct": 23.2,
-          "cmd": "\"C:\\Program Files (x86)\\Microsoft Visual Studio\\Installer\\resources\\app\\ServiceHub\\Services\\Microsoft.VisualStudio.Setup.Service\\BackgroundDownload.exe\""
-        },
-        {
-          "name": "grep",
-          "pid": 18104,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|INCOMPLETE|PASS|FAIL|Decision|StepFailed\""
-        },
-        {
-          "name": "grep",
-          "pid": 7468,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" --line-buffered -E candidates|triangles|rejected|chosen|exit|Error|Traceback|stopped"
-        },
-        {
-          "name": "grep",
-          "pid": 22300,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|VERDICT|Decision|StepFailed|pooled net|=="
-        },
-        {
-          "name": "grep",
-          "pid": 26344,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|VERDICT|Decision|StepFailed|pooled net|ru"
-        }
-      ],
-      "label": "during #3"
-    },
-    {
-      "utc": "2026-11-14T11:30:31Z",
-      "foreign_pct": 1.4,
-      "top": [
-        {
-          "name": "BackgroundDownload",
-          "pid": 8840,
-          "core_pct": 18.6,
-          "cmd": "\"C:\\Program Files (x86)\\Microsoft Visual Studio\\Installer\\resources\\app\\ServiceHub\\Services\\Microsoft.VisualStudio.Setup.Service\\BackgroundDownload.exe\""
-        },
-        {
-          "name": "msedgewebview2",
-          "pid": 2600,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedgewebview2.exe\" --embedded-browser-webview=1 --webview-exe-name=SearchHost.exe --web"
-        },
-        {
-          "name": "RemoteDesktopCompanion",
-          "pid": 21336,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Meta Horizon\\Support\\oculus-remote-desktop\\RemoteDesktopCompanion.exe\" "
-        },
-        {
-          "name": "claude",
-          "pid": 26936,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" "
-        },
-        {
-          "name": "ArmouryCrate.UserSessionHelper",
-          "pid": 5300,
-          "core_pct": 0.8,
-          "cmd": null
-        }
-      ],
-      "label": "during #4"
-    },
-    {
-      "utc": "2026-11-14T11:32:34Z",
-      "foreign_pct": 0.2,
-      "top": [
-        {
-          "name": "claude",
-          "pid": 10076,
-          "core_pct": 1.6,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
-        },
-        {
-          "name": "SpotifyLauncher",
-          "pid": 21320,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.308.620.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
-        },
-        {
-          "name": "OVRServer_x64",
-          "pid": 9872,
-          "core_pct": 0.8,
-          "cmd": "1bc 1fc"
-        },
-        {
-          "name": "ArmouryCrate.UserSessionHelper",
-          "pid": 5300,
-          "core_pct": 0.8,
-          "cmd": null
-        }
-      ],
-      "label": "during #5"
-    },
-    {
-      "utc": "2026-11-14T11:34:37Z",
-      "foreign_pct": 0.4,
-      "top": [
-        {
-          "name": "claude",
-          "pid": 23240,
-          "core_pct": 1.6,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
-        },
-        {
-          "name": "claude",
-          "pid": 5988,
-          "core_pct": 1.6,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
-        },
-        {
-          "name": "RemoteDesktopCompanion",
-          "pid": 21336,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Meta Horizon\\Support\\oculus-remote-desktop\\RemoteDesktopCompanion.exe\" "
-        },
-        {
-          "name": "OVRServer_x64",
-          "pid": 9872,
-          "core_pct": 0.8,
-          "cmd": "1bc 1fc"
+          "cmd": "C:\\WINDOWS\\Explorer.EXE"
         },
         {
           "name": "ArmouryCrate.UserSessionHelper",
@@ -309,237 +273,26 @@
       "label": "during #6"
     },
     {
-      "utc": "2026-11-14T11:36:39Z",
+      "utc": "2026-11-14T14:58:30Z",
       "foreign_pct": 0.3,
       "top": [
-        {
-          "name": "bash",
-          "pid": 22888,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Git\\bin\\..\\usr\\bin\\bash.exe\" -c \"{ case \\\"${BASH_VERSINFO-}\\\" in '2'|'3') \\builtin printf '%s\\n' '__CLAUDE_CODE_DID_NOT_RUN_BASH_TOO_OLD='\\\"${"
-        },
-        {
-          "name": "claude",
-          "pid": 10076,
-          "core_pct": 0.8,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
-        },
-        {
-          "name": "OVRServer_x64",
-          "pid": 9872,
-          "core_pct": 0.8,
-          "cmd": "1bc 1fc"
-        },
-        {
-          "name": "AcPowerNotification",
-          "pid": 3512,
-          "core_pct": 0.8,
-          "cmd": null
-        },
         {
           "name": "ArmouryCrate.DenoiseAI",
           "pid": 18612,
-          "core_pct": 0.8,
+          "core_pct": 1.6,
           "cmd": null
-        }
-      ],
-      "label": "during #7"
-    },
-    {
-      "utc": "2026-11-14T11:38:42Z",
-      "foreign_pct": 0.5,
-      "top": [
-        {
-          "name": "syncthing",
-          "pid": 5164,
-          "core_pct": 3.1,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Programs\\Syncthing\\syncthing.exe --no-browser"
-        },
-        {
-          "name": "claude",
-          "pid": 10076,
-          "core_pct": 1.5,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
         },
         {
           "name": "AcPowerNotification",
           "pid": 3512,
-          "core_pct": 0.8,
-          "cmd": null
-        },
-        {
-          "name": "OVRServer_x64",
-          "pid": 9872,
-          "core_pct": 0.8,
-          "cmd": "1bc 1fc"
-        },
-        {
-          "name": "bash",
-          "pid": 22888,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Git\\bin\\..\\usr\\bin\\bash.exe\" -c \"{ case \\\"${BASH_VERSINFO-}\\\" in '2'|'3') \\builtin printf '%s\\n' '__CLAUDE_CODE_DID_NOT_RUN_BASH_TOO_OLD='\\\"${"
-        }
-      ],
-      "label": "during #8"
-    },
-    {
-      "utc": "2026-11-14T11:40:45Z",
-      "foreign_pct": 0.2,
-      "top": [
-        {
-          "name": "claude",
-          "pid": 10076,
           "core_pct": 1.6,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
-        },
-        {
-          "name": "RemoteDesktopCompanion",
-          "pid": 21336,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Meta Horizon\\Support\\oculus-remote-desktop\\RemoteDesktopCompanion.exe\" "
+          "cmd": null
         },
         {
           "name": "OVRServer_x64",
           "pid": 9872,
           "core_pct": 0.8,
           "cmd": "1bc 1fc"
-        }
-      ],
-      "label": "during #9"
-    },
-    {
-      "utc": "2026-11-14T11:42:48Z",
-      "foreign_pct": 0.1,
-      "top": [
-        {
-          "name": "claude",
-          "pid": 23240,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
-        },
-        {
-          "name": "claude",
-          "pid": 10076,
-          "core_pct": 0.8,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
-        },
-        {
-          "name": "ArmouryCrate.UserSessionHelper",
-          "pid": 5300,
-          "core_pct": 0.8,
-          "cmd": null
-        }
-      ],
-      "label": "during #10"
-    },
-    {
-      "utc": "2026-11-14T11:44:51Z",
-      "foreign_pct": 0.3,
-      "top": [
-        {
-          "name": "grep",
-          "pid": 18104,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|INCOMPLETE|PASS|FAIL|Decision|StepFailed\""
-        },
-        {
-          "name": "OVRServer_x64",
-          "pid": 9872,
-          "core_pct": 0.8,
-          "cmd": "1bc 1fc"
-        },
-        {
-          "name": "tail",
-          "pid": 23784,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\tail.exe\" -n +1 -F /c/Users/Gica/AppData/Local/Temp/claude/c--Users-Gica-Github-Clones-NOSP-/9d72fddd-e00a-482c-9afd-6d35bc6e946a/"
-        },
-        {
-          "name": "ArmouryCrate.UserSessionHelper",
-          "pid": 5300,
-          "core_pct": 0.8,
-          "cmd": null
-        },
-        {
-          "name": "claude",
-          "pid": 23240,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
-        }
-      ],
-      "label": "during #11"
-    },
-    {
-      "utc": "2026-11-14T11:46:53Z",
-      "foreign_pct": 8.7,
-      "top": [
-        {
-          "name": "git",
-          "pid": 28600,
-          "core_pct": 111.2,
-          "cmd": "git.exe -c core.quotepath=false -c safe.directory=* -c core.fsmonitor= -c branch.autoSetupMerge=false -c core.useReplaceRefs=false -c core.hooksPath=\\\\.\\NUL -c "
-        },
-        {
-          "name": "claude",
-          "pid": 23240,
-          "core_pct": 15.6,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
-        },
-        {
-          "name": "claude",
-          "pid": 5988,
-          "core_pct": 12.4,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
-        }
-      ],
-      "label": "during #12"
-    },
-    {
-      "utc": "2026-11-14T11:48:56Z",
-      "foreign_pct": 0.3,
-      "top": [
-        {
-          "name": "syncthing",
-          "pid": 5164,
-          "core_pct": 2.3,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Programs\\Syncthing\\syncthing.exe --no-browser"
-        },
-        {
-          "name": "claude",
-          "pid": 5988,
-          "core_pct": 1.5,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
-        },
-        {
-          "name": "ArmouryCrate.UserSessionHelper",
-          "pid": 5300,
-          "core_pct": 0.8,
-          "cmd": null
-        },
-        {
-          "name": "claude",
-          "pid": 23240,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
-        }
-      ],
-      "label": "during #13"
-    },
-    {
-      "utc": "2026-11-14T11:50:59Z",
-      "foreign_pct": 0.4,
-      "top": [
-        {
-          "name": "claude",
-          "pid": 5988,
-          "core_pct": 2.3,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
-        },
-        {
-          "name": "ArmouryCrate.UserSessionHelper",
-          "pid": 5300,
-          "core_pct": 1.5,
-          "cmd": null
         },
         {
           "name": "OneDrive.Sync.Service",
@@ -548,10 +301,41 @@
           "cmd": "\"C:\\Program Files\\Microsoft OneDrive\\26.198.1011.0006\\OneDrive.Sync.Service.exe\" "
         },
         {
-          "name": "OVRServer_x64",
-          "pid": 9872,
+          "name": "claude",
+          "pid": 10076,
           "core_pct": 0.8,
-          "cmd": "1bc 1fc"
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        }
+      ],
+      "label": "during #7"
+    },
+    {
+      "utc": "2026-11-14T15:00:33Z",
+      "foreign_pct": 0.5,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 2.3,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "AcPowerNotification",
+          "pid": 3512,
+          "core_pct": 2.3,
+          "cmd": null
+        },
+        {
+          "name": "claude",
+          "pid": 26936,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" "
+        },
+        {
+          "name": "PowerToys.ColorPickerUI",
+          "pid": 22212,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\PowerToys\\PowerToys.ColorPickerUI.exe\" 4936"
         },
         {
           "name": "claude",
@@ -560,478 +344,37 @@
           "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
         }
       ],
-      "label": "during #14"
+      "label": "during #8"
     },
     {
-      "utc": "2026-11-14T11:53:02Z",
-      "foreign_pct": 0.1,
-      "top": [
-        {
-          "name": "OVRServer_x64",
-          "pid": 9872,
-          "core_pct": 0.8,
-          "cmd": "1bc 1fc"
-        },
-        {
-          "name": "explorer",
-          "pid": 13224,
-          "core_pct": 0.8,
-          "cmd": "C:\\WINDOWS\\Explorer.EXE"
-        },
-        {
-          "name": "ArmouryCrate.UserSessionHelper",
-          "pid": 5300,
-          "core_pct": 0.8,
-          "cmd": null
-        }
-      ],
-      "label": "during #15"
-    },
-    {
-      "utc": "2026-11-14T11:55:05Z",
-      "foreign_pct": 0,
-      "top": [
-        {
-          "name": "claude",
-          "pid": 23240,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
-        }
-      ],
-      "label": "during #16"
-    },
-    {
-      "utc": "2026-11-14T11:57:08Z",
-      "foreign_pct": 7.1,
-      "top": [
-        {
-          "name": "git",
-          "pid": 16292,
-          "core_pct": 108.7,
-          "cmd": "git.exe -c core.quotepath=false -c safe.directory=* -c core.fsmonitor= -c branch.autoSetupMerge=false -c core.useReplaceRefs=false -c core.hooksPath=\\\\.\\NUL -c "
-        },
-        {
-          "name": "SpotifyLauncher",
-          "pid": 21320,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.308.620.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
-        },
-        {
-          "name": "nvcontainer",
-          "pid": 2592,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\NVIDIA Corporation\\NvContainer\\nvcontainer.exe\" -f \"C:\\ProgramData\\NVIDIA Corporation\\NVIDIA App\\NvContainer\\NvContainerUser%d.log\" -d \"C:\\Pro"
-        },
-        {
-          "name": "explorer",
-          "pid": 13224,
-          "core_pct": 0.8,
-          "cmd": "C:\\WINDOWS\\Explorer.EXE"
-        },
-        {
-          "name": "ArmouryCrate.UserSessionHelper",
-          "pid": 5300,
-          "core_pct": 0.8,
-          "cmd": null
-        }
-      ],
-      "label": "during #17"
-    },
-    {
-      "utc": "2026-11-14T11:59:10Z",
+      "utc": "2026-11-14T15:02:35Z",
       "foreign_pct": 0.2,
       "top": [
         {
-          "name": "grep",
-          "pid": 18104,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|INCOMPLETE|PASS|FAIL|Decision|StepFailed\""
+          "name": "claude",
+          "pid": 23240,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
         },
         {
           "name": "tail",
-          "pid": 4144,
+          "pid": 25400,
           "core_pct": 0.8,
           "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\tail.exe\" -n +1 -F /c/Users/Gica/AppData/Local/Temp/claude/c--Users-Gica-Github-Clones-NOSP-/9d72fddd-e00a-482c-9afd-6d35bc6e946a/"
         },
         {
-          "name": "claude",
-          "pid": 10076,
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 5300,
           "core_pct": 0.8,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
-        },
-        {
-          "name": "claude",
-          "pid": 26936,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" "
+          "cmd": null
         }
       ],
-      "label": "during #18"
+      "label": "during #9"
     },
     {
-      "utc": "2026-11-14T12:01:13Z",
+      "utc": "2026-11-14T15:04:38Z",
       "foreign_pct": 0.4,
       "top": [
-        {
-          "name": "claude",
-          "pid": 10076,
-          "core_pct": 3.1,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
-        },
-        {
-          "name": "RemoteDesktopCompanion",
-          "pid": 21336,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Meta Horizon\\Support\\oculus-remote-desktop\\RemoteDesktopCompanion.exe\" "
-        },
-        {
-          "name": "RuntimeBroker",
-          "pid": 17680,
-          "core_pct": 0.8,
-          "cmd": "C:\\Windows\\System32\\RuntimeBroker.exe -Embedding"
-        },
-        {
-          "name": "ArmouryCrate.UserSessionHelper",
-          "pid": 5300,
-          "core_pct": 0.8,
-          "cmd": null
-        },
-        {
-          "name": "OVRServer_x64",
-          "pid": 9872,
-          "core_pct": 0.8,
-          "cmd": "1bc 1fc"
-        }
-      ],
-      "label": "during #19"
-    },
-    {
-      "utc": "2026-11-14T12:03:16Z",
-      "foreign_pct": 0.1,
-      "top": [
-        {
-          "name": "ArmouryCrate.UserSessionHelper",
-          "pid": 5300,
-          "core_pct": 1.5,
-          "cmd": null
-        }
-      ],
-      "label": "during #20"
-    },
-    {
-      "utc": "2026-11-14T12:05:19Z",
-      "foreign_pct": 0.5,
-      "top": [
-        {
-          "name": "PowerToys.MouseWithoutBorders",
-          "pid": 22048,
-          "core_pct": 1.5,
-          "cmd": "PowerToys.MouseWithoutBorders.exe"
-        },
-        {
-          "name": "claude",
-          "pid": 26936,
-          "core_pct": 1.5,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" "
-        },
-        {
-          "name": "OVRServer_x64",
-          "pid": 9872,
-          "core_pct": 0.8,
-          "cmd": "1bc 1fc"
-        },
-        {
-          "name": "tail",
-          "pid": 17016,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\tail.exe\" -n +1 -f C:/Users/Gica/AppData/Local/Temp/claude/c--Users-Gica-Github-Clones-NOSP-/9d72fddd-e00a-482c-9afd-6d35bc6e946a/"
-        },
-        {
-          "name": "RuntimeBroker",
-          "pid": 17680,
-          "core_pct": 0.8,
-          "cmd": "C:\\Windows\\System32\\RuntimeBroker.exe -Embedding"
-        }
-      ],
-      "label": "during #21"
-    },
-    {
-      "utc": "2026-11-14T12:07:22Z",
-      "foreign_pct": 0.5,
-      "top": [
-        {
-          "name": "claude",
-          "pid": 23240,
-          "core_pct": 2.3,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
-        },
-        {
-          "name": "claude",
-          "pid": 10076,
-          "core_pct": 1.5,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
-        },
-        {
-          "name": "OVRServer_x64",
-          "pid": 9872,
-          "core_pct": 0.8,
-          "cmd": "1bc 1fc"
-        },
-        {
-          "name": "explorer",
-          "pid": 13224,
-          "core_pct": 0.8,
-          "cmd": "C:\\WINDOWS\\Explorer.EXE"
-        },
-        {
-          "name": "claude",
-          "pid": 3872,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=utility --utility-sub-type=node.mojom.NodeService --lang=en-US --serv"
-        }
-      ],
-      "label": "during #22"
-    },
-    {
-      "utc": "2026-11-14T12:09:25Z",
-      "foreign_pct": 0.1,
-      "top": [
-        {
-          "name": "RadeonSoftware",
-          "pid": 18964,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\Radeonsoftware.exe\" atlogon"
-        },
-        {
-          "name": "explorer",
-          "pid": 13224,
-          "core_pct": 0.8,
-          "cmd": "C:\\WINDOWS\\Explorer.EXE"
-        }
-      ],
-      "label": "during #23"
-    },
-    {
-      "utc": "2026-11-14T12:11:28Z",
-      "foreign_pct": 0.6,
-      "top": [
-        {
-          "name": "ArmouryCrate.DenoiseAI",
-          "pid": 18612,
-          "core_pct": 1.6,
-          "cmd": null
-        },
-        {
-          "name": "claude",
-          "pid": 10076,
-          "core_pct": 1.6,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
-        },
-        {
-          "name": "grep",
-          "pid": 22300,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|VERDICT|Decision|StepFailed|pooled net|=="
-        },
-        {
-          "name": "grep",
-          "pid": 7468,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" --line-buffered -E candidates|triangles|rejected|chosen|exit|Error|Traceback|stopped"
-        },
-        {
-          "name": "OVRServer_x64",
-          "pid": 9872,
-          "core_pct": 0.8,
-          "cmd": "1bc 1fc"
-        }
-      ],
-      "label": "during #24"
-    },
-    {
-      "utc": "2026-11-14T12:13:30Z",
-      "foreign_pct": 0.1,
-      "top": [
-        {
-          "name": "grep",
-          "pid": 28072,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"==|frame_tables|fresh|SAH|frames with|Traceback|Error|cost/baseline\""
-        },
-        {
-          "name": "grep",
-          "pid": 18104,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|INCOMPLETE|PASS|FAIL|Decision|StepFailed\""
-        },
-        {
-          "name": "ArmouryCrate.UserSessionHelper",
-          "pid": 5300,
-          "core_pct": 0.8,
-          "cmd": null
-        }
-      ],
-      "label": "during #25"
-    },
-    {
-      "utc": "2026-11-14T12:15:33Z",
-      "foreign_pct": 0.2,
-      "top": [
-        {
-          "name": "claude",
-          "pid": 10076,
-          "core_pct": 1.5,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
-        },
-        {
-          "name": "claude",
-          "pid": 29064,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US "
-        },
-        {
-          "name": "ArmouryCrate.UserSessionHelper",
-          "pid": 5300,
-          "core_pct": 0.8,
-          "cmd": null
-        }
-      ],
-      "label": "during #26"
-    },
-    {
-      "utc": "2026-11-14T12:17:36Z",
-      "foreign_pct": 0.7,
-      "top": [
-        {
-          "name": "ArmouryCrate.DenoiseAI",
-          "pid": 18612,
-          "core_pct": 1.6,
-          "cmd": null
-        },
-        {
-          "name": "claude",
-          "pid": 23240,
-          "core_pct": 1.6,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
-        },
-        {
-          "name": "claude",
-          "pid": 26432,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=utility --utility-sub-type=node.mojom.NodeService --lang=en-US --serv"
-        },
-        {
-          "name": "SpotifyLauncher",
-          "pid": 21320,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.308.620.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
-        },
-        {
-          "name": "grep",
-          "pid": 5024,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|INCOMPLETE|VERDICT|Decision|StepFailed|po"
-        }
-      ],
-      "label": "during #27"
-    },
-    {
-      "utc": "2026-11-14T12:19:39Z",
-      "foreign_pct": 0.5,
-      "top": [
-        {
-          "name": "claude",
-          "pid": 5988,
-          "core_pct": 2.3,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
-        },
-        {
-          "name": "grep",
-          "pid": 18104,
-          "core_pct": 1.5,
-          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|INCOMPLETE|PASS|FAIL|Decision|StepFailed\""
-        },
-        {
-          "name": "ArmouryCrate.UserSessionHelper",
-          "pid": 5300,
-          "core_pct": 1.5,
-          "cmd": null
-        },
-        {
-          "name": "OVRServer_x64",
-          "pid": 9872,
-          "core_pct": 0.8,
-          "cmd": "1bc 1fc"
-        },
-        {
-          "name": "grep",
-          "pid": 28072,
-          "core_pct": 0.8,
-          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"==|frame_tables|fresh|SAH|frames with|Traceback|Error|cost/baseline\""
-        }
-      ],
-      "label": "during #28"
-    },
-    {
-      "utc": "2026-11-14T12:21:42Z",
-      "foreign_pct": 0.2,
-      "top": [
-        {
-          "name": "syncthing",
-          "pid": 5164,
-          "core_pct": 1.6,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Programs\\Syncthing\\syncthing.exe --no-browser"
-        },
-        {
-          "name": "claude",
-          "pid": 5988,
-          "core_pct": 1.6,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
-        },
-        {
-          "name": "claude",
-          "pid": 10076,
-          "core_pct": 0.8,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
-        }
-      ],
-      "label": "during #29"
-    },
-    {
-      "utc": "2026-11-14T12:23:45Z",
-      "foreign_pct": 0.2,
-      "top": [
-        {
-          "name": "claude",
-          "pid": 10076,
-          "core_pct": 3.1,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
-        }
-      ],
-      "label": "during #30"
-    },
-    {
-      "utc": "2026-11-14T12:25:48Z",
-      "foreign_pct": 0.9,
-      "top": [
-        {
-          "name": "claude",
-          "pid": 10076,
-          "core_pct": 3.1,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
-        },
-        {
-          "name": "explorer",
-          "pid": 13224,
-          "core_pct": 2.3,
-          "cmd": "C:\\WINDOWS\\Explorer.EXE"
-        },
-        {
-          "name": "SpotifyLauncher",
-          "pid": 21320,
-          "core_pct": 1.6,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.308.620.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
-        },
         {
           "name": "grep",
           "pid": 28072,
@@ -1043,43 +386,658 @@
           "pid": 26344,
           "core_pct": 0.8,
           "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|VERDICT|Decision|StepFailed|pooled net|ru"
+        },
+        {
+          "name": "PowerToys.ColorPickerUI",
+          "pid": 22212,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\PowerToys\\PowerToys.ColorPickerUI.exe\" 4936"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 9872,
+          "core_pct": 0.8,
+          "cmd": "1bc 1fc"
+        },
+        {
+          "name": "AUEPMaster",
+          "pid": 5068,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #10"
+    },
+    {
+      "utc": "2026-11-14T15:06:41Z",
+      "foreign_pct": 0.5,
+      "top": [
+        {
+          "name": "syncthing",
+          "pid": 5164,
+          "core_pct": 2.3,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Programs\\Syncthing\\syncthing.exe --no-browser"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 9872,
+          "core_pct": 1.6,
+          "cmd": "1bc 1fc"
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 21320,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.308.620.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
+        },
+        {
+          "name": "tail",
+          "pid": 11900,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\tail.exe\" -n +1 -F /c/Users/Gica/AppData/Local/Temp/claude/c--Users-Gica-Github-Clones-NOSP-/9d72fddd-e00a-482c-9afd-6d35bc6e946a/"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 5300,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #11"
+    },
+    {
+      "utc": "2026-11-14T15:08:44Z",
+      "foreign_pct": 0.5,
+      "top": [
+        {
+          "name": "OVRServer_x64",
+          "pid": 9872,
+          "core_pct": 1.6,
+          "cmd": "1bc 1fc"
+        },
+        {
+          "name": "RemoteDesktopCompanion",
+          "pid": 21336,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\Meta Horizon\\Support\\oculus-remote-desktop\\RemoteDesktopCompanion.exe\" "
+        },
+        {
+          "name": "tail",
+          "pid": 11900,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\tail.exe\" -n +1 -F /c/Users/Gica/AppData/Local/Temp/claude/c--Users-Gica-Github-Clones-NOSP-/9d72fddd-e00a-482c-9afd-6d35bc6e946a/"
+        },
+        {
+          "name": "PowerToys.PowerLauncher",
+          "pid": 20840,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\PowerToys\\PowerToys.PowerLauncher.exe\"  -powerToysPid 4936 --started-from-runner"
+        },
+        {
+          "name": "grep",
+          "pid": 22300,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|VERDICT|Decision|StepFailed|pooled net|=="
+        }
+      ],
+      "label": "during #12"
+    },
+    {
+      "utc": "2026-11-14T15:10:47Z",
+      "foreign_pct": 0.7,
+      "top": [
+        {
+          "name": "bash",
+          "pid": 14104,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\bash.exe\" /c/Users/Gica/AppData/Local/Temp/claude/102accb9a714f945/ee711c67-63be-4980-a173-79cb51cd70d4/scratchpad/watch_c.sh r104"
+        },
+        {
+          "name": "OneDrive.Sync.Service",
+          "pid": 25212,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\Microsoft OneDrive\\26.198.1011.0006\\OneDrive.Sync.Service.exe\" "
+        },
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 1.5,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "pwsh",
+          "pid": 4584,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\PowerShell\\7\\pwsh.exe\""
+        },
+        {
+          "name": "tail",
+          "pid": 23784,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\tail.exe\" -n +1 -F /c/Users/Gica/AppData/Local/Temp/claude/c--Users-Gica-Github-Clones-NOSP-/9d72fddd-e00a-482c-9afd-6d35bc6e946a/"
+        }
+      ],
+      "label": "during #13"
+    },
+    {
+      "utc": "2026-11-14T15:12:50Z",
+      "foreign_pct": 0.3,
+      "top": [
+        {
+          "name": "grep",
+          "pid": 22300,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|VERDICT|Decision|StepFailed|pooled net|=="
+        },
+        {
+          "name": "grep",
+          "pid": 28072,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"==|frame_tables|fresh|SAH|frames with|Traceback|Error|cost/baseline\""
+        },
+        {
+          "name": "PowerToys.PowerLauncher",
+          "pid": 20840,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\PowerToys\\PowerToys.PowerLauncher.exe\"  -powerToysPid 4936 --started-from-runner"
+        },
+        {
+          "name": "AUEPMaster",
+          "pid": 5068,
+          "core_pct": 0.8,
+          "cmd": null
+        },
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        }
+      ],
+      "label": "during #14"
+    },
+    {
+      "utc": "2026-11-14T15:14:52Z",
+      "foreign_pct": 0.1,
+      "top": [
+        {
+          "name": "OVRServer_x64",
+          "pid": 9872,
+          "core_pct": 0.8,
+          "cmd": "1bc 1fc"
+        },
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        }
+      ],
+      "label": "during #15"
+    },
+    {
+      "utc": "2026-11-14T15:16:55Z",
+      "foreign_pct": 0.1,
+      "top": [
+        {
+          "name": "tail",
+          "pid": 4144,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\tail.exe\" -n +1 -F /c/Users/Gica/AppData/Local/Temp/claude/c--Users-Gica-Github-Clones-NOSP-/9d72fddd-e00a-482c-9afd-6d35bc6e946a/"
+        },
+        {
+          "name": "claude",
+          "pid": 23240,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        }
+      ],
+      "label": "during #16"
+    },
+    {
+      "utc": "2026-11-14T15:18:58Z",
+      "foreign_pct": 0.1,
+      "top": [
+        {
+          "name": "grep",
+          "pid": 26344,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|VERDICT|Decision|StepFailed|pooled net|ru"
+        },
+        {
+          "name": "grep",
+          "pid": 22300,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|VERDICT|Decision|StepFailed|pooled net|=="
+        },
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        }
+      ],
+      "label": "during #17"
+    },
+    {
+      "utc": "2026-11-14T15:21:01Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 18612,
+          "core_pct": 1.6,
+          "cmd": null
+        },
+        {
+          "name": "AcPowerNotification",
+          "pid": 3512,
+          "core_pct": 1.6,
+          "cmd": null
+        },
+        {
+          "name": "claude",
+          "pid": 23240,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        }
+      ],
+      "label": "during #18"
+    },
+    {
+      "utc": "2026-11-14T15:23:04Z",
+      "foreign_pct": 0.3,
+      "top": [
+        {
+          "name": "grep",
+          "pid": 5024,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|INCOMPLETE|VERDICT|Decision|StepFailed|po"
+        },
+        {
+          "name": "grep",
+          "pid": 22300,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|VERDICT|Decision|StepFailed|pooled net|=="
+        },
+        {
+          "name": "syncthing",
+          "pid": 5164,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Programs\\Syncthing\\syncthing.exe --no-browser"
+        },
+        {
+          "name": "claude",
+          "pid": 26936,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" "
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 5300,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #19"
+    },
+    {
+      "utc": "2026-11-14T15:25:07Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "OVRServer_x64",
+          "pid": 9872,
+          "core_pct": 2.3,
+          "cmd": "1bc 1fc"
+        },
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 1.6,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        }
+      ],
+      "label": "during #20"
+    },
+    {
+      "utc": "2026-11-14T15:27:09Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 18612,
+          "core_pct": 1.5,
+          "cmd": null
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 21320,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.308.620.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
+        },
+        {
+          "name": "AMDRSSrcExt",
+          "pid": 9340,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\AMDRSSrcExt.exe\" fb28e830-7c29-4591-b2df-4e16275fa0d9 SOFTWARE\\AMD\\DVR\\Overlays"
+        }
+      ],
+      "label": "during #21"
+    },
+    {
+      "utc": "2026-11-14T15:29:12Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "syncthing",
+          "pid": 5164,
+          "core_pct": 1.6,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Programs\\Syncthing\\syncthing.exe --no-browser"
+        },
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 9872,
+          "core_pct": 0.8,
+          "cmd": "1bc 1fc"
+        }
+      ],
+      "label": "during #22"
+    },
+    {
+      "utc": "2026-11-14T15:31:15Z",
+      "foreign_pct": 0,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 23240,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        }
+      ],
+      "label": "during #23"
+    },
+    {
+      "utc": "2026-11-14T15:33:18Z",
+      "foreign_pct": 0.1,
+      "top": [
+        {
+          "name": "AcPowerNotification",
+          "pid": 3512,
+          "core_pct": 1.5,
+          "cmd": null
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 5300,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #24"
+    },
+    {
+      "utc": "2026-11-14T15:35:21Z",
+      "foreign_pct": 0.3,
+      "top": [
+        {
+          "name": "AcPowerNotification",
+          "pid": 3512,
+          "core_pct": 1.5,
+          "cmd": null
+        },
+        {
+          "name": "RuntimeBroker",
+          "pid": 17680,
+          "core_pct": 0.8,
+          "cmd": "C:\\Windows\\System32\\RuntimeBroker.exe -Embedding"
+        },
+        {
+          "name": "syncthing",
+          "pid": 5164,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Programs\\Syncthing\\syncthing.exe --no-browser"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 9872,
+          "core_pct": 0.8,
+          "cmd": "1bc 1fc"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 5300,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #25"
+    },
+    {
+      "utc": "2026-11-14T15:37:24Z",
+      "foreign_pct": 0.1,
+      "top": [
+        {
+          "name": "tail",
+          "pid": 17016,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\tail.exe\" -n +1 -f C:/Users/Gica/AppData/Local/Temp/claude/c--Users-Gica-Github-Clones-NOSP-/9d72fddd-e00a-482c-9afd-6d35bc6e946a/"
+        },
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "AcPowerNotification",
+          "pid": 3512,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #26"
+    },
+    {
+      "utc": "2026-11-14T15:39:27Z",
+      "foreign_pct": 0.1,
+      "top": [
+        {
+          "name": "RemoteDesktopCompanion",
+          "pid": 21336,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Meta Horizon\\Support\\oculus-remote-desktop\\RemoteDesktopCompanion.exe\" "
+        },
+        {
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 18612,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #27"
+    },
+    {
+      "utc": "2026-11-14T15:41:29Z",
+      "foreign_pct": 0.5,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 3.9,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 18612,
+          "core_pct": 1.6,
+          "cmd": null
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 9872,
+          "core_pct": 0.8,
+          "cmd": "1bc 1fc"
+        },
+        {
+          "name": "grep",
+          "pid": 26344,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|VERDICT|Decision|StepFailed|pooled net|ru"
+        },
+        {
+          "name": "AMDRSSrcExt",
+          "pid": 9340,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\AMDRSSrcExt.exe\" fb28e830-7c29-4591-b2df-4e16275fa0d9 SOFTWARE\\AMD\\DVR\\Overlays"
+        }
+      ],
+      "label": "during #28"
+    },
+    {
+      "utc": "2026-11-14T15:43:32Z",
+      "foreign_pct": 0.4,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 2.3,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "grep",
+          "pid": 22300,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|VERDICT|Decision|StepFailed|pooled net|=="
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 5300,
+          "core_pct": 1.6,
+          "cmd": null
+        },
+        {
+          "name": "claude",
+          "pid": 5988,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "explorer",
+          "pid": 13224,
+          "core_pct": 0.8,
+          "cmd": "C:\\WINDOWS\\Explorer.EXE"
+        }
+      ],
+      "label": "during #29"
+    },
+    {
+      "utc": "2026-11-14T15:45:35Z",
+      "foreign_pct": 0.7,
+      "top": [
+        {
+          "name": "bash",
+          "pid": 14104,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\bash.exe\" /c/Users/Gica/AppData/Local/Temp/claude/102accb9a714f945/ee711c67-63be-4980-a173-79cb51cd70d4/scratchpad/watch_c.sh r104"
+        },
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 1.6,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 18612,
+          "core_pct": 1.6,
+          "cmd": null
+        },
+        {
+          "name": "grep",
+          "pid": 7468,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" --line-buffered -E candidates|triangles|rejected|chosen|exit|Error|Traceback|stopped"
+        },
+        {
+          "name": "grep",
+          "pid": 18104,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|INCOMPLETE|PASS|FAIL|Decision|StepFailed\""
+        }
+      ],
+      "label": "during #30"
+    },
+    {
+      "utc": "2026-11-14T15:47:38Z",
+      "foreign_pct": 0.3,
+      "top": [
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 5300,
+          "core_pct": 2.3,
+          "cmd": null
+        },
+        {
+          "name": "RemoteDesktopCompanion",
+          "pid": 21336,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Meta Horizon\\Support\\oculus-remote-desktop\\RemoteDesktopCompanion.exe\" "
+        },
+        {
+          "name": "grep",
+          "pid": 5024,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|INCOMPLETE|VERDICT|Decision|StepFailed|po"
+        },
+        {
+          "name": "claude",
+          "pid": 10076,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
         }
       ],
       "label": "during #31"
     },
     {
-      "utc": "2026-11-14T12:26:33Z",
-      "foreign_pct": 9.1,
+      "utc": "2026-11-14T15:47:59Z",
+      "foreign_pct": 7,
       "top": [
         {
           "name": "git",
-          "pid": 28988,
-          "core_pct": 105.9,
+          "pid": 15540,
+          "core_pct": 107.3,
           "cmd": "git.exe -c core.quotepath=false -c safe.directory=* -c core.fsmonitor= -c branch.autoSetupMerge=false -c core.useReplaceRefs=false -c core.hooksPath=\\\\.\\NUL -c "
         },
         {
-          "name": "claude",
-          "pid": 10076,
-          "core_pct": 32.7,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+          "name": "PowerToys.MouseWithoutBorders",
+          "pid": 22048,
+          "core_pct": 0.8,
+          "cmd": "PowerToys.MouseWithoutBorders.exe"
         },
         {
-          "name": "bash",
-          "pid": 12776,
-          "core_pct": 3.1,
-          "cmd": "\"C:\\Program Files\\Git\\bin\\..\\usr\\bin\\bash.exe\" -c \"{ case \\\"${BASH_VERSINFO-}\\\" in '2'|'3') \\builtin printf '%s\\n' '__CLAUDE_CODE_DID_NOT_RUN_BASH_TOO_OLD='\\\"${"
+          "name": "pwsh",
+          "pid": 4584,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\PowerShell\\7\\pwsh.exe\""
         },
         {
-          "name": "claude",
-          "pid": 26936,
-          "core_pct": 1.6,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" "
+          "name": "tail",
+          "pid": 11900,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\tail.exe\" -n +1 -F /c/Users/Gica/AppData/Local/Temp/claude/c--Users-Gica-Github-Clones-NOSP-/9d72fddd-e00a-482c-9afd-6d35bc6e946a/"
         },
         {
-          "name": "claude",
-          "pid": 23240,
-          "core_pct": 1.6,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+          "name": "grep",
+          "pid": 22300,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"watcher try|QUIET|NOQUIET|LIMIT|EXIT|Traceback|Error|ERROR|VERDICT|Decision|StepFailed|pooled net|=="
         }
       ],
       "label": "end"
@@ -1088,8 +1046,8 @@
   "sample_errors": [],
   "check_during": [
     "P4 load (during)",
-    "FAIL",
-    "foreign load during #1 0.6 % / during #2 0.1 % / during #3 1.8 % / during #4 1.4 % / during #5 0.2 % / during #6 0.4 % / during #7 0.3 % / during #8 0.5 % / during #9 0.2 % / during #10 0.1 % / during #11 0.3 % / during #12 8.7 % / during #13 0.3 % / during #14 0.4 % / during #15 0.1 % / during #16 0 % / during #17 7.1 % / during #18 0.2 % / during #19 0.4 % / during #20 0.1 % / during #21 0.5 % / during #22 0.5 % / during #23 0.1 % / during #24 0.6 % / during #25 0.1 % / during #26 0.2 % / during #27 0.7 % / during #28 0.5 % / during #29 0.2 % / during #30 0.2 % / during #31 0.9 % / end 9.1 % (limit 8 %); worst at end: git 105.9 % of a core, claude 32.7 % of a core, bash 3.1 % of a core"
+    "PASS",
+    "foreign load during #1 0.2 % / during #2 0.1 % / during #3 0.3 % / during #4 0.1 % / during #5 0.5 % / during #6 0.3 % / during #7 0.3 % / during #8 0.5 % / during #9 0.2 % / during #10 0.4 % / during #11 0.5 % / during #12 0.5 % / during #13 0.7 % / during #14 0.3 % / during #15 0.1 % / during #16 0.1 % / during #17 0.1 % / during #18 0.2 % / during #19 0.3 % / during #20 0.2 % / during #21 0.2 % / during #22 0.2 % / during #23 0 % / during #24 0.1 % / during #25 0.3 % / during #26 0.1 % / during #27 0.1 % / during #28 0.5 % / during #29 0.4 % / during #30 0.7 % / during #31 0.3 % / end 7 % (limit 8 %)"
   ],
   "nvidia_after": {
     "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
