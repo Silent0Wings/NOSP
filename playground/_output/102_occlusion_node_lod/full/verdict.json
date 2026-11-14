@@ -8,27 +8,27 @@
   "key_metrics": {
     "median_ratio_vs_distance_T100k": 1.0,
     "ci_upper_vs_distance_T100k": 1.0,
-    "aa_pooled_ratio_T100k": 0.999853022,
-    "aa_pooled_half_width_T100k": 0.000688146,
-    "median_ratio_vs_distance_T250k": 0.98557289,
+    "aa_pooled_ratio_T100k": 0.99953548,
+    "aa_pooled_half_width_T100k": 0.000508368,
+    "median_ratio_vs_distance_T250k": 0.98572363,
     "ci_upper_vs_distance_T250k": 1.0,
-    "aa_pooled_ratio_T250k": 1.000114895,
-    "aa_pooled_half_width_T250k": 0.000501734,
+    "aa_pooled_ratio_T250k": 1.000110536,
+    "aa_pooled_half_width_T250k": 0.000541595,
     "median_ratio_vs_distance_T500k": 1.0,
     "ci_upper_vs_distance_T500k": 1.0,
-    "aa_pooled_ratio_T500k": 1.000238581,
-    "aa_pooled_half_width_T500k": 0.00057166
+    "aa_pooled_ratio_T500k": 1.000058025,
+    "aa_pooled_half_width_T500k": 0.000540766
   },
   "mode": "full",
   "dataset": null,
   "report": "10_summary/gate_summary.md",
   "detail": "every tier must satisfy median_ratio_vs_distance < 1 and ci_upper_vs_distance < 1: 0/3 pass; Gate declared 2026-11-13 by the owner in the goal (round 50), before any run (plan_occlusion_node_lod.md section 2)",
-  "finished_utc": "2026-11-14T17:12:26+00:00",
+  "finished_utc": "2026-11-14T18:36:31+00:00",
   "provenance": {
     "flow_sha256": "db266028eae3c8a3840ab465d2b40632f5b3c6681533bac0707582cc6268d061",
     "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {},
-    "git_commit": "ff7eeb5ae4a465418aa056e8ad6d93cf2687b48e",
+    "git_commit": "850fa0a5e87c834ded0337b09225d1951bd4bcb8",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -118,19 +118,19 @@
         "name": "draw",
         "status": "ran",
         "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
-        "finished_utc": "2026-11-14T17:12:17+00:00"
+        "finished_utc": "2026-11-14T18:36:22+00:00"
       },
       {
         "name": "score",
         "status": "ran",
         "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
-        "finished_utc": "2026-11-14T17:12:17+00:00"
+        "finished_utc": "2026-11-14T18:36:22+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
         "code_sha256": "0b9c06e45ba7e30519c1e95632b947ce76880363f98546e8967e625b8b95b93b",
-        "finished_utc": "2026-11-14T17:12:17+00:00"
+        "finished_utc": "2026-11-14T18:36:22+00:00"
       }
     ],
     "gate_spec": {
