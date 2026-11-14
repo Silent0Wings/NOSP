@@ -8,9 +8,9 @@ Decision: FAIL, 0/3 tiers pass (every tier must satisfy median_ratio_vs_distance
 
 | tier | meshes | learned / distance (pooled, worst seed) | CI lower | CI upper | A/A | A/A half-width | gate |
 |---|---:|---:|---:|---:|---:|---:|---|
-| T100k | 3 | 1.0000 | 1.0000 | 1.0000 | 0.9999 | 0.069 % | fail |
-| T250k | 3 | 0.9856 | 0.9640 | 1.0000 | 1.0001 | 0.050 % | fail |
-| T500k | 3 | 1.0000 | 1.0000 | 1.0000 | 1.0002 | 0.057 % | fail |
+| T100k | 3 | 1.0000 | 1.0000 | 1.0000 | 0.9995 | 0.051 % | fail |
+| T250k | 3 | 0.9857 | 0.9643 | 1.0000 | 1.0001 | 0.054 % | fail |
+| T500k | 3 | 1.0000 | 1.0000 | 1.0000 | 1.0001 | 0.054 % | fail |
 
 CI: 95 % percentile bootstrap, the shared cap direction ids resampled jointly across the tier's meshes (10000 resamples, seed 20261109). 512 draws per timer query, order seed 20261320; views below 40.0 dB PSNR count at the full mesh's time for that arm.
 
@@ -18,9 +18,9 @@ CI: 95 % percentile bootstrap, the shared cap direction ids resampled jointly ac
 
 | tier | distance / full GPU | learned / full GPU | distance A/A |
 |---|---:|---:|---:|
-| T100k | 0.4473 | 0.4473 | 0.9999 |
-| T250k | 0.3540 | 0.3489 | 1.0001 |
-| T500k | 0.3428 | 0.3431 | 1.0002 |
+| T100k | 0.4474 | 0.4474 | 0.9995 |
+| T250k | 0.3535 | 0.3485 | 1.0001 |
+| T500k | 0.3428 | 0.3439 | 1.0001 |
 
 ## Per mesh (reported, never gated)
 
@@ -28,12 +28,12 @@ CI: 95 % percentile bootstrap, the shared cap direction ids resampled jointly ac
 |---|---|---:|---:|---:|---:|---:|---:|---|
 | T100k_3 | T100k | 86431 | 55.07 | 55.07 | 46.41 | 0 | 1.0000 | none |
 | T100k_1 | T100k | 92507 | 49.90 | 49.90 | 43.16 | 0 | 1.0000 | none |
-| T100k_2 | T100k | 120414 | 43.37 | 43.15 | 38.56 | 59 | 1.0096 | none |
-| T250k_3 | T250k | 202027 | 48.80 | 48.63 | 40.13 | 0 | 0.9856 | none |
-| T250k_2 | T250k | 208739 | 47.98 | 46.56 | 39.26 | 29 | 0.9415 | none |
+| T100k_2 | T100k | 120414 | 43.37 | 43.15 | 38.56 | 59 | 1.0102 | none |
+| T250k_3 | T250k | 202027 | 48.80 | 48.63 | 40.13 | 0 | 0.9857 | none |
+| T250k_2 | T250k | 208739 | 47.98 | 46.56 | 39.26 | 29 | 0.9416 | none |
 | T250k_1 | T250k | 210815 | 45.66 | 45.66 | 42.14 | 0 | 1.0000 | none |
 | T500k_3 | T500k | 402375 | 47.38 | 47.38 | 43.81 | 0 | 1.0000 | none |
-| T500k_1 | T500k | 403068 | 46.63 | 47.28 | 42.45 | 0 | 1.1067 | none |
+| T500k_1 | T500k | 403068 | 46.63 | 47.28 | 42.45 | 0 | 1.1066 | none |
 | T500k_2 | T500k | 439678 | 44.16 | 44.16 | 40.98 | 0 | 1.0000 | none |
 
 ## Level shares (reported, never gated)
