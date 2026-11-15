@@ -35,62 +35,63 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** code only, nothing run. The gate is PROPOSED [ambigious] [need revision]; the owner confirms it by multiple choice
-before any run. Plan: `.ignore/implementation/plan_onion_inference_hysteresis.md`. Lineage: a variant of idea 32 (the onion cache
-family); it builds on ideas 56, 100 and 106 (their trained networks, read by path, never edited) and idea 96 (meshes and rigs).
+**Status:** code written, nothing built or run. The gate is PROPOSED [ambigious] [need revision]; the owner confirms it by multiple choice before any run. Plan: `.ignore/implementation/plan_onion_inference_hysteresis.md`. Lineage: a variant of idea 32 (the onion cache family); it builds on ideas 56, 100 and 106 (their trained networks, read by path, never edited) and idea 96 (meshes and rigs).
 
-**Idea.** Idea 32's onion was meant as an inference hysteresis layer. This idea keeps the network's last answer and reuses it
-while the camera stays inside a validity envelope around the pose where it was computed; the network runs again only when the
-camera leaves the envelope. The envelope is a 16-bin anisotropic map of (radius, angle) per direction bin, fitted on training
-paths only so that the reused answer stays faithful there. The question is inference removed at kept fidelity, not whether the
-network is good: the reference is the network's own every-frame answer.
+**Idea.** Idea 32's onion was meant as an inference hysteresis layer. This idea keeps the network's last answer and reuses it while the camera stays inside a validity envelope around the pose where it was computed; the network runs again only when the camera leaves the envelope. The envelope is a 16-bin map of (radius, angle) per view-yaw sector, fitted on training paths only so that the reused answer stays faithful there. The question is inference removed at kept fidelity, not whether the network is good: the reference is the network's own every-frame answer.
 
 **Gate (PROPOSED [ambigious] [need revision]; plan section 2, verbatim):**
 
 > for each of the three networks (idea 56's classifier on its three meshes, idea 100's network on idea 96's 9 merged meshes, idea 106's network on its 9 meshes), on held-out camera paths (8 per mesh, idea 99's orbit paths with idea 126's rotation walk, 240 frames, three speeds; the gate uses the middle speed), taking each mesh's worst of 3 seeds: (a) the median over meshes of the pooled per-frame decision time of the hysteresis arm (the envelope check on every frame plus the network's inference on the frames it recomputes, timed in C++ with a reused ONNX session) over that of running the network on every frame, < 0.5, and the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109), < 0.5; and (b) fidelity: on at least 97 % of frames the reused answer equals the every-frame answer, or (where answers are masks or lists) differs by at most 0.1 % of its cells or pairs. An A/A control (two every-frame arms) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE. A PASS where the fixed-interval arm (recompute every K frames, K matched to the hysteresis arm's skip rate) is at least as fast at equal fidelity is recorded unearned with the verdict kept. Skip rate, fidelity per frame, worst-run streak of stale frames and the end-to-end frame-time effect are reported only.
 
+## Networks (configs/hysteresis.json)
+
+| Network | Host files (read by path) | Seeds | Meshes | Features | Answer (K) |
+|---|---|---|---|---|---|
+| `classifier_56` | `03_train/cap_holdout/seed{S}/model.onnx`, `02_prepare/norm_stats_cap_holdout.json` | 1337, 7, 42 | bunny | `dataset_preprocessor.encode_pose_direction_logdist_rot6d` (10) | argmax class (1) |
+| `node_100` | `05_train/<mesh>/seed{S}/node_net_seed{S}.onnx`, `03_tree/<mesh>/tree.npz`, tau in `state.json` | 1337, 2024, 7 | idea 96's 9 | `node_core.camera_features` (5) | `walk_batch` kept, then kept or not removable (groups) |
+| `tiles_106` | `05_train/<mesh>/net_seed{S}.pt` (exported to ONNX here), tau and region radius in `state.json` | 1337, 2024, 7 | idea 96's 9 | `tiled_light_lists_core.tile_features`, light-ball offset 0 (256 x 7) | keep probability >= tau (256 x 128 = 32768) |
+
 ## Stages
 
-| Stage | What | State |
-|---|---|---|
-| `source` | pins of the host configs and states, idea 96's inputs (mesh order, rig centre, camera distances) | written |
-| `tool` | the C++ timing tool at its pin, then `--self-check` | written; INCOMPLETE until `cpp/` is written and built |
-| `paths` | training paths (calibration) and held-out paths per mesh, seed and speed (`split_hysteresis_paths`) | written |
-| `reference` | every-frame answers of each host network along every path | NOT IMPLEMENTED (each host network's input builder must be wired from its own flow) |
-| `calibrate` | envelope (16 bins) and the isotropic ablation, on training pairs only | written |
-| `guard` | replayed skip rate on the calibration paths must lie in [5 %, 99.5 %] for every network and mesh, else INCOMPLETE before timing | written |
-| `timing` | the tool replays each held-out path: every_frame, every_frame_b (A/A), hysteresis, hysteresis_iso, fixed_interval, drift_budget | NOT IMPLEMENTED (C++ tool) |
-| `score` | per network: worst of 3 seeds per mesh, pooled decision-time ratios with bootstrap CIs, fidelity, skip, streak, unearned mark | written |
-| `summary` | the gate (GateSpec, one row per network) and `gate_summary.md` with the failure breakdown | written |
+| Stage | What |
+|---|---|
+| `source` | pins of the host states and norm stats, each network's meshes (idea 96's order, the expected count) and rigs from the hosts' own states |
+| `tool` | the C++ timing tool at its pin, then `--self-check` (INCOMPLETE until `cpp/` is built and its pin is filled) |
+| `paths` | per network, mesh and seed: held-out paths (seed S) and training paths (seed S + offset), every speed |
+| `reference` | the host's every-frame answers along every path (the host builders loaded by path); 106 is exported to ONNX and checked against torch (max difference below 1e-5); the tool's poses and features are written for the held-out gate speed |
+| `calibrate` | per network, mesh and seed: the envelope (16 bins) and the isotropic ablation, on training pairs only |
+| `guard` | replayed skip rate on the calibration paths; constant reference answers are reported (CONSTANT_ANSWERS, unearned); otherwise a degenerate layer is INCOMPLETE before timing; saves each layer's fixed-interval K |
+| `timing` | the C++ tool replays each held-out path at the gate speed: every_frame, every_frame_b (A/A), hysteresis, hysteresis_iso, fixed_interval, drift_budget; its recompute flags must equal the Python replay; fidelity is computed here from the reference answers |
+| `score` | per network: the joint path bootstrap (per resample, the worst seed of each mesh, then the median over meshes), fidelity, the pooled A/A control, the fixed-interval comparison, the stale streak |
+| `summary` | the gate (GateSpec, one row per network) and `gate_summary.md` with the failure breakdown |
 
-The flow therefore ends INCOMPLETE (exit 3) at `tool` until the pins are filled and the tool is built, and at `reference` and
-`timing` after that. No number is produced by a stand-in (rule 9).
+Idea 100's tree walk is part of the reference answer; it is outside both timed arms (the tool times the network and the threshold only).
 
 ## Files
 
 - `run_all.bat` - the entry point; exit 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 environment missing.
-- `scripts/run_flow.py` - the Pipeline declaration (stages above, the one decision through `GateSpec`).
-- `scripts/onion_hysteresis_core.py` - the gate, paths, envelope fit, replay, fidelity, guard, bootstrap, A/A control, gate rows.
-- `configs/hysteresis.json` - every setting, the host pins (empty until the main session fills them), the quick settings.
-- `tests/test_onion_hysteresis.py` - pure unit tests (no tool, no GPU, no training).
+- `scripts/run_flow.py` - the Pipeline declaration (stages above; the one decision goes through `GateSpec`).
+- `scripts/onion_hysteresis_core.py` - gate, paths, envelope fit, replay, fidelity, guard, joint bootstrap, A/A control, gate rows.
+- `scripts/onion_reference.py` - the host feature builders and decode rules, loaded by file path (nothing copied).
+- `scripts/onion_export_106.py` - the tile network's torch state dict to ONNX, checked against torch.
+- `cpp/` - `src/main.cpp` (the timing tool: ONNX Runtime, one thread, one reused session, preallocated buffers, arms interleaved in a seeded order, per-frame median over repeats), `CMakeLists.txt`, `build_tool.bat` (builds `build-variants/x127/bin/nosp_x127_onion_hysteresis.exe`; links only onnxruntime).
+- `configs/hysteresis.json` - settings and pins (all empty until the main session fills them).
+- `tests/test_onion_hysteresis.py` - pure unit tests (no tool, no ONNX, no torch, no training).
 
 ## Decisions taken in this version (for the owner to confirm)
 
-- Training seeds (101, 102), the speed steps (0.01, 0.03, 0.09 rad per frame), the rotation walk (0.02 rad), the height share
-  (0.2 of the radius) and the envelope grid (24 radii, 12 angles) are not in the plan; they are in the config and marked
-  [ambigious].
-- The camera paths are generated here with the plan's parameters rather than read from idea 99's or 126's path code; the
-  generator is seeded and tested.
-- The envelope fit keeps the largest set of pairs whose bad share, with a +1 correction, is within 3 %; the isotropic arm uses
-  the same fit on all pairs.
-- Per network, the time ratio is the median over meshes of each mesh's worst seed; the fidelity is the minimum over meshes
-  (the conservative choice); the time CI upper is the median over meshes of each mesh's worst-seed CI end.
-- The idea 56 meshes are not known to be a subset of idea 96's nine; the source stage ends INCOMPLETE until they are named.
-- `cpp/` is not written in this version. The timing stage is declared NOT IMPLEMENTED rather than timed in Python, because the
-  plan asks for the C++ ONNX Runtime loop.
-- Catalog and lineage entries (`doc/ideas/catalog.json`, `doc/ideas/lineage.*`) are for the main session; this folder does not
-  edit them.
+- Training path seeds are the model seed plus 1000000; held-out path seeds are the model seeds. Speeds 0.01, 0.03, 0.09 rad per frame, rotation walk 0.02 rad, height share 0.2, orbit radius 4 unit radii (unit radius = the 100 host's rig unit radius; for idea 56 the norm-stats radius). None of these is in the plan: all are marked [ambigious].
+- Idea 56's look-at quaternion: the host's encoder reads a pose rotation, the paths only carry a view direction, so the rotation is the look-at quaternion of the direction with roll 0. The host dataset's own convention is not confirmed here: this is the largest open risk for idea 56.
+- Idea 106 is exported with a sigmoid inside the graph; its tile features use the light-ball centre of the mesh with offset 0 (owner item 39).
+- Envelope: keeps the largest set of training pairs whose bad share, with a +1 correction, is within 3 %; the isotropic arm uses the same fit on all pairs. The direction bin is the view yaw, not the engine's OctBin.
+- Joint bootstrap (idea 131's rule, written here, not imported): one resample of paths serves every mesh and seed; per resample the worst seed of each mesh, then the median over meshes. The time ratio of the row is the point estimate; its CI upper is the 97.5 % end of the joint resamples.
+- Fidelity of a network is the lowest share over every mesh and seed. The A/A control is pooled per network.
+- A layer whose reference answers are constant on the calibration paths is marked CONSTANT_ANSWERS and unearned (a 100 % reuse is then correct), not INCOMPLETE. A layer that never or always reuses while the answers vary is INCOMPLETE.
+- Mesh and seed counts are required exactly (idea 96's order and count for 100 and 106; the configured seeds; the model file of every seed); a missing combination ends the run INCOMPLETE, never silently skipped.
+- Quick mode: node_100 only, seed 1337, two meshes (the first two of idea 96's quick order), two paths of 60 frames [ambigious].
+- Not pinned one by one: the model files (`.onnx` and `.pt`). The host state files, the norm stats, the 106 mlp config and the tool are pinned.
+- Catalog and lineage entries (`doc/ideas/catalog.json`, `doc/ideas/lineage.*`) are for the main session; this folder does not edit them.
 
 ## Latest result
 
-None. Not built, not run. Tests: `python -m pytest -q playground/127_onion_inference_hysteresis/tests`.
+None. Not built, not run. Tests: `PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -p no:cacheprovider playground/127_onion_inference_hysteresis/tests`.

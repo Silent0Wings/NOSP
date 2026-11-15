@@ -5,37 +5,37 @@ per network, in front of idea 56's classifier, idea 100's node-pruning network a
 Plan: .ignore/implementation/plan_onion_inference_hysteresis.md (sections 1 to 4). The gate is PROPOSED [ambigious] [need
 revision]; the owner confirms it by multiple choice before any run.
 
-How the reuse works. The host networks and their finished runs are read by path and pinned (configs/hysteresis.json); nothing of
-theirs is run here for the decision, edited or copied. Idea 96's finished full run supplies the meshes and the rig (rig centre,
-camera distances) for the camera paths.
+How the reuse works. The host networks and their finished runs are read by path and pinned (configs/hysteresis.json). Their
+feature builders and decode rules are called by path (scripts/onion_reference.py); nothing of theirs is edited or copied.
+Idea 106 has no ONNX: its torch state dict is exported here (scripts/onion_export_106.py), checked against torch.
 
-    source      the pins (host configs and states, idea 96's state) and idea 96's inputs (mesh order, rig, distances)
-    tool        this idea's C++ timing tool at its pin, then --self-check (NOT WRITTEN YET: INCOMPLETE until cpp/ exists)
-    paths       per mesh: training paths (calibration) and held-out paths for each seed and speed (split_hysteresis_paths)
-    reference   per network, mesh and path: the every-frame answers of the host network (NOT WIRED YET: each host network's
-                input builder must be read from the host's own flow before this stage can run; INCOMPLETE until then)
-    calibrate   per network and mesh: the envelope (16 bins, r and beta) and the isotropic ablation, on TRAINING pairs only
-    guard       the replayed skip rate on the calibration paths must lie in [5 %, 99.5 %] for every network and mesh, else
-                INCOMPLETE before timing
-    timing      the tool replays each held-out path: arms every_frame, every_frame_b (A/A), hysteresis, hysteresis_iso,
-                fixed_interval, drift_budget; frames.csv (NOT WIRED YET: the C++ timing tool)
-    score       per network: the worst of 3 seeds per mesh, pooled decision-time ratios, bootstrap CIs, fidelity, unearned mark
+    source      the pins (host states, norm stats, the 106 mlp config, idea 96's state), each network's meshes and rigs
+    tool        the C++ timing tool at its pin, then --self-check (INCOMPLETE until cpp/ is built and its pin is filled)
+    paths       per network, mesh, model seed: held-out paths (seed S) and training paths (seed S + offset), every speed
+    reference   per network, mesh, seed: the every-frame answers of the host network along each path (the reference); 106 is
+                exported to ONNX first; the tool's inputs (poses and features) are written for the held-out gate speed
+    calibrate   per network, mesh, seed: the envelope (16 bins) and the isotropic ablation, on TRAINING pairs only
+    guard       replayed skip rate on the calibration paths, every network, mesh and seed first; constant reference answers
+                are reported (CONSTANT_ANSWERS, unearned); otherwise a degenerate layer is INCOMPLETE. Saves the fixed K.
+    timing      the tool replays each held-out path at the gate speed (every_frame, every_frame_b, hysteresis, hysteresis_iso,
+                fixed_interval, drift_budget); its recompute flags must equal the replay; fidelity from the reference answers
+    score       per network: joint path bootstrap (worst seed per mesh, median over meshes), fidelity, A/A pooled, unearned
     summary     the gate (GateSpec, one row per network) and gate_summary.md with the failure breakdown
 
   run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list] [--describe-gate]
 
-Reference file contract (the reference stage writes it, calibrate and score read it): ref npz with `answers` of shape
-(paths, frames, K) int, keyed in ctx.out["ref_files"] as "<network>|<mesh>|<kind>|<seed>|<speed>". Path npz: `poses` of shape
-(paths, frames, 6), keyed in ctx.out["paths_files"] the same way. Timing frames.csv: Q.FRAME_FIELDS, keyed by ctx.out["frames_csv"].
+Reference contract: ctx.out["ref_files"] maps "<net>|<mesh>|<seed>|<kind>|<speed>" to an npz with `answers` (paths, frames, K)
+uint8. ctx.out["feat_files"] maps the held-out gate-speed key to the raw poses (.poses.f64) and features (.feats.f32) of the tool.
 """
 from __future__ import annotations
 
+import csv
 import functools
 import json
 import sys
 from collections import defaultdict
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List
 
 import numpy as np
 
@@ -46,15 +46,18 @@ for _p in (_playground / "_shared", _scripts):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-import onion_hysteresis_core as Q  # noqa: E402  (this idea's gate, paths, envelope, replay, guard, scores)
+import onion_hysteresis_core as Q  # noqa: E402  (this idea's gate, paths, envelope, replay, guard, joint bootstrap)
+import onion_reference as R  # noqa: E402  (host feature builders and decode rules, loaded by path)
 import flow_common as fc  # type: ignore # noqa: E402
 from pipeline import Context, Incomplete, Params, Pipeline, Stage  # type: ignore # noqa: E402
 
 CFG: Dict[str, Any] = json.loads((IDEA / "configs" / "hysteresis.json").read_text(encoding="utf-8"))
-
+NETS: Dict[str, Any] = CFG["networks"]
 GATE = Q.GATE
 GATE_SPEC = Q.GATE_SPEC
 TOOL = fc.REPO / CFG["tool"]
+GATE_SPEED = CFG["paths"]["gate_speed"]
+TRAIN_OFFSET = int(CFG["paths"]["train_seed_offset"])
 
 
 def _rel(ctx: Context, path: Any) -> str:
@@ -64,24 +67,39 @@ def _rel(ctx: Context, path: Any) -> str:
         return Path(path).as_posix()
 
 
-def _repo_rel(path: Any) -> str:
-    return Path(path).relative_to(fc.REPO).as_posix()
-
-
 def _key(*parts: Any) -> str:
     return "|".join(str(p) for p in parts)
 
 
-def _pinned_paths() -> List[str]:
-    out: List[str] = [*CFG["pins"], CFG["tool"]]
-    for run in CFG["source_runs"].values():
-        out.append(f"{run['root']}/state.json")
-    return out
+def _subst(template: str, mesh: str = "", seed: Any = "") -> str:
+    return template.replace("{mesh}", str(mesh)).replace("{seed}", str(seed))
 
 
-def _digests() -> Dict[str, str]:
-    """The digests of every pinned file are part of the params, so a resumed run cannot skip `source` onto changed files."""
-    return {rel: (fc.sha256_file(fc.REPO / rel) if (fc.REPO / rel).is_file() else "") for rel in _pinned_paths()}
+def _dig(obj: Any, dotted: str) -> Any:
+    for part in dotted.split("."):
+        obj = obj[part]
+    return obj
+
+
+def _state_rel(net: str, mode: str) -> str:
+    c = NETS[net]
+    return c["state"] if mode == "full" or "state_quick" not in c else c["state_quick"]
+
+
+def _net_pins(ctx: Context) -> Dict[str, str]:
+    """Every file the active networks read by path, with its recorded digest ('' = not pinned yet)."""
+    rels: List[str] = []
+    for net in ctx.p["networks"]:
+        c = NETS[net]
+        rels.append(_state_rel(net, ctx.mode))
+        if "stats" in c:
+            rels.append(c["stats"])
+        if "mlp_config" in c:
+            rels.append(c["mlp_config"])
+        if c.get("rig") == "node_state" or c.get("tau_path", "").startswith("stages.train"):
+            rels.append(NETS["node_100"]["state_quick" if ctx.mode == "quick" else "state"])
+    seen = list(dict.fromkeys(rels))
+    return {rel: CFG["pins"].get(rel, "") for rel in seen}
 
 
 def _pin_check(pins: Dict[str, str]) -> None:
@@ -100,6 +118,15 @@ def _pin_check(pins: Dict[str, str]) -> None:
         raise fc.StepFailed("pinned files changed or are missing: " + "; ".join(problems))
 
 
+def _pinned_digests() -> Dict[str, str]:
+    out = {rel: (fc.sha256_file(fc.REPO / rel) if (fc.REPO / rel).is_file() else "") for rel in CFG["pins"]}
+    out[CFG["tool"]] = fc.sha256_file(TOOL) if TOOL.is_file() else ""
+    for run in CFG["source_runs"].values():
+        p = f"{run['root']}/state.json"
+        out[p] = fc.sha256_file(fc.REPO / p) if (fc.REPO / p).is_file() else ""
+    return out
+
+
 def guarded(fn: Any) -> Any:
     """A stage body: bad input files and shapes end the run as ERROR (StepFailed) with the reason, not as a crash."""
     @functools.wraps(fn)
@@ -111,186 +138,398 @@ def guarded(fn: Any) -> Any:
     return inner
 
 
-def _not_implemented(name: str, doc: str) -> Stage:
-    def fn(ctx: Context):
-        raise Incomplete(f"stage '{name}' not implemented yet: {doc}")
-    return Stage(name, fn, f"NOT IMPLEMENTED: {doc}")
+def _load_json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _load_npz(path: Path) -> Dict[str, np.ndarray]:
+def _npz(path: Path) -> Dict[str, np.ndarray]:
     with np.load(path) as z:
         return {k: z[k] for k in z.files}
 
 
-def _tolerance(net: str) -> float:
-    return float(CFG["networks"][net]["tolerance"])
+def _envelope(ctx: Context, net: str, m: str, seed: Any, variant: str) -> Q.Envelope:
+    data = _load_json(ctx.root / ctx.out["envelopes"][_key(net, m, seed, variant)])
+    return Q.Envelope(r=np.asarray(data["r"], float), beta=np.asarray(data["beta"], float),
+                      n_pairs=np.asarray(data["n_pairs"], int), isotropic=bool(data["isotropic"]))
 
 
-def _env_kwargs() -> Dict[str, Any]:
+def _paths_npz(ctx: Context, net: str, m: str, seed: Any, kind: str, speed: str) -> np.ndarray:
+    return _npz(ctx.root / ctx.out["paths_files"][_key(net, m, seed, kind, speed)])["poses"]
+
+
+def _ref_npz(ctx: Context, net: str, m: str, seed: Any, kind: str, speed: str) -> np.ndarray:
+    return _npz(ctx.root / ctx.out["ref_files"][_key(net, m, seed, kind, speed)])["answers"]
+
+
+def _eps_kwargs() -> Dict[str, Any]:
     e = CFG["envelope"]
     return {"eps": float(e["eps"]), "min_pairs": int(e["min_pairs"]), "n_r": int(e["n_r"]), "n_beta": int(e["n_beta"])}
 
 
-def _load_envelope(ctx: Context, net: str, m: str, iso: bool) -> Q.Envelope:
-    rel = ctx.out["envelopes"][_key(net, m, "iso" if iso else "hyst")]
-    data = json.loads((ctx.root / rel).read_text(encoding="utf-8"))
-    return Q.Envelope(r=np.asarray(data["r"], float), beta=np.asarray(data["beta"], float),
-                      n_pairs=np.asarray(data["n_pairs"], int), isotropic=bool(data["isotropic"]))
+def _read_tool_csv(path: Path) -> List[Dict[str, str]]:
+    with path.open(encoding="utf-8") as fh:
+        lines = [ln for ln in fh if not ln.startswith("#")]
+    return list(csv.DictReader(lines))
 
 
 # -- stages ---------------------------------------------------------------------------------------------------------------
 
 def source_stage() -> Stage:
-    """Idea 96's finished run of the same mode (inputs: mesh order, rig centre, camera distances), read and pinned."""
+    """The pins, then each network's meshes (the idea 96 order, the expected count) and rigs from the hosts' own states."""
     def fn(ctx: Context):
         run = CFG["source_runs"][ctx.mode]
-        state96 = f"{run['root']}/state.json"
-        _pin_check({**CFG["pins"], state96: run["state_sha256"]})
-        stages96 = json.loads((fc.REPO / state96).read_text(encoding="utf-8"))["stages"]
-        if "inputs" not in stages96:
+        pins = {**_net_pins(ctx), f"{run['root']}/state.json": run["state_sha256"]}
+        _pin_check(pins)
+        st96 = _load_json(fc.REPO / f"{run['root']}/state.json")["stages"]
+        if "inputs" not in st96:
             raise Incomplete(f"idea 96's {ctx.mode} run lacks the inputs stage")
-        inputs = stages96["inputs"]["outputs"]
-        order = list(inputs["order"])
-        if "classifier_56" in ctx.p["networks"]:
-            listed = list(CFG["networks"]["classifier_56"]["meshes"])
-            if not listed:
-                raise Incomplete("idea 56's three meshes are not named (configs/hysteresis.json networks.classifier_56.meshes)")
-            missing = [m for m in listed if m not in order]
-            if missing:
-                raise Incomplete(f"idea 56's meshes {missing} are not among idea 96's meshes; the rig for them is not pinned")
-        rigs = {m: {"rig_centre": [float(x) for x in inputs["meshes"][m]["rig_centre"]],
-                    "radius": float(np.median(np.asarray(inputs["meshes"][m]["distances"], float)))} for m in order}
-        print(f"  idea 96's {ctx.mode} run: {len(order)} meshes, their rigs pinned")
-        return {"order": order, "rigs": rigs}
-    return Stage("source", guarded(fn), "the pins, idea 96's inputs (mesh order, rig centre, camera distances), read, not re-run")
+        order = list(st96["inputs"]["outputs"]["order"])
+        net_meshes: Dict[str, List[str]] = {}
+        rigs: Dict[str, Dict[str, Any]] = {}
+        node_state = None
+        for net in ctx.p["networks"]:
+            c = NETS[net]
+            if c["meshes"] == "idea96":
+                want = int(CFG["quick"]["mesh_count"]) if ctx.mode == "quick" else int(c["expected_meshes"])
+                if len(order) < want:
+                    raise Incomplete(f"idea 96's {ctx.mode} run draws {len(order)} meshes, {net} needs {want}")
+                meshes = order[:want]
+            else:
+                meshes = list(c["meshes"])
+            net_meshes[net] = meshes
+            if c.get("rig") == "stats":
+                stats = _load_json(fc.REPO / c["stats"])
+                for m in meshes:
+                    rigs[_key(net, m)] = {"rig_centre": [float(x) for x in stats["center"]],
+                                          "unit_radius": float(stats["radius"])}
+            else:
+                if node_state is None:
+                    node_state = _load_json(fc.REPO / _state_rel("node_100", ctx.mode))["stages"]["source"]["outputs"]["meshes"]
+                for m in meshes:
+                    if m not in node_state:
+                        raise Incomplete(f"mesh {m} is not in idea 100's {ctx.mode} source stage")
+                    rigs[_key(net, m)] = {"rig_centre": [float(x) for x in node_state[m]["rig_centre"]],
+                                          "unit_radius": float(node_state[m]["unit_radius"])}
+        print("  meshes: " + ", ".join(f"{n}={len(v)}" for n, v in net_meshes.items()))
+        return {"net_meshes": net_meshes, "rigs": rigs}
+    return Stage("source", guarded(fn), "the pins, each network's meshes (idea 96's order and count) and rigs from the hosts' states")
 
 
 def tool_stage() -> Stage:
     def fn(ctx: Context):
         _pin_check({CFG["tool"]: CFG["tool_sha256"]})
         if not TOOL.is_file():
-            raise Incomplete(f"tool not built: {CFG['tool']} (the C++ timing tool is not written yet; cpp/ is empty)")
+            raise Incomplete(f"tool not built: {CFG['tool']} (build cpp/build_tool.bat; its pin is then filled)")
         log = ctx.stage_dir / "self_check.log"
         fc.run([TOOL, "--self-check"], log=log)
         return {"tool": CFG["tool"], "self_check_log": _rel(ctx, log)}
-    return Stage("tool", guarded(fn), "this idea's C++ timing tool at its pin, then its --self-check")
+    return Stage("tool", guarded(fn), "the C++ timing tool at its pin, then its --self-check")
 
 
 def paths_stage() -> Stage:
-    """Per mesh, seed and speed: the training paths (calibration) and the held-out paths (scored)."""
+    """Per network, mesh and model seed: held-out paths (seed S) and training paths (seed S + offset), every speed."""
     def fn(ctx: Context):
-        out_dir = ctx.stage_dir
-        files: Dict[str, str] = {}
         p = CFG["paths"]
-        for m in ctx.out["order"]:
-            rig = ctx.out["rigs"][m]
-            for kind, seeds in (("train", ctx.p["train_seeds"]), ("held", ctx.p["seeds"])):
-                for seed in seeds:
-                    for speed, step in p["speeds"].items():
-                        poses = Q.split_hysteresis_paths(rig["rig_centre"], rig["radius"], int(seed), int(ctx.p["paths_per_mesh"]),
-                                                         int(ctx.p["frames"]), float(step), float(p["rotation_rad"]),
-                                                         float(p["height_share"]))
-                        path = out_dir / m / f"paths_{kind}_{seed}_{speed}.npz"
-                        path.parent.mkdir(parents=True, exist_ok=True)
-                        np.savez(path, poses=poses)
-                        files[_key(m, kind, seed, speed)] = _rel(ctx, path)
-        print(f"  {len(files)} path files (train and held-out, every speed)")
+        files: Dict[str, str] = {}
+        for net in ctx.p["networks"]:
+            units = float(NETS[net]["orbit_radius_units"])
+            for m in ctx.out["net_meshes"][net]:
+                rig = ctx.out["rigs"][_key(net, m)]
+                radius = units * rig["unit_radius"]
+                for seed in ctx.p["seeds"][net]:
+                    for kind, pseed in (("held", int(seed)), ("train", int(seed) + TRAIN_OFFSET)):
+                        for speed, step in p["speeds"].items():
+                            poses = Q.split_hysteresis_paths(rig["rig_centre"], radius, pseed, int(ctx.p["paths_per_mesh"]),
+                                                             int(ctx.p["frames"]), float(step), float(p["rotation_rad"]),
+                                                             float(p["height_share"]))
+                            path = ctx.stage_dir / net / m / f"paths_{kind}_{seed}_{speed}.npz"
+                            path.parent.mkdir(parents=True, exist_ok=True)
+                            np.savez(path, poses=poses)
+                            files[_key(net, m, seed, kind, speed)] = _rel(ctx, path)
+        print(f"  {len(files)} path files")
         return {"paths_files": files}
-    return Stage("paths", guarded(fn), "per mesh: training paths (calibration) and held-out camera paths, every seed and speed")
+    return Stage("paths", guarded(fn), "per network, mesh and seed: held-out and training camera paths, every speed")
 
 
 def reference_stage() -> Stage:
-    return _not_implemented("reference", "every-frame answers of each host network along every path (the reference). Each "
-                            "host network's input builder must be read from its own flow and its ONNX run through "
-                            "_shared/predict_onnx.py before this stage can write ref npz files")
+    """The every-frame answers of each host network along every path, with the host's own feature builders and decode."""
+    def fn(ctx: Context):
+        import onnxruntime as ort  # host runtime; not imported at module load
+
+        out_dir = ctx.stage_dir
+        ref_files: Dict[str, str] = {}
+        feat_files: Dict[str, Dict[str, Any]] = {}
+        for net in ctx.p["networks"]:
+            c = NETS[net]
+            for m in ctx.out["net_meshes"][net]:
+                rig = ctx.out["rigs"][_key(net, m)]
+                state = _load_json(fc.REPO / _state_rel(net, ctx.mode)) if "state" in c else None
+                for seed in ctx.p["seeds"][net]:
+                    ctx_mesh: Dict[str, Any] = {}
+                    if net == "classifier_56":
+                        model = fc.REPO / _subst(c["model"], m, seed)
+                        ctx_mesh = {"stats_path": fc.REPO / c["stats"]}
+                    elif net == "node_100":
+                        model = fc.REPO / _subst(c["model"], m, seed)
+                        tree, removable = R.tree_from_npz(fc.REPO / _subst(c["tree"], m, seed))
+                        ctx_mesh = {"rig_centre": rig["rig_centre"], "unit_radius": rig["unit_radius"],
+                                    "tau": float(_dig(state, _subst(c["tau_path"], m, seed))), "tree": tree,
+                                    "removable": removable}
+                    else:
+                        ctx_mesh = {"centre": rig["rig_centre"],
+                                    "region_radius": float(_dig(state, _subst(c["region_path"], m, seed))),
+                                    "tau": float(_dig(state, _subst(c["tau_path"], m, seed))), "lights": int(c["lights"])}
+                        model = None  # exported below
+                    if model is not None and not model.is_file():
+                        raise Incomplete(f"host model missing: {model.relative_to(fc.REPO).as_posix()}")
+
+                    # the held-out gate-speed poses and features of this seed
+                    kind_speed = [("held", GATE_SPEED), ("train", GATE_SPEED)] + [
+                        (k, s) for k in ("held", "train") for s in CFG["paths"]["speeds"] if s != GATE_SPEED]
+                    if net == "tiles_106":
+                        import torch  # host training runtime; the export is checked against it
+                        from onion_export_106 import export_tile_net
+                        pt = fc.REPO / _subst(c["model"], m, seed)
+                        if not pt.is_file():
+                            raise Incomplete(f"host state dict missing: {pt.relative_to(fc.REPO).as_posix()}")
+                        hidden = _load_json(fc.REPO / c["mlp_config"])["mlp_hidden"]
+                        sample_poses = _paths_npz(ctx, net, m, seed, "held", GATE_SPEED)[0]
+                        pos, dirs = R.flatten_cameras(sample_poses[None])
+                        sample = R.features_106(pos[:1], dirs[:1], ctx_mesh["centre"], ctx_mesh["region_radius"])[0]
+                        onnx_path = out_dir / net / m / f"net_seed{seed}.onnx"
+                        info = export_tile_net(torch, ort, pt, onnx_path, hidden, sample, outputs=int(c["lights"]),
+                                               inputs=int(c["input_dim"]))
+                        model = onnx_path
+                        print(f"  exported {m} seed {seed}: max diff {info['max_abs_diff']:.2e}")
+                    session = ort.InferenceSession(str(model), providers=["CPUExecutionProvider"])
+                    out_dim = int(c.get("output_dim", 0)) or (int(c["lights"]) if net == "tiles_106" else
+                                                              int(len(ctx_mesh["tree"].left)))
+                    for kind, speed in kind_speed:
+                        poses = _paths_npz(ctx, net, m, seed, kind, speed)
+                        answers, feats = R.reference_answers(net, poses, session=session, mesh_ctx=ctx_mesh)
+                        path = out_dir / net / m / f"ref_{kind}_{seed}_{speed}.npz"
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        np.savez(path, answers=answers.astype(np.uint8))
+                        key = _key(net, m, seed, kind, speed)
+                        ref_files[key] = _rel(ctx, path)
+                        if kind == "held" and speed == GATE_SPEED:
+                            bins = R.write_binaries(out_dir / net / m / f"tool_{seed}", poses, feats)
+                            decode = "argmax" if net == "classifier_56" else f"threshold:{float(ctx_mesh['tau'])!r}"
+                            feat_files[key] = {
+                                "poses": _rel(ctx, bins["poses"]), "features": _rel(ctx, bins["features"]),
+                                "model": str(model), "input": session.get_inputs()[0].name,
+                                "output": session.get_outputs()[0].name, "rows": int(feats.shape[2]),
+                                "in_dim": int(feats.shape[3]), "out_dim": out_dim, "decode": decode,
+                                "tolerance": float(c["tolerance"]),
+                            }
+                        print(f"  {net} {m} seed {seed} {kind} {speed}: K={answers.shape[-1]}")
+        return {"ref_files": ref_files, "feat_files": feat_files}
+    return Stage("reference", guarded(fn), "per network, mesh, seed and path: the host's every-frame answers (the reference)")
 
 
 def calibrate_stage() -> Stage:
-    """Per network and mesh: the envelope on TRAINING pairs only, and the isotropic ablation fitted the same way."""
+    """Per network, mesh and seed: the envelope and the isotropic ablation, on TRAINING pairs only."""
     def fn(ctx: Context):
         out_dir = ctx.stage_dir
         envelopes: Dict[str, str] = {}
+        texts: Dict[str, str] = {}
         for net in ctx.p["networks"]:
-            tol = _tolerance(net)
-            for m in ctx.out["order"]:
-                parts = []
-                for seed in ctx.p["train_seeds"]:
+            tol = float(NETS[net]["tolerance"])
+            for m in ctx.out["net_meshes"][net]:
+                for seed in ctx.p["seeds"][net]:
+                    parts = []
                     for speed in CFG["paths"]["speeds"]:
-                        k = _key(m, "train", seed, speed)
-                        poses = _load_npz(ctx.root / ctx.out["paths_files"][k])["poses"]
-                        answers = _load_npz(ctx.root / ctx.out["ref_files"][_key(net, *k.split("|"))])["answers"]
+                        poses = _paths_npz(ctx, net, m, seed, "train", speed)
+                        answers = _ref_npz(ctx, net, m, seed, "train", speed)
                         parts.append(Q.pair_table(poses, answers, tol))
-                pairs = {c: np.concatenate([q[c] for q in parts]) for c in parts[0]}
-                for iso in (False, True):
-                    env = Q.calibrate_envelope(pairs, isotropic=iso, **_env_kwargs())
-                    path = out_dir / f"envelope_{net}_{m}_{'iso' if iso else 'hyst'}.json"
-                    path.write_text(json.dumps({**env.to_dict(), "pairs": int(pairs["dist"].size)}, indent=1), encoding="utf-8")
-                    envelopes[_key(net, m, "iso" if iso else "hyst")] = _rel(ctx, path)
+                    pairs = {k: np.concatenate([q[k] for q in parts]) for k in parts[0]}
+                    for variant, iso in (("hyst", False), ("iso", True)):
+                        env = Q.calibrate_envelope(pairs, isotropic=iso, **_eps_kwargs())
+                        stem = out_dir / net / m / f"envelope_{seed}_{variant}"
+                        stem.parent.mkdir(parents=True, exist_ok=True)
+                        stem.with_suffix(".json").write_text(json.dumps({**env.to_dict(), "pairs": int(pairs["dist"].size)},
+                                                                        indent=1), encoding="utf-8")
+                        stem.with_suffix(".txt").write_text(env.to_text(), encoding="utf-8")
+                        k = _key(net, m, seed, variant)
+                        envelopes[k] = _rel(ctx, stem.with_suffix(".json"))
+                        texts[k] = _rel(ctx, stem.with_suffix(".txt"))
         print(f"  {len(envelopes)} envelopes fitted on training pairs")
-        return {"envelopes": envelopes}
-    return Stage("calibrate", guarded(fn), "per network and mesh: the 16-bin envelope (and the isotropic ablation) on training pairs")
+        return {"envelopes": envelopes, "envelope_txt": texts}
+    return Stage("calibrate", guarded(fn), "per network, mesh and seed: the 16-bin envelope and the isotropic ablation")
 
 
 def guard_stage() -> Stage:
-    """Every network and mesh is replayed on its calibration paths first; any degenerate envelope ends the run INCOMPLETE."""
+    """Every network, mesh and seed is replayed on its calibration paths first. Saves each layer's fixed-interval K."""
     def fn(ctx: Context):
         statuses: Dict[str, str] = {}
-        skips: Dict[str, float] = {}
+        fixed: Dict[str, int] = {}
+        report: Dict[str, Any] = {}
+        tol_frames = int(ctx.p["frames"])
         for net in ctx.p["networks"]:
-            for m in ctx.out["order"]:
-                env = _load_envelope(ctx, net, m, iso=False)
-                per_path = []
-                for seed in ctx.p["train_seeds"]:
+            for m in ctx.out["net_meshes"][net]:
+                for seed in ctx.p["seeds"][net]:
+                    env = _envelope(ctx, net, m, seed, "hyst")
+                    skips: List[float] = []
+                    constant = True
+                    first = None
                     for speed in CFG["paths"]["speeds"]:
-                        poses = _load_npz(ctx.root / ctx.out["paths_files"][_key(m, "train", seed, speed)])["poses"]
+                        answers = _ref_npz(ctx, net, m, seed, "train", speed)
+                        if first is None:
+                            first = answers.flat[0]
+                        constant = constant and bool(np.all(answers == first))
+                        poses = _paths_npz(ctx, net, m, seed, "train", speed)
                         for path_poses in poses:
                             rec, _ = Q.replay(path_poses, env)
-                            per_path.append(Q.skip_rate(rec))
-                key = _key(net, m)
-                statuses[key] = Q.guard_status(per_path, float(CFG["guard"]["skip_min"]), float(CFG["guard"]["skip_max"]))
-                skips[key] = float(np.mean(per_path))
-        report = ctx.stage_dir / "guard_report.json"
-        report.write_text(json.dumps({"status": statuses, "mean_skip_rate": skips}, indent=1), encoding="utf-8")
-        bad = {k: v for k, v in statuses.items() if v != "OK"}
+                            skips.append(Q.skip_rate(rec))
+                    k = _key(net, m, seed)
+                    statuses[k] = Q.guard_decision(skips, constant, float(CFG["guard"]["skip_min"]),
+                                                   float(CFG["guard"]["skip_max"]))
+                    mean_skip = float(np.mean(skips))
+                    fixed[k] = Q.fixed_k_from_skip(mean_skip, tol_frames)
+                    report[k] = {"status": statuses[k], "mean_skip_rate": mean_skip, "constant_answers": constant,
+                                 "fixed_k": fixed[k]}
+        out = ctx.stage_dir / "guard_report.json"
+        out.write_text(json.dumps(report, indent=1), encoding="utf-8")
+        bad = {k: v for k, v in statuses.items() if v not in Q.GUARD_OK_STATUSES}
         if bad:
             raise Incomplete("degenerate envelopes, timing not run: " + "; ".join(f"{k} {v}" for k, v in bad.items()))
-        return {"guard_status": statuses, "guard_report": _rel(ctx, report)}
-    return Stage("guard", guarded(fn), "the replayed skip rate on the calibration paths in [5 %, 99.5 %], every network and mesh")
+        return {"guard_status": statuses, "fixed_k": fixed, "guard_report": _rel(ctx, out)}
+    return Stage("guard", guarded(fn), "the replayed skip rate on the calibration paths (constant answers reported), every layer")
 
 
 def timing_stage() -> Stage:
-    return _not_implemented("timing", "the tool replays each held-out path with the arms every_frame, every_frame_b, "
-                            "hysteresis, hysteresis_iso, fixed_interval and drift_budget, timed in C++ with a reused ONNX "
-                            "session (cpp/ is not written yet)")
+    """Per network, mesh and seed at the gate speed: the tool times the arms; the flags must equal the replay; fidelity is
+    computed here from the reference answers."""
+    def fn(ctx: Context):
+        out_dir = ctx.stage_dir
+        t = CFG["timing"]
+        drift_k = int(CFG["drift"]["k_frames"])
+        rows_all: List[Dict[str, Any]] = []
+        phases_all: List[Dict[str, Any]] = []
+        for net in ctx.p["networks"]:
+            tol = float(NETS[net]["tolerance"])
+            for m in ctx.out["net_meshes"][net]:
+                for seed in ctx.p["seeds"][net]:
+                    k = _key(net, m, seed)
+                    fe = ctx.out["feat_files"][_key(net, m, seed, "held", GATE_SPEED)]
+                    stem = out_dir / net / m / f"tool_{seed}"
+                    hyst_txt = (ctx.root / ctx.out["envelope_txt"][_key(net, m, seed, "hyst")]).as_posix()
+                    iso_txt = (ctx.root / ctx.out["envelope_txt"][_key(net, m, seed, "iso")]).as_posix()
+                    fixed_k = int(ctx.out["fixed_k"][k])
+                    args = [TOOL, "--onnx", fe["model"], "--input-name", fe["input"], "--output-name", fe["output"],
+                            "--poses", ctx.root / fe["poses"], "--features", ctx.root / fe["features"],
+                            "--paths", int(ctx.p["paths_per_mesh"]), "--frames", int(ctx.p["frames"]),
+                            "--rows", fe["rows"], "--in-dim", fe["in_dim"], "--out-dim", fe["out_dim"],
+                            "--decode", fe["decode"],
+                            "--arm", "every_frame=every", "--arm", "every_frame_b=every_b",
+                            "--arm", f"hysteresis=envelope:{hyst_txt}", "--arm", f"hysteresis_iso=envelope:{iso_txt}",
+                            "--arm", f"fixed_interval=fixed:{fixed_k}", "--arm", f"drift_budget=drift:{hyst_txt}:{drift_k}",
+                            "--warmup", int(t["warmup"]), "--repeats", int(t["repeats"]), "--inner", int(t["inner"]),
+                            "--order-seed", int(t["order_seed"]), "--note", str(t["note"]), "--out", stem]
+                    fc.run([str(a) for a in args], log=stem.with_suffix(".log"))
+                    frames = _read_tool_csv(stem.parent / (stem.name + "_frames.csv"))
+                    phases = _read_tool_csv(stem.parent / (stem.name + "_phases.csv"))
+                    for ph in phases:
+                        phases_all.append({"network": net, "mesh": m, "seed": seed, **ph})
+
+                    env_h = _envelope(ctx, net, m, seed, "hyst")
+                    env_i = _envelope(ctx, net, m, seed, "iso")
+                    poses = _paths_npz(ctx, net, m, seed, "held", GATE_SPEED)
+                    answers = _ref_npz(ctx, net, m, seed, "held", GATE_SPEED)
+                    expected = {
+                        Q.ARM_EVERY: lambda p: (np.ones(poses.shape[1], bool), np.arange(poses.shape[1])),
+                        Q.ARM_EVERY_B: lambda p: (np.ones(poses.shape[1], bool), np.arange(poses.shape[1])),
+                        Q.ARM_HYST: lambda p: Q.replay(p, env_h),
+                        Q.ARM_ISO: lambda p: Q.replay(p, env_i),
+                        Q.ARM_FIXED: lambda p: Q.replay(p, fixed_k=fixed_k),
+                        Q.ARM_DRIFT: lambda p: Q.replay(p, env_h, drift_k=drift_k),
+                    }
+                    by_arm: Dict[str, Dict[tuple, Dict[str, str]]] = defaultdict(dict)
+                    for r in frames:
+                        by_arm[r["arm"]][(int(r["path"]), int(r["frame"]))] = r
+                    for arm, fn_expected in expected.items():
+                        cells = by_arm.get(arm)
+                        if cells is None or len(cells) != poses.shape[0] * poses.shape[1]:
+                            raise fc.StepFailed(f"{k}: the tool's frames for arm {arm} are incomplete")
+                        for p in range(poses.shape[0]):
+                            rec_want, anc_want = fn_expected(poses[p])
+                            anc_got = np.array([int(cells[(p, f)]["anchor"]) for f in range(poses.shape[1])])
+                            rec_got = np.array([int(cells[(p, f)]["recompute"]) for f in range(poses.shape[1])], bool)
+                            if not (np.array_equal(rec_got, rec_want) and np.array_equal(anc_got, anc_want)):
+                                raise fc.StepFailed(f"{k} {arm} path {p}: the tool's recompute flags differ from the replay")
+                            ok, mism = Q.frame_fidelity(answers[p], anc_got, tol)
+                            for f in range(poses.shape[1]):
+                                r = cells[(p, f)]
+                                rows_all.append({"network": net, "mesh": m, "seed": seed, "speed": GATE_SPEED, "path": p,
+                                                 "frame": f, "arm": arm, "recompute": int(rec_got[f]),
+                                                 "anchor": int(anc_got[f]), "check_ns": float(r["check_ns"]),
+                                                 "infer_ns": float(r["infer_ns"]), "frame_ok": int(ok[f]),
+                                                 "mismatch": float(mism[f])})
+                    print(f"  timed {k}: {len(frames)} frame rows")
+        frames_csv = Q.write_frames(out_dir / "frames.csv", rows_all)
+        phase_path = out_dir / "phases.csv"
+        if phases_all:
+            with phase_path.open("w", newline="", encoding="utf-8") as fh:
+                w = csv.DictWriter(fh, fieldnames=list(phases_all[0].keys()))
+                w.writeheader()
+                w.writerows(phases_all)
+        return {"frames_csv": _rel(ctx, frames_csv), "phases_csv": _rel(ctx, phase_path)}
+    return Stage("timing", guarded(fn), "per network, mesh and seed at the gate speed: the C++ tool's arms, checked against the replay")
 
 
 def score_stage() -> Stage:
-    """Per network: the speed the gate uses, each mesh's worst of its seeds, then the network row."""
+    """Per network: the joint path bootstrap of the pooled ratio (worst seed per mesh, median over meshes), fidelity, the
+    pooled A/A control, the fixed-interval comparison and the stale streak. One gate row per network."""
     def fn(ctx: Context):
         rows = Q.read_frames(ctx.root / ctx.out["frames_csv"])
-        gate_speed = CFG["paths"]["gate_speed"]
-        grouped: Dict[Tuple[str, str, str], List[Dict[str, str]]] = defaultdict(list)
-        for r in rows:
-            if r["speed"] == gate_speed:
-                grouped[(r["network"], r["mesh"], r["seed"])].append(r)
         out_rows: List[Dict[str, Any]] = []
         for net in ctx.p["networks"]:
-            meshes: Dict[str, Dict[str, float]] = {}
-            for m in ctx.out["order"]:
-                seed_results = []
-                for seed in sorted({s for (n, mm, s) in grouped if n == net and mm == m}):
-                    srows = grouped[(net, m, seed)]
-                    n_paths = len({int(r["path"]) for r in srows})
-                    idx = Q.split_bootstrap_indices(n_paths, int(CFG["bootstrap"]["resamples"]), int(CFG["bootstrap"]["seed"]))
-                    seed_results.append(Q.score_seed(srows, idx))
-                if seed_results:
-                    meshes[m] = Q.mesh_result(seed_results)
-            out_rows.append(Q.network_row(net, meshes, guard={k: v for k, v in ctx.out["guard_status"].items()
-                                                                if k.startswith(net + "|")}))
+            rnet = [r for r in rows if r["network"] == net and r["speed"] == GATE_SPEED]
+            if not rnet:
+                raise Incomplete(f"no timing rows for {net}")
+            meshes = list(ctx.out["net_meshes"][net])
+            seeds = [str(s) for s in ctx.p["seeds"][net]]
+            paths = sorted({int(r["path"]) for r in rnet})
+            idx = Q.split_bootstrap_indices(len(paths), int(CFG["bootstrap"]["resamples"]), int(CFG["bootstrap"]["seed"]))
+            # every mesh x seed x path combination of every arm must be present (arm_tensor raises MissingCombination)
+            try:
+                den = Q.arm_tensor(rnet, Q.ARM_EVERY, meshes, seeds, paths)
+                num_h = Q.arm_tensor(rnet, Q.ARM_HYST, meshes, seeds, paths)
+                num_f = Q.arm_tensor(rnet, Q.ARM_FIXED, meshes, seeds, paths)
+                num_b = Q.arm_tensor(rnet, Q.ARM_EVERY_B, meshes, seeds, paths)
+            except Q.MissingCombination as exc:
+                raise Incomplete(f"{net}: {exc}") from exc
+            point, lo, hi = Q.joint_ratio_ci(num_h, den, idx)
+            fixed_point = Q.joint_ratio_ci(num_f, den, idx)[0]
+            aa = Q.aa_control(num_b, den, idx)
+
+            def shares(arm: str, field: str) -> List[float]:
+                acc: Dict[tuple, List[float]] = defaultdict(list)
+                for r in rnet:
+                    if r["arm"] == arm:
+                        acc[(r["mesh"], r["seed"])].append(float(r[field]))
+                return [float(np.mean(v)) for v in acc.values()]
+
+            fid_h = shares(Q.ARM_HYST, "frame_ok")
+            fid_f = shares(Q.ARM_FIXED, "frame_ok")
+            rec_h = shares(Q.ARM_HYST, "recompute")
+            streak = 0
+            per_path: Dict[tuple, List[int]] = defaultdict(list)
+            for r in sorted((r for r in rnet if r["arm"] == Q.ARM_HYST), key=lambda r: (r["mesh"], r["seed"], int(r["path"]), int(r["frame"]))):
+                per_path[(r["mesh"], r["seed"], r["path"])].append(int(r["recompute"]))
+            for flags in per_path.values():
+                streak = max(streak, Q.longest_run(~np.asarray(flags, bool)))
+            guard = {k: v for k, v in ctx.out["guard_status"].items() if k.startswith(net + "|")}
+            row = Q.network_row(net, time_ratio=point, time_ci_upper=hi, fidelity_frac=min(fid_h),
+                                fixed_time_ratio=fixed_point, fixed_fidelity_frac=min(fid_f), aa_ok=aa["ok"],
+                                guard_status=guard, skip_rate_mean=1.0 - float(np.mean(rec_h)),
+                                stale_streak_max=int(streak), meshes=len(meshes), seeds=len(seeds))
+            row.update({"time_ci_lower": lo, "aa": aa, "paths": len(paths)})
+            out_rows.append(row)
         report = ctx.stage_dir / "scores.json"
         report.write_text(json.dumps(out_rows, indent=1), encoding="utf-8")
         return {"score_rows": out_rows, "scores": _rel(ctx, report)}
-    return Stage("score", guarded(fn), "per network: time ratios with bootstrap CIs, fidelity, skip, streak, unearned mark")
+    return Stage("score", guarded(fn), "per network: joint pooled ratio CI, fidelity, pooled A/A, fixed-interval, streak")
 
 
 def summary_stage() -> Stage:
@@ -301,38 +540,42 @@ def summary_stage() -> Stage:
             raise Incomplete(f"A/A control failed for {not_aa}: the timing is not precise enough to read a ratio")
         result = GATE_SPEC.evaluate(rows, expected=int(ctx.p["expected_units"]))
         unearned = [r["unit"] for r in rows if r["unearned"]]
+        constant = [r["unit"] for r in rows if r["constant_answers"]]
         lines = ["# Idea 127 - onion inference hysteresis: gate summary", "",
                  f"Mode: {ctx.mode}. Gate ({Q.QUANTIFIER_PHRASE}): PROPOSED [ambigious] [need revision].", "",
-                 "| network | time ratio (median over meshes) | CI upper | fidelity (min) | skip rate | longest stale run | "
+                 "| network | time ratio (joint, median over meshes) | CI upper | fidelity (min) | skip rate | longest stale run | "
                  "fixed-interval ratio | unearned |", "|---|---|---|---|---|---|---|---|"]
         for r in rows:
             lines.append(f"| {r['unit']} | {r['time_ratio_median']:.3f} | {r['time_ci_upper']:.3f} | "
                          f"{r['fidelity_frac']:.4f} | {r['skip_rate_mean']:.3f} | {r['stale_streak_max']} | "
-                         f"{r['fixed_time_ratio_median']:.3f} | {'yes' if r['unearned'] else 'no'} |")
+                         f"{r['fixed_time_ratio']:.3f} | {'yes' if r['unearned'] else 'no'} |")
         lines += ["", f"Verdict: {result.verdict} ({result.passed}/{result.total}). {result.detail}", "",
                   "## Failure breakdown", ""]
         lines += [f"- {u} fails the gate" for u in result.failing_units] or ["- none"]
+        if constant:
+            lines += ["", f"Constant reference answers (100 % reuse is correct; marked unearned): {constant}"]
         lines += ["", "## What this does not say", "",
                   "- The reference is the network's own every-frame answer, not the true optimum.",
                   "- Synthetic orbit paths; abrupt real camera motion lowers the skip rate.",
-                  "- The frame-time effect depends on the downstream work (rebuild, upload) after a recompute: reported only.",
+                  "- The tree walk of idea 100 is outside both timed arms (its answer is still the reference).",
+                  "- The frame-time effect depends on the downstream work after a recompute: reported only.",
                   "- The gate is PROPOSED and [ambigious] [need revision]; the owner confirms it before any run.", ""]
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
-        note = f"unearned (fixed-interval arm at least as fast at equal fidelity): {unearned}" if unearned else ""
+        note = f"unearned: {unearned}" if unearned else ""
         return ctx.decide_gate(result, report=_rel(ctx, report), note=note)
     return Stage("summary", guarded(fn), "gate_summary.md (with the failure breakdown) and the PASS/FAIL decision (GateSpec)")
 
 
 PARAMS = Params(
-    common=dict(config=CFG, pinned_sha256=_digests()),
-    full=dict(networks=list(Q.NETWORKS), seeds=list(CFG["paths"]["seeds"]), train_seeds=list(CFG["paths"]["train_seeds"]),
+    common=dict(config=CFG, pinned_sha256=_pinned_digests()),
+    full=dict(networks=list(Q.NETWORKS), seeds={n: list(NETS[n]["seeds"]) for n in Q.NETWORKS},
               paths_per_mesh=int(CFG["paths"]["paths_per_mesh"]), frames=int(CFG["paths"]["frames"]),
               expected_units=int(CFG["full_expected_units"])),
-    # Quick: one network, one seed, two short paths. It proves the wiring and is never a verdict.
-    quick=dict(networks=list(CFG["quick"]["networks"]), seeds=list(CFG["quick"]["seeds"]),
-               train_seeds=list(CFG["quick"]["train_seeds"]), paths_per_mesh=int(CFG["quick"]["paths_per_mesh"]),
-               frames=int(CFG["quick"]["frames"]), expected_units=int(CFG["quick"]["expected_units"])),
+    # Quick: one network, one seed, two paths of 60 frames on two meshes. It proves the wiring and is never a verdict.
+    quick=dict(networks=list(CFG["quick"]["networks"]), seeds=dict(CFG["quick"]["seeds"]),
+               paths_per_mesh=int(CFG["quick"]["paths_per_mesh"]), frames=int(CFG["quick"]["frames"]),
+               expected_units=int(CFG["quick"]["expected_units"])),
 )
 
 STAGES = [source_stage(), tool_stage(), paths_stage(), reference_stage(), calibrate_stage(), guard_stage(),

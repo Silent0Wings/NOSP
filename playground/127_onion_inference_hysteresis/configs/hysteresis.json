@@ -1,28 +1,75 @@
 {
- "_comment": "Fixed before any run (PROPOSED 2026-11-15, [ambigious] [need revision]: the owner confirms the gate by multiple choice before any run). Plan: .ignore/implementation/plan_onion_inference_hysteresis.md sections 1 to 4. Idea 32's onion rebuilt as pure inference hysteresis: the last network answer is reused while the camera stays inside a validity envelope; judged on inference removed at kept fidelity. The host networks are read by path and never edited: idea 56's classifier (playground/56_classifier_vs_sah), idea 100's node-pruning network (playground/100_occlusion_node_pruning) and idea 106's tile light-list network (playground/106_tiled_light_lists); idea 96's finished full run supplies the meshes and the rig (rig_centre, distances). Every pin below is an EMPTY string until the main session fills it (sha256 of the file as it stands); an empty pin ends the run INCOMPLETE. The tool's pin is filled after its build. Values marked [ambigious] are not in the plan and are the main session's to confirm: the training seeds, the speed steps (rad per frame), the rotation walk, the height share, the envelope grid, the reference tolerance of the list answers.",
+ "_comment": "Fixed before any run (PROPOSED 2026-11-15, [ambigious] [need revision]: the owner confirms the gate by multiple choice before any run). Plan: .ignore/implementation/plan_onion_inference_hysteresis.md sections 1 to 4. Idea 32's onion rebuilt as pure inference hysteresis: the last network answer is reused while the camera stays inside a validity envelope; judged on inference removed at kept fidelity, per network. Host networks are read by path and never edited: idea 56's classifier (one mesh, bunny; seeds 1337, 7, 42), idea 100's node-pruning network (idea 96's 9 meshes; seeds 1337, 2024, 7) and idea 106's tile light-list network (idea 96's 9 meshes; seeds 1337, 2024, 7; a torch state dict, exported to ONNX here). Every pin is an EMPTY string until the main session fills it (sha256 of the file as it stands); an empty pin ends the run INCOMPLETE. The tool's pin is filled after its build. Model files are not pinned one by one: their host state files and the tool are. Values marked [ambigious] are not in the plan and are the main session's to confirm: the training path seed offset, the speed steps, the rotation walk, the height share, the orbit radius (4 unit radii), the drift budget (16 frames), the quick mesh count, the look-at quaternion convention of idea 56's records, the envelope grid, the timing repeats and inner loop.",
  "gate_status": "PROPOSED [ambigious] [need revision]",
  "tool": "build-variants/x127/bin/nosp_x127_onion_hysteresis.exe",
  "tool_sha256": "",
  "pins": {
-  "playground/56_classifier_vs_sah/configs/classifier.json": "",
-  "playground/100_occlusion_node_pruning/configs/node_pruning.json": "",
-  "playground/106_tiled_light_lists/configs/tiled_light_lists.json": "",
   "playground/_output/56_classifier_vs_sah/full/state.json": "",
+  "playground/_output/56_classifier_vs_sah/full/02_prepare/norm_stats_cap_holdout.json": "",
   "playground/_output/100_occlusion_node_pruning/full/state.json": "",
-  "playground/_output/106_tiled_light_lists/full/state.json": ""
+  "playground/_output/100_occlusion_node_pruning/quick/state.json": "",
+  "playground/_output/106_tiled_light_lists/full/state.json": "",
+  "playground/_output/106_tiled_light_lists/quick/state.json": "",
+  "playground/106_tiled_light_lists/configs/tiled_light_lists.json": ""
  },
  "source_runs": {
   "full": {"root": "playground/_output/96_occlusion_size_tiers_all_meshes/full", "state_sha256": ""},
   "quick": {"root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick", "state_sha256": ""}
  },
  "networks": {
-  "classifier_56": {"host": "playground/56_classifier_vs_sah", "state": "playground/_output/56_classifier_vs_sah/full/state.json", "mesh_source": "list", "meshes": [], "tolerance": 0.0, "answer": "class id per frame (K = 1); equality is the fidelity test", "_comment": "meshes: idea 56's three meshes, to be named by the main session (empty = INCOMPLETE)"},
-  "node_100": {"host": "playground/100_occlusion_node_pruning", "state": "playground/_output/100_occlusion_node_pruning/full/state.json", "mesh_source": "idea96", "meshes": [], "tolerance": 0.001, "answer": "keep or drop per tree node (cells or pairs differing by at most 0.1 %)"},
-  "tiles_106": {"host": "playground/106_tiled_light_lists", "state": "playground/_output/106_tiled_light_lists/full/state.json", "mesh_source": "idea96", "meshes": [], "tolerance": 0.001, "answer": "light list per screen tile (pairs differing by at most 0.1 %)"}
+  "classifier_56": {
+   "host": "playground/56_classifier_vs_sah",
+   "meshes": ["bunny"],
+   "seeds": [1337, 7, 42],
+   "input_dim": 10,
+   "output_dim": 153,
+   "decode": "argmax",
+   "tolerance": 0.0,
+   "orbit_radius_units": 4.0,
+   "model": "playground/_output/56_classifier_vs_sah/full/03_train/cap_holdout/seed{seed}/model.onnx",
+   "stats": "playground/_output/56_classifier_vs_sah/full/02_prepare/norm_stats_cap_holdout.json",
+   "state": "playground/_output/56_classifier_vs_sah/full/state.json",
+   "rig": "stats"
+  },
+  "node_100": {
+   "host": "playground/100_occlusion_node_pruning",
+   "meshes": "idea96",
+   "expected_meshes": 9,
+   "seeds": [1337, 2024, 7],
+   "input_dim": 5,
+   "decode": "threshold",
+   "tolerance": 0.001,
+   "orbit_radius_units": 4.0,
+   "model": "playground/_output/100_occlusion_node_pruning/full/05_train/{mesh}/seed{seed}/node_net_seed{seed}.onnx",
+   "tree": "playground/_output/100_occlusion_node_pruning/full/03_tree/{mesh}/tree.npz",
+   "state": "playground/_output/100_occlusion_node_pruning/full/state.json",
+   "state_quick": "playground/_output/100_occlusion_node_pruning/quick/state.json",
+   "tau_path": "stages.train.outputs.trained.{mesh}.{seed}.tau",
+   "rig": "node_state"
+  },
+  "tiles_106": {
+   "host": "playground/106_tiled_light_lists",
+   "meshes": "idea96",
+   "expected_meshes": 9,
+   "seeds": [1337, 2024, 7],
+   "input_dim": 7,
+   "rows": 256,
+   "lights": 128,
+   "decode": "threshold",
+   "tolerance": 0.001,
+   "orbit_radius_units": 4.0,
+   "model": "playground/_output/106_tiled_light_lists/full/05_train/{mesh}/net_seed{seed}.pt",
+   "state": "playground/_output/106_tiled_light_lists/full/state.json",
+   "state_quick": "playground/_output/106_tiled_light_lists/quick/state.json",
+   "tau_path": "stages.calibrate.outputs.calibration.{mesh}.taus.net_seed{seed}",
+   "region_path": "stages.scene.outputs.scene.{mesh}.region_radius",
+   "mlp_config": "playground/106_tiled_light_lists/configs/tiled_light_lists.json",
+   "rig": "node_state"
+  }
  },
  "paths": {
-  "seeds": [1337, 2024, 7],
-  "train_seeds": [101, 102],
+  "seeds_note": "held-out path seed = the model seed S; training path seed = S + train_seed_offset (calibration only)",
+  "train_seed_offset": 1000000,
   "paths_per_mesh": 8,
   "frames": 240,
   "speeds": {"slow": 0.01, "middle": 0.03, "fast": 0.09},
@@ -31,18 +78,21 @@
   "height_share": 0.2
  },
  "envelope": {"bins": 16, "eps": 0.03, "min_pairs": 50, "n_r": 24, "n_beta": 12},
- "fidelity": {"min_frame_share": 0.97, "mask_tolerance": 0.001},
+ "fidelity": {"min_frame_share": 0.97},
+ "drift": {"k_frames": 16},
+ "timing": {"warmup": 5, "repeats": 20, "inner": 64, "order_seed": 20261115,
+            "note": "one thread, one reused session, power state recorded by the owner's run; not measured in this version"},
  "bootstrap": {"resamples": 10000, "seed": 20261109, "ci": 0.95},
  "aa": {"half_width_max": 0.005, "ratio_tol": 0.0025},
  "guard": {"skip_min": 0.05, "skip_max": 0.995},
  "quick": {
-  "seeds": [1337],
-  "train_seeds": [101],
+  "networks": ["node_100"],
+  "seeds": {"node_100": [1337]},
+  "mesh_count": 2,
   "paths_per_mesh": 2,
   "frames": 60,
-  "networks": ["node_100"],
   "expected_units": 1
  },
  "full_expected_units": 3,
- "stubs": ["reference (host feature builders not wired yet)", "timing (C++ time tool not written yet, cpp/ is empty)"]
+ "stubs": ["timing needs the C++ tool built from cpp/ (build_tool.bat) and its pin filled"]
 }
