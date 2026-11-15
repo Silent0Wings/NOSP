@@ -76,6 +76,7 @@ NOSP asks whether knowing where the camera is can make a spatial partition cheap
 | 112 | A material and state sort learned with the draw order (round 51) | **FAIL** (2026-11-15): 13-36 % slower than the state sort in every tier; the ablations are slower too; the 3 depth buckets triple the state switches |
 | 113 | Learned mip residency prefetch (round 51) | **BLOCKED** (2026-11-15): the 2 % byte budget already holds every mip the views need on 5 of 9 meshes, so the network has nothing to choose; no timing ran |
 | 114 | Learned pick-ray node order (round 51) | **BLOCKED** (2026-11-15): idea 100's seed-1337 network is constant on T100k_1, so the guard stops before timing; re-run on idea 134's networks |
+| 115 | Learned skip for gameplay line-of-sight rays (round 51) | **BLOCKED** (2026-11-15): idea 103's seed-1337 network (from idea 100's) removes nothing on T100k_1; stopped before timing; re-run after idea 103 on idea 134 |
 | 121 | One mesh + per-cell mask from idea 100's network, multi-draw (round 51) | **BLOCKED** (2026-11-14): idea 100's seed-1337 network keeps every cell on T100k_1, so the network-must-decide guard stops the run before any timing |
 | 122 | Pooled region masks drawn at once, the exact mask inferred async for the next frame (round 51) | **BLOCKED** (2026-11-14): idea 100's seed-1337 network is constant on T100k_1; the reported timing was 12-34 % slower than back-face |
 

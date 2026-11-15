@@ -4,7 +4,7 @@
 
 **Abstract:** Gameplay code asks many questions of the mesh each frame: line of sight from a camera or an actor to a target, a hitscan shot, a sound or AI visibility test. Each question is a ray walked through the same BVH as the render. Idea 103 showed that a network reading the camera position can disable the BVH subtrees a camera's primary rays never reach. Gameplay queries start from the same camera positions and aim at points on the mesh, so the same disabled subtrees may cut their walk too. This idea reuses idea 103's trained network and its per-node skip bit, unchanged, and asks whether the skip also
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **INCOMPLETE** (full run 2026-11-15).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the usual closest-hit BVH walk over the full mesh with no node skipped (the same code path as the learned arm, the same queries and the same timed rounds).
 
-Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
+Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13). BLOCKED 2026-11-15 (full run; stopped before timing by the output-only guard added inside the idea): idea 103's seed-1337 network on T100k_1 gives the same removal on every view and removes nothing (idea 100's degenerate seed-1337 network, which idea 103 reads). Re-run once idea 103 is re-run on idea 134's networks.
 
 - **Folder:** [`playground/115_gameplay_ray_skip/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
