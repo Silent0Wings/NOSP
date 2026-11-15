@@ -329,10 +329,11 @@ def stage_guard(ctx: Context) -> Dict[str, Any]:
         problems += [f"{arm}: {r}" for r in reasons]
     path = _out(ctx) / "guard_report.json"
     path.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(f"  guard: {len(report)} arms on {len(val)} validation views, {len(problems)} problem(s)")
-    if problems:
-        raise Incomplete("BLOCKED: the network decides nothing on the validation views: " + "; ".join(problems))
-    return {"guard_report": _rel(ctx, path)}
+    # Owner 2026-11-15: one normal can be the right answer from every view of a mesh, so a network that picks one
+    # class is not stopped. The guard is reported only; the always-most-common-class ablation decides whether a PASS
+    # is earned (stage_verdict).
+    print(f"  guard (reported only): {len(report)} arms on {len(val)} validation views, {len(problems)} note(s)")
+    return {"guard_report": _rel(ctx, path), "guard_notes": problems}
 
 
 @guarded
@@ -468,9 +469,14 @@ def stage_verdict(ctx: Context) -> Dict[str, Any]:
     if row["nosp_vs_pca_ratio"] is None:
         raise Incomplete("the PCA baseline was not measured; no gate decision")
     result = G.GATE_SPEC.evaluate([row])
+    const = ctx.metrics.get("constant_most_common_vs_aa_ratio")
+    unearned = (const is not None and row["nosp_vs_aa_ratio"] is not None and const <= row["nosp_vs_aa_ratio"])
     return ctx.decide_gate(
         result, report=ctx.out.get("report"),
-        note=(f"{G.DECLARED}; nosp_vs_aa={row['nosp_vs_aa_ratio']}, nosp_vs_pca={row['nosp_vs_pca_ratio']}, "
+        note=(f"{G.DECLARED}; " + ("UNEARNED if PASS: always picking the most common class is at least as good "
+                                   f"(constant_vs_aa={const}); " if unearned else "")
+              + f"guard notes (reported only): {ctx.out.get('guard_notes') or 'none'}; "
+              f"nosp_vs_aa={row['nosp_vs_aa_ratio']}, nosp_vs_pca={row['nosp_vs_pca_ratio']}, "
               f"latency_us={row['inference_latency_us']}; 'view-smoothness regularized' is not implemented "
               f"in this classifier (reported, not measured)"))
 
