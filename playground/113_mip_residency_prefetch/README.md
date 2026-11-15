@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the previous-frame feedback residency at the same byte budget (the plan made from the previous view's needed mips, filled with the previous residency and then with the coarse mips), its synchronous upload stall timed by the same tool.
 
-Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
+Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13). BLOCKED 2026-11-15 (full re-run after a fix inside the idea, the one re-run of its INCOMPLETE; no timing ran): the degenerate-budget guard stopped the run at the schedule stage: on T100k_3 (and four other meshes) the union of the mips the scored views need fits the byte budget (2 % of all mip bytes), so no arm has a choice; the needed share per mesh is 1.24-3.71 % (5 of 9 meshes at or under 2 %). Owner option: a smaller budget (e.g. 1 %), confirmed on fresh seeds.
 
 - **Folder:** [`playground/113_mip_residency_prefetch/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

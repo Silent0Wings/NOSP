@@ -130,7 +130,7 @@ package "culling" {
   rectangle "110 learned node batching\n<size:9>BLOCKED (before any run)</size>" as n110 #9E9E9E
   rectangle "111 instance culling\n<size:9>PASS (unearned)</size>" as n111 #F9A825
   rectangle "112 state sort order\n<size:9>FAIL</size>" as n112 #C62828
-  rectangle "113 mip residency prefetch\n<size:9>INCOMPLETE</size>" as n113 #9E9E9E
+  rectangle "113 mip residency prefetch\n<size:9>BLOCKED</size>" as n113 #9E9E9E
   rectangle "114 pick ray first node\n<size:9>not run</size>" as n114 #FFFFFF
   rectangle "115 gameplay ray skip\n<size:9>not run</size>" as n115 #FFFFFF
   rectangle "116 broadphase pair pruning\n<size:9>not run</size>" as n116 #FFFFFF
