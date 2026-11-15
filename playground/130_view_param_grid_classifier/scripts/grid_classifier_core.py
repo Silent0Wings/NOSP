@@ -65,26 +65,37 @@ GATE_SPEC = GateSpec(
 # -- costs and weights from the measured labels -------------------------------------------------
 
 def per_normal_costs(costs: np.ndarray, offset_count: int) -> np.ndarray:
-    """(N, normals * K) measured candidate costs -> (N, normals): each normal's cheapest offset."""
+    """(N, normals * K) measured candidate costs -> (N, normals): each normal's cheapest finite offset.
+    Non-finite candidates (degenerate planes in the labels) are skipped; a normal with no finite cost
+    at any offset has no measured cost and is an error."""
     c = np.asarray(costs, dtype=np.float64)
     if c.ndim != 2 or c.shape[1] != NORMALS * offset_count:
         raise ValueError(f"costs must be (N, {NORMALS} x {offset_count}), got {c.shape}")
-    if not np.all(np.isfinite(c)):
-        raise ValueError("non-finite measured candidate cost")
-    return c.reshape(c.shape[0], NORMALS, offset_count).min(axis=2)
+    masked = np.where(np.isfinite(c), c, np.inf)
+    per = masked.reshape(c.shape[0], NORMALS, offset_count).min(axis=2)
+    if not np.all(np.isfinite(per)):
+        raise ValueError("a normal has no finite measured cost at any offset")
+    return per
 
 
 def regret_matrix(costs: np.ndarray, sah: np.ndarray) -> np.ndarray:
     """(N, C) measured costs and (N,) SAH costs -> (N, C) regret in SAH units: how much more a
-    class costs than the view's cheapest class. Zero for the cheapest class."""
+    class costs than the view's cheapest finite class. Zero for the cheapest class. A non-finite
+    (degenerate) entry takes that view's largest finite regret, so it is never free and never inf."""
     c = np.asarray(costs, dtype=np.float64)
     s = np.asarray(sah, dtype=np.float64).reshape(-1, 1)
     if c.shape[0] != s.shape[0]:
         raise ValueError("costs and SAH costs have different view counts")
     if np.any(s <= 0.0) or not np.all(np.isfinite(s)):
         raise ValueError("SAH costs must be finite and positive")
-    cheapest = c.min(axis=1, keepdims=True)
-    return (c - cheapest) / s
+    finite = np.isfinite(c)
+    if not np.all(finite.any(axis=1)):
+        raise ValueError("a view has no finite measured cost in any class")
+    cheapest = np.where(finite, c, np.inf).min(axis=1, keepdims=True)
+    safe = np.where(finite, c, cheapest)
+    reg = (safe - cheapest) / s
+    row_max = np.where(finite, reg, -np.inf).max(axis=1, keepdims=True)
+    return np.where(finite, reg, row_max)
 
 
 def view_weights(sah: np.ndarray, train_idx: Sequence[int]) -> np.ndarray:
@@ -257,23 +268,26 @@ def export_grid_onnx(model, arm: str, in_dim: int, path: Path) -> List[str]:
     dummy = torch.zeros((1, in_dim), dtype=torch.float32)
     dyn = {INPUT_NAME: {0: "batch_size"}}
     dyn.update({n: {0: "batch_size"} for n in names})
-    torch.onnx.export(model, dummy, str(path), opset_version=17, do_constant_folding=True,
+    torch.onnx.export(model, dummy, str(path), opset_version=17, do_constant_folding=True, dynamo=False,
                       input_names=[INPUT_NAME], output_names=names, dynamic_axes=dyn)
     return names
 
 
 def train_grid_net(arm: str, features: np.ndarray, cls_target: np.ndarray, t_target: np.ndarray,
                    regret: np.ndarray, weight: np.ndarray, train_idx: Sequence[int],
-                   val_idx: Sequence[int], *, offset_count: int, seed: int, epochs: int,
+                   val_idx: Sequence[int], pair_of: np.ndarray, *, offset_count: int, seed: int, epochs: int,
                    hidden: int = 128, batch: int = 64, lr: float = 1e-3,
-                   lambda_cost: float = 1.0, lambda_offset: float = 1.0) -> Any:
+                   lambda_cost: float = 1.0, lambda_offset: float = 1.0, lambda_smooth: float = 0.2) -> Any:
     """Cost-aware training on the measured labels of train_idx.
 
     loss = mean_v[ weight_v * CE(logits_v, best class_v) ]          (weight = SAH share)
          + lambda_cost * mean_v[ sum_c softmax(logits_v)_c * regret_vc ]   (expected regret, SAH units)
          + lambda_offset * SmoothL1(offset_v[best class_v], t_v)     (grid_classifier only)
+         + lambda_smooth * mean_v[ sum_c (p_v,c - p_nb(v),c)^2 ]     (view smoothness, training views only;
+                                                                       nb(v) = idea 16's nearest train view)
 
     regret is the measured per-class cost above the view's cheapest class (regret_matrix).
+    pair_of[v] is the neighbour of view v (only the entries of train views are read).
     Keeps the weights with the best validation loss. Returns (model, summary dict)."""
     import torch
     import torch.nn.functional as F
@@ -285,6 +299,7 @@ def train_grid_net(arm: str, features: np.ndarray, cls_target: np.ndarray, t_tar
     tt = torch.from_numpy(np.asarray(t_target, dtype=np.float32).reshape(-1, 1))
     rg = torch.from_numpy(np.asarray(regret, dtype=np.float32))
     wt = torch.from_numpy(np.asarray(weight, dtype=np.float32))
+    pair = torch.from_numpy(np.asarray(pair_of, dtype=np.int64))
     tr = np.asarray(train_idx, dtype=np.int64)
     va = np.asarray(val_idx, dtype=np.int64)
 
@@ -292,7 +307,7 @@ def train_grid_net(arm: str, features: np.ndarray, cls_target: np.ndarray, t_tar
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs))
 
-    def loss_of(ids):
+    def loss_of(ids, with_smooth):
         out = model(x[ids])
         logits = out[0]
         ce = F.cross_entropy(logits, y[ids], reduction="none")
@@ -303,7 +318,12 @@ def train_grid_net(arm: str, features: np.ndarray, cls_target: np.ndarray, t_tar
             picked = out[1].gather(1, y[ids].view(-1, 1))
             off = F.smooth_l1_loss(picked, tt[ids])
             total = total + lambda_offset * off
-        return total, off
+        smooth = torch.zeros(())
+        if with_smooth:
+            q = torch.softmax(model(x[pair[ids]])[0], dim=1)
+            smooth = torch.mean(torch.sum((p - q) ** 2, dim=1))
+            total = total + lambda_smooth * smooth
+        return total, off, smooth
 
     best, best_state, history = float("inf"), None, []
     for epoch in range(epochs):
@@ -312,7 +332,7 @@ def train_grid_net(arm: str, features: np.ndarray, cls_target: np.ndarray, t_tar
         run = 0.0
         for b in range(0, len(order), batch):
             ids = torch.from_numpy(order[b:b + batch])
-            loss, _ = loss_of(ids)
+            loss, _, _ = loss_of(ids, lambda_smooth > 0.0)
             opt.zero_grad()
             loss.backward()
             opt.step()
@@ -322,7 +342,7 @@ def train_grid_net(arm: str, features: np.ndarray, cls_target: np.ndarray, t_tar
         row: Dict[str, Any] = {"epoch": epoch + 1, "train_loss": run / max(1, len(tr))}
         if len(va):
             with torch.no_grad():
-                vl, _ = loss_of(torch.from_numpy(va))
+                vl, _, _ = loss_of(torch.from_numpy(va), False)
             row["val_loss"] = float(vl)
             if row["val_loss"] < best:
                 best = row["val_loss"]
@@ -336,7 +356,8 @@ def train_grid_net(arm: str, features: np.ndarray, cls_target: np.ndarray, t_tar
         with torch.no_grad():
             pred = torch.argmax(model(x[torch.from_numpy(va)])[0], dim=1).numpy()
         val_top1 = float(np.mean(pred == np.asarray(cls_target, dtype=np.int64)[va]))
-    summary = {"arm": arm, "epochs": epochs, "seed": seed, "train_views": int(len(tr)),
+    summary = {"arm": arm, "epochs": epochs, "seed": seed, "lambda_smooth": lambda_smooth,
+               "train_views": int(len(tr)),
                "val_views": int(len(va)), "final_train_loss": history[-1]["train_loss"] if history else None,
                "best_val_loss": None if best == float("inf") else best, "val_top1": val_top1,
                "history": history}

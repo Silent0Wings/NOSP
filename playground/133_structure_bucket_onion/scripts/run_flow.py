@@ -5,16 +5,16 @@ Plan: .ignore/implementation/plan_structure_bucket_onion.md (sections 2 and 3). 
 [need revision]; the owner confirms it before any run.
 
 Reuse by path, never copied or edited: idea 72's panel tool (playground/72_baseline_panel/scripts/baseline_panel.py,
-panel_costs: the counted cost of every countable member on the same views and rays), and idea 85's finished full run
+panel_costs: the counted cost of the countable members on the same views and rays), and idea 85's finished full run
 (its 48 measured meshes, their poses.csv and the manifest). Nothing is built, traced or trained here.
 
-    source     pins of the panel module, the tools, idea 85's manifest and state; the 48 meshes and their sha256
+    source     pins of the panel module, the tools, idea 85's manifest and state; the meshes and their sha256
     panel      per mesh: idea 72's panel_costs on idea 85's poses (counted, 7 families), keys per view
-    buckets    per mesh, split and seed: the inner split chooses k, buckets fit on training views; direction-only
-               buckets; the walks (paths) of each split
-    envelopes  per mesh, split and seed: the onion envelope of each bucket, calibrated on the training paths
-    guard      which buckets pick one family (reported; the gate then fails that category)
-    score      per mesh, split and seed: views and path frames replayed; per-direction pooled sums of every arm
+    buckets    per mesh, split and seed: k by an inner split, buckets on training views; direction-only buckets;
+               the walks of each split
+    envelopes  per mesh, split and seed: the onion envelope of each bucket, calibrated on the training walks
+    guard      which buckets pick one family (reported; the category then fails the gate)
+    score      per mesh, split and seed: views and walk frames replayed; per-direction pooled sums of every arm
     summary    the gate (GateSpec, one row per category), gate_summary.md
 
   run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list] [--describe-gate]
@@ -50,6 +50,7 @@ SEEDS: List[int] = [int(s) for s in CFG["seeds"]]
 SPLITS: List[str] = list(CFG["splits"])
 GATED: str = CFG["gated_split"]
 DIRS: int = int(CFG["directions_per_shell"])
+VIEWS: int = DIRS * len(CFG["shells"].split(","))
 ITERS: int = int(CFG["kmeans_iters"])
 BOUND: float = float(CFG["gate_bound"])
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -57,6 +58,8 @@ SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 GATE = CFG["gate"]
 DECLARED = ("Gate in .ignore/implementation/plan_structure_bucket_onion.md, section 2 (PROPOSED [ambigious] [need "
             "revision]); the owner confirms it before any run")
+NOT_IMPLEMENTED = ("Not implemented, and not measured: the timed confirmation and the structure memory that the gate "
+                   "names are reported items. No timed figure and no memory figure is reported.")
 
 GATE_SPEC = GateSpec(
     quantifier="every", unit="category",
@@ -82,7 +85,7 @@ def guarded(fn: Any) -> Any:
     def inner(ctx: Context):
         try:
             return fn(ctx)
-        except (ValueError, OSError, KeyError, TypeError, IndexError) as exc:
+        except (ValueError, OSError, KeyError, TypeError, IndexError, RuntimeError) as exc:
             raise fc.StepFailed(f"{type(exc).__name__}: {exc}") from exc
     return inner
 
@@ -95,8 +98,8 @@ def _is_sha(value: Any) -> bool:
     return isinstance(value, str) and bool(SHA_RE.match(value))
 
 
-def _mode(ctx: Context) -> Dict[str, Any]:
-    return ctx.p
+def _seeds(ctx: Context) -> List[int]:
+    return [int(s) for s in ctx.p["seeds"]]
 
 
 def _worst(values: Sequence[float]) -> float:
@@ -193,7 +196,6 @@ def source_stage() -> Stage:
         ctx.stage_dir.mkdir(parents=True, exist_ok=True)
         path = ctx.stage_dir / "meshes.json"
         path.write_text(json.dumps(table, indent=1), encoding="utf-8")
-        ctx.metrics["meshes"] = len(table)
         return {"meshes_file": _rel(ctx, path)}
     return Stage("source", fn, "pins of the panel module, the tools, idea 85's manifest and state; the meshes and sha256")
 
@@ -210,30 +212,46 @@ def panel_stage() -> Stage:
             BP.require_tool(BP.LBVH_TOOL, "idea 72 cpp/build_tool.bat")
         except BP.ToolMissing as exc:
             raise Incomplete(str(exc)) from exc
+        problems: List[str] = []
         for row in table:
+            target = out / f"costs_{row['name']}.npz"
+            if target.is_file():  # finished earlier in this run: reuse it, do not count it again
+                with np.load(target) as z:
+                    if z["costs"].shape[0] == VIEWS:
+                        continue
             folder = out / row["name"]
             folder.mkdir(parents=True, exist_ok=True)
             poses_csv = fc.REPO / row["poses"]
             try:
-                counted = BP.panel_costs(["--mesh", fc.REPO / row["mesh"]], poses_csv, folder, int(CFG["rays"]))
+                counted = BP.panel_costs(["--mesh", fc.REPO / row["mesh"]], poses_csv, folder, int(CFG["rays"]),
+                                         runner=fc.run, configs={"B": BP.CONFIG_B})
             except BP.ToolMissing as exc:
                 raise Incomplete(str(exc)) from exc
             missing = [f for f in FAMILIES if f not in counted]
             if missing:
-                raise Incomplete(f"{row['name']}: panel members not counted: {', '.join(missing)}")
+                problems.append(f"{row['name']}: not counted: {', '.join(missing)}")
+                continue
             costs = np.stack([np.asarray(counted[f], dtype=np.float64) for f in FAMILIES], axis=1)
+            if costs.shape[0] != VIEWS:
+                problems.append(f"{row['name']}: {costs.shape[0]} counted views, expected {VIEWS}")
+                continue
             if not np.isfinite(costs).all():
-                raise Incomplete(f"{row['name']}: a family is missing on some view (non-finite count)")
+                problems.append(f"{row['name']}: a family is missing on some view (non-finite count)")
+                continue
+            if not (costs > 0.0).all():
+                problems.append(f"{row['name']}: a counted cost is zero or negative")
+                continue
             poses = Q.read_pose_rows(poses_csv)
             pk = Q.pose_keys(poses, DIRS)
-            if len(costs) != len(pk["keys"]):
-                raise fc.StepFailed(f"{row['name']}: {len(costs)} cost rows for {len(pk['keys'])} poses")
+            if len(pk["keys"]) != VIEWS:
+                raise fc.StepFailed(f"{row['name']}: {len(pk['keys'])} poses, expected {VIEWS}")
             shell_r = [float(pk["radius"][pk["shells"] == s].mean()) for s in range(int(pk["shells"].max()) + 1)]
             if any(b <= a for a, b in zip(shell_r, shell_r[1:])):
                 raise fc.StepFailed(f"{row['name']}: the views are not in increasing shells of {DIRS} directions")
-            np.savez(out / f"costs_{row['name']}.npz", costs=Q.clean_costs(costs), keys=pk["keys"], dirs=pk["dirs"],
+            np.savez(target, costs=Q.clean_costs(costs), keys=pk["keys"], dirs=pk["dirs"],
                      dir_keys=pk["dir_keys"], shells=pk["shells"])
-            ctx.metrics[f"views_{row['name']}"] = int(len(costs))
+        if problems:
+            raise Incomplete(f"panel incomplete for {len(problems)} mesh(es): " + "; ".join(problems))
         return {"costs_dir": _rel(ctx, out)}
     return Stage("panel", fn, "per mesh: idea 72's panel_costs on idea 85's poses, counted per family, keys per view")
 
@@ -244,7 +262,8 @@ def buckets_stage() -> Stage:
         table = _table(ctx)
         out = ctx.stage_dir
         out.mkdir(parents=True, exist_ok=True)
-        p = _mode(ctx)
+        p = ctx.p
+        seeds = _seeds(ctx)
         for row in table:
             z = _cost_npz(ctx, row["name"])
             costs, keys, dirs, dkeys = Q.clean_costs(z["costs"]), z["keys"], z["dirs"], z["dir_keys"]
@@ -252,8 +271,8 @@ def buckets_stage() -> Stage:
             splits: Dict[str, Dict[str, np.ndarray]] = {}
             for si, split in enumerate(SPLITS):
                 train, held, held_dirs = Q.split_held_rows(
-                    dirs, split, stride=int(CFG["interleaved_stride"]), cap_count=int(CFG["cap_directions"]),
-                    cap_seed=int(CFG["cap_seed"]), dirs_total=DIRS)
+                    dirs, dkeys, split, stride=int(CFG["interleaved_stride"]),
+                    cap_threshold=float(CFG["cap_threshold"]))
                 pt = Q.split_paths(keys, train, int(p["paths"]), int(p["frames"]), int(CFG["path_seed"]) + si)
                 ph = Q.split_paths(keys, held, int(p["paths"]), int(p["frames"]), int(CFG["path_seed"]) + 100 + si)
                 splits[split] = {"train": train, "held": held}
@@ -267,7 +286,7 @@ def buckets_stage() -> Stage:
                 train = splits[split]["train"]
                 fit, val = Q.inner_split(train, dirs)
                 record[split] = {}
-                for seed in SEEDS:
+                for seed in seeds:
                     k, tried = Q.choose_k(keys, costs, fit, val, p["candidate_ks"], seed, ITERS)
                     sel = Q.train_view_buckets(keys, costs, train, k, seed, ITERS)
                     kd, tried_d = Q.choose_k(dkeys, costs, fit, val, p["candidate_ks"], seed, ITERS)
@@ -280,7 +299,6 @@ def buckets_stage() -> Stage:
                         "dir_centres": dirb["centres"].tolist(), "dir_families": dirb["families"].tolist(),
                     }
             (out / f"buckets_{row['name']}.json").write_text(json.dumps(record, indent=1), encoding="utf-8")
-            ctx.metrics[f"k_{row['name']}_gated_seed1"] = record[GATED][str(SEEDS[0])]["k"]
         return {"buckets_dir": _rel(ctx, out)}
     return Stage("buckets", fn, "per mesh, split, seed: k by inner split, buckets on training views, direction-only "
                                  "buckets, the walks of each split")
@@ -292,6 +310,7 @@ def envelopes_stage() -> Stage:
         table = _table(ctx)
         out = ctx.stage_dir
         out.mkdir(parents=True, exist_ok=True)
+        seeds = _seeds(ctx)
         for row in table:
             z = _cost_npz(ctx, row["name"])
             costs, keys = Q.clean_costs(z["costs"]), z["keys"]
@@ -301,7 +320,7 @@ def envelopes_stage() -> Stage:
             env: Dict[str, Dict[str, Any]] = {}
             for split in SPLITS:
                 env[split] = {}
-                for seed in SEEDS:
+                for seed in seeds:
                     b = bk[split][str(seed)]
                     e = Q.fit_envelopes(keys, costs, np.asarray(b["centres"]), np.asarray(b["families"]),
                                         probes[split].ravel(), float(CFG["envelope_tol"]))
@@ -315,11 +334,12 @@ def guard_stage() -> Stage:
     @guarded
     def fn(ctx: Context):
         table = _table(ctx)
+        seeds = _seeds(ctx)
         report: Dict[str, Any] = {"collapsed": [], "buckets_per_mesh": {}}
         for row in table:
             bk = _json_in(ctx, "buckets_dir", f"buckets_{row['name']}.json")
             per_seed = {}
-            for seed in SEEDS:
+            for seed in seeds:
                 fams = bk[GATED][str(seed)]["families"]
                 per_seed[str(seed)] = {"k": bk[GATED][str(seed)]["k"], "distinct_families": len(set(fams))}
                 if len(set(fams)) <= 1:
@@ -329,7 +349,6 @@ def guard_stage() -> Stage:
         out.mkdir(parents=True, exist_ok=True)
         path = out / "guard_report.json"
         path.write_text(json.dumps(report, indent=1), encoding="utf-8")
-        ctx.metrics["collapsed_cells"] = len(report["collapsed"])
         return {"guard_file": _rel(ctx, path)}
     return Stage("guard", fn, "buckets that all pick one family (reported; that category then fails the gate)")
 
@@ -340,6 +359,7 @@ def score_stage() -> Stage:
         table = _table(ctx)
         out = ctx.stage_dir
         out.mkdir(parents=True, exist_ok=True)
+        seeds = _seeds(ctx)
         scores: Dict[str, Any] = {"families": FAMILIES, "meshes": {}}
         for row in table:
             z = _cost_npz(ctx, row["name"])
@@ -353,7 +373,7 @@ def score_stage() -> Stage:
                     held_dirs = sp[f"{split}_held_dirs"]
                     paths = sp[f"{split}_paths_held"]
                 cells[split] = {}
-                for seed in SEEDS:
+                for seed in seeds:
                     b = bk[split][str(seed)]
                     centres, fams = np.asarray(b["centres"]), np.asarray(b["families"])
                     dcent, dfams = np.asarray(b["dir_centres"]), np.asarray(b["dir_families"])
@@ -404,8 +424,6 @@ def score_stage() -> Stage:
                         "swaps_per_path": swaps, "skip_rate": float(hits / frames) if frames else float("nan"),
                         "lookup_rate": float(lookups / frames) if frames else float("nan"),
                     }
-                    ctx.metrics[f"sel_vs_glob_{row['name']}_{split}_s{seed}"] = round(
-                        float(sel_v.sum() + sel_p.sum()) / float(glob_v.sum() + glob_p.sum()), 6)
             scores["meshes"][row["name"]] = {"group": row["group"], "type": row["type"], "splits": cells}
         path = out / "scores.json"
         path.write_text(json.dumps(scores), encoding="utf-8")
@@ -418,24 +436,26 @@ def summary_stage() -> Stage:
     def fn(ctx: Context):
         scores = json.loads((ctx.root / ctx.out["scores_file"]).read_text(encoding="utf-8"))
         guard = json.loads((ctx.root / ctx.out["guard_file"]).read_text(encoding="utf-8"))
-        p = _mode(ctx)
+        p = ctx.p
+        seeds = _seeds(ctx)
         out = ctx.stage_dir
         out.mkdir(parents=True, exist_ok=True)
         rows: List[Dict[str, Any]] = []
         lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "", DECLARED + ".", "",
-                 "Gated split: `" + GATED + "`. Per category, each family taken one at a time: the median over the "
-                 "category's meshes of the selector's pooled cost over that family's (views and path frames pooled, each "
-                 "mesh at its worst of the seeds), and the upper end of the 95 % CI of that median, resampling whole "
-                 "held-out directions jointly across the category's meshes.", ""]
+                 "Gated split: `" + GATED + "` (cap protocol: unit direction y > " + str(CFG["cap_threshold"]) + ", on every "
+                 "shell). Per category, each family taken one at a time: the median over the category's meshes of the "
+                 "selector's pooled cost over that family's (views and path frames pooled, each mesh at its worst of the "
+                 "seeds), and the upper end of the 95 % CI of that median, resampling whole held-out directions jointly "
+                 "across the category's meshes.", ""]
         unearned: List[str] = []
-        per_cat_lines: List[str] = []
         for g in CFG["categories"]:
             names = sorted(n for n in scores["meshes"] if scores["meshes"][n]["group"] == g)
             if len(names) < int(p["min_meshes"]):
                 raise Incomplete(f"category {g} has {len(names)} measured meshes, fewer than {p['min_meshes']}")
-            held_dirs = np.asarray(scores["meshes"][names[0]]["splits"][GATED]["1"]["held_dirs"], dtype=np.int64)
+            first = scores["meshes"][names[0]]["splits"][GATED][str(seeds[0])]
+            held_dirs = np.asarray(first["held_dirs"], dtype=np.int64)
             for n in names:
-                for s in SEEDS:
+                for s in seeds:
                     cell = scores["meshes"][n]["splits"][GATED][str(s)]
                     if np.asarray(cell["held_dirs"], dtype=np.int64).tolist() != held_dirs.tolist():
                         raise fc.StepFailed(f"{n}: held-out directions differ between meshes of {g}")
@@ -447,7 +467,7 @@ def summary_stage() -> Stage:
                 ratios: List[np.ndarray] = []
                 for n in names:
                     cand = []
-                    for s in SEEDS:
+                    for s in seeds:
                         cell = scores["meshes"][n]["splits"][GATED][str(s)]
                         sel = np.asarray(cell["sel_dir"])[held_dirs].sum()
                         fam = np.asarray(cell["fam_dir"][f])[held_dirs].sum()
@@ -460,24 +480,24 @@ def summary_stage() -> Stage:
                 med, lo, hi = Q.category_median_ci(points, np.stack(ratios), float(CFG["ci_level"]))
                 per_family[fname] = {"median": med, "ci_low": lo, "ci_high": hi}
 
-            # Reported arms: the global family and the direction-only table, median of the per-mesh pooled ratios
-            # (mean over seeds), and the oracle against the best panel member.
+            # Reported arms: the global family and the direction-only table. Each mesh at its worst seed (as the gate),
+            # then the median over meshes. The oracle is reported at the first seed.
             def arm_ratio(arm: str) -> float:
                 vals = []
                 for n in names:
                     rs = []
-                    for s in SEEDS:
+                    for s in seeds:
                         cell = scores["meshes"][n]["splits"][GATED][str(s)]
                         num = np.asarray(cell["sel_dir"])[held_dirs].sum()
                         den = np.asarray(cell[arm])[held_dirs].sum()
                         rs.append(float(num / den))
-                    vals.append(float(np.mean(rs)))
+                    vals.append(max(rs))
                 return float(np.median(vals))
 
             vs_glob, vs_dir = arm_ratio("glob_dir"), arm_ratio("dir_dir")
             orc_vs_sel = []
             for n in names:
-                cell = scores["meshes"][n]["splits"][GATED][str(SEEDS[0])]
+                cell = scores["meshes"][n]["splits"][GATED][str(seeds[0])]
                 orc_vs_sel.append(float(np.asarray(cell["orc_dir"])[held_dirs].sum()
                                         / np.asarray(cell["sel_dir"])[held_dirs].sum()))
             if vs_glob >= 1.0:
@@ -488,6 +508,8 @@ def summary_stage() -> Stage:
             worst_med = _worst([v["median"] for v in per_family.values()])
             worst_hi = _worst([v["ci_high"] for v in per_family.values()])
             rows.append({"unit": g, "worst_family_median_ratio": worst_med, "worst_family_ci_upper": worst_hi})
+            ctx.metrics[f"{g}_worst_median"] = round(worst_med, 6)
+            ctx.metrics[f"{g}_worst_ci_upper"] = round(worst_hi, 6)
 
             lines += [f"## {g} ({len(names)} meshes)", "",
                       "| family | median ratio (selector / family) | CI low | CI high (gated) | pass |",
@@ -496,18 +518,19 @@ def summary_stage() -> Stage:
                 ok = v["median"] < BOUND and v["ci_high"] < BOUND
                 lines.append(f"| `{fname}` | {v['median']:.5f} | {v['ci_low']:.5f} | {v['ci_high']:.5f} | "
                              f"{'pass' if ok else 'fail'} |")
-            lines += ["", f"- single global family (no buckets), selector / global, median: {vs_glob:.5f}",
-                      f"- direction-only table, selector / direction-only, median: {vs_dir:.5f}",
-                      f"- oracle selector / selector, median (gated, seed {SEEDS[0]}): "
-                      f"{float(np.median(orc_vs_sel)):.5f}", ""]
+            lines += ["", f"- single global family (no buckets), selector / global, median of worst seeds: {vs_glob:.5f}",
+                      f"- direction-only table, selector / direction-only, median of worst seeds: {vs_dir:.5f}",
+                      f"- oracle selector / selector, median (gated, seed {seeds[0]}): {float(np.median(orc_vs_sel)):.5f}",
+                      ""]
 
         result = GATE_SPEC.evaluate(rows, expected=len(CFG["categories"]))
+        ctx.metrics["unearned_categories"] = len({u.split(":")[0] for u in unearned})
 
         lines += ["## Per mesh (gated split, every seed)", "",
                   "| mesh | group | seed | k | distinct families | skip rate (onion) | swaps per path (mean) | "
                   "views | frames |", "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
         for n in sorted(scores["meshes"]):
-            for s in SEEDS:
+            for s in seeds:
                 c = scores["meshes"][n]["splits"][GATED][str(s)]
                 lines.append(f"| {n} | {scores['meshes'][n]['group']} | {s} | {c['k']} | {c['distinct_families']} | "
                              f"{c['skip_rate']:.4f} | {float(np.mean(c['swaps_per_path'])):.2f} | {c['views']} | "
@@ -521,31 +544,30 @@ def summary_stage() -> Stage:
         lines += ["", "## Unearned marks", ""]
         lines += [f"- {u}" for u in unearned] or ["- none"]
         lines += ["", "## What this does not say", "",
-                  "- Counted traversal cost, not frame time. The timed confirmation (one mesh per category, reported "
-                  "only) is NOT implemented in this build: no timed figure is reported.",
-                  "- Structure memory of the bucket of families is NOT counted here: idea 72's tool reports counted cost "
-                  "only, so the resident size of the 7 structures is not measured.",
+                  "- Counted traversal cost, not frame time. " + NOT_IMPLEMENTED,
                   "- Octree, kd-tree, sparse spatial hash and idea 75's root-split BVH are not in the panel (see the "
                   "config). The panel decides the ceiling.",
-                  "- The envelope tolerance (2 %), the 4-of-4 inner split for k, cap_holdout's direction count and seed, "
-                  "and the walk paths are this build's choices (see the config comments), not the plan's.",
+                  "- The envelope tolerance (2 %), the inner split for k, and the walk paths are this build's choices "
+                  "(see the config comments), not the plan's.",
                   "- Paths are nearest-neighbour walks over measured views, not camera orbits.",
                   "- The envelope uses 16 sectors over a half plane of (direction distance, log distance); the conformal "
                   "margin of idea 131 is not applied.", ""]
         report = out / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
-        note = DECLARED + "."
+        note = DECLARED + ". " + NOT_IMPLEMENTED
         if unearned:
             note += " UNEARNED: " + "; ".join(unearned) + "."
         return ctx.decide_gate(result, report=_rel(ctx, report), note=note)
     return Stage("summary", fn, "gate_summary.md and the PASS/FAIL decision (GateSpec, one row per category)")
 
 
+_PARAMS_COMMON = dict(config=CFG, gate_status=CFG["gate_status"], seeds=SEEDS, views=VIEWS)
+
 PIPE = Pipeline(
     IDEA,
     gate=GATE,
     params=Params(
-        common=dict(gate_status=CFG["gate_status"]),
+        common=_PARAMS_COMMON,
         full=dict(meshes_per_category=None, paths=int(CFG["paths"]), frames=int(CFG["frames"]),
                   resamples=int(CFG["bootstrap_resamples"]), candidate_ks=list(CFG["candidate_ks"]),
                   min_meshes=int(CFG["min_meshes_per_category"])),

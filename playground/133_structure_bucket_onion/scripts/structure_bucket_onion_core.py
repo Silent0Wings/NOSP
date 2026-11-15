@@ -282,28 +282,25 @@ def collapsed(families: np.ndarray) -> bool:
 
 # -- splits and paths (random draws only in split_*) ----------------------------------------
 
-def split_cap_directions(total: int, count: int, seed: int) -> np.ndarray:
-    """`count` of the `total` directions, drawn with the seed, sorted. These are held out on every shell."""
-    if not 1 <= count < total:
-        raise ValueError(f"cap directions {count} must be between 1 and {total - 1}")
-    rng = np.random.default_rng(int(seed))
-    return np.sort(rng.choice(int(total), size=int(count), replace=False)).astype(np.int64)
-
-
-def split_held_rows(dirs: np.ndarray, split: str, *, stride: int, cap_count: int, cap_seed: int,
-                    dirs_total: int) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+def split_held_rows(dirs: np.ndarray, dir_keys: np.ndarray, split: str, *, stride: int,
+                    cap_threshold: float) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """(train rows, held-out rows, held-out directions). interleaved: every stride-th view (reported). cap_holdout:
-    every view of a seeded set of unseen directions (gated)."""
+    every view whose unit direction has y > cap_threshold, on every shell (gated); the repository's cap protocol
+    (tools/training/dataset_preprocessor.py CAP_DEFAULT; playground/46 selector_core.split_views). A direction must
+    not span both folds: a held-out view would then be trained on at another distance, so that raises."""
     dirs = np.asarray(dirs, dtype=np.int64)
     n = len(dirs)
     if split == "interleaved":
         held = np.nonzero(np.arange(n) % int(stride) == 0)[0]
     elif split == "cap_holdout":
-        held_dirs = split_cap_directions(dirs_total, cap_count, cap_seed)
-        held = np.nonzero(np.isin(dirs, held_dirs))[0]
+        held = np.nonzero(np.asarray(dir_keys, dtype=np.float64)[:, 1] > float(cap_threshold))[0]
     else:
         raise ValueError(f"unknown split {split!r}")
     train = np.setdiff1d(np.arange(n, dtype=np.int64), held)
+    if len(held) == 0 or len(train) == 0:
+        raise ValueError(f"{split}: held-out {len(held)} views, training {len(train)} views")
+    if np.intersect1d(dirs[train], dirs[held]).size:
+        raise ValueError(f"{split}: a direction spans both folds")
     return train, held.astype(np.int64), np.unique(dirs[held])
 
 

@@ -53,14 +53,15 @@ Decided by `GateSpec` on the `grid_classifier` arm: every run, minimum 1 unit.
 
 Notes:
 - "snapped to the 21 normals" is the argmax class here.
-- "view-smoothness regularized" is not implemented in this classifier. It is reported, not measured.
+- "view-smoothness regularized" is a training term (see Method), reported in the verdict note, not a measured criterion.
 
 ## Method
 
 - **Inputs:** idea 16's 30-d view features (`vpp.encode_features` through its `oriented_bunny.py`).
 - **Labels:** the measured family-3 best normal, its offset, and the per-candidate costs from the `.nospfam` sidecar. Nothing is priced by a formula.
-- **Loss (cost-aware):** `mean(SAH-weight * CE) + lambda_cost * expected regret + lambda_offset * SmoothL1(offset of the true class)`. The regret is each class's measured cost above the view's cheapest class, in SAH units. The offset term is only in the `grid_classifier` arm.
-- **Guard (before any scored step):** on the validation views, the classifier must not pick one class for every view, no class may take more than 90 % of views, and its top-1 must beat always predicting the most common training class.
+- **Loss (cost-aware):** `mean(SAH-weight * CE) + lambda_cost * expected regret + lambda_offset * SmoothL1(offset of the true class) + lambda_smooth * neighbour smoothness`. The regret is each class's measured cost above the view's cheapest finite class, in SAH units; a degenerate (non-finite) class cost takes that view's largest finite regret. The offset term is only in the `grid_classifier` arm. The smoothness term is the L2 distance between a training view's class distribution and that of its nearest same-shell training view (idea 16's `neighbour_pairs`), weight `lambda_smooth` = 0.2 in the config.
+- **Guard (reported only, owner 2026-11-15):** on the validation views, the guard reports whether the classifier picks one class for every view, whether one class takes more than 90 % of the views, and whether its top-1 beats always predicting the most common training class. A failure is a note, not a stop. A network that picks one class is allowed; the ablation decides whether a PASS is earned.
+- **Unearned check:** a PASS counts only if the grid_classifier beats the always-most-common-class ablation on the views both score (`pass_unearned` = 1 otherwise).
 - **Reported arms:** `grid_21x25`, the always-most-common-class ablation, the exhaustive oracle, PCA, and idea 16's `regress_snap` verdict (read, not re-run).
 
 ## Layout
@@ -86,7 +87,7 @@ tests/test_grid_classifier.py    pure unit tests (no torch, no tool, no GPU)
 1. **"Cost-aware cross-entropy weighted by each view's cost vector":** read as the SAH-share weight on the cross-entropy plus the expected measured regret over the per-class cost vector.
 2. **Views:** the same datagen parameters as idea 16, so the same cache and split. The plan's "600 held-out views" is not checked here.
 3. **Guard (owner 2026-11-15):** reported only, never a stop: one normal can be the best answer from every view of a mesh. The always-most-common-class ablation decides: a PASS it matches is recorded unearned (verdict kept). `guard_share_max` 0.9 only labels the report.
-4. **Idea 16 reference:** read from its `full/verdict.json` key metrics; pinned in the config.
+4. **Idea 16 reference:** read from its `full/verdict.json` key metrics, unpinned (reported only); its sha256 is recorded in the baselines report.
 5. **Catalog wiring (rule 12):** `doc/ideas/catalog.json` is not edited here. The idea needs a catalog entry and lineage graph update before its folder is committed.
 
 ## Outputs
