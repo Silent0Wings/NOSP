@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 126 ideas, 51 roots, 81 variant edges, 51 builds-on edges.
+Counts: 133 ideas, 51 roots, 89 variant edges, 68 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -180,6 +180,13 @@ graph LR
   n124["124 occlusion visible part lod"]:::notrun
   n125["125 occlusion live cache rebuilt"]:::notrun
   n126["126 free view predictive masks"]:::notrun
+  n127["127 onion inference hysteresis"]:::notrun
+  n128["128 direction keyed structure swap"]:::notrun
+  n129["129 hdc offset nonparametric"]:::notrun
+  n130["130 view param grid classifier"]:::notrun
+  n131["131 onion anchor gating"]:::notrun
+  n132["132 bucket answer table"]:::notrun
+  n133["133 structure bucket onion"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -261,6 +268,14 @@ graph LR
   n102 --> n124
   n99 --> n125
   n121 --> n126
+  n32 --> n127
+  n71 --> n128
+  n65 --> n128
+  n21 --> n129
+  n16 --> n130
+  n32 --> n131
+  n73 --> n132
+  n71 --> n133
 ```
 
 ## Nodes
@@ -282,12 +297,12 @@ graph LR
 | 13 partitioner gradient algorithm depth | gradient | FAIL | root | - | Phase 2: predict the best (algorithm, build depth) pair. Not implemented. Phase 2 of the partitioner gradient, planned and not implemented. |
 | 14 per view structure selection | gradient | PASS | root | 46, 65 | Trace every structure per view and measure how view-dependent the winner is. For every pose, the same ray grid is traced through every partitioning structure with one counted kernel over exported trees: BVH-SAH variants, octree, uniform grid, k-d tree, R-tree, PCA-oriented, the NOSP oracle root and a brute-force oracle. |
 | 15 model2 learned lut | predictors | FAIL | root | - | Model 2: memorize a known camera trajectory as a small network. Model 2 acts as a high-capacity lookup table for discrete camera trajectories, in contrast to Model 1's generalization. |
-| 16 view conditioned parameter predictor | predictors | FAIL | root | - | Predict oriented split parameters, wrapped around a deterministic builder. A neural proposal network predicts oriented split parameters, and a deterministic C++ partition builder turns them into a valid tree. |
+| 16 view conditioned parameter predictor | predictors | FAIL | root | 130 | Predict oriented split parameters, wrapped around a deterministic builder. A neural proposal network predicts oriented split parameters, and a deterministic C++ partition builder turns them into a valid tree. |
 | 17 cross mesh generalization | predictors | FAIL | root | 31 | One model across meshes, conditioned on geometry descriptors. Conditions the partition predictor on invariant geometry descriptors concatenated with the camera viewpoint, so that one model can generalize across meshes. |
 | 18 axis split model1 hdc | hdc | FAIL | 1 | 19, 20 | Idea 01 unchanged, on the high_depth_complexity mesh. Runs idea 01's axis-split Model 1 and its M2 gate on the high_depth_complexity mesh instead of the bunny. |
 | 19 axis split model1 hdc lowfreq | hdc | FAIL | 18 | 20, 21 | Idea 18 with 3 Fourier bands instead of 6. Idea 18 with one change: the pose's Fourier encoding uses 3 bands instead of 6. |
 | 20 axis split model1 hdc 4bands | hdc | FAIL | 18, 19 | 22 | Idea 18 with 4 Fourier bands, between ideas 18 and 19. Idea 18 with one change: the pose's Fourier encoding uses 4 bands, between idea 18's 6 and idea 19's 3. |
-| 21 axis split model1 hdc 3bands 8seeds | hdc | FAIL | 19 | 23, 24 | Idea 19's 3 bands re-run on 8 seeds. Idea 19's 3-band setting re-run with 8 seeds. |
+| 21 axis split model1 hdc 3bands 8seeds | hdc | FAIL | 19 | 23, 24, 129 | Idea 19's 3 bands re-run on 8 seeds. Idea 19's 3-band setting re-run with 8 seeds. |
 | 22 axis split model1 hdc 4bands 8seeds | hdc | FAIL | 20 | - | Idea 20's 4 bands re-run on 8 seeds. Idea 20's 4-band setting re-run with 8 seeds, for the same reason as idea 21: with 3 seeds the spread between seeds was as large as the effect of the band count. |
 | 23 axis split model1 hdc 3bands confirm | hdc | PASS | 21 | 63 | Confirmation of idea 21 on 8 fresh seeds. A confirmation of idea 21 on 8 fresh seeds, declared before the run. |
 | 24 axis split model1 hdc 3bands ensemble | hdc | PASS | 21 | 64 | Seed ensembles of the 3-band model, to average out initialization variance. Four ensembles of 4 models each, trained on 16 fresh seeds with the 3-band configuration. |
@@ -298,7 +313,7 @@ graph LR
 | 29 knn confidence gate | knn | FAIL | root | 40 | kNN variant C: neighbours decide whether a plane can be trusted. Uses kNN as a validity signal and not as the planner. |
 | 30 knn active labelling | knn | FAIL | root | - | kNN variant D: spend labels only where neighbours disagree. Labelling one pose costs a full 153-candidate sweep, and uniform sampling spends most labels where the answer is already known. |
 | 31 knn cross mesh transfer | knn | FAIL | 17 | - | kNN variant E: borrow winning planes from similar meshes. Borrows labelled poses from geometrically similar meshes with no neural training. |
-| 32 onion knn prototype solver | knn | FAIL | root | 36 | kNN variant A: a lossless prototype cache in front of ONNX. A plane cache that sits in front of neural inference. |
+| 32 onion knn prototype solver | knn | FAIL | root | 36, 127, 131 | kNN variant A: a lossless prototype cache in front of ONNX. A plane cache that sits in front of neural inference. |
 | 33 gaussian splat view culling | culling | FAIL | root | - | Predict a per-view depth cutoff that skips hidden Gaussian splats. A static splat scene is rendered front to back, and many splats behind solid content are processed and then never change the image. |
 | 34 directional scene buckets | path | FAIL | root | 35 | Six face trees built once at scene start, with no per-frame inference. For each scene, six trees, one per camera face, are built once at scene start. |
 | 35 kmeans bucket gate | path | INCOMPLETE | 34 | - | k-means decides per bucket whether idea 34's Model D runs at all. Idea 34 runs Model D for all six face buckets at scene start. |
@@ -331,15 +346,15 @@ graph LR
 | 62 classifier rejittered rays | splits | PASS | 56 | - | Idea 56's classifier picks, counted on ray grids that no label was computed on. A confirmation of idea 56, built after the 2026-11-07 review of the passing ideas. |
 | 63 hdc 3bands fresh seeds | hdc | FAIL | 23 | - | Idea 23 re-run on 8 more fresh seeds, the same gate. A confirmation of idea 23, built after the 2026-11-07 review of the passing ideas. |
 | 64 hdc ensemble fresh seeds | hdc | FAIL | 24 | - | Idea 24's seed ensembles re-run as 8 fresh ensembles, the same gate. A confirmation of idea 24, built after the 2026-11-07 review of the passing ideas. |
-| 65 structure bucket table | gradient | FAIL | 14, 57 | - | A table of view directions picks a whole structure per view, merging ideas 14 and 57, on the bunny and two dragons. Idea 14 showed that picking the cheapest structure per view is worth up to 5.7 percent on the bunny, as a ceiling found by trying everything, and models that tried to reach it failed. |
+| 65 structure bucket table | gradient | FAIL | 14, 57 | 128 | A table of view directions picks a whole structure per view, merging ideas 14 and 57, on the bunny and two dragons. Idea 14 showed that picking the cheapest structure per view is worth up to 5.7 percent on the bunny, as a ceiling found by trying everything, and models that tried to reach it failed. |
 | 66 classifier bucket table | splits | FAIL | 56 | - | Store idea 56's classifier picks in a table of view directions, so no model runs at view time. Idea 56's classifier beat SAH by 0.2 to 0.5 percent on unseen directions, but idea 58 found its inference and rebuild costs erase that in real time. |
 | 67 model tree bucket table | predictors | FAIL | 9 | - | Store idea 09's model-built trees in a table of view directions, removing per-view inference. Idea 09 predicts a depth-2 tree per view, at the cost of running the model every view. |
 | 68 model tree onion cache | predictors | FAIL | 9 | - | A nearest-neighbour cache in front of idea 09's model reuses a stored tree on a confident hit. An onion cache stores idea 09's depth-2 trees for training views. |
 | 69 classifier onion cache | splits | PASS | 56 | - | A nearest-neighbour cache in front of idea 56's classifier reuses a stored pick on a confident hit. A cache stores idea 56's classifier picks for training views, and a held-out view reuses a pick when its five nearest stored views agree and are close enough, and runs the classifier otherwise. |
 | 70 onion kmeans fallback | knn | FAIL | root | 76 | Reuse the nearest stored plane on confident views and a k-means cluster's plane otherwise, with no model. The owner's idea: the onion answers where it is confident, and k-means, not a neural network, answers everywhere else, so no inference runs. |
-| 71 structure kmeans swap | gradient | FAIL | root | - | K-means on camera position picks one of several prebuilt structures per view, then swaps, with no model. Eight structures are prebuilt once: the default SAH tree and seven others. |
+| 71 structure kmeans swap | gradient | FAIL | root | 128, 133 | K-means on camera position picks one of several prebuilt structures per view, then swaps, with no model. Eight structures are prebuilt once: the default SAH tree and seven others. |
 | 72 baseline panel | gradient | PASS | root | 86 | Measures a panel of partitioners, LBVH included, on ten varied meshes on the same views and rays. Most ideas ran on the bunny against one SAH, and the audit found one of the SAH baselines weak. |
-| 73 direction distance table | gradient | FAIL | 57 | - | A camera table keyed by direction and distance band, chosen by pooled cost, with no model. Idea 57's table ignored camera distance and resolved ties between shells by floating-point rounding. |
+| 73 direction distance table | gradient | FAIL | 57 | 132 | A camera table keyed by direction and distance band, chosen by pooled cost, with no model. Idea 57's table ignored camera distance and resolved ties between shells by floating-point rounding. |
 | 74 averaged soft classifier | gradient | FAIL | 56 | - | Idea 56's classifier retrained on costs averaged over ray grids, with soft targets and a fallback to the best fixed plane. The audit found that the best-plane label is mostly ray-sampling noise and that the classifier extrapolates badly on unseen directions. |
 | 75 root split bvh index | gradient | PASS | root | 77, 78, 80, 81, 83, 84, 85, 90 | A root split chosen per view, with bvh-index subtrees below it, counted on all 153 planes. Our root-split gains were measured against a SAH tree that bvh-index already beats on most meshes. |
 | 76 fair knn lookup | gradient | FAIL | 70 | - | A nearest-neighbour lookup over measured cost vectors, compared directly with the classifier, with no model. Idea 70's lookup voted over noisy winners and used a hit rule calibrated on the wrong distances. |
@@ -393,3 +408,10 @@ graph LR
 | 124 occlusion visible part lod | culling | not run | 102 | - | A level of detail per mesh part, chosen from what is visible. Idea 102 tied the distance rule because on far views both chose one level for the whole mesh. |
 | 125 occlusion live cache rebuilt | culling | not run | 99 | - | Idea 99 rebuilt so a cache miss is cheap: one camera-network inference writes a per-cell mask on one shared mesh. Idea 99 failed because a cache miss rebuilt the whole mesh inside the frame (97 % of the frame cost, audit 2026-11-14_052023). |
 | 126 free view predictive masks | culling | not run | 121 | - | A free camera's position and rotation predict a per-cell mask; bucketed views give an instant fallback and motion prediction uploads the exact mask ahead of time. Ideas 121-123 and 125 decide a cell mask for a camera that always looks at the rig centre. |
+| 127 onion inference hysteresis | knn | not run | 32 | - | Idea 32's onion rebuilt as inference hysteresis: the last network answer is reused while the camera stays inside a validity envelope. The onion keeps the answer of a network (ideas 56, 100 and 106) while the camera moves inside a per-direction validity envelope calibrated on training paths, and runs the network again only when the camera leaves it. |
+| 128 direction keyed structure swap | gradient | not run | 71, 65 | - | Idea 71 with idea 65's direction-cell keying instead of k-means on camera position. Idea 71 picks one of several prebuilt structures per view by k-means on camera position and failed 1 of 3; the verified architecture audit found that keying by view direction cells would pass the same gate. |
+| 129 hdc offset nonparametric | hdc | not run | 21 | - | Idea 21's Model 1 offset on hdc with a train-chosen constant, kNN and boosted-tree offset arms. Idea 21's ResMLP predicts the axis-split offset; the audit found a constant chosen on training views could match it. |
+| 130 view param grid classifier | predictors | not run | 16 | - | Idea 16's view-conditioned predictor recast as a 21-way normal classifier. Instead of regressing an oriented split normal and snapping it, a classifier picks one of 21 grid normals per view with a cost-aware loss; the most-common-class ablation is reported, and idea 16's gate is kept. |
+| 131 onion anchor gating | knn | not run | 32 | - | Idea 32's onion as the report's anchored validity gate: 192 anchors on six shells serve stored answers inside measured envelopes. The report's onion solution: anchors on six concentric shells store the network's answer with a 16-bin anisotropic validity envelope each; a pose inside an envelope is served with no inference, a miss runs the network and prefetches the next anchor. |
+| 132 bucket answer table | gradient | not run | 73 | - | Idea 73's direction-distance table used as an answer cache in front of the networks, no inference at frame time. Direction x distance-band buckets each store one answer chosen on training views from the network of ideas 56, 100 or 106; at frame time a constant-time lookup serves it. |
+| 133 structure bucket onion | splits | not run | 71 | - | Idea 71 rebuilt: one mesh, a bucket of spatial partitioning families; k-means view buckets on direction and distance learn which family is best per view, inference is view -> bucket index, and an onion envelope decides when to switch. Every family (SAH BVH, LBVH, octree, uniform grid, k-d tree, sparse hash, root-split BVH) is built once for the mesh and kept resident. |

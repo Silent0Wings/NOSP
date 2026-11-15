@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 126,
+  "ideas": 133,
   "roots": 51,
-  "variant_edges": 81,
-  "builds_on_edges": 51
+  "variant_edges": 89,
+  "builds_on_edges": 68
  },
  "roots": [
   "01_axis_split_model1",
@@ -387,7 +387,9 @@
    "backlog": [
     "view-conditioned-parameter-predictor"
    ],
-   "children": []
+   "children": [
+    "130_view_param_grid_classifier"
+   ]
   },
   {
    "id": "17_cross_mesh_generalization",
@@ -502,7 +504,8 @@
    ],
    "children": [
     "23_axis_split_model1_hdc_3bands_confirm",
-    "24_axis_split_model1_hdc_3bands_ensemble"
+    "24_axis_split_model1_hdc_3bands_ensemble",
+    "129_hdc_offset_nonparametric"
    ]
   },
   {
@@ -723,7 +726,9 @@
     "onion-knn-prototype-solver"
    ],
    "children": [
-    "36_onion_kmedoids_prototype_solver"
+    "36_onion_kmedoids_prototype_solver",
+    "127_onion_inference_hysteresis",
+    "131_onion_anchor_gating"
    ]
   },
   {
@@ -1425,7 +1430,9 @@
    "backlog": [
     "structure-bucket-table-idea"
    ],
-   "children": []
+   "children": [
+    "128_direction_keyed_structure_swap"
+   ]
   },
   {
    "id": "66_classifier_bucket_table",
@@ -1545,7 +1552,10 @@
    "backlog": [
     "structure-kmeans-swap-idea"
    ],
-   "children": []
+   "children": [
+    "128_direction_keyed_structure_swap",
+    "133_structure_bucket_onion"
+   ]
   },
   {
    "id": "72_baseline_panel",
@@ -1585,7 +1595,9 @@
    "backlog": [
     "enhance-top-ideas"
    ],
-   "children": []
+   "children": [
+    "132_bucket_answer_table"
+   ]
   },
   {
    "id": "74_averaged_soft_classifier",
@@ -2726,6 +2738,169 @@
     "free-view-predictive-masks"
    ],
    "children": []
+  },
+  {
+   "id": "127_onion_inference_hysteresis",
+   "number": 127,
+   "family": "knn",
+   "summary": "Idea 32's onion rebuilt as inference hysteresis: the last network answer is reused while the camera stays inside a validity envelope. The onion keeps the answer of a network (ideas 56, 100 and 106) while the camera moves inside a per-direction validity envelope calibrated on training paths, and runs the network again only when the camera leaves it.",
+   "parent": "32_onion_knn_prototype_solver",
+   "parent_source": "one_line",
+   "parents": [
+    "32_onion_knn_prototype_solver"
+   ],
+   "builds_on": [
+    "56_classifier_vs_sah",
+    "100_occlusion_node_pruning",
+    "106_tiled_light_lists"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_onion_inference_hysteresis.md"
+   ],
+   "backlog": [
+    "onion-inference-hysteresis"
+   ],
+   "children": []
+  },
+  {
+   "id": "128_direction_keyed_structure_swap",
+   "number": 128,
+   "family": "gradient",
+   "summary": "Idea 71 with idea 65's direction-cell keying instead of k-means on camera position. Idea 71 picks one of several prebuilt structures per view by k-means on camera position and failed 1 of 3; the verified architecture audit found that keying by view direction cells would pass the same gate.",
+   "parent": "71_structure_kmeans_swap",
+   "parent_source": "one_line",
+   "parents": [
+    "71_structure_kmeans_swap",
+    "65_structure_bucket_table"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_direction_keyed_structure_swap.md"
+   ],
+   "backlog": [
+    "direction-keyed-structure-swap"
+   ],
+   "children": []
+  },
+  {
+   "id": "129_hdc_offset_nonparametric",
+   "number": 129,
+   "family": "hdc",
+   "summary": "Idea 21's Model 1 offset on hdc with a train-chosen constant, kNN and boosted-tree offset arms. Idea 21's ResMLP predicts the axis-split offset; the audit found a constant chosen on training views could match it.",
+   "parent": "21_axis_split_model1_hdc_3bands_8seeds",
+   "parent_source": "one_line",
+   "parents": [
+    "21_axis_split_model1_hdc_3bands_8seeds"
+   ],
+   "builds_on": [
+    "18_axis_split_model1_hdc",
+    "23_axis_split_model1_hdc_3bands_confirm"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_hdc_offset_nonparametric.md"
+   ],
+   "backlog": [
+    "hdc-offset-nonparametric"
+   ],
+   "children": []
+  },
+  {
+   "id": "130_view_param_grid_classifier",
+   "number": 130,
+   "family": "predictors",
+   "summary": "Idea 16's view-conditioned predictor recast as a 21-way normal classifier. Instead of regressing an oriented split normal and snapping it, a classifier picks one of 21 grid normals per view with a cost-aware loss; the most-common-class ablation is reported, and idea 16's gate is kept.",
+   "parent": "16_view_conditioned_parameter_predictor",
+   "parent_source": "one_line",
+   "parents": [
+    "16_view_conditioned_parameter_predictor"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_view_param_grid_classifier.md"
+   ],
+   "backlog": [
+    "view-param-grid-classifier"
+   ],
+   "children": []
+  },
+  {
+   "id": "131_onion_anchor_gating",
+   "number": 131,
+   "family": "knn",
+   "summary": "Idea 32's onion as the report's anchored validity gate: 192 anchors on six shells serve stored answers inside measured envelopes. The report's onion solution: anchors on six concentric shells store the network's answer with a 16-bin anisotropic validity envelope each; a pose inside an envelope is served with no inference, a miss runs the network and prefetches the next anchor.",
+   "parent": "32_onion_knn_prototype_solver",
+   "parent_source": "one_line",
+   "parents": [
+    "32_onion_knn_prototype_solver"
+   ],
+   "builds_on": [
+    "56_classifier_vs_sah",
+    "100_occlusion_node_pruning",
+    "106_tiled_light_lists"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_onion_anchor_gating.md"
+   ],
+   "backlog": [
+    "onion-anchor-gating"
+   ],
+   "children": []
+  },
+  {
+   "id": "132_bucket_answer_table",
+   "number": 132,
+   "family": "gradient",
+   "summary": "Idea 73's direction-distance table used as an answer cache in front of the networks, no inference at frame time. Direction x distance-band buckets each store one answer chosen on training views from the network of ideas 56, 100 or 106; at frame time a constant-time lookup serves it.",
+   "parent": "73_direction_distance_table",
+   "parent_source": "one_line",
+   "parents": [
+    "73_direction_distance_table"
+   ],
+   "builds_on": [
+    "56_classifier_vs_sah",
+    "100_occlusion_node_pruning"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_bucket_answer_table.md"
+   ],
+   "backlog": [
+    "bucket-answer-table"
+   ],
+   "children": []
+  },
+  {
+   "id": "133_structure_bucket_onion",
+   "number": 133,
+   "family": "splits",
+   "summary": "Idea 71 rebuilt: one mesh, a bucket of spatial partitioning families; k-means view buckets on direction and distance learn which family is best per view, inference is view -> bucket index, and an onion envelope decides when to switch. Every family (SAH BVH, LBVH, octree, uniform grid, k-d tree, sparse hash, root-split BVH) is built once for the mesh and kept resident.",
+   "parent": "71_structure_kmeans_swap",
+   "parent_source": "one_line",
+   "parents": [
+    "71_structure_kmeans_swap"
+   ],
+   "builds_on": [
+    "14_per_view_structure_selection",
+    "65_structure_bucket_table",
+    "72_baseline_panel",
+    "73_direction_distance_table",
+    "85_root_bvh_scene_type",
+    "88_scene_type_pooled_control",
+    "131_onion_anchor_gating"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_structure_bucket_onion.md"
+   ],
+   "backlog": [
+    "structure-bucket-onion"
+   ],
+   "children": []
   }
  ],
  "edges": [
@@ -3387,6 +3562,131 @@
   {
    "from": "125_occlusion_live_cache_rebuilt",
    "to": "126_free_view_predictive_masks",
+   "kind": "builds_on"
+  },
+  {
+   "from": "32_onion_knn_prototype_solver",
+   "to": "127_onion_inference_hysteresis",
+   "kind": "variant"
+  },
+  {
+   "from": "56_classifier_vs_sah",
+   "to": "127_onion_inference_hysteresis",
+   "kind": "builds_on"
+  },
+  {
+   "from": "100_occlusion_node_pruning",
+   "to": "127_onion_inference_hysteresis",
+   "kind": "builds_on"
+  },
+  {
+   "from": "106_tiled_light_lists",
+   "to": "127_onion_inference_hysteresis",
+   "kind": "builds_on"
+  },
+  {
+   "from": "71_structure_kmeans_swap",
+   "to": "128_direction_keyed_structure_swap",
+   "kind": "variant"
+  },
+  {
+   "from": "65_structure_bucket_table",
+   "to": "128_direction_keyed_structure_swap",
+   "kind": "variant"
+  },
+  {
+   "from": "21_axis_split_model1_hdc_3bands_8seeds",
+   "to": "129_hdc_offset_nonparametric",
+   "kind": "variant"
+  },
+  {
+   "from": "18_axis_split_model1_hdc",
+   "to": "129_hdc_offset_nonparametric",
+   "kind": "builds_on"
+  },
+  {
+   "from": "23_axis_split_model1_hdc_3bands_confirm",
+   "to": "129_hdc_offset_nonparametric",
+   "kind": "builds_on"
+  },
+  {
+   "from": "16_view_conditioned_parameter_predictor",
+   "to": "130_view_param_grid_classifier",
+   "kind": "variant"
+  },
+  {
+   "from": "32_onion_knn_prototype_solver",
+   "to": "131_onion_anchor_gating",
+   "kind": "variant"
+  },
+  {
+   "from": "56_classifier_vs_sah",
+   "to": "131_onion_anchor_gating",
+   "kind": "builds_on"
+  },
+  {
+   "from": "100_occlusion_node_pruning",
+   "to": "131_onion_anchor_gating",
+   "kind": "builds_on"
+  },
+  {
+   "from": "106_tiled_light_lists",
+   "to": "131_onion_anchor_gating",
+   "kind": "builds_on"
+  },
+  {
+   "from": "73_direction_distance_table",
+   "to": "132_bucket_answer_table",
+   "kind": "variant"
+  },
+  {
+   "from": "56_classifier_vs_sah",
+   "to": "132_bucket_answer_table",
+   "kind": "builds_on"
+  },
+  {
+   "from": "100_occlusion_node_pruning",
+   "to": "132_bucket_answer_table",
+   "kind": "builds_on"
+  },
+  {
+   "from": "71_structure_kmeans_swap",
+   "to": "133_structure_bucket_onion",
+   "kind": "variant"
+  },
+  {
+   "from": "14_per_view_structure_selection",
+   "to": "133_structure_bucket_onion",
+   "kind": "builds_on"
+  },
+  {
+   "from": "65_structure_bucket_table",
+   "to": "133_structure_bucket_onion",
+   "kind": "builds_on"
+  },
+  {
+   "from": "72_baseline_panel",
+   "to": "133_structure_bucket_onion",
+   "kind": "builds_on"
+  },
+  {
+   "from": "73_direction_distance_table",
+   "to": "133_structure_bucket_onion",
+   "kind": "builds_on"
+  },
+  {
+   "from": "85_root_bvh_scene_type",
+   "to": "133_structure_bucket_onion",
+   "kind": "builds_on"
+  },
+  {
+   "from": "88_scene_type_pooled_control",
+   "to": "133_structure_bucket_onion",
+   "kind": "builds_on"
+  },
+  {
+   "from": "131_onion_anchor_gating",
+   "to": "133_structure_bucket_onion",
    "kind": "builds_on"
   }
  ]

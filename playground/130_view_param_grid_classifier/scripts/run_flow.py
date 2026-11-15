@@ -1,0 +1,514 @@
+"""Idea 130 -- view-parameter GRID classifier (plan: .ignore/implementation/plan_view_param_grid_classifier.md).
+
+Idea 16's view-conditioned predictor, recast as a classifier over the 21 family-3 icosphere normals.
+Arm grid_classifier (the gated arm): a 21-way softmax with a per-class offset head. Reported arms:
+grid_21x25 (one softmax over the joint 21 x 25 grid), constant_most_common (the ablation), and
+regress_snap (idea 16's finished verdict, read as a reference). Idea 16's gate is unchanged (PROPOSED).
+
+Reused by path, never copied: idea 16's oriented_bunny.py (icosphere normals, bunny features, label
+targets), family_root (labels and splits), the shared datagen, predict_onnx (CSV v1) and nosp_pred_eval
+(every cost is its rebuild + ray trace). The classifier and its training live in grid_classifier_core.py.
+
+  source            pins (idea 16's oriented_bunny.py and verdict) and the evaluator pin; INCOMPLETE while empty
+  dataset           S.datagen free_oriented (shared cache, idea 16's parameters)
+  pca_dataset       the same views with --families pca (for the PCA baseline)
+  split             F.splits_for (interleaved): train / val / test
+  geometry_features bunny descriptors, then the 30-d view features of every view (idea 16's encoder)
+  train_grid        both networks on the measured labels, cost-aware cross-entropy
+  export_onnx       ONNX per arm + provenance under _output only
+  guard             network-must-decide on the VALIDATION views, both arms, before any scored or timed stage
+  predict           test views: the ONNX of each arm -> CSV v1; the most-common-class ablation -> CSV v1
+  eval              nosp_pred_eval for every arm and for the PCA best-offset planes
+  eval_baselines    AA-SAH, PCA, exhaustive (oracle), each arm, idea 16's reference, inference latency
+  verdict           GateSpec on grid_classifier
+
+  run_all.bat [--quick] [--dataset P] [--from STAGE | --only STAGE] [--force] [--list] [--describe-gate]
+"""
+
+from __future__ import annotations
+
+import functools
+import importlib.util
+import json
+import sys
+import time
+from pathlib import Path
+from typing import Any, Dict, List
+
+import numpy as np
+
+IDEA = Path(__file__).resolve().parents[1]
+_playground = IDEA.parent
+_scripts = Path(__file__).resolve().parent
+for _p in (_playground / "_shared", _scripts, IDEA.parents[1] / "tools" / "training"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import family_root as F  # noqa: E402
+import flow_common as fc  # noqa: E402
+import grid_classifier_core as G  # noqa: E402  (this idea's classifier, guard, decode and cost summaries)
+import stages as S  # noqa: E402
+from pipeline import Context, Incomplete, Params, Pipeline, Stage  # noqa: E402
+
+CFG: Dict[str, Any] = json.loads((IDEA / "configs" / "grid_classifier.json").read_text(encoding="utf-8"))
+BUNNY = fc.REPO / "external" / "3d" / "bunny.obj.txt"
+FAM = F.FREE_ORIENTED
+REQUIRED_ETA = float(CFG["required_eta"])
+
+
+def _load_oriented_bunny():
+    """Idea 16's oriented_bunny.py, loaded by path under a private name (nothing of idea 16 is edited)."""
+    name = "idea16_oriented_bunny"
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(name, fc.REPO / CFG["oriented_bunny"])
+        if spec is None or spec.loader is None:
+            raise RuntimeError(f"cannot load {CFG['oriented_bunny']}")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+    return sys.modules[name]
+
+
+OB = _load_oriented_bunny()
+
+
+# ---------------------------------------------------------------------------
+# helpers
+# ---------------------------------------------------------------------------
+
+def _pin_check(pins: Dict[str, str]) -> None:
+    """Every pin must be recorded (empty = INCOMPLETE) and must match the file as it stands."""
+    unpinned = [rel for rel, want in pins.items() if not want]
+    if unpinned:
+        raise Incomplete("not pinned yet (configs/grid_classifier.json): " + ", ".join(sorted(unpinned)))
+    problems: List[str] = []
+    for rel, want in pins.items():
+        path = fc.REPO / rel
+        if not path.is_file():
+            problems.append(f"{rel} is missing")
+        elif fc.sha256_file(path) != want:
+            problems.append(f"{rel} is {fc.sha256_file(path)}, pinned {want}")
+    if problems:
+        raise fc.StepFailed("pinned files changed or are missing: " + "; ".join(problems))
+
+
+def guarded(fn):
+    """A stage body: bad input files and shapes end the run as ERROR (StepFailed), not as a crash."""
+    @functools.wraps(fn)
+    def inner(ctx: Context):
+        try:
+            return fn(ctx)
+        except (ValueError, OSError, KeyError, TypeError) as exc:
+            raise fc.StepFailed(f"{type(exc).__name__}: {exc}") from exc
+    return inner
+
+
+def _out(ctx: Context) -> Path:
+    """The stage's own output folder, created before anything is written."""
+    folder = ctx.stage_dir
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+def _rel(ctx: Context, path: Any) -> str:
+    return Path(path).relative_to(ctx.root).as_posix()
+
+
+def _labels(ctx: Context, key: str = "dataset", fam=FAM) -> F.Labels:
+    try:
+        return F.load_labels(Path(ctx.out[key]), fam)
+    except F.LabelError as exc:
+        raise Incomplete(f"no family-{fam.id} labels: {exc}")
+
+
+def _split(ctx: Context) -> Dict[str, List[int]]:
+    return json.loads((ctx.root / ctx.out["split_indices"]).read_text(encoding="utf-8"))
+
+
+def _scene(ctx: Context):
+    """(provenance, camera target, bunny geometry descriptors). The mesh must be the one the dataset
+    was made from: same sha256 and the same AABB."""
+    import view_parameter_predictor as vpp
+    prov = json.loads(Path(ctx.out["dataset"] + ".provenance.json").read_text(encoding="utf-8"))
+    if not BUNNY.is_file():
+        raise Incomplete(f"{BUNNY} missing; cannot compute the bunny geometry descriptors")
+    if fc.sha256_file(BUNNY) != prov.get("mesh_sha256"):
+        raise fc.StepFailed(f"{BUNNY.name} differs from the mesh the dataset was generated from "
+                            f"(mesh_sha256 {prov.get('mesh_sha256')})")
+    verts = OB.load_obj_vertices(BUNNY)
+    lo = np.array([prov[f"aabb_min_{a}"] for a in "xyz"])
+    hi = np.array([prov[f"aabb_max_{a}"] for a in "xyz"])
+    if not (np.allclose(verts.min(axis=0), lo, atol=1e-5) and np.allclose(verts.max(axis=0), hi, atol=1e-5)):
+        raise fc.StepFailed("bunny vertex AABB differs from the dataset provenance AABB")
+    return prov, OB.aabb_center(prov), vpp.compute_geometry_descriptors(verts)
+
+
+def _latency_us(onnx_path: Path, sample: np.ndarray, iters: int, warmup: int) -> Dict[str, float]:
+    """Batch-1 onnxruntime session.run latency (CPU, 1 thread). Includes the Python binding overhead,
+    so it is an upper bound on the C++ bridge's figure."""
+    import onnxruntime as ort
+    so = ort.SessionOptions()
+    so.intra_op_num_threads = 1
+    sess = ort.InferenceSession(str(onnx_path), so, providers=["CPUExecutionProvider"])
+    x = {G.INPUT_NAME: np.asarray(sample, dtype=np.float32).reshape(1, -1)}
+    for _ in range(warmup):
+        sess.run(None, x)
+    ts = np.empty(iters)
+    for i in range(iters):
+        t0 = time.perf_counter_ns()
+        sess.run(None, x)
+        ts[i] = (time.perf_counter_ns() - t0) / 1e3
+    return {"mean_us": float(ts.mean()), "p50_us": float(np.percentile(ts, 50)),
+            "p99_us": float(np.percentile(ts, 99)), "iters": iters}
+
+
+def _score(ctx: Context, exe: Path, labels: Path, predictions: Path, prefix: Path, name: str) -> str:
+    """nosp_pred_eval on one predictions CSV; returns the views CSV path (relative to ctx.root)."""
+    folder = _out(ctx)
+    proc = fc.run([exe, "--labels", labels, "--predictions", predictions, "--out", prefix,
+                   "--required-eta", str(REQUIRED_ETA), "--split-name", name],
+                  log=folder / f"{name}.log", ok_codes=(0, 1, 3))
+    if proc.returncode == 3:
+        tail = ((proc.stderr or proc.stdout or "").strip().splitlines() or ["?"])[-1]
+        raise Incomplete(f"nosp_pred_eval could not score {name}: {tail}")
+    return _rel(ctx, Path(str(prefix) + "_views.csv"))
+
+
+# ---------------------------------------------------------------------------
+# stages
+# ---------------------------------------------------------------------------
+
+def stage_source(ctx: Context) -> Dict[str, Any]:
+    """Pins of the reused files and the evaluator's pin. Nothing is computed here."""
+    _pin_check(dict(CFG["pins"]))
+    tool = fc.REPO / CFG["tool"]
+    if not tool.is_file():
+        raise Incomplete(f"{CFG['tool']} is not built (owner: measured-prediction-evaluator)")
+    if not CFG["tool_sha256"]:
+        raise Incomplete(f"configs/grid_classifier.json tool_sha256 is empty; pin {CFG['tool']} "
+                         f"({fc.sha256_file(tool)})")
+    if fc.sha256_file(tool) != CFG["tool_sha256"]:
+        raise fc.StepFailed(f"{CFG['tool']} is {fc.sha256_file(tool)}, pinned {CFG['tool_sha256']}")
+    return {"tool": CFG["tool"], "pins_checked": len(CFG["pins"])}
+
+
+def stage_pca_dataset() -> Stage:
+    """The same views collected with --families pca (shared cache); used only by the PCA baseline."""
+    inner = S.datagen("pca_dataset", families="pca")
+
+    def fn(ctx: Context):
+        saved, ctx.dataset_override = ctx.dataset_override, None
+        try:
+            out = inner.fn(ctx)
+        finally:
+            ctx.dataset_override = saved
+        return {"dataset_pca": out["dataset"]}
+    return Stage("pca_dataset", fn, "same bunny views with the PCA family (for the PCA baseline)")
+
+
+def stage_split(ctx: Context) -> Dict[str, Any]:
+    """Idea 16's split strategy (F.splits_for), restricted to views with a valid family oracle."""
+    lab = _labels(ctx)
+    split = F.splits_for(lab, ctx.p["split"])
+    sizes = G.split_check(split)
+    path = _out(ctx) / "split_indices.json"
+    path.write_text(json.dumps(split), encoding="utf-8")
+    return {"split_indices": _rel(ctx, path), "sizes": sizes}
+
+
+@guarded
+def stage_geometry_features(ctx: Context) -> Dict[str, Any]:
+    """Bunny descriptors, then the 30-d features of every view (idea 16's vpp.encode_features)."""
+    _, target, geom = _scene(ctx)
+    lab = _labels(ctx)
+    feats = OB.view_features(lab.records, target, geom).astype(np.float32)
+    folder = _out(ctx)
+    desc = folder / "geometry_descriptors.json"
+    desc.write_text(json.dumps({**geom.to_dict(), "camera_target": target.tolist()}, indent=2), encoding="utf-8")
+    feat_path = folder / "features.npy"
+    np.save(feat_path, feats)
+    ctx.metrics["pca_lambda_max"] = round(geom.lambda_max, 6)
+    return {"features": _rel(ctx, feat_path), "geometry_file": _rel(ctx, desc),
+            "feature_dim": int(feats.shape[1]), "views": int(feats.shape[0])}
+
+
+@guarded
+def stage_train_grid(ctx: Context) -> Dict[str, Any]:
+    """Both networks, trained on the measured labels of the training views. Cost-aware: the
+    cross-entropy is weighted by each view's SAH cost, and an expected-regret term reads each class's
+    measured cost (the cheapest offset of every normal, or every normal x offset for the joint arm)."""
+    try:
+        import torch  # noqa: F401
+    except ImportError:
+        raise Incomplete("torch is not installed in the flow interpreter; nothing to train")
+    lab = _labels(ctx)
+    split = _split(ctx)
+    feats = np.load(ctx.root / ctx.out["features"])
+    K = int(CFG["offset_count"])
+    if lab.offset_count != K:
+        raise fc.StepFailed(f"labels have {lab.offset_count} offsets, config says {K}")
+    N = len(lab.records)
+    sah = np.asarray(lab.records["sahCost"], dtype=np.float64)
+    valid = np.flatnonzero(lab.valid)
+    per_normal = G.per_normal_costs(lab.costs[valid], K)
+    reg_grid = np.zeros((N, G.NORMALS))
+    reg_grid[valid] = G.regret_matrix(per_normal, sah[valid])
+    reg_joint = np.zeros((N, G.NORMALS * K))
+    reg_joint[valid] = G.regret_matrix(lab.costs[valid], sah[valid])
+    weight = G.view_weights(sah, split["train"])
+    net = CFG["network"]
+    folder = _out(ctx)
+    seed = int(ctx.p["seeds"][0])
+    ckpts: Dict[str, str] = {}
+    summaries: Dict[str, Any] = {}
+    for arm, cls_target, reg in ((G.ARM_GRID, lab.normal, reg_grid), (G.ARM_JOINT, lab.best_index, reg_joint)):
+        model, summary = G.train_grid_net(
+            arm, feats, cls_target, lab.t, reg, weight, split["train"], split["val"],
+            offset_count=K, seed=seed, epochs=int(ctx.p["epochs"]), hidden=int(net["hidden"]),
+            batch=int(net["batch"]), lr=float(net["learning_rate"]),
+            lambda_cost=float(net["lambda_cost"]), lambda_offset=float(net["lambda_offset"]))
+        ckpt = folder / f"{arm}_model.pt"
+        torch.save(model.state_dict(), ckpt)
+        (folder / f"{arm}_train_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        ckpts[arm] = _rel(ctx, ckpt)
+        summaries[arm] = {k: v for k, v in summary.items() if k != "history"}
+        ctx.metrics[f"val_top1_{arm}"] = round(float(summary["val_top1"]), 4)
+    return {"checkpoints": ckpts, "seed": seed, "train_summary": summaries}
+
+
+@guarded
+def stage_export_onnx(ctx: Context) -> Dict[str, Any]:
+    """ONNX under _output only (assets/neural/ is not touched), stamped with the dataset provenance."""
+    import torch
+    from onnx_provenance import provenance_for_dataset, stamp_onnx
+
+    feats_dim = int(np.load(ctx.root / ctx.out["features"], mmap_mode="r").shape[1])
+    K = int(CFG["offset_count"])
+    net = CFG["network"]
+    folder = _out(ctx)
+    onnx_rel: Dict[str, str] = {}
+    for arm, ckpt_rel in ctx.out["checkpoints"].items():
+        ckpt = ctx.root / ckpt_rel
+        model = G.build_grid_net(arm, in_dim=feats_dim, hidden=int(net["hidden"]), offset_count=K)
+        model.load_state_dict(torch.load(ckpt, map_location="cpu"))
+        path = folder / f"{arm}.onnx"
+        G.export_grid_onnx(model, arm, feats_dim, path)
+        stamp_onnx(path, provenance_for_dataset(Path(ctx.out["dataset"]), ckpt))
+        onnx_rel[arm] = _rel(ctx, path)
+        ctx.metrics[f"onnx_size_bytes_{arm}"] = path.stat().st_size
+    return {"onnx": onnx_rel}
+
+
+@guarded
+def stage_guard(ctx: Context) -> Dict[str, Any]:
+    """Network-must-decide on the VALIDATION views, before any scored or timed stage. Every arm is
+    checked and written to guard_report.json first; the run is then BLOCKED (INCOMPLETE) if any fails."""
+    import predict_onnx as po
+    lab = _labels(ctx)
+    split = _split(ctx)
+    feats = np.load(ctx.root / ctx.out["features"])
+    val = np.asarray(split["val"], dtype=np.int64)
+    K = int(CFG["offset_count"])
+    report: Dict[str, Any] = {}
+    problems: List[str] = []
+    for arm in (G.ARM_GRID, G.ARM_JOINT):
+        outputs = po.run_onnx(ctx.root / ctx.out["onnx"][arm], {G.INPUT_NAME: feats[val]})
+        if arm == G.ARM_GRID:
+            pred = np.argmax(outputs["class_logits"], axis=1)
+            truth_all, classes = lab.normal, G.NORMALS
+        else:
+            pred = np.argmax(outputs["joint_logits"], axis=1)
+            truth_all, classes = lab.best_index, G.NORMALS * K
+        train = np.asarray(split["train"], dtype=np.int64)
+        most = G.most_common_class(truth_all[train], classes)
+        reasons = G.network_problems(pred, truth_all[val], most, classes=classes,
+                                     share_max=float(CFG["guard_share_max"]))
+        report[arm] = {"val_views": int(len(val)), "distinct_classes": int(np.unique(pred).size),
+                       "top1": float(np.mean(pred == truth_all[val])), "most_common_class": most,
+                       "most_common_top1": float(np.mean(truth_all[val] == most)), "problems": reasons}
+        problems += [f"{arm}: {r}" for r in reasons]
+    path = _out(ctx) / "guard_report.json"
+    path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print(f"  guard: {len(report)} arms on {len(val)} validation views, {len(problems)} problem(s)")
+    if problems:
+        raise Incomplete("BLOCKED: the network decides nothing on the validation views: " + "; ".join(problems))
+    return {"guard_report": _rel(ctx, path)}
+
+
+@guarded
+def stage_predict(ctx: Context) -> Dict[str, Any]:
+    """Held-out (test) views: the ONNX of each arm -> CSV v1; the always-most-common-class ablation -> CSV v1."""
+    import predict_onnx as po
+    lab = _labels(ctx)
+    split = _split(ctx)
+    feats = np.load(ctx.root / ctx.out["features"])
+    test = [int(v) for v in split["test"]]
+    K = int(CFG["offset_count"])
+    folder = _out(ctx)
+    dataset = Path(ctx.out["dataset"])
+    csvs: Dict[str, str] = {}
+    decoders = {G.ARM_GRID: G.decode_grid_rows,
+                G.ARM_JOINT: functools.partial(G.decode_joint_rows, offset_count=K)}
+    for arm, decode in decoders.items():
+        out = folder / f"pred_{arm}.csv"
+        po.predict(ctx.root / ctx.out["onnx"][arm], {G.INPUT_NAME: feats[test]}, test, decode,
+                   mode="root", out=out, eval_dataset=dataset)
+        csvs[arm] = _rel(ctx, out)
+    train = np.asarray(split["train"], dtype=np.int64)
+    cls = G.most_common_class(lab.normal[train])
+    t_const = G.constant_offset(lab.normal[train], lab.t[train], cls)
+    out = folder / f"pred_{G.ARM_CONST}.csv"
+    sha = po.sha256_file(dataset)
+    po.write_predictions_csv(out, "root", G.constant_rows(test, cls, t_const), onnx=Path("none"),
+                             model_sha256="constant-most-common-class", train_sha256=sha, eval_sha256=sha)
+    csvs[G.ARM_CONST] = _rel(ctx, out)
+    return {"predictions": csvs, "constant_class": cls, "constant_t": t_const}
+
+
+@guarded
+def stage_eval(ctx: Context) -> Dict[str, Any]:
+    """nosp_pred_eval (rebuild + trace of each arm's own planes), and the PCA best-offset planes."""
+    import predict_onnx as po
+    exe = fc.REPO / CFG["tool"]
+    lab = _labels(ctx)
+    split = _split(ctx)
+    test = [int(v) for v in split["test"]]
+    folder = _out(ctx)
+    views: Dict[str, str] = {}
+    for arm, rel in ctx.out["predictions"].items():
+        views[arm] = _score(ctx, exe, Path(ctx.out["dataset"]), ctx.root / rel, folder / arm, arm)
+    labp = _labels(ctx, "dataset_pca", F.PCA)
+    if not np.array_equal(lab.records["pose"], labp.records["pose"]):
+        raise Incomplete("the PCA dataset holds different camera poses than the free-oriented dataset; "
+                         "regenerate with the same parameters")
+    if not np.array_equal(lab.records["sahCost"], labp.records["sahCost"]):
+        raise Incomplete("the PCA dataset's SAH costs differ from the free-oriented dataset's")
+    pca_views = [v for v in test if labp.valid[v]]
+    sha = po.sha256_file(Path(ctx.out["dataset_pca"]))
+    pca_csv = folder / "pca_best_offset.csv"
+    po.write_predictions_csv(pca_csv, "root",
+                             [[v, F.PCA.id, int(labp.normal[v]), float(labp.t[v]), 0.0, 0.0] for v in pca_views],
+                             onnx=Path("none"), model_sha256="pca-best-offset-per-view",
+                             train_sha256=sha, eval_sha256=sha)
+    views["pca"] = _score(ctx, exe, Path(ctx.out["dataset_pca"]), pca_csv, folder / "pca", "pca")
+    return {"views": views}
+
+
+@guarded
+def stage_eval_baselines(ctx: Context) -> Dict[str, Any]:
+    """AA-SAH, PCA, the exhaustive oracle, each arm, idea 16's reference, and the latency of the gated arm."""
+    lab = _labels(ctx)
+    split = _split(ctx)
+    test = [int(v) for v in split["test"]]
+    tables = {arm: G.read_views_csv(ctx.root / rel) for arm, rel in ctx.out["views"].items()}
+    common = G.common_views(test, tables.values())
+    if not common:
+        raise Incomplete("no held-out view has a non-degenerate plane in every arm and in PCA")
+    grid, joint, const, pca = (tables[G.ARM_GRID], tables[G.ARM_JOINT], tables[G.ARM_CONST], tables["pca"])
+    costs = {
+        "nosp": np.array([grid[v]["pred_cost"] for v in common]),
+        "aa_sah": np.array([grid[v]["sah_cost_dataset"] for v in common]),
+        "exhaustive": np.array([grid[v]["opt_cost"] for v in common]),
+        "pca": np.array([pca[v]["pred_cost"] for v in common]),
+        G.ARM_JOINT: np.array([joint[v]["pred_cost"] for v in common]),
+        G.ARM_CONST: np.array([const[v]["pred_cost"] for v in common]),
+    }
+    r_aa = G.ratio_table(costs, "aa_sah")
+    r_pca = G.ratio_table(costs, "pca")
+    means = G.regret_summary(costs)
+
+    sample = np.load(ctx.root / ctx.out["features"])[np.asarray(common[:1], dtype=np.int64)][0]
+    lat = _latency_us(ctx.root / ctx.out["onnx"][G.ARM_GRID], sample,
+                      iters=int(CFG["latency_iters"]), warmup=int(CFG["latency_warmup"]))
+
+    reference = None
+    ref_path = fc.REPO / CFG["reference"]["regress_snap_verdict"]
+    if ref_path.is_file():
+        reference = json.loads(ref_path.read_text(encoding="utf-8")).get("key_metrics", {}).get("nosp_vs_aa_ratio")
+
+    ctx.metrics.update(
+        views_scored=len(common), views_test=len(test),
+        mean_cost_aa_sah=round(means["aa_sah"], 3), mean_cost_pca=round(means["pca"], 3),
+        mean_cost_exhaustive=round(means["exhaustive"], 3), mean_cost_nosp=round(means["nosp"], 3),
+        nosp_vs_aa_ratio=round(r_aa["nosp"], 4), nosp_vs_pca_ratio=round(r_pca["nosp"], 4),
+        exhaustive_vs_aa_ratio=round(r_aa["exhaustive"], 4),
+        grid_21x25_vs_aa_ratio=round(r_aa[G.ARM_JOINT], 4),
+        constant_most_common_vs_aa_ratio=round(r_aa[G.ARM_CONST], 4),
+        inference_latency_us=round(lat["mean_us"], 2), inference_latency_p99_us=round(lat["p99_us"], 2))
+
+    lines = [
+        "# Idea 130: view-parameter grid classifier, baselines (bunny, measured)", "",
+        f"{len(common)} of {len(test)} held-out views scored (interleaved split, every cost from nosp_pred_eval).",
+        "",
+        "| Arm | Mean traversal cost | cost / AA-SAH | cost / PCA | role |",
+        "|---|---:|---:|---:|---|",
+        f"| AA-SAH (tool SAH baseline) | {means['aa_sah']:.3f} | 1.0000 | {means['aa_sah'] / means['pca']:.4f} | baseline |",
+        f"| PCA family (best offset per view) | {means['pca']:.3f} | {means['pca'] / means['aa_sah']:.4f} | 1.0000 | baseline |",
+        f"| Exhaustive family-3 search (oracle) | {means['exhaustive']:.3f} | {r_aa['exhaustive']:.4f} | {means['exhaustive'] / means['pca']:.4f} | reported |",
+        f"| **grid_classifier (21-way + per-class offset)** | **{means['nosp']:.3f}** | **{r_aa['nosp']:.4f}** | **{r_pca['nosp']:.4f}** | gated |",
+        f"| grid_21x25 (joint 21 x {CFG['offset_count']} grid) | {means[G.ARM_JOINT]:.3f} | {r_aa[G.ARM_JOINT]:.4f} | {means[G.ARM_JOINT] / means['pca']:.4f} | reported |",
+        f"| always most common class (ablation) | {means[G.ARM_CONST]:.3f} | {r_aa[G.ARM_CONST]:.4f} | {means[G.ARM_CONST] / means['pca']:.4f} | reported |",
+        f"| regress_snap (idea 16, its finished run) | - | {reference if reference is not None else 'not available'} | - | reference |",
+        "",
+        f"- Inference latency of grid_classifier (onnxruntime CPU, batch 1, 1 thread, includes Python overhead): "
+        f"mean **{lat['mean_us']:.2f} us**, p50 {lat['p50_us']:.2f}, p99 {lat['p99_us']:.2f} (target < 100 us).",
+        "- The class is the argmax of the normal head; the reported offset is that class's own head.",
+        "- The view-smoothness term of the gate is not implemented in this classifier; it is reported, not measured.",
+    ]
+    report = _out(ctx) / "baselines_report.md"
+    report.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n" + "\n".join(lines) + "\n")
+    return {"report": _rel(ctx, report), "latency": lat, "regress_snap_reference": reference}
+
+
+def stage_verdict(ctx: Context) -> Dict[str, Any]:
+    """GateSpec decision on the grid_classifier arm."""
+    keys = ("nosp_vs_aa_ratio", "nosp_vs_pca_ratio", "inference_latency_us")
+    row = {"unit": "run", **{k: ctx.metrics.get(k) for k in keys}}
+    if row["nosp_vs_pca_ratio"] is None:
+        raise Incomplete("the PCA baseline was not measured; no gate decision")
+    result = G.GATE_SPEC.evaluate([row])
+    return ctx.decide_gate(
+        result, report=ctx.out.get("report"),
+        note=(f"{G.DECLARED}; nosp_vs_aa={row['nosp_vs_aa_ratio']}, nosp_vs_pca={row['nosp_vs_pca_ratio']}, "
+              f"latency_us={row['inference_latency_us']}; 'view-smoothness regularized' is not implemented "
+              f"in this classifier (reported, not measured)"))
+
+
+# ---------------------------------------------------------------------------
+# Pipeline assembly
+# ---------------------------------------------------------------------------
+
+PARAMS = Params(
+    common=dict(config=CFG, shells=CFG["common"]["shells"], datagen_seed=int(CFG["common"]["datagen_seed"]),
+                split=CFG["common"]["split"]),
+    full=dict(views=int(CFG["full"]["views"]), rays=int(CFG["full"]["rays"]),
+              seeds=list(CFG["full"]["seeds"]), epochs=int(CFG["full"]["epochs"])),
+    quick=dict(views=int(CFG["quick"]["views"]), rays=int(CFG["quick"]["rays"]),
+               seeds=list(CFG["quick"]["seeds"]), epochs=int(CFG["quick"]["epochs"])),
+)
+
+PIPE = Pipeline(
+    IDEA,
+    gate=G.GATE,
+    gate_spec=G.GATE_SPEC,
+    params=PARAMS,
+    stages=[
+        Stage("source", stage_source, "pins of the reused files and the evaluator, read"),
+        S.datagen(families=FAM.name),
+        stage_pca_dataset(),
+        Stage("split", stage_split, "train / val / test (idea 16's interleaved split)"),
+        Stage("geometry_features", stage_geometry_features, "bunny descriptors and the 30-d view features"),
+        Stage("train_grid", stage_train_grid, "grid_classifier and grid_21x25 on the measured labels"),
+        Stage("export_onnx", stage_export_onnx, "ONNX + provenance under _output (not assets/neural)"),
+        Stage("guard", stage_guard, "network-must-decide on the validation views, before any scored step"),
+        Stage("predict", stage_predict, "test views: the ONNX of each arm, and the most-common-class ablation"),
+        Stage("eval", stage_eval, "nosp_pred_eval for every arm and for the PCA planes"),
+        Stage("eval_baselines", stage_eval_baselines, "AA-SAH / PCA / exhaustive / arms + reference + latency"),
+        Stage("verdict", stage_verdict, "GateSpec decision on grid_classifier"),
+    ],
+)
+
+
+if __name__ == "__main__":
+    PIPE.main()

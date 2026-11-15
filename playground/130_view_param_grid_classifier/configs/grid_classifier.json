@@ -1,0 +1,46 @@
+{
+ "_comment": "Idea 130 (PROPOSED 2026-11-15). Plan: .ignore/implementation/plan_view_param_grid_classifier.md (sections 2 to 4). Idea 16's gate is unchanged and marked PROPOSED; the owner confirms it before any run. Every pin below is an EMPTY string until the main session fills it (sha256 of the file as it stands); an empty pin ends the run INCOMPLETE, and a changed file ends it ERROR. The views are idea 16's datagen parameters (same cache key, same interleaved split), so the held-out views are the ones idea 16 scored. [ambigious] [need revision]: the plan says 600 held-out views; the count is whatever that split gives for the full dataset (1000 views). The evaluator pin is tool_sha256.",
+ "gate_status": "PROPOSED",
+ "gate": "NOSP-oriented beats AA-SAH and PCA (pooled cost ratio <= 1.00) on the bunny, with the predicted normal snapped to the 21 family-3 icosphere normals; inference latency < 0.1 ms; and view-smoothness regularized.",
+ "plan": ".ignore/implementation/plan_view_param_grid_classifier.md",
+ "parent_plan": ".ignore/implementation/plan_view_conditioned_parameter_predictor.md",
+ "tool": "build/bin/nosp_pred_eval.exe",
+ "tool_sha256": "",
+ "oriented_bunny": "playground/16_view_conditioned_parameter_predictor/scripts/oriented_bunny.py",
+ "reference": {
+  "regress_snap_verdict": "playground/_output/16_view_conditioned_parameter_predictor/full/verdict.json"
+ },
+ "pins": {
+  "playground/16_view_conditioned_parameter_predictor/scripts/oriented_bunny.py": "",
+  "playground/_output/16_view_conditioned_parameter_predictor/full/verdict.json": ""
+ },
+ "common": {
+  "shells": "0.4,0.6,1,2,4,8",
+  "datagen_seed": 1337,
+  "split": "interleaved"
+ },
+ "full": {
+  "views": 1000,
+  "rays": 64,
+  "seeds": [1337],
+  "epochs": 100
+ },
+ "quick": {
+  "views": 40,
+  "rays": 16,
+  "seeds": [1337],
+  "epochs": 3
+ },
+ "network": {
+  "hidden": 128,
+  "batch": 64,
+  "learning_rate": 0.001,
+  "lambda_cost": 1.0,
+  "lambda_offset": 1.0
+ },
+ "offset_count": 25,
+ "required_eta": 0.85,
+ "guard_share_max": 0.9,
+ "latency_iters": 2000,
+ "latency_warmup": 200
+}

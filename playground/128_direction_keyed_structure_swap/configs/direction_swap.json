@@ -1,0 +1,63 @@
+{
+  "_comment": "PROPOSED 2026-11-15 from .ignore/implementation/plan_direction_keyed_structure_swap.md (idea 128). The gate is idea 71's gate verbatim. The owner confirms before any run. Do not change after the first full run.",
+  "gate_status": "PROPOSED",
+  "gate": "for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: on the held-out unseen directions (cap_holdout), pooled k-means-pick cost / pooled best-single-structure cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1",
+  "upstream": {
+    "idea": "65_structure_bucket_table",
+    "run": "full",
+    "poses": "01_poses/{mesh}_poses.csv",
+    "sidecar": "02_select/{mesh}/structures.nospstruct"
+  },
+  "kmeans_arm": {
+    "idea": "71_structure_kmeans_swap",
+    "run": "full",
+    "scores": "02_score/scores.json"
+  },
+  "table_config": "playground/65_structure_bucket_table/configs/table.json",
+  "swap_config": "playground/71_structure_kmeans_swap/configs/swap.json",
+  "datasets": {
+    "bunny": "bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+    "dragon_res4": "dragon_res4_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+    "dragon_res3": "dragon_res3_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+  },
+  "dataset_dir": "playground/_cache/datasets",
+  "meshes": {
+    "bunny": null,
+    "dragon_res4": {
+      "path": "external/3d/dragon_res4.obj.txt",
+      "sha256": "11a9ab798e58bed0fca93b9f64968fde9fc98961293a8c33762cc8f026456313"
+    },
+    "dragon_res3": {
+      "path": "external/3d/dragon_res3.obj.txt",
+      "sha256": "125311bc4a43e5c7c0ff1693e692727283674d8d06af5a72c11d54507baf9eed"
+    }
+  },
+  "splits": ["interleaved", "cap_holdout"],
+  "gated_split": "cap_holdout",
+  "default_column": "default-sah",
+  "entrants": [
+    "bruteforce",
+    "bvh-index",
+    "tinybvh",
+    "flatbvh-sah",
+    "uniform-grid",
+    "rtree",
+    "pca-oriented"
+  ],
+  "gate_bound": 1.0,
+  "eye_match_tolerance": 1e-5,
+  "shells": "0.4,0.6,1,2,4,8",
+  "directions_per_shell": 1000,
+  "cells_per_side": 4,
+  "_cells_comment": "4 per side = 6 faces x 16 = 96 cells, idea 65's value (its table.json). Fixed here, never tuned on held-out views.",
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 20261108,
+  "ci_level": 0.95,
+  "quick_stride": 5,
+  "quick_bootstrap_resamples": 200,
+  "pins": {
+    "kmeans_scores_sha256": "",
+    "tool_sha256": ""
+  },
+  "_pins_comment": "Filled by the main session after the upstream run exists. tool_sha256 stays empty: this idea builds and calls no tool. Each pin is empty or 64 lowercase hex."
+}

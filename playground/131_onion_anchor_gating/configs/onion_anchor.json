@@ -1,0 +1,123 @@
+{
+ "_comment": "Fixed before any run (PROPOSED 2026-11-15, [ambigious] [need revision]: the owner confirms before any run). Plan: .ignore/implementation/plan_onion_anchor_gating.md sections 1 to 4. Every pin below is an EMPTY string until the main session fills it (sha256 of the file as it stands); an empty pin ends the run INCOMPLETE. Idea 96's finished full run (inputs: rig centres and distances) is read, never re-run. The mesh lists of the three networks and the network answer adapters are [ambigious] [need revision]: the main session confirms them. Seeds marked [ambigious] are not in the plan and are the main session's to confirm: the anchor and probe seeds, the coverage ALPHA, and the path seed.",
+ "gate": "for each of the three networks (idea 56's classifier on its three meshes, idea 100's network on idea 96's 9 merged meshes, idea 106's network on its 9 meshes), on held-out camera paths (8 per mesh, idea 99's orbit paths with idea 126's rotation walk, 240 frames; three speeds, the gate uses the middle one), taking each mesh's worst of 3 seeds: (a) the median over meshes of the pooled per-frame decision time of the onion arm (anchor lookup and envelope test on every frame, plus the network's inference on miss frames, in C++ with a reused ONNX session) over that of running the network on every frame, < 0.5, with the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109) < 0.5; and (b) fidelity: on at least 97 % of frames the served answer equals the every-frame answer (for idea 56: retention rho >= 0.97 of the every-frame split, the report's measure; for masks and lists: at most 0.1 % of cells or pairs differ). A pooled A/A control (two every-frame arms) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE. A PASS where idea 132's bucket arm (no envelope, always served) or the fixed-interval arm is at least as fast at equal fidelity is recorded unearned with the verdict kept. The hit rate (the report's 82 % claim), envelope sizes per shell, fidelity to the oracle and the end-to-end frame effect are reported only.",
+ "declared": "PROPOSED 2026-11-15 from plan_onion_anchor_gating.md section 2 by a coding worker; [ambigious] [need revision]; the owner confirms before any run",
+ "tool": "build-variants/x131/bin/nosp_x131_onion_anchor.exe",
+ "tool_sha256": "",
+ "renderer_required": "RTX 3080",
+ "cpu_required": "AMD Ryzen 9 5900HS",
+ "allow_battery": false,
+ "min_free_gb": 5,
+ "budget_hours": 1.0,
+ "shell_factors": [
+  0.4,
+  0.6,
+  1.0,
+  2.0,
+  4.0,
+  8.0
+ ],
+ "directions": 32,
+ "bins": 16,
+ "alpha": 0.1,
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "quick_seeds": [
+  1337
+ ],
+ "anchor_seed": 20261201,
+ "probe_seed": 20261202,
+ "path_seed": 20261128,
+ "probes_per_anchor": 256,
+ "quick_probes_per_anchor": 64,
+ "probe_max_dist_r0": 0.5,
+ "probe_max_angle_deg": 20.0,
+ "paths": 8,
+ "frames": 240,
+ "quick_paths": 2,
+ "quick_frames": 60,
+ "orbit_step_rad": 0.03,
+ "rotation_step_rad": 0.02,
+ "pitch_max_deg": 60.0,
+ "fidelity_min": 0.97,
+ "mask_differ_max": 0.001,
+ "hit_min": 0.05,
+ "hit_max": 0.995,
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 3,
+ "bootstrap_resamples": 10000,
+ "bootstrap_seed": 20261109,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "networks": {
+  "classifier_56": {
+   "idea": "56_classifier_vs_sah",
+   "state": "playground/_output/56_classifier_vs_sah/full/state.json",
+   "state_sha256": "",
+   "onnx": "",
+   "onnx_sha256": "",
+   "meshes": [
+    "T100k_1",
+    "T250k_1",
+    "T500k_1"
+   ],
+   "fidelity": "split_equal"
+  },
+  "occlusion_100": {
+   "idea": "100_occlusion_node_pruning",
+   "state": "playground/_output/100_occlusion_node_pruning/full/state.json",
+   "state_sha256": "",
+   "onnx": "",
+   "onnx_sha256": "",
+   "meshes": [
+    "T100k_1",
+    "T100k_2",
+    "T100k_3",
+    "T250k_1",
+    "T250k_2",
+    "T250k_3",
+    "T500k_1",
+    "T500k_2",
+    "T500k_3"
+   ],
+   "fidelity": "mask_differ"
+  },
+  "tiled_106": {
+   "idea": "106_tiled_light_lists",
+   "state": "playground/_output/106_tiled_light_lists/full/state.json",
+   "state_sha256": "",
+   "onnx": "",
+   "onnx_sha256": "",
+   "meshes": [
+    "T100k_1",
+    "T100k_2",
+    "T100k_3",
+    "T250k_1",
+    "T250k_2",
+    "T250k_3",
+    "T500k_1",
+    "T500k_2",
+    "T500k_3"
+   ],
+   "fidelity": "list_differ"
+  }
+ },
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "state_sha256": ""
+  },
+  "quick": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+   "state_sha256": ""
+  }
+ },
+ "pins": {
+  "playground/131_onion_anchor_gating/scripts/onion_anchor_core.py": "",
+  "playground/131_onion_anchor_gating/scripts/run_flow.py": ""
+ }
+}

@@ -22,6 +22,7 @@ package "splits" {
   rectangle "62 classifier rejittered rays\n<size:9>PASS</size>" as n62 #2E7D32
   rectangle "66 classifier bucket table\n<size:9>FAIL</size>" as n66 #C62828
   rectangle "69 classifier onion cache\n<size:9>PASS</size>" as n69 #2E7D32
+  rectangle "133 structure bucket onion\n<size:9>not run</size>" as n133 #FFFFFF
 }
 package "predictors" {
   rectangle "8 depth and plane predictor\n<size:9>FAIL</size>" as n8 #C62828
@@ -44,6 +45,7 @@ package "predictors" {
   rectangle "61 hybrid root confirm\n<size:9>PASS</size>" as n61 #2E7D32
   rectangle "67 model tree bucket table\n<size:9>FAIL</size>" as n67 #C62828
   rectangle "68 model tree onion cache\n<size:9>FAIL</size>" as n68 #C62828
+  rectangle "130 view param grid classifier\n<size:9>not run</size>" as n130 #FFFFFF
 }
 package "gradient" {
   rectangle "10 partitioner gradient whole view\n<size:9>FAIL</size>" as n10 #C62828
@@ -79,6 +81,8 @@ package "gradient" {
   rectangle "88 scene type pooled control\n<size:9>FAIL</size>" as n88 #C62828
   rectangle "90 root split wide tree\n<size:9>BLOCKED</size>" as n90 #9E9E9E
   rectangle "92 gpu draw batched\n<size:9>BLOCKED</size>" as n92 #9E9E9E
+  rectangle "128 direction keyed structure swap\n<size:9>not run</size>" as n128 #FFFFFF
+  rectangle "132 bucket answer table\n<size:9>not run</size>" as n132 #FFFFFF
 }
 package "hdc" {
   rectangle "18 axis split model1 hdc\n<size:9>FAIL</size>" as n18 #C62828
@@ -90,6 +94,7 @@ package "hdc" {
   rectangle "24 axis split model1 hdc 3bands ensemble\n<size:9>PASS</size>" as n24 #2E7D32
   rectangle "63 hdc 3bands fresh seeds\n<size:9>FAIL</size>" as n63 #C62828
   rectangle "64 hdc ensemble fresh seeds\n<size:9>FAIL</size>" as n64 #C62828
+  rectangle "129 hdc offset nonparametric\n<size:9>not run</size>" as n129 #FFFFFF
 }
 package "path" {
   rectangle "26 path segment swap scheduler\n<size:9>FAIL</size>" as n26 #C62828
@@ -148,6 +153,8 @@ package "knn" {
   rectangle "32 onion knn prototype solver\n<size:9>FAIL</size>" as n32 #C62828
   rectangle "36 onion kmedoids prototype solver\n<size:9>FAIL</size>" as n36 #C62828
   rectangle "70 onion kmeans fallback\n<size:9>FAIL</size>" as n70 #C62828
+  rectangle "127 onion inference hysteresis\n<size:9>not run</size>" as n127 #FFFFFF
+  rectangle "131 onion anchor gating\n<size:9>not run</size>" as n131 #FFFFFF
 }
 n1 --> n18
 n18 --> n19
@@ -281,4 +288,29 @@ n121 ..> n125
 n121 --> n126
 n123 ..> n126
 n125 ..> n126
+n32 --> n127
+n56 ..> n127
+n100 ..> n127
+n106 ..> n127
+n71 --> n128
+n65 --> n128
+n21 --> n129
+n18 ..> n129
+n23 ..> n129
+n16 --> n130
+n32 --> n131
+n56 ..> n131
+n100 ..> n131
+n106 ..> n131
+n73 --> n132
+n56 ..> n132
+n100 ..> n132
+n71 --> n133
+n14 ..> n133
+n65 ..> n133
+n72 ..> n133
+n73 ..> n133
+n85 ..> n133
+n88 ..> n133
+n131 ..> n133
 @enduml

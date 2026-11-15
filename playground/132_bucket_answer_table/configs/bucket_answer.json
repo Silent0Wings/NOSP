@@ -1,0 +1,29 @@
+{
+  "_comment": "Idea 132, fixed before any run (plan_bucket_answer_table.md sections 2 and 3). The gate is the plan's section 2 text, verbatim, PROPOSED [ambigious] [need revision]: the owner confirms it by multiple choice before any run. Pins stay empty until the main session fills them (sha256 of each file, from sha256sum); the tests accept empty or 64-char hex.",
+  "gate_status": "PROPOSED [ambigious] [need revision]",
+  "gate": "for each of the three networks (idea 56's classifier on its three meshes, idea 100's network on idea 96's 9 merged meshes, idea 106's network on its 9 meshes), on the held-out views those ideas gated on and on held-out camera paths (8 per mesh, 240 frames), taking each mesh's worst of 3 seeds: the task metric of the bucket arm is within 0.5 % of the every-frame network's (idea 56: traversal cost ratio vs SAH; idea 100: pooled GPU draw time vs exact back-face; idea 106: pooled light-list build time vs the exact build), with the upper end of the 95 % bootstrap CI of (bucket / every-frame network) at most 1.005 (10000 resamples, seed 20261109), while the per-frame decision time (lookup) is at most 10 % of the network's inference time. An A/A control on the timed metric must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE. The bucket count and keying are fixed on training views before the run. Fidelity to the every-frame answer per frame, the share of buckets that store a non-constant answer, the oracle-bucket arm (the best answer per bucket chosen on the test views, reported as headroom only) and memory are reported only.",
+  "quantifier_phrase": "for each of the three networks",
+  "criteria": {"ratio_vs_network_max": 1.005, "ci_upper_max": 1.005, "decision_fraction_max": 0.10},
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 20261109,
+  "ci_level": 0.95,
+  "key_mode": "cell_band",
+  "fill_empty": "nearest",
+  "guard": "every unit's table must hold at least two distinct answers before scoring",
+  "pins": {
+    "playground/132_bucket_answer_table/scripts/bucket_answer_core.py": "",
+    "playground/73_direction_distance_table/scripts/table_core.py": "",
+    "playground/65_structure_bucket_table/scripts/table_core.py": "",
+    "playground/_output/56_classifier_vs_sah/full/state.json": "",
+    "playground/_output/100_occlusion_node_pruning/full/state.json": "",
+    "playground/_output/106_tiled_light_lists/full/state.json": ""
+  },
+  "cost_tables": {
+    "idea56": {"root": "playground/_output/56_classifier_vs_sah/full/cost_tables", "meshes": 3},
+    "idea100": {"root": "playground/_output/100_occlusion_node_pruning/full/cost_tables", "meshes": 9},
+    "idea106": {"root": "playground/_output/106_tiled_light_lists/full/cost_tables", "meshes": 9}
+  },
+  "quick_cost_tables": {
+    "idea56": {"root": "playground/_output/56_classifier_vs_sah/full/cost_tables", "meshes": 1}
+  }
+}

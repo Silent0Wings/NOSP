@@ -271,6 +271,7 @@ def train_stage() -> Stage:
             with np.load(ctx.root / ctx.out["data"][mesh]) as z:
                 x, y = z["train_x"], z["train_y"]
             out[mesh] = {}
+            (ctx.stage_dir / mesh).mkdir(parents=True, exist_ok=True)
             for seed in ctx.p["seeds"]:
                 model, losses = Q.train_model(x, y, int(seed), int(CFG["hidden"]), int(CFG["epochs"]), float(CFG["lr"]))
                 path = ctx.stage_dir / mesh / f"model_seed{int(seed)}.npz"
