@@ -85,7 +85,7 @@ tests/test_grid_classifier.py    pure unit tests (no torch, no tool, no GPU)
 
 1. **"Cost-aware cross-entropy weighted by each view's cost vector":** read as the SAH-share weight on the cross-entropy plus the expected measured regret over the per-class cost vector.
 2. **Views:** the same datagen parameters as idea 16, so the same cache and split. The plan's "600 held-out views" is not checked here.
-3. **Guard share limit:** 0.9 (`guard_share_max`).
+3. **Guard (owner 2026-11-15):** reported only, never a stop: one normal can be the best answer from every view of a mesh. The always-most-common-class ablation decides: a PASS it matches is recorded unearned (verdict kept). `guard_share_max` 0.9 only labels the report.
 4. **Idea 16 reference:** read from its `full/verdict.json` key metrics; pinned in the config.
 5. **Catalog wiring (rule 12):** `doc/ideas/catalog.json` is not edited here. The idea needs a catalog entry and lineage graph update before its folder is committed.
 
