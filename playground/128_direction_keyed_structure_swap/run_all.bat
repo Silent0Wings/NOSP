@@ -4,7 +4,7 @@ rem Idea 128 - idea 71's swap with idea 65's direction-cell keying in place of k
 rem   run_all.bat               full run: reads idea 65's recorded per-view costs for the bunny, dragon_res4 and dragon_res3
 rem   run_all.bat --quick       smoke run: wiring only, never a verdict
 rem   run_all.bat --list        list the stages
-rem Gate PROPOSED 2026-11-15 (idea 71's gate, unchanged); the owner confirms before any run.
+rem Gate declared, owner_decisions item 36, 2026-11-15 (idea 71's gate with the direction-cell pick).
 rem Needs idea 65's full outputs and the cached v1000 datasets. No build tool is run by this flow.
 setlocal
 call "%~dp0..\_shared\env.bat"

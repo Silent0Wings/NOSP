@@ -1,7 +1,7 @@
 {
-  "_comment": "PROPOSED 2026-11-15 from .ignore/implementation/plan_direction_keyed_structure_swap.md (idea 128). The gate is idea 71's gate verbatim. The owner confirms before any run. Do not change after the first full run.",
-  "gate_status": "PROPOSED",
-  "gate": "for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: on the held-out unseen directions (cap_holdout), pooled k-means-pick cost / pooled best-single-structure cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1",
+  "_comment": "Declared, owner_decisions item 36, 2026-11-15, from .ignore/implementation/plan_direction_keyed_structure_swap.md (idea 128). The gate is idea 71's gate with the direction-cell pick. Do not change after the first full run.",
+  "gate_status": "declared, owner_decisions item 36, 2026-11-15",
+  "gate": "for every mesh (bunny, dragon_res4, dragon_res3), one value per mesh (the table draws no random numbers): on the held-out unseen directions (cap_holdout), pooled direction-cell pick cost / pooled best-single-structure cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1",
   "upstream": {
     "idea": "65_structure_bucket_table",
     "run": "full",
@@ -56,7 +56,7 @@
   "quick_stride": 5,
   "quick_bootstrap_resamples": 200,
   "pins": {
-    "kmeans_scores_sha256": "",
+    "kmeans_scores_sha256": "d97cc3fce07b9b54f9c1d6c90f9d66389f64933fefcf16b2ca0633e7781cb6a4",
     "tool_sha256": ""
   },
   "_pins_comment": "Filled by the main session after the upstream run exists. tool_sha256 stays empty: this idea builds and calls no tool. Each pin is empty or 64 lowercase hex."

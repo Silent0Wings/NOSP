@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: on the held-out unseen directions (cap_holdout), pooled k-means-pick cost / pooled best-single-structure cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1
+> for every mesh (bunny, dragon_res4, dragon_res3), one value per mesh (the table draws no random numbers): on the held-out unseen directions (cap_holdout), pooled direction-cell pick cost / pooled best-single-structure cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1
 
 Decided by `GateSpec`: **every** `mesh`, minimum 3 unit(s).
 
@@ -21,7 +21,7 @@ Decided by `GateSpec`: **every** `mesh`, minimum 3 unit(s).
 | `ratio_vs_best_single` | `< 1` |
 | `ratio_vs_best_single_ci_upper` | `< 1` |
 
-Baseline: the best single structure: the column with the lowest pooled cost over the same training views; the direction table draws no random numbers, so its one fit is the mesh's row for every seed.
+Baseline: the best single structure: the column with the lowest pooled cost over the same training views; the direction table draws no random numbers, so its one value is the mesh's row.
 
 Note: PROPOSED 2026-11-15, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-15).
 
@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: CODED, NOT RUN.** Planned 2026-11-15 (`.ignore/implementation/plan_direction_keyed_structure_swap.md`). The flow and its tests are written. Nothing has been built, run or verified by a full run. Gate PROPOSED; the owner confirms before any run. Quick runs prove the wiring and are never a result.
+**Status: CODED, NOT RUN.** Planned 2026-11-15 (`.ignore/implementation/plan_direction_keyed_structure_swap.md`). The flow and its tests are written. Nothing has been built, run or verified by a full run. Gate declared, owner_decisions item 36, 2026-11-15. Quick runs prove the wiring and are never a result.
 
 ## Idea
 
@@ -42,11 +42,11 @@ Idea 71 clusters camera positions with k-means and gives each cluster one prebui
 
 This idea is idea 71's flow with idea 65's direction-cell lookup in place of the k-means assignment. The gate is idea 71's, unchanged. The k-means arm is reported from idea 71's recorded scores, not re-run and not gated.
 
-## Gate (PROPOSED: idea 71's gate verbatim)
+## Gate (declared, owner_decisions item 36, 2026-11-15)
 
-> for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: on the held-out unseen directions (cap_holdout), pooled k-means-pick cost / pooled best-single-structure cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1
+> for every mesh (bunny, dragon_res4, dragon_res3), one value per mesh (the table draws no random numbers): on the held-out unseen directions (cap_holdout), pooled direction-cell pick cost / pooled best-single-structure cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1
 
-Wording note: the sentence keeps idea 71's words, including "k-means-pick". The pick in this flow is the direction-cell pick. The direction table draws no random numbers, so its one fit per mesh and split is the value for each of the three "seeds".
+Wording note: this is idea 71's gate with the direction-cell pick named in place of k-means. The direction table draws no random numbers, so it gives one value per mesh, not a worst of three seeds. A table equal to the constant best single gives a ratio of exactly 1 and cannot pass, because the bound is strict.
 
 ## How it works
 
@@ -77,6 +77,7 @@ Quick mode: every 5th direction of each shell and 200 resamples. Wiring only.
 - Costs are counted composites from idea 65's recorded per-view costs, not timed. The dragons are not timed.
 - The per-view ceiling is found by trying every column on the same held-out views. No pick can beat it.
 - Idea 65's pose lists and the cached datasets are paired by row index; the flow checks counts and eye positions (within 1e-5) and refuses otherwise.
+- The direction keying and the 96 cells were picked after the auditor scored this exact table on the same cap_holdout views (claim P). A PASS confirms a known number, not a fresh held-out test.
 - The gate was not decided by any run here.
 
 ## Files

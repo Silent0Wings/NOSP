@@ -122,7 +122,9 @@ def _gate_rows(ratio: float, upper: float, meshes=None):
 
 def test_gate_is_idea_71s_gate_quoted_verbatim_and_names_the_units():
     assert F.GATE_SPEC.quantifier_phrase in F.GATE
-    assert F.GATE.startswith("for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds")
+    assert F.GATE.startswith("for every mesh (bunny, dragon_res4, dragon_res3), one value per mesh")
+    assert "k-means" not in F.GATE and "worst of 3" not in F.GATE
+    assert "direction-cell pick cost" in F.GATE
     assert F.GATE_SPEC.min_units == 3
     assert F.GATE_SPEC.baseline_nested is True
     assert gate_spec.spec_consistency_errors(F.GATE_SPEC.to_dict(), F.GATE) == []
@@ -150,9 +152,9 @@ def test_gate_fails_on_a_nan_row():
     assert F.GATE_SPEC.evaluate(_gate_rows(float("nan"), 0.9), expected=3).verdict == "FAIL"
 
 
-def test_config_gate_is_the_run_flow_gate_and_is_marked_proposed():
+def test_config_gate_is_the_run_flow_gate_and_is_declared_in_owner_decisions():
     assert CFG["gate"] == F.GATE
-    assert CFG["gate_status"] == "PROPOSED"
+    assert CFG["gate_status"] == "declared, owner_decisions item 36, 2026-11-15"
 
 
 def test_config_matches_idea_71_and_idea_65_where_the_plan_keeps_them():
