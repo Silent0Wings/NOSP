@@ -179,7 +179,7 @@ def source_stage() -> Stage:
             raise fc.StepFailed("pinned files changed or are missing: " + "; ".join(bad))
         if unpinned:
             raise Incomplete("the run is not set up: " + "; ".join(unpinned))
-        state_rel = f"{run96['root']}/state.json"
+        state_rel = f"{run['root']}/state.json"  # idea 96's own run (run96 is idea 96's source, idea 95)
         stages = json.loads((fc.REPO / state_rel).read_text(encoding="utf-8"))["stages"]
         missing = [s for s in ("inputs", "check") if s not in stages]
         if missing:

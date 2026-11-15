@@ -4,7 +4,7 @@
 
 **Abstract:** A renderer keeps a texture's mip levels in video memory and streams the rest. A view that needs a mip which is not resident stalls on a synchronous upload. The usual technique, previous-frame feedback (as sampler feedback or virtual textures do), loads the next view's set from the view just drawn, so every change of view can cost a stall. A network that reads the camera path can say which texture mips the next view will need, and those can be uploaded before the view is drawn under the same byte budget.
 
-**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
+**Current status:** **INCOMPLETE** (full run 2026-11-15).
 
 **Integrity check (2026-11-09):** not checked
 
