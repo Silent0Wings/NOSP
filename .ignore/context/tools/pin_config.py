@@ -40,6 +40,8 @@ def walk(node, cfg, out, path=""):
             root = node.get(prefix + "root")
             if isinstance(root, str):
                 target = REPO / root / "state.json"
+        elif key == "sha256" and isinstance(node.get("path"), str):
+            target = REPO / node["path"]  # a {"path": ..., "sha256": ...} entry (models)
         elif (REPO / key).is_file():
             target = REPO / key
         if target is None:

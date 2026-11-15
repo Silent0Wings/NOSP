@@ -731,7 +731,8 @@ int RunToolSelfCheck() {
 
     // The order rule over many rounds: each round is a permutation, no two draws of one arm are adjacent, across rounds too.
     std::mt19937 rng(20261314u);
-    for (const std::vector<int>& keys : { std::vector<int>{ 0, 1 }, std::vector<int>{ 0, 1, 2 }, std::vector<int>{ 7, 7, 8 } }) {
+    for (const std::vector<int>& keys : { std::vector<int>{ 0, 1 }, std::vector<int>{ 0, 1, 2 }, std::vector<int>{ 7, 8, 9 } }) {
+        // Keys are unique arm indices in the run; {7, 7, 8} (an earlier case) is infeasible across rounds by construction.
         const std::size_t n = keys.size();
         int previous = kNoUnit;
         bool allPermutations = true;

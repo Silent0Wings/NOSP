@@ -3,7 +3,7 @@
  "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
  "idea100_nodes": "playground/100_occlusion_node_pruning/scripts/node_core.py",
  "tool": "build-variants/x114/bin/nosp_x114_pick_ray_first_node.exe",
- "tool_sha256": "",
+ "tool_sha256": "8e2e25a8987d562f572c68939c627f8a6f059a7c7f00a1a0e690cfe599f74c58",
  "rays": 512,
  "pixel_seed": 20261114,
  "order_seed": 20261314,
