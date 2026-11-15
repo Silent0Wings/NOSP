@@ -1,0 +1,664 @@
+{
+ "units": {
+  "T100k": {
+   "meshes": [
+    "T100k_3",
+    "T100k_1",
+    "T100k_2"
+   ],
+   "control": {
+    "meshes": 3,
+    "median": 1.0050650344299923,
+    "ci_lower": 0.997671106320733,
+    "ci_upper": 1.010695035460993,
+    "half_width": 0.00651196457012998,
+    "per_mesh": {
+     "T100k_1": 1.006825395422034,
+     "T100k_2": 1.0030084663034025,
+     "T100k_3": 1.0050650344299923
+    },
+    "fails": true
+   },
+   "gate": {
+    "meshes": 3,
+    "median": 2.247283856159143,
+    "ci_lower": 1.5833881716699172,
+    "ci_upper": 2.905849724889176,
+    "half_width": 0.6612307766096295,
+    "per_mesh": {
+     "T100k_1": 2.543998161033358,
+     "T100k_2": 1.5630979215846363,
+     "T100k_3": 2.247283856159143
+    }
+   },
+   "quality": {
+    "median": 0.9832496656523618,
+    "per_mesh": {
+     "T100k_3": 0.9795301269743115,
+     "T100k_1": 0.9832496656523618,
+     "T100k_2": 1.0110138429430882
+    }
+   },
+   "ablations": {
+    "always_refit": {
+     "time": {
+      "meshes": 3,
+      "median": 0.28963809659040485,
+      "ci_lower": 0.2451589138192706,
+      "ci_upper": 0.3312151537186804,
+      "half_width": 0.04302811994970489,
+      "per_mesh": {
+       "T100k_1": 0.2204284438628909,
+       "T100k_2": 0.28963809659040485,
+       "T100k_3": 0.3481560826319816
+      }
+     },
+     "quality_median": 1.047461936220841
+    },
+    "always_rebuild": {
+     "time": {
+      "meshes": 3,
+      "median": 15.59661702845175,
+      "ci_lower": 12.739433884675135,
+      "ci_upper": 17.0525555745701,
+      "half_width": 2.1565608449474825,
+      "per_mesh": {
+       "T100k_1": 9.845473754940013,
+       "T100k_2": 15.59661702845175,
+       "T100k_3": 16.8823259372609
+      }
+     },
+     "quality_median": 0.952070869899763
+    },
+    "interval_8": {
+     "time": {
+      "meshes": 3,
+      "median": 2.262269040308124,
+      "ci_lower": 1.8968173076715358,
+      "ci_upper": 2.543851457435743,
+      "half_width": 0.3235170748821037,
+      "per_mesh": {
+       "T100k_1": 1.4704571777166753,
+       "T100k_2": 2.262269040308124,
+       "T100k_3": 2.5261055853098697
+      }
+     },
+     "quality_median": 0.9850637931303052
+    },
+    "growth_threshold": {
+     "time": {
+      "meshes": 3,
+      "median": 0.5927921052164499,
+      "ci_lower": 0.4969331646543236,
+      "ci_upper": 0.7043562935650857,
+      "half_width": 0.10371156445538104,
+      "per_mesh": {
+       "T100k_1": 0.5102159901686014,
+       "T100k_2": 0.5927921052164499,
+       "T100k_3": 0.8125172149961745
+      }
+     },
+     "quality_median": 1.009333784452536
+    }
+   }
+  },
+  "T250k": {
+   "meshes": [
+    "T250k_3",
+    "T250k_2",
+    "T250k_1"
+   ],
+   "control": {
+    "meshes": 3,
+    "median": 1.0052782970918057,
+    "ci_lower": 1.0011889662571947,
+    "ci_upper": 1.0097371894474796,
+    "half_width": 0.00427411159514246,
+    "per_mesh": {
+     "T250k_1": 1.0046288286397427,
+     "T250k_2": 1.0052782970918057,
+     "T250k_3": 1.0058132302261074
+    },
+    "fails": true
+   },
+   "gate": {
+    "meshes": 3,
+    "median": 2.058571139964662,
+    "ci_lower": 1.7190339949412496,
+    "ci_upper": 2.536874036456562,
+    "half_width": 0.4089200207576561,
+    "per_mesh": {
+     "T250k_1": 1.7743360949363678,
+     "T250k_2": 2.058571139964662,
+     "T250k_3": 2.5540690930486676
+    }
+   },
+   "quality": {
+    "median": 1.01101022013594,
+    "per_mesh": {
+     "T250k_3": 0.9830130345329041,
+     "T250k_2": 1.0335942389454027,
+     "T250k_1": 1.01101022013594
+    }
+   },
+   "ablations": {
+    "always_refit": {
+     "time": {
+      "meshes": 3,
+      "median": 0.20640497604438093,
+      "ci_lower": 0.182576823158559,
+      "ci_upper": 0.23918947025621692,
+      "half_width": 0.028306323548828963,
+      "per_mesh": {
+       "T250k_1": 0.1912993904808366,
+       "T250k_2": 0.22183278123927747,
+       "T250k_3": 0.20640497604438093
+      }
+     },
+     "quality_median": 1.075703962546035
+    },
+    "always_rebuild": {
+     "time": {
+      "meshes": 3,
+      "median": 10.704056207771218,
+      "ci_lower": 9.115613372729262,
+      "ci_upper": 12.31854621619429,
+      "half_width": 1.601466421732514,
+      "per_mesh": {
+       "T250k_1": 9.54058308492142,
+       "T250k_2": 10.704056207771218,
+       "T250k_3": 10.917949062788939
+      }
+     },
+     "quality_median": 0.9459118964966308
+    },
+    "interval_8": {
+     "time": {
+      "meshes": 3,
+      "median": 1.5611349300769939,
+      "ci_lower": 1.3276823719360047,
+      "ci_upper": 1.8037878452386225,
+      "half_width": 0.23805273665130888,
+      "per_mesh": {
+       "T250k_1": 1.3924662410337718,
+       "T250k_2": 1.5611349300769939,
+       "T250k_3": 1.566825250063041
+      }
+     },
+     "quality_median": 0.9874398681196546
+    },
+    "growth_threshold": {
+     "time": {
+      "meshes": 3,
+      "median": 0.49695199186770267,
+      "ci_lower": 0.4368946203432833,
+      "ci_upper": 0.5755742408046167,
+      "half_width": 0.06933981023066671,
+      "per_mesh": {
+       "T250k_1": 0.5781894813272712,
+       "T250k_2": 0.49695199186770267,
+       "T250k_3": 0.3836429351937463
+      }
+     },
+     "quality_median": 1.0257639031613321
+    }
+   }
+  },
+  "T500k": {
+   "meshes": [
+    "T500k_3",
+    "T500k_1",
+    "T500k_2"
+   ],
+   "control": {
+    "meshes": 3,
+    "median": 0.9996198604191708,
+    "ci_lower": 0.9975939482507727,
+    "ci_upper": 1.0032572688289854,
+    "half_width": 0.002831660289106308,
+    "per_mesh": {
+     "T500k_1": 1.0029352297732563,
+     "T500k_2": 0.9991025421557018,
+     "T500k_3": 0.9996198604191708
+    },
+    "fails": false
+   },
+   "gate": {
+    "meshes": 3,
+    "median": 1.846288866919667,
+    "ci_lower": 1.5849068477867463,
+    "ci_upper": 2.3809163975769914,
+    "half_width": 0.39800477489512254,
+    "per_mesh": {
+     "T500k_1": 1.846288866919667,
+     "T500k_2": 2.189651277864496,
+     "T500k_3": 1.8096745523321027
+    }
+   },
+   "quality": {
+    "median": 1.027548311336562,
+    "per_mesh": {
+     "T500k_3": 1.030577194591721,
+     "T500k_1": 1.0046248152632444,
+     "T500k_2": 1.027548311336562
+    }
+   },
+   "ablations": {
+    "always_refit": {
+     "time": {
+      "meshes": 3,
+      "median": 0.20107025544535512,
+      "ci_lower": 0.16925828092067038,
+      "ci_upper": 0.24510193285476353,
+      "half_width": 0.037921825967046574,
+      "per_mesh": {
+       "T500k_1": 0.20107025544535512,
+       "T500k_2": 0.18545976481742404,
+       "T500k_3": 0.218649861998624
+      }
+     },
+     "quality_median": 1.1682789979542823
+    },
+    "always_rebuild": {
+     "time": {
+      "meshes": 3,
+      "median": 9.698135663488216,
+      "ci_lower": 7.912284728601677,
+      "ci_upper": 11.865978823765737,
+      "half_width": 1.9768470475820297,
+      "per_mesh": {
+       "T500k_1": 9.698135663488216,
+       "T500k_2": 8.369853925061257,
+       "T500k_3": 10.055074729552105
+      }
+     },
+     "quality_median": 0.9543152338254802
+    },
+    "interval_8": {
+     "time": {
+      "meshes": 3,
+      "median": 1.4023242019325828,
+      "ci_lower": 1.140389545051556,
+      "ci_upper": 1.7075978436008479,
+      "half_width": 0.28360414927464594,
+      "per_mesh": {
+       "T500k_1": 1.4023242019325828,
+       "T500k_2": 1.2169052290594013,
+       "T500k_3": 1.447993157487545
+      }
+     },
+     "quality_median": 1.0106873298520649
+    },
+    "growth_threshold": {
+     "time": {
+      "meshes": 3,
+      "median": 0.6430245240297222,
+      "ci_lower": 0.5178059238412033,
+      "ci_upper": 0.8611981981612228,
+      "half_width": 0.17169613716000975,
+      "per_mesh": {
+       "T500k_1": 0.6430245240297222,
+       "T500k_2": 0.812683530635625,
+       "T500k_3": 0.6249695486779442
+      }
+     },
+     "quality_median": 1.0355625129620292
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "T100k_3": {
+   "tier": "T100k",
+   "triangles": 86431,
+   "quality_vs_baseline": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "learned_seed1337": 0.9795301269743115,
+    "learned_seed2024": 0.9794519656451053,
+    "learned_seed7": 0.9793829103065739,
+    "always_refit": 0.9826947445393668,
+    "always_rebuild": 0.9729676881343587,
+    "interval_8": 0.9834524264919698,
+    "growth_threshold": 0.9800190338076571
+   },
+   "quality_worst_seed": 0.9795301269743115,
+   "sah_vs_fresh": {
+    "baseline": 1.0277833601439812,
+    "baseline_b": 1.0277833601439812,
+    "learned_seed1337": 1.0067447652639183,
+    "learned_seed2024": 1.0066644323503535,
+    "learned_seed7": 1.0065934584224818,
+    "always_refit": 1.0099973065385015,
+    "always_rebuild": 0.9999999998222523,
+    "interval_8": 1.0107760394416683,
+    "growth_threshold": 1.0072472555718917
+   },
+   "rebuilt_roots_mean": {
+    "baseline": 0.03125,
+    "baseline_b": 0.03125,
+    "learned_seed1337": 2.08984375,
+    "learned_seed2024": 2.1015625,
+    "learned_seed7": 2.1015625,
+    "always_refit": 0.0,
+    "always_rebuild": 1.0,
+    "interval_8": 0.125,
+    "growth_threshold": 0.421875
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "T100k_1": {
+   "tier": "T100k",
+   "triangles": 92507,
+   "quality_vs_baseline": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "learned_seed1337": 0.981606294096114,
+    "learned_seed2024": 0.9832496656523618,
+    "learned_seed7": 0.9814432648582456,
+    "always_refit": 1.0541020096383302,
+    "always_rebuild": 0.9499920590648627,
+    "interval_8": 0.9850637931303052,
+    "growth_threshold": 1.009333784452536
+   },
+   "quality_worst_seed": 0.9832496656523618,
+   "sah_vs_fresh": {
+    "baseline": 1.0526403800051238,
+    "baseline_b": 1.0526403800051238,
+    "learned_seed1337": 1.0332784224327547,
+    "learned_seed2024": 1.035008301692213,
+    "learned_seed7": 1.033106811273853,
+    "always_refit": 1.1095903399898566,
+    "always_rebuild": 1.000000002055887,
+    "interval_8": 1.036917925529973,
+    "growth_threshold": 1.0624654984181272
+   },
+   "rebuilt_roots_mean": {
+    "baseline": 0.0703125,
+    "baseline_b": 0.0703125,
+    "learned_seed1337": 3.109375,
+    "learned_seed2024": 3.24609375,
+    "learned_seed7": 3.09765625,
+    "always_refit": 0.0,
+    "always_rebuild": 1.0,
+    "interval_8": 0.125,
+    "growth_threshold": 0.37109375
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "T100k_2": {
+   "tier": "T100k",
+   "triangles": 120414,
+   "quality_vs_baseline": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "learned_seed1337": 1.0109572921100998,
+    "learned_seed2024": 1.0110138429430882,
+    "learned_seed7": 1.0107894824883248,
+    "always_refit": 1.047461936220841,
+    "always_rebuild": 0.952070869899763,
+    "interval_8": 0.986819627748179,
+    "growth_threshold": 1.0235858931981898
+   },
+   "quality_worst_seed": 1.0110138429430882,
+   "sah_vs_fresh": {
+    "baseline": 1.0503419772217677,
+    "baseline_b": 1.0503419772217677,
+    "learned_seed1337": 1.0618508810816862,
+    "learned_seed2024": 1.0619102787954209,
+    "learned_seed7": 1.0616746235917542,
+    "always_refit": 1.1001932411547393,
+    "always_rebuild": 0.9999999999457654,
+    "interval_8": 1.0364980789702711,
+    "growth_threshold": 1.0751152309180958
+   },
+   "rebuilt_roots_mean": {
+    "baseline": 0.0390625,
+    "baseline_b": 0.0390625,
+    "learned_seed1337": 1.6796875,
+    "learned_seed2024": 1.734375,
+    "learned_seed7": 1.69140625,
+    "always_refit": 0.0,
+    "always_rebuild": 1.0,
+    "interval_8": 0.125,
+    "growth_threshold": 0.3046875
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "T250k_3": {
+   "tier": "T250k",
+   "triangles": 202027,
+   "quality_vs_baseline": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "learned_seed1337": 0.9825563648107283,
+    "learned_seed2024": 0.9830130345329041,
+    "learned_seed7": 0.982917588819889,
+    "always_refit": 1.0651611176581068,
+    "always_rebuild": 0.9459118964966308,
+    "interval_8": 0.9867723999105369,
+    "growth_threshold": 1.019036144985205
+   },
+   "quality_worst_seed": 0.9830130345329041,
+   "sah_vs_fresh": {
+    "baseline": 1.0571740937339762,
+    "baseline_b": 1.0571740937339762,
+    "learned_seed1337": 1.0387331345113318,
+    "learned_seed2024": 1.0392159139110086,
+    "learned_seed7": 1.0391150111758511,
+    "always_refit": 1.1260607392408781,
+    "always_rebuild": 0.9999935519310124,
+    "interval_8": 1.0431902175971226,
+    "growth_threshold": 1.077298613056899
+   },
+   "rebuilt_roots_mean": {
+    "baseline": 0.06640625,
+    "baseline_b": 0.06640625,
+    "learned_seed1337": 2.87890625,
+    "learned_seed2024": 2.87890625,
+    "learned_seed7": 2.83984375,
+    "always_refit": 0.0,
+    "always_rebuild": 1.0,
+    "interval_8": 0.125,
+    "growth_threshold": 0.25
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "T250k_2": {
+   "tier": "T250k",
+   "triangles": 208739,
+   "quality_vs_baseline": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "learned_seed1337": 1.0310362108969,
+    "learned_seed2024": 1.0335942389454027,
+    "learned_seed7": 1.0312303212609886,
+    "always_refit": 1.1113666873941312,
+    "always_rebuild": 0.9521361915095476,
+    "interval_8": 0.9965355524084638,
+    "growth_threshold": 1.050741212633261
+   },
+   "quality_worst_seed": 1.0335942389454027,
+   "sah_vs_fresh": {
+    "baseline": 1.0502699191797205,
+    "baseline_b": 1.0502699191797205,
+    "learned_seed1337": 1.0828663178900524,
+    "learned_seed2024": 1.0855529378018127,
+    "learned_seed7": 1.0830701861664556,
+    "always_refit": 1.1672350009484678,
+    "always_rebuild": 1.0000000009048196,
+    "interval_8": 1.0466313140877554,
+    "growth_threshold": 1.1035618884711365
+   },
+   "rebuilt_roots_mean": {
+    "baseline": 0.06640625,
+    "baseline_b": 0.06640625,
+    "learned_seed1337": 2.8984375,
+    "learned_seed2024": 2.8984375,
+    "learned_seed7": 2.91796875,
+    "always_refit": 0.0,
+    "always_rebuild": 1.0,
+    "interval_8": 0.125,
+    "growth_threshold": 0.359375
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "T250k_1": {
+   "tier": "T250k",
+   "triangles": 210815,
+   "quality_vs_baseline": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "learned_seed1337": 1.0109432623982104,
+    "learned_seed2024": 1.0104284651468676,
+    "learned_seed7": 1.01101022013594,
+    "always_refit": 1.075703962546035,
+    "always_rebuild": 0.9401659766501651,
+    "interval_8": 0.9874398681196546,
+    "growth_threshold": 1.0257639031613321
+   },
+   "quality_worst_seed": 1.01101022013594,
+   "sah_vs_fresh": {
+    "baseline": 1.0636419798392993,
+    "baseline_b": 1.0636419798392993,
+    "learned_seed1337": 1.075281693122433,
+    "learned_seed2024": 1.0747341331547988,
+    "learned_seed7": 1.075352912183157,
+    "always_refit": 1.1441638924434443,
+    "always_rebuild": 1.00000000078173,
+    "interval_8": 1.050282496299046,
+    "growth_threshold": 1.0910455488062067
+   },
+   "rebuilt_roots_mean": {
+    "baseline": 0.078125,
+    "baseline_b": 0.078125,
+    "learned_seed1337": 1.984375,
+    "learned_seed2024": 2.0234375,
+    "learned_seed7": 1.98046875,
+    "always_refit": 0.0,
+    "always_rebuild": 1.0,
+    "interval_8": 0.125,
+    "growth_threshold": 0.359375
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "T500k_3": {
+   "tier": "T500k",
+   "triangles": 402375,
+   "quality_vs_baseline": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "learned_seed1337": 1.030375339614744,
+    "learned_seed2024": 1.030577194591721,
+    "learned_seed7": 1.0293875562787878,
+    "always_refit": 1.146985658965865,
+    "always_rebuild": 0.9543152338254802,
+    "interval_8": 1.0106873298520649,
+    "growth_threshold": 1.0420511866913327
+   },
+   "quality_worst_seed": 1.030577194591721,
+   "sah_vs_fresh": {
+    "baseline": 1.0478717301806084,
+    "baseline_b": 1.0478717301806084,
+    "learned_seed1337": 1.0797011898575337,
+    "learned_seed2024": 1.0799127079815043,
+    "learned_seed7": 1.0786661196242417,
+    "always_refit": 1.2018938469529064,
+    "always_rebuild": 0.9999999552064179,
+    "interval_8": 1.0590706810037027,
+    "growth_threshold": 1.091935979935003
+   },
+   "rebuilt_roots_mean": {
+    "baseline": 0.07421875,
+    "baseline_b": 0.07421875,
+    "learned_seed1337": 2.47265625,
+    "learned_seed2024": 2.47265625,
+    "learned_seed7": 2.4375,
+    "always_refit": 0.0,
+    "always_rebuild": 1.0,
+    "interval_8": 0.125,
+    "growth_threshold": 0.3359375
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "T500k_1": {
+   "tier": "T500k",
+   "triangles": 403068,
+   "quality_vs_baseline": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "learned_seed1337": 1.00446812644484,
+    "learned_seed2024": 1.004189589857844,
+    "learned_seed7": 1.0046248152632444,
+    "always_refit": 1.1682789979542823,
+    "always_rebuild": 0.9430849468862776,
+    "interval_8": 1.0071121398437288,
+    "growth_threshold": 1.0104037790746838
+   },
+   "quality_worst_seed": 1.0046248152632444,
+   "sah_vs_fresh": {
+    "baseline": 1.0603484092464586,
+    "baseline_b": 1.0603484092464586,
+    "learned_seed1337": 1.0650861800145568,
+    "learned_seed2024": 1.0647908341876184,
+    "learned_seed7": 1.0652523247538985,
+    "always_refit": 1.23878277703687,
+    "always_rebuild": 0.9999986232151454,
+    "interval_8": 1.0678897554160949,
+    "growth_threshold": 1.0713800398384512
+   },
+   "rebuilt_roots_mean": {
+    "baseline": 0.078125,
+    "baseline_b": 0.078125,
+    "learned_seed1337": 2.69921875,
+    "learned_seed2024": 2.7109375,
+    "learned_seed7": 2.6875,
+    "always_refit": 0.0,
+    "always_rebuild": 1.0,
+    "interval_8": 0.125,
+    "growth_threshold": 0.3515625
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "T500k_2": {
+   "tier": "T500k",
+   "triangles": 439678,
+   "quality_vs_baseline": {
+    "baseline": 1.0,
+    "baseline_b": 1.0,
+    "learned_seed1337": 1.027548311336562,
+    "learned_seed2024": 1.0246802536587463,
+    "learned_seed7": 1.027347786684007,
+    "always_refit": 1.1687151254152395,
+    "always_rebuild": 0.9544825943408711,
+    "interval_8": 1.0194299800853643,
+    "growth_threshold": 1.0355625129620292
+   },
+   "quality_worst_seed": 1.027548311336562,
+   "sah_vs_fresh": {
+    "baseline": 1.0476880423374775,
+    "baseline_b": 1.0476880423374775,
+    "learned_seed1337": 1.0765500787113835,
+    "learned_seed2024": 1.0735452489776016,
+    "learned_seed7": 1.0763399914307077,
+    "always_refit": 1.2244488617964917,
+    "always_rebuild": 1.000000000710184,
+    "interval_8": 1.0680446001357689,
+    "growth_threshold": 1.084946461923267
+   },
+   "rebuilt_roots_mean": {
+    "baseline": 0.09375,
+    "baseline_b": 0.09375,
+    "learned_seed1337": 2.09375,
+    "learned_seed2024": 2.1328125,
+    "learned_seed7": 2.0859375,
+    "always_refit": 0.0,
+    "always_rebuild": 1.0,
+    "interval_8": 0.125,
+    "growth_threshold": 0.5078125
+   },
+   "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+  }
+ },
+ "guard_reasons": []
+}

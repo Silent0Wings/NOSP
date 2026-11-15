@@ -169,3 +169,5 @@ Tool `nosp_x118_refit_or_rebuild` (standalone C++20, MSVC, no GL, no engine libr
 - S2-4 (A/A reach): timed rounds 50 (was 20) in the configuration and the plan; the A/A limit may still be missed, which is a BLOCKED, not a verdict.
 - S3-5 (the root): the root is a candidate; the plan's limit and the summary's note now say so (depth 4 or less, the root included).
 - S3-6 (README run paths): the README run commands were mangled by an escape; rewritten.
+
+2026-11-15 (main session): growth-threshold ablation arm added (worker); built, pinned; fix inside the idea: the arm count call missed growth_tau. Full run 1 INCOMPLETE on the A/A control (T100k 1.0051, 0.651 %; T250k 1.0053, 0.427 %); reported learned / baseline 1.85-2.25. Re-run with 150 timed rounds from the timing stage.

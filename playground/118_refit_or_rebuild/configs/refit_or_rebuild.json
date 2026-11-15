@@ -41,7 +41,7 @@
   1337
  ],
  "warmup": 5,
- "repeats": 50,
+ "repeats": 150,
  "quick_repeats": 3,
  "order_seed": 20261318,
  "aa_half_width_max": 0.005,

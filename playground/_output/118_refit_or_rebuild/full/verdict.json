@@ -1,0 +1,154 @@
+{
+  "idea": "118_refit_or_rebuild",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "for every size tier of idea 95 (T100k: 80k to 150k triangles, T250k: 200k to 300k, T500k: 400k to 600k), on idea 96's 9 merged meshes, on 8 held-out deterministic moving-object motion paths per mesh (32 frames each: paths 16 to 23 of split_motion_paths, the 12 training and 4 calibration paths excluded), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over paths (each path's frames timed as one block) of the single-thread time of the learned refit-or-rebuild update (refit every node's box, compute each candidate node's refit-ok probability from the live tree, then rebuild the subtrees of the top-most candidate nodes, depth 4 or less, whose probability is below tau) / the same pooled sum of the baseline update (refit every frame, rebuild the whole tree when its SAH sum has grown past 1.2 times its value after the last rebuild) < 1, and the upper end of its 95 % bootstrap CI over whole motion paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1, and the median over the tier's meshes of the learned update's pooled sum over paths and frames of the tree's SAH sum, divided by the baseline's, <= 1. Both updates are timed single-thread by idea 118's tool (build-variants/x118). Per tier, a pooled A/A control (the baseline timed twice, baseline_b / baseline) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the GPU named by nvidia-smi is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. The network must decide: on any mesh and seed where the learned arm never rebuilds, rebuilds the whole tree on every frame, gives the same refit-ok probability to every candidate node on every frame, or matches the baseline's rebuilds and SAH sum on every frame, or where the baseline never rebuilds, the verdict is INCOMPLETE, recorded BLOCKED (degenerate). The constant ablations (always refit, always rebuild, a rebuild of the whole tree every 8 frames) and the SAH sum against a fresh rebuild are reported only.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "median_ratio_vs_baseline_T100k": 2.247283856,
+    "ci_upper_vs_baseline_T100k": 2.905849725,
+    "median_quality_vs_baseline_T100k": 0.983249666,
+    "aa_pooled_ratio_T100k": 1.005065034,
+    "aa_pooled_half_width_T100k": 0.006511965,
+    "median_ratio_vs_baseline_T250k": 2.05857114,
+    "ci_upper_vs_baseline_T250k": 2.536874036,
+    "median_quality_vs_baseline_T250k": 1.01101022,
+    "aa_pooled_ratio_T250k": 1.005278297,
+    "aa_pooled_half_width_T250k": 0.004274112,
+    "median_ratio_vs_baseline_T500k": 1.846288867,
+    "ci_upper_vs_baseline_T500k": 2.380916398,
+    "median_quality_vs_baseline_T500k": 1.027548311,
+    "aa_pooled_ratio_T500k": 0.99961986,
+    "aa_pooled_half_width_T500k": 0.00283166
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": null,
+  "detail": "BLOCKED: T100k: pooled A/A control failed, median 1.0051, half-width 0.651 % (limits 0.25 % from 1, 0.50 %); T250k: pooled A/A control failed, median 1.0053, half-width 0.427 % (limits 0.25 % from 1, 0.50 %)",
+  "finished_utc": "2026-11-15T21:04:44+00:00",
+  "provenance": {
+    "flow_sha256": "c3fdb24ef81a8f341395800644408624001b5124feb39f5cc11e99e78f94510f",
+    "shared_sha256": "e620d4fe681f22424bd3585985d6b551a46b8332a58c10306ae139b395060285",
+    "imported_sha256": {},
+    "git_commit": "4ac38ca90b14592350e013689c177d039f630841",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x118/bin/nosp_x118_refit_or_rebuild.exe",
+        "sha256": "250ce41861549ee5e4f4baca8964ada4557055205323a7693e88637872bb0b76",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x118/bin/nosp_x118_refit_or_rebuild.exe",
+        "sha256": "250ce41861549ee5e4f4baca8964ada4557055205323a7693e88637872bb0b76",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
+        "finished_utc": "2026-11-15T20:20:25+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
+        "finished_utc": "2026-11-15T20:20:25+00:00"
+      },
+      {
+        "name": "tree",
+        "status": "ran",
+        "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
+        "finished_utc": "2026-11-15T20:20:26+00:00"
+      },
+      {
+        "name": "motion",
+        "status": "ran",
+        "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
+        "finished_utc": "2026-11-15T20:20:32+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
+        "finished_utc": "2026-11-15T20:57:22+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
+        "finished_utc": "2026-11-15T21:04:35+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
+        "finished_utc": "2026-11-15T21:04:35+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_baseline",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_baseline",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "median_quality_vs_baseline",
+          "op": "<=",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the usual engine rule for moving trees, timed in the same rounds on the same motion paths: refit every box each frame, rebuild the whole tree when its SAH sum has grown past 1.2 times its value after the last rebuild",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed pooled time ratio (learned update time / baseline update time, a percentile CI from resampling the held-out motion path ids jointly across the tier's meshes, idea 56's draws, 10000, seed 20261109) and its worst-seed pooled SAH-sum ratio (learned / baseline, over paths and frames, a point ratio); the tier's pooled A/A control (baseline_b / baseline) is read before the gate; the network guard and the baseline guard are read before any verdict; the constant ablations and the SAH sum against a fresh rebuild are reported, never gated",
+      "describe": "every tier: median_ratio_vs_baseline < 1 and ci_upper_vs_baseline < 1 and median_quality_vs_baseline <= 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}
