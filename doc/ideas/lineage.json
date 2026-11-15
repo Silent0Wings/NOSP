@@ -1,0 +1,3076 @@
+{
+ "schema": "nosp-idea-lineage/1",
+ "source": "doc/ideas/catalog.json + playground/_output/<id>/full/verdict.json (tools/docs/build_idea_lineage.py)",
+ "rules": {
+  "parent": "first earlier idea named in the one-line description, else in the abstract, else after a lineage word in the plan file's opening 40 lines, else none (root)",
+  "builds_on": "every other earlier idea named in the one-line description or the abstract",
+  "summary": "the catalog's one-line description + the first sentence of the abstract"
+ },
+ "counts": {
+  "ideas": 125,
+  "roots": 51,
+  "variant_edges": 74,
+  "builds_on_edges": 55
+ },
+ "roots": [
+  "01_axis_split_model1",
+  "02_view_depth_shift",
+  "03_camera_frame_split_family",
+  "04_free_oriented_split_family",
+  "05_pca_split_family",
+  "06_multi_level_mixed_family_labels",
+  "07_asymmetric_split_depth",
+  "08_depth_and_plane_predictor",
+  "09_recursive_node_wise_predictor",
+  "10_partitioner_gradient_whole_view",
+  "11_partitioner_gradient_mesh_chunks",
+  "12_partitioner_gradient_frustum_cells",
+  "13_partitioner_gradient_algorithm_depth",
+  "14_per_view_structure_selection",
+  "15_model2_learned_lut",
+  "16_view_conditioned_parameter_predictor",
+  "17_cross_mesh_generalization",
+  "26_path_segment_swap_scheduler",
+  "27_svm_curved_occlusion_split",
+  "28_knn_warm_start_split_search",
+  "29_knn_confidence_gate",
+  "30_knn_active_labelling",
+  "32_onion_knn_prototype_solver",
+  "33_gaussian_splat_view_culling",
+  "34_directional_scene_buckets",
+  "37_per_instance_view_bucket",
+  "44_per_view_selection_top_k_rerank",
+  "45_per_view_selection_temporal_coherence",
+  "51_cost_model_distillation",
+  "55_speed_quality_pareto_policy",
+  "57_bucket_table_vs_sah",
+  "70_onion_kmeans_fallback",
+  "71_structure_kmeans_swap",
+  "72_baseline_panel",
+  "75_root_split_bvh_index",
+  "79_view_culled_imposter_buckets",
+  "102_occlusion_node_lod",
+  "104_occlusion_draw_order",
+  "105_occlusion_streaming_prefetch",
+  "106_tiled_light_lists",
+  "107_clustered_depth_slices",
+  "109_shadow_caster_culling",
+  "110_learned_node_batching",
+  "112_state_sort_order",
+  "113_mip_residency_prefetch",
+  "114_pick_ray_first_node",
+  "116_broadphase_pair_pruning",
+  "117_proximity_query_radius",
+  "118_refit_or_rebuild",
+  "119_reflection_probe_choice",
+  "120_frustum_early_stop"
+ ],
+ "nodes": [
+  {
+   "id": "01_axis_split_model1",
+   "number": 1,
+   "family": "splits",
+   "summary": "Predict one axis-aligned root split from the camera pose. The baseline learned partitioner.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_model1_generalizer.md",
+    "plan_m2_rerun_on_bunny.md"
+   ],
+   "backlog": [
+    "m2-rerun-on-bunny",
+    "model1-multidistance-accuracy-collapse"
+   ],
+   "children": [
+    "18_axis_split_model1_hdc"
+   ]
+  },
+  {
+   "id": "02_view_depth_shift",
+   "number": 2,
+   "family": "splits",
+   "summary": "One camera-facing split plane; the model predicts only its depth. The split plane always faces the camera, so its normal is the view direction and the model predicts a single number: how far the plane sits from the camera.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_view_depth_camera_to_object_slide.md",
+    "plan_fake_data_idea_02.md"
+   ],
+   "backlog": [
+    "view-depth-shift-predictor",
+    "view-depth-camera-to-object-slide"
+   ],
+   "children": []
+  },
+  {
+   "id": "03_camera_frame_split_family",
+   "number": 3,
+   "family": "splits",
+   "summary": "Root planes along the camera's right, up and forward axes. Tests a family of root planes aligned to the camera frame instead of the world: 3 camera axes at 25 offsets each.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_camera_frame_split_family.md",
+    "plan_fake_data_idea_03.md"
+   ],
+   "backlog": [
+    "camera-frame-split-family"
+   ],
+   "children": []
+  },
+  {
+   "id": "04_free_oriented_split_family",
+   "number": 4,
+   "family": "splits",
+   "summary": "Root planes along 21 icosphere normals. Widens the choice of root plane to 21 icosphere-hemisphere normals at 25 offsets each; the three world axes are among the 21.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_fake_data_idea_04.md"
+   ],
+   "backlog": [
+    "free-oriented-split-family"
+   ],
+   "children": []
+  },
+  {
+   "id": "05_pca_split_family",
+   "number": 5,
+   "family": "splits",
+   "summary": "Root planes along the mesh's principal axes. Scores root planes along the mesh's 3 PCA axes at 25 offsets each, under the shared cost metric.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_pca_split_family.md",
+    "plan_fake_data_idea_05.md"
+   ],
+   "backlog": [
+    "pca-split-family"
+   ],
+   "children": []
+  },
+  {
+   "id": "06_multi_level_mixed_family_labels",
+   "number": 6,
+   "family": "splits",
+   "summary": "Depth 1-3 label trees where each node picks across all 5 families. Asks whether choosing a split family per view pays off below the root.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_multi_level_mixed_family_labels.md",
+    "plan_fake_data_idea_06.md"
+   ],
+   "backlog": [
+    "multi-level-mixed-family-labels"
+   ],
+   "children": []
+  },
+  {
+   "id": "07_asymmetric_split_depth",
+   "number": 7,
+   "family": "splits",
+   "summary": "Measure whether near and far sides should be refined to different depths. A measurement experiment with no model training.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_asymmetric_split_depth_experiment.md",
+    "plan_fake_data_idea_07.md"
+   ],
+   "backlog": [
+    "asymmetric-split-depth-experiment"
+   ],
+   "children": []
+  },
+  {
+   "id": "08_depth_and_plane_predictor",
+   "number": 8,
+   "family": "predictors",
+   "summary": "Model 3: predict a depth budget and the plane at every node. Model 3 predicts, per camera view, a symmetric split depth budget from 0 to 3 and the split plane at every node of that budget, instead of one root plane.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_depth_and_plane_predictor.md"
+   ],
+   "backlog": [
+    "depth-and-plane-predictor"
+   ],
+   "children": []
+  },
+  {
+   "id": "09_recursive_node_wise_predictor",
+   "number": 9,
+   "family": "predictors",
+   "summary": "One shared step function applied level by level down the tree. A shared node model applied recursively down the partition tree.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_recursive_node_wise_predictor.md"
+   ],
+   "backlog": [
+    "recursive-node-wise-predictor"
+   ],
+   "children": [
+    "38_recursive_node_wise_with_view_selection",
+    "39_recursive_node_wise_adaptive_depth",
+    "41_recursive_node_wise_with_memory",
+    "42_recursive_node_wise_beam_search",
+    "43_recursive_node_wise_rollback",
+    "47_hybrid_global_local_split",
+    "48_failure_mining_curriculum",
+    "49_mesh_embedding_conditioning",
+    "50_leave_one_mesh_out_protocol",
+    "52_frustum_cell_node_wise",
+    "54_uncertainty_ensemble_vote",
+    "59_recursive_node_wise_confirm",
+    "67_model_tree_bucket_table",
+    "68_model_tree_onion_cache"
+   ]
+  },
+  {
+   "id": "10_partitioner_gradient_whole_view",
+   "number": 10,
+   "family": "gradient",
+   "summary": "Variant A: the cell is the whole view. Variant A of the partitioner gradient.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_partitioner_gradient_whole_view.md",
+    "plan_partitioner_gradient.md"
+   ],
+   "backlog": [
+    "partitioner-gradient-whole-view"
+   ],
+   "children": []
+  },
+  {
+   "id": "11_partitioner_gradient_mesh_chunks",
+   "number": 11,
+   "family": "gradient",
+   "summary": "Variant B: each K x K x K mesh chunk picks its own structure. Variant B of the partitioner gradient.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_partitioner_gradient_mesh_chunks.md",
+    "plan_partitioner_gradient.md"
+   ],
+   "backlog": [
+    "partitioner-gradient-mesh-chunks"
+   ],
+   "children": []
+  },
+  {
+   "id": "12_partitioner_gradient_frustum_cells",
+   "number": 12,
+   "family": "gradient",
+   "summary": "Variant C: screen tiles times view-depth slices. Variant C of the partitioner gradient.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_partitioner_gradient_frustum_cells.md",
+    "plan_partitioner_gradient.md"
+   ],
+   "backlog": [
+    "partitioner-gradient-frustum-cells"
+   ],
+   "children": [
+    "25_partitioner_gradient_frustum_cells_exact_depth"
+   ]
+  },
+  {
+   "id": "13_partitioner_gradient_algorithm_depth",
+   "number": 13,
+   "family": "gradient",
+   "summary": "Phase 2: predict the best (algorithm, build depth) pair. Not implemented. Phase 2 of the partitioner gradient, planned and not implemented.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_partitioner_gradient_algorithm_depth.md",
+    "plan_partitioner_gradient.md"
+   ],
+   "backlog": [
+    "partitioner-gradient-algorithm-depth"
+   ],
+   "children": []
+  },
+  {
+   "id": "14_per_view_structure_selection",
+   "number": 14,
+   "family": "gradient",
+   "summary": "Trace every structure per view and measure how view-dependent the winner is. For every pose, the same ray grid is traced through every partitioning structure with one counted kernel over exported trees: BVH-SAH variants, octree, uniform grid, k-d tree, R-tree, PCA-oriented, the NOSP oracle root and a brute-force oracle.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_per_view_structure_selection.md"
+   ],
+   "backlog": [
+    "per-view-structure-selection"
+   ],
+   "children": [
+    "46_per_view_selection_regret_loss",
+    "65_structure_bucket_table"
+   ]
+  },
+  {
+   "id": "15_model2_learned_lut",
+   "number": 15,
+   "family": "predictors",
+   "summary": "Model 2: memorize a known camera trajectory as a small network. Model 2 acts as a high-capacity lookup table for discrete camera trajectories, in contrast to Model 1's generalization.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_model2_learned_lut.md"
+   ],
+   "backlog": [
+    "model2-learned-lut"
+   ],
+   "children": []
+  },
+  {
+   "id": "16_view_conditioned_parameter_predictor",
+   "number": 16,
+   "family": "predictors",
+   "summary": "Predict oriented split parameters, wrapped around a deterministic builder. A neural proposal network predicts oriented split parameters, and a deterministic C++ partition builder turns them into a valid tree.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_view_conditioned_parameter_predictor.md"
+   ],
+   "backlog": [
+    "view-conditioned-parameter-predictor"
+   ],
+   "children": []
+  },
+  {
+   "id": "17_cross_mesh_generalization",
+   "number": 17,
+   "family": "predictors",
+   "summary": "One model across meshes, conditioned on geometry descriptors. Conditions the partition predictor on invariant geometry descriptors concatenated with the camera viewpoint, so that one model can generalize across meshes.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_cross_mesh_generalization.md"
+   ],
+   "backlog": [
+    "cross-mesh-generalization"
+   ],
+   "children": [
+    "31_knn_cross_mesh_transfer"
+   ]
+  },
+  {
+   "id": "18_axis_split_model1_hdc",
+   "number": 18,
+   "family": "hdc",
+   "summary": "Idea 01 unchanged, on the high_depth_complexity mesh. Runs idea 01's axis-split Model 1 and its M2 gate on the high_depth_complexity mesh instead of the bunny.",
+   "parent": "01_axis_split_model1",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_model1_generalizer.md"
+   ],
+   "backlog": [
+    "baseline-strength-sbvh"
+   ],
+   "children": [
+    "19_axis_split_model1_hdc_lowfreq",
+    "20_axis_split_model1_hdc_4bands"
+   ]
+  },
+  {
+   "id": "19_axis_split_model1_hdc_lowfreq",
+   "number": 19,
+   "family": "hdc",
+   "summary": "Idea 18 with 3 Fourier bands instead of 6. Idea 18 with one change: the pose's Fourier encoding uses 3 bands instead of 6.",
+   "parent": "18_axis_split_model1_hdc",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_model1_generalizer.md"
+   ],
+   "backlog": [
+    "baseline-strength-sbvh"
+   ],
+   "children": [
+    "21_axis_split_model1_hdc_3bands_8seeds"
+   ]
+  },
+  {
+   "id": "20_axis_split_model1_hdc_4bands",
+   "number": 20,
+   "family": "hdc",
+   "summary": "Idea 18 with 4 Fourier bands, between ideas 18 and 19. Idea 18 with one change: the pose's Fourier encoding uses 4 bands, between idea 18's 6 and idea 19's 3.",
+   "parent": "18_axis_split_model1_hdc",
+   "parent_source": "one_line",
+   "builds_on": [
+    "19_axis_split_model1_hdc_lowfreq"
+   ],
+   "status": "FAIL",
+   "plans": [
+    "plan_model1_generalizer.md"
+   ],
+   "backlog": [
+    "baseline-strength-sbvh"
+   ],
+   "children": [
+    "22_axis_split_model1_hdc_4bands_8seeds"
+   ]
+  },
+  {
+   "id": "21_axis_split_model1_hdc_3bands_8seeds",
+   "number": 21,
+   "family": "hdc",
+   "summary": "Idea 19's 3 bands re-run on 8 seeds. Idea 19's 3-band setting re-run with 8 seeds.",
+   "parent": "19_axis_split_model1_hdc_lowfreq",
+   "parent_source": "one_line",
+   "builds_on": [
+    "18_axis_split_model1_hdc",
+    "20_axis_split_model1_hdc_4bands"
+   ],
+   "status": "FAIL",
+   "plans": [
+    "plan_model1_generalizer.md"
+   ],
+   "backlog": [
+    "baseline-strength-sbvh",
+    "model1-3bands-confirmation"
+   ],
+   "children": [
+    "23_axis_split_model1_hdc_3bands_confirm",
+    "24_axis_split_model1_hdc_3bands_ensemble"
+   ]
+  },
+  {
+   "id": "22_axis_split_model1_hdc_4bands_8seeds",
+   "number": 22,
+   "family": "hdc",
+   "summary": "Idea 20's 4 bands re-run on 8 seeds. Idea 20's 4-band setting re-run with 8 seeds, for the same reason as idea 21: with 3 seeds the spread between seeds was as large as the effect of the band count.",
+   "parent": "20_axis_split_model1_hdc_4bands",
+   "parent_source": "one_line",
+   "builds_on": [
+    "21_axis_split_model1_hdc_3bands_8seeds"
+   ],
+   "status": "FAIL",
+   "plans": [
+    "plan_model1_generalizer.md"
+   ],
+   "backlog": [
+    "baseline-strength-sbvh"
+   ],
+   "children": []
+  },
+  {
+   "id": "23_axis_split_model1_hdc_3bands_confirm",
+   "number": 23,
+   "family": "hdc",
+   "summary": "Confirmation of idea 21 on 8 fresh seeds. A confirmation of idea 21 on 8 fresh seeds, declared before the run.",
+   "parent": "21_axis_split_model1_hdc_3bands_8seeds",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_model1_generalizer.md"
+   ],
+   "backlog": [
+    "model1-3bands-confirmation"
+   ],
+   "children": [
+    "63_hdc_3bands_fresh_seeds"
+   ]
+  },
+  {
+   "id": "24_axis_split_model1_hdc_3bands_ensemble",
+   "number": 24,
+   "family": "hdc",
+   "summary": "Seed ensembles of the 3-band model, to average out initialization variance. Four ensembles of 4 models each, trained on 16 fresh seeds with the 3-band configuration.",
+   "parent": "21_axis_split_model1_hdc_3bands_8seeds",
+   "parent_source": "abstract",
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_model1_generalizer.md"
+   ],
+   "backlog": [
+    "model1-hdc-next-step"
+   ],
+   "children": [
+    "64_hdc_ensemble_fresh_seeds"
+   ]
+  },
+  {
+   "id": "25_partitioner_gradient_frustum_cells_exact_depth",
+   "number": 25,
+   "family": "gradient",
+   "summary": "Idea 12 with depth slices fitted to the mesh's exact extent. Idea 12 with one change: depth slices span the mesh's exact vertex-depth extent along the view axis, not its bounding sphere's entry and exit.",
+   "parent": "12_partitioner_gradient_frustum_cells",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_partitioner_gradient_frustum_cells.md",
+    "plan_partitioner_gradient.md"
+   ],
+   "backlog": [
+    "tight-obb-depth-intervals"
+   ],
+   "children": []
+  },
+  {
+   "id": "26_path_segment_swap_scheduler",
+   "number": 26,
+   "family": "path",
+   "summary": "K = 5 cached trees along a path; a network predicts when to swap. The user supplies a camera path.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_path_segment_swap_scheduler.md"
+   ],
+   "backlog": [
+    "path-segment-swap-scheduler"
+   ],
+   "children": [
+    "53_path_segment_swap_with_selector"
+   ]
+  },
+  {
+   "id": "27_svm_curved_occlusion_split",
+   "number": 27,
+   "family": "culling",
+   "summary": "A curved visibility surface instead of a planar near/far cut. A plane cannot follow a concave visibility boundary, such as the bunny's ears and body interleaving in depth.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_svm_curved_occlusion_split.md"
+   ],
+   "backlog": [
+    "svm-curved-occlusion-split"
+   ],
+   "children": []
+  },
+  {
+   "id": "28_knn_warm_start_split_search",
+   "number": 28,
+   "family": "knn",
+   "summary": "kNN variant B: nearby labelled poses narrow the split search. A labelled pose's winning plane is usually shared by its neighbours.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_knn_warm_start_split_search.md"
+   ],
+   "backlog": [
+    "knn-warm-start-split-search"
+   ],
+   "children": []
+  },
+  {
+   "id": "29_knn_confidence_gate",
+   "number": 29,
+   "family": "knn",
+   "summary": "kNN variant C: neighbours decide whether a plane can be trusted. Uses kNN as a validity signal and not as the planner.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_knn_confidence_gate.md"
+   ],
+   "backlog": [
+    "knn-confidence-gate"
+   ],
+   "children": [
+    "40_per_view_selection_with_knn_fallback"
+   ]
+  },
+  {
+   "id": "30_knn_active_labelling",
+   "number": 30,
+   "family": "knn",
+   "summary": "kNN variant D: spend labels only where neighbours disagree. Labelling one pose costs a full 153-candidate sweep, and uniform sampling spends most labels where the answer is already known.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_knn_active_labelling.md"
+   ],
+   "backlog": [
+    "knn-active-labelling"
+   ],
+   "children": []
+  },
+  {
+   "id": "31_knn_cross_mesh_transfer",
+   "number": 31,
+   "family": "knn",
+   "summary": "kNN variant E: borrow winning planes from similar meshes. Borrows labelled poses from geometrically similar meshes with no neural training.",
+   "parent": "17_cross_mesh_generalization",
+   "parent_source": "abstract",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_knn_cross_mesh_transfer.md"
+   ],
+   "backlog": [
+    "knn-cross-mesh-transfer"
+   ],
+   "children": []
+  },
+  {
+   "id": "32_onion_knn_prototype_solver",
+   "number": 32,
+   "family": "knn",
+   "summary": "kNN variant A: a lossless prototype cache in front of ONNX. A plane cache that sits in front of neural inference.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_onion_knn_prototype_solver.md"
+   ],
+   "backlog": [
+    "onion-knn-prototype-solver"
+   ],
+   "children": [
+    "36_onion_kmedoids_prototype_solver"
+   ]
+  },
+  {
+   "id": "33_gaussian_splat_view_culling",
+   "number": 33,
+   "family": "culling",
+   "summary": "Predict a per-view depth cutoff that skips hidden Gaussian splats. A static splat scene is rendered front to back, and many splats behind solid content are processed and then never change the image.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_gaussian_splat_view_culling.md"
+   ],
+   "backlog": [
+    "gaussian-splat-view-culling"
+   ],
+   "children": []
+  },
+  {
+   "id": "34_directional_scene_buckets",
+   "number": 34,
+   "family": "path",
+   "summary": "Six face trees built once at scene start, with no per-frame inference. For each scene, six trees, one per camera face, are built once at scene start.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_directional_scene_buckets.md"
+   ],
+   "backlog": [
+    "directional-scene-buckets"
+   ],
+   "children": [
+    "35_kmeans_bucket_gate"
+   ]
+  },
+  {
+   "id": "35_kmeans_bucket_gate",
+   "number": 35,
+   "family": "path",
+   "summary": "k-means decides per bucket whether idea 34's Model D runs at all. Idea 34 runs Model D for all six face buckets at scene start.",
+   "parent": "34_directional_scene_buckets",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "INCOMPLETE",
+   "plans": [
+    "plan_kmeans_bucket_gate.md"
+   ],
+   "backlog": [
+    "kmeans-bucket-gate"
+   ],
+   "children": []
+  },
+  {
+   "id": "36_onion_kmedoids_prototype_solver",
+   "number": 36,
+   "family": "knn",
+   "summary": "Variant of idea 32: prototypes from k-medoids on measured cost vectors. A variant of idea 32 that replaces lossless condensing with clustering. k-medoids groups training anchors by how much each loses using another's plane, based on measured cost vectors.",
+   "parent": "32_onion_knn_prototype_solver",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_onion_kmedoids_prototype_solver.md"
+   ],
+   "backlog": [
+    "onion-kmedoids-prototype-solver"
+   ],
+   "children": []
+  },
+  {
+   "id": "37_per_instance_view_bucket",
+   "number": 37,
+   "family": "path",
+   "summary": "One shared bucket of 12 view-optimized trees; each instance picks by its own angle. One camera renders many instances of the same mesh, and each instance is seen from a different angle in its own local frame.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_per_instance_view_bucket.md"
+   ],
+   "backlog": [
+    "per-instance-view-bucket"
+   ],
+   "children": [
+    "111_instance_culling"
+   ]
+  },
+  {
+   "id": "38_recursive_node_wise_with_view_selection",
+   "number": 38,
+   "family": "predictors",
+   "summary": "Pick a split family per view, then run the recursive predictor only inside it. Combines idea 09's recursive node model with per-view selection.",
+   "parent": "09_recursive_node_wise_predictor",
+   "parent_source": "abstract",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_recursive_node_wise_with_view_selection.md",
+    "plan_x_series_ideas_38_55.md"
+   ],
+   "backlog": [
+    "recursive-node-wise-with-view-selection"
+   ],
+   "children": []
+  },
+  {
+   "id": "39_recursive_node_wise_adaptive_depth",
+   "number": 39,
+   "family": "predictors",
+   "summary": "Idea 09 plus a learned stop decision at each node, under a node budget. Adds a learned stop criterion to idea 09's recursive predictor.",
+   "parent": "09_recursive_node_wise_predictor",
+   "parent_source": "one_line",
+   "builds_on": [
+    "07_asymmetric_split_depth"
+   ],
+   "status": "FAIL",
+   "plans": [
+    "plan_recursive_node_wise_adaptive_depth.md",
+    "plan_x_series_ideas_38_55.md"
+   ],
+   "backlog": [
+    "recursive-node-wise-adaptive-depth"
+   ],
+   "children": []
+  },
+  {
+   "id": "40_per_view_selection_with_knn_fallback",
+   "number": 40,
+   "family": "gradient",
+   "summary": "A per-view selector that falls back to same-mesh kNN or the global best when unsure. Idea 46's per-view structure selector, gated by idea 29's confidence signals.",
+   "parent": "29_knn_confidence_gate",
+   "parent_source": "abstract",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_per_view_selection_with_knn_fallback.md",
+    "plan_x_series_ideas_38_55.md"
+   ],
+   "backlog": [
+    "per-view-selection-with-knn-fallback"
+   ],
+   "children": []
+  },
+  {
+   "id": "41_recursive_node_wise_with_memory",
+   "number": 41,
+   "family": "predictors",
+   "summary": "Give each node its parent's prediction and a geometric residual as explicit inputs. Tests whether explicit memory helps idea 09's recursive model correct upstream mistakes.",
+   "parent": "09_recursive_node_wise_predictor",
+   "parent_source": "abstract",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_recursive_node_wise_with_memory.md",
+    "plan_x_series_ideas_38_55.md"
+   ],
+   "backlog": [
+    "recursive-node-wise-with-memory"
+   ],
+   "children": []
+  },
+  {
+   "id": "42_recursive_node_wise_beam_search",
+   "number": 42,
+   "family": "predictors",
+   "summary": "Keep the top-k splits per node and keep the full tree with the lowest measured cost. Replaces idea 09's greedy per-node choice with a beam search over full trees.",
+   "parent": "09_recursive_node_wise_predictor",
+   "parent_source": "abstract",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_recursive_node_wise_beam_search.md",
+    "plan_x_series_ideas_38_55.md"
+   ],
+   "backlog": [
+    "recursive-node-wise-beam-search"
+   ],
+   "children": []
+  },
+  {
+   "id": "43_recursive_node_wise_rollback",
+   "number": 43,
+   "family": "predictors",
+   "summary": "Discard a split when it makes the measured whole-view cost worse. Adds rollback to idea 09's trees: when a split makes the measured whole-view cost worse than keeping the parent as a leaf, the split is removed.",
+   "parent": "09_recursive_node_wise_predictor",
+   "parent_source": "abstract",
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_recursive_node_wise_rollback.md",
+    "plan_x_series_ideas_38_55.md"
+   ],
+   "backlog": [
+    "recursive-node-wise-rollback"
+   ],
+   "children": [
+    "60_rollback_vs_sah"
+   ]
+  },
+  {
+   "id": "44_per_view_selection_top_k_rerank",
+   "number": 44,
+   "family": "gradient",
+   "summary": "The selector proposes its top structures; a small real trace picks the winner. Idea 46's selector proposes its top structures for a view, and a small measured trace with few rays picks among them.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_per_view_selection_top_k_rerank.md",
+    "plan_x_series_ideas_38_55.md"
+   ],
+   "backlog": [
+    "per-view-selection-top-k-rerank"
+   ],
+   "children": []
+  },
+  {
+   "id": "45_per_view_selection_temporal_coherence",
+   "number": 45,
+   "family": "gradient",
+   "summary": "Penalize structure switches between frames to cut flicker and rebuild cost. Runs idea 46's selector along scripted camera paths and penalizes switching structures between consecutive frames.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_per_view_selection_temporal_coherence.md",
+    "plan_x_series_ideas_38_55.md"
+   ],
+   "backlog": [
+    "per-view-selection-temporal-coherence"
+   ],
+   "children": []
+  },
+  {
+   "id": "46_per_view_selection_regret_loss",
+   "number": 46,
+   "family": "gradient",
+   "summary": "Build the per-view selector and train it on cost regret, not on accuracy. Builds the per-view structure selector that idea 14 only motivated, from a pose to the cheapest structure, using idea 14's measured per-view costs.",
+   "parent": "14_per_view_structure_selection",
+   "parent_source": "abstract",
+   "builds_on": [
+    "40_per_view_selection_with_knn_fallback",
+    "44_per_view_selection_top_k_rerank",
+    "45_per_view_selection_temporal_coherence"
+   ],
+   "status": "FAIL",
+   "plans": [
+    "plan_per_view_selection_regret_loss.md",
+    "plan_x_series_ideas_38_55.md"
+   ],
+   "backlog": [
+    "per-view-selection-regret-loss"
+   ],
+   "children": []
+  },
+  {
+   "id": "47_hybrid_global_local_split",
+   "number": 47,
+   "family": "predictors",
+   "summary": "One fixed root split for all views, with node-wise prediction below it. Tests whether a fixed split works at the root while view-dependent splits are only needed lower down.",
+   "parent": "09_recursive_node_wise_predictor",
+   "parent_source": "abstract",
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_hybrid_global_local_split.md",
+    "plan_x_series_ideas_38_55.md"
+   ],
+   "backlog": [
+    "hybrid-global-local-split"
+   ],
+   "children": [
+    "61_hybrid_root_confirm"
+   ]
+  },
+  {
+   "id": "48_failure_mining_curriculum",
+   "number": 48,
+   "family": "predictors",
+   "summary": "Reweight training toward the views the model gets most wrong, without leaking test views. Trains idea 09's recursive model with extra weight on the training views it handles worst.",
+   "parent": "09_recursive_node_wise_predictor",
+   "parent_source": "abstract",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_failure_mining_curriculum.md",
+    "plan_x_series_ideas_38_55.md"
+   ],
+   "backlog": [
+    "failure-mining-curriculum"
+   ],
+   "children": []
+  },
+  {
+   "id": "49_mesh_embedding_conditioning",
+   "number": 49,
+   "family": "predictors",
+   "summary": "Add a mesh descriptor to the recursive model, under leave-one-mesh-out. Conditions idea 09's recursive node model on a small mesh descriptor and tests it on meshes it never saw.",
+   "parent": "09_recursive_node_wise_predictor",
+   "parent_source": "abstract",
+   "builds_on": [
+    "17_cross_mesh_generalization"
+   ],
+   "status": "FAIL",
+   "plans": [
+    "plan_mesh_embedding_conditioning.md",
+    "plan_x_series_ideas_38_55.md"
+   ],
+   "backlog": [
+    "mesh-embedding-conditioning"
+   ],
+   "children": []
+  },
+  {
+   "id": "50_leave_one_mesh_out_protocol",
+   "number": 50,
+   "family": "predictors",
+   "summary": "A reusable leave-one-mesh-out harness, first applied to idea 09 unchanged. Builds a reusable leave-one-mesh-out evaluation and applies it first to idea 09's recursive model, unchanged.",
+   "parent": "09_recursive_node_wise_predictor",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_leave_one_mesh_out_protocol.md",
+    "plan_x_series_ideas_38_55.md"
+   ],
+   "backlog": [
+    "leave-one-mesh-out-protocol"
+   ],
+   "children": []
+  },
+  {
+   "id": "51_cost_model_distillation",
+   "number": 51,
+   "family": "gradient",
+   "summary": "A small network that predicts measured cost, used only to rank candidates. Trains a small network to predict the measured traversal cost of a view and a candidate, so candidates can be ranked without building and tracing each one.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_cost_model_distillation.md",
+    "plan_x_series_ideas_38_55.md"
+   ],
+   "backlog": [
+    "cost-model-distillation"
+   ],
+   "children": [
+    "56_classifier_vs_sah"
+   ]
+  },
+  {
+   "id": "52_frustum_cell_node_wise",
+   "number": 52,
+   "family": "gradient",
+   "summary": "Let each frustum cell choose its own split depth, if overhead leaves any room. Applies idea 09's recursion to the frustum cells of ideas 12 and 25, so each cell can choose its own split depth.",
+   "parent": "09_recursive_node_wise_predictor",
+   "parent_source": "abstract",
+   "builds_on": [
+    "12_partitioner_gradient_frustum_cells",
+    "25_partitioner_gradient_frustum_cells_exact_depth"
+   ],
+   "status": "FAIL",
+   "plans": [
+    "plan_frustum_cell_node_wise.md",
+    "plan_x_series_ideas_38_55.md"
+   ],
+   "backlog": [
+    "frustum-cell-node-wise"
+   ],
+   "children": []
+  },
+  {
+   "id": "53_path_segment_swap_with_selector",
+   "number": 53,
+   "family": "path",
+   "summary": "Idea 26's cached trees, with a per-view selector deciding when a swap pays off. Pairs idea 26's cached path trees with a per-view selector.",
+   "parent": "26_path_segment_swap_scheduler",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_path_segment_swap_with_selector.md",
+    "plan_x_series_ideas_38_55.md"
+   ],
+   "backlog": [
+    "path-segment-swap-with-selector"
+   ],
+   "children": []
+  },
+  {
+   "id": "54_uncertainty_ensemble_vote",
+   "number": 54,
+   "family": "predictors",
+   "summary": "Small node-level ensembles vote on each split; disagreement calls an exact sweep. Runs several small copies of idea 09's recursive model, and at each node takes the majority axis and the mean offset of the agreeing members.",
+   "parent": "09_recursive_node_wise_predictor",
+   "parent_source": "abstract",
+   "builds_on": [
+    "24_axis_split_model1_hdc_3bands_ensemble"
+   ],
+   "status": "FAIL",
+   "plans": [
+    "plan_uncertainty_ensemble_vote.md",
+    "plan_x_series_ideas_38_55.md"
+   ],
+   "backlog": [
+    "uncertainty-ensemble-vote"
+   ],
+   "children": []
+  },
+  {
+   "id": "55_speed_quality_pareto_policy",
+   "number": 55,
+   "family": "gradient",
+   "summary": "Keep a build-versus-traversal Pareto set per view and pick by a runtime budget. Measures build time and traversal cost for each structure and keeps, per view, the structures that are not beaten on both.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_speed_quality_pareto_policy.md",
+    "plan_x_series_ideas_38_55.md"
+   ],
+   "backlog": [
+    "speed-quality-pareto-policy"
+   ],
+   "children": []
+  },
+  {
+   "id": "56_classifier_vs_sah",
+   "number": 56,
+   "family": "splits",
+   "summary": "Test idea 51's plain classifier directly against SAH on unseen directions. Idea 51's gate tested a surrogate, so nothing decided the plain classifier it reported as a control.",
+   "parent": "51_cost_model_distillation",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_classifier_vs_sah.md"
+   ],
+   "backlog": [
+    "classifier-vs-sah-idea"
+   ],
+   "children": [
+    "58_classifier_wall_clock",
+    "62_classifier_rejittered_rays",
+    "66_classifier_bucket_table",
+    "69_classifier_onion_cache",
+    "74_averaged_soft_classifier"
+   ]
+  },
+  {
+   "id": "57_bucket_table_vs_sah",
+   "number": 57,
+   "family": "path",
+   "summary": "The bunny bucket-table lead, rerun untuned on three meshes it never saw and gated against SAH and the best single tree. The bucket-table lead caches a few axis-plane trees and switches between them by camera direction, with no inference and no rebuild.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_bucket_table_vs_sah.md"
+   ],
+   "backlog": [
+    "bucket-table-vs-sah-idea",
+    "cached-partition-buckets"
+   ],
+   "children": [
+    "73_direction_distance_table"
+   ]
+  },
+  {
+   "id": "58_classifier_wall_clock",
+   "number": 58,
+   "family": "splits",
+   "summary": "Time idea 56's classifier trees, SAH and the best constant tree in wall-clock traversal, not the proxy. Idea 56's classifier beat SAH and the best constant cell on the proxy cost, by 0.2-0.5 %, on directions it never trained on.",
+   "parent": "56_classifier_vs_sah",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_classifier_wall_clock.md"
+   ],
+   "backlog": [
+    "classifier-wall-clock-idea",
+    "classifier-vs-sah-idea"
+   ],
+   "children": []
+  },
+  {
+   "id": "59_recursive_node_wise_confirm",
+   "number": 59,
+   "family": "predictors",
+   "summary": "Idea 09 re-run with 1024 views and 256 held out, the same gate. A confirmation of idea 09, built after the 2026-11-07 review of the passing ideas.",
+   "parent": "09_recursive_node_wise_predictor",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_passing_ideas_confirmations.md"
+   ],
+   "backlog": [
+    "passing-ideas-review"
+   ],
+   "children": []
+  },
+  {
+   "id": "60_rollback_vs_sah",
+   "number": 60,
+   "family": "predictors",
+   "summary": "Idea 43's learned rollback, gated against SAH instead of its own no-rollback tree. A confirmation of idea 43, built after the 2026-11-07 review of the passing ideas.",
+   "parent": "43_recursive_node_wise_rollback",
+   "parent_source": "one_line",
+   "builds_on": [
+    "09_recursive_node_wise_predictor"
+   ],
+   "status": "FAIL",
+   "plans": [
+    "plan_passing_ideas_confirmations.md"
+   ],
+   "backlog": [
+    "passing-ideas-review"
+   ],
+   "children": []
+  },
+  {
+   "id": "61_hybrid_root_confirm",
+   "number": 61,
+   "family": "predictors",
+   "summary": "Idea 47 re-run with 256 held-out views and a 120-epoch control, the same gate. A confirmation of idea 47, built after the 2026-11-07 review of the passing ideas.",
+   "parent": "47_hybrid_global_local_split",
+   "parent_source": "one_line",
+   "builds_on": [
+    "09_recursive_node_wise_predictor"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_passing_ideas_confirmations.md"
+   ],
+   "backlog": [
+    "passing-ideas-review"
+   ],
+   "children": []
+  },
+  {
+   "id": "62_classifier_rejittered_rays",
+   "number": 62,
+   "family": "splits",
+   "summary": "Idea 56's classifier picks, counted on ray grids that no label was computed on. A confirmation of idea 56, built after the 2026-11-07 review of the passing ideas.",
+   "parent": "56_classifier_vs_sah",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_passing_ideas_confirmations.md"
+   ],
+   "backlog": [
+    "passing-ideas-review"
+   ],
+   "children": []
+  },
+  {
+   "id": "63_hdc_3bands_fresh_seeds",
+   "number": 63,
+   "family": "hdc",
+   "summary": "Idea 23 re-run on 8 more fresh seeds, the same gate. A confirmation of idea 23, built after the 2026-11-07 review of the passing ideas.",
+   "parent": "23_axis_split_model1_hdc_3bands_confirm",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_passing_ideas_confirmations.md"
+   ],
+   "backlog": [
+    "passing-ideas-review"
+   ],
+   "children": []
+  },
+  {
+   "id": "64_hdc_ensemble_fresh_seeds",
+   "number": 64,
+   "family": "hdc",
+   "summary": "Idea 24's seed ensembles re-run as 8 fresh ensembles, the same gate. A confirmation of idea 24, built after the 2026-11-07 review of the passing ideas.",
+   "parent": "24_axis_split_model1_hdc_3bands_ensemble",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_passing_ideas_confirmations.md"
+   ],
+   "backlog": [
+    "passing-ideas-review"
+   ],
+   "children": []
+  },
+  {
+   "id": "65_structure_bucket_table",
+   "number": 65,
+   "family": "gradient",
+   "summary": "A table of view directions picks a whole structure per view, merging ideas 14 and 57, on the bunny and two dragons. Idea 14 showed that picking the cheapest structure per view is worth up to 5.7 percent on the bunny, as a ceiling found by trying everything, and models that tried to reach it failed.",
+   "parent": "14_per_view_structure_selection",
+   "parent_source": "one_line",
+   "builds_on": [
+    "57_bucket_table_vs_sah"
+   ],
+   "status": "FAIL",
+   "plans": [
+    "plan_structure_bucket_table.md"
+   ],
+   "backlog": [
+    "structure-bucket-table-idea"
+   ],
+   "children": []
+  },
+  {
+   "id": "66_classifier_bucket_table",
+   "number": 66,
+   "family": "splits",
+   "summary": "Store idea 56's classifier picks in a table of view directions, so no model runs at view time. Idea 56's classifier beat SAH by 0.2 to 0.5 percent on unseen directions, but idea 58 found its inference and rebuild costs erase that in real time.",
+   "parent": "56_classifier_vs_sah",
+   "parent_source": "one_line",
+   "builds_on": [
+    "58_classifier_wall_clock"
+   ],
+   "status": "FAIL",
+   "plans": [
+    "plan_merge_ideas_66_70.md"
+   ],
+   "backlog": [
+    "merge-classifier-bucket-table-idea"
+   ],
+   "children": []
+  },
+  {
+   "id": "67_model_tree_bucket_table",
+   "number": 67,
+   "family": "predictors",
+   "summary": "Store idea 09's model-built trees in a table of view directions, removing per-view inference. Idea 09 predicts a depth-2 tree per view, at the cost of running the model every view.",
+   "parent": "09_recursive_node_wise_predictor",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_merge_ideas_66_70.md"
+   ],
+   "backlog": [
+    "merge-model-tree-bucket-table-idea"
+   ],
+   "children": []
+  },
+  {
+   "id": "68_model_tree_onion_cache",
+   "number": 68,
+   "family": "predictors",
+   "summary": "A nearest-neighbour cache in front of idea 09's model reuses a stored tree on a confident hit. An onion cache stores idea 09's depth-2 trees for training views.",
+   "parent": "09_recursive_node_wise_predictor",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_merge_ideas_66_70.md"
+   ],
+   "backlog": [
+    "merge-model-tree-onion-idea"
+   ],
+   "children": []
+  },
+  {
+   "id": "69_classifier_onion_cache",
+   "number": 69,
+   "family": "splits",
+   "summary": "A nearest-neighbour cache in front of idea 56's classifier reuses a stored pick on a confident hit. A cache stores idea 56's classifier picks for training views, and a held-out view reuses a pick when its five nearest stored views agree and are close enough, and runs the classifier otherwise.",
+   "parent": "56_classifier_vs_sah",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_merge_ideas_66_70.md"
+   ],
+   "backlog": [
+    "merge-classifier-onion-idea"
+   ],
+   "children": []
+  },
+  {
+   "id": "70_onion_kmeans_fallback",
+   "number": 70,
+   "family": "knn",
+   "summary": "Reuse the nearest stored plane on confident views and a k-means cluster's plane otherwise, with no model. The owner's idea: the onion answers where it is confident, and k-means, not a neural network, answers everywhere else, so no inference runs.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_merge_ideas_66_70.md"
+   ],
+   "backlog": [
+    "onion-kmeans-fallback-idea"
+   ],
+   "children": [
+    "76_fair_knn_lookup"
+   ]
+  },
+  {
+   "id": "71_structure_kmeans_swap",
+   "number": 71,
+   "family": "gradient",
+   "summary": "K-means on camera position picks one of several prebuilt structures per view, then swaps, with no model. Eight structures are prebuilt once: the default SAH tree and seven others.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_merge_ideas_66_70.md"
+   ],
+   "backlog": [
+    "structure-kmeans-swap-idea"
+   ],
+   "children": []
+  },
+  {
+   "id": "72_baseline_panel",
+   "number": 72,
+   "family": "gradient",
+   "summary": "Measures a panel of partitioners, LBVH included, on ten varied meshes on the same views and rays. Most ideas ran on the bunny against one SAH, and the audit found one of the SAH baselines weak.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_baseline_panel.md"
+   ],
+   "backlog": [
+    "mesh-and-baseline-diversity"
+   ],
+   "children": [
+    "86_wide_bvh_cpu"
+   ]
+  },
+  {
+   "id": "73_direction_distance_table",
+   "number": 73,
+   "family": "gradient",
+   "summary": "A camera table keyed by direction and distance band, chosen by pooled cost, with no model. Idea 57's table ignored camera distance and resolved ties between shells by floating-point rounding.",
+   "parent": "57_bucket_table_vs_sah",
+   "parent_source": "abstract",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_enhance_top_ideas.md"
+   ],
+   "backlog": [
+    "enhance-top-ideas"
+   ],
+   "children": []
+  },
+  {
+   "id": "74_averaged_soft_classifier",
+   "number": 74,
+   "family": "gradient",
+   "summary": "Idea 56's classifier retrained on costs averaged over ray grids, with soft targets and a fallback to the best fixed plane. The audit found that the best-plane label is mostly ray-sampling noise and that the classifier extrapolates badly on unseen directions.",
+   "parent": "56_classifier_vs_sah",
+   "parent_source": "one_line",
+   "builds_on": [
+    "69_classifier_onion_cache"
+   ],
+   "status": "FAIL",
+   "plans": [
+    "plan_enhance_top_ideas.md"
+   ],
+   "backlog": [
+    "enhance-top-ideas"
+   ],
+   "children": []
+  },
+  {
+   "id": "75_root_split_bvh_index",
+   "number": 75,
+   "family": "gradient",
+   "summary": "A root split chosen per view, with bvh-index subtrees below it, counted on all 153 planes. Our root-split gains were measured against a SAH tree that bvh-index already beats on most meshes.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_enhance_top_ideas.md"
+   ],
+   "backlog": [
+    "enhance-top-ideas"
+   ],
+   "children": [
+    "77_root_bvh_timing",
+    "78_root_bvh_wider_meshes",
+    "80_root_bvh_retime",
+    "81_root_bvh_time_wider",
+    "83_root_bvh_tree_library",
+    "84_root_bvh_low_ray_twins",
+    "85_root_bvh_scene_type",
+    "90_root_split_wide_tree"
+   ]
+  },
+  {
+   "id": "76_fair_knn_lookup",
+   "number": 76,
+   "family": "gradient",
+   "summary": "A nearest-neighbour lookup over measured cost vectors, compared directly with the classifier, with no model. Idea 70's lookup voted over noisy winners and used a hit rule calibrated on the wrong distances.",
+   "parent": "70_onion_kmeans_fallback",
+   "parent_source": "abstract",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_enhance_top_ideas.md"
+   ],
+   "backlog": [
+    "enhance-top-ideas"
+   ],
+   "children": []
+  },
+  {
+   "id": "77_root_bvh_timing",
+   "number": 77,
+   "family": "gradient",
+   "summary": "Measured traversal time of idea 75's root split over bvh-index, against the default SAH and plain bvh-index. Idea 75 passed on counted cost, and a counted gain can vanish in real time.",
+   "parent": "75_root_split_bvh_index",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_root_bvh_timing.md"
+   ],
+   "backlog": [
+    "time-root-bvh-idea"
+   ],
+   "children": []
+  },
+  {
+   "id": "78_root_bvh_wider_meshes",
+   "number": 78,
+   "family": "gradient",
+   "summary": "Idea 75's recipe re-tested on 24 Objaverse meshes and one uneven-detail scene, under the stricter win bar. Idea 75 passed on nine meshes.",
+   "parent": "75_root_split_bvh_index",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_root_bvh_wider_meshes.md"
+   ],
+   "backlog": [
+    "wider-mesh-root-bvh-idea"
+   ],
+   "children": []
+  },
+  {
+   "id": "79_view_culled_imposter_buckets",
+   "number": 79,
+   "family": "culling",
+   "summary": "Prebuilt partitions that leave out what a ball of far camera positions cannot see, swapped as the camera moves, with a network choosing what to remove. A camera far from a mesh sees about one side of it.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "INCOMPLETE",
+   "plans": [
+    "plan_view_culled_imposter_buckets.md"
+   ],
+   "backlog": [
+    "view-culled-imposter-buckets"
+   ],
+   "children": [
+    "87_gpu_draw_culled_buckets",
+    "89_view_culled_closed_meshes",
+    "99_occlusion_live_onion_cache",
+    "100_occlusion_node_pruning"
+   ]
+  },
+  {
+   "id": "80_root_bvh_retime",
+   "number": 80,
+   "family": "gradient",
+   "summary": "Idea 75's traversal time measured again, with every arm on its own tree copy and a clean A/A control. Idea 77 timed idea 75's per-view root split and passed, but its self-against-self control read about 1 % away from 1, more than one mesh's margin.",
+   "parent": "75_root_split_bvh_index",
+   "parent_source": "one_line",
+   "builds_on": [
+    "77_root_bvh_timing"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_root_bvh_retime.md"
+   ],
+   "backlog": [
+    "retime-root-bvh-clean"
+   ],
+   "children": [
+    "82_root_bvh_time_robust"
+   ]
+  },
+  {
+   "id": "81_root_bvh_time_wider",
+   "number": 81,
+   "family": "gradient",
+   "summary": "Idea 75's traversal time on 26 more meshes where counted cost predicted a gain. Ideas 77 and 80 timed four meshes.",
+   "parent": "75_root_split_bvh_index",
+   "parent_source": "one_line",
+   "builds_on": [
+    "77_root_bvh_timing",
+    "80_root_bvh_retime",
+    "78_root_bvh_wider_meshes"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_root_bvh_timing_sweep.md"
+   ],
+   "backlog": [
+    "root-bvh-practical"
+   ],
+   "children": []
+  },
+  {
+   "id": "82_root_bvh_time_robust",
+   "number": 82,
+   "family": "gradient",
+   "summary": "Idea 80's timing repeated under other arm-order seeds and ray densities. Idea 80 timed four meshes with one arm-order seed at 64 rays per side.",
+   "parent": "80_root_bvh_retime",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_root_bvh_timing_sweep.md"
+   ],
+   "backlog": [
+    "root-bvh-practical"
+   ],
+   "children": []
+  },
+  {
+   "id": "83_root_bvh_tree_library",
+   "number": 83,
+   "family": "gradient",
+   "summary": "Idea 75's per-view pick from a library of 8 trees per mesh in place of 153, in time. Idea 75 picks one of 153 prebuilt trees per view, which costs 17-564 MB per mesh.",
+   "parent": "75_root_split_bvh_index",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_root_bvh_tree_library.md"
+   ],
+   "backlog": [
+    "root-bvh-practical"
+   ],
+   "children": []
+  },
+  {
+   "id": "84_root_bvh_low_ray_twins",
+   "number": 84,
+   "family": "gradient",
+   "summary": "Idea 75's pick at 32 rays per side with every tree timed as two copies, to explain idea 82's failures. Idea 82 lost idea 75's gain against the default SAH at 32 rays per side on three single-object meshes, although counted cost still shows it.",
+   "parent": "75_root_split_bvh_index",
+   "parent_source": "one_line",
+   "builds_on": [
+    "82_root_bvh_time_robust"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_root_bvh_low_ray_twins.md"
+   ],
+   "backlog": [
+    "root-bvh-practical"
+   ],
+   "children": []
+  },
+  {
+   "id": "85_root_bvh_scene_type",
+   "number": 85,
+   "family": "gradient",
+   "summary": "Whether architecture, clutter and interior scenes gain more from idea 75's pick than single objects, on 48 new meshes. Idea 81 suggests scenes gain most from idea 75's pick, but on 3-4 meshes per type, chosen because counted cost predicted a gain.",
+   "parent": "75_root_split_bvh_index",
+   "parent_source": "one_line",
+   "builds_on": [
+    "81_root_bvh_time_wider"
+   ],
+   "status": "BLOCKED",
+   "plans": [
+    "plan_root_bvh_scene_type.md"
+   ],
+   "backlog": [
+    "root-bvh-practical"
+   ],
+   "children": [
+    "88_scene_type_pooled_control"
+   ]
+  },
+  {
+   "id": "86_wide_bvh_cpu",
+   "number": 86,
+   "family": "gradient",
+   "summary": "tinybvh's 8-wide CPU BVH against the default SAH tree in single-thread traversal time, on idea 72's nine meshes. Every root-split result gains a few percent; others report wide, compressed BVHs at about 2 x on the GPU.",
+   "parent": "72_baseline_panel",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_wide_bvh_cpu.md"
+   ],
+   "backlog": [
+    "compressed-wide-bvh"
+   ],
+   "children": []
+  },
+  {
+   "id": "87_gpu_draw_culled_buckets",
+   "number": 87,
+   "family": "gradient",
+   "summary": "GPU draw time of idea 79's view-culled kept meshes on the RTX 3080, network arm against the back-face arm. Idea 79 builds culling into the partition and measures it in ray cost.",
+   "parent": "79_view_culled_imposter_buckets",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "BLOCKED",
+   "plans": [
+    "plan_gpu_draw_culled_buckets.md"
+   ],
+   "backlog": [
+    "gpu-draw-culled-buckets"
+   ],
+   "children": [
+    "92_gpu_draw_batched"
+   ]
+  },
+  {
+   "id": "88_scene_type_pooled_control",
+   "number": 88,
+   "family": "gradient",
+   "summary": "Idea 85's scene-type question on its recorded picks, re-timed, with one A/A control per type instead of 48 per-mesh controls. Idea 85 ended INCOMPLETE four times because, with 48 per-mesh A/A controls, a few failed by chance in every timing, on different meshes.",
+   "parent": "85_root_bvh_scene_type",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_scene_type_pooled_control.md"
+   ],
+   "backlog": [
+    "scene-type-pooled-control"
+   ],
+   "children": []
+  },
+  {
+   "id": "89_view_culled_closed_meshes",
+   "number": 89,
+   "family": "culling",
+   "summary": "Idea 79's view-culled buckets on every closed mesh already on disk, so the network arm finally meets exact back-face culling. Idea 79 ended INCOMPLETE because only 3 of idea 72's 9 meshes are closed enough.",
+   "parent": "79_view_culled_imposter_buckets",
+   "parent_source": "one_line",
+   "builds_on": [
+    "72_baseline_panel",
+    "78_root_bvh_wider_meshes",
+    "85_root_bvh_scene_type"
+   ],
+   "status": "FAIL",
+   "plans": [
+    "plan_view_culled_closed_meshes.md"
+   ],
+   "backlog": [
+    "view-culled-closed-meshes"
+   ],
+   "children": [
+    "91_culled_buckets_wide_tree"
+   ]
+  },
+  {
+   "id": "90_root_split_wide_tree",
+   "number": 90,
+   "family": "gradient",
+   "summary": "Idea 75's per-view root split with a tinybvh BVH8_CPU under each side, timed against one plain BVH8_CPU. Idea 86 showed that tinybvh's 8-wide CPU tree is 0.23-0.40 x the default SAH.",
+   "parent": "75_root_split_bvh_index",
+   "parent_source": "one_line",
+   "builds_on": [
+    "86_wide_bvh_cpu",
+    "72_baseline_panel"
+   ],
+   "status": "BLOCKED",
+   "plans": [
+    "plan_root_split_wide_tree.md"
+   ],
+   "backlog": [
+    "root-split-wide-tree"
+   ],
+   "children": []
+  },
+  {
+   "id": "91_culled_buckets_wide_tree",
+   "number": 91,
+   "family": "culling",
+   "summary": "Idea 89's view-culled kept meshes traced with tinybvh's BVH8_CPU, against a BVH8_CPU over the full mesh. Idea 89 counted the cost of trees over each ball's kept triangles.",
+   "parent": "89_view_culled_closed_meshes",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "BLOCKED",
+   "plans": [
+    "plan_culled_buckets_wide_tree.md"
+   ],
+   "backlog": [
+    "culled-buckets-wide-tree"
+   ],
+   "children": [
+    "94_pooled_culled_wide_tree",
+    "103_occlusion_ray_subtree_skip"
+   ]
+  },
+  {
+   "id": "92_gpu_draw_batched",
+   "number": 92,
+   "family": "gradient",
+   "summary": "Idea 87's GPU draw-time question with 512 draws per timer query, so the A/A control can hold. Idea 87 was blocked because one GPU draw per timer query lasts a few microseconds.",
+   "parent": "87_gpu_draw_culled_buckets",
+   "parent_source": "one_line",
+   "builds_on": [
+    "89_view_culled_closed_meshes"
+   ],
+   "status": "BLOCKED",
+   "plans": [
+    "plan_gpu_draw_batched.md"
+   ],
+   "backlog": [
+    "gpu-draw-batched"
+   ],
+   "children": [
+    "93_pooled_gpu_draw",
+    "101_occlusion_query_skip"
+   ]
+  },
+  {
+   "id": "93_pooled_gpu_draw",
+   "number": 93,
+   "family": "culling",
+   "summary": "Idea 92's GPU draw question re-timed fresh and decided by one pooled statistic, with one pooled A/A control instead of 35. Ideas 91 and 92 were blocked because, with 35 separate per-mesh A/A controls, one to three fail by chance in every run.",
+   "parent": "92_gpu_draw_batched",
+   "parent_source": "one_line",
+   "builds_on": [
+    "91_culled_buckets_wide_tree"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_pooled_gpu_draw.md"
+   ],
+   "backlog": [
+    "pooled-gpu-draw"
+   ],
+   "children": [
+    "95_occlusion_mesh_size_tiers"
+   ]
+  },
+  {
+   "id": "94_pooled_culled_wide_tree",
+   "number": 94,
+   "family": "culling",
+   "summary": "Idea 91's BVH8_CPU question re-timed fresh and decided by one pooled statistic, with one pooled A/A control instead of 35. Idea 91 was blocked because, with 35 separate per-mesh A/A controls, two to four fail by chance in every run.",
+   "parent": "91_culled_buckets_wide_tree",
+   "parent_source": "one_line",
+   "builds_on": [
+    "89_view_culled_closed_meshes",
+    "93_pooled_gpu_draw"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_pooled_culled_wide_tree.md"
+   ],
+   "backlog": [
+    "pooled-culled-wide-tree"
+   ],
+   "children": []
+  },
+  {
+   "id": "95_occlusion_mesh_size_tiers",
+   "number": 95,
+   "family": "culling",
+   "summary": "Idea 93's GPU draw question per mesh size tier: 3 merged meshes each at about 100k, 250k and 500k triangles. Ideas 89 to 94 used 35 meshes of 192 to 86k triangles, half under 9k, so idea 93's pooled median is pulled down by tiny meshes.",
+   "parent": "93_pooled_gpu_draw",
+   "parent_source": "one_line",
+   "builds_on": [
+    "89_view_culled_closed_meshes",
+    "94_pooled_culled_wide_tree",
+    "92_gpu_draw_batched"
+   ],
+   "status": "BLOCKED",
+   "plans": [
+    "plan_occlusion_mesh_size_tiers.md"
+   ],
+   "backlog": [
+    "occlusion-mesh-size-tiers"
+   ],
+   "children": [
+    "96_occlusion_size_tiers_all_meshes"
+   ]
+  },
+  {
+   "id": "96_occlusion_size_tiers_all_meshes",
+   "number": 96,
+   "family": "culling",
+   "summary": "Idea 95's size tiers with all 9 merged meshes drawn on the GPU, idea 89's back-face hole demotion dropped. Idea 95 ended BLOCKED because idea 89's back-face hole rule demoted 2 of its 9 merged meshes.",
+   "parent": "95_occlusion_mesh_size_tiers",
+   "parent_source": "one_line",
+   "builds_on": [
+    "89_view_culled_closed_meshes",
+    "92_gpu_draw_batched",
+    "93_pooled_gpu_draw"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_occlusion_size_tiers_all_meshes.md"
+   ],
+   "backlog": [
+    "occlusion-size-tiers-all-meshes"
+   ],
+   "children": [
+    "97_occlusion_pick_cost",
+    "98_occlusion_real_model",
+    "121_occlusion_cell_mask_one_mesh"
+   ]
+  },
+  {
+   "id": "97_occlusion_pick_cost",
+   "number": 97,
+   "family": "culling",
+   "summary": "Idea 96's GPU gain with the CPU pick counted: find each view's entry and bind its kept mesh, per size tier. Idea 96 timed only the GPU draw.",
+   "parent": "96_occlusion_size_tiers_all_meshes",
+   "parent_source": "one_line",
+   "builds_on": [
+    "92_gpu_draw_batched",
+    "93_pooled_gpu_draw"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_occlusion_pick_cost.md"
+   ],
+   "backlog": [
+    "occlusion-pick-cost"
+   ],
+   "children": []
+  },
+  {
+   "id": "98_occlusion_real_model",
+   "number": 98,
+   "family": "culling",
+   "summary": "Idea 96's GPU question on one real model: an Objaverse scan of 290k triangles, idea 95's recipe and idea 92's draw. Idea 96's meshes are scenes of separate objects on a grid.",
+   "parent": "96_occlusion_size_tiers_all_meshes",
+   "parent_source": "one_line",
+   "builds_on": [
+    "95_occlusion_mesh_size_tiers",
+    "92_gpu_draw_batched"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_occlusion_real_model.md"
+   ],
+   "backlog": [
+    "occlusion-real-model"
+   ],
+   "children": []
+  },
+  {
+   "id": "99_occlusion_live_onion_cache",
+   "number": 99,
+   "family": "culling",
+   "summary": "Idea 79's network run live for a ball around a freely moving camera, answers kept in an onion cache; frame cost against the full mesh. Ideas 96 and 97 bake the network's answer for 96 fixed view balls.",
+   "parent": "79_view_culled_imposter_buckets",
+   "parent_source": "one_line",
+   "builds_on": [
+    "96_occlusion_size_tiers_all_meshes",
+    "97_occlusion_pick_cost",
+    "95_occlusion_mesh_size_tiers"
+   ],
+   "status": "FAIL",
+   "plans": [
+    "plan_occlusion_live_onion_cache.md"
+   ],
+   "backlog": [
+    "occlusion-live-onion-cache"
+   ],
+   "children": [
+    "122_occlusion_pooled_masks_async",
+    "125_occlusion_live_cache_rebuilt"
+   ]
+  },
+  {
+   "id": "100_occlusion_node_pruning",
+   "number": 100,
+   "family": "culling",
+   "summary": "A network maps the camera position to keep or drop per node of a tree over idea 79's groups; a dropped node removes its subtree. Ideas 79-98 switch off idea 79's flat triangle groups per view ball.",
+   "parent": "79_view_culled_imposter_buckets",
+   "parent_source": "one_line",
+   "builds_on": [
+    "98_occlusion_real_model",
+    "96_occlusion_size_tiers_all_meshes"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_occlusion_node_pruning.md"
+   ],
+   "backlog": [
+    "occlusion-node-pruning"
+   ],
+   "children": [
+    "108_adaptive_froxels",
+    "123_occlusion_gpu_driven_culling"
+   ]
+  },
+  {
+   "id": "101_occlusion_query_skip",
+   "number": 101,
+   "family": "culling",
+   "summary": "Learned skipping of GPU occlusion queries. Engines test tree nodes for occlusion with GPU queries (GL_ANY_SAMPLES_PASSED on a node's box against the depth buffer); the queries cost GPU and CPU time and stall the pipeline.",
+   "parent": "92_gpu_draw_batched",
+   "parent_source": "plan",
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_occlusion_query_skip.md"
+   ],
+   "backlog": [
+    "occlusion-query-skip"
+   ],
+   "children": []
+  },
+  {
+   "id": "102_occlusion_node_lod",
+   "number": 102,
+   "family": "culling",
+   "summary": "A level of detail per tree node from the camera position. Level of detail usually follows distance only.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_occlusion_node_lod.md"
+   ],
+   "backlog": [
+    "occlusion-node-lod"
+   ],
+   "children": [
+    "124_occlusion_visible_part_lod"
+   ]
+  },
+  {
+   "id": "103_occlusion_ray_subtree_skip",
+   "number": 103,
+   "family": "culling",
+   "summary": "Ray tracing that skips subtrees the camera's rays will miss. A primary ray walks a fixed BVH from its root.",
+   "parent": "91_culled_buckets_wide_tree",
+   "parent_source": "abstract",
+   "builds_on": [],
+   "status": "BLOCKED",
+   "plans": [
+    "plan_occlusion_ray_subtree_skip.md"
+   ],
+   "backlog": [
+    "occlusion-ray-subtree-skip"
+   ],
+   "children": [
+    "115_gameplay_ray_skip"
+   ]
+  },
+  {
+   "id": "104_occlusion_draw_order",
+   "number": 104,
+   "family": "culling",
+   "summary": "A learned draw order for early depth rejection. With the depth test on, pixels behind what is already drawn are rejected before shading.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "FAIL",
+   "plans": [
+    "plan_occlusion_draw_order.md"
+   ],
+   "backlog": [
+    "occlusion-draw-order"
+   ],
+   "children": []
+  },
+  {
+   "id": "105_occlusion_streaming_prefetch",
+   "number": 105,
+   "family": "culling",
+   "summary": "Predictive loading of tree nodes for scenes larger than GPU memory. A scene bigger than GPU memory keeps only some nodes resident and loads the rest when they come into view, which stalls frames.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "BLOCKED",
+   "plans": [
+    "plan_occlusion_streaming_prefetch.md"
+   ],
+   "backlog": [
+    "occlusion-streaming-prefetch"
+   ],
+   "children": []
+  },
+  {
+   "id": "106_tiled_light_lists",
+   "number": 106,
+   "family": "culling",
+   "summary": "A learned light list per screen tile from the camera position. Tiled and clustered shading (Forward+ and similar) test every light against every screen tile to build a per-tile light list.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_tiled_light_lists.md"
+   ],
+   "backlog": [
+    "tiled-light-lists"
+   ],
+   "children": []
+  },
+  {
+   "id": "107_clustered_depth_slices",
+   "number": 107,
+   "family": "culling",
+   "summary": "Learned depth slicing of the camera-aligned light clusters. Clustered shading cuts the view frustum into tiles on screen and slices in depth, and lists the lights that touch each cluster.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "BLOCKED (before any run)",
+   "plans": [
+    "plan_clustered_depth_slices.md"
+   ],
+   "backlog": [
+    "clustered-depth-slices"
+   ],
+   "children": []
+  },
+  {
+   "id": "108_adaptive_froxels",
+   "number": 108,
+   "family": "culling",
+   "summary": "Adaptive froxel resolution per region from the camera position. Engines light fog and volumetric light in a froxel grid: a 3D grid in screen space (x, y) and view depth (z), filled by injecting light per froxel and then integrating along depth.",
+   "parent": "100_occlusion_node_pruning",
+   "parent_source": "abstract",
+   "builds_on": [
+    "79_view_culled_imposter_buckets"
+   ],
+   "status": "PASS (unearned)",
+   "plans": [
+    "plan_adaptive_froxels.md"
+   ],
+   "backlog": [
+    "adaptive-froxels"
+   ],
+   "children": []
+  },
+  {
+   "id": "109_shadow_caster_culling",
+   "number": 109,
+   "family": "culling",
+   "summary": "Shadow-caster culling learned from the light view. A shadow map is rendered once per light and per frame from the light's point of view.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "BLOCKED",
+   "plans": [
+    "plan_shadow_caster_culling.md"
+   ],
+   "backlog": [
+    "shadow-caster-culling"
+   ],
+   "children": []
+  },
+  {
+   "id": "110_learned_node_batching",
+   "number": 110,
+   "family": "culling",
+   "summary": "Learned batching of tree nodes per camera region. Each draw call costs CPU time in the driver and a state change on the GPU.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "BLOCKED (before any run)",
+   "plans": [
+    "plan_learned_node_batching.md"
+   ],
+   "backlog": [
+    "learned-node-batching"
+   ],
+   "children": []
+  },
+  {
+   "id": "111_instance_culling",
+   "number": 111,
+   "family": "culling",
+   "summary": "Instance culling. When one mesh is drawn many times (trees, rocks, crowds), the engine either sends every instance to the GPU or runs a CPU bounding-sphere test on each instance against the view frustum every frame.",
+   "parent": "37_per_instance_view_bucket",
+   "parent_source": "plan",
+   "builds_on": [],
+   "status": "PASS (unearned)",
+   "plans": [
+    "plan_instance_culling.md"
+   ],
+   "backlog": [
+    "instance-culling"
+   ],
+   "children": []
+  },
+  {
+   "id": "112_state_sort_order",
+   "number": 112,
+   "family": "culling",
+   "summary": "A material and state sort learned together with the draw order. A renderer sorts its draws to cut state switches (shader and texture binds) and overdraw (a pixel shaded twice, once by a far group and once by a near one).",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "BLOCKED",
+   "plans": [
+    "plan_state_sort_order.md"
+   ],
+   "backlog": [
+    "state-sort-order"
+   ],
+   "children": []
+  },
+  {
+   "id": "113_mip_residency_prefetch",
+   "number": 113,
+   "family": "culling",
+   "summary": "Texture mip residency predicted from the camera path. A renderer keeps a texture's mip levels in video memory and streams the rest.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_mip_residency_prefetch.md"
+   ],
+   "backlog": [
+    "mip-residency-prefetch"
+   ],
+   "children": []
+  },
+  {
+   "id": "114_pick_ray_first_node",
+   "number": 114,
+   "family": "culling",
+   "summary": "Mouse picking that tests the likely-hit tree node first. A mouse pick casts one ray from the camera through the pixel under the cursor and finds the closest triangle it hits.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_pick_ray_first_node.md"
+   ],
+   "backlog": [
+    "pick-ray-first-node"
+   ],
+   "children": []
+  },
+  {
+   "id": "115_gameplay_ray_skip",
+   "number": 115,
+   "family": "culling",
+   "summary": "Gameplay raycasts that reuse idea 103's subtree skip. Gameplay code asks many questions of the mesh each frame: line of sight from a camera or an actor to a target, a hitscan shot, a sound or AI visibility test.",
+   "parent": "103_occlusion_ray_subtree_skip",
+   "parent_source": "one_line",
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_gameplay_ray_skip.md"
+   ],
+   "backlog": [
+    "gameplay-ray-skip"
+   ],
+   "children": []
+  },
+  {
+   "id": "116_broadphase_pair_pruning",
+   "number": 116,
+   "family": "culling",
+   "summary": "A collision broad phase with learned pair pruning per region. A collision broad phase finds the pairs of bodies whose boxes overlap before the narrow phase tests the shapes.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_broadphase_pair_pruning.md"
+   ],
+   "backlog": [
+    "broadphase-pair-pruning"
+   ],
+   "children": []
+  },
+  {
+   "id": "117_proximity_query_radius",
+   "number": 117,
+   "family": "culling",
+   "summary": "A learned search radius per cell for nearby-object queries. A uniform grid answers \"which objects lie within radius R of p\" by visiting every cell whose box lies within R of p.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_proximity_query_radius.md"
+   ],
+   "backlog": [
+    "proximity-query-radius"
+   ],
+   "children": []
+  },
+  {
+   "id": "118_refit_or_rebuild",
+   "number": 118,
+   "family": "culling",
+   "summary": "A learned refit-or-rebuild decision per tree node in moving scenes. A tree over moving objects must be updated every frame.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_refit_or_rebuild.md"
+   ],
+   "backlog": [
+    "refit-or-rebuild"
+   ],
+   "children": []
+  },
+  {
+   "id": "119_reflection_probe_choice",
+   "number": 119,
+   "family": "culling",
+   "summary": "Learned reflection probe choice per region from the camera position. A reflective material samples a reflection probe (a pre-captured cubemap) per fragment.",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_reflection_probe_choice.md"
+   ],
+   "backlog": [
+    "reflection-probe-choice"
+   ],
+   "children": []
+  },
+  {
+   "id": "120_frustum_early_stop",
+   "number": 120,
+   "family": "culling",
+   "summary": "A frustum test that stops early on tree nodes fully inside the view. A hierarchical frustum walk tests every reached node's box against the six view planes (Ericson, *Real-Time Collision Detection*, ch. 7).",
+   "parent": null,
+   "parent_source": "root",
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_frustum_early_stop.md"
+   ],
+   "backlog": [
+    "frustum-early-stop"
+   ],
+   "children": []
+  },
+  {
+   "id": "121_occlusion_cell_mask_one_mesh",
+   "number": 121,
+   "family": "culling",
+   "summary": "One mesh on the GPU, its triangles ordered by cell; a network predicts a 1/0 mask per cell and the frame multi-draws the kept cells. Ideas 96-98 keep a trimmed mesh copy per camera region on the GPU (2.24 GB for idea 98's scan against about 24 MB).",
+   "parent": "96_occlusion_size_tiers_all_meshes",
+   "parent_source": "abstract",
+   "builds_on": [
+    "98_occlusion_real_model",
+    "79_view_culled_imposter_buckets",
+    "100_occlusion_node_pruning"
+   ],
+   "status": "BLOCKED",
+   "plans": [
+    "plan_occlusion_cell_mask_one_mesh.md"
+   ],
+   "backlog": [
+    "occlusion-cell-mask-one-mesh"
+   ],
+   "children": []
+  },
+  {
+   "id": "122_occlusion_pooled_masks_async",
+   "number": 122,
+   "family": "culling",
+   "summary": "Idea 99 iterated: pooled region masks drawn at once, the exact mask inferred on a second thread for the next frame, one mesh on the GPU. Idea 99 failed because a cache miss stalled the frame for 5-28 ms.",
+   "parent": "99_occlusion_live_onion_cache",
+   "parent_source": "one_line",
+   "builds_on": [
+    "100_occlusion_node_pruning"
+   ],
+   "status": "BLOCKED",
+   "plans": [
+    "plan_occlusion_pooled_masks_async.md"
+   ],
+   "backlog": [
+    "occlusion-pooled-masks-async"
+   ],
+   "children": []
+  },
+  {
+   "id": "123_occlusion_gpu_driven_culling",
+   "number": 123,
+   "family": "culling",
+   "summary": "Learned culling fully on the GPU: the camera in, a compute-shader network, a cell mask and an indirect multi-draw; nothing else crosses the bus. Idea 100's network decides which tree nodes to drop but runs on the CPU.",
+   "parent": "100_occlusion_node_pruning",
+   "parent_source": "abstract",
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_occlusion_gpu_driven_culling.md"
+   ],
+   "backlog": [
+    "occlusion-gpu-driven-culling"
+   ],
+   "children": []
+  },
+  {
+   "id": "124_occlusion_visible_part_lod",
+   "number": 124,
+   "family": "culling",
+   "summary": "A level of detail per mesh part, chosen from what is visible. Idea 102 tied the distance rule because on far views both chose one level for the whole mesh.",
+   "parent": "102_occlusion_node_lod",
+   "parent_source": "abstract",
+   "builds_on": [
+    "79_view_culled_imposter_buckets"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_occlusion_visible_part_lod.md"
+   ],
+   "backlog": [
+    "occlusion-visible-part-lod"
+   ],
+   "children": []
+  },
+  {
+   "id": "125_occlusion_live_cache_rebuilt",
+   "number": 125,
+   "family": "culling",
+   "summary": "Idea 99 rebuilt so a cache miss is cheap: one camera-network inference writes a per-cell mask on one shared mesh. Idea 99 failed because a cache miss rebuilt the whole mesh inside the frame (97 % of the frame cost, audit 2026-11-14_052023).",
+   "parent": "99_occlusion_live_onion_cache",
+   "parent_source": "one_line",
+   "builds_on": [
+    "100_occlusion_node_pruning",
+    "121_occlusion_cell_mask_one_mesh"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_occlusion_live_cache_rebuilt.md"
+   ],
+   "backlog": [
+    "occlusion-live-cache-rebuilt"
+   ],
+   "children": []
+  }
+ ],
+ "edges": [
+  {
+   "from": "01_axis_split_model1",
+   "to": "18_axis_split_model1_hdc",
+   "kind": "variant"
+  },
+  {
+   "from": "18_axis_split_model1_hdc",
+   "to": "19_axis_split_model1_hdc_lowfreq",
+   "kind": "variant"
+  },
+  {
+   "from": "18_axis_split_model1_hdc",
+   "to": "20_axis_split_model1_hdc_4bands",
+   "kind": "variant"
+  },
+  {
+   "from": "19_axis_split_model1_hdc_lowfreq",
+   "to": "20_axis_split_model1_hdc_4bands",
+   "kind": "builds_on"
+  },
+  {
+   "from": "19_axis_split_model1_hdc_lowfreq",
+   "to": "21_axis_split_model1_hdc_3bands_8seeds",
+   "kind": "variant"
+  },
+  {
+   "from": "18_axis_split_model1_hdc",
+   "to": "21_axis_split_model1_hdc_3bands_8seeds",
+   "kind": "builds_on"
+  },
+  {
+   "from": "20_axis_split_model1_hdc_4bands",
+   "to": "21_axis_split_model1_hdc_3bands_8seeds",
+   "kind": "builds_on"
+  },
+  {
+   "from": "20_axis_split_model1_hdc_4bands",
+   "to": "22_axis_split_model1_hdc_4bands_8seeds",
+   "kind": "variant"
+  },
+  {
+   "from": "21_axis_split_model1_hdc_3bands_8seeds",
+   "to": "22_axis_split_model1_hdc_4bands_8seeds",
+   "kind": "builds_on"
+  },
+  {
+   "from": "21_axis_split_model1_hdc_3bands_8seeds",
+   "to": "23_axis_split_model1_hdc_3bands_confirm",
+   "kind": "variant"
+  },
+  {
+   "from": "21_axis_split_model1_hdc_3bands_8seeds",
+   "to": "24_axis_split_model1_hdc_3bands_ensemble",
+   "kind": "variant"
+  },
+  {
+   "from": "12_partitioner_gradient_frustum_cells",
+   "to": "25_partitioner_gradient_frustum_cells_exact_depth",
+   "kind": "variant"
+  },
+  {
+   "from": "17_cross_mesh_generalization",
+   "to": "31_knn_cross_mesh_transfer",
+   "kind": "variant"
+  },
+  {
+   "from": "34_directional_scene_buckets",
+   "to": "35_kmeans_bucket_gate",
+   "kind": "variant"
+  },
+  {
+   "from": "32_onion_knn_prototype_solver",
+   "to": "36_onion_kmedoids_prototype_solver",
+   "kind": "variant"
+  },
+  {
+   "from": "09_recursive_node_wise_predictor",
+   "to": "38_recursive_node_wise_with_view_selection",
+   "kind": "variant"
+  },
+  {
+   "from": "09_recursive_node_wise_predictor",
+   "to": "39_recursive_node_wise_adaptive_depth",
+   "kind": "variant"
+  },
+  {
+   "from": "07_asymmetric_split_depth",
+   "to": "39_recursive_node_wise_adaptive_depth",
+   "kind": "builds_on"
+  },
+  {
+   "from": "29_knn_confidence_gate",
+   "to": "40_per_view_selection_with_knn_fallback",
+   "kind": "variant"
+  },
+  {
+   "from": "09_recursive_node_wise_predictor",
+   "to": "41_recursive_node_wise_with_memory",
+   "kind": "variant"
+  },
+  {
+   "from": "09_recursive_node_wise_predictor",
+   "to": "42_recursive_node_wise_beam_search",
+   "kind": "variant"
+  },
+  {
+   "from": "09_recursive_node_wise_predictor",
+   "to": "43_recursive_node_wise_rollback",
+   "kind": "variant"
+  },
+  {
+   "from": "14_per_view_structure_selection",
+   "to": "46_per_view_selection_regret_loss",
+   "kind": "variant"
+  },
+  {
+   "from": "40_per_view_selection_with_knn_fallback",
+   "to": "46_per_view_selection_regret_loss",
+   "kind": "builds_on"
+  },
+  {
+   "from": "44_per_view_selection_top_k_rerank",
+   "to": "46_per_view_selection_regret_loss",
+   "kind": "builds_on"
+  },
+  {
+   "from": "45_per_view_selection_temporal_coherence",
+   "to": "46_per_view_selection_regret_loss",
+   "kind": "builds_on"
+  },
+  {
+   "from": "09_recursive_node_wise_predictor",
+   "to": "47_hybrid_global_local_split",
+   "kind": "variant"
+  },
+  {
+   "from": "09_recursive_node_wise_predictor",
+   "to": "48_failure_mining_curriculum",
+   "kind": "variant"
+  },
+  {
+   "from": "09_recursive_node_wise_predictor",
+   "to": "49_mesh_embedding_conditioning",
+   "kind": "variant"
+  },
+  {
+   "from": "17_cross_mesh_generalization",
+   "to": "49_mesh_embedding_conditioning",
+   "kind": "builds_on"
+  },
+  {
+   "from": "09_recursive_node_wise_predictor",
+   "to": "50_leave_one_mesh_out_protocol",
+   "kind": "variant"
+  },
+  {
+   "from": "09_recursive_node_wise_predictor",
+   "to": "52_frustum_cell_node_wise",
+   "kind": "variant"
+  },
+  {
+   "from": "12_partitioner_gradient_frustum_cells",
+   "to": "52_frustum_cell_node_wise",
+   "kind": "builds_on"
+  },
+  {
+   "from": "25_partitioner_gradient_frustum_cells_exact_depth",
+   "to": "52_frustum_cell_node_wise",
+   "kind": "builds_on"
+  },
+  {
+   "from": "26_path_segment_swap_scheduler",
+   "to": "53_path_segment_swap_with_selector",
+   "kind": "variant"
+  },
+  {
+   "from": "09_recursive_node_wise_predictor",
+   "to": "54_uncertainty_ensemble_vote",
+   "kind": "variant"
+  },
+  {
+   "from": "24_axis_split_model1_hdc_3bands_ensemble",
+   "to": "54_uncertainty_ensemble_vote",
+   "kind": "builds_on"
+  },
+  {
+   "from": "51_cost_model_distillation",
+   "to": "56_classifier_vs_sah",
+   "kind": "variant"
+  },
+  {
+   "from": "56_classifier_vs_sah",
+   "to": "58_classifier_wall_clock",
+   "kind": "variant"
+  },
+  {
+   "from": "09_recursive_node_wise_predictor",
+   "to": "59_recursive_node_wise_confirm",
+   "kind": "variant"
+  },
+  {
+   "from": "43_recursive_node_wise_rollback",
+   "to": "60_rollback_vs_sah",
+   "kind": "variant"
+  },
+  {
+   "from": "09_recursive_node_wise_predictor",
+   "to": "60_rollback_vs_sah",
+   "kind": "builds_on"
+  },
+  {
+   "from": "47_hybrid_global_local_split",
+   "to": "61_hybrid_root_confirm",
+   "kind": "variant"
+  },
+  {
+   "from": "09_recursive_node_wise_predictor",
+   "to": "61_hybrid_root_confirm",
+   "kind": "builds_on"
+  },
+  {
+   "from": "56_classifier_vs_sah",
+   "to": "62_classifier_rejittered_rays",
+   "kind": "variant"
+  },
+  {
+   "from": "23_axis_split_model1_hdc_3bands_confirm",
+   "to": "63_hdc_3bands_fresh_seeds",
+   "kind": "variant"
+  },
+  {
+   "from": "24_axis_split_model1_hdc_3bands_ensemble",
+   "to": "64_hdc_ensemble_fresh_seeds",
+   "kind": "variant"
+  },
+  {
+   "from": "14_per_view_structure_selection",
+   "to": "65_structure_bucket_table",
+   "kind": "variant"
+  },
+  {
+   "from": "57_bucket_table_vs_sah",
+   "to": "65_structure_bucket_table",
+   "kind": "builds_on"
+  },
+  {
+   "from": "56_classifier_vs_sah",
+   "to": "66_classifier_bucket_table",
+   "kind": "variant"
+  },
+  {
+   "from": "58_classifier_wall_clock",
+   "to": "66_classifier_bucket_table",
+   "kind": "builds_on"
+  },
+  {
+   "from": "09_recursive_node_wise_predictor",
+   "to": "67_model_tree_bucket_table",
+   "kind": "variant"
+  },
+  {
+   "from": "09_recursive_node_wise_predictor",
+   "to": "68_model_tree_onion_cache",
+   "kind": "variant"
+  },
+  {
+   "from": "56_classifier_vs_sah",
+   "to": "69_classifier_onion_cache",
+   "kind": "variant"
+  },
+  {
+   "from": "57_bucket_table_vs_sah",
+   "to": "73_direction_distance_table",
+   "kind": "variant"
+  },
+  {
+   "from": "56_classifier_vs_sah",
+   "to": "74_averaged_soft_classifier",
+   "kind": "variant"
+  },
+  {
+   "from": "69_classifier_onion_cache",
+   "to": "74_averaged_soft_classifier",
+   "kind": "builds_on"
+  },
+  {
+   "from": "70_onion_kmeans_fallback",
+   "to": "76_fair_knn_lookup",
+   "kind": "variant"
+  },
+  {
+   "from": "75_root_split_bvh_index",
+   "to": "77_root_bvh_timing",
+   "kind": "variant"
+  },
+  {
+   "from": "75_root_split_bvh_index",
+   "to": "78_root_bvh_wider_meshes",
+   "kind": "variant"
+  },
+  {
+   "from": "75_root_split_bvh_index",
+   "to": "80_root_bvh_retime",
+   "kind": "variant"
+  },
+  {
+   "from": "77_root_bvh_timing",
+   "to": "80_root_bvh_retime",
+   "kind": "builds_on"
+  },
+  {
+   "from": "75_root_split_bvh_index",
+   "to": "81_root_bvh_time_wider",
+   "kind": "variant"
+  },
+  {
+   "from": "77_root_bvh_timing",
+   "to": "81_root_bvh_time_wider",
+   "kind": "builds_on"
+  },
+  {
+   "from": "80_root_bvh_retime",
+   "to": "81_root_bvh_time_wider",
+   "kind": "builds_on"
+  },
+  {
+   "from": "78_root_bvh_wider_meshes",
+   "to": "81_root_bvh_time_wider",
+   "kind": "builds_on"
+  },
+  {
+   "from": "80_root_bvh_retime",
+   "to": "82_root_bvh_time_robust",
+   "kind": "variant"
+  },
+  {
+   "from": "75_root_split_bvh_index",
+   "to": "83_root_bvh_tree_library",
+   "kind": "variant"
+  },
+  {
+   "from": "75_root_split_bvh_index",
+   "to": "84_root_bvh_low_ray_twins",
+   "kind": "variant"
+  },
+  {
+   "from": "82_root_bvh_time_robust",
+   "to": "84_root_bvh_low_ray_twins",
+   "kind": "builds_on"
+  },
+  {
+   "from": "75_root_split_bvh_index",
+   "to": "85_root_bvh_scene_type",
+   "kind": "variant"
+  },
+  {
+   "from": "81_root_bvh_time_wider",
+   "to": "85_root_bvh_scene_type",
+   "kind": "builds_on"
+  },
+  {
+   "from": "72_baseline_panel",
+   "to": "86_wide_bvh_cpu",
+   "kind": "variant"
+  },
+  {
+   "from": "79_view_culled_imposter_buckets",
+   "to": "87_gpu_draw_culled_buckets",
+   "kind": "variant"
+  },
+  {
+   "from": "85_root_bvh_scene_type",
+   "to": "88_scene_type_pooled_control",
+   "kind": "variant"
+  },
+  {
+   "from": "79_view_culled_imposter_buckets",
+   "to": "89_view_culled_closed_meshes",
+   "kind": "variant"
+  },
+  {
+   "from": "72_baseline_panel",
+   "to": "89_view_culled_closed_meshes",
+   "kind": "builds_on"
+  },
+  {
+   "from": "78_root_bvh_wider_meshes",
+   "to": "89_view_culled_closed_meshes",
+   "kind": "builds_on"
+  },
+  {
+   "from": "85_root_bvh_scene_type",
+   "to": "89_view_culled_closed_meshes",
+   "kind": "builds_on"
+  },
+  {
+   "from": "75_root_split_bvh_index",
+   "to": "90_root_split_wide_tree",
+   "kind": "variant"
+  },
+  {
+   "from": "86_wide_bvh_cpu",
+   "to": "90_root_split_wide_tree",
+   "kind": "builds_on"
+  },
+  {
+   "from": "72_baseline_panel",
+   "to": "90_root_split_wide_tree",
+   "kind": "builds_on"
+  },
+  {
+   "from": "89_view_culled_closed_meshes",
+   "to": "91_culled_buckets_wide_tree",
+   "kind": "variant"
+  },
+  {
+   "from": "87_gpu_draw_culled_buckets",
+   "to": "92_gpu_draw_batched",
+   "kind": "variant"
+  },
+  {
+   "from": "89_view_culled_closed_meshes",
+   "to": "92_gpu_draw_batched",
+   "kind": "builds_on"
+  },
+  {
+   "from": "92_gpu_draw_batched",
+   "to": "93_pooled_gpu_draw",
+   "kind": "variant"
+  },
+  {
+   "from": "91_culled_buckets_wide_tree",
+   "to": "93_pooled_gpu_draw",
+   "kind": "builds_on"
+  },
+  {
+   "from": "91_culled_buckets_wide_tree",
+   "to": "94_pooled_culled_wide_tree",
+   "kind": "variant"
+  },
+  {
+   "from": "89_view_culled_closed_meshes",
+   "to": "94_pooled_culled_wide_tree",
+   "kind": "builds_on"
+  },
+  {
+   "from": "93_pooled_gpu_draw",
+   "to": "94_pooled_culled_wide_tree",
+   "kind": "builds_on"
+  },
+  {
+   "from": "93_pooled_gpu_draw",
+   "to": "95_occlusion_mesh_size_tiers",
+   "kind": "variant"
+  },
+  {
+   "from": "89_view_culled_closed_meshes",
+   "to": "95_occlusion_mesh_size_tiers",
+   "kind": "builds_on"
+  },
+  {
+   "from": "94_pooled_culled_wide_tree",
+   "to": "95_occlusion_mesh_size_tiers",
+   "kind": "builds_on"
+  },
+  {
+   "from": "92_gpu_draw_batched",
+   "to": "95_occlusion_mesh_size_tiers",
+   "kind": "builds_on"
+  },
+  {
+   "from": "95_occlusion_mesh_size_tiers",
+   "to": "96_occlusion_size_tiers_all_meshes",
+   "kind": "variant"
+  },
+  {
+   "from": "89_view_culled_closed_meshes",
+   "to": "96_occlusion_size_tiers_all_meshes",
+   "kind": "builds_on"
+  },
+  {
+   "from": "92_gpu_draw_batched",
+   "to": "96_occlusion_size_tiers_all_meshes",
+   "kind": "builds_on"
+  },
+  {
+   "from": "93_pooled_gpu_draw",
+   "to": "96_occlusion_size_tiers_all_meshes",
+   "kind": "builds_on"
+  },
+  {
+   "from": "96_occlusion_size_tiers_all_meshes",
+   "to": "97_occlusion_pick_cost",
+   "kind": "variant"
+  },
+  {
+   "from": "92_gpu_draw_batched",
+   "to": "97_occlusion_pick_cost",
+   "kind": "builds_on"
+  },
+  {
+   "from": "93_pooled_gpu_draw",
+   "to": "97_occlusion_pick_cost",
+   "kind": "builds_on"
+  },
+  {
+   "from": "96_occlusion_size_tiers_all_meshes",
+   "to": "98_occlusion_real_model",
+   "kind": "variant"
+  },
+  {
+   "from": "95_occlusion_mesh_size_tiers",
+   "to": "98_occlusion_real_model",
+   "kind": "builds_on"
+  },
+  {
+   "from": "92_gpu_draw_batched",
+   "to": "98_occlusion_real_model",
+   "kind": "builds_on"
+  },
+  {
+   "from": "79_view_culled_imposter_buckets",
+   "to": "99_occlusion_live_onion_cache",
+   "kind": "variant"
+  },
+  {
+   "from": "96_occlusion_size_tiers_all_meshes",
+   "to": "99_occlusion_live_onion_cache",
+   "kind": "builds_on"
+  },
+  {
+   "from": "97_occlusion_pick_cost",
+   "to": "99_occlusion_live_onion_cache",
+   "kind": "builds_on"
+  },
+  {
+   "from": "95_occlusion_mesh_size_tiers",
+   "to": "99_occlusion_live_onion_cache",
+   "kind": "builds_on"
+  },
+  {
+   "from": "79_view_culled_imposter_buckets",
+   "to": "100_occlusion_node_pruning",
+   "kind": "variant"
+  },
+  {
+   "from": "98_occlusion_real_model",
+   "to": "100_occlusion_node_pruning",
+   "kind": "builds_on"
+  },
+  {
+   "from": "96_occlusion_size_tiers_all_meshes",
+   "to": "100_occlusion_node_pruning",
+   "kind": "builds_on"
+  },
+  {
+   "from": "92_gpu_draw_batched",
+   "to": "101_occlusion_query_skip",
+   "kind": "variant"
+  },
+  {
+   "from": "91_culled_buckets_wide_tree",
+   "to": "103_occlusion_ray_subtree_skip",
+   "kind": "variant"
+  },
+  {
+   "from": "100_occlusion_node_pruning",
+   "to": "108_adaptive_froxels",
+   "kind": "variant"
+  },
+  {
+   "from": "79_view_culled_imposter_buckets",
+   "to": "108_adaptive_froxels",
+   "kind": "builds_on"
+  },
+  {
+   "from": "37_per_instance_view_bucket",
+   "to": "111_instance_culling",
+   "kind": "variant"
+  },
+  {
+   "from": "103_occlusion_ray_subtree_skip",
+   "to": "115_gameplay_ray_skip",
+   "kind": "variant"
+  },
+  {
+   "from": "96_occlusion_size_tiers_all_meshes",
+   "to": "121_occlusion_cell_mask_one_mesh",
+   "kind": "variant"
+  },
+  {
+   "from": "98_occlusion_real_model",
+   "to": "121_occlusion_cell_mask_one_mesh",
+   "kind": "builds_on"
+  },
+  {
+   "from": "79_view_culled_imposter_buckets",
+   "to": "121_occlusion_cell_mask_one_mesh",
+   "kind": "builds_on"
+  },
+  {
+   "from": "100_occlusion_node_pruning",
+   "to": "121_occlusion_cell_mask_one_mesh",
+   "kind": "builds_on"
+  },
+  {
+   "from": "99_occlusion_live_onion_cache",
+   "to": "122_occlusion_pooled_masks_async",
+   "kind": "variant"
+  },
+  {
+   "from": "100_occlusion_node_pruning",
+   "to": "122_occlusion_pooled_masks_async",
+   "kind": "builds_on"
+  },
+  {
+   "from": "100_occlusion_node_pruning",
+   "to": "123_occlusion_gpu_driven_culling",
+   "kind": "variant"
+  },
+  {
+   "from": "102_occlusion_node_lod",
+   "to": "124_occlusion_visible_part_lod",
+   "kind": "variant"
+  },
+  {
+   "from": "79_view_culled_imposter_buckets",
+   "to": "124_occlusion_visible_part_lod",
+   "kind": "builds_on"
+  },
+  {
+   "from": "99_occlusion_live_onion_cache",
+   "to": "125_occlusion_live_cache_rebuilt",
+   "kind": "variant"
+  },
+  {
+   "from": "100_occlusion_node_pruning",
+   "to": "125_occlusion_live_cache_rebuilt",
+   "kind": "builds_on"
+  },
+  {
+   "from": "121_occlusion_cell_mask_one_mesh",
+   "to": "125_occlusion_live_cache_rebuilt",
+   "kind": "builds_on"
+  }
+ ]
+}

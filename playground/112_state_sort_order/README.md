@@ -4,7 +4,7 @@
 
 **Abstract:** A renderer sorts its draws to cut state switches (shader and texture binds) and overdraw (a pixel shaded twice, once by a far group and once by a near one). The usual engine sort orders by material first, which removes binds but ignores depth, and front-to-back sorting cuts overdraw but breaks the material runs. This idea learns one sort key per group and view that trades the two, from the camera position and the group's own features, so one network gives the order for a view without a per-frame search.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **INCOMPLETE** (full run 2026-11-15).
 
 **Integrity check (2026-11-09):** not checked
 
