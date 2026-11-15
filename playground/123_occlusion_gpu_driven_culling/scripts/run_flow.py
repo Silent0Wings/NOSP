@@ -478,6 +478,13 @@ def masks_stage() -> Stage:
                 reference = Q.cell_mask_reference(probs, tree, tau, removable)
                 if Q.mask_mismatches(reference, cpu) != 0:
                     raise fc.StepFailed(f"{m} seed {s}: the path rule and idea 100's walk disagree on the cap views")
+                # The network-must-decide guard on the CPU mask, before the draw (main session 2026-11-15): the same rule as the
+                # score stage's GPU-mask check, so a degenerate network (idea 100's seed 1337 on T100k_1 blocked ideas 103, 121
+                # and 122) ends the run here instead of after the timed draw. The score-stage check stays.
+                if Q.degenerate(cpu, constant_row, removable):
+                    raise Incomplete(f"BLOCKED: degenerate network on {m} seed {s} (its CPU mask is the same on every view, "
+                                     "keeps or drops every removable cell, or removes nothing beyond the constant mask; "
+                                     "checked before the draw)")
                 cpu_file = write_mask(folder / f"{Q.cpu_arm(s)}.bin", cpu)
                 dist = Q.distance_rule_mask(cameras_cap, centroid, removable, keep_count)
                 dist_file = write_mask(folder / f"{Q.distance_arm(s)}.bin", dist)
