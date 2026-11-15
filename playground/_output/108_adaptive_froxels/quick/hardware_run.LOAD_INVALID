@@ -1,0 +1,1 @@
+foreign load during #1 1.5 % / during #2 1.2 % / end 10.2 % (limit 8 %); worst at end: git 109.7 % of a core, BackgroundDownload 23.3 % of a core, claude 10.1 % of a core
