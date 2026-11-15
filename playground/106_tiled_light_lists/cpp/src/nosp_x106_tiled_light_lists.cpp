@@ -50,6 +50,15 @@
 #include <utility>
 #include <vector>
 
+// Main session fix 2026-11-14: ask the hybrid laptop's drivers for the discrete GPU (the gate requires the RTX 3080 renderer;
+// without these exports the quick run of idea 106 drew on the integrated AMD GPU).
+#if defined(_WIN32)
+extern "C" {
+__declspec(dllexport) unsigned long NvOptimusEnablement = 1;
+__declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
+}
+#endif
+
 using nosp::x106::Light;
 using nosp::x106::TileFrustum;
 using nosp::x106::Vec3;
