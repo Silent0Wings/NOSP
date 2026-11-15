@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 133 ideas, 51 roots, 89 variant edges, 68 builds-on edges.
+Counts: 134 ideas, 51 roots, 90 variant edges, 71 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -166,7 +166,7 @@ graph LR
   n110["110 learned node batching"]:::blocked
   n111["111 instance culling"]:::unearned
   n112["112 state sort order"]:::fail
-  n113["113 mip residency prefetch"]:::notrun
+  n113["113 mip residency prefetch"]:::blocked
   n114["114 pick ray first node"]:::notrun
   n115["115 gameplay ray skip"]:::notrun
   n116["116 broadphase pair pruning"]:::notrun
@@ -187,6 +187,7 @@ graph LR
   n131["131 onion anchor gating"]:::notrun
   n132["132 bucket answer table"]:::notrun
   n133["133 structure bucket onion"]:::notrun
+  n134["134 occlusion node pruning usable"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -276,6 +277,7 @@ graph LR
   n32 --> n131
   n73 --> n132
   n71 --> n133
+  n100 --> n134
 ```
 
 ## Nodes
@@ -381,7 +383,7 @@ graph LR
 | 97 occlusion pick cost | culling | PASS | 96 | - | Idea 96's GPU gain with the CPU pick counted: find each view's entry and bind its kept mesh, per size tier. Idea 96 timed only the GPU draw. |
 | 98 occlusion real model | culling | PASS | 96, 95, 92 | - | Idea 96's GPU question on one real model: an Objaverse scan of 290k triangles, idea 95's recipe and idea 92's draw. Idea 96's meshes are scenes of separate objects on a grid. |
 | 99 occlusion live onion cache | culling | FAIL | 79 | 122, 125 | Idea 79's network run live for a ball around a freely moving camera, answers kept in an onion cache; frame cost against the full mesh. Ideas 96 and 97 bake the network's answer for 96 fixed view balls. |
-| 100 occlusion node pruning | culling | PASS | 79 | 108, 123 | A network maps the camera position to keep or drop per node of a tree over idea 79's groups; a dropped node removes its subtree. Ideas 79-98 switch off idea 79's flat triangle groups per view ball. |
+| 100 occlusion node pruning | culling | PASS | 79 | 108, 123, 134 | A network maps the camera position to keep or drop per node of a tree over idea 79's groups; a dropped node removes its subtree. Ideas 79-98 switch off idea 79's flat triangle groups per view ball. |
 | 101 occlusion query skip | culling | PASS | 92 | - | Learned skipping of GPU occlusion queries. Engines test tree nodes for occlusion with GPU queries (GL_ANY_SAMPLES_PASSED on a node's box against the depth buffer); the queries cost GPU and CPU time and stall the pipeline. |
 | 102 occlusion node lod | culling | FAIL | root | 124 | A level of detail per tree node from the camera position. Level of detail usually follows distance only. |
 | 103 occlusion ray subtree skip | culling | BLOCKED | 91 | 115 | Ray tracing that skips subtrees the camera's rays will miss. A primary ray walks a fixed BVH from its root. |
@@ -394,7 +396,7 @@ graph LR
 | 110 learned node batching | culling | BLOCKED (before any run) | root | - | Learned batching of tree nodes per camera region. Each draw call costs CPU time in the driver and a state change on the GPU. |
 | 111 instance culling | culling | PASS (unearned) | 37 | - | Instance culling. When one mesh is drawn many times (trees, rocks, crowds), the engine either sends every instance to the GPU or runs a CPU bounding-sphere test on each instance against the view frustum every frame. |
 | 112 state sort order | culling | FAIL | root | - | A material and state sort learned together with the draw order. A renderer sorts its draws to cut state switches (shader and texture binds) and overdraw (a pixel shaded twice, once by a far group and once by a near one). |
-| 113 mip residency prefetch | culling | not run | root | - | Texture mip residency predicted from the camera path. A renderer keeps a texture's mip levels in video memory and streams the rest. |
+| 113 mip residency prefetch | culling | INCOMPLETE | root | - | Texture mip residency predicted from the camera path. A renderer keeps a texture's mip levels in video memory and streams the rest. |
 | 114 pick ray first node | culling | not run | root | - | Mouse picking that tests the likely-hit tree node first. A mouse pick casts one ray from the camera through the pixel under the cursor and finds the closest triangle it hits. |
 | 115 gameplay ray skip | culling | not run | 103 | - | Gameplay raycasts that reuse idea 103's subtree skip. Gameplay code asks many questions of the mesh each frame: line of sight from a camera or an actor to a target, a hitscan shot, a sound or AI visibility test. |
 | 116 broadphase pair pruning | culling | not run | root | - | A collision broad phase with learned pair pruning per region. A collision broad phase finds the pairs of bodies whose boxes overlap before the narrow phase tests the shapes. |
@@ -415,3 +417,4 @@ graph LR
 | 131 onion anchor gating | knn | not run | 32 | - | Idea 32's onion as the report's anchored validity gate: 192 anchors on six shells serve stored answers inside measured envelopes. The report's onion solution: anchors on six concentric shells store the network's answer with a 16-bin anisotropic validity envelope each; a pose inside an envelope is served with no inference, a miss runs the network and prefetches the next anchor. |
 | 132 bucket answer table | gradient | not run | 73 | - | Idea 73's direction-distance table used as an answer cache in front of the networks, no inference at frame time. Direction x distance-band buckets each store one answer chosen on training views from the network of ideas 56, 100 or 106; at frame time a constant-time lookup serves it. |
 | 133 structure bucket onion | splits | not run | 71 | - | Idea 71 rebuilt: one mesh, a bucket of spatial partitioning families; k-means view buckets on direction and distance learn which family is best per view, inference is view -> bucket index, and an onion envelope decides when to switch. Every family (SAH BVH, LBVH, octree, uniform grid, k-d tree, sparse hash, root-split BVH) is built once for the mesh and kept resident. |
+| 134 occlusion node pruning usable | culling | not run | 100 | - | Idea 100 rebuilt with a usable-network rule: a seed whose network decides nothing is retrained with the next seed, logged. Idea 100's seed-1337 network on T100k_1 keeps every cell, which blocked ideas 121 and 122. |
