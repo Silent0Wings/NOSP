@@ -1,6 +1,6 @@
 # Plan: per-instance culling of many copies of one mesh (idea 111, extends idea 37)
 
-**Plan Status:** REDESIGNED 2026-11-13 after the pre-run audit (owner round 51, item 5: time only what differs between the arms). Gate in section 2 tagged [ambigious] [need revision]; the owner confirms it before any run. Folder: `playground/111_instance_culling/`.
+**Plan Status:** DONE 2026-11-15: PASS (cull 61 % faster), unearned as a saving (inference 14 x the gain). Was: REDESIGNED 2026-11-13 after the pre-run audit (owner round 51, item 5: time only what differs between the arms). Gate in section 2 tagged [ambigious] [need revision]; the owner confirms it before any run. Folder: `playground/111_instance_culling/`.
 
 **Source:** the main session's list of 2026-11-13 (spatial structures plus views from the camera, or object motion, to optimise X): pick 6, "per-instance culling for many copies of one mesh (extends idea 37)", cuts instances drawn. Owner line: "a tree built once over the mesh plus data from many views (or object motion) trains a small model that cuts X".
 
@@ -166,3 +166,5 @@ The main session then builds, reviews, asks the owner to confirm the gate (multi
 2026-11-14: unearned fix (open item from the last audit): an ablation is marked unearned when it is at least as fast as the learned arm (the gate's worst-seed ratio), not when it is at least as fast as the baseline (`run_flow.py` score stage); 64 pure tests pass; not built or run.
 
 2026-11-15 (main session): built into build-variants/x111 with the discrete-GPU exports added; the config's source roots were empty: set to idea 96's and idea 95's full and quick runs, pins filled (9); --self-check ok; 64 tests pass. Quick run (never a verdict): every stage through timing ran on the RTX 3080; the score stage has no quick tier (INCOMPLETE: 'tier T100k has 0 meshes measured'), expected for a quick run. Full run next (plan: minutes).
+
+2026-11-15: PASS 2026-11-15 (full run, hardware record VALID): CPU cull pass, learned / baseline (pooled, worst seed) 0.3878 (CI upper 0.3933) at T100k, 0.3878 (0.3926) at T250k, 0.3924 (0.3967) at T500k, about 61 % faster than the baseline cull; the constant (1.32-1.36) and distance (1.32-1.35) ablations are slower than the baseline, so the PASS is earned against them; but it is marked UNEARNED AS A SAVING in every tier: the network's inference costs about 4.3 ms per pass over the views against a cull-time gap of about 0.31 ms (inference about 14 x the saving), so end to end it is a net loss; the gate times the cull pass only, as declared. Wrong-drop share (visible instances dropped) 1.4 %; pooled A/A 0.9994-1.0000, half-width 0.05-0.09 %.

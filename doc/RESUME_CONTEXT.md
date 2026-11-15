@@ -72,6 +72,7 @@ NOSP asks whether knowing where the camera is can make a spatial partition cheap
 | 109 | Learned shadow-caster culling from the light view (round 51) | **BLOCKED** (2026-11-15): the light-frustum baseline keeps 94.5 % of groups at shell 1.75 on T100k_3 (above 90 %); the network decided (47-76 % kept) |
 | 107 | Learned depth-slice spacing for clustered lights (round 51) | **BLOCKED** before any run (2026-11-13): three audits; the light-binning timer cannot show the shading saving the network learns |
 | 110 | Learned batching of tree nodes per camera region (round 51) | **BLOCKED** before any run (2026-11-14): owner, after three audits; at a realistic draw-call cost one batch at the root wins on most meshes |
+| 111 | Learned per-instance culling of many copies of one mesh (round 51) | **PASS, unearned as a saving** (2026-11-15): the cull pass is 61 % faster than the baseline (ablations slower), but the network's inference costs about 14 x the time it saves |
 | 121 | One mesh + per-cell mask from idea 100's network, multi-draw (round 51) | **BLOCKED** (2026-11-14): idea 100's seed-1337 network keeps every cell on T100k_1, so the network-must-decide guard stops the run before any timing |
 | 122 | Pooled region masks drawn at once, the exact mask inferred async for the next frame (round 51) | **BLOCKED** (2026-11-14): idea 100's seed-1337 network is constant on T100k_1; the reported timing was 12-34 % slower than back-face |
 
