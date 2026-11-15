@@ -2485,7 +2485,7 @@
    "parent_source": "root",
    "parents": [],
    "builds_on": [],
-   "status": "not run",
+   "status": "BLOCKED",
    "plans": [
     "plan_pick_ray_first_node.md"
    ],

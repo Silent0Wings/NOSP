@@ -167,7 +167,7 @@ graph LR
   n111["111 instance culling"]:::unearned
   n112["112 state sort order"]:::fail
   n113["113 mip residency prefetch"]:::blocked
-  n114["114 pick ray first node"]:::notrun
+  n114["114 pick ray first node"]:::blocked
   n115["115 gameplay ray skip"]:::notrun
   n116["116 broadphase pair pruning"]:::notrun
   n117["117 proximity query radius"]:::notrun
@@ -397,7 +397,7 @@ graph LR
 | 111 instance culling | culling | PASS (unearned) | 37 | - | Instance culling. When one mesh is drawn many times (trees, rocks, crowds), the engine either sends every instance to the GPU or runs a CPU bounding-sphere test on each instance against the view frustum every frame. |
 | 112 state sort order | culling | FAIL | root | - | A material and state sort learned together with the draw order. A renderer sorts its draws to cut state switches (shader and texture binds) and overdraw (a pixel shaded twice, once by a far group and once by a near one). |
 | 113 mip residency prefetch | culling | BLOCKED | root | - | Texture mip residency predicted from the camera path. A renderer keeps a texture's mip levels in video memory and streams the rest. |
-| 114 pick ray first node | culling | not run | root | - | Mouse picking that tests the likely-hit tree node first. A mouse pick casts one ray from the camera through the pixel under the cursor and finds the closest triangle it hits. |
+| 114 pick ray first node | culling | BLOCKED | root | - | Mouse picking that tests the likely-hit tree node first. A mouse pick casts one ray from the camera through the pixel under the cursor and finds the closest triangle it hits. |
 | 115 gameplay ray skip | culling | not run | 103 | - | Gameplay raycasts that reuse idea 103's subtree skip. Gameplay code asks many questions of the mesh each frame: line of sight from a camera or an actor to a target, a hitscan shot, a sound or AI visibility test. |
 | 116 broadphase pair pruning | culling | not run | root | - | A collision broad phase with learned pair pruning per region. A collision broad phase finds the pairs of bodies whose boxes overlap before the narrow phase tests the shapes. |
 | 117 proximity query radius | culling | not run | root | - | A learned search radius per cell for nearby-object queries. A uniform grid answers "which objects lie within radius R of p" by visiting every cell whose box lies within R of p. |
