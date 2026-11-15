@@ -1,0 +1,138 @@
+{
+  "idea": "115_gameplay_ray_skip",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled single-thread time of 512 gameplay line-of-sight queries per view (a segment from the view's camera to each of 512 seeded targets on the mesh, stopped at 99 % of its length, closest hit through idea 103's BVH8_CPU walk) with idea 103's network's disabled nodes skipped / the same walk with no node skipped (the usual closest-hit BVH walk over the full mesh) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (two copies of the tree, each walked with no node skipped) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes. Line-of-sight answers that change (blocked becomes clear or the reverse) are reported only.",
+  "passed": 0,
+  "total": 1,
+  "key_metrics": {
+    "median_ratio_vs_full_quick": 0.998848324,
+    "ci_upper_vs_full_quick": 1.000688632,
+    "aa_pooled_ratio_quick": 0.998733157,
+    "aa_pooled_half_width_quick": 0.001459214
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": "07_summary/gate_summary.md",
+  "detail": "every tier must satisfy median_ratio_vs_full < 1 and ci_upper_vs_full < 1: 0/1 pass; Gate declared 2026-11-13 by the owner (round 51, after the pre-run audit: READY AFTER FIXES, keep the declared gate; plan_gameplay_ray_skip.md section 2)",
+  "finished_utc": "2026-11-15T16:05:05+00:00",
+  "provenance": {
+    "flow_sha256": "099b820de51df2a8265bec7f374910633f8151d4a3d27f34e408f1b6a6026e5d",
+    "shared_sha256": "e620d4fe681f22424bd3585985d6b551a46b8332a58c10306ae139b395060285",
+    "imported_sha256": {},
+    "git_commit": "ea40e8a4740960aec305236a2931f0a7a176e6f3",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x115/bin/nosp_x115_gameplay_ray_skip.exe",
+        "sha256": "6770681dea2c3bf37baa8f46db494ed1543e642dc574ef345692c2585cfdfaab",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x115/bin/nosp_x115_gameplay_ray_skip.exe",
+        "sha256": "6770681dea2c3bf37baa8f46db494ed1543e642dc574ef345692c2585cfdfaab",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
+        "finished_utc": "2026-11-15T16:04:58+00:00"
+      },
+      {
+        "name": "run103",
+        "status": "ran",
+        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
+        "finished_utc": "2026-11-15T16:04:58+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
+        "finished_utc": "2026-11-15T16:04:58+00:00"
+      },
+      {
+        "name": "targets",
+        "status": "ran",
+        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
+        "finished_utc": "2026-11-15T16:04:58+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
+        "finished_utc": "2026-11-15T16:04:58+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
+        "finished_utc": "2026-11-15T16:04:58+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
+        "finished_utc": "2026-11-15T16:04:58+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_full",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_full",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the usual closest-hit BVH walk over the full mesh with no node skipped (the same code path as the learned arm, the same queries and the same timed rounds)",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio (single-thread line-of-sight walk with idea 103's network's disabled nodes skipped) / (the same walk with no node skipped), with a percentile CI from resampling the shared cap direction ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control (full_b / full, the same statistic) is read before the gate; the distance and constant ablations, the nodes visited and the line-of-sight answers that change (holes) are reported, never gated",
+      "describe": "every tier: median_ratio_vs_full < 1 and ci_upper_vs_full < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}
