@@ -10,7 +10,9 @@ Source: doc/ideas/catalog.json (one_line, abstract, family) and each idea's full
 Rules (deterministic, so the graph can be rebuilt after every new idea):
 - Node: one per catalog idea. Its summary is two sentences: the catalog's one-line description and the first sentence of
   its abstract (cut at 260 characters).
-- Parent (the idea it is a variant of): the first EARLIER idea (smaller number) named in its one-line description
+- Parents (owner 2026-11-15: an idea may have more than one): EVERY earlier idea named in its one-line description, in
+  order (a merge such as 65's "merging ideas 14 and 57" has two). The first is `parent` (the main line). When the
+  one-line description names none, the single parent is the first EARLIER idea (smaller number) named
   ("Idea 96's GPU gain ..."), else the first earlier idea named in its abstract, else the first earlier idea named in the
   opening 40 lines of its plan file (.ignore/implementation/<plan>) after a lineage word ("variant of", "extends",
   "iteration on", "follow-up of" ...), else none (a root of its family).
@@ -90,32 +92,35 @@ def build() -> dict:
                 head = "\n".join(pf.read_text(encoding="utf-8", errors="replace").splitlines()[:40])
                 # Only a mention after a lineage word counts here: plans name reused ideas (meshes, tiers) constantly.
                 plan_refs = [int(x) for x in LINEAGE_CUE.findall(head) if int(x) < n and int(x) in by_num]
-        parent = line_refs[0] if line_refs else (body_refs[0] if body_refs else (plan_refs[0] if plan_refs else None))
+        parents = list(dict.fromkeys(line_refs)) or ([body_refs[0]] if body_refs else ([plan_refs[0]] if plan_refs else []))
+        parent = parents[0] if parents else None
         parent_source = "one_line" if line_refs else ("abstract" if body_refs else ("plan" if plan_refs else "root"))
-        builds_on = [m for m in dict.fromkeys(line_refs + body_refs) if m != parent]
+        builds_on = [m for m in dict.fromkeys(line_refs + body_refs) if m not in parents]
         summary = e["one_line"].strip()
         second = first_sentence(e["abstract"])
         if second and second.rstrip(".") not in summary:
             summary = summary.rstrip() + " " + second
         nodes.append({"id": e["id"], "number": n, "family": e["family"], "summary": summary,
                       "parent": by_num.get(parent) if parent is not None else None, "parent_source": parent_source,
+                      "parents": [by_num[m] for m in parents],
                       "builds_on": [by_num[m] for m in builds_on], "status": status(e["id"], e.get("gate_note", "")),
                       "plans": e.get("plans", []), "backlog": e.get("backlog", [])})
-        if parent is not None:
-            edges.append({"from": by_num[parent], "to": e["id"], "kind": "variant"})
+        for m in parents:
+            edges.append({"from": by_num[m], "to": e["id"], "kind": "variant"})
         for m in builds_on:
             edges.append({"from": by_num[m], "to": e["id"], "kind": "builds_on"})
     children: dict[str, list[str]] = {nd["id"]: [] for nd in nodes}
     for nd in nodes:
-        if nd["parent"]:
-            children[nd["parent"]].append(nd["id"])
+        for par in nd["parents"]:
+            children[par].append(nd["id"])
     for nd in nodes:
         nd["children"] = children[nd["id"]]
     roots = [nd["id"] for nd in nodes if nd["parent"] is None]
     return {"schema": "nosp-idea-lineage/1",
             "source": "doc/ideas/catalog.json + playground/_output/<id>/full/verdict.json (tools/docs/build_idea_lineage.py)",
-            "rules": {"parent": "first earlier idea named in the one-line description, else in the abstract, else after a lineage word in the "
-                                "plan file's opening 40 lines, else none (root)",
+            "rules": {"parent": "the first of parents (the main line)",
+                      "parents": "every earlier idea named in the one-line description, in order; if none, the first earlier idea named "
+                                 "in the abstract, else after a lineage word in the plan file's opening 40 lines, else none (root)",
                       "builds_on": "every other earlier idea named in the one-line description or the abstract",
                       "summary": "the catalog's one-line description + the first sentence of the abstract"},
             "counts": {"ideas": len(nodes), "roots": len(roots), "variant_edges": sum(1 for x in edges if x["kind"] == "variant"),
@@ -143,7 +148,8 @@ def markdown(g: dict) -> str:
            "change:", "",
            "```text", "[idea v] -> [idea v_1]   (variant: the same question, one thing changed)",
            "[idea v] -> [idea v_2]", "[idea v] -> [idea v_3]", "```", "",
-           "A variant edge records where an idea came from. A **builds-on** edge records reuse without lineage: the child reads an",
+           "An idea may have **several parents** (a merge of two lines names both in its one-line description). A variant edge",
+           "records where an idea came from. A **builds-on** edge records reuse without lineage: the child reads an",
            "earlier idea's data, network or code (for example idea 121 takes idea 100's trained network).", "",
            "Each node holds a two-sentence summary (the catalog's one-line description plus the first sentence of its abstract),",
            "its family, its full-run status and its parent, children and builds-on lists.", "",
@@ -174,9 +180,9 @@ def markdown(g: dict) -> str:
     for e in g["edges"]:
         if e["kind"] == "variant":
             out.append(f'  n{nodes[e["from"]]["number"]} --> n{nodes[e["to"]]["number"]}')
-    out += ["```", "", "## Nodes", "", "| idea | family | status | parent | children | summary |", "|---|---|---|---|---|---|"]
+    out += ["```", "", "## Nodes", "", "| idea | family | status | parents | children | summary |", "|---|---|---|---|---|---|"]
     for nd in g["nodes"]:
-        par = str(nodes[nd["parent"]]["number"]) if nd["parent"] else "root"
+        par = ", ".join(str(nodes[x]["number"]) for x in nd["parents"]) or "root"
         kids = ", ".join(str(nodes[c]["number"]) for c in nd["children"]) or "-"
         summ = nd["summary"].replace("|", "/")
         out.append(f"| {short(nd)} | {nd['family']} | {nd['status']} | {par} | {kids} | {summ} |")

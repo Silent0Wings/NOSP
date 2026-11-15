@@ -124,7 +124,7 @@ package "culling" {
   rectangle "109 shadow caster culling\n<size:9>BLOCKED</size>" as n109 #9E9E9E
   rectangle "110 learned node batching\n<size:9>BLOCKED (before any run)</size>" as n110 #9E9E9E
   rectangle "111 instance culling\n<size:9>PASS (unearned)</size>" as n111 #F9A825
-  rectangle "112 state sort order\n<size:9>BLOCKED</size>" as n112 #9E9E9E
+  rectangle "112 state sort order\n<size:9>FAIL</size>" as n112 #C62828
   rectangle "113 mip residency prefetch\n<size:9>not run</size>" as n113 #FFFFFF
   rectangle "114 pick ray first node\n<size:9>not run</size>" as n114 #FFFFFF
   rectangle "115 gameplay ray skip\n<size:9>not run</size>" as n115 #FFFFFF
@@ -152,7 +152,7 @@ package "knn" {
 n1 --> n18
 n18 --> n19
 n18 --> n20
-n19 ..> n20
+n19 --> n20
 n19 --> n21
 n18 ..> n21
 n20 ..> n21
@@ -197,7 +197,7 @@ n56 --> n62
 n23 --> n63
 n24 --> n64
 n14 --> n65
-n57 ..> n65
+n57 --> n65
 n56 --> n66
 n58 ..> n66
 n9 --> n67
@@ -218,7 +218,7 @@ n78 ..> n81
 n80 --> n82
 n75 --> n83
 n75 --> n84
-n82 ..> n84
+n82 --> n84
 n75 --> n85
 n81 ..> n85
 n72 --> n86
@@ -244,15 +244,15 @@ n89 ..> n95
 n94 ..> n95
 n92 ..> n95
 n95 --> n96
-n89 ..> n96
+n89 --> n96
 n92 ..> n96
 n93 ..> n96
 n96 --> n97
 n92 ..> n97
 n93 ..> n97
 n96 --> n98
-n95 ..> n98
-n92 ..> n98
+n95 --> n98
+n92 --> n98
 n79 --> n99
 n96 ..> n99
 n97 ..> n99

@@ -1,34 +1,34 @@
 {
   "idea": "112_state_sort_order",
-  "verdict": "INCOMPLETE",
-  "exit_code": 3,
+  "verdict": "FAIL",
+  "exit_code": 4,
   "gate": "for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes (3 per tier), on the synthetic material and texture ids of section 3.2 and on 12 of idea 89's held-out far cap directions (their cap_holdout views at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: pooled median GPU time on the RTX 3080 of N = 64 repeated passes per timer query over the mesh's draw set in the learned order (the network's sort key per view, cut into 3 depth buckets and state-sorted inside each; state switches counted, not timed separately) / that of the state sort (the same draw set sorted by shader, then texture, front to back within each state) < 1, the median over the tier's meshes, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1, with two arms of one view never timed back to back; the network-must-decide guard (plan section 3.6) must pass on every mesh and seed, else the verdict is BLOCKED (degenerate). Per tier, a pooled A/A control (the state sort timed twice, on two separate uploads of the mesh) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. The constant-key and distance-order ablations, the state switches, the ONNX inference time per view, the kept triangles and the pixel differences against the state sort are reported only; holes are reported only, never a demotion or a gate criterion. A PASS is recorded as UNEARNED (verdict kept, the note says so) when the constant-key or the distance-order ablation is at least as fast as the learned order on some tier.",
-  "passed": null,
-  "total": null,
+  "passed": 0,
+  "total": 3,
   "key_metrics": {
-    "median_ratio_vs_statesort_T100k": 1.323109148,
-    "ci_upper_vs_statesort_T100k": 1.357698187,
-    "aa_pooled_ratio_T100k": 1.000073828,
-    "aa_pooled_half_width_T100k": 0.004638216,
-    "median_ratio_vs_statesort_T250k": 1.363180462,
-    "ci_upper_vs_statesort_T250k": 1.390175847,
-    "aa_pooled_ratio_T250k": 1.000478557,
-    "aa_pooled_half_width_T250k": 0.006240125,
-    "median_ratio_vs_statesort_T500k": 1.13122316,
-    "ci_upper_vs_statesort_T500k": 1.142300729,
-    "aa_pooled_ratio_T500k": 0.999918428,
-    "aa_pooled_half_width_T500k": 0.001105399
+    "median_ratio_vs_statesort_T100k": 1.330231813,
+    "ci_upper_vs_statesort_T100k": 1.366332833,
+    "aa_pooled_ratio_T100k": 1.000261506,
+    "aa_pooled_half_width_T100k": 0.004573256,
+    "median_ratio_vs_statesort_T250k": 1.364717347,
+    "ci_upper_vs_statesort_T250k": 1.392903402,
+    "aa_pooled_ratio_T250k": 1.001436131,
+    "aa_pooled_half_width_T250k": 0.004151096,
+    "median_ratio_vs_statesort_T500k": 1.130885097,
+    "ci_upper_vs_statesort_T500k": 1.142433442,
+    "aa_pooled_ratio_T500k": 1.000384988,
+    "aa_pooled_half_width_T500k": 0.000836486
   },
   "mode": "full",
   "dataset": null,
-  "report": null,
-  "detail": "BLOCKED: T250k: pooled A/A control failed, median 1.0005, half-width 0.624 % (limits 0.25 % from 1, 0.50 %)",
-  "finished_utc": "2026-11-15T09:43:05+00:00",
+  "report": "08_summary/gate_summary.md",
+  "detail": "every tier must satisfy median_ratio_vs_statesort < 1 and ci_upper_vs_statesort < 1: 0/3 pass; REDESIGNED 2026-11-13 (owner round 51, items 5 and 6; [ambigious] [need revision], for the owner to read before any run; plan_state_sort_order.md section 2)",
+  "finished_utc": "2026-11-15T11:39:47+00:00",
   "provenance": {
     "flow_sha256": "e5c12727c72d4df9ee11d7e410607287886890af73e26be4ff048bf7cf82efab",
     "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {},
-    "git_commit": "5f65339995d9d8956be920e2e2625585041f6146",
+    "git_commit": "24d7c6bae79f42eba483acec48d3b99f3f0895d9",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -74,45 +74,51 @@
     "stages": [
       {
         "name": "source",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "3c4a74b9429d17fa915eabc3bc5c336dad8c02e6c60e6e553c5fd689b0f52dc9",
-        "finished_utc": "2026-11-15T09:20:05+00:00"
+        "finished_utc": "2026-11-15T10:42:37+00:00"
       },
       {
         "name": "tool",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "3c4a74b9429d17fa915eabc3bc5c336dad8c02e6c60e6e553c5fd689b0f52dc9",
-        "finished_utc": "2026-11-15T09:20:05+00:00"
+        "finished_utc": "2026-11-15T10:42:37+00:00"
       },
       {
         "name": "labels",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "3c4a74b9429d17fa915eabc3bc5c336dad8c02e6c60e6e553c5fd689b0f52dc9",
-        "finished_utc": "2026-11-15T09:20:15+00:00"
+        "finished_utc": "2026-11-15T10:42:47+00:00"
       },
       {
         "name": "train",
         "status": "ran",
         "code_sha256": "3c4a74b9429d17fa915eabc3bc5c336dad8c02e6c60e6e553c5fd689b0f52dc9",
-        "finished_utc": "2026-11-15T09:40:04+00:00"
+        "finished_utc": "2026-11-15T11:33:57+00:00"
       },
       {
         "name": "orders",
         "status": "ran",
         "code_sha256": "3c4a74b9429d17fa915eabc3bc5c336dad8c02e6c60e6e553c5fd689b0f52dc9",
-        "finished_utc": "2026-11-15T09:40:06+00:00"
+        "finished_utc": "2026-11-15T11:34:00+00:00"
       },
       {
         "name": "timing",
         "status": "ran",
         "code_sha256": "3c4a74b9429d17fa915eabc3bc5c336dad8c02e6c60e6e553c5fd689b0f52dc9",
-        "finished_utc": "2026-11-15T09:42:57+00:00"
+        "finished_utc": "2026-11-15T11:39:39+00:00"
       },
       {
         "name": "score",
         "status": "ran",
         "code_sha256": "3c4a74b9429d17fa915eabc3bc5c336dad8c02e6c60e6e553c5fd689b0f52dc9",
-        "finished_utc": "2026-11-15T09:42:57+00:00"
+        "finished_utc": "2026-11-15T11:39:39+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "3c4a74b9429d17fa915eabc3bc5c336dad8c02e6c60e6e553c5fd689b0f52dc9",
+        "finished_utc": "2026-11-15T11:39:39+00:00"
       }
     ],
     "gate_spec": {

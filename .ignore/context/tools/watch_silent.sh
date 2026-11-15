@@ -2,7 +2,7 @@
 # Silent watcher: writes heartbeats to heartbeat.txt only, and never queries the GPU (owner 2026-11-14: temperature checks only in
 # the idle time, so nothing interrupts the capture). It exits (and so wakes the session) only on: the run named $1 ending (its EXIT
 # line), a Traceback/StepFailed, a stall (the run log has not grown for 60 minutes after QUIETSTART), or the chain's done marker.
-S=<scratchpad>
+S=/c/Users/Gica/AppData/Local/Temp/claude/102accb9a714f945/ee711c67-63be-4980-a173-79cb51cd70d4/scratchpad
 H=$S/heartbeat.txt
 LOGS="${1:-r102 r104}"
 start=$(date +%s); i=0

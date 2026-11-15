@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # usage: timed_gpu.sh LOGNAME CMD... : 50-minute cooldown after the last heavy run (owner 2026-11-14: thermal throttling;
 # every ~2 h of work needs 50 min idle), then the GPU-aware quiet watcher up to 4 tries, then CMD through cmd.exe
-SP=<scratchpad>
+SP=/c/Users/Gica/AppData/Local/Temp/claude/102accb9a714f945/ee711c67-63be-4980-a173-79cb51cd70d4/scratchpad
 L=$SP/$1.log; shift; cd /c/Users/Gica/Github_Clones/NOSP-
 last=$(ls -t $SP/*.log 2>/dev/null | grep -v "/$(basename $L)$" | head -1)
 if [ -n "$last" ]; then
