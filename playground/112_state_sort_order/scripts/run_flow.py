@@ -351,8 +351,8 @@ def train_stage() -> Stage:
             count = int(lab["groups"])
             if rows.size * count > int(CFG["train"]["max_rows"]):
                 raise Incomplete(f"{mesh}: {rows.size * count} training rows, above the limit {CFG['train']['max_rows']}")
-            depth = np.fromfile(fc.REPO / lab["depth"], np.float32).reshape(rows.size, count)
-            shader, texture = load_state(fc.REPO / lab["state"], count)
+            depth = np.fromfile(ctx.root / lab["depth"], np.float32).reshape(rows.size, count)
+            shader, texture = load_state(ctx.root / lab["state"], count)
             cams = read_poses(Path(info["poses"]))[rows]
             y = Q.rank_targets(depth, shader, texture, int(CFG["buckets"]))
             X = np.stack([Q.pair_features(cam, groups["centroid"], groups["normal"], groups["triangles"], shader, texture,
@@ -362,7 +362,7 @@ def train_stage() -> Stage:
             trained[mesh] = {}
             for s in seeds:
                 path = ctx.stage_dir / mesh / f"net_seed{s}.onnx"
-                held, rho = _train_one(X2, y2, s, path)
+                held, rho = train_one(X2, y2, s, path)
                 trained[mesh][str(s)] = {"onnx": path.relative_to(ctx.root).as_posix(), "heldout_mse": held,
                                          "heldout_spearman": rho}
                 print(f"  {mesh} seed {s}: held-out MSE {held:.5f}, rank correlation with the oracle {_f(rho)}")
@@ -385,7 +385,7 @@ def orders_stage() -> Stage:
             groups = read_groups(fc.REPO / info["groups"])
             count = groups["centroid"].shape[0]
             lab = ctx.out["labels"][mesh]
-            shader, texture = load_state(fc.REPO / lab["state"], count)
+            shader, texture = load_state(ctx.root / lab["state"], count)
             far = np.asarray(info["cap_far_rows"], np.int64)
             timed = Q.pick_rows(far, np.asarray(info["direction_id"], np.int64), chosen)
             if timed.size == 0:
@@ -406,7 +406,7 @@ def orders_stage() -> Stage:
             rec["keys"][CONSTANT_ARM] = write_matrix(folder / "keys_constant.bin", constant).relative_to(ctx.root).as_posix()
             rec["keys"][DISTANCE_ARM] = write_matrix(folder / "keys_distance.bin", distance).relative_to(ctx.root).as_posix()
             for s in seeds:
-                sess = ort.InferenceSession(str(fc.REPO / ctx.out["trained"][mesh][str(s)]["onnx"]),
+                sess = ort.InferenceSession(str(ctx.root / ctx.out["trained"][mesh][str(s)]["onnx"]),
                                             providers=["CPUExecutionProvider"])
                 keys = np.empty((timed.size, count), np.float32)
                 ms: List[float] = []
@@ -437,11 +437,11 @@ def _timing_args(ctx: Context, mesh: str, info: Dict[str, Any], rec: Dict[str, A
     """The tool's arguments for one mesh (plan 3.5): the time mode, the state file, the timed views and the arms."""
     arms: List[str] = ["--arm", f"{BASE_ARM}=statesort", "--arm", f"{BASE_ARM_B}=statesort2"]
     for s in ctx.p["seeds"]:
-        arms += ["--arm", f"{learned_arm(s)}=learned:{fc.REPO / rec['keys'][learned_arm(s)]}"]
+        arms += ["--arm", f"{learned_arm(s)}=learned:{ctx.root / rec['keys'][learned_arm(s)]}"]
     for arm in (CONSTANT_ARM, DISTANCE_ARM):
-        arms += ["--arm", f"{arm}=learned:{fc.REPO / rec['keys'][arm]}"]
-    args = [TOOL, *info["mesh_args"], "--mode", "time", "--state", str(fc.REPO / ctx.out["labels"][mesh]["state"]),
-            "--poses", info["poses"], "--view-rows", str(fc.REPO / rec["rows"]), "--max-group", str(int(CFG95["max_group"])),
+        arms += ["--arm", f"{arm}=learned:{ctx.root / rec['keys'][arm]}"]
+    args = [TOOL, *info["mesh_args"], "--mode", "time", "--state", str(ctx.root / ctx.out["labels"][mesh]["state"]),
+            "--poses", info["poses"], "--view-rows", str(ctx.root / rec["rows"]), "--max-group", str(int(CFG95["max_group"])),
             "--fovy", _num(info["fovy"]), "--width", str(int(CFG95["width"])), "--height", str(int(CFG95["height"])),
             "--warmup", str(int(CFG["warmup"])), "--repeats", str(int(ctx.p["repeats"])), "--draws", str(int(CFG["draws"])),
             "--order-seed", str(int(CFG["order_seed"])), "--buckets", str(int(CFG["buckets"])), *arms,
@@ -515,8 +515,12 @@ def score_stage() -> Stage:
             shell_ratio = {}
             for sh in sorted(set(shells)):
                 vs = [v for v, x in zip(views, shells) if x == sh]
-                shell_ratio[str(sh)] = float(G.series(rows, learned_arm(seeds[0]), vs, "gpu_ns_median").mean()
-                                             / G.series(rows, BASE_ARM, vs, "gpu_ns_median").mean())
+                # G.series requires the arm's rows to be exactly the views asked for: keep this shell's rows only
+                # (main session fix 2026-11-15; reported only).
+                keep = set(vs)
+                sh_rows = [r for r in rows if int(r["view"]) in keep]
+                shell_ratio[str(sh)] = float(G.series(sh_rows, learned_arm(seeds[0]), vs, "gpu_ns_median").mean()
+                                             / G.series(sh_rows, BASE_ARM, vs, "gpu_ns_median").mean())
             cpu_mean = {a: float(np.mean([r["cpu_ns_median"] for r in rows if r["arm"] == a])) for a in arms}
             per_mesh[mesh] = {
                 "tier": info["tier"], "triangles": info["triangles"], "shell_ratio": shell_ratio, "cpu_ns_mean": cpu_mean,
@@ -685,7 +689,3 @@ PIPE = Pipeline(IDEA, gate=GATE, params=PARAMS, stages=STAGES, gate_spec=GATE_SP
 
 if __name__ == "__main__":
     PIPE.main()
-
-
-# Rule-9 lint (random draws only inside split_*/train_* functions, 2026-11-14): the per-seed fit is training; the old name stays an alias.
-_train_one = train_one
