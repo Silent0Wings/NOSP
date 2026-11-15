@@ -70,6 +70,8 @@ GATE = ("for every size tier of idea 95 (T100k: 80k to 150k triangles, T250k: 20
         "tree every 8 frames) and the SAH sum against a fresh rebuild are reported only.")
 DECLARED = ("REDESIGNED 2026-11-13, owner round 51 item 5; [ambigious] [need revision] (plan_refit_or_rebuild.md section 2)")
 
+GROWTH_GRID = (1.05, 1.1, 1.2, 1.35, 1.5, 1.75, 2.0, 2.5, 3.0)  # the no-model growth arm grid (training paths)
+
 UNITS_EXPECTED = 3
 SAH_FACTOR = 1.2  # the baseline rebuilds the whole tree when its SAH sum exceeds this factor times the value after the last rebuild
 BUDGET_REBUILT = 0.05  # the share of refit-ok candidate nodes the threshold may rebuild on the calibration paths
@@ -203,6 +205,147 @@ def learned_rebuild_roots(keep_prob: Any, tau: float, tree: Tree, max_depth: int
             covered[int(tree.left[k])] = True
             covered[int(tree.right[k])] = True
     return roots
+
+
+# -- the no-model growth arm (idea 118 backlog: a per-node surface-area growth threshold, reported only) ------------------
+
+def candidate_parents(tree: Tree, max_depth: int = MAX_ROOT_DEPTH) -> Tuple[np.ndarray, np.ndarray]:
+    """(cand, parent): the candidate node ids in ascending order (candidate_nodes) and, for each, the index in cand of its
+    parent (-1 for the root). A candidate's parent is always a candidate: it is inner and one level shallower."""
+    cand = np.flatnonzero(candidate_nodes(tree, max_depth))
+    index = {int(k): i for i, k in enumerate(cand)}
+    n = int(tree.left.shape[0])
+    parent_node = np.full(n, -1, np.int64)
+    for k in range(n):
+        if tree.left[k] >= 0:
+            parent_node[int(tree.left[k])] = k
+            parent_node[int(tree.right[k])] = k
+    parent = np.array([index.get(int(parent_node[int(k)]), -1) for k in cand], np.int64)
+    return cand, parent
+
+
+def growth_rebuild_roots(sa_now: Any, sa_ref: Any, tau: float, cand_parent: Any) -> Tuple[List[int], np.ndarray]:
+    """The growth rule of one frame, no model: a candidate is marked when its box area now is above tau times its reference
+    (its area at its last rebuild). The roots are the top-most marked candidates, walked the way ChooseRoots walks them
+    (ascending candidate order, a candidate under a chosen root is skipped). Returns (roots as candidate indexes, covered
+    (C,) bool: a root or under one, the nodes whose reference is reset after the rebuild). ValueError for mismatched shapes."""
+    now = np.asarray(sa_now, np.float64).reshape(-1)
+    ref = np.asarray(sa_ref, np.float64).reshape(-1)
+    parent = np.asarray(cand_parent, np.int64).reshape(-1)
+    if not (now.shape == ref.shape == parent.shape):
+        raise ValueError(f"areas {now.shape}, references {ref.shape} and parents {parent.shape} must cover the same candidates")
+    grown = now > float(tau) * ref
+    covered = np.zeros(now.size, bool)
+    roots: List[int] = []
+    for c in range(now.size):
+        p = int(parent[c])
+        if p >= 0 and covered[p]:
+            covered[c] = True
+            continue
+        if grown[c]:
+            roots.append(c)
+            covered[c] = True
+    return roots, covered
+
+
+def growth_path_sums(tree0: Tree, boxes: Any, grid: Any, max_depth: int = MAX_ROOT_DEPTH) -> Dict[str, Any]:
+    """One path's training-frame cost of the growth rule for each threshold of `grid`, and of the baseline rule (plan 3.3), as
+    sums over the path's frames. A proxy, not a timing: the time is the node count touched per frame (every node refit, plus
+    the inner nodes re-split by the rebuilt roots, or the whole tree for the baseline); the quality is the tree's SAH sum with
+    each rebuilt root's subtree re-split from its own groups in its frame. The topology is tree0's (the same stated limit as
+    the labels). A candidate's reference is its box area at its last rebuild, as the tool keeps it. Resplits are cached per
+    frame. Returns {"time": (T,), "sah": (T,), "rebuilt_nodes": (T,), "baseline_time", "baseline_sah",
+    "baseline_rebuilt_nodes"}. ValueError for a bad grid or box array."""
+    b = np.asarray(boxes, np.float64)
+    values = np.asarray(grid, np.float64).reshape(-1)
+    if b.ndim != 3 or b.shape[2] != 6:
+        raise ValueError(f"boxes must be (F, G, 6), got {b.shape}")
+    if values.size == 0 or not (values > 0.0).all():
+        raise ValueError("the growth grid must hold positive thresholds")
+    frames, groups = int(b.shape[0]), int(b.shape[1])
+    n = int(tree0.left.shape[0])
+    leaves = _leaves(tree0)
+    if int(leaves.sum()) != groups:
+        raise ValueError(f"{groups} group boxes for {int(leaves.sum())} leaves")
+    cand, parent = candidate_parents(tree0, max_depth)
+    members = [subtree_members(tree0, int(k)) for k in cand]
+    inner_count = np.array([len(m[1]) for m in members], np.int64)
+    c_count = int(cand.size)
+    sa_c = np.zeros((frames, c_count), np.float64)
+    sub_refit = np.zeros((frames, c_count), np.float64)
+    total = np.zeros(frames, np.float64)
+    for f in range(frames):
+        rmin, rmax = refit_boxes(tree0, b[f, :, :3], b[f, :, 3:])
+        sa = sah_per_node(tree0, rmin, rmax)
+        total[f] = float(sa.sum())
+        sa_c[f] = sa[cand]
+        sub_refit[f] = [float(sa[members[c][1]].sum()) for c in range(c_count)]
+    cache: Dict[Tuple[int, int], float] = {}
+    all_groups = np.arange(groups, dtype=np.int64)
+    inner_total = int(np.count_nonzero(~leaves))
+
+    def resplit(f: int, c: int) -> float:
+        # c == -1: the whole tree (the baseline's rebuild); otherwise candidate c's own groups.
+        key = (f, c)
+        if key not in cache:
+            cen = 0.5 * (b[f, :, :3] + b[f, :, 3:])
+            ids = all_groups if c < 0 else members[c][0]
+            cache[key] = resplit_sah(ids, cen, b[f, :, :3], b[f, :, 3:])
+        return cache[key]
+
+    out_time = np.zeros(values.size, np.float64)
+    out_sah = np.zeros(values.size, np.float64)
+    out_nodes = np.zeros(values.size, np.float64)
+    for t, tau in enumerate(values):
+        ref = sa_c[0].copy()
+        for f in range(frames):
+            roots, covered = growth_rebuild_roots(sa_c[f], ref, float(tau), parent)
+            frame_sah = float(total[f])
+            nodes = 0
+            for r in roots:
+                frame_sah += resplit(f, r) - float(sub_refit[f, r])
+                nodes += int(inner_count[r])
+            ref[covered] = sa_c[f][covered]
+            out_time[t] += n + nodes
+            out_sah[t] += frame_sah
+            out_nodes[t] += nodes
+    base_ref = float(total[0])
+    base_time = base_sah = base_nodes = 0.0
+    for f in range(frames):
+        nodes = 0
+        frame_sah = float(total[f])
+        if total[f] > SAH_FACTOR * base_ref:
+            frame_sah = resplit(f, -1)
+            nodes = inner_total
+            base_ref = float(total[f])
+        base_time += n + nodes
+        base_sah += frame_sah
+        base_nodes += nodes
+    return {"time": out_time, "sah": out_sah, "rebuilt_nodes": out_nodes, "baseline_time": base_time,
+            "baseline_sah": base_sah, "baseline_rebuilt_nodes": base_nodes}
+
+
+def choose_growth_tau(grid: Any, time: Any, sah: Any, baseline_time: float, baseline_sah: float) -> Dict[str, Any]:
+    """The growth threshold of the no-model arm, chosen on the training paths only: among the grid values whose pooled SAH sum
+    is at most the baseline's (the gate's quality criterion), the one with the lowest pooled time ratio to the baseline (the
+    gate's time criterion; the smaller threshold on a tie). When no value keeps the quality, the lowest SAH ratio. Returns the
+    tau, its index, and every value's time ratio, SAH ratio and eligibility. ValueError for a non-positive baseline or shapes."""
+    values = np.asarray(grid, np.float64).reshape(-1)
+    t = np.asarray(time, np.float64).reshape(-1)
+    q = np.asarray(sah, np.float64).reshape(-1)
+    if not (values.shape == t.shape == q.shape) or values.size == 0:
+        raise ValueError("grid, time and sah must cover the same non-empty thresholds")
+    if float(baseline_time) <= 0.0 or float(baseline_sah) <= 0.0:
+        raise ValueError("the baseline time and SAH sum must be positive")
+    time_ratio = t / float(baseline_time)
+    sah_ratio = q / float(baseline_sah)
+    eligible = sah_ratio <= 1.0
+    if eligible.any():
+        idx = int(np.flatnonzero(eligible)[int(np.argmin(time_ratio[eligible]))])
+    else:
+        idx = int(np.argmin(sah_ratio))
+    return {"tau": float(values[idx]), "index": idx, "time_ratio": time_ratio, "sah_ratio": sah_ratio,
+            "eligible": eligible}
 
 
 # -- the labels, the features and the tables of one path (plan 3.5) -----------------------------------------------------

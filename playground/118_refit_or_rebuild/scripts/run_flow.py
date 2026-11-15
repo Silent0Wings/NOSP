@@ -16,8 +16,10 @@ How the reuse works. Idea 96's flow is loaded by path under a private name (it l
     tree       per mesh: group boxes from idea 79's centroid and area, idea 100's build_tree, the tree files (tool layout)
     motion     per mesh: split_motion_paths (24 paths of 32 frames, seeded), the motion file (tool layout)
     train      per mesh: the labels and features of the 12 training and 4 calibration paths, per seed a bagged logistic
-               network, tau on the calibration paths; the held-out paths' fresh-rebuild SAH sums (reported)
-    timing     per mesh: the tool on the 8 held-out paths, every arm (baseline, baseline_b, learned per seed, ablations)
+               network, tau on the calibration paths; the held-out paths' fresh-rebuild SAH sums (reported); the no-model
+               growth threshold, chosen on the 12 training paths only (growth_path_sums, choose_growth_tau)
+    timing     per mesh: the tool on the 8 held-out paths, every arm (baseline, baseline_b, learned per seed, ablations,
+               the growth threshold arm)
     score      per tier: the guards, the pooled A/A control, the pooled worst-seed time ratio with its joint CI, the pooled
                worst-seed SAH-sum ratio (quality), the ablations (reported)
     summary    the gate (GateSpec, one row per tier) and gate_summary.md
@@ -77,7 +79,8 @@ TOOL = fc.REPO / CFG["tool"]
 guarded = F95.guarded
 MAX_DEPTH = int(CFG["max_root_depth"])
 INTERVAL = int(CFG["interval_frames"])
-ABLATIONS = ["always_refit", "always_rebuild", f"interval_{INTERVAL}"]
+GROWTH = "growth_threshold"  # the no-model arm: a per-node growth threshold fitted on the training paths (reported only)
+ABLATIONS = ["always_refit", "always_rebuild", f"interval_{INTERVAL}", GROWTH]
 
 
 def _f(v: Any) -> str:
@@ -217,15 +220,17 @@ def _pin_check(pins: Dict[str, str]) -> None:
         raise fc.StepFailed("pinned files changed or are missing: " + "; ".join(problems))
 
 
-def arm_tokens(weights: Dict[str, Any]) -> List[str]:
+def arm_tokens(weights: Dict[str, Any], growth_tau: float) -> List[str]:
     """The tool's --arm tokens, in the order of the gate's arms: baseline and its A/A twin, one learned arm per seed (the
-    weights and tau of plan 3.5 written into the spec), then the three constant ablations."""
+    weights and tau of plan 3.5 written into the spec), then the three constant ablations and the growth threshold arm
+    (its tau fitted on the training paths of the same mesh)."""
     tokens = ["baseline=baseline", "baseline_b=baseline"]
     for name in sorted(weights, key=lambda s: int(s.removeprefix("learned_seed"))):
         info = weights[name]
         w = ",".join(_num(v) for v in info["weights"])
         tokens.append(f"{name}=learned:{w}:{_num(info['tau'])}")
-    tokens += ["always_refit=always_refit", "always_rebuild=always_rebuild", f"interval_{INTERVAL}=interval:{INTERVAL}"]
+    tokens += ["always_refit=always_refit", "always_rebuild=always_rebuild", f"interval_{INTERVAL}=interval:{INTERVAL}",
+               f"{GROWTH}=growth:{_num(growth_tau)}"]
     return tokens
 
 
@@ -354,7 +359,24 @@ def train_stage() -> Stage:
                                  "train_good_share": float(rows_y.mean())}
                 print(f"  {m} seed {s}: tau {_num(tau)}, calibration rebuild share {share:.4f}, "
                       f"train refit-ok share {float(rows_y.mean()):.4f}")
-            trained[m] = {"seeds": seeds, "tables": _rel(ctx, tables_path), "candidates": cand_count}
+            # The no-model growth arm: its threshold is chosen on the 12 training paths only, by the gate's own two costs
+            # (pooled time ratio, and SAH-sum ratio at most 1), over the grid of the config; the calibration paths are not read.
+            grid = [float(v) for v in CFG["growth_grid"]]
+            acc_time = np.zeros(len(grid))
+            acc_sah = np.zeros(len(grid))
+            base_time = base_sah = 0.0
+            for p in sp["train"]:
+                sums = Q.growth_path_sums(tree, motion[p], grid, MAX_DEPTH)
+                acc_time += sums["time"]
+                acc_sah += sums["sah"]
+                base_time += float(sums["baseline_time"])
+                base_sah += float(sums["baseline_sah"])
+            chosen = Q.choose_growth_tau(grid, acc_time, acc_sah, base_time, base_sah)
+            growth = {"tau": chosen["tau"], "grid": grid, "time_ratio": [float(v) for v in chosen["time_ratio"]],
+                      "sah_ratio": [float(v) for v in chosen["sah_ratio"]], "eligible": [bool(v) for v in chosen["eligible"]]}
+            print(f"  {m} growth threshold {_num(chosen['tau'])} (training paths only): time ratio "
+                  f"{_f(chosen['time_ratio'][chosen['index']])}, SAH ratio {_f(chosen['sah_ratio'][chosen['index']])}")
+            trained[m] = {"seeds": seeds, "tables": _rel(ctx, tables_path), "candidates": cand_count, "growth": growth}
         return {"trained": trained}
     # TODO(main session): labels use tree0's topology, not the learned arm's own states after rebuilds (plan section 4).
     return Stage("train", guarded(fn), "per mesh: the labels and features of the training and calibration paths, a bagged "
@@ -376,7 +398,8 @@ def timing_stage() -> Stage:
             motion = ctx.root / ctx.out["motions"][m]["file"]
             weights = {f"learned_seed{s}": ctx.out["trained"][m]["seeds"][str(s)] for s in ctx.p["seeds"]}
             args: List[str] = [str(TOOL), "--tree", str(tree_bin), "--motion", str(motion)]
-            for arm in arm_tokens(weights):
+            growth_tau = float(ctx.out["trained"][m]["growth"]["tau"])
+            for arm in arm_tokens(weights, growth_tau):
                 args += ["--arm", arm]
             prefix = folder / "run"
             args += ["--path-ids", ",".join(str(p) for p in sp["held"]), "--warmup", str(int(CFG["warmup"])),
@@ -546,11 +569,12 @@ def summary_stage() -> Stage:
                 marks.append(f"{unit}: {', '.join(names)}")
         mark = ""
         if result.verdict == "PASS" and marks:
-            mark = " [PASS unearned, [ambigious] [need revision]: a constant ablation is at least as fast with an SAH sum "
+            mark = " [PASS unearned, [ambigious] [need revision]: an ablation is at least as fast with an SAH sum "
             mark += "at most the learned arm's; " + "; ".join(marks) + "]"
             lines += ["", "PASS unearned" + mark, ""]
         note = DECLARED + mark + "."
-        lines += ["", "## Constant ablations (reported, never gated)", "",
+        lines += ["", "## Ablations (reported, never gated; the growth threshold is the no-model arm, tau fitted on the training "
+                  "paths)", "",
                   "| tier | arm | update time / baseline (pooled) | SAH sum / baseline (median) |", "|---|---|---:|---:|"]
         for unit, u in units.items():
             for a, v in u["ablations"].items():

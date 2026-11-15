@@ -316,11 +316,105 @@ class TestConfig(unittest.TestCase):
 class TestArms(unittest.TestCase):
     def test_the_gate_and_ablation_arms_are_named_in_the_flow(self):
         text = RUN_FLOW.read_text(encoding="utf-8")
-        for needle in ('ABLATIONS = ["always_refit", "always_rebuild", f"interval_{INTERVAL}"]',
+        for needle in ('ABLATIONS = ["always_refit", "always_rebuild", f"interval_{INTERVAL}", GROWTH]',
                        '"baseline=baseline", "baseline_b=baseline"', '"always_refit=always_refit"',
                        '"always_rebuild=always_rebuild"', 'f"interval_{INTERVAL}=interval:{INTERVAL}"',
+                       'f"{GROWTH}=growth:{_num(growth_tau)}"',
                        "f\"{name}=learned:{w}:{_num(info['tau'])}\""):
             self.assertIn(needle, text)
+
+    def test_the_growth_arm_is_one_more_ablation_in_the_tool_and_the_flow(self):
+        self.assertIn("GrowthUpdate", TOOL_SRC.read_text(encoding="utf-8"))
+        self.assertIn('spec.rfind("growth:", 0) == 0', TOOL_SRC.read_text(encoding="utf-8"))
+        self.assertEqual(Q.GROWTH_GRID, tuple(CFG["growth_grid"]))
+
+    def test_growth_threshold_is_chosen_on_the_training_paths_only(self):
+        text = re.sub(r"\s+", " ", RUN_FLOW.read_text(encoding="utf-8"))
+        self.assertIn('for p in sp["train"]: sums = Q.growth_path_sums(tree, motion[p], grid, MAX_DEPTH)', text)
+        self.assertNotIn('for p in sp["calib"]: sums = Q.growth_path_sums', text)
+        self.assertIn("Q.choose_growth_tau(grid, acc_time, acc_sah, base_time, base_sah)", text)
+
+
+class TestGrowthRule(unittest.TestCase):
+    def test_candidates_and_their_parents_on_the_four_group_tree(self):
+        tree = _four_group_tree()
+        cand, parent = Q.candidate_parents(tree, 1)
+        self.assertEqual(cand.tolist(), [0, 1, 2])
+        self.assertEqual(parent.tolist(), [-1, 0, 0])
+
+    def test_a_grown_root_is_the_only_rebuild_root_and_covers_its_children(self):
+        roots, covered = Q.growth_rebuild_roots([3.0, 1.5, 0.5], [1.0, 1.0, 1.0], 1.2, [-1, 0, 0])
+        self.assertEqual(roots, [0])
+        self.assertEqual(covered.tolist(), [True, True, True])
+
+    def test_a_grown_child_alone_is_a_root_and_its_sibling_is_not(self):
+        roots, covered = Q.growth_rebuild_roots([1.0, 1.5, 0.5], [1.0, 1.0, 1.0], 1.2, [-1, 0, 0])
+        self.assertEqual(roots, [1])
+        self.assertEqual(covered.tolist(), [False, True, False])
+
+    def test_nothing_grown_past_the_threshold_means_no_rebuild(self):
+        roots, covered = Q.growth_rebuild_roots([1.1, 1.0, 0.9], [1.0, 1.0, 1.0], 1.2, [-1, 0, 0])
+        self.assertEqual(roots, [])
+        self.assertFalse(covered.any())
+
+    def test_the_threshold_is_relative_to_the_reference(self):
+        roots, _ = Q.growth_rebuild_roots([2.0], [1.0], 1.5, [-1])
+        self.assertEqual(roots, [0])
+        roots, _ = Q.growth_rebuild_roots([2.0], [1.5], 1.5, [-1])
+        self.assertEqual(roots, [])
+
+    def test_mismatched_shapes_are_refused(self):
+        with self.assertRaises(ValueError):
+            Q.growth_rebuild_roots([1.0, 2.0], [1.0], 1.2, [-1, 0])
+
+    def test_training_threshold_is_the_cheapest_that_keeps_the_quality(self):
+        grid = [1.05, 1.2, 2.0]
+        out = Q.choose_growth_tau(grid, time=[90.0, 80.0, 70.0], sah=[99.0, 101.0, 98.0], baseline_time=100.0,
+                                  baseline_sah=100.0)
+        self.assertEqual(out["tau"], 2.0)
+        self.assertEqual(out["eligible"].tolist(), [True, False, True])
+
+    def test_training_threshold_ties_take_the_smaller_value(self):
+        out = Q.choose_growth_tau([1.05, 1.2], time=[70.0, 70.0], sah=[90.0, 90.0], baseline_time=100.0, baseline_sah=100.0)
+        self.assertEqual(out["tau"], 1.05)
+
+    def test_training_threshold_without_quality_takes_the_lowest_sah_ratio(self):
+        out = Q.choose_growth_tau([1.05, 1.2], time=[50.0, 40.0], sah=[120.0, 110.0], baseline_time=100.0,
+                                  baseline_sah=100.0)
+        self.assertEqual(out["tau"], 1.2)
+        self.assertFalse(out["eligible"].any())
+
+    def test_static_scene_never_rebuilds_and_costs_the_refit_only(self):
+        centres = np.array([[0.0, 0, 0], [3, 0, 0], [0, 3, 0], [3, 3, 0]])
+        tree = Q.build_tree(centres, np.ones(4, np.int64))
+        base = Q.group_boxes_from_table(centres, np.ones(4))
+        sums = Q.growth_path_sums(tree, np.stack([base, base, base]), [1.05, 2.0], max_depth=4)
+        self.assertTrue((sums["rebuilt_nodes"] == 0).all())
+        self.assertEqual(sums["baseline_rebuilt_nodes"], 0.0)
+        n = int(tree.left.shape[0])
+        np.testing.assert_allclose(sums["time"], [3 * n, 3 * n])
+        np.testing.assert_allclose(sums["sah"], [sums["baseline_sah"]] * 2)
+
+    def test_a_growing_scene_makes_the_smallest_threshold_rebuild(self):
+        centres = np.array([[0.0, 0, 0], [3, 0, 0], [0, 3, 0], [3, 3, 0]])
+        tree = Q.build_tree(centres, np.ones(4, np.int64))
+        base = Q.group_boxes_from_table(centres, np.ones(4))
+        frames = np.stack([np.concatenate([base[:, :3] * s, base[:, 3:] * s], axis=1) for s in (1.0, 1.5, 2.0, 2.5)])
+        sums = Q.growth_path_sums(tree, frames, [1.05, 3.0], max_depth=4)
+        self.assertGreater(float(sums["rebuilt_nodes"][0]), 0.0)
+        self.assertLessEqual(float(sums["rebuilt_nodes"][1]), float(sums["rebuilt_nodes"][0]))
+        self.assertTrue(np.isfinite(sums["sah"]).all())
+
+    def test_growth_grid_is_positive_and_ascending(self):
+        grid = list(Q.GROWTH_GRID)
+        self.assertEqual((grid[0], grid[-1]), (1.05, 3.0))
+        self.assertEqual(grid, sorted(grid))
+        with self.assertRaises(ValueError):
+            Q.growth_path_sums(_four_group_tree(), np.zeros((1, 4, 6)), [0.0])
+
+    def test_growth_unearned_mark_applies_to_the_growth_arm(self):
+        self.assertEqual(Q.unearned_pass(0.95, 1.0, {"growth_threshold": {"time": 0.9, "quality": 0.99}}),
+                         ["growth_threshold"])
 
 
 class TestText(unittest.TestCase):
