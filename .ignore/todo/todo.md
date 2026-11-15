@@ -175,7 +175,7 @@ un_measured.bat 97_occlusion_pick_cost`). DONE 2026-11-13: PASS, with the CPU pi
     - 🔎 **AUDIT 2026-11-15_050502:** TRUSTWORTHY; inference 40 us per view against a 3.4 us analytic baseline — .ignore/audit/audit_2026-11-15_050502.md
   - [x] **state-sort-order** (idea 112): plan `plan_state_sort_order.md`, folder `playground/112_state_sort_order/`; coded, not built or run; gate PROPOSED. DONE 2026-11-15: FAIL (13-36 % slower than the state sort; A/A passed on the 25-round re-run; hardware record INVALID on two load samples).
     - 🔎 **AUDIT 2026-11-15_050502:** INCOMPLETE pending the 25-round re-run; the 3 x 24 bucketing makes the loss structural — .ignore/audit/audit_2026-11-15_050502.md
-  - [ ] **mip-residency-prefetch** (idea 113): plan `plan_mip_residency_prefetch.md`, folder `playground/113_mip_residency_prefetch/`; coded, not built or run; gate PROPOSED.
+  - [x] **mip-residency-prefetch** (idea 113): plan `plan_mip_residency_prefetch.md`, folder `playground/113_mip_residency_prefetch/`; coded, not built or run; gate PROPOSED. DONE 2026-11-15: BLOCKED (the 2 % byte budget holds every needed mip on 5 of 9 meshes; no arm has a choice; no timing ran).
   - [ ] **pick-ray-first-node** (idea 114): plan `plan_pick_ray_first_node.md`, folder `playground/114_pick_ray_first_node/`; coded, not built or run; gate PROPOSED.
   - [ ] **gameplay-ray-skip** (idea 115): plan `plan_gameplay_ray_skip.md`, folder `playground/115_gameplay_ray_skip/`; coded, not built or run; gate PROPOSED.
   - [ ] **broadphase-pair-pruning** (idea 116): plan `plan_broadphase_pair_pruning.md`, folder `playground/116_broadphase_pair_pruning/`; coded, not built or run; gate PROPOSED.
