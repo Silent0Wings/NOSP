@@ -250,9 +250,11 @@ class TestModel(unittest.TestCase):
 
 
 class TestConfig(unittest.TestCase):
-    def test_pins_are_empty_until_the_run_is_set_up(self):
-        self.assertEqual(CFG["pins"], {})
-        self.assertEqual(CFG["tool_sha256"], "")
+    def test_pins_are_empty_or_hex_digests(self):
+        # Empty before the run is set up; filled with sha256 digests after the build (the flow checks them).
+        digests = [CFG["tool_sha256"], *CFG["pins"].values(), *(r["state_sha256"] for r in CFG["source_runs"].values())]
+        for d in digests:
+            self.assertTrue(d == "" or (len(d) == 64 and all(c in "0123456789abcdef" for c in d)), d)
 
     def test_declared_recipe(self):
         self.assertEqual((CFG["mips"], CFG["base_side"]), (8, 512))
