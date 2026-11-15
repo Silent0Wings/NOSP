@@ -272,6 +272,7 @@ def labels_stage() -> Stage:
             sc = ctx.out["scene"][mesh]
             labels[mesh] = {}
             folder = ctx.stage_dir / mesh
+            folder.mkdir(parents=True, exist_ok=True)  # main session fix 2026-11-14: the tool and torch.save need it to exist
             for name in ("calibrate", "train"):
                 count = int(sc[name]["views"])
                 prefix = folder / name
@@ -307,6 +308,7 @@ def train_stage() -> Stage:
         for mesh in ctx.out["order"]:
             sc = ctx.out["scene"][mesh]
             folder = ctx.stage_dir / mesh
+            folder.mkdir(parents=True, exist_ok=True)  # main session fix 2026-11-14: the tool and torch.save need it to exist
             cams = _load_csv(ctx, sc["train"]["cameras"], 7)
             feats = _features(ctx, mesh, cams, _load_csv(ctx, sc["train"]["offsets"], 3))
             labels = _labels(ctx, mesh, "train")
@@ -381,6 +383,7 @@ def probs_stage() -> Stage:
         for mesh in ctx.out["order"]:
             sc = ctx.out["scene"][mesh]
             folder = ctx.stage_dir / mesh
+            folder.mkdir(parents=True, exist_ok=True)  # main session fix 2026-11-14: the tool and torch.save need it to exist
             cams = _load_csv(ctx, sc["held_out"]["cameras"], 7)
             offs = _load_csv(ctx, sc["held_out"]["offsets"], 3)
             feats = _features(ctx, mesh, cams, offs)
@@ -415,6 +418,7 @@ def time_stage() -> Stage:
             if problem:
                 raise Incomplete(f"{mesh}: {problem}")
             folder = ctx.stage_dir / mesh
+            folder.mkdir(parents=True, exist_ok=True)  # main session fix 2026-11-14: the tool and torch.save need it to exist
             prefix = folder / "run"
             info = ctx.out["probs"][mesh]
             held = ctx.out["scene"][mesh]["held_out"]

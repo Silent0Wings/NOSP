@@ -1,0 +1,113 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 0.996909964232262,
+    "ci_lower": 0.9940518428031404,
+    "ci_upper": 0.999632054020848,
+    "half_width": 0.002790105608853788,
+    "per_mesh": {
+     "quick_pair": 0.996909964232262
+    },
+    "fails": true
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 0.3974982933153609,
+    "ci_lower": 0.3955157993578358,
+    "ci_upper": 0.3994643402108129,
+    "half_width": 0.001974270426488539,
+    "per_mesh": {
+     "quick_pair": 0.3974982933153609
+    }
+   },
+   "ablation": {
+    "const": {
+     "meshes": 1,
+     "median": 1.2335728865075308,
+     "ci_lower": 1.2295245061604057,
+     "ci_upper": 1.237357383801678,
+     "half_width": 0.003916438820636192,
+     "per_mesh": {
+      "quick_pair": 1.2335728865075308
+     }
+    },
+    "dist": {
+     "meshes": 1,
+     "median": 1.233596129259105,
+     "ci_lower": 1.2305249870091226,
+     "ci_upper": 1.2365668511593528,
+     "half_width": 0.0030209320751151125,
+     "per_mesh": {
+      "quick_pair": 1.233596129259105
+     }
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "by_shell": [
+    {
+     "shell": 0,
+     "distance": 6.79898453,
+     "views": 36,
+     "kept_share": 0.010830349392361112,
+     "lit_tiles": 42.97222222222222
+    },
+    {
+     "shell": 1,
+     "distance": 13.5979691,
+     "views": 36,
+     "kept_share": 0.006822374131944444,
+     "lit_tiles": 14.277777777777779
+    },
+    {
+     "shell": 2,
+     "distance": 27.1959381,
+     "views": 36,
+     "kept_share": 0.005137125651041667,
+     "lit_tiles": 4.777777777777778
+    }
+   ],
+   "tier": "quick",
+   "triangles": 1160,
+   "pairs": 32768,
+   "region_radius": 1.089473669435292,
+   "kept_full": 248.92592592592592,
+   "kept_share_full": 0.007596616391782407,
+   "tested_full": 32768.0,
+   "tested_net": {
+    "net_seed1337": 3741.1944444444443
+   },
+   "holes": {
+    "net_seed1337": 3.324074074074074,
+    "const": 0.0,
+    "dist": 0.10185185185185185
+   },
+   "hole_share": {
+    "net_seed1337": 0.013353667608986758,
+    "const": 0.0,
+    "dist": 0.000409165302782324
+   },
+   "ratio_worst_seed": 0.3974982933153609,
+   "ratio_ablation": {
+    "const": 1.2335728865075308,
+    "dist": 1.233596129259105
+   },
+   "taus": {
+    "net_seed1337": 0.18367017805576324,
+    "const": 0.0,
+    "dist": 0.0074408878572285175
+   }
+  }
+ },
+ "hole_shares": {
+  "quick_pair": 0.031791907514450865
+ },
+ "blocked": []
+}
