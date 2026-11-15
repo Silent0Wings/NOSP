@@ -4,7 +4,7 @@
 
 **Abstract:** A collision broad phase finds the pairs of bodies whose boxes overlap before the narrow phase tests the shapes. The usual engine broad phase, sort-and-sweep on one axis, tests every body against its neighbours in sorted order each frame, so the candidate pairs and the sort grow with the body count. Most bodies in a frame are far from most others and never touch. A network that reads the recent motion of the bodies in each region of a tree built once over the mesh can say which regions hold no overlapping pair in the next frame; those bodies are left out of the sweep. The cost is missed overlap
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **FAIL** (0/3 units, full run 2026-11-15).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: sort-and-sweep over every body with the same boxes (the usual engine broad phase), timed in the same rounds.
 
-Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
+Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13). FAIL 2026-11-15 (full run; hardware record INVALID on one load sample of 9.3 % (git) while the A/A passed in every tier): learned / sort-and-sweep CPU (pooled, worst seed, confirm split, hole step 2 = 0.01) 1.5702 (CI upper 1.5815) at T100k, 1.6444 (1.6573) at T250k, 1.7212 (1.7320) at T500k, i.e. 57-72 % slower; all three hole-budget steps fail on the test split; no network degenerate; the network halves the candidate pairs (0.45-0.62 of sweep's) but its per-region bookkeeping costs more; ablations: constant 1.75-1.78, distance rule 1.42-1.61, lagged-contact 1.75-1.78; pooled A/A 0.9990-1.0001, half-width 0.14-0.17 %.
 
 - **Folder:** [`playground/116_broadphase_pair_pruning/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

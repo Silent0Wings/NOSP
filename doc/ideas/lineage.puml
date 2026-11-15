@@ -132,8 +132,8 @@ package "culling" {
   rectangle "112 state sort order\n<size:9>FAIL</size>" as n112 #C62828
   rectangle "113 mip residency prefetch\n<size:9>BLOCKED</size>" as n113 #9E9E9E
   rectangle "114 pick ray first node\n<size:9>BLOCKED</size>" as n114 #9E9E9E
-  rectangle "115 gameplay ray skip\n<size:9>not run</size>" as n115 #FFFFFF
-  rectangle "116 broadphase pair pruning\n<size:9>not run</size>" as n116 #FFFFFF
+  rectangle "115 gameplay ray skip\n<size:9>BLOCKED</size>" as n115 #9E9E9E
+  rectangle "116 broadphase pair pruning\n<size:9>FAIL</size>" as n116 #C62828
   rectangle "117 proximity query radius\n<size:9>not run</size>" as n117 #FFFFFF
   rectangle "118 refit or rebuild\n<size:9>not run</size>" as n118 #FFFFFF
   rectangle "119 reflection probe choice\n<size:9>not run</size>" as n119 #FFFFFF
