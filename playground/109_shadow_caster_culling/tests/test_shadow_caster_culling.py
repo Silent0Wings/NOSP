@@ -222,7 +222,85 @@ class TestRealMeshBaseline(unittest.TestCase):
     def test_guard_is_per_shell(self):
         text = RUN_FLOW.read_text(encoding="utf-8")
         self.assertIn("for sh in sorted(set(shells.tolist())):", text)
-        self.assertIn("baseline_reasons(base[sel])", text)
+        self.assertIn("baseline_reasons(base[sel], max_keep=Q.shell_keep_limit(sh, GUARD_LOOSENED))", text)
+
+
+class TestGuardLoosening(unittest.TestCase):
+    """Owner decision item 40e (2026-11-15), round 51 item 9: the baseline guard's keep limit is loosened to 95 % for light
+    shell 1.75 only; every other shell keeps 90 %. The gate itself is unchanged."""
+
+    LOOSENED = CFG["guard_keep_max_by_shell"]
+
+    def test_default_is_ninety_percent(self):
+        self.assertEqual(Q.BASELINE_MAX_KEEP, 0.9)
+        self.assertEqual(Q.shell_keep_limit(1.25, None), 0.9)
+        self.assertEqual(Q.shell_keep_limit(1.25, {}), 0.9)
+
+    def test_loosened_only_for_shell_175(self):
+        self.assertEqual(self.LOOSENED, {"1.75": 0.95})
+        self.assertEqual(Q.shell_keep_limit(1.75, self.LOOSENED), 0.95)
+        self.assertEqual(Q.shell_keep_limit(1.25, self.LOOSENED), 0.9)
+
+    def test_loosening_is_loosen_only_and_in_range(self):
+        for bad in (0.85, 1.0, 1.2):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                Q.shell_keep_limit(1.75, {"1.75": bad})
+
+    def test_shell_1_75_baseline_at_94_5_passes_under_95_and_fails_under_90(self):
+        base = np.zeros((10, 200), bool)
+        base.reshape(-1)[: int(round(0.945 * base.size))] = True
+        self.assertEqual(Q.baseline_reasons(base, max_keep=Q.shell_keep_limit(1.75, self.LOOSENED)), [])
+        reasons = Q.baseline_reasons(base)
+        self.assertEqual(len(reasons), 1)
+        self.assertIn("above 90 % limit", reasons[0])
+
+    def test_message_names_the_limit_used(self):
+        base = np.ones((2, 10), bool)
+        reasons = Q.baseline_reasons(base, max_keep=0.95)
+        self.assertEqual(len(reasons), 1)
+        self.assertIn("above 95 % limit", reasons[0])
+        self.assertTrue(any("keeps no group" in r for r in Q.baseline_reasons(np.zeros((2, 10), bool), max_keep=0.95)))
+
+    def test_max_keep_must_be_a_fraction(self):
+        with self.assertRaises(ValueError):
+            Q.baseline_reasons(np.ones((2, 2), bool), max_keep=1.0)
+
+    def test_fresh_seeds_are_new_and_history_is_kept(self):
+        self.assertEqual(CFG["seeds_history"], [1337, 2024, 7])
+        self.assertEqual(CFG["seeds"], [4242, 9001, 31337])
+        self.assertFalse(set(CFG["seeds"]) & set(CFG["seeds_history"]))
+        self.assertEqual(len(CFG["seeds"]), 3)
+        self.assertIn(CFG["ablation_seed"], CFG["seeds"])
+
+    def test_config_is_commented_with_the_owner_item(self):
+        comment = CFG["_guard_keep_max_by_shell_comment"]
+        self.assertIn("item 40e", comment)
+        self.assertIn("round 51 item 9", comment)
+        self.assertIn("The gate itself", comment)
+
+    def test_loosened_shells_are_light_shells(self):
+        for k in self.LOOSENED:
+            self.assertIn(float(k), CFG["light_poses"]["shells"])
+
+    def test_gate_text_is_unchanged_by_the_loosening(self):
+        self.assertIn("keeps more than 90 %", Q.GATE)
+        self.assertIn("0.25 % of 1", Q.GATE)
+        self.assertIn("0.5 % and a ratio", Q.GATE)
+
+    def test_flow_logs_the_loosening_in_the_gate_summary(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertIn("GUARD_LOOSENED: Dict[str, float] = dict(CFG.get(\"guard_keep_max_by_shell\", {}))", text)
+        self.assertIn("_guard_note(), f\"Seeds of this run:", text)
+        self.assertIn("item 40e", text)
+        self.assertIn("seeds_history", text)
+
+    def test_readme_body_logs_the_loosening_and_leaves_the_card(self):
+        readme = (IDEA / "README.md").read_text(encoding="utf-8")
+        self.assertIn("item 40e", readme)
+        self.assertIn("95 %", readme)
+        self.assertIn("4242, 9001 and 31337", readme)
+        self.assertIn("<!-- idea-card:start", readme)
+        self.assertLess(readme.index("<!-- idea-card:end -->"), readme.index("## Guard loosening"))
 
 
 class TestAblations(unittest.TestCase):

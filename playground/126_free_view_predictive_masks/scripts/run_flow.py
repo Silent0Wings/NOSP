@@ -4,8 +4,8 @@ mesh split into cells; a small network reads the pose and predicts a keep mask p
 precomputed range list each, resident on the GPU) answers at once; the network's mask for the motion-predicted pose is uploaded
 ahead of time. Per size tier of idea 95, on idea 96's 9 merged meshes, the predictive arm's pooled per-frame cost against
 back-face culling at the camera (max of CPU and GPU per frame).
-Plan: .ignore/implementation/plan_free_view_predictive_masks.md (sections 2 to 4). The gate is PROPOSED [ambigious] [need
-revision]; the owner confirms it before any run.
+Plan: .ignore/implementation/plan_free_view_predictive_masks.md (sections 2 to 4). The gate is declared 2026-11-15 (owner_decisions
+item 40; the A/A half-width limit is 1 %).
 
 How the reuse works. Idea 96's and 95's finished runs are read (state.json, the groups.csv files), never re-run. Idea 93's
 pooled_core (P: the pooled median with its joint CI, the A/A control), idea 96's tiers_core (Z: the size tiers, the quick pair,
@@ -658,7 +658,7 @@ def summary_stage() -> Stage:
                   f"{ctx.p['frames']} frames each, orbit {CFG['orbit_step_rad']} rad and rotation {CFG['rotation_step_rad']} rad "
                   f"per frame; buckets K = {CFG['k_buckets']}; tau budget {CFG['hole_budget']}, floor {CFG['tau_floor']}.", "",
                   "## What this does not say", "",
-                  "- The gate is PROPOSED and [ambigious] [need revision]; the owner confirms it before any run.",
+                  "- The gate is declared 2026-11-15 (owner_decisions item 40); the A/A half-width limit is 1 %.",
                   "- One mesh resident, hot caches, timer queries of 512 draws: a floor on a real frame's cost.",
                   "- The paths are synthetic; sudden turns by a real user would raise the bucket share.",
                   "- Holes are reported, never gated; a stale prediction within tolerance can still miss cells.",

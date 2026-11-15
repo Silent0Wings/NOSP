@@ -13,6 +13,7 @@ Plan: .ignore/implementation/plan_occlusion_live_cache_rebuilt.md (sections 2 an
     mask_bytes                    the mask file the tool reads (uint8, one byte per cell, 1 = draw)
     network_decides_reason        the network-must-decide guard, from the tool's per-arm miss counts
     early_stop_reason             idea 121's full multi-draw result: BLOCKED unless it exists and beats the full draw
+    timed_speed_indices           the camera speeds this run times (the gate speed alone unless the reported speeds are on)
     estimate_hours, budget_problem  the cost estimate from idea 99's measured live stage, and the 6 h limit
     hit_in_ball, ball_radius      the cache's hit rule and ball radius (the tool's C++ rule, for the tests)
     unearned_reason               a PASS where the constant ablation is at least as fast as the live arm
@@ -33,8 +34,8 @@ if str(_SHARED) not in sys.path:
 
 from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
 
-# The gate, as proposed in the backlog entry occlusion-live-cache-rebuilt (2026-11-14), verbatim in the plan's section 2.
-# [ambigious] [need revision]: the owner confirms the wording and the numbers before any run.
+# The gate, from the backlog entry occlusion-live-cache-rebuilt, verbatim in the plan's section 2; declared 2026-11-15
+# (owner_decisions item 40): the gate speed only is timed.
 GATE = ("for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 99's 8 camera paths per "
         "mesh at a direction step of 0.03 rad per frame (240 frames each, seed 20261299, frames inside idea 89's far shells and "
         "cap), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled per-frame cost (CPU cache "
@@ -45,8 +46,7 @@ GATE = ("for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 me
         "the RTX 3080, or if the network decides nothing (on any mesh and seed: the same mask on every miss, every cell kept, "
         "or every removable cell dropped), the verdict is INCOMPLETE, recorded BLOCKED. A PASS where the constant ablation is "
         "at least as fast as the live arm (worst seed) is recorded unearned with the verdict kept. Holes are reported only.")
-DECLARED = ("PROPOSED 2026-11-14 by a coding worker from the backlog entry occlusion-live-cache-rebuilt; [ambigious] [need "
-            "revision]; the owner confirms before any run (plan_occlusion_live_cache_rebuilt.md section 2)")
+DECLARED = "declared 2026-11-15, owner_decisions item 40"
 
 UNITS_EXPECTED = 3
 GATE_SPEED_INDEX = 0          # direction_steps_rad[0] = 0.03 rad per frame: the gate; the other speeds are reported only
@@ -66,7 +66,8 @@ GATE_SPEC = GateSpec(
           "pooled ratio (CPU cache work + live network GPU draw) / full GPU draw, with a percentile CI from resampling the 8 "
           "camera path ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A "
           "control ((full_b GPU + CPU) / (full GPU + CPU), the same statistic) is read before the gate; the constant and "
-          "all_cells ablations, the hit rate, the miss phases and the other speeds are reported, never gated")
+          "all_cells ablations, the hit rate, the miss phases and, when switched on, the other speeds are reported, never "
+          "gated")
 
 # -- camera paths (idea 99's random walk, the step as a parameter) -----------------------------------------------------
 
@@ -254,6 +255,20 @@ def early_stop_reason(verdict: Optional[Mapping[str, Any]], tiers: Sequence[str]
     if any(float(v) >= 1.0 for v in ratios.values()):
         return "BLOCKED: idea 121's multi-draw already loses to the full draw"
     return ""
+
+
+# -- camera speeds timed in this run --------------------------------------------------------------------------------------
+
+def timed_speed_indices(steps: Sequence[float], gate_index: int, reported_enabled: bool) -> List[int]:
+    """The indices of the camera speeds this run times. With the reported speeds off (owner_decisions item 40a) only the gate
+    speed is timed; with them on, every speed of the config is timed (the later reported-only runs). ValueError when the gate
+    index is not one of the speeds."""
+    n = len(steps)
+    if not (0 <= int(gate_index) < n):
+        raise ValueError(f"gate_speed_index {gate_index!r} is not one of the {n} speeds")
+    if reported_enabled:
+        return list(range(n))
+    return [int(gate_index)]
 
 
 # -- cost estimate ---------------------------------------------------------------------------------------------------------

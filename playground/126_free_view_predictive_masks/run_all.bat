@@ -6,8 +6,8 @@ rem   run_all.bat               full run: idea 96's 9 merged meshes, 8 free-view
 rem   run_all.bat --quick       smoke run: idea 96's quick pair, one seed, 3 timed rounds, wiring only, never a verdict
 rem   run_all.bat --list        list the stages
 rem Needs idea 96's, 95's finished runs (pinned), idea 126's tool (cpp/build_tool.bat, pinned), the RTX 3080 laptop on AC power,
-rem and a full run needs the quick run first (its measured seconds feed the estimate). The gate is PROPOSED 2026-11-15
-rem ([ambigious] [need revision]); the owner confirms before any run.
+rem and a full run needs the quick run first (its measured seconds feed the estimate). The gate is declared 2026-11-15
+rem (owner_decisions item 40; the A/A half-width limit is 1 %).
 setlocal
 
 call "%~dp0..\_shared\env.bat"

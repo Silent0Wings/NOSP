@@ -77,3 +77,5 @@ Labels: 9 meshes x about 1500 poses, one cell-ID render each: minutes. Training:
 
 2026-11-15: planned by the main session from the owner's description, applying the 2026-11-15 failure audit; handed to two haiku workers (C++ tool, Python flow) to code; nothing built or run.
 2026-11-15: coded (worker A: C++ tool with modes tree, labels, time and --self-check; worker B: flow with 12 stages, core, config, tests, README); interfaces aligned by the main session (tree.csv, --mode tree writes tri_order.bin, bucket_centres.csv, cpu and renderer headers); the gate sentence in the core matched to section 2; 62 pure tests pass, rule-9 clean. Open before a build: pins, the GL 4.4 persistent mapping falls back to fenced glBufferSubData on raylib's 3.3 context, the GPU-MLP arm is not built, the marked [ambigious] spots, a fable audit, the owner's gate confirmation.
+
+2026-11-15 (main session): gate declared by the owner (owner_decisions item 40b) with the A/A half-width limit loosened from 0.5 % to 1 % for this idea only; the gate sentence above keeps the plan's original wording, the code carries 1 %.

@@ -2,8 +2,8 @@
 Idea 125 - occlusion live cache, rebuilt: idea 99's camera paths and ball cache, with a cache miss that runs idea 100's camera
 network ONCE and writes idea 121's per-cell draw ranges into one shared mesh (nothing rebuilt, nothing uploaded). Per size tier,
 on idea 96's 9 merged meshes, the CPU cache work of each frame plus the GPU draw time against the full mesh's GPU draw time.
-Plan: .ignore/implementation/plan_occlusion_live_cache_rebuilt.md (sections 2 and 3). The gate is PROPOSED [ambigious] [need
-revision]; the owner confirms it before any run.
+Plan: .ignore/implementation/plan_occlusion_live_cache_rebuilt.md (sections 2 and 3). The gate is declared 2026-11-15
+(owner_decisions item 40); only the gate speed is timed (item 40a; reported_speeds_enabled false in the config).
 
 How the reuse works. Idea 96's flow is loaded by path under a private name (it loads idea 95's, which loads ideas 79, 85, 89,
 92 and 93); idea 100's node_core is loaded by path for the tree. Nothing of theirs is rebound or edited. Used from them: idea
@@ -50,6 +50,9 @@ import flow_common as fc  # type: ignore # noqa: E402
 from pipeline import Context, Incomplete, Params, Pipeline, Stage  # type: ignore # noqa: E402
 
 CFG: Dict[str, Any] = json.loads((IDEA / "configs" / "live_cache_rebuilt.json").read_text(encoding="utf-8"))
+# The camera speeds this run times: the gate speed alone unless the config switches the reported speeds on.
+SPEEDS: List[int] = Q.timed_speed_indices(CFG["direction_steps_rad"], int(CFG["gate_speed_index"]),
+                                          bool(CFG["reported_speeds_enabled"]))
 
 
 def _load(name: str, rel: str) -> ModuleType:
@@ -327,7 +330,8 @@ def tool_stage() -> Stage:
 
 def estimate_stage() -> Stage:
     """Full mode only: idea 99's measured live stage (its state.json, stages.live.seconds) scaled to this idea's timed units per mesh
-    and to the number of camera speeds. Over the budget ends the run INCOMPLETE, BLOCKED, with the estimate named.
+    and to the number of timed camera speeds (one: the gate speed, owner_decisions item 40a; about 2.2 h). Over the budget ends
+    the run INCOMPLETE, BLOCKED, with the estimate named.
     [ambigious] [need revision]: the stage key layout of idea 99's state.json is read as stages.live.seconds."""
     def fn(ctx: Context):
         if ctx.mode != "full":
@@ -341,11 +345,10 @@ def estimate_stage() -> Stage:
             raise fc.StepFailed(f"{CFG['idea99_state']} changed; its sha256 is {fc.sha256_file(path)}")
         live_seconds = float(json.loads(path.read_text(encoding="utf-8"))["stages"]["live"]["seconds"])
         units_125 = len(Q.arm_names(ctx.p["seeds"]))
-        hours = Q.estimate_hours(live_seconds, int(CFG["idea99_units_per_mesh"]), units_125,
-                                 len(CFG["direction_steps_rad"]))
+        hours = Q.estimate_hours(live_seconds, int(CFG["idea99_units_per_mesh"]), units_125, len(SPEEDS))
         problem = Q.budget_problem(hours, float(CFG["budget_hours"]))
         print(f"  estimate: idea 99's live stage {live_seconds:.0f} s, {units_125} units per mesh x "
-              f"{len(CFG['direction_steps_rad'])} speeds: about {hours:.2f} h")
+              f"{len(SPEEDS)} speed(s): about {hours:.2f} h")
         if problem:
             raise Incomplete(problem)
         return {"estimate_hours": hours, "idea99_live_seconds": live_seconds}
@@ -385,7 +388,8 @@ def paths_stage() -> Stage:
     the direction step of the config (the gate speed is index 0, 0.03 rad per frame). Written as the tool's --path."""
     def fn(ctx: Context):
         out: Dict[str, Any] = {}
-        for idx, step in enumerate(CFG["direction_steps_rad"]):
+        for idx in SPEEDS:
+            step = CFG["direction_steps_rad"][idx]
             out[str(idx)] = {}
             for mesh in ctx.out["order"]:
                 info, prep = ctx.out["meshes"][mesh], ctx.out["prep"][mesh]
@@ -424,7 +428,7 @@ def live_stage() -> Stage:
         seeds = [int(s) for s in ctx.p["seeds"]]
         arms = Q.arm_names(seeds)
         out: Dict[str, Any] = {}
-        for idx in range(len(CFG["direction_steps_rad"])):
+        for idx in SPEEDS:
             out[str(idx)] = {}
             for mesh in ctx.out["order"]:
                 problem = G.disk_problem(shutil.disk_usage(ctx.stage_dir).free, CFG["min_free_gb"])
@@ -498,7 +502,8 @@ def score_stage() -> Stage:
         level = BAR.CI_LEVEL
         problems: List[str] = []
         speeds_out: Dict[str, Any] = {}
-        for idx, step in enumerate(CFG["direction_steps_rad"]):
+        for idx in SPEEDS:
+            step = CFG["direction_steps_rad"][idx]
             gpu: Dict[str, Dict[str, np.ndarray]] = {}
             cpu: Dict[str, Dict[str, np.ndarray]] = {}
             both: Dict[str, Dict[str, np.ndarray]] = {}
@@ -592,7 +597,7 @@ def summary_stage() -> Stage:
                 unearned[unit] = reason
         note = DECLARED + ("" if not unearned else "; UNEARNED (verdict kept): " + "; ".join(f"{k}: {v}" for k, v in unearned.items()))
 
-        lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "", DECLARED + ".", "",
+        lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "", "Status: " + DECLARED + ".", "",
                  f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail}).", ""]
         if unearned:
             lines += ["UNEARNED (verdict kept): " + "; ".join(f"{k}: {v}" for k, v in unearned.items()) + ".", ""]
@@ -628,7 +633,9 @@ def summary_stage() -> Stage:
                   f"({CFG['bootstrap_resamples']} resamples, seed {CFG['bootstrap_seed']}). Paths: seed {CFG['path_seed']}, "
                   f"{CFG['frames']} frames each; order seed {CFG['order_seed']}; draws per query {CFG['draws']}.", "",
                   "## What this does not say", "",
-                  "- The gate is PROPOSED and [ambigious] [need revision]; the owner confirms it before any run.",
+                  "- The gate is " + DECLARED + ".",
+                  "- Only the gate speed (0.03 rad per frame) is timed; the other speeds are reported-only runs later "
+                  "(owner_decisions item 40a).",
                   "- The CPU work and the GPU draw are added, as if they never overlapped; a real frame overlaps them.",
                   "- The paths are synthetic, and the bootstrap resamples only 8 of them, so the CI is wide by construction.",
                   "- The constant mask uses idea 100's training labels, so it is the best fixed answer the training data gives, not a "
@@ -645,7 +652,7 @@ def summary_stage() -> Stage:
 PARAMS = Params(
     # The digests of every pinned file are part of the params, so a resumed run cannot skip `source` onto changed files.
     common=dict(config=CFG, config95=CFG95, pinned_sha256=_digests()),
-    # Full: idea 96's 9 merged meshes, all three seeds, 20 timed rounds per unit of 240 frames per path, three speeds.
+    # Full: idea 96's 9 merged meshes, all three seeds, 20 timed rounds per unit of 240 frames per path, the gate speed only.
     full=dict(mesh_names=Z.group_names(), units=Z.group_names(), expected_units=Q.UNITS_EXPECTED,
               seeds=list(CFG95["seeds"]), repeats=int(CFG["repeats"])),
     # Quick: idea 96's quick pair, one seed, 3 timed rounds. It proves the wiring and is never a verdict.
