@@ -1,15 +1,17 @@
 """
-Idea 127 core (onion inference hysteresis): the pure helpers of the flow. No tool, no network, no GPU, no torch.
+Idea 127 core (onion inference hysteresis): the pure helpers of the flow. No tool, no network, no GPU, no torch, no host import.
 
 What is in here: the gate (the plan's section 2 sentence, verbatim, marked PROPOSED), the camera paths (the only random draws,
 inside split_*), the envelope (a 16-bin anisotropic map of (radius, angle) fitted on TRAINING pairs only, so the reused answer
-stays within the fidelity budget there), the replay of the hysteresis decision along a path, the fidelity and stale-streak
-measures, the guard (the envelope must skip something and not everything), the path bootstrap, the A/A control, the
-per-network row of the gate, and the unearned rule.
+stays within the fidelity budget there), the replay of the hysteresis decision along a path, fidelity and stale streaks, the
+guard, the JOINT path bootstrap over meshes x seeds x paths (per resample: the worst seed of each mesh, then the median over
+meshes; the same rule as idea 131's pooled ratio, written here, not imported), the pooled A/A control, the per-network gate row
+and the unearned rule.
 
-Units. Poses are float arrays of shape (..., 6): position (x, y, z) then unit view direction (dx, dy, dz). Answers are integer
-arrays of shape (frames, K): K answer values per frame (the classifier: K = 1; masks and light lists: one id per cell or pair).
-Times are nanoseconds. The reference answers of the flow come from the host networks (see run_flow.py `reference`).
+Units. Poses: float arrays (..., 6) = position (x, y, z) then unit view direction (dx, dy, dz). Answers: integer arrays
+(frames, K). Times: nanoseconds.
+
+The direction bin is the VIEW YAW about the vertical axis (16 equal sectors of atan2(dz, dx)); it is not the engine's OctBin.
 
 Plan: .ignore/implementation/plan_onion_inference_hysteresis.md (sections 1 to 4).
 """
@@ -72,9 +74,9 @@ ARM_DRIFT = "drift_budget"
 REUSE_ARMS = (ARM_HYST, ARM_ISO, ARM_FIXED, ARM_DRIFT)
 ALL_ARMS = (ARM_EVERY, ARM_EVERY_B) + REUSE_ARMS
 
-BINS = 16                     # the engine's anisotropic validity map: 16 direction bins
+BINS = 16                     # 16 equal yaw sectors of the view direction
 FIDELITY_MIN = 0.97           # gate (b): share of frames whose reused answer is faithful
-ENVELOPE_EPS = 1.0 - FIDELITY_MIN  # calibration budget per bin (conformal-style upper bound below)
+ENVELOPE_EPS = 1.0 - FIDELITY_MIN
 TIME_RATIO_MAX = 0.5          # gate (a)
 AA_HALF_WIDTH_MAX = 0.005     # A/A control
 AA_RATIO_TOL = 0.0025
@@ -82,7 +84,13 @@ BOOT_RESAMPLES = 10000
 BOOT_SEED = 20261109
 BOOT_CI = 0.95
 SKIP_MIN = 0.05               # guard: the envelope must skip something ...
-SKIP_MAX = 0.995              # ... and not everything
+SKIP_MAX = 0.995              # ... and not everything (unless the reference answers never change)
+GUARD_CONSTANT = "CONSTANT_ANSWERS"
+GUARD_OK_STATUSES = ("OK", GUARD_CONSTANT)
+
+
+class MissingCombination(Exception):
+    """A mesh x seed x path combination or an arm is absent from the timing rows (the flow turns it into INCOMPLETE)."""
 
 
 # -- camera paths (the only random draws; split_* by the rule-9 convention) ---------------------------------------------
@@ -93,7 +101,7 @@ def split_hysteresis_paths(rig_centre: Sequence[float], radius: float, seed: int
 
     The camera advances `step_rad` per frame on a circle of `radius` at height `height_share * radius` above the centre,
     looking at the centre; a rotation walk (a normal step of `rotation_rad` per frame, accumulated) turns the view about the
-    vertical axis. The draws come from one generator seeded by `seed`: the same arguments give the same paths."""
+    vertical axis. One generator seeded by `seed`: the same arguments give the same paths."""
     if n_paths < 1 or frames < 2:
         raise ValueError("need at least one path of two frames")
     rng = np.random.default_rng(int(seed))
@@ -107,7 +115,6 @@ def split_hysteresis_paths(rig_centre: Sequence[float], radius: float, seed: int
         pos = centre + radius * np.stack([np.cos(angle), np.full(frames, height_share), np.sin(angle)], axis=-1)
         view = centre - pos
         view /= np.linalg.norm(view, axis=-1, keepdims=True)
-        # rotate the view about the vertical axis by the accumulated yaw walk
         c, s = np.cos(yaw), np.sin(yaw)
         dx = c * view[:, 0] - s * view[:, 2]
         dz = s * view[:, 0] + c * view[:, 2]
@@ -127,7 +134,7 @@ def split_bootstrap_indices(n_paths: int, resamples: int = BOOT_RESAMPLES, seed:
 # -- geometry and the envelope ----------------------------------------------------------------------------------------------
 
 def direction_bin(direction: Any) -> np.ndarray:
-    """The 16-bin direction index (yaw about the vertical axis), in [0, BINS)."""
+    """The 16-bin index of the VIEW YAW (atan2(dz, dx) in 16 equal sectors), in [0, BINS). Not the engine's OctBin."""
     d = np.asarray(direction, dtype=np.float64)
     theta = np.mod(np.arctan2(d[..., 2], d[..., 0]), 2.0 * math.pi)
     return np.minimum((theta * BINS / (2.0 * math.pi)).astype(np.int64), BINS - 1)
@@ -137,11 +144,69 @@ def _angles(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return np.arccos(np.clip(np.sum(a * b, axis=-1), -1.0, 1.0))
 
 
+def look_at_quaternion(direction: Any) -> np.ndarray:
+    """(w, x, y, z) of the rotation whose forward axis is `direction`, up = +y, roll 0. Used only to give a camera pose a
+    rotation for the host encoder that reads one ([ambigious]: the host dataset's own convention is not confirmed here)."""
+    f = np.asarray(direction, dtype=np.float64).reshape(3)
+    f = f / np.linalg.norm(f)
+    r = np.cross(np.array([0.0, 1.0, 0.0]), f)
+    if np.linalg.norm(r) < 1e-9:
+        r = np.cross(np.array([0.0, 0.0, 1.0]), f)
+    r = r / np.linalg.norm(r)
+    u = np.cross(f, r)
+    m = np.column_stack([r, u, f])
+    tr = m[0, 0] + m[1, 1] + m[2, 2]
+    if tr > 0:
+        s = math.sqrt(tr + 1.0) * 2
+        w, x, y, z = 0.25 * s, (m[2, 1] - m[1, 2]) / s, (m[0, 2] - m[2, 0]) / s, (m[1, 0] - m[0, 1]) / s
+    elif m[0, 0] > m[1, 1] and m[0, 0] > m[2, 2]:
+        s = math.sqrt(1.0 + m[0, 0] - m[1, 1] - m[2, 2]) * 2
+        w, x, y, z = (m[2, 1] - m[1, 2]) / s, 0.25 * s, (m[0, 1] + m[1, 0]) / s, (m[0, 2] + m[2, 0]) / s
+    elif m[1, 1] > m[2, 2]:
+        s = math.sqrt(1.0 + m[1, 1] - m[0, 0] - m[2, 2]) * 2
+        w, x, y, z = (m[0, 2] - m[2, 0]) / s, (m[0, 1] + m[1, 0]) / s, 0.25 * s, (m[1, 2] + m[2, 1]) / s
+    else:
+        s = math.sqrt(1.0 + m[2, 2] - m[0, 0] - m[1, 1]) * 2
+        w, x, y, z = (m[1, 0] - m[0, 1]) / s, (m[0, 2] + m[2, 0]) / s, (m[1, 2] + m[2, 1]) / s, 0.25 * s
+    q = np.array([w, x, y, z], dtype=np.float64)
+    return q / np.linalg.norm(q)
+
+
+def pair_table(poses: np.ndarray, answers: np.ndarray, tol: float, chunk: Optional[int] = None) -> Dict[str, np.ndarray]:
+    """Every (anchor i, later frame j) pair of every path: distance, angle, the anchor's direction bin, the mismatch share of
+    the answers and whether that share is over `tol` (a bad pair). poses (P, T, 6), answers (P, T, K). The answers are compared
+    in chunks of pairs (about 4 million answer entries per chunk), so a wide answer (a 32768-entry light list) never builds a
+    full pair-by-answer matrix."""
+    poses = np.asarray(poses, dtype=np.float64)
+    answers = np.asarray(answers)
+    if poses.ndim != 3 or poses.shape[-1] != 6:
+        raise ValueError(f"poses must be (paths, frames, 6), got {poses.shape}")
+    if answers.ndim != 3 or answers.shape[:2] != poses.shape[:2]:
+        raise ValueError(f"answers must be (paths, frames, K), got {answers.shape} for poses {poses.shape}")
+    frames = poses.shape[1]
+    width = max(1, int(answers.shape[2]))
+    step = int(chunk) if chunk is not None else max(64, 4_000_000 // width)
+    i, j = np.triu_indices(frames, 1)
+    cols: Dict[str, List[np.ndarray]] = {k: [] for k in ("dist", "ang", "bin", "mismatch", "bad")}
+    for p in range(poses.shape[0]):
+        pos = poses[p, :, :3]
+        dirs = poses[p, :, 3:]
+        cols["dist"].append(np.linalg.norm(pos[j] - pos[i], axis=-1))
+        cols["ang"].append(_angles(dirs[i], dirs[j]))
+        cols["bin"].append(direction_bin(dirs[i]))
+        mism = np.empty(i.size, dtype=np.float64)
+        for start in range(0, i.size, step):
+            sl = slice(start, min(start + step, i.size))
+            mism[sl] = (answers[p, i[sl]] != answers[p, j[sl]]).mean(axis=-1)
+        cols["mismatch"].append(mism)
+        cols["bad"].append(mism > tol)
+    return {k: np.concatenate(v) if v else np.zeros(0) for k, v in cols.items()}
+
+
 @dataclass(frozen=True)
 class Envelope:
-    """The validity map: reuse the answer of an anchor in direction bin k while the camera is within r[k] of the anchor
-    position and within beta[k] radians of its view direction. r = beta = 0 means the bin never reuses (except an identical
-    pose). `isotropic` marks the one-radius ablation (every bin holds the same values)."""
+    """The validity map: reuse the answer of an anchor in yaw bin k while the camera is within r[k] of the anchor position and
+    within beta[k] radians of its view direction. r = beta = 0 never reuses (except an identical pose)."""
     r: np.ndarray
     beta: np.ndarray
     n_pairs: np.ndarray
@@ -151,29 +216,10 @@ class Envelope:
         return {"r": [float(x) for x in self.r], "beta": [float(x) for x in self.beta],
                 "n_pairs": [int(x) for x in self.n_pairs], "isotropic": bool(self.isotropic)}
 
-
-def pair_table(poses: np.ndarray, answers: np.ndarray, tol: float) -> Dict[str, np.ndarray]:
-    """Every (anchor i, later frame j) pair of every path: distance, angle, the anchor's direction bin, the mismatch share
-    of the answers and whether that share is over `tol` (a bad pair). poses (P, T, 6), answers (P, T, K)."""
-    poses = np.asarray(poses, dtype=np.float64)
-    answers = np.asarray(answers)
-    if poses.ndim != 3 or poses.shape[-1] != 6:
-        raise ValueError(f"poses must be (paths, frames, 6), got {poses.shape}")
-    if answers.shape[:2] != poses.shape[:2] or answers.ndim != 3:
-        raise ValueError(f"answers must be (paths, frames, K), got {answers.shape} for poses {poses.shape}")
-    frames = poses.shape[1]
-    i, j = np.triu_indices(frames, 1)
-    cols: Dict[str, List[np.ndarray]] = {k: [] for k in ("dist", "ang", "bin", "mismatch", "bad")}
-    for p in range(poses.shape[0]):
-        pos = poses[p, :, :3]
-        dirs = poses[p, :, 3:]
-        cols["dist"].append(np.linalg.norm(pos[j] - pos[i], axis=-1))
-        cols["ang"].append(_angles(dirs[i], dirs[j]))
-        cols["bin"].append(direction_bin(dirs[i]))
-        mism = (answers[p, i] != answers[p, j]).mean(axis=-1)
-        cols["mismatch"].append(mism)
-        cols["bad"].append(mism > tol)
-    return {k: np.concatenate(v) if v else np.zeros(0) for k, v in cols.items()}
+    def to_text(self) -> str:
+        """The format the C++ tool reads: 'bins 16', then one 'r beta' line per bin (%.17g)."""
+        lines = [f"bins {BINS}"] + [f"{float(a):.17g} {float(b):.17g}" for a, b in zip(self.r, self.beta)]
+        return "\n".join(lines) + "\n"
 
 
 def _fit_one(d: np.ndarray, a: np.ndarray, bad: np.ndarray, eps: float, min_pairs: int, n_r: int,
@@ -199,8 +245,8 @@ def _fit_one(d: np.ndarray, a: np.ndarray, bad: np.ndarray, eps: float, min_pair
 
 def calibrate_envelope(pairs: Dict[str, np.ndarray], *, eps: float = ENVELOPE_EPS, min_pairs: int = 50, n_r: int = 24,
                        n_beta: int = 12, isotropic: bool = False) -> Envelope:
-    """Fit (r, beta) per direction bin on TRAINING pairs only. The fit keeps the most pairs whose bad share stays within eps.
-    isotropic=True fits one (r, beta) on all pairs (the ablation arm: one radius, one angle)."""
+    """Fit (r, beta) per yaw bin on TRAINING pairs only. Keeps the most pairs whose bad share stays within eps.
+    isotropic=True fits one (r, beta) on all pairs (the ablation: one radius, one angle)."""
     d = np.asarray(pairs["dist"], dtype=np.float64)
     a = np.asarray(pairs["ang"], dtype=np.float64)
     b = np.asarray(pairs["bin"], dtype=np.int64)
@@ -232,9 +278,9 @@ def reuses(env: Envelope, anchor: np.ndarray, pose: np.ndarray) -> bool:
 
 def replay(poses: np.ndarray, env: Optional[Envelope] = None, *, fixed_k: Optional[int] = None,
            drift_k: Optional[int] = None) -> Tuple[np.ndarray, np.ndarray]:
-    """One path's decisions: (recompute, anchor) arrays of length frames. Frame 0 always recomputes. The hysteresis arm
-    recomputes when the envelope is left; fixed_k recomputes every K frames instead; drift_k also recomputes once the
-    anchor is drift_k frames old (the drift budget)."""
+    """One path's decisions: (recompute, anchor) of length frames. Frame 0 always recomputes. The hysteresis arm recomputes when
+    the envelope is left; fixed_k recomputes every K frames instead; drift_k also recomputes once the anchor is drift_k frames
+    old (the drift budget, measured as frames since the anchor)."""
     poses = np.asarray(poses, dtype=np.float64)
     frames = poses.shape[0]
     if fixed_k is None and env is None:
@@ -260,7 +306,11 @@ def replay(poses: np.ndarray, env: Optional[Envelope] = None, *, fixed_k: Option
 def frame_fidelity(answers: np.ndarray, anchor: np.ndarray, tol: float) -> Tuple[np.ndarray, np.ndarray]:
     """Per frame: (ok, mismatch share) of the reused answer (the anchor's) against the every-frame answer."""
     answers = np.asarray(answers)
-    mism = (answers[np.asarray(anchor)] != answers).mean(axis=-1)
+    anchor = np.asarray(anchor)
+    mism = np.empty(answers.shape[0], dtype=np.float64)
+    for start in range(0, answers.shape[0], 256):
+        sl = slice(start, min(start + 256, answers.shape[0]))
+        mism[sl] = (answers[anchor[sl]] != answers[sl]).mean(axis=-1)
     return mism <= tol, mism
 
 
@@ -285,9 +335,19 @@ def fixed_k_for(skip: float) -> int:
     return max(1, int(round(1.0 / recompute_share)))
 
 
-def guard_status(skip_rates: Sequence[float], lo: float = SKIP_MIN, hi: float = SKIP_MAX) -> str:
-    """Network-must-decide-on-both-sides: the mean skip rate over the calibration paths must lie in [lo, hi]."""
-    m = float(np.mean(np.asarray(skip_rates, dtype=np.float64)))
+def fixed_k_from_skip(skip: float, frames: int) -> int:
+    """fixed_k_for, but a layer that never recomputes after frame 0 gets K = frames (one recompute, at frame 0)."""
+    if float(skip) >= 1.0:
+        return int(frames)
+    return fixed_k_for(skip)
+
+
+def guard_decision(skips: Sequence[float], constant_answers: bool, lo: float = SKIP_MIN, hi: float = SKIP_MAX) -> str:
+    """Owner item 39. Constant reference answers on the calibration paths: a 100 % reuse is correct, reported as
+    CONSTANT_ANSWERS (the row is marked unearned, not INCOMPLETE). Otherwise the mean skip rate must lie in [lo, hi]."""
+    if constant_answers:
+        return GUARD_CONSTANT
+    m = float(np.mean(np.asarray(skips, dtype=np.float64)))
     if m < lo:
         return "DEGENERATE_NEVER_REUSES"
     if m > hi:
@@ -295,76 +355,96 @@ def guard_status(skip_rates: Sequence[float], lo: float = SKIP_MIN, hi: float = 
     return "OK"
 
 
-# -- timing, bootstrap and the A/A control --------------------------------------------------------------------------------
+# -- timing: the decision time, the joint bootstrap and the A/A control --------------------------------------------------
 
 def decision_ns(check_ns: np.ndarray, infer_ns: np.ndarray, recompute: np.ndarray) -> np.ndarray:
-    """The per-frame decision time of an arm: the envelope check on every frame, the inference on recomputed frames."""
+    """Per-frame decision time of an arm: the envelope check on every frame, the inference on recomputed frames."""
     return np.asarray(check_ns, dtype=np.float64) + np.asarray(infer_ns, dtype=np.float64) * np.asarray(recompute, float)
 
 
-def ratio_ci(num_paths: np.ndarray, den_paths: np.ndarray, idx: np.ndarray, ci: float = BOOT_CI) -> Tuple[float, float, float]:
-    """Pooled ratio of per-path sums with its bootstrap CI over whole paths (idx from split_bootstrap_indices)."""
-    num = np.asarray(num_paths, dtype=np.float64)
-    den = np.asarray(den_paths, dtype=np.float64)
-    if den.sum() <= 0.0:
-        raise ValueError("the denominator arm has no time")
-    point = float(num.sum() / den.sum())
-    boots = num[idx].sum(axis=-1) / den[idx].sum(axis=-1)
+def arm_tensor(rows: Sequence[Dict[str, str]], arm: str, meshes: Sequence[str], seeds: Sequence[str],
+               paths: Sequence[int]) -> np.ndarray:
+    """Decision time summed per (mesh, seed, path) for one arm, shape (M, S, P). Every combination must be present."""
+    mi = {m: i for i, m in enumerate(meshes)}
+    si = {s: i for i, s in enumerate(seeds)}
+    pi = {p: i for i, p in enumerate(paths)}
+    total = np.zeros((len(meshes), len(seeds), len(paths)))
+    seen = np.zeros(total.shape, bool)
+    for r in rows:
+        if r["arm"] != arm:
+            continue
+        key = (mi[r["mesh"]], si[r["seed"]], pi[int(r["path"])])
+        total[key] += float(r["check_ns"]) + float(r["infer_ns"]) * float(r["recompute"])
+        seen[key] = True
+    if not seen.all():
+        raise MissingCombination(f"arm {arm!r} is missing mesh x seed x path combinations")
+    return total
+
+
+def pooled_ratio(num: np.ndarray, den: np.ndarray, idx: np.ndarray) -> np.ndarray:
+    """num, den: (M, S, P) summed decision times. For each resample row of idx (R, P): per mesh the WORST seed of the pooled
+    ratio, then the median over meshes. Returns (R,). One joint resample of paths serves every mesh and seed."""
+    n = num[:, :, idx].sum(axis=-1)
+    d = den[:, :, idx].sum(axis=-1)
+    per_seed = n / np.maximum(d, 1e-300)
+    per_mesh = per_seed.max(axis=1)
+    return np.median(per_mesh, axis=0)
+
+
+def joint_ratio_ci(num: np.ndarray, den: np.ndarray, idx: np.ndarray, ci: float = BOOT_CI) -> Tuple[float, float, float]:
+    """(point, CI lower, CI upper) of the pooled ratio of one arm against the every-frame arm, from joint path resamples."""
+    paths = num.shape[-1]
+    point = float(pooled_ratio(num, den, np.arange(paths)[None, :])[0])
+    boots = pooled_ratio(num, den, idx)
     a = (1.0 - ci) / 2.0
     lo, hi = np.quantile(boots, [a, 1.0 - a])
     return point, float(lo), float(hi)
 
 
-def aa_ok(point: float, lo: float, hi: float) -> bool:
-    """The A/A control: CI half-width at most 0.5 % and the ratio within 0.25 % of 1."""
-    return (hi - lo) / 2.0 <= AA_HALF_WIDTH_MAX and abs(point - 1.0) <= AA_RATIO_TOL
+def aa_control(num_b: np.ndarray, den: np.ndarray, idx: np.ndarray) -> Dict[str, Any]:
+    """The pooled A/A control of one network: the second every-frame arm against the first. ok when the CI half-width is at
+    most AA_HALF_WIDTH_MAX and the ratio is within AA_RATIO_TOL of 1 (the verdict is INCOMPLETE otherwise, never a PASS)."""
+    point, lo, hi = joint_ratio_ci(num_b, den, idx)
+    half = (hi - lo) / 2.0
+    return {"ratio": point, "ci_lower": lo, "ci_upper": hi, "half_width": half,
+            "ok": bool(half <= AA_HALF_WIDTH_MAX and abs(point - 1.0) <= AA_RATIO_TOL)}
 
 
 # -- one network's gate row ---------------------------------------------------------------------------------------------
 
-def worst_seed(seed_results: Sequence[Dict[str, float]]) -> Dict[str, float]:
-    """A mesh's result is its worst seed: the highest time ratio and CI end, the lowest fidelity, the longest streak."""
-    if not seed_results:
-        raise ValueError("a mesh needs at least one seed")
-    return {
-        "time_ratio": max(s["time_ratio"] for s in seed_results),
-        "time_ci_upper": max(s["time_ci_upper"] for s in seed_results),
-        "fidelity_frac": min(s["fidelity_frac"] for s in seed_results),
-        "skip_rate": min(s["skip_rate"] for s in seed_results),
-        "stale_streak": max(s["stale_streak"] for s in seed_results),
-        "fixed_time_ratio": max(s["fixed_time_ratio"] for s in seed_results),
-        "fixed_fidelity_frac": min(s["fixed_fidelity_frac"] for s in seed_results),
-        "aa_ok": all(bool(s["aa_ok"]) for s in seed_results),
-    }
+def unearned_fixed(row: Dict[str, Any]) -> bool:
+    """The fixed-interval arm is at least as fast at equal fidelity (its ratio no higher, its fidelity on the gate's bar)."""
+    return (row["fixed_time_ratio"] <= row["time_ratio_median"]
+            and row["fixed_fidelity_frac"] >= FIDELITY_MIN)
 
 
-def network_row(name: str, meshes: Dict[str, Dict[str, float]], guard: Dict[str, str]) -> Dict[str, Any]:
-    """The gate row of one network (unit = network). Median over meshes for time, minimum for fidelity (conservative)."""
-    if not meshes:
-        raise ValueError(f"{name}: no meshes measured")
-    med = lambda key: float(np.median([m[key] for m in meshes.values()]))  # noqa: E731
+def network_row(name: str, *, time_ratio: float, time_ci_upper: float, fidelity_frac: float, fixed_time_ratio: float,
+                fixed_fidelity_frac: float, aa_ok: bool, guard_status: Dict[str, str], skip_rate_mean: float,
+                stale_streak_max: int, meshes: int, seeds: int) -> Dict[str, Any]:
+    """The gate row of one network (unit = network). The time ratio and its CI come from the joint pooled bootstrap; the
+    fidelity is the lowest share over every mesh x seed. A constant-answer layer is marked unearned (kept, not INCOMPLETE)."""
+    if not guard_status:
+        raise ValueError(f"{name}: no guard statuses")
+    bad = {k: v for k, v in guard_status.items() if v not in GUARD_OK_STATUSES}
+    constant = any(v == GUARD_CONSTANT for v in guard_status.values())
     row: Dict[str, Any] = {
         "unit": name,
-        "time_ratio_median": med("time_ratio"),
-        "time_ci_upper": med("time_ci_upper"),
-        "fidelity_frac": float(min(m["fidelity_frac"] for m in meshes.values())),
-        "skip_rate_mean": float(np.mean([m["skip_rate"] for m in meshes.values()])),
-        "stale_streak_max": int(max(m["stale_streak"] for m in meshes.values())),
-        "fixed_time_ratio_median": med("fixed_time_ratio"),
-        "fixed_fidelity_frac": float(min(m["fixed_fidelity_frac"] for m in meshes.values())),
-        "aa_ok": all(bool(m["aa_ok"]) for m in meshes.values()),
-        "guard_ok": all(s == "OK" for s in guard.values()),
-        "meshes": len(meshes),
+        "time_ratio_median": float(time_ratio),
+        "time_ci_upper": float(time_ci_upper),
+        "fidelity_frac": float(fidelity_frac),
+        "fixed_time_ratio": float(fixed_time_ratio),
+        "fixed_fidelity_frac": float(fixed_fidelity_frac),
+        "skip_rate_mean": float(skip_rate_mean),
+        "stale_streak_max": int(stale_streak_max),
+        "aa_ok": bool(aa_ok),
+        "guard_ok": not bad,
+        "guard_bad": bad,
+        "constant_answers": bool(constant),
+        "meshes": int(meshes),
+        "seeds": int(seeds),
     }
-    row["unearned"] = unearned_fixed(row)
+    row["unearned"] = bool(constant or unearned_fixed(row))
     return row
-
-
-def unearned_fixed(row: Dict[str, Any]) -> bool:
-    """The fixed-interval arm is at least as fast at equal fidelity (the fixed arm's ratio no higher, its fidelity on the
-    gate's bar). A PASS with this row is recorded unearned; the verdict is kept."""
-    return (row["fixed_time_ratio_median"] <= row["time_ratio_median"]
-            and row["fixed_fidelity_frac"] >= FIDELITY_MIN)
 
 
 # -- CSV contract of the timing stage ----------------------------------------------------------------------------------
@@ -390,54 +470,3 @@ def read_frames(path: Path) -> List[Dict[str, str]]:
     if missing:
         raise ValueError(f"{path.name} lacks the columns {missing}")
     return rows
-
-
-def arm_arrays(rows: Sequence[Dict[str, str]], arm: str) -> Dict[str, np.ndarray]:
-    """One arm of one (network, mesh, seed, speed) as arrays of shape (paths, frames)."""
-    sel = [r for r in rows if r["arm"] == arm]
-    if not sel:
-        raise ValueError(f"arm {arm!r} has no frames")
-    paths = sorted({int(r["path"]) for r in sel})
-    frames = sorted({int(r["frame"]) for r in sel})
-    index = {p: i for i, p in enumerate(paths)}
-    shape = (len(paths), len(frames))
-    out = {k: np.zeros(shape) for k in ("check_ns", "infer_ns", "recompute", "frame_ok")}
-    for r in sel:
-        i, t = index[int(r["path"])], int(r["frame"])
-        out["check_ns"][i, t] = float(r["check_ns"])
-        out["infer_ns"][i, t] = float(r["infer_ns"])
-        out["recompute"][i, t] = float(r["recompute"])
-        out["frame_ok"][i, t] = float(r["frame_ok"])
-    return {k: v.astype(bool) if k in ("recompute", "frame_ok") else v for k, v in out.items()}
-
-
-def score_seed(rows: Sequence[Dict[str, str]], idx: np.ndarray, *, reuse_arms: Sequence[str] = REUSE_ARMS) -> Dict[str, Any]:
-    """One seed of one (network, mesh, speed): every reuse arm's pooled time ratio against the every-frame arm, its CI, its
-    fidelity, skip rate and stale streak, plus the A/A control of the two every-frame arms."""
-    every = arm_arrays(rows, ARM_EVERY)
-    every_b = arm_arrays(rows, ARM_EVERY_B)
-    every_path = decision_ns(every["check_ns"], every["infer_ns"], every["recompute"]).sum(axis=1)
-    a_point, a_lo, a_hi = ratio_ci(decision_ns(every_b["check_ns"], every_b["infer_ns"], every_b["recompute"]).sum(axis=1),
-                                   every_path, idx)
-    res: Dict[str, Any] = {"aa_ratio": a_point, "aa_ci_lo": a_lo, "aa_ci_hi": a_hi, "aa_ok": aa_ok(a_point, a_lo, a_hi)}
-    for arm in reuse_arms:
-        arr = arm_arrays(rows, arm)
-        path_ns = decision_ns(arr["check_ns"], arr["infer_ns"], arr["recompute"]).sum(axis=1)
-        point, lo, hi = ratio_ci(path_ns, every_path, idx)
-        stale = max(longest_run(~arr["recompute"][i]) for i in range(arr["recompute"].shape[0]))
-        res[arm] = {"time_ratio": point, "time_ci_lo": lo, "time_ci_upper": hi,
-                    "fidelity_frac": float(arr["frame_ok"].mean()), "skip_rate": skip_rate(arr["recompute"]),
-                    "stale_streak": int(stale)}
-    return res
-
-
-def mesh_result(seed_results: Sequence[Dict[str, Any]]) -> Dict[str, float]:
-    """A mesh's gate inputs from its seeds (the hysteresis arm, the fixed-interval arm, the A/A control)."""
-    per_seed = []
-    for s in seed_results:
-        h, f = s[ARM_HYST], s[ARM_FIXED]
-        per_seed.append({"time_ratio": h["time_ratio"], "time_ci_upper": h["time_ci_upper"],
-                         "fidelity_frac": h["fidelity_frac"], "skip_rate": h["skip_rate"],
-                         "stale_streak": h["stale_streak"], "fixed_time_ratio": f["time_ratio"],
-                         "fixed_fidelity_frac": f["fidelity_frac"], "aa_ok": s["aa_ok"]})
-    return worst_seed(per_seed)
