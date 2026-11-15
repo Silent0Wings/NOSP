@@ -69,7 +69,7 @@ def _load(name: str, rel: str) -> ModuleType:
 
 
 P = _load("idea93_pooled_core", CFG["pooled_core"])   # idea 93's pooled_core: pooled_median_ci, pooled_control
-Z = _load("idea96_tiers_core", CFG["tiers_core"])     # idea 96's tiers_core: TIERS, QUICK_TIER, group_names, tier_shortfalls
+Z = _load("idea95_size_core", CFG["tiers_core"])      # idea 95's size_core (as idea 96 uses it): TIERS, QUICK_TIER, group_names, tier_shortfalls
 NODE = _load("idea100_node_core", CFG["node_core"])   # idea 100's node_core: build_tree (the tree; not its networks)
 
 GATE = Q.GATE

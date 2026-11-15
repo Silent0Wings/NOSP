@@ -498,10 +498,13 @@ class TestRule9AndText(unittest.TestCase):
         self.assertIn("scripts\\run_flow.py", text)
         self.assertIn("--quick", text)
 
-    def test_readme_has_no_generated_card_markers(self):
+    def test_readme_card_is_generated_and_text_follows(self):
+        # The card between the markers is written by tools/docs/build_ideas_docs.py (main session 2026-11-15); the
+        # hand-written text stays outside it.
         text = (IDEA / "README.md").read_text(encoding="utf-8")
-        self.assertNotIn("idea-card:start", text)
-        self.assertNotIn("idea-card:end", text)
+        if "idea-card:start" in text:
+            self.assertIn("idea-card:end", text)
+            self.assertTrue(text.split("idea-card:end", 1)[1].strip(), "hand-written README text after the card")
 
     def test_tool_columns_match_the_flow_when_the_cpp_exists(self):
         sources = sorted((IDEA / "cpp").glob("**/*.cpp")) + sorted((IDEA / "cpp").glob("**/*.hpp")) if (IDEA / "cpp").is_dir() else []
