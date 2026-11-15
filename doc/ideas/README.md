@@ -12,10 +12,10 @@ This index covers all 125 ideas. Project overview: [root README](../../README.md
 |---|---|
 | PASS | 28 |
 | FAIL | 69 |
-| INCOMPLETE | 12 |
-| NOT RUN | 16 |
+| INCOMPLETE | 13 |
+| NOT RUN | 15 |
 
-**0 of the 109 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 110 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -181,7 +181,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 10 | [_tiled_light_lists](../../playground/106_tiled_light_lists/README.md) | A learned light list per screen tile from the camera position. | **PASS** (3/3 units) | not checked | [folder](../../playground/106_tiled_light_lists/) | [plan](../../.ignore/implementation/plan_tiled_light_lists.md) |
 | 10 | [_clustered_depth_slices](../../playground/107_clustered_depth_slices/README.md) | Learned depth slicing of the camera-aligned light clusters. | Not run | not checked | [folder](../../playground/107_clustered_depth_slices/) | [plan](../../.ignore/implementation/plan_clustered_depth_slices.md) |
 | 10 | [_adaptive_froxels](../../playground/108_adaptive_froxels/README.md) | Adaptive froxel resolution per region from the camera position. | **PASS** (3/3 units) | not checked | [folder](../../playground/108_adaptive_froxels/) | [plan](../../.ignore/implementation/plan_adaptive_froxels.md) |
-| 10 | [_shadow_caster_culling](../../playground/109_shadow_caster_culling/README.md) | Shadow-caster culling learned from the light view. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/109_shadow_caster_culling/) | [plan](../../.ignore/implementation/plan_shadow_caster_culling.md) |
+| 10 | [_shadow_caster_culling](../../playground/109_shadow_caster_culling/README.md) | Shadow-caster culling learned from the light view. | **INCOMPLETE** | not checked | [folder](../../playground/109_shadow_caster_culling/) | [plan](../../.ignore/implementation/plan_shadow_caster_culling.md) |
 | 11 | [_learned_node_batching](../../playground/110_learned_node_batching/README.md) | Learned batching of tree nodes per camera region. | Not run | not checked | [folder](../../playground/110_learned_node_batching/) | [plan](../../.ignore/implementation/plan_learned_node_batching.md) |
 | 11 | [_instance_culling](../../playground/111_instance_culling/README.md) | Instance culling. | Not run | not checked | [folder](../../playground/111_instance_culling/) | [plan](../../.ignore/implementation/plan_instance_culling.md) |
 | 11 | [_state_sort_order](../../playground/112_state_sort_order/README.md) | A material and state sort learned together with the draw order. | Not run | not checked | [folder](../../playground/112_state_sort_order/) | [plan](../../.ignore/implementation/plan_state_sort_order.md) |

@@ -1,6 +1,6 @@
 # Plan: shadow-caster culling learned from the light view (idea 109)
 
-**Plan Status:** REDESIGNED 2026-11-13 (owner round 51, items 5 and 6). Implementation fixed after the pre-run audit; the gate in section 2 is REDESIGNED and tagged [ambigious] [need revision] for the owner to read before any run; a fable re-audit must find no S0 or S1 before the run. Backlog: `shadow-caster-culling`. Folder: `playground/109_shadow_caster_culling/`.
+**Plan Status:** DONE 2026-11-15: BLOCKED (the baseline keeps 94.5 % of groups at shell 1.75 on T100k_3). Was: REDESIGNED 2026-11-13 (owner round 51, items 5 and 6). Implementation fixed after the pre-run audit; the gate in section 2 is REDESIGNED and tagged [ambigious] [need revision] for the owner to read before any run; a fable re-audit must find no S0 or S1 before the run. Backlog: `shadow-caster-culling`. Folder: `playground/109_shadow_caster_culling/`.
 
 **Source:** the main session's spatial picks of 2026-11-13 (pick 4, `.ignore/ideas_spatial_x_picks_2026-11-13.md`), not yet confirmed by the owner. The owner's line it belongs to: "a tree built once over the mesh plus data from many views (or object motion) trains a small model that cuts X". Here the data are light views instead of camera views, and X is the triangles drawn into shadow maps.
 
@@ -181,3 +181,5 @@ The main session then builds, reviews, has a fable audit, asks the owner to conf
 - Open: the tool's pin (after the build, main session).
 
 2026-11-15 (main session): built into build-variants/x109; 17 pins, --self-check ok; the catalog gate_note still said PROPOSED (a test checks the card): set to REDESIGNED; the draw stage did not create its mesh folder (the tool could not write run_shadow.csv): fixed; 62 tests pass. Quick run (second, never a verdict): every stage ran; INCOMPLETE at the guard on the 1160-triangle quick mesh (light-frustum culling keeps 90.8 % of groups at shell 1.25, above 90 %). Full run next (plan: 1-2 h).
+
+2026-11-15: BLOCKED 2026-11-15 (full run, hardware record VALID; the draw ran): the degenerate-baseline guard ended the run INCOMPLETE: on T100k_3 at light shell 1.75 the light-frustum culling keeps 94.5 % of the groups, above the 90 % limit (the baseline does almost no work there). The network decided (kept 47-76 % of groups per mesh and seed, held-out holes 0.06-0.11 %, reported). Reading taken [ambigious] [need revision]: round 51 item 9 allows loosening a stop-the-run guard step by step (logged, then confirmed on fresh views or seeds), but this guard enforces item 5 (a baseline that does real work), so it is not loosened without the owner; recorded BLOCKED. Owner option: loosen to 95 % for shell 1.75 and confirm on fresh seeds, or gate only the shells where the baseline culls.
