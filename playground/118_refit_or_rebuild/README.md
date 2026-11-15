@@ -4,7 +4,7 @@
 
 **Abstract:** A tree over moving objects must be updated every frame. Refitting the boxes is cheap but the boxes grow loose as groups move, so queries slow down; rebuilding the tree keeps it tight but costs far more. Engines use one fixed rule for the whole tree (refit each frame, rebuild everything when the tree has grown too loose). A network that reads each node's recent motion and loosening decides, per node, whether its refit is good enough or its subtree must be re-split. Only the nodes that need it pay the rebuild.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **INCOMPLETE** (full run 2026-11-15).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the usual engine rule for moving trees, timed in the same rounds on the same motion paths: refit every box each frame, rebuild the whole tree when its SAH sum has grown past 1.2 times its value after the last rebuild.
 
-Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
+Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13). BLOCKED 2026-11-15 (re-run with 150 timed rounds, the one re-run of its INCOMPLETE; hardware record VALID): the pooled A/A control still fails at T100k (median 1.0041, half-width 0.537 %; limits 0.25 % from 1 and 0.5 %); T250k (1.0024, 0.360 %) and T500k (0.9995, 0.163 %) pass. Reported, not a verdict: learned / baseline 2.25 (CI upper 2.88) at T100k, 2.08 (2.58) at T250k, 1.84 (2.37) at T500k, i.e. 84-125 % slower; quality (SAH) vs baseline 0.98-1.03.
 
 - **Folder:** [`playground/118_refit_or_rebuild/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

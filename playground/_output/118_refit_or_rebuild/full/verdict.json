@@ -6,32 +6,32 @@
   "passed": null,
   "total": null,
   "key_metrics": {
-    "median_ratio_vs_baseline_T100k": 2.247283856,
-    "ci_upper_vs_baseline_T100k": 2.905849725,
+    "median_ratio_vs_baseline_T100k": 2.24765625,
+    "ci_upper_vs_baseline_T100k": 2.875659163,
     "median_quality_vs_baseline_T100k": 0.983249666,
-    "aa_pooled_ratio_T100k": 1.005065034,
-    "aa_pooled_half_width_T100k": 0.006511965,
-    "median_ratio_vs_baseline_T250k": 2.05857114,
-    "ci_upper_vs_baseline_T250k": 2.536874036,
+    "aa_pooled_ratio_T100k": 1.004106759,
+    "aa_pooled_half_width_T100k": 0.00537025,
+    "median_ratio_vs_baseline_T250k": 2.083815819,
+    "ci_upper_vs_baseline_T250k": 2.575224608,
     "median_quality_vs_baseline_T250k": 1.01101022,
-    "aa_pooled_ratio_T250k": 1.005278297,
-    "aa_pooled_half_width_T250k": 0.004274112,
-    "median_ratio_vs_baseline_T500k": 1.846288867,
-    "ci_upper_vs_baseline_T500k": 2.380916398,
+    "aa_pooled_ratio_T250k": 1.002395782,
+    "aa_pooled_half_width_T250k": 0.003598965,
+    "median_ratio_vs_baseline_T500k": 1.841228699,
+    "ci_upper_vs_baseline_T500k": 2.36782595,
     "median_quality_vs_baseline_T500k": 1.027548311,
-    "aa_pooled_ratio_T500k": 0.99961986,
-    "aa_pooled_half_width_T500k": 0.00283166
+    "aa_pooled_ratio_T500k": 0.999455625,
+    "aa_pooled_half_width_T500k": 0.001626297
   },
   "mode": "full",
   "dataset": null,
   "report": null,
-  "detail": "BLOCKED: T100k: pooled A/A control failed, median 1.0051, half-width 0.651 % (limits 0.25 % from 1, 0.50 %); T250k: pooled A/A control failed, median 1.0053, half-width 0.427 % (limits 0.25 % from 1, 0.50 %)",
-  "finished_utc": "2026-11-15T21:04:44+00:00",
+  "detail": "BLOCKED: T100k: pooled A/A control failed, median 1.0041, half-width 0.537 % (limits 0.25 % from 1, 0.50 %)",
+  "finished_utc": "2026-11-15T22:06:44+00:00",
   "provenance": {
     "flow_sha256": "c3fdb24ef81a8f341395800644408624001b5124feb39f5cc11e99e78f94510f",
     "shared_sha256": "e620d4fe681f22424bd3585985d6b551a46b8332a58c10306ae139b395060285",
     "imported_sha256": {},
-    "git_commit": "4ac38ca90b14592350e013689c177d039f630841",
+    "git_commit": "937173d174ecc839c218d3ab9711be7139af169a",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -74,43 +74,43 @@
         "name": "source",
         "status": "ran",
         "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
-        "finished_utc": "2026-11-15T20:20:25+00:00"
+        "finished_utc": "2026-11-15T21:09:44+00:00"
       },
       {
         "name": "tool",
         "status": "ran",
         "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
-        "finished_utc": "2026-11-15T20:20:25+00:00"
+        "finished_utc": "2026-11-15T21:09:44+00:00"
       },
       {
         "name": "tree",
         "status": "ran",
         "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
-        "finished_utc": "2026-11-15T20:20:26+00:00"
+        "finished_utc": "2026-11-15T21:09:45+00:00"
       },
       {
         "name": "motion",
         "status": "ran",
         "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
-        "finished_utc": "2026-11-15T20:20:32+00:00"
+        "finished_utc": "2026-11-15T21:09:51+00:00"
       },
       {
         "name": "train",
         "status": "ran",
         "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
-        "finished_utc": "2026-11-15T20:57:22+00:00"
+        "finished_utc": "2026-11-15T21:46:29+00:00"
       },
       {
         "name": "timing",
         "status": "ran",
         "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
-        "finished_utc": "2026-11-15T21:04:35+00:00"
+        "finished_utc": "2026-11-15T22:06:33+00:00"
       },
       {
         "name": "score",
         "status": "ran",
         "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
-        "finished_utc": "2026-11-15T21:04:35+00:00"
+        "finished_utc": "2026-11-15T22:06:34+00:00"
       }
     ],
     "gate_spec": {
