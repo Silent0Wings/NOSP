@@ -1,0 +1,5 @@
+renderer=NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2
+rows=1224
+tiles=50
+levels=3
+layout=float32 (rows, tiles, levels), little endian
