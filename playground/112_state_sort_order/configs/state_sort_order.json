@@ -5,7 +5,7 @@
  "tool_sha256": "32a455448f0b651da51e2c2f73c0fce7b1e47f105ddf2d68ab4dce26e373096f",
  "draws": 64,
  "warmup": 2,
- "repeats": 10,
+ "repeats": 25,
  "quick_repeats": 3,
  "order_seed": 20261112,
  "state_seed": 20261112,
