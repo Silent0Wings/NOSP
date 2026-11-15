@@ -4,7 +4,7 @@
 
 **Abstract:** Engines light fog and volumetric light in a froxel grid: a 3D grid in screen space (x, y) and view depth (z), filled by injecting light per froxel and then integrating along depth. The usual technique uses one resolution for the whole frustum, so a froxel is paid for even where the fog is flat and empty. A network that reads the camera position can say, per region of the scene, which of three resolutions is enough. Regions are the nodes of idea 100's tree over idea 79's groups, at a fixed depth, so the choice is per region and per camera position, not per frame of a fixed grid.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (3/3 units, full run 2026-11-15).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the fixed uniform froxel grid of 160 x 90 x 64 for the whole frustum (the usual engine technique), timed in the same rounds on the same far cap views.
 
-Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
+Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13). PASS, UNEARNED 2026-11-14 (full run, hardware record VALID): pooled learned / fixed froxels (worst seed) 0.7967 (CI upper 0.7982) at T100k, 0.7984 (0.8001) at T250k, 0.7997 (0.8017) at T500k, i.e. about 20 % faster than the fixed froxel grid; but the constant level (0.7717-0.7736) and the distance rule (0.7720-0.7736) are about 3 % faster than the network in every tier, so the PASS is recorded unearned with the verdict kept (owner round 51 item 8): the gain comes from adapting the froxels, not from the network's choice. Pooled A/A 0.9981-0.9999, half-width 0.17-0.18 %.
 
 - **Folder:** [`playground/108_adaptive_froxels/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
