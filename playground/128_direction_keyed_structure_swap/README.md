@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `mesh`, minimum 3 unit(s).
 
 Baseline: the best single structure: the column with the lowest pooled cost over the same training views; the direction table draws no random numbers, so its one value is the mesh's row.
 
-Note: PROPOSED 2026-11-15, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-15).
+Note: Declared 2026-11-15 (owner_decisions item 36: idea 71's gate with the direction-cell pick, one value per mesh); coded and audited, not built or run.
 
 - **Folder:** [`playground/128_direction_keyed_structure_swap/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
