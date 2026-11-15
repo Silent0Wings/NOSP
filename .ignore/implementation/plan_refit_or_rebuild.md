@@ -171,3 +171,5 @@ Tool `nosp_x118_refit_or_rebuild` (standalone C++20, MSVC, no GL, no engine libr
 - S3-6 (README run paths): the README run commands were mangled by an escape; rewritten.
 
 2026-11-15 (main session): growth-threshold ablation arm added (worker); built, pinned; fix inside the idea: the arm count call missed growth_tau. Full run 1 INCOMPLETE on the A/A control (T100k 1.0051, 0.651 %; T250k 1.0053, 0.427 %); reported learned / baseline 1.85-2.25. Re-run with 150 timed rounds from the timing stage.
+
+2026-11-15 (main session): re-run. BLOCKED 2026-11-15 (re-run with 150 timed rounds, the one re-run of its INCOMPLETE; hardware record VALID): the pooled A/A control still fails at T100k (median 1.0041, half-width 0.537 %; limits 0.25 % from 1 and 0.5 %); T250k (1.0024, 0.360 %) and T500k (0.9995, 0.163 %) pass. Reported, not a verdict: learned / baseline 2.25 (CI upper 2.88) at T100k, 2.08 (2.58) at T250k, 1.84 (2.37) at T500k, i.e. 84-125 % slower; quality (SAH) vs baseline 0.98-1.03.
