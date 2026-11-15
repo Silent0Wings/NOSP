@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for each of the three networks (idea 56's classifier on its three meshes, idea 100's network on idea 96's 9 merged meshes, idea 106's network on its 9 meshes), on held-out camera paths (8 per mesh, idea 99's orbit paths with idea 126's rotation walk, 240 frames; three speeds, the gate uses the middle one), taking each mesh's worst of 3 seeds: (a) the median over meshes of the pooled per-frame decision time of the onion arm (anchor lookup and envelope test on every frame, plus the network's inference on miss frames, in C++ with a reused ONNX session) over that of running the network on every frame, < 0.5, with the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109) < 0.5; and (b) fidelity: on at least 97 % of frames the served answer equals the every-frame answer (for idea 56: retention rho >= 0.97 of the every-frame split, the report's measure; for masks and lists: at most 0.1 % of cells or pairs differ). A pooled A/A control (two every-frame arms) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE. A PASS where idea 132's bucket arm (no envelope, always served) or the fixed-interval arm is at least as fast at equal fidelity is recorded unearned with the verdict kept. The hit rate (the report's 82 % claim), envelope sizes per shell, fidelity to the oracle and the end-to-end frame effect are reported only.
+> for each of the three networks (idea 56's classifier on its three meshes, idea 100's network on idea 96's 9 merged meshes, idea 106's network on its 9 meshes), on held-out camera paths (8 per mesh, idea 99's orbit paths with idea 126's rotation walk, 240 frames; one camera speed, gated), taking each mesh's worst of the network's seeds: (a) the median over meshes of the pooled per-frame decision time of the onion arm (anchor lookup and envelope test on every frame, plus the network's inference on miss frames, in C++ with a reused ONNX session) over that of running the network on every frame, < 0.5, with the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109) < 0.5; and (b) fidelity: on at least 97 % of frames the served answer equals the every-frame answer (for idea 56: the same split picked on >= 97 % of frames; for masks and lists: at most 0.1 % of cells or pairs differ). A pooled A/A control (two every-frame arms) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE. A PASS where idea 132's bucket arm (no envelope, always served) or the fixed-interval arm is at least as fast at equal fidelity is recorded unearned with the verdict kept. The hit rate (the report's 82 % claim), envelope sizes per shell, fidelity to the oracle and the end-to-end frame effect are reported only.
 
 Decided by `GateSpec`: **every** `network`, minimum 3 unit(s).
 
@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `network`, minimum 3 unit(s).
 
 Baseline: running the network on every frame.
 
-Note: PROPOSED 2026-11-15, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-15).
+Note: PROPOSED 2026-11-15 (owner_decisions items 36 and 39 applied: one camera speed, gated; for idea 56 fidelity is the same split picked on >= 97 % of frames); coded and audited, C++ tool not built, not run; the gate itself waits for the owner's confirmation.
 
 - **Folder:** [`playground/131_onion_anchor_gating/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -35,78 +35,81 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** CODED 2026-11-15, not run. The gate is PROPOSED [ambigious] [need revision]; the owner confirms it before any run.
+# Idea 131 - onion anchor gating
+
+**Status:** CODED and revised 2026-11-15 (fix round), not built, not run. The gate is PROPOSED [ambigious] [need revision]; the owner confirms it before any run.
 **Plan:** `.ignore/implementation/plan_onion_anchor_gating.md` (sections 1 to 4).
 **Parent:** idea 32 (`playground/32_onion_knn_prototype_solver/`), the onion family. Sibling of ideas 127 and 132.
-**Builds on:** the networks of ideas 56, 100 and 106; the engine's `ValidityRadiusMap`, `AnisotropicRadiusMap` and
-`SpeculativeInferenceQueue` (linked by the C++ tool when it is written, never edited).
+**Hosts:** ideas 56 (bunny, seeds 1337, 7, 42), 100 (9 meshes, seeds 1337, 2024, 7) and 106 (9 meshes, seeds 1337, 2024, 7).
+Only the hosts' files are read (by path); their code is called, never edited.
 
 ## Idea
 
-The report's onion solution (`doc/repport/repport_1.tex`, lines 95-129 and 582-609):
+The report's onion solution (`doc/repport/repport_1.tex`, lines 95-129 and 582-609): per mesh, anchors on the shells
+(0.4, 0.6, 1, 2, 4, 8 times R0; 32 directions each; idea 106 uses its trained shells 2, 4, 8) store the host's answer at
+the anchor. Each anchor has a 16-bin azimuth envelope (r*, beta*) measured on probe rays: along each ray a radius march
+(the view fixed) and a view march (the position fixed) find the first bad answer; per bin the engine's conformal lower bound
+(`src/neural/AnisotropicRadiusMap.cpp:85`, k = ceil((n+1)(1-alpha)), the (n-k+1)-th smallest) gives r* and beta*.
+A pose inside its anchor's envelope is served the stored answer with no inference; a miss runs the host. The prefetch
+of the next anchor is reported only.
 
-- 192 anchors per mesh on six concentric shells (0.4, 0.6, 1, 2, 4, 8 times R0), 32 directions each. Each anchor stores
-  the network's answer at its pose.
-- Each anchor carries a 16-bin anisotropic validity envelope (r*, beta*), measured on probe poses on the training side,
-  with a coverage margin.
-- At run time a pose is located by its shell and direction cell. Inside the anchor's envelope it is served the stored
-  answer with no inference. A miss runs the network and prefetches the anchor next along the camera's motion.
+## Gate
 
-Idea 127 reuses the last answer on the path. Idea 131 serves precomputed answers from a fixed spatial lattice, so a hit
-costs a table lookup even on the first visit.
+The gate text (plan section 2 with the owner's decisions of the fix round: one camera speed; idea 56 picks the same split):
 
-## Gate (PROPOSED [ambigious] [need revision])
+> for each of the three networks (idea 56's classifier on its three meshes, idea 100's network on idea 96's 9 merged meshes, idea 106's network on its 9 meshes), on held-out camera paths (8 per mesh, idea 99's orbit paths with idea 126's rotation walk, 240 frames; one camera speed, gated), taking each mesh's worst of the network's seeds: (a) the median over meshes of the pooled per-frame decision time of the onion arm (anchor lookup and envelope test on every frame, plus the network's inference on miss frames, in C++ with a reused ONNX session) over that of running the network on every frame, < 0.5, with the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109) < 0.5; and (b) fidelity: on at least 97 % of frames the served answer equals the every-frame answer (for idea 56: the same split picked on >= 97 % of frames; for masks and lists: at most 0.1 % of cells or pairs differ). A pooled A/A control (two every-frame arms) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE. A PASS where idea 132's bucket arm (no envelope, always served) or the fixed-interval arm is at least as fast at equal fidelity is recorded unearned with the verdict kept. The hit rate (the report's 82 % claim), envelope sizes per shell, fidelity to the oracle and the end-to-end frame effect are reported only.
 
-> for each of the three networks (idea 56's classifier on its three meshes, idea 100's network on idea 96's 9 merged meshes, idea 106's network on its 9 meshes), on held-out camera paths (8 per mesh, idea 99's orbit paths with idea 126's rotation walk, 240 frames; three speeds, the gate uses the middle one), taking each mesh's worst of 3 seeds: (a) the median over meshes of the pooled per-frame decision time of the onion arm (anchor lookup and envelope test on every frame, plus the network's inference on miss frames, in C++ with a reused ONNX session) over that of running the network on every frame, < 0.5, with the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109) < 0.5; and (b) fidelity: on at least 97 % of frames the served answer equals the every-frame answer (for idea 56: retention rho >= 0.97 of the every-frame split, the report's measure; for masks and lists: at most 0.1 % of cells or pairs differ). A pooled A/A control (two every-frame arms) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE. A PASS where idea 132's bucket arm (no envelope, always served) or the fixed-interval arm is at least as fast at equal fidelity is recorded unearned with the verdict kept. The hit rate (the report's 82 % claim), envelope sizes per shell, fidelity to the oracle and the end-to-end frame effect are reported only.
+The same sentence is in `scripts/onion_anchor_core.py` (`GATE`) and `configs/onion_anchor.json` (`gate`). `GATE_SPEC` has one
+row per network: median ratio < 0.5, CI upper < 0.5 and fidelity share >= 0.97.
 
-The same sentence is in `scripts/onion_anchor_core.py` (`GATE`) and `configs/onion_anchor.json` (`gate`). The
-`GateSpec` has one row per network: median ratio < 0.5, CI upper < 0.5 and fidelity share >= 0.97.
+Owner rules applied: a host answer constant on the calibration paths makes serving every frame correct; it is reported and
+marked unearned (verdict kept). INCOMPLETE only when the answers vary and the layer never or always serves.
 
 ## Stages
 
 | Stage | State | What |
 |---|---|---|
-| `source` | implemented | pins (this idea's code, networks' state and ONNX, idea 96's state); idea 96's rig centres and R0 |
-| `tool` | not implemented | the C++ replay tool (`cpp/`, not written yet) |
-| `anchors` | not implemented | the network's answer at the 192 anchors per mesh (needs the answer adapters) |
-| `envelopes` | not implemented | probes per anchor and the 16-bin envelopes (the math is in the core) |
-| `paths` | implemented | held-out free-view paths per mesh (`split_camera_paths`) |
-| `reference` | not implemented | the network's every-frame answers, untimed |
-| `guard` | not implemented | degenerate-layer guard on calibration poses (hit rate in [5 %, 99.5 %]) |
-| `timing` | not implemented | the replay, arms every, every_b, onion, bucket, fixed; writes `frames.csv` |
-| `score` | implemented | per network: pooled ratio, path-bootstrap CI, fidelity share, A/A, unearned marks |
-| `summary` | implemented | GateSpec decision, `gate_summary.md`, A/A failure is INCOMPLETE |
-
-Not implemented stages declare the step with `not_implemented`, so a run ends INCOMPLETE (exit 3) where the measurement
-would start. No number is built some other way (rule 9).
+| `source` | implemented | the hosts' state files (pinned), each job's rig centre, R0 (unit radius; 106: region radius), tau, tree |
+| `tool` | implemented | `cpp/` replay tool at its pin, then `--self-check` (engine conformal bound, FNV) |
+| `export` | implemented | idea 106's torch state dict to ONNX (sigmoid inside, dynamic rows, checked against torch < 1e-5) |
+| `anchors` | implemented | the host answer at each anchor (untimed) |
+| `envelopes` | implemented | probe rays (40 per bin), radius and view marches, first-failure radii, conformal bounds; `env.bin`, `env_iso.bin` |
+| `paths` | implemented | held-out paths (seed = the host model seed) and calibration paths (seed + 1000), at 2 R0 |
+| `reference` | implemented | host features and every-frame answers on the held-out paths (untimed) |
+| `guard` | implemented | degenerate-layer guard on the calibration paths, every job first (inclusive [5 %, 99.5 %]) |
+| `timing` | implemented | the tool per job: every, every_b, anchors, anchors_iso, nearest, fixed8; recompute flags and answer hashes checked |
+| `score` | implemented | per network, its own seeds: pooled ratio, path-bootstrap CI, fidelity, A/A, unearned marks |
+| `summary` | implemented | GateSpec decision, `gate_summary.md` with the failure breakdown (the only decider) |
 
 ## Files
 
-- `scripts/onion_anchor_core.py`: the gate, the anchor lattice, azimuth bins, the envelope from probes (with the coverage
-  margin), the runtime lookup and decision, the degenerate guard, the prefetch choice, the camera paths, the bootstrap, the
-  A/A control and the unearned rule.
+- `scripts/onion_anchor_core.py`: geometry, probe rays, conformal bound, envelopes, serve decision, guard, decode and hash,
+  the files the tool reads, the replay, paths, bootstrap, A/A, unearned rule.
+- `scripts/onion_host_answers.py`: host loading by path, the three feature functions, decode, the 106 ONNX export.
 - `scripts/run_flow.py`: the pipeline declaration.
-- `configs/onion_anchor.json`: the parameters. Every pin is an empty string until the main session fills it.
-- `tests/test_onion_anchor.py`: pure tests (no tool, no GPU, no training).
+- `cpp/src/nosp_x131_onion_anchor.cpp`, `cpp/CMakeLists.txt`, `cpp/build_tool.bat`: the replay tool (CPU, one ORT session,
+  one thread; output `build-variants/x131/bin/nosp_x131_onion_anchor.exe`).
+- `configs/onion_anchor.json`: parameters. Host pins are empty strings until the main session fills them; idea scripts are
+  not pinned.
+- `tests/test_onion_anchor.py`: pure tests (no tool, no GPU, no ONNX, no training).
 - `run_all.bat`: the only entry point.
 
-## Decisions taken where the plan was silent
+## Decisions and open items
 
-- **Coverage margin.** A bin's radius is the largest distance c such that the first c probes (by distance) hold at least
-  1 - alpha served answers, with c >= `ceil((n + 1)(1 - alpha))` (alpha 0.1; 16 probes per bin). The angle is bounded the
-  same way over the probes within the radius. A bin with no such c is uncalibrated and always inferred. This is a coverage
-  rule on the probe set, not a conformal bound on unseen poses; it is this worker's choice.
-- **Azimuth bins.** The 16 bins split the world azimuth around the y axis, not a frame local to each anchor.
-- **Fidelity.** The share of frames matching is taken as the lowest over mesh x seed. For masks and lists, "match" means
-  at most 0.1 % of cells or pairs differ.
-- **Networks' meshes** are `[ambigious]`: the lists in the config are the main session's to confirm.
-
-## Not done (for the main session or a later pass)
-
-- The C++ replay tool and its `build_tool.bat`, pinned as `tool_sha256` after the build.
-- The per-network answer adapters (features and decoded answers of ideas 56, 100 and 106).
-- The three speeds of the plan (only the middle speed's paths are generated).
-- Catalog, lineage and backlog wiring (rule 12 and the todo entry) are not touched here.
+- **Engine rule.** The radius bound is the engine's `ConformalLowerBound` rule, mirrored in Python; the angle uses the same
+  rule on its own samples (the engine has no angle).
+- **Azimuth bins** are world azimuth around y (16 sectors), not per anchor frame.
+- **Mismatch.** A probe is served-ok when at most 0.1 % of its answer cells differ from the anchor's answer. For idea 56 the
+  answer is one class byte, so this is exact equality.
+- **Path seed** is the host model seed; calibration paths use the seed plus 1000.
+- **Probe cost.** 40 rays per bin, 8 steps, two marches, 192 anchors: about 2 million host calls per job for the full mesh
+  set. Idea 106 (256 tile rows per call) is the heavy case; the main session should measure it in the quick run first.
+- **Not verified by a run.** The host state keys (for example `stages.train.outputs.models`, `stages.scene.outputs.scene`),
+  the 56 record rotation convention and the 56 and 106 camera layouts are taken from the audit notes and the host code; the
+  first run confirms them.
+- **Catalog text.** The card above is generated from `doc/ideas/catalog.json`; that file still carries the earlier gate text
+  (three speeds, rho). The main session updates the catalog (not edited here) and regenerates the cards.
+- **Rule 12.** The catalog entry and the lineage graph are not edited here.
 
 ## Latest result
 
