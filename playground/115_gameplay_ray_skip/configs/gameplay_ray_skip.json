@@ -2,22 +2,22 @@
  "_comment": "Fixed 2026-11-13 after the pre-run audit (worker). Plan: .ignore/implementation/plan_gameplay_ray_skip.md sections 2 to 4. The gate (section 2) is declared by the owner (round 51). Idea 96's, idea 95's and idea 103's finished runs are read, never re-run: idea 103's source stage, its state.json (tree and train stages: the per-mesh trees, the per-seed group keep probabilities and taus) are pinned. Empty pins end the run INCOMPLETE: the pins and tool_sha256 are filled by the main session after the build. Seeds 20261115 (targets) and 20261315 (order), warmup 5 and repeats 20 are the worker's assumptions (idea 97's and idea 103's recipes); 512 queries per view follow the gate. Pass count per timed sample: passes_per_sample (audit S2).",
  "idea103_flow": "playground/103_occlusion_ray_subtree_skip/scripts/run_flow.py",
  "tool": "build-variants/x115/bin/nosp_x115_gameplay_ray_skip.exe",
- "tool_sha256": "",
+ "tool_sha256": "6770681dea2c3bf37baa8f46db494ed1543e642dc574ef345692c2585cfdfaab",
  "idea103_runs": {
   "full": {
    "root": "playground/_output/103_occlusion_ray_subtree_skip/full",
-   "state_sha256": ""
+   "state_sha256": "b03967a05dc8a4271462add5ffd376fc3f3fc7cea05db302f0c72ed249873522"
   },
   "quick": {
    "root": "playground/_output/103_occlusion_ray_subtree_skip/quick",
-   "state_sha256": ""
+   "state_sha256": "f5ca98ac23670a374879c8d05be2170a40267731e45c871351cb864712bd597a"
   }
  },
  "pins": {
-  "playground/103_occlusion_ray_subtree_skip/scripts/ray_core.py": "",
-  "playground/103_occlusion_ray_subtree_skip/scripts/run_flow.py": "",
-  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "",
-  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": ""
+  "playground/103_occlusion_ray_subtree_skip/scripts/ray_core.py": "dcd5ad06eb99d4f2ac29e7103a3f2bef1137077d18ca4d88e8ba4625861ab310",
+  "playground/103_occlusion_ray_subtree_skip/scripts/run_flow.py": "ab7018e74df45ab35305746cc8031e01fc9015d0e7586d490e5b2c4fa5a6cb27",
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "6eee140e151f7d07b474452150593123df0e4101c31434c8c004dab0842ff96b",
+  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": "9a7cd466bdb498e73ccd6c833a2298d33baee53a923df3eef44435dbf9373288"
  },
  "queries": 512,
  "quick_queries": 16,
@@ -31,6 +31,12 @@
  "aa_ratio_max": 0.0025,
  "allow_battery": false,
  "min_free_gb": 5,
- "seeds": [1337, 2024, 7],
- "quick_seeds": [1337]
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "quick_seeds": [
+  1337
+ ]
 }
