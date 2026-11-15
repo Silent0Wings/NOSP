@@ -37,7 +37,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 125 ideas, 51 roots, 74 variant edges, 55 builds-on edges.
+Counts: 126 ideas, 51 roots, 75 variant edges, 57 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -178,6 +178,7 @@ graph LR
   n123["123 occlusion gpu driven culling"]:::notrun
   n124["124 occlusion visible part lod"]:::notrun
   n125["125 occlusion live cache rebuilt"]:::notrun
+  n126["126 free view predictive masks"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -252,6 +253,7 @@ graph LR
   n100 --> n123
   n102 --> n124
   n99 --> n125
+  n121 --> n126
 ```
 
 ## Nodes
@@ -378,8 +380,9 @@ graph LR
 | 118 refit or rebuild | culling | not run | root | - | A learned refit-or-rebuild decision per tree node in moving scenes. A tree over moving objects must be updated every frame. |
 | 119 reflection probe choice | culling | not run | root | - | Learned reflection probe choice per region from the camera position. A reflective material samples a reflection probe (a pre-captured cubemap) per fragment. |
 | 120 frustum early stop | culling | not run | root | - | A frustum test that stops early on tree nodes fully inside the view. A hierarchical frustum walk tests every reached node's box against the six view planes (Ericson, *Real-Time Collision Detection*, ch. 7). |
-| 121 occlusion cell mask one mesh | culling | BLOCKED | 96 | - | One mesh on the GPU, its triangles ordered by cell; a network predicts a 1/0 mask per cell and the frame multi-draws the kept cells. Ideas 96-98 keep a trimmed mesh copy per camera region on the GPU (2.24 GB for idea 98's scan against about 24 MB). |
+| 121 occlusion cell mask one mesh | culling | BLOCKED | 96 | 126 | One mesh on the GPU, its triangles ordered by cell; a network predicts a 1/0 mask per cell and the frame multi-draws the kept cells. Ideas 96-98 keep a trimmed mesh copy per camera region on the GPU (2.24 GB for idea 98's scan against about 24 MB). |
 | 122 occlusion pooled masks async | culling | BLOCKED | 99 | - | Idea 99 iterated: pooled region masks drawn at once, the exact mask inferred on a second thread for the next frame, one mesh on the GPU. Idea 99 failed because a cache miss stalled the frame for 5-28 ms. |
 | 123 occlusion gpu driven culling | culling | not run | 100 | - | Learned culling fully on the GPU: the camera in, a compute-shader network, a cell mask and an indirect multi-draw; nothing else crosses the bus. Idea 100's network decides which tree nodes to drop but runs on the CPU. |
 | 124 occlusion visible part lod | culling | not run | 102 | - | A level of detail per mesh part, chosen from what is visible. Idea 102 tied the distance rule because on far views both chose one level for the whole mesh. |
 | 125 occlusion live cache rebuilt | culling | not run | 99 | - | Idea 99 rebuilt so a cache miss is cheap: one camera-network inference writes a per-cell mask on one shared mesh. Idea 99 failed because a cache miss rebuilt the whole mesh inside the frame (97 % of the frame cost, audit 2026-11-14_052023). |
+| 126 free view predictive masks | culling | not run | 121 | - | A free camera's position and rotation predict a per-cell mask; bucketed views give an instant fallback and motion prediction uploads the exact mask ahead of time. Ideas 121-123 and 125 decide a cell mask for a camera that always looks at the rig centre. |

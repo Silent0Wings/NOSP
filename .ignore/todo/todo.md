@@ -94,7 +94,7 @@ un_measured.bat 97_occlusion_pick_cost`). DONE 2026-11-13: PASS, with the CPU pi
   - [ ] **live-cache-125-audit**: fable read-only audit; fixes applied inside idea 125.
   - [ ] 🔥 **HIGH PRIORITY** `run-occlusion-live-cache-rebuilt`: build into `build-variants/x125`, pin, self-check, tests, quick, then full (6 h limit, 50-minute cooldown rules); record the verdict.
 - [ ] [currently being worked on , avoid edits ] 🆕 **free-view-predictive-masks** (owner, 2026-11-15; idea 126, plan `plan_free_view_predictive_masks.md`, folder `playground/126_free_view_predictive_masks/`): a network reads the free camera's position and rotation and predicts a per-cell keep mask; many views are bucketed into GPU-resident range lists so the nearest bucket can always be drawn at once, and the camera's velocity predicts the pose a few frames ahead so the exact mask is computed and uploaded before it is needed (optionally on the GPU); the GPU never waits. Gate PROPOSED (owner confirms by multiple choice before any run).
-  - [ ] **free-view-126-code**: two haiku workers code it (C++ tool, Python flow); nothing built or run.
+  - [x] **free-view-126-code**: two haiku workers code it (C++ tool, Python flow); nothing built or run. DONE 2026-11-15: coded, interfaces aligned, 62 pure tests pass.
   - [ ] **free-view-126-audit**: fable read-only audit; fixes inside the idea.
   - [ ] **free-view-126-gate**: the owner confirms the gate (multiple choice; no answer = the recommended option).
   - [ ] 🔥 **HIGH PRIORITY** `run-free-view-predictive-masks`: build into `build-variants/x126`, pin, self-check, tests, quick, then full (6 h limit, cooldown rules); record the verdict.

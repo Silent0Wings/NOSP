@@ -138,6 +138,7 @@ package "culling" {
   rectangle "123 occlusion gpu driven culling\n<size:9>not run</size>" as n123 #FFFFFF
   rectangle "124 occlusion visible part lod\n<size:9>not run</size>" as n124 #FFFFFF
   rectangle "125 occlusion live cache rebuilt\n<size:9>not run</size>" as n125 #FFFFFF
+  rectangle "126 free view predictive masks\n<size:9>not run</size>" as n126 #FFFFFF
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -277,4 +278,7 @@ n79 ..> n124
 n99 --> n125
 n100 ..> n125
 n121 ..> n125
+n121 --> n126
+n123 ..> n126
+n125 ..> n126
 @enduml
