@@ -4,7 +4,7 @@
  "idea100_node_core": "playground/100_occlusion_node_pruning/scripts/node_core.py",
  "idea100_train_nodes": "playground/100_occlusion_node_pruning/scripts/train_nodes.py",
  "tool": "build-variants/x111/bin/nosp_x111_instance_culling.exe",
- "tool_sha256": "",
+ "tool_sha256": "c4ee152886df7ec1dfd6cf3fc8d937ab6d1a825af8c3f240cb73c56bd61b3878",
  "instances": 1024,
  "instance_seed": 20261113,
  "scene_extent_units": 4.0,
@@ -42,23 +42,23 @@
  "allow_battery": false,
  "source_runs": {
   "full": {
-   "root": "",
-   "state_sha256": "",
-   "idea95_root": "",
-   "idea95_state_sha256": ""
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "state_sha256": "19f3ba9ae158d5a632ddb81f32134ba943b872f60951bcc7b29c858cc39ee86b",
+   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/full",
+   "idea95_state_sha256": "b90947f5181574a2b63600598a7a12ea9f46c7f31a4a37e0cf6b44a1e22a65d9"
   },
   "quick": {
-   "root": "",
-   "state_sha256": "",
-   "idea95_root": "",
-   "idea95_state_sha256": ""
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+   "state_sha256": "600e3c1d470dd521273cfcc97a5641eacea729a02d8e172c07cd9763756df1c1",
+   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/quick",
+   "idea95_state_sha256": "bdfe4c78e7baa62c43aa3917b3d7fb5456f80aa7c5009d05b98a4c9e9c34711d"
   }
  },
  "pins": {
-  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "",
-  "playground/100_occlusion_node_pruning/scripts/node_core.py": "",
-  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": "",
-  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": ""
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "6eee140e151f7d07b474452150593123df0e4101c31434c8c004dab0842ff96b",
+  "playground/100_occlusion_node_pruning/scripts/node_core.py": "3d4302f454f872363e9b6228b53ac12cf174216667e7b59b40b6e6099a417e34",
+  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": "9fe3e1d4cbdb8bd064a74ca50e57c38866c2356b68b23a33d98d3a57df461656",
+  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": "9a7cd466bdb498e73ccd6c833a2298d33baee53a923df3eef44435dbf9373288"
  },
  "ci_level": 0.95,
  "idea93_pooled_core": "playground/93_pooled_gpu_draw/scripts/pooled_core.py"

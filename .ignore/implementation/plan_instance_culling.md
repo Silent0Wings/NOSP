@@ -164,3 +164,5 @@ The main session then builds, reviews, asks the owner to confirm the gate (multi
 - Open: pins and roots empty (INCOMPLETE); tool not built; rig-centre look target to check against idea 100's tool; trainer time is an estimate.
 
 2026-11-14: unearned fix (open item from the last audit): an ablation is marked unearned when it is at least as fast as the learned arm (the gate's worst-seed ratio), not when it is at least as fast as the baseline (`run_flow.py` score stage); 64 pure tests pass; not built or run.
+
+2026-11-15 (main session): built into build-variants/x111 with the discrete-GPU exports added; the config's source roots were empty: set to idea 96's and idea 95's full and quick runs, pins filled (9); --self-check ok; 64 tests pass. Quick run (never a verdict): every stage through timing ran on the RTX 3080; the score stage has no quick tier (INCOMPLETE: 'tier T100k has 0 meshes measured'), expected for a quick run. Full run next (plan: minutes).
