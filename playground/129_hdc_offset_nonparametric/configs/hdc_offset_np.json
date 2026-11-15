@@ -1,0 +1,45 @@
+{
+  "idea": "129_hdc_offset_nonparametric",
+  "parent": "21_axis_split_model1_hdc_3bands_8seeds",
+  "plan": ".ignore/implementation/plan_hdc_offset_nonparametric.md",
+  "gate": {
+    "status": "PROPOSED",
+    "sentence": "The declared hdc Model 1 gate (cap holdout, its seeds and eta thresholds, as in idea 21's plan section 2), applied to each new arm; the ResMLP of idea 21 is a reported arm. A PASS where `const_train` is at least as good is recorded unearned.",
+    "thresholds": {"required_eta": 0.85, "cap_eta_min": 0.514, "quantifier": "every new arm", "unit": "arm"}
+  },
+  "common": {
+    "shells": "0.4,0.6,1,2,4,8",
+    "datagen_seed": 1337
+  },
+  "full": {
+    "views": 1000,
+    "rays": 64,
+    "seeds": [1337, 2024, 7, 11, 23, 42, 99, 314]
+  },
+  "quick": {
+    "views": 40,
+    "rays": 16,
+    "seeds": [1337, 2024]
+  },
+  "arms": {
+    "k_max": 16,
+    "inner_val_fraction": 0.2,
+    "gbdt_backend": "auto",
+    "gbdt": {
+      "n_iter": 100,
+      "learning_rate": 0.1,
+      "max_depth": 3,
+      "bins": 32,
+      "min_leaf": 20
+    }
+  },
+  "pins": {
+    "dataset_sha256": "",
+    "tool_sha256": ""
+  },
+  "source_roots": [
+    "playground/_shared",
+    "tools/training/dataset_preprocessor.py",
+    "build/bin/nosp_eval.exe"
+  ]
+}
