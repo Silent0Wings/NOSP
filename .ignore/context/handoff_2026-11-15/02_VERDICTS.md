@@ -1,0 +1,25 @@
+# Verdicts recorded 2026-11-14 / 15
+
+All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_CONTEXT.md`, the plan's execution log and `.ignore/owner_decisions.md`. Ratios are learned / baseline (below 1 = faster).
+
+| Idea | Verdict | Numbers | Record | Cause / note | owner_decisions |
+|---|---|---|---|---|---|
+| 102 per-node LOD | FAIL | ties the distance rule | VALID | five re-times | earlier |
+| 104 learned draw order | FAIL | 0.01-0.03 % slower than front-to-back | VALID | | earlier |
+| 106 tiled light lists | PASS, earned | 0.38-0.41 (59-62 % faster) | VALID | the only earned PASS of the round | 30 |
+| 108 adaptive froxels | PASS, unearned | 0.80 (20 % faster); constant and distance rules 3 % faster still | VALID | | 31 |
+| 109 shadow caster culling | BLOCKED (re-run set up) | baseline keeps 94.5 % at light shell 1.75 | VALID | guard loosened to 95 % at shell 1.75, fresh seeds 4242/9001/31337 (item 40e); RE-RUN NOT DONE | 33, 40 |
+| 110 learned node batching | BLOCKED before any run | | - | owner | earlier |
+| 111 instance culling | PASS, unearned as a saving | cull 61 % faster; inference about 14 x the saving | VALID | | 34 |
+| 112 state sort order | FAIL | 1.33 / 1.36 / 1.13 (13-36 % slower); A/A passed on the 25-round re-run | INVALID (2 load samples, owner's chat) | 3 depth buckets triple the state switches | 35 |
+| 113 mip residency prefetch | BLOCKED | needed mips 1.24-3.71 % of all mip bytes; 5 of 9 meshes fit the 2 % budget | (no timing) | budget too generous at far shells; option: 1 % budget | 41, 42 |
+| 114 pick ray first node | BLOCKED | | VALID | idea 100's seed-1337 network constant on T100k_1 (tau 2.59e-06) | 43 |
+| 115 gameplay ray skip | BLOCKED (before timing) | quick: 0.9988, CI 1.0007 | INVALID (no timing) | idea 103's seed-1337 network (from idea 100) removes nothing on T100k_1 | 44 |
+| 116 broadphase pair pruning | FAIL | 1.57 / 1.64 / 1.72 (57-72 % slower); A/A passed | INVALID (one 9.3 % sample) | halves candidate pairs but region bookkeeping costs more | 45 |
+| 117 proximity query radius | BLOCKED | 18 of 27 mesh-seed pairs "keep everything" | VALID | coverage target needs the full radius on the full meshes (constant and quantile ablations too); quick had room (0.76) | 46 |
+| 118 refit or rebuild | BLOCKED | reported 2.25 / 2.08 / 1.84 (84-125 % slower) | VALID | A/A at T100k 1.0041 (limit 0.25 %) even with 150 rounds; offset looks systematic | 47, 48 |
+| 119 reflection probe choice | RUNNING (full) | quick PASS: quality ratio 0.822 (CI 0.887) vs nearest probe, A/A 1.0 | - | record it first on resume | (49) |
+| 121 cell mask one mesh | BLOCKED | | VALID | idea 100's seed-1337 network | earlier |
+| 122 pooled masks async | BLOCKED | | INVALID end sample | same network | earlier |
+
+Not yet run in the step-2 queue: 120, 123, 124, 125 (gate declared, speeds cut, about 2.2 h), 126 (gate declared, A/A 1 %).
