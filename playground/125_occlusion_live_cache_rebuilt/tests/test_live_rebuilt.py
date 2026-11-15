@@ -41,10 +41,10 @@ class TestGate(unittest.TestCase):
         self.assertEqual([(c.metric, c.op, c.threshold) for c in Q.GATE_SPEC.criteria],
                          [("median_ratio_vs_full", "<", 1.0), ("ci_upper_vs_full", "<", 1.0)])
 
-    def test_gate_is_tagged_proposed(self):
-        self.assertIn("PROPOSED", Q.DECLARED)
-        self.assertIn("[ambigious] [need revision]", Q.DECLARED)
-        self.assertNotIn("DECLARED 2026", Q.DECLARED)
+    def test_gate_is_declared(self):
+        self.assertEqual(Q.DECLARED, "declared 2026-11-15, owner_decisions item 40")
+        self.assertNotIn("PROPOSED", Q.DECLARED)
+        self.assertNotIn("ambigious", Q.DECLARED)
 
     def test_gate_numbers(self):
         self.assertIn("10000 resamples, seed 20261109", Q.GATE)
@@ -130,13 +130,32 @@ class TestGuards(unittest.TestCase):
         self.assertEqual(Q.early_stop_reason(wins, ["T100k", "T250k"]), "")
 
     def test_estimate_with_idea_99_numbers(self):
-        # Idea 99's live stage: 6679 s for 6 units per mesh. This idea: 7 units per mesh, three speeds: about 6.5 h.
-        hours = Q.estimate_hours(6679.0, 6, 7, 3)
-        self.assertAlmostEqual(hours, 6679.0 * 7 / 6 * 3 / 3600.0)
-        self.assertIn("BLOCKED: estimated 6.5 h", Q.budget_problem(hours))
-        self.assertEqual(Q.budget_problem(Q.estimate_hours(6679.0, 6, 7, 1)), "")
+        # Idea 99's live stage: 6679 s for 6 units per mesh. This idea: 7 units per mesh. One timed speed (the gate, owner
+        # decision item 40a): about 2.2 h, inside the 6 h limit. Three speeds would be about 6.5 h, over it.
+        one = Q.estimate_hours(6679.0, 6, 7, 1)
+        self.assertAlmostEqual(one, 6679.0 * 7 / 6 / 3600.0)
+        self.assertAlmostEqual(one, 2.164, places=3)
+        self.assertEqual(Q.budget_problem(one), "")
+        three = Q.estimate_hours(6679.0, 6, 7, 3)
+        self.assertAlmostEqual(three, 6679.0 * 7 / 6 * 3 / 3600.0)
+        self.assertIn("BLOCKED: estimated 6.5 h", Q.budget_problem(three))
         with self.assertRaises(ValueError):
-            Q.estimate_hours(0.0, 6, 7, 3)
+            Q.estimate_hours(0.0, 6, 7, 1)
+
+    def test_only_the_gate_speed_is_timed_by_default(self):
+        steps = CFG["direction_steps_rad"]
+        self.assertEqual(Q.timed_speed_indices(steps, Q.GATE_SPEED_INDEX, False), [0])
+        self.assertEqual(Q.timed_speed_indices(steps, 0, False), [0])
+
+    def test_reported_speeds_switch_on_every_speed(self):
+        steps = CFG["direction_steps_rad"]
+        self.assertEqual(Q.timed_speed_indices(steps, 0, True), [0, 1, 2])
+
+    def test_gate_index_must_be_a_speed(self):
+        with self.assertRaises(ValueError):
+            Q.timed_speed_indices([0.03], 1, False)
+        with self.assertRaises(ValueError):
+            Q.timed_speed_indices([0.03, 0.015], -1, True)
 
 
 class TestCacheRule(unittest.TestCase):
@@ -220,6 +239,25 @@ class TestFlowText(unittest.TestCase):
     def test_config_speeds_and_gate_speed(self):
         self.assertEqual(CFG["direction_steps_rad"], [0.03, 0.015, 0.0075])
         self.assertEqual(CFG["gate_speed_index"], 0)
+        self.assertEqual(CFG["gate_speed_index"], Q.GATE_SPEED_INDEX)
+        self.assertIs(CFG["reported_speeds_enabled"], False)
+        self.assertEqual(CFG["direction_steps_rad"][CFG["gate_speed_index"]], 0.03)
+
+    def test_flow_times_only_the_selected_speeds(self):
+        self.assertIn("SPEEDS: List[int] = Q.timed_speed_indices(", self.FLOW)
+        self.assertIn("bool(CFG[\"reported_speeds_enabled\"])", self.FLOW)
+        self.assertNotIn("enumerate(CFG[\"direction_steps_rad\"])", self.FLOW)
+        self.assertNotIn("range(len(CFG[\"direction_steps_rad\"]))", self.FLOW)
+        self.assertEqual(self.FLOW.count("for idx in SPEEDS:"), 3)  # paths, live and score
+
+    def test_gate_status_wording_is_declared(self):
+        readme = (IDEA / "README.md").read_text(encoding="utf-8")
+        body = readme.split("<!-- idea-card:end -->", 1)[1]  # the card at the top is generated; the body is ours
+        for text in (CFG["_comment"], self.FLOW, body):
+            self.assertNotIn("PROPOSED 2026", text)
+            self.assertNotIn("owner confirms", text)
+        self.assertIn("owner_decisions item 40", CFG["_comment"])
+        self.assertIn("owner_decisions item 40", self.FLOW)
         self.assertEqual(CFG["draws"], 64)
         self.assertEqual(CFG["bootstrap_resamples"], 10000)
         self.assertEqual(CFG["bootstrap_seed"], 20261109)

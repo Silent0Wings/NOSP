@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every size tier of idea 95, on idea 96's 9 merged meshes, on 8 free-view camera paths per mesh (position and rotation, a fixed speed of 0.03 rad of orbit and 0.02 rad of rotation per frame, seeds drawn by `split_*`), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled per-frame cost of the predictive arm, max(render-thread CPU time of the frame: pose read, mask choice, range hand-over, submission; GPU draw time), over that of back-face culling at the camera with its own per-frame cull and index upload timed the same way, < 1, and the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (two identical back-face arms) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes, the renderer is not the RTX 3080, or the network decides nothing (on any mesh and seed, on the calibration poses before any timing: the same mask everywhere, every removable cell kept, or every one dropped). A PASS where the bucket-only arm or the constant mask is at least as fast as the predictive arm (worst seed) is recorded unearned with the verdict kept. Holes (visible cells missing from the drawn mask, including from a stale prediction) are reported only.
+> for every size tier of idea 95, on idea 96's 9 merged meshes, on 8 free-view camera paths per mesh (position and rotation, a fixed speed of 0.03 rad of orbit and 0.02 rad of rotation per frame, seeds drawn by `split_*`), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled per-frame cost of the predictive arm, max(render-thread CPU time of the frame: pose read, mask choice, range hand-over, submission; GPU draw time), over that of back-face culling at the camera with its own per-frame cull and index upload timed the same way, < 1, and the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (two identical back-face arms) must have a CI half-width of at most 1 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes, the renderer is not the RTX 3080, or the network decides nothing (on any mesh and seed, on the calibration poses before any timing: the same mask everywhere, every removable cell kept, or every one dropped). A PASS where the bucket-only arm or the constant mask is at least as fast as the predictive arm (worst seed) is recorded unearned with the verdict kept. Holes (visible cells missing from the drawn mask, including from a stale prediction) are reported only.
 
 Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: back-face culling at the camera with its own per-frame cull and index upload, timed the same way (arm backface, and its A/A twin backface_b).
 
-Note: PROPOSED 2026-11-15 (owner request), not declared; coded by two haiku workers (C++ tool, Python flow) applying the 2026-11-15 failure audit; 62 pure tests pass; not built or run.
+Note: Declared 2026-11-15 (owner_decisions item 40b: the A/A half-width limit is 1 % for this idea, not 0.5 %); coded by two haiku workers applying the 2026-11-15 failure audit; 62 pure tests pass; not built or run.
 
 - **Folder:** [`playground/126_free_view_predictive_masks/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** coded, not built, not run. Gate PROPOSED 2026-11-15 ([ambigious] [need revision]); the owner confirms it before any run.
+**Status:** coded, not built, not run. Gate declared 2026-11-15 (owner_decisions item 40): the A/A half-width limit is 1 % (was 0.5 %).
 **Latest result:** none.
 **Plan:** `.ignore/implementation/plan_free_view_predictive_masks.md`. **Backlog:** `free-view-predictive-masks`.
 

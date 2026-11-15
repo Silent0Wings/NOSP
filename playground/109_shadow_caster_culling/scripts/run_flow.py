@@ -85,6 +85,18 @@ GATE_SPEC = Q.GATE_SPEC
 TOOL = fc.REPO / CFG["tool"]
 guarded = F95.guarded
 BUDGET = float(NET["hole_budget"])
+# Owner decision item 40e (2026-11-15, round 51 item 9): the baseline guard's keep limit is loosened per light shell only
+# (config guard_keep_max_by_shell); every other shell keeps the default 90 %. Logged in gate_summary.md and the README body.
+GUARD_LOOSENED: Dict[str, float] = dict(CFG.get("guard_keep_max_by_shell", {}))
+
+
+def _guard_note() -> str:
+    default = f"{100.0 * Q.BASELINE_MAX_KEEP:.0f} %"
+    if not GUARD_LOOSENED:
+        return f"Baseline guard limit: {default} on every shell (no loosening)."
+    loosened = ", ".join(f"shell {k} at {100.0 * float(v):.0f} %" for k, v in sorted(GUARD_LOOSENED.items()))
+    return (f"Baseline guard limit: {default} on every shell, loosened to {loosened} (owner decision item 40e, round 51 item 9; "
+            "the gate's ratio criterion and A/A control are unchanged).")
 
 
 def _f(v: Any) -> str:
@@ -531,8 +543,8 @@ def draw_stage() -> Stage:
 
 def guard_stage() -> Stage:
     """Per mesh: the numpy light frustum must agree with the tool's baseline mask (within 0.1 % of the entries); the baseline
-    must do real work on EACH shell (keeps at most 90 % and some group), and each network must change something beyond the
-    baseline. BLOCKED otherwise (never a verdict)."""
+    must do real work on EACH shell (keeps at most the shell's limit, 90 % unless config guard_keep_max_by_shell loosens it, and
+    some group), and each network must change something beyond the baseline. BLOCKED otherwise (never a verdict)."""
     def fn(ctx: Context):
         guard: Dict[str, Any] = {}
         near_far_ok = 0.001
@@ -552,7 +564,7 @@ def guard_stage() -> Stage:
                            "net_kept_share": {}, "frustum_mismatch_entries": mismatch}
             for sh in sorted(set(shells.tolist())):
                 sel = shells == sh
-                reasons = Q.baseline_reasons(base[sel])
+                reasons = Q.baseline_reasons(base[sel], max_keep=Q.shell_keep_limit(sh, GUARD_LOOSENED))
                 if reasons:
                     raise Incomplete(f"BLOCKED: {mesh}, shell {sh:g}: " + "; ".join(reasons))
                 guard[mesh]["baseline_kept_share_by_shell"][f"{sh:g}"] = float(base[sel].mean())
@@ -653,6 +665,8 @@ def summary_stage() -> Stage:
                          "ci_upper_vs_lightfrustum": u["gate"]["ci_upper"]})
         result = GATE_SPEC.evaluate(rows, expected=int(ctx.p["expected_units"]))
         lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "", DECLARED + ".", "",
+                 _guard_note(), f"Seeds of this run: {', '.join(str(s) for s in _seeds(ctx))}; seeds of the earlier "
+                 f"BLOCKED run, kept as reported history: {', '.join(str(s) for s in CFG.get('seeds_history', []))}.", "",
                  f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail}).", "",
                  "| tier | meshes | net / light-frustum (pooled, worst seed) | CI lower | CI upper | A/A | A/A "
                  "half-width | gate |", "|---|---:|---:|---:|---:|---:|---:|---|"]

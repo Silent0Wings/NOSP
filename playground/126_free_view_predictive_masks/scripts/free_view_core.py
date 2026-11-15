@@ -41,8 +41,8 @@ if str(_SHARED) not in sys.path:
 
 from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
 
-# The gate, as proposed in plan_free_view_predictive_masks.md section 2 (verbatim). [ambigious] [need revision]: the owner
-# confirms the wording and the numbers before any run.
+# The gate, as in plan_free_view_predictive_masks.md section 2 (verbatim), except the A/A half-width limit: the owner loosened
+# it from 0.5 % to 1 % (owner_decisions item 40, 2026-11-15, for idea 126 only).
 GATE = ("for every size tier of idea 95, on idea 96's 9 merged meshes, on 8 free-view camera paths per "
         "mesh (position and rotation, a fixed speed of 0.03 rad of orbit and 0.02 rad of rotation per frame, seeds drawn by "
         "`split_*`), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled per-frame cost of the "
@@ -50,14 +50,13 @@ GATE = ("for every size tier of idea 95, on idea 96's 9 merged meshes, on 8 free
         "time), over that of back-face culling at the camera with its own per-frame cull and index upload timed the same way, "
         "< 1, and the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109), resampled jointly "
         "across the tier's meshes, < 1. Per tier, a pooled A/A control (two identical back-face arms) must have a CI half-width "
-        "of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer "
+        "of at most 1 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer "
         "than 3 meshes, the renderer is not the RTX 3080, or the network decides nothing (on any mesh and seed, on the "
         "calibration poses before any timing: the same mask everywhere, every removable cell kept, or every one dropped). A "
         "PASS where the bucket-only arm or the constant mask is at least as fast as the predictive arm (worst seed) is recorded "
         "unearned with the verdict kept. Holes (visible cells missing from the drawn mask, including from a stale prediction) "
         "are reported only.")
-DECLARED = ("PROPOSED 2026-11-15 from plan_free_view_predictive_masks.md section 2 by a coding worker; [ambigious] [need "
-            "revision]; the owner confirms before any run")
+DECLARED = "declared 2026-11-15, owner_decisions item 40"
 
 UNITS_EXPECTED = 3            # the tiers of idea 95: T100k, T250k, T500k
 CI_LEVEL = 0.95               # the percentile bootstrap level of the gate's CI

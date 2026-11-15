@@ -42,9 +42,13 @@ SOURCE_OF = {"backface": "backface", "backface_b": "backface", "bucket_only": "b
 
 
 class TestGate(unittest.TestCase):
-    def test_gate_is_in_the_plan_verbatim(self):
+    def test_gate_is_in_the_plan_verbatim_except_the_declared_aa_limit(self):
+        # owner_decisions item 40 (2026-11-15) loosened the A/A half-width limit from 0.5 % to 1 % for idea 126 only; the
+        # plan keeps the original 0.5 %, so the plan's sentence is compared with that one change undone.
         self.assertTrue(PLAN.is_file(), f"the plan {PLAN} is missing")
-        self.assertIn(Q.GATE, PLAN.read_text(encoding="utf-8"))
+        plan_gate = Q.GATE.replace("of at most 1 %", "of at most 0.5 %")
+        self.assertIn(plan_gate, PLAN.read_text(encoding="utf-8"))
+        self.assertEqual(Q.GATE.count("of at most 1 %"), 1)
 
     def test_gate_spec_matches_the_sentence(self):
         self.assertEqual(spec_consistency_errors(Q.GATE_SPEC.to_dict(), Q.GATE), [])
@@ -55,12 +59,12 @@ class TestGate(unittest.TestCase):
         self.assertEqual([(c.metric, c.op, c.threshold) for c in Q.GATE_SPEC.criteria],
                          [("median_ratio_vs_backface", "<", 1.0), ("ci_upper_vs_backface", "<", 1.0)])
 
-    def test_gate_is_tagged_proposed(self):
-        self.assertIn("PROPOSED", Q.DECLARED)
-        self.assertIn("[ambigious] [need revision]", Q.DECLARED)
+    def test_gate_is_declared_by_the_owner(self):
+        self.assertEqual(Q.DECLARED, "declared 2026-11-15, owner_decisions item 40")
+        self.assertNotIn("PROPOSED", Q.DECLARED)
 
     def test_gate_numbers(self):
-        for text in ("10000 resamples, seed 20261109", "0.5 %", "0.25 %", "the network decides nothing", "unearned",
+        for text in ("10000 resamples, seed 20261109", "of at most 1 %", "0.25 %", "the network decides nothing", "unearned",
                      "RTX 3080", "bucket-only arm or the constant mask"):
             self.assertIn(text, Q.GATE)
         self.assertEqual(Q.TAU_FLOOR, 1e-4)
@@ -491,6 +495,10 @@ class TestRule9AndText(unittest.TestCase):
         self.assertEqual(len(CFG["source_runs"]["full"]["group_pins"]), 9)
         self.assertEqual(len(CFG["source_runs"]["quick"]["group_pins"]), 1)
         self.assertIn("playground/126_free_view_predictive_masks/scripts/free_view_core.py", CFG["pins"])
+        self.assertEqual(CFG["aa_half_width_max"], 0.01)
+        self.assertEqual(CFG["aa_ratio_max"], 0.0025)
+        self.assertIn("owner_decisions item 40", CFG["_comment"])
+        self.assertIn("A/A half-width 1 %", CFG["_comment"])
 
     def test_run_all_bat_runs_the_integrity_check_and_the_flow(self):
         text = (IDEA / "run_all.bat").read_text(encoding="utf-8")

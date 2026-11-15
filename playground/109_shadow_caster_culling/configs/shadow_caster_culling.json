@@ -11,7 +11,13 @@
  "min_free_gb": 5,
  "aa_half_width_max": 0.005,
  "aa_ratio_max": 0.0025,
+ "_seeds_comment": "Re-run 2026-11-15 on FRESH seeds (owner decision item 40e, round 51 item 9: confirm a loosened guard on fresh seeds). The earlier BLOCKED run used seeds_history; its results stay as reported history and are not re-used.",
  "seeds": [
+  4242,
+  9001,
+  31337
+ ],
+ "seeds_history": [
   1337,
   2024,
   7
@@ -19,7 +25,11 @@
  "quick_seeds": [
   1337
  ],
- "ablation_seed": 1337,
+ "ablation_seed": 4242,
+ "_guard_keep_max_by_shell_comment": "Owner decision item 40e (2026-11-15) under round 51 item 9: the baseline guard (light-frustum culling must remove groups, per shell) is loosened from the default 0.90 to 0.95 for light shell 1.75 only, because on T100k_3 the baseline keeps 94.5 % there (verdict.json of the BLOCKED run). Loosening only: values in [0.90, 1). The gate itself (ratio criterion and A/A) is unchanged.",
+ "guard_keep_max_by_shell": {
+  "1.75": 0.95
+ },
  "source_runs": {
   "full": {
    "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",

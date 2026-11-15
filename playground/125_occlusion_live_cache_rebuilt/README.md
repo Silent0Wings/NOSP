@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the full mesh's GPU draw time of the same frames (the full arm, drawn in the same run), with no cache or CPU time added.
 
-Note: PROPOSED 2026-11-14, not declared; coded by a haiku worker from ideas 99 and 121, not built or run. Estimate about 6.5 h with 3 camera speeds (over the 6 h limit unless the reported speeds are dropped); needs idea 121's full result first (early stop).
+Note: Declared 2026-11-15 (owner_decisions item 40a: the gate speed only, the two reported speeds off; estimate about 2.2 h); coded by a haiku worker from ideas 99 and 121, not built or run; runs on idea 134's networks.
 
 - **Folder:** [`playground/125_occlusion_live_cache_rebuilt/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -34,8 +34,8 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** coded, not built, not run. The gate is PROPOSED and tagged `[ambigious] [need revision]`; the owner confirms it
-before any run. Plan: `.ignore/implementation/plan_occlusion_live_cache_rebuilt.md`.
+**Status:** coded, not built, not run. The gate is declared 2026-11-15, owner_decisions item 40. Plan:
+`.ignore/implementation/plan_occlusion_live_cache_rebuilt.md`.
 
 ## What it tests
 
@@ -60,16 +60,17 @@ Each miss is timed by phase (features, inference, walk and mask, upload), so the
 
 - `run_all.bat`: the entry point (`--quick`, `--list`, `--describe-gate` as the other ideas)
 - `scripts/run_flow.py`: the Pipeline; `scripts/live_rebuilt_core.py`: the gate and the pure rules
-- `configs/live_cache_rebuilt.json`: the gate numbers, the speeds (0.03, 0.015, 0.0075 rad per frame) and the pins
+- `configs/live_cache_rebuilt.json`: the gate numbers, the speeds (0.03 gate; 0.015 and 0.0075 reported-only, off by
+  `reported_speeds_enabled`: false, owner_decisions item 40a) and the pins
 - `cpp/`: the tool (`nosp_x125_live_rebuilt`), built by `cpp/build_tool.bat` into `build-variants/x125`
 - `tests/test_live_rebuilt.py`: pure unit tests and text checks (no GPU, no built tool)
 
 ## Before a run
 
-1. Owner: confirm the gate (plan section 2).
+1. The gate is declared (owner_decisions item 40); only the gate speed is timed.
 2. Main session: fill every empty pin in `configs/live_cache_rebuilt.json`, build with `cpp/build_tool.bat`, pin `tool_sha256`.
-3. The full run is estimated at about 6.5 hours from idea 99's measured live stage, over the 6-hour limit; the flow ends
-   INCOMPLETE, BLOCKED, with that estimate until the owner decides (plan section 2).
+3. The full run is estimated at about 2.2 hours for the one timed speed, from idea 99's measured live stage, inside the
+   6-hour limit; the flow still ends INCOMPLETE, BLOCKED, if the estimate goes over it.
 4. Idea 121's full result must exist and beat the full draw in every tier, or the run ends INCOMPLETE.
 
 ## Exit codes

@@ -13,6 +13,7 @@ Plan: .ignore/implementation/plan_shadow_caster_culling.md sections 2, 3.2 to 3.
     shadow_mask_rows                the (views, G) uint8 rows the draw reads, 1 = drawn into the shadow map (plan 3.5)
     degenerate_reasons              the network-must-decide guard: why a network's kept set decides nothing (BLOCKED)
     baseline_reasons                the baseline-does-work guard: the light-frustum culling must remove groups (BLOCKED)
+    shell_keep_limit                the baseline guard's keep limit per shell (0.90, loosened per shell by config, owner item 40e)
     box_meets_frustum, frustum_keep_mask   numpy copy of the tool's light-frustum test (plan 3.6), used by the tests
     smallest_budget_k               the smallest k whose drop share is within the hole budget (ablation calibration)
     constant_masks, distance_masks  the two ablations, the same k groups per view (plan 3.5), reported only
@@ -216,18 +217,33 @@ def degenerate_reasons(keep_prob: Optional[Any], kept: Any, baseline: Optional[A
     return reasons
 
 
-def baseline_reasons(baseline: Any) -> List[str]:
-    """The baseline must do real work: the light-frustum culling keeps at most BASELINE_MAX_KEEP of the groups (pooled over
-    the views), i.e. it removes at least 10 %. An empty list when it does."""
+def shell_keep_limit(shell: float, loosened: Optional[Dict[str, float]] = None) -> float:
+    """The keep limit of the baseline guard on one light shell: BASELINE_MAX_KEEP, unless `loosened` (config
+    guard_keep_max_by_shell, keyed by the shell as `{shell:g}`) names the shell. Loosening only: a value must lie in
+    [BASELINE_MAX_KEEP, 1), otherwise ValueError."""
+    if not loosened or f"{float(shell):g}" not in loosened:
+        return BASELINE_MAX_KEEP
+    limit = float(loosened[f"{float(shell):g}"])
+    if not (BASELINE_MAX_KEEP <= limit < 1.0):
+        raise ValueError(f"guard keep limit for shell {shell:g} must be in [{BASELINE_MAX_KEEP}, 1), got {limit}")
+    return limit
+
+
+def baseline_reasons(baseline: Any, max_keep: float = BASELINE_MAX_KEEP) -> List[str]:
+    """The baseline must do real work: the light-frustum culling keeps at most `max_keep` of the groups (pooled over the
+    views); by default BASELINE_MAX_KEEP, i.e. it removes at least 10 %. The message names the limit used. An empty list
+    when it does."""
     b = np.asarray(baseline, bool)
     if b.ndim != 2 or b.size == 0:
         raise ValueError(f"baseline must be a non-empty (V, G) array, got {b.shape}")
+    if not (0.0 < max_keep < 1.0):
+        raise ValueError(f"max_keep must be in (0, 1), got {max_keep}")
     share = float(b.mean())
     if share == 0.0:
         return ["the light-frustum culling keeps no group at these light poses (the arm would time nothing)"]
-    if share > BASELINE_MAX_KEEP:
+    if share > max_keep:
         return [f"the light-frustum culling keeps {100.0 * share:.1f} % of the groups, above "
-                f"{100.0 * BASELINE_MAX_KEEP:.0f} % (it does no work at these light poses)"]
+                f"{100.0 * max_keep:.0f} % limit (it does no work at these light poses)"]
     return []
 
 

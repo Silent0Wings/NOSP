@@ -13,6 +13,13 @@
 //   (b) only views with headroom >= --min-headroom-pct
 // plus the raw headroom distribution over the evaluated views.
 //
+// Best constant (headroom baseline): with --train-views <file> the constant
+// cell is chosen on the TRAINING views only and then scored on the evaluated
+// (held-out) views, reported as best_const_train. The old in-sample choice (the
+// constant chosen on the evaluated views, which flatters the baseline) is always
+// printed as best_const_in_sample. Without --train-views the in-sample constant
+// is used, with a warning line.
+//
 // Exit codes:
 //   0  population (a) passes the gate
 //   1  population (a) fails the gate (the report file is still written)
@@ -32,6 +39,7 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <sstream>
 #include <string>
 #include <unordered_map>
@@ -56,6 +64,7 @@ struct Options {
     std::string predictions;
     std::string out;
     std::string splitName;
+    std::string trainViews;  ///< --train-views: training viewIds (one per line or first CSV field)
     float requiredEta = kDefaultRequiredEta;
     float minHeadroomPct = kDefaultMinHeadroomPct;
     float etaFlatRelTol = 0.0f;  ///< eta-gate-conditioning: 0 = legacy absolute 1e-6 flat guard
@@ -76,6 +85,7 @@ void PrintUsage() {
     std::cerr <<
         "usage: nosp_eval --dataset <path.nospds> --predictions <path.csv> --out <path.md>\n"
         "                 [--required-eta <float>] [--min-headroom-pct <float>] [--split-name <label>]\n"
+        "                 [--train-views <path>]\n"
         "\n"
         "  --dataset            ground-truth dataset (schema v2 .nospds)\n"
         "  --predictions        HEADERLESS CSV, one 'viewId,axis,offset' row per held-out view\n"
@@ -85,6 +95,9 @@ void PrintUsage() {
         "  --eta-flat-rel-tol   per-view eta treats a view as flat when C_SAH - C_opt <=\n"
         "                       max(1e-6, tol * C_SAH) (default 0 = legacy absolute 1e-6)\n"
         "  --split-name         free-text label recorded in the report\n"
+        "  --train-views        text file of TRAINING viewIds, one per line (first CSV field, '#' lines\n"
+        "                       skipped). The best constant baseline is chosen on these views and scored\n"
+        "                       on the evaluated views. Without it the constant is in-sample (warned).\n"
         "  --allow-unbound-forensics\n"
         "                       evaluate even when the predictions are not fingerprint-bound to\n"
         "                       --dataset; the report is stamped FORENSIC and the exit code is 6,\n"
@@ -131,6 +144,8 @@ int ParseArgs(int argc, char** argv, Options& opts) {
             if (!takeValue(i, opts.out)) return 2;
         } else if (arg == "--split-name") {
             if (!takeValue(i, opts.splitName)) return 2;
+        } else if (arg == "--train-views") {
+            if (!takeValue(i, opts.trainViews)) return 2;
         } else if (arg == "--required-eta") {
             std::string value;
             if (!takeValue(i, value) || !ParseFloatArg(value, opts.requiredEta)) return 2;
@@ -326,6 +341,33 @@ std::string CommentValue(const std::string& csv, const std::string& key) {
     return {};
 }
 
+/// Training viewIds from --train-views: the first comma/space-separated field of
+/// each non-blank, non-'#' line. Returns false when the file cannot be opened or
+/// a field is not an unsigned 32-bit integer.
+bool LoadTrainViewIds(const std::string& path, std::unordered_set<std::uint32_t>& ids) {
+    std::ifstream in(path);
+    if (!in.is_open()) return false;
+    std::string line;
+    while (std::getline(in, line)) {
+        if (line.empty() || line[0] == '#') continue;
+        for (char& c : line) {
+            if (c == ',') c = ' ';
+        }
+        std::istringstream tokens(line);
+        std::string tok;
+        if (!(tokens >> tok)) continue;
+        try {
+            std::size_t pos = 0;
+            const unsigned long value = std::stoul(tok, &pos);
+            if (pos != tok.size() || value > 0xFFFFFFFFul) return false;
+            ids.insert(static_cast<std::uint32_t>(value));
+        } catch (...) {
+            return false;
+        }
+    }
+    return true;
+}
+
 /// Fingerprint binding between a predictions file and the evaluated dataset.
 struct Binding {
     std::string datasetSha;  ///< SHA-256 of --dataset, computed here
@@ -506,6 +548,52 @@ int main(int argc, char** argv) {
     const nosp::spatial::AuditReport baselines =
         nosp::spatial::AuditHeadroom(popRecords, nosp::spatial::AuditConfig{});
 
+    // --- Best constant cell: in-sample (reported only) vs chosen on training views.
+    // baselines.bestConstant is chosen on the evaluated views (in-sample). It is kept
+    // as best_const_in_sample. With --train-views the constant used downstream is
+    // chosen on the training views and only scored on the evaluated views.
+    const nosp::spatial::CellRow inSampleConst = baselines.bestConstant;
+    nosp::spatial::CellRow activeConst = inSampleConst;
+    bool constFromTrain = false;
+    std::size_t trainViewCount = 0;
+    std::size_t trainOverlapCount = 0;
+    if (!opts.trainViews.empty()) {
+        std::unordered_set<std::uint32_t> trainIds;
+        if (!LoadTrainViewIds(opts.trainViews, trainIds)) {
+            std::cerr << "nosp_eval: cannot read or parse --train-views file: " << opts.trainViews
+                      << " (expected one unsigned integer viewId per line)\n";
+            return kExitIo;
+        }
+        std::vector<DatasetRecord> trainRecords;
+        for (const auto& rec : records) {
+            if (trainIds.count(rec.pose.viewpointId) != 0) trainRecords.push_back(rec);
+        }
+        for (std::size_t idx : matchedIndices) {
+            if (trainIds.count(records[idx].pose.viewpointId) != 0) ++trainOverlapCount;
+        }
+        trainViewCount = trainRecords.size();
+        if (trainRecords.empty()) {
+            std::cerr << "nosp_eval: --train-views matched no dataset record; no training constant can be chosen\n";
+            return kExitIo;
+        }
+        const nosp::spatial::AuditReport trainAudit =
+            nosp::spatial::AuditHeadroom(trainRecords, nosp::spatial::AuditConfig{});
+        if (!trainAudit.bestConstant.valid) {
+            std::cerr << "nosp_eval: no grid cell is finite on every training view; no training constant can be chosen\n";
+            return kExitIo;
+        }
+        activeConst = trainAudit.bestConstant;
+        activeConst.stats = nosp::spatial::CellRatioStats(popRecords, activeConst.index);
+        constFromTrain = true;
+        if (trainOverlapCount > 0) {
+            std::cerr << "nosp_eval WARNING: " << trainOverlapCount
+                      << " evaluated views also appear in --train-views (not held out)\n";
+        }
+    } else {
+        std::cerr << "nosp_eval WARNING: in-sample best constant (no training split given); the constant "
+                     "baseline is chosen on the evaluated views and is flattered. Pass --train-views <file>.\n";
+    }
+
     std::vector<double> modelRatios;
     std::size_t modelNonFinite = 0;
     double modelMean = 0.0;
@@ -524,8 +612,8 @@ int main(int argc, char** argv) {
 
     // eta-gate-conditioning: per-view costs for the headroom-band table.
     std::vector<float> condSah, condOpt, condPred, condConst;
-    const int constIdx = baselines.bestConstant.valid
-        ? baselines.bestConstant.axis * 51 + std::clamp(int(std::lround(double(baselines.bestConstant.t) * 50.0)), 0, 50)
+    const int constIdx = activeConst.valid
+        ? activeConst.axis * 51 + std::clamp(int(std::lround(double(activeConst.t) * 50.0)), 0, 50)
         : -1;
 
     {
@@ -634,6 +722,18 @@ int main(int argc, char** argv) {
               << "  headroom >= 1%: " << headroom.atLeast1PctCount << " / " << headroom.count
               << "\n";
 
+    if (inSampleConst.valid) {
+        std::cout << "best_const_in_sample: mean C/C_SAH " << Fixed(float(inSampleConst.stats.mean), 5)
+                  << " (chosen on the evaluated views; reported only)\n";
+    }
+    if (constFromTrain) {
+        std::cout << "best_const_train: chosen on " << trainViewCount
+                  << " training views, mean C/C_SAH " << Fixed(float(activeConst.stats.mean), 5)
+                  << " on the evaluated views (used as the constant baseline)\n";
+    } else {
+        std::cout << "in-sample best constant (no training split given) - the constant baseline is in-sample\n";
+    }
+
     // --- Markdown report (written even when the gate fails). -----------------
     std::ostringstream md;
     const std::string modelName =
@@ -658,6 +758,10 @@ int main(int argc, char** argv) {
     md << "| split name | " << splitLabel << " |\n";
     md << "| required eta (authoritative M2 gate) | " << Fixed(opts.requiredEta, 4) << " |\n";
     md << "| min headroom pct (population b filter) | " << Fixed(opts.minHeadroomPct, 3) << " |\n";
+    md << "| train views (best constant chosen on) | "
+       << (constFromTrain ? "`" + opts.trainViews + "` (" + std::to_string(trainViewCount) + " records)"
+                          : std::string("(none: in-sample constant)"))
+       << " |\n";
     md << "| dataset schema version | " << header.version << " |\n";
     md << "| dataset record size | " << header.recordSize << " bytes |\n";
     md << "| dataset records | " << records.size() << " |\n";
@@ -679,18 +783,29 @@ int main(int argc, char** argv) {
        << " |\n";
     md << "| oracle (per-view best cell) | " << Fixed(float(baselines.oracle.mean), 5) << " | "
        << baselines.oracle.n << " |\n";
-    if (baselines.bestConstant.valid) {
-        const char* axisName[3] = { "X", "Y", "Z" };
-        md << "| best constant cell (" << axisName[baselines.bestConstant.axis] << ", t="
-           << Fixed(baselines.bestConstant.t, 2) << ") | " << Fixed(float(baselines.bestConstant.stats.mean), 5)
-           << " | " << baselines.bestConstant.stats.n << " |\n";
+    const char* axisName[3] = { "X", "Y", "Z" };
+    if (inSampleConst.valid) {
+        md << "| best_const_in_sample (reported only; chosen on the evaluated views) ("
+           << axisName[inSampleConst.axis] << ", t=" << Fixed(inSampleConst.t, 2) << ") | "
+           << Fixed(float(inSampleConst.stats.mean), 5) << " | " << inSampleConst.stats.n << " |\n";
+    }
+    if (constFromTrain && activeConst.valid) {
+        md << "| **best_const_train** (chosen on " << trainViewCount << " training views; scored on the "
+              "evaluated views) (" << axisName[activeConst.axis] << ", t=" << Fixed(activeConst.t, 2) << ") | "
+           << Fixed(float(activeConst.stats.mean), 5) << " | " << activeConst.stats.n << " |\n";
     }
     md << "| random finite cell (seed " << baselines.config.randomSeed << ") | "
        << Fixed(float(baselines.random.mean), 5) << " | " << baselines.random.n << " |\n";
     md << "| SAH | 1.00000 | " << popRecords.size() << " |\n\n";
-    if (baselines.bestConstant.valid && !modelRatios.empty()) {
-        const double delta = (modelMean - baselines.bestConstant.stats.mean) * 100.0;
-        md << "**Model vs best constant cell:** " << (delta < 0.0 ? "BETTER" : "WORSE") << " by "
+    if (!constFromTrain) {
+        md << "**Warning: in-sample best constant (no training split given).** The constant baseline above "
+              "was chosen on the evaluated views, which flatters it. Earlier reports used this same "
+              "in-sample constant.\n\n";
+    }
+    if (activeConst.valid && !modelRatios.empty()) {
+        const double delta = (modelMean - activeConst.stats.mean) * 100.0;
+        md << "**Model vs best constant cell (" << (constFromTrain ? "best_const_train" : "in-sample") << "):** "
+           << (delta < 0.0 ? "BETTER" : "WORSE") << " by "
            << Fixed(float(std::fabs(delta)), 4) << " % of C_SAH. "
            << (delta < 0.0 ? "The model captures view-dependent headroom a fixed split cannot."
                            : "A pose-independent split does at least as well as the model.")
