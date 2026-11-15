@@ -113,3 +113,5 @@ The main session then builds, reviews, has a fable audit, asks the owner to conf
 > Cost: trivial (5 trees x 9 meshes, 108 views x 25 rounds x 512 rays; minutes). No GPU. No leakage found: targets from group centroids, probabilities from idea 103's held-out cap views, tau from training poses.
 > 
 > READY AFTER FIXES (items 1-6 are mechanical; item 2 needs an owner decision on the gate wording or a tmax in the walk).
+
+2026-11-15 (main session): fix inside the idea before the build (pre-build checklist item 7): the output-only part of the network-must-decide guard now runs at the start of the timing stage, every mesh first. Built, pinned, 57 tests. Quick run FAIL (wiring only, never a verdict): 0.9988 (CI upper 1.0007), A/A 0.9987, half-width 0.15 %. BLOCKED 2026-11-15 (full run; stopped before timing by the output-only guard added inside the idea): idea 103's seed-1337 network on T100k_1 gives the same removal on every view and removes nothing (idea 100's degenerate seed-1337 network, which idea 103 reads). Re-run once idea 103 is re-run on idea 134's networks.
