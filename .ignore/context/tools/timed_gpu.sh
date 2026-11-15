@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
 # usage: timed_gpu.sh LOGNAME CMD... : 50-minute cooldown after the last heavy run (owner 2026-11-14: thermal throttling;
 # every ~2 h of work needs 50 min idle), then the GPU-aware quiet watcher up to 4 tries, then CMD through cmd.exe
-SP=/c/Users/Gica/AppData/Local/Temp/claude/c--Users-Gica-Github-Clones-NOSP-/9d72fddd-e00a-482c-9afd-6d35bc6e946a/scratchpad
+SP=<scratchpad>
 L=$SP/$1.log; shift; cd /c/Users/Gica/Github_Clones/NOSP-
 last=$(ls -t $SP/*.log 2>/dev/null | grep -v "/$(basename $L)$" | head -1)
 if [ -n "$last" ]; then
   until_ts=$(( $(stat -c %Y "$last") + 3000 ))
   : > $L; echo "cooldown: last heavy log $(basename $last), idle until $(date -d @$until_ts +%H:%M)" >> $L
-  while [ $(date +%s) -lt $until_ts ]; do sleep 30; done
+  # Owner 2026-11-14: a GPU below 47 C ends the cooldown early (CPU temperature is not readable on this machine).
+  while [ $(date +%s) -lt $until_ts ]; do
+    gt=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits 2>/dev/null | tr -d '\r ' | head -1)
+    if [ -n "$gt" ] && [ "$gt" -lt 47 ] 2>/dev/null; then echo "cooldown cut short: GPU $gt C is below 47 C (owner rule) $(date +%H:%M)" >> $L; break; fi
+    sleep 30
+  done
   echo "cooldown done $(date +%s)" >> $L
 else : > $L; fi
 date +%s > ${L%.log}.start
