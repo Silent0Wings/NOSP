@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `run`, minimum 1 unit(s).
 
 Baseline: AA-SAH (the tool's SAH cost) and the PCA family (3 principal axes x 25 offsets, best offset per view) on the same held-out views.
 
-Note: PROPOSED 2026-11-15, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-15).
+Note: Declared 2026-11-15 (owner_decisions items 36 and 39: idea 16's gate, the guard reported only, a PASS the most-common class matches is unearned); coded and audited, not built or run.
 
 - **Folder:** [`playground/130_view_param_grid_classifier/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
