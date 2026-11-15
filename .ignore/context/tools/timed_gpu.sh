@@ -7,10 +7,16 @@ last=$(ls -t $SP/*.log 2>/dev/null | grep -v "/$(basename $L)$" | head -1)
 if [ -n "$last" ]; then
   until_ts=$(( $(stat -c %Y "$last") + 3000 ))
   : > $L; echo "cooldown: last heavy log $(basename $last), idle until $(date -d @$until_ts +%H:%M)" >> $L
-  # Owner 2026-11-14: a GPU below 47 C ends the cooldown early (CPU temperature is not readable on this machine).
+  # Owner 2026-11-14: a GPU below 47 C ends the cooldown early (CPU temperature is not readable on this machine). The
+  # temperature is read only in this idle time, once at its start and then every 10 minutes (never during a run).
+  next_check=0
   while [ $(date +%s) -lt $until_ts ]; do
-    gt=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits 2>/dev/null | tr -d '\r ' | head -1)
-    if [ -n "$gt" ] && [ "$gt" -lt 47 ] 2>/dev/null; then echo "cooldown cut short: GPU $gt C is below 47 C (owner rule) $(date +%H:%M)" >> $L; break; fi
+    if [ $(date +%s) -ge $next_check ]; then
+      gt=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits 2>/dev/null | tr -d '\r ' | head -1)
+      echo "cooldown temperature check $(date +%H:%M): GPU ${gt:-?} C" >> $L
+      if [ -n "$gt" ] && [ "$gt" -lt 47 ] 2>/dev/null; then echo "cooldown cut short: GPU $gt C is below 47 C (owner rule) $(date +%H:%M)" >> $L; break; fi
+      next_check=$(( $(date +%s) + 600 ))
+    fi
     sleep 30
   done
   echo "cooldown done $(date +%s)" >> $L
