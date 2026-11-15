@@ -2,7 +2,7 @@
  "_comment": "Settings for the run. The gate is DECLARED by the owner (round 51, item 1); plan_broadphase_pair_pruning.md sections 2 to 3. The regions are a k-d partition of the motion space (region_depth 6 gives 64 cells) fitted on the training scenes; the mesh enters only through its bounds. The motion is a damped spring to 3 attractors (spring, damping), plus rest_pairs resting pairs that stay in contact for many frames (rest_speed); oracle_share_max is the motion stage's sanity bound. The hole budget is a ladder (hole_budget_ladder, owner round 51 item 9): the steps run on the test scenes and the chosen step is confirmed once on fresh scenes (split confirm). Empty code pins end the run INCOMPLETE.",
  "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
  "tool": "build-variants/x116/bin/nosp_x116_broadphase_pair_pruning.exe",
- "tool_sha256": "",
+ "tool_sha256": "a70a955103806c385af50f731658f08d0b30854d228de5cc6b41479ba497971d",
  "cpu_required": "AMD Ryzen 9 5900HS",
  "region_depth": 6,
  "bodies": 512,
@@ -83,9 +83,9 @@
   }
  },
  "pins": {
-  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "",
-  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": "",
-  "playground/_shared/gate_spec.py": ""
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "6eee140e151f7d07b474452150593123df0e4101c31434c8c004dab0842ff96b",
+  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": "9a7cd466bdb498e73ccd6c833a2298d33baee53a923df3eef44435dbf9373288",
+  "playground/_shared/gate_spec.py": "62a6ec654c7e2f22ab5c04ec9f2da3ff20f094f9042df2cf38f6956224e57a65"
  },
  "hole_budget_ladder": [
   0.001,

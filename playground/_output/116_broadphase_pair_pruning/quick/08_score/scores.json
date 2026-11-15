@@ -1,0 +1,458 @@
+{
+ "ladder": [
+  {
+   "step": 0,
+   "budget": 0.001,
+   "split": "test",
+   "units": {
+    "quick": {
+     "meshes": [
+      "quick_pair"
+     ],
+     "gate": {
+      "meshes": 1,
+      "median": 2.070768169273229,
+      "ci_lower": 2.0483701527077844,
+      "ci_upper": 2.0836240950521834,
+      "half_width": 0.017626971172199468,
+      "per_mesh": {
+       "quick_pair": 2.070768169273229
+      }
+     },
+     "ablation": {
+      "const": {
+       "meshes": 1,
+       "median": 1.8703695185525913,
+       "ci_lower": 1.8481328685167988,
+       "ci_upper": 1.8829000862387582,
+       "half_width": 0.01738360886097967,
+       "per_mesh": {
+        "quick_pair": 1.8703695185525913
+       }
+      },
+      "dist": {
+       "meshes": 1,
+       "median": 1.9519702545231523,
+       "ci_lower": 1.8743068391866913,
+       "ci_upper": 2.0289224664224665,
+       "half_width": 0.07730781361788763,
+       "per_mesh": {
+        "quick_pair": 1.9519702545231523
+       }
+      },
+      "lag": {
+       "meshes": 1,
+       "median": 1.8621971787795155,
+       "ci_lower": 1.8447976085166091,
+       "ci_upper": 1.8749076013305408,
+       "half_width": 0.015054996406965837,
+       "per_mesh": {
+        "quick_pair": 1.8621971787795155
+       }
+      }
+     },
+     "sort": {
+      "meshes": 1,
+      "median": 0.7398267402637227,
+      "ci_lower": 0.7343368343917929,
+      "ci_upper": 0.7453646667487989,
+      "half_width": 0.005513916178502998,
+      "per_mesh": {
+       "quick_pair": 0.7398267402637227
+      }
+     }
+    }
+   },
+   "per_mesh": {
+    "quick_pair": {
+     "tier": "quick",
+     "regions": 64,
+     "worst_seed_ratio": 2.070768169273229,
+     "candidate_ratio": 0.9495078036262673,
+     "missed_share": 0.00093179276928812,
+     "kept_share": 0.95865478515625,
+     "ablation": {
+      "const": {
+       "ratio": 1.8703695185525913,
+       "candidate_ratio": 1.0,
+       "kept_share": 1.0
+      },
+      "dist": {
+       "ratio": 1.9519702545231523,
+       "candidate_ratio": 0.9799650835051112,
+       "kept_share": 0.9719482421875
+      },
+      "lag": {
+       "ratio": 1.8621971787795155,
+       "candidate_ratio": 1.0,
+       "kept_share": 1.0
+      }
+     },
+     "sort_share": 0.7398267402637227,
+     "inference_us_per_frame": 3.269375000009012
+    }
+   },
+   "degenerate": [],
+   "gate_rows": [
+    {
+     "unit": "quick",
+     "median_ratio_vs_sap": 2.070768169273229,
+     "ci_upper_vs_sap": 2.0836240950521834
+    }
+   ],
+   "verdict": "FAIL",
+   "passed": 0,
+   "total": 1,
+   "detail": "every tier must satisfy median_ratio_vs_sap < 1 and ci_upper_vs_sap < 1: 0/1 pass"
+  },
+  {
+   "step": 1,
+   "budget": 0.003,
+   "split": "test",
+   "units": {
+    "quick": {
+     "meshes": [
+      "quick_pair"
+     ],
+     "gate": {
+      "meshes": 1,
+      "median": 2.050114995400184,
+      "ci_lower": 2.029809657444407,
+      "ci_upper": 2.0653111521873075,
+      "half_width": 0.017750747371450215,
+      "per_mesh": {
+       "quick_pair": 2.050114995400184
+      }
+     },
+     "ablation": {
+      "const": {
+       "meshes": 1,
+       "median": 1.862128181539405,
+       "ci_lower": 1.8386107263012073,
+       "ci_upper": 1.8796466322043053,
+       "half_width": 0.020517952951549012,
+       "per_mesh": {
+        "quick_pair": 1.862128181539405
+       }
+      },
+      "dist": {
+       "meshes": 1,
+       "median": 2.0721941122355108,
+       "ci_lower": 2.0496962961835314,
+       "ci_upper": 2.0893980164526793,
+       "half_width": 0.019850860134573933,
+       "per_mesh": {
+        "quick_pair": 2.0721941122355108
+       }
+      },
+      "lag": {
+       "meshes": 1,
+       "median": 1.865210058264336,
+       "ci_lower": 1.8539760356876418,
+       "ci_upper": 1.873545550961435,
+       "half_width": 0.009784757636896568,
+       "per_mesh": {
+        "quick_pair": 1.865210058264336
+       }
+      }
+     },
+     "sort": {
+      "meshes": 1,
+      "median": 0.7398267402637227,
+      "ci_lower": 0.7343368343917929,
+      "ci_upper": 0.7453646667487989,
+      "half_width": 0.005513916178502998,
+      "per_mesh": {
+       "quick_pair": 0.7398267402637227
+      }
+     }
+    }
+   },
+   "per_mesh": {
+    "quick_pair": {
+     "tier": "quick",
+     "regions": 64,
+     "worst_seed_ratio": 2.050114995400184,
+     "candidate_ratio": 0.8439695427201211,
+     "missed_share": 0.004845322400298224,
+     "kept_share": 0.85380859375,
+     "ablation": {
+      "const": {
+       "ratio": 1.862128181539405,
+       "candidate_ratio": 1.0,
+       "kept_share": 1.0
+      },
+      "dist": {
+       "ratio": 2.0721941122355108,
+       "candidate_ratio": 0.9438917167977788,
+       "kept_share": 0.93421630859375
+      },
+      "lag": {
+       "ratio": 1.865210058264336,
+       "candidate_ratio": 1.0,
+       "kept_share": 1.0
+      }
+     },
+     "sort_share": 0.7398267402637227,
+     "inference_us_per_frame": 3.269375000009012
+    }
+   },
+   "degenerate": [],
+   "gate_rows": [
+    {
+     "unit": "quick",
+     "median_ratio_vs_sap": 2.050114995400184,
+     "ci_upper_vs_sap": 2.0653111521873075
+    }
+   ],
+   "verdict": "FAIL",
+   "passed": 0,
+   "total": 1,
+   "detail": "every tier must satisfy median_ratio_vs_sap < 1 and ci_upper_vs_sap < 1: 0/1 pass"
+  },
+  {
+   "step": 2,
+   "budget": 0.01,
+   "split": "test",
+   "units": {
+    "quick": {
+     "meshes": [
+      "quick_pair"
+     ],
+     "gate": {
+      "meshes": 1,
+      "median": 1.8860165593376266,
+      "ci_lower": 1.873076923076923,
+      "ci_upper": 1.901508640535314,
+      "half_width": 0.014215858729195507,
+      "per_mesh": {
+       "quick_pair": 1.8860165593376266
+      }
+     },
+     "ablation": {
+      "const": {
+       "meshes": 1,
+       "median": 1.8661223551057957,
+       "ci_lower": 1.8430711382423237,
+       "ci_upper": 1.8802098603502817,
+       "half_width": 0.018569361053978994,
+       "per_mesh": {
+        "quick_pair": 1.8661223551057957
+       }
+      },
+      "dist": {
+       "meshes": 1,
+       "median": 1.8895277522232443,
+       "ci_lower": 1.846892820363055,
+       "ci_upper": 1.9401319515667335,
+       "half_width": 0.04661956560183922,
+       "per_mesh": {
+        "quick_pair": 1.8895277522232443
+       }
+      },
+      "lag": {
+       "meshes": 1,
+       "median": 1.8645890831033425,
+       "ci_lower": 1.8507763169935638,
+       "ci_upper": 1.8769249722803991,
+       "half_width": 0.01307432764341765,
+       "per_mesh": {
+        "quick_pair": 1.8645890831033425
+       }
+      }
+     },
+     "sort": {
+      "meshes": 1,
+      "median": 0.7398267402637227,
+      "ci_lower": 0.7343368343917929,
+      "ci_upper": 0.7453646667487989,
+      "half_width": 0.005513916178502998,
+      "per_mesh": {
+       "quick_pair": 0.7398267402637227
+      }
+     }
+    }
+   },
+   "per_mesh": {
+    "quick_pair": {
+     "tier": "quick",
+     "regions": 64,
+     "worst_seed_ratio": 1.8860165593376266,
+     "candidate_ratio": 0.7004806276555466,
+     "missed_share": 0.010808796123742082,
+     "kept_share": 0.71109619140625,
+     "ablation": {
+      "const": {
+       "ratio": 1.8661223551057957,
+       "candidate_ratio": 1.0,
+       "kept_share": 1.0
+      },
+      "dist": {
+       "ratio": 1.8895277522232443,
+       "candidate_ratio": 0.7066961844264019,
+       "kept_share": 0.711474609375
+      },
+      "lag": {
+       "ratio": 1.8645890831033425,
+       "candidate_ratio": 1.0,
+       "kept_share": 1.0
+      }
+     },
+     "sort_share": 0.7398267402637227,
+     "inference_us_per_frame": 3.269375000009012
+    }
+   },
+   "degenerate": [],
+   "gate_rows": [
+    {
+     "unit": "quick",
+     "median_ratio_vs_sap": 1.8860165593376266,
+     "ci_upper_vs_sap": 1.901508640535314
+    }
+   ],
+   "verdict": "FAIL",
+   "passed": 0,
+   "total": 1,
+   "detail": "every tier must satisfy median_ratio_vs_sap < 1 and ci_upper_vs_sap < 1: 0/1 pass"
+  }
+ ],
+ "chosen": 2,
+ "budget": 0.01,
+ "confirm": {
+  "step": 2,
+  "budget": 0.01,
+  "split": "confirm",
+  "units": {
+   "quick": {
+    "meshes": [
+     "quick_pair"
+    ],
+    "gate": {
+     "meshes": 1,
+     "median": 1.8814790283575422,
+     "ci_lower": 1.8589331448591384,
+     "ci_upper": 1.9042942781833874,
+     "half_width": 0.02268056666212448,
+     "per_mesh": {
+      "quick_pair": 1.8814790283575422
+     }
+    },
+    "ablation": {
+     "const": {
+      "meshes": 1,
+      "median": 1.8600144791361808,
+      "ci_lower": 1.8507090066295735,
+      "ci_upper": 1.867024494671362,
+      "half_width": 0.008157744020894198,
+      "per_mesh": {
+       "quick_pair": 1.8600144791361808
+      }
+     },
+     "dist": {
+      "meshes": 1,
+      "median": 1.8355616826604642,
+      "ci_lower": 1.7980545810743087,
+      "ci_upper": 1.8799863037151172,
+      "half_width": 0.04096586132040425,
+      "per_mesh": {
+       "quick_pair": 1.8355616826604642
+      }
+     },
+     "lag": {
+      "meshes": 1,
+      "median": 1.8560635233591596,
+      "ci_lower": 1.843642415813593,
+      "ci_upper": 1.8648472984161129,
+      "half_width": 0.01060244130125998,
+      "per_mesh": {
+       "quick_pair": 1.8560635233591596
+      }
+     }
+    },
+    "sort": {
+     "meshes": 1,
+     "median": 0.7465226968161304,
+     "ci_lower": 0.7359807629453238,
+     "ci_upper": 0.758599480614151,
+     "half_width": 0.011309358834413585,
+     "per_mesh": {
+      "quick_pair": 0.7465226968161304
+     }
+    }
+   }
+  },
+  "per_mesh": {
+   "quick_pair": {
+    "tier": "quick",
+    "regions": 64,
+    "worst_seed_ratio": 1.8814790283575422,
+    "candidate_ratio": 0.7145259365694175,
+    "missed_share": 0.011179429849077716,
+    "kept_share": 0.71884765625,
+    "ablation": {
+     "const": {
+      "ratio": 1.8600144791361808,
+      "candidate_ratio": 1.0,
+      "kept_share": 1.0
+     },
+     "dist": {
+      "ratio": 1.8355616826604642,
+      "candidate_ratio": 0.666973823952021,
+      "kept_share": 0.68096923828125
+     },
+     "lag": {
+      "ratio": 1.8560635233591596,
+      "candidate_ratio": 1.0,
+      "kept_share": 1.0
+     }
+    },
+    "sort_share": 0.7465226968161304,
+    "inference_us_per_frame": 3.269375000009012
+   }
+  },
+  "degenerate": [],
+  "gate_rows": [
+   {
+    "unit": "quick",
+    "median_ratio_vs_sap": 1.8814790283575422,
+    "ci_upper_vs_sap": 1.9042942781833874
+   }
+  ],
+  "verdict": "FAIL",
+  "passed": 0,
+  "total": 1,
+  "detail": "every tier must satisfy median_ratio_vs_sap < 1 and ci_upper_vs_sap < 1: 0/1 pass"
+ },
+ "controls": {
+  "test": {
+   "quick": {
+    "meshes": 1,
+    "median": 1.0005979760809567,
+    "ci_lower": 0.9928822642773405,
+    "ci_upper": 1.0067246653038011,
+    "half_width": 0.006921200513230308,
+    "per_mesh": {
+     "quick_pair": 1.0005979760809567
+    },
+    "fails": true
+   }
+  },
+  "confirm": {
+   "quick": {
+    "meshes": 1,
+    "median": 1.0035658723679548,
+    "ci_lower": 0.9968043665881365,
+    "ci_upper": 1.009788912085363,
+    "half_width": 0.006492272748613193,
+    "per_mesh": {
+     "quick_pair": 1.0035658723679548
+    },
+    "fails": true
+   }
+  }
+ },
+ "problems": [
+  "test quick: pooled A/A control failed, median 1.0006, half-width 0.692 % (limits 0.25 % from 1, 0.50 %)",
+  "confirm quick: pooled A/A control failed, median 1.0036, half-width 0.649 % (limits 0.25 % from 1, 0.50 %)"
+ ]
+}

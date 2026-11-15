@@ -1,0 +1,290 @@
+{
+  "fingerprint": "b537ec4866835494",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "quick_pair": {
+            "tier": "quick",
+            "triangles": 1160,
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/quick/07_prepare/quick_pair/groups.csv"
+          }
+        },
+        "order": [
+          "quick_pair"
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0c1e084debd70d185525e3947de815e42be8409c259eab963718bdd4f99e7aff",
+      "finished_utc": "2026-11-15T17:03:42+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x116/bin/nosp_x116_broadphase_pair_pruning.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0c1e084debd70d185525e3947de815e42be8409c259eab963718bdd4f99e7aff",
+      "finished_utc": "2026-11-15T17:03:42+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x116/bin/nosp_x116_broadphase_pair_pruning.exe",
+          "sha256": "a70a955103806c385af50f731658f08d0b30854d228de5cc6b41479ba497971d",
+          "stage": "tool"
+        }
+      ]
+    },
+    "tree": {
+      "outputs": {
+        "trees": {
+          "quick_pair": {
+            "regions": "03_tree/quick_pair/regions.bin",
+            "count": 64,
+            "extent": [
+              0.3501697551682914,
+              0.33653030202780726,
+              0.35161849881663776,
+              0.33950497380658057,
+              0.2914467163612497,
+              0.26688129317950016,
+              0.2921067719168412,
+              0.2788458871438891,
+              0.35604238282754597,
+              0.35814351192775995,
+              0.3387107885707698,
+              0.3421568381451433,
+              0.273304669315683,
+              0.2813157899848624,
+              0.26331347807473576,
+              0.30701851712839584,
+              0.2732917488850259,
+              0.260719627585597,
+              0.28758544257009744,
+              0.25499862840446613,
+              0.2642832937703322,
+              0.25362515212910985,
+              0.2762863428309362,
+              0.24161882086115088,
+              0.2593983180781997,
+              0.2563326060185106,
+              0.27474339521809854,
+              0.28481682393507834,
+              0.2684792057596895,
+              0.25848051882466166,
+              0.2807212451815662,
+              0.286449927284638,
+              0.2683889246470582,
+              0.2567300548595245,
+              0.27183208691931654,
+              0.27363582642731116,
+              0.28769386401233715,
+              0.2583145852922457,
+              0.2851141208966795,
+              0.2635260388590089,
+              0.2705346730320957,
+              0.2782377435590893,
+              0.2656843307385972,
+              0.27684129711555455,
+              0.25580971060703317,
+              0.2829139792600336,
+              0.2458865357787304,
+              0.28422734777087333,
+              0.3001749318027565,
+              0.2725439737307333,
+              0.2891390032132805,
+              0.28489256701620047,
+              0.33170273753763935,
+              0.32676078678734416,
+              0.3329011393234191,
+              0.3331117862078487,
+              0.28001986602238266,
+              0.3041586266841568,
+              0.2807615934031544,
+              0.29416011221964705,
+              0.3215488931127743,
+              0.32880199636007384,
+              0.32991509965523985,
+              0.34002531285887155
+            ],
+            "bounds_min": [
+              0.05100736394524574,
+              0.07888176292181015,
+              0.24259836971759796
+            ],
+            "bounds_max": [
+              1.7151693105697632,
+              0.36449897289276123,
+              0.8050928711891174
+            ],
+            "diagonal": 1.779722517531985,
+            "tier": "quick"
+          }
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "0c1e084debd70d185525e3947de815e42be8409c259eab963718bdd4f99e7aff",
+      "finished_utc": "2026-11-15T17:03:42+00:00",
+      "binaries": []
+    },
+    "motion": {
+      "outputs": {
+        "motion": {
+          "quick_pair": {
+            "bodies_test": "04_motion/quick_pair/bodies_test.bin",
+            "bodies_confirm": "04_motion/quick_pair/bodies_confirm.bin"
+          }
+        },
+        "oracle_kept_share_train": {
+          "quick_pair": 0.43660481770833337
+        }
+      },
+      "seconds": 1.9,
+      "metrics": {},
+      "code_sha256": "0c1e084debd70d185525e3947de815e42be8409c259eab963718bdd4f99e7aff",
+      "finished_utc": "2026-11-15T17:03:44+00:00",
+      "binaries": []
+    },
+    "train": {
+      "outputs": {
+        "networks": {
+          "probs_calib": {
+            "quick_pair": {
+              "seed1337": "05_train/quick_pair/probs_calib_seed1337.npy",
+              "const": "05_train/quick_pair/probs_calib_const.npy",
+              "dist": "05_train/quick_pair/probs_calib_dist.npy",
+              "lag": "05_train/quick_pair/probs_calib_lag.npy"
+            }
+          },
+          "probs_test": {
+            "quick_pair": {
+              "seed1337": "05_train/quick_pair/probs_test_seed1337.bin",
+              "const": "05_train/quick_pair/probs_test_const.bin",
+              "dist": "05_train/quick_pair/probs_test_dist.bin",
+              "lag": "05_train/quick_pair/probs_test_lag.bin"
+            }
+          },
+          "probs_confirm": {
+            "quick_pair": {
+              "seed1337": "05_train/quick_pair/probs_confirm_seed1337.bin",
+              "const": "05_train/quick_pair/probs_confirm_const.bin",
+              "dist": "05_train/quick_pair/probs_confirm_dist.bin",
+              "lag": "05_train/quick_pair/probs_confirm_lag.bin"
+            }
+          },
+          "constant_regions": {
+            "calib": {
+              "quick_pair": {
+                "seed1337": 0
+              }
+            },
+            "test": {
+              "quick_pair": {
+                "seed1337": 0
+              }
+            },
+            "confirm": {
+              "quick_pair": {
+                "seed1337": 0
+              }
+            }
+          },
+          "inference_us_per_frame": {
+            "quick_pair": {
+              "seed1337": 3.269375000009012
+            }
+          }
+        }
+      },
+      "seconds": 10.9,
+      "metrics": {},
+      "code_sha256": "0c1e084debd70d185525e3947de815e42be8409c259eab963718bdd4f99e7aff",
+      "finished_utc": "2026-11-15T17:03:55+00:00",
+      "binaries": []
+    },
+    "tau": {
+      "outputs": {
+        "taus": {
+          "quick_pair": {
+            "step0": {
+              "seed1337": 0.01252911239862442,
+              "const": 0.3798176944255829,
+              "dist": 0.8284722566604614,
+              "lag": 0.0
+            },
+            "step1": {
+              "seed1337": 0.021594831719994545,
+              "const": 0.3798176944255829,
+              "dist": 0.8648438453674316,
+              "lag": 0.0
+            },
+            "step2": {
+              "seed1337": 0.04008270055055618,
+              "const": 0.3798176944255829,
+              "dist": 0.9589245915412903,
+              "lag": 0.0
+            }
+          }
+        },
+        "taus_file": "06_tau/taus.json"
+      },
+      "seconds": 0.6,
+      "metrics": {},
+      "code_sha256": "0c1e084debd70d185525e3947de815e42be8409c259eab963718bdd4f99e7aff",
+      "finished_utc": "2026-11-15T17:03:56+00:00",
+      "binaries": []
+    },
+    "timing": {
+      "outputs": {
+        "timing": {
+          "test": {
+            "quick_pair": {
+              "csv": "07_timing/quick_pair/test/run_broadphase.csv",
+              "header": {
+                "tool": "nosp_x116_broadphase_pair_pruning",
+                "host_cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+                "order_seed": "20261316",
+                "warmup": "5",
+                "repeats": "3",
+                "scenes": "4",
+                "frames": "40",
+                "bodies": "512",
+                "regions": "64"
+              }
+            }
+          },
+          "confirm": {
+            "quick_pair": {
+              "csv": "07_timing/quick_pair/confirm/run_broadphase.csv",
+              "header": {
+                "tool": "nosp_x116_broadphase_pair_pruning",
+                "host_cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+                "order_seed": "20261316",
+                "warmup": "5",
+                "repeats": "3",
+                "scenes": "4",
+                "frames": "40",
+                "bodies": "512",
+                "regions": "64"
+              }
+            }
+          }
+        }
+      },
+      "seconds": 5.8,
+      "metrics": {},
+      "code_sha256": "0c1e084debd70d185525e3947de815e42be8409c259eab963718bdd4f99e7aff",
+      "finished_utc": "2026-11-15T17:04:02+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x116/bin/nosp_x116_broadphase_pair_pruning.exe",
+          "sha256": "a70a955103806c385af50f731658f08d0b30854d228de5cc6b41479ba497971d",
+          "stage": "timing"
+        }
+      ]
+    }
+  }
+}
