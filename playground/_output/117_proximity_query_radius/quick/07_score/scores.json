@@ -1,0 +1,107 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 1.0077338391945134,
+    "ci_lower": 1.0018547654029328,
+    "ci_upper": 1.0136508858553588,
+    "half_width": 0.0058980602262129755,
+    "per_mesh": {
+     "quick_pair": 1.0077338391945134
+    },
+    "fails": true
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 0.7625857288778637,
+    "ci_lower": 0.5251488095238095,
+    "ci_upper": 0.9401370804637592,
+    "half_width": 0.20749413546997486,
+    "per_mesh": {
+     "quick_pair": 0.7625857288778637
+    }
+   },
+   "reported": {
+    "cells_vs_baseline": {
+     "meshes": 1,
+     "median": 0.6646991703914689,
+     "ci_lower": 0.4254499028226167,
+     "ci_upper": 0.8795135092180857,
+     "half_width": 0.2270318031977345,
+     "per_mesh": {
+      "quick_pair": 0.6646991703914689
+     }
+    },
+    "found_vs_oracle_worst_seed": 0.9985163204747775,
+    "empty_share": 0.781875,
+    "found_ablation": {
+     "ablation_constant": 1.0,
+     "ablation_distance": 1.0,
+     "ablation_quantile": 0.9925816023738873
+    },
+    "train_cover_worst_seed": 0.9971875,
+    "ablation": {
+     "ablation_constant": {
+      "meshes": 1,
+      "median": 1.0215963811469428,
+      "ci_lower": 1.0166309496975454,
+      "ci_upper": 1.0268959435626102,
+      "half_width": 0.005132496932532371,
+      "per_mesh": {
+       "quick_pair": 1.0215963811469428
+      }
+     },
+     "ablation_distance": {
+      "meshes": 1,
+      "median": 0.6071793375164162,
+      "ci_lower": 0.32623871956410694,
+      "ci_upper": 0.8453567158230371,
+      "half_width": 0.25955899812946504,
+      "per_mesh": {
+       "quick_pair": 0.6071793375164162
+      }
+     },
+     "ablation_quantile": {
+      "meshes": 1,
+      "median": 0.9484897125346563,
+      "ci_lower": 0.9236563745484491,
+      "ci_upper": 0.9754167368243812,
+      "half_width": 0.025880181137966085,
+      "per_mesh": {
+       "quick_pair": 0.9484897125346563
+      }
+     }
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "objects": 1967,
+   "found_ratio": {
+    "learned_seed1337": 0.9985163204747775,
+    "ablation_constant": 1.0,
+    "ablation_distance": 1.0,
+    "ablation_quantile": 0.9925816023738873
+   },
+   "empty_share": 0.781875,
+   "ns_mean_baseline": 85662.5,
+   "ns_mean": {
+    "learned_seed1337": 65325.0,
+    "ablation_constant": 87512.5,
+    "ablation_distance": 52012.5,
+    "ablation_quantile": 81250.0
+   }
+  }
+ },
+ "train_cover": {
+  "quick_pair": {
+   "1337": 0.9971875
+  }
+ }
+}

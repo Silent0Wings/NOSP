@@ -1,0 +1,154 @@
+{
+  "idea": "117_proximity_query_radius",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on a deterministic set of query paths over each mesh's bounding box (split test, 64 paths of 200 steps), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over query paths of the median CPU time of the learned radius query (each query scans the cells whose box lies within the learned radius of its own cell, then tests their objects) / the median CPU time of the same grid's exact radius query (every cell whose box lies within the radius) < 1, and the upper end of its 95 % bootstrap CI over whole query paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. The CPU time is timed single-thread by idea 117's tool (build-variants/x117), 20 timed rounds after 5 warm-up rounds, in an arm order drawn per round. Per tier, a pooled A/A control (the exact radius query timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the processor is not the laptop's CPU named in the config, the verdict is INCOMPLETE, recorded BLOCKED. Cells scanned, objects tested and the neighbours the learned radius misses are reported only.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "median_ratio_vs_baseline_quick": 0.762585729,
+    "ci_upper_vs_baseline_quick": 0.94013708,
+    "aa_pooled_ratio_quick": 1.007733839,
+    "aa_pooled_half_width_quick": 0.00589806
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "BLOCKED: quick: pooled A/A control failed, median 1.0077, half-width 0.590 % (limits 0.25 % from 1, 0.50 %)",
+  "finished_utc": "2026-11-15T19:11:48+00:00",
+  "provenance": {
+    "flow_sha256": "b64406c47014cc70b7fb1877b731cde37373a82d5f435f6b85746c5c6a814a37",
+    "shared_sha256": "e620d4fe681f22424bd3585985d6b551a46b8332a58c10306ae139b395060285",
+    "imported_sha256": {},
+    "git_commit": "0f62447d297a80b831ee06303c105b84d76ac97e",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x117/bin/nosp_x117_proximity_query_radius.exe",
+        "sha256": "bafef3c8eefe3a12ad548a9b04adf118572dd1d6970512850c9ca9223a845027",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x117/bin/nosp_x117_proximity_query_radius.exe",
+        "sha256": "bafef3c8eefe3a12ad548a9b04adf118572dd1d6970512850c9ca9223a845027",
+        "stage": "labels"
+      },
+      {
+        "path": "build-variants/x117/bin/nosp_x117_proximity_query_radius.exe",
+        "sha256": "bafef3c8eefe3a12ad548a9b04adf118572dd1d6970512850c9ca9223a845027",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+        "finished_utc": "2026-11-15T19:11:37+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+        "finished_utc": "2026-11-15T19:11:37+00:00"
+      },
+      {
+        "name": "queries",
+        "status": "ran",
+        "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+        "finished_utc": "2026-11-15T19:11:37+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+        "finished_utc": "2026-11-15T19:11:37+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+        "finished_utc": "2026-11-15T19:11:40+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+        "finished_utc": "2026-11-15T19:11:40+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+        "finished_utc": "2026-11-15T19:11:40+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_baseline",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_baseline",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the same uniform grid's exact radius query (every cell whose box lies within the radius, the usual engine scan), timed in the same rounds on the same query paths",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio (learned radius query CPU time) / (exact radius query CPU time), with a percentile CI from resampling the query paths jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control (baseline_b / baseline, the same statistic) is read before the gate; the cells scanned, the objects tested and the neighbours the learned radius misses are reported, never gated",
+      "describe": "every tier: median_ratio_vs_baseline < 1 and ci_upper_vs_baseline < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": [
+      {
+        "csv": "06_timing/quick_pair/test_timing.csv",
+        "mode": "radius-table",
+        "seed": 1337,
+        "rows": 48,
+        "table": "05_train/quick_pair/table_seed1337.f32",
+        "model_sha256": "6fdfb353aafc7a822e584e599918942b27fd3d643ccf46c4830c6ba2726a9c1d",
+        "train_dataset_sha256": "cbe8fc0735da429025a47b49a8aa2b81072e9bab4ed328b439a68e3371b0d2a6",
+        "eval_dataset_sha256": "fd5e15900ea7a43360f4965183cab3b03ea63df2dd0fbc7e87297b1675651edf"
+      }
+    ]
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "fingerprint": "019d3ba9ab03128c",
+  "stages": {
+    "source": {
+      "outputs": {
+        "order": [
+          "quick_pair"
+        ],
+        "meshes": {
+          "quick_pair": {
+            "tier": "quick",
+            "obj": "playground/_output/95_occlusion_mesh_size_tiers/quick/04_merge/quick_pair.obj"
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+      "finished_utc": "2026-11-15T19:11:37+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x117/bin/nosp_x117_proximity_query_radius.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+      "finished_utc": "2026-11-15T19:11:37+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x117/bin/nosp_x117_proximity_query_radius.exe",
+          "sha256": "bafef3c8eefe3a12ad548a9b04adf118572dd1d6970512850c9ca9223a845027",
+          "stage": "tool"
+        }
+      ]
+    },
+    "queries": {
+      "outputs": {
+        "queries": {
+          "quick_pair": {
+            "train": "03_queries/quick_pair/queries_train.csv",
+            "test": "03_queries/quick_pair/queries_test.csv"
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+      "finished_utc": "2026-11-15T19:11:37+00:00",
+      "binaries": []
+    },
+    "labels": {
+      "outputs": {
+        "labels": {
+          "quick_pair": "04_labels/quick_pair/train_labels.csv"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+      "finished_utc": "2026-11-15T19:11:37+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x117/bin/nosp_x117_proximity_query_radius.exe",
+          "sha256": "bafef3c8eefe3a12ad548a9b04adf118572dd1d6970512850c9ca9223a845027",
+          "stage": "labels"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "tables": {
+          "quick_pair": {
+            "1337": "05_train/quick_pair/table_seed1337.f32",
+            "constant": "05_train/quick_pair/table_constant.f32",
+            "distance": "05_train/quick_pair/table_distance.f32",
+            "quantile": "05_train/quick_pair/table_quantile.f32"
+          }
+        },
+        "train_cover": {
+          "quick_pair": {
+            "1337": 0.9971875
+          }
+        }
+      },
+      "seconds": 3.4,
+      "metrics": {},
+      "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+      "finished_utc": "2026-11-15T19:11:40+00:00",
+      "binaries": []
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "quick_pair": {
+            "timing": "06_timing/quick_pair/test_timing.csv",
+            "objects": 1967
+          }
+        },
+        "prediction_provenance": [
+          {
+            "csv": "06_timing/quick_pair/test_timing.csv",
+            "mode": "radius-table",
+            "seed": 1337,
+            "rows": 48,
+            "table": "05_train/quick_pair/table_seed1337.f32",
+            "model_sha256": "6fdfb353aafc7a822e584e599918942b27fd3d643ccf46c4830c6ba2726a9c1d",
+            "train_dataset_sha256": "cbe8fc0735da429025a47b49a8aa2b81072e9bab4ed328b439a68e3371b0d2a6",
+            "eval_dataset_sha256": "fd5e15900ea7a43360f4965183cab3b03ea63df2dd0fbc7e87297b1675651edf"
+          }
+        ]
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "bc47767ffad5366675cd1e74f695334e5b0e46a4c6283603f5ba9606eb768d37",
+      "finished_utc": "2026-11-15T19:11:40+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x117/bin/nosp_x117_proximity_query_radius.exe",
+          "sha256": "bafef3c8eefe3a12ad548a9b04adf118572dd1d6970512850c9ca9223a845027",
+          "stage": "timing"
+        }
+      ]
+    }
+  }
+}
