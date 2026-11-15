@@ -40,8 +40,13 @@ def walk(node, cfg, out, path=""):
             root = node.get(prefix + "root")
             if isinstance(root, str):
                 target = REPO / root / "state.json"
-        elif key == "sha256" and isinstance(node.get("path"), str):
-            target = REPO / node["path"]  # a {"path": ..., "sha256": ...} entry (models)
+        elif key == "sha256" and [v for k2, v in node.items() if k2 != key and isinstance(v, str) and (REPO / v).is_file()]:
+            # a {"path"|"obj"|"file"|...: <repo file>, "sha256": ...} entry: the one sibling that names an existing file
+            files = [v for k2, v in node.items() if k2 != key and isinstance(v, str) and (REPO / v).is_file()]
+            if len(files) != 1:
+                out.append((here, val, None, f"ambiguous: {len(files)} sibling files"))
+                continue
+            target = REPO / files[0]
         elif (REPO / key).is_file():
             target = REPO / key
         if target is None:
