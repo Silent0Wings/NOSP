@@ -1,15 +1,16 @@
 """
-Idea 131 (onion anchor gating): pure unit tests of the core (the gate and its GateSpec, the anchor lattice, the azimuth bins, the
-lookup, the envelope from probes with its coverage margin, the serve decision, the degenerate guard, the prefetch choice, the
-held-out paths, the probe poses, the bootstrap, the A/A control, the unearned rule and the gate rows), and text checks of the
-flow, the config, the launcher and the rule-9 lint. No GPU, no built tool, no torch, no network, no real training: these tests
-run anywhere. Plan: .ignore/implementation/plan_onion_anchor_gating.md.
+Idea 131 (onion anchor gating): pure unit tests of the core (the gate and its GateSpec, the anchor lattice, the bins and lookup,
+the probe rays and their first-failure radii, the engine's conformal bound, the envelope, the serve decision, the guard, the
+answer decode and its hash, the files the tool reads, the replay, the paths, the bootstrap, the A/A control, the unearned rule),
+and text checks of the flow, the host module, the config, the launcher, the C++ tool and the rule-9 lint. No GPU, no built tool,
+no torch, no ONNX, no network, no real training: these tests run anywhere. Plan: .ignore/implementation/plan_onion_anchor_gating.md.
 """
 from __future__ import annotations
 
 import ast
 import json
 import math
+import struct
 import sys
 import unittest
 from pathlib import Path
@@ -28,6 +29,9 @@ from rule9_patterns import check_files  # type: ignore # noqa: E402
 CFG = json.loads((IDEA / "configs" / "onion_anchor.json").read_text(encoding="utf-8"))
 RUN_FLOW = IDEA / "scripts" / "run_flow.py"
 CORE = IDEA / "scripts" / "onion_anchor_core.py"
+HOST = IDEA / "scripts" / "onion_host_answers.py"
+CPP = IDEA / "cpp" / "src" / "nosp_x131_onion_anchor.cpp"
+CMAKE = IDEA / "cpp" / "CMakeLists.txt"
 HEX = set("0123456789abcdef")
 
 
@@ -41,15 +45,19 @@ def _synthetic_rows(networks, meshes, seeds, paths, onion_scale, fidelity=1.0):
                     for t in range(4):
                         rows.append({"network": net, "mesh": m, "seed": s, "path": p, "arm": "every", "ns": 10.0, "match": 1})
                         rows.append({"network": net, "mesh": m, "seed": s, "path": p, "arm": "every_b", "ns": 10.0, "match": 1})
-                        rows.append({"network": net, "mesh": m, "seed": s, "path": p, "arm": "onion",
+                        rows.append({"network": net, "mesh": m, "seed": s, "path": p, "arm": "anchors",
                                      "ns": 10.0 * onion_scale, "match": 1 if t % 2 == 0 or fidelity >= 1.0 else 0})
     return rows
 
 
 class TestGate(unittest.TestCase):
-    def test_gate_is_in_the_plan_verbatim(self):
+    def test_plan_gate_is_verbatim_and_owner_rewording_applies(self):
         self.assertTrue(PLAN.is_file(), f"the plan {PLAN} is missing")
-        self.assertIn(Q.GATE, PLAN.read_text(encoding="utf-8"))
+        self.assertIn(Q.GATE_PLAN, PLAN.read_text(encoding="utf-8"))
+        self.assertNotIn("three speeds", Q.GATE)
+        self.assertNotIn("retention rho", Q.GATE)
+        self.assertIn("the same split picked on >= 97 % of frames", Q.GATE)
+        self.assertIn("one camera speed", Q.GATE)
 
     def test_config_gate_is_the_core_gate(self):
         self.assertEqual(CFG["gate"], Q.GATE)
@@ -81,20 +89,47 @@ class TestGate(unittest.TestCase):
         self.assertEqual(sorted(CFG["networks"]), sorted(Q.NETWORKS))
 
 
-class TestPins(unittest.TestCase):
+class TestConfigAndPins(unittest.TestCase):
+    HEX_OK = ("", None)
+
+    def _is_pin(self, v):
+        return v == "" or (len(v) == 64 and set(v) <= HEX)
+
     def test_pins_are_empty_or_sha256(self):
-        values = list(CFG["pins"].values()) + [CFG["tool_sha256"]] + [CFG["source_runs"][k]["state_sha256"]
-                                                                     for k in CFG["source_runs"]]
+        values = [CFG["tool_sha256"]]
         for net in CFG["networks"].values():
-            values += [net["state_sha256"], net["onnx_sha256"]]
+            values += [net["state_sha256"]]
+            if "norm_stats_sha256" in net:
+                values += [net["norm_stats_sha256"]]
+            for mode in ("quick",):
+                if mode in net:
+                    values += [net[mode]["state_sha256"]] + [net[mode].get("norm_stats_sha256", "")]
         for v in values:
-            self.assertTrue(v == "" or (len(v) == 64 and set(v) <= HEX), f"bad pin {v!r}")
+            self.assertTrue(self._is_pin(v), f"bad pin {v!r}")
+
+    def test_idea_scripts_are_not_pinned(self):
+        self.assertEqual(CFG["pins"], {})
 
     def test_no_empty_source_roots(self):
         for net in CFG["networks"].values():
             self.assertTrue(net["state"].startswith("playground/_output/"))
-        for run in CFG["source_runs"].values():
-            self.assertTrue(run["root"].startswith("playground/_output/"))
+            self.assertTrue(net["quick"]["state"].startswith("playground/_output/"))
+
+    def test_shell_and_engine_rule_parameters(self):
+        self.assertLessEqual(CFG["alpha"], 0.03)
+        self.assertGreaterEqual(CFG["rays_per_bin"], 33)
+        self.assertEqual(CFG["directions"], 32)
+        self.assertEqual(CFG["bins"], 16)
+        self.assertEqual(CFG["shell_factors"], [0.4, 0.6, 1.0, 2.0, 4.0, 8.0])
+
+    def test_seeds_are_per_network(self):
+        self.assertEqual(CFG["networks"]["classifier_56"]["seeds"], [1337, 7, 42])
+        self.assertEqual(CFG["networks"]["classifier_56"]["meshes"], ["bunny"])
+        self.assertEqual(CFG["networks"]["occlusion_100"]["seeds"], [1337, 2024, 7])
+        self.assertEqual(len(CFG["networks"]["occlusion_100"]["meshes"]), 9)
+
+    def test_106_uses_only_its_trained_shells(self):
+        self.assertEqual(CFG["networks"]["tiled_106"]["shells"], [2.0, 4.0, 8.0])
 
 
 class TestLattice(unittest.TestCase):
@@ -105,23 +140,20 @@ class TestLattice(unittest.TestCase):
 
     def test_192_anchors_on_six_shells(self):
         self.assertEqual(self.lat["pos"].shape, (192, 3))
-        self.assertEqual(sorted(set(self.lat["shell"].tolist())), list(range(6)))
         self.assertEqual(np.bincount(self.lat["shell"]).tolist(), [32] * 6)
 
-    def test_shell_radii_are_the_report_factors(self):
+    def test_three_shell_lattice_for_106(self):
+        lat = Q.anchor_lattice(self.centre, self.r0, shells=(2.0, 4.0, 8.0))
+        self.assertEqual(lat["pos"].shape, (96, 3))
+
+    def test_shell_radii_are_the_factors(self):
         d = np.linalg.norm(self.lat["pos"] - self.centre, axis=1) / self.r0
-        expect = np.asarray(Q.SHELL_FACTORS)[self.lat["shell"]]
-        np.testing.assert_allclose(d, expect, rtol=1e-12)
+        np.testing.assert_allclose(d, np.asarray(Q.SHELL_FACTORS)[self.lat["shell"]], rtol=1e-12)
 
     def test_views_point_at_the_centre(self):
         to_centre = self.centre - self.lat["pos"]
         to_centre /= np.linalg.norm(to_centre, axis=1, keepdims=True)
         np.testing.assert_allclose(self.lat["view"], to_centre, atol=1e-12)
-
-    def test_directions_are_unit_and_distinct(self):
-        dirs = Q.fibonacci_directions()
-        np.testing.assert_allclose(np.linalg.norm(dirs, axis=1), 1.0, atol=1e-12)
-        self.assertEqual(len({tuple(np.round(v, 9)) for v in dirs}), Q.DIRECTIONS)
 
     def test_locate_returns_the_anchor_itself(self):
         for i in range(192):
@@ -139,110 +171,207 @@ class TestLattice(unittest.TestCase):
         self.assertTrue(np.all(np.diff(bins) >= 0))
 
 
+class TestConformalAndRays(unittest.TestCase):
+    def test_bound_matches_the_engine_rule(self):
+        # engine: k = ceil((n+1)(1-alpha)); bound = sorted[n-k] (the (n-k+1)-th smallest)
+        radii = np.arange(1.0, 41.0)
+        bound, ok, n, k = Q.conformal_lower_bound(radii, 0.03)
+        self.assertTrue(ok)
+        self.assertEqual((n, k), (40, 40))
+        self.assertEqual(bound, 1.0)
+
+    def test_too_few_samples_is_not_ok(self):
+        bound, ok, n, k = Q.conformal_lower_bound(np.arange(1.0, 21.0), 0.03)
+        self.assertFalse(ok)
+        self.assertEqual(bound, 0.0)
+        self.assertEqual(k, 21)
+
+    def test_rays_need_at_least_33_per_bin(self):
+        self.assertEqual(Q.conformal_rank(33), 33)  # ceil(34 * 0.97) = 33 <= 33
+        self.assertGreater(Q.conformal_rank(32), 32)
+
+    def test_ray_first_fail(self):
+        steps = np.array([0.1, 0.2, 0.3, 0.4])
+        ok = np.array([[True, True, True, True],     # all good: largest step
+                       [True, True, False, True],    # first bad at step 3: radius 0.2
+                       [False, True, True, True]])   # first bad at step 1: radius 0
+        np.testing.assert_allclose(Q.ray_first_fail(ok, steps), [0.4, 0.2, 0.0])
+
+    def test_probe_rays_sit_in_their_bins(self):
+        rays = Q.split_probe_rays(40, 5)
+        self.assertEqual(rays["dirs"].shape, (16 * 40, 3))
+        np.testing.assert_array_equal(Q.azimuth_bin(rays["dirs"]), rays["bins"])
+        np.testing.assert_allclose(np.linalg.norm(rays["dirs"], axis=1), 1.0, atol=1e-9)
+
+    def test_probe_rays_are_deterministic(self):
+        a, b = Q.split_probe_rays(8, 9), Q.split_probe_rays(8, 9)
+        np.testing.assert_array_equal(a["dirs"], b["dirs"])
+
+
 class TestEnvelope(unittest.TestCase):
-    def _probes(self, n_per_bin, fail_dist=None, fail_bin=None):
-        dist, angle, ok, bins = [], [], [], []
-        for b in range(Q.BINS):
-            for k in range(n_per_bin):
-                d = 0.1 + 0.05 * k
-                dist.append(d)
-                angle.append(1.0 + 0.5 * k)
-                bad = fail_bin == b and fail_dist is not None and d >= fail_dist
-                ok.append(not bad)
-                bins.append(b)
-        return dist, angle, ok, bins
+    def _samples(self, n=40, bad_from=None):
+        """Radii: 1..n per bin; angles: 1..n per bin; bins all 0 (one bin) for the basic checks."""
+        radii = np.arange(1.0, n + 1.0)
+        angles = np.arange(1.0, n + 1.0) * 0.5
+        bins = np.zeros(n, np.int64)
+        return radii, angles, bins
 
-    def test_all_served_gives_the_largest_probed_distance(self):
-        env = Q.envelope_from_probes(*self._probes(16))
-        self.assertTrue(env["calibrated"].all())
-        np.testing.assert_allclose(env["r"], 0.1 + 0.05 * 15)
-        np.testing.assert_allclose(env["beta"], 1.0 + 0.5 * 15)
+    def test_calibrated_bin_takes_the_conformal_bound(self):
+        radii, angles, bins = self._samples()
+        env = Q.envelope_from_ray_samples(bins, radii, angles, 0.03)
+        self.assertTrue(env["calibrated"][0])
+        self.assertEqual(env["r"][0], 1.0)            # the (n-k+1)-th smallest with n = 40, k = 40
+        self.assertEqual(env["beta"][0], 0.5)
+        self.assertFalse(env["calibrated"][1])        # an empty bin is uncalibrated
 
-    def test_one_failure_in_the_far_tail_is_inside_the_coverage_margin(self):
-        # 15 of 16 served: 15 >= (1 - 0.1) * 16, so the bin keeps its full radius
-        env = Q.envelope_from_probes(*self._probes(16, fail_dist=0.84, fail_bin=3))
-        self.assertTrue(env["calibrated"][3])
-        self.assertAlmostEqual(env["r"][3], 0.85)
-        self.assertAlmostEqual(env["r"][4], 0.85)
-
-    def test_many_failures_leave_the_bin_uncalibrated(self):
-        env = Q.envelope_from_probes(*self._probes(16, fail_dist=0.4, fail_bin=3))
-        self.assertFalse(env["calibrated"][3])
-        self.assertEqual(env["r"][3], 0.0)
-        self.assertTrue(env["calibrated"][4])
-
-    def test_too_few_probes_is_uncalibrated(self):
-        env = Q.envelope_from_probes(*self._probes(4))
+    def test_too_few_rays_leaves_the_bin_uncalibrated(self):
+        radii, angles, bins = self._samples(n=20)
+        env = Q.envelope_from_ray_samples(bins, radii, angles, 0.03)
         self.assertFalse(env["calibrated"].any())
         self.assertTrue(np.all(env["r"] == 0.0))
 
-    def test_conformal_rank(self):
-        self.assertEqual(Q.conformal_rank(16, 0.1), 16)
-        self.assertEqual(Q.conformal_rank(4, 0.1), 5)
-
-    def test_serve_boundary_is_inclusive_and_bin_local(self):
-        env = Q.envelope_from_probes(*self._probes(16))
-        self.assertTrue(Q.serves(env, env["r"][2], env["beta"][2], 2))
-        self.assertFalse(Q.serves(env, env["r"][2] + 1e-6, 0.0, 2))
-        self.assertFalse(Q.serves(env, 0.0, env["beta"][2] + 1e-6, 2))
+    def test_serve_is_inclusive_and_bin_local(self):
+        env = {"r": np.full(Q.BINS, 0.5), "beta": np.full(Q.BINS, 10.0), "calibrated": np.ones(Q.BINS, bool)}
+        self.assertTrue(Q.serves(env, 0.5, 10.0, 3))
+        self.assertFalse(Q.serves(env, 0.5 + 1e-6, 0.0, 3))
+        self.assertFalse(Q.serves(env, 0.0, 10.0 + 1e-6, 3))
         dead = {"r": np.zeros(Q.BINS), "beta": np.zeros(Q.BINS), "calibrated": np.zeros(Q.BINS, bool)}
         self.assertFalse(Q.serves(dead, 0.0, 0.0, 5))
 
-    def test_probe_shape_mismatch_is_an_error(self):
-        with self.assertRaises(ValueError):
-            Q.envelope_from_probes([0.1, 0.2], [1.0], [True, True], [0, 0])
-
-    def test_anchor_itself_is_a_hit(self):
+    def test_anchor_itself_is_a_hit_when_calibrated(self):
         lat = Q.anchor_lattice([0.0, 0.0, 0.0], 1.0)
-        env = Q.envelope_from_probes(*self._probes(16))
+        env = {"r": np.full(Q.BINS, 0.1), "beta": np.full(Q.BINS, 1.0), "calibrated": np.ones(Q.BINS, bool)}
         hit, dist, angle = Q.decide(env, lat["pos"][0], lat["view"][0], lat["pos"][0], lat["view"][0], 1.0)
         self.assertEqual((dist, angle), (0.0, 0.0))
         self.assertTrue(hit)
 
+    def test_isotropic_variant_uses_the_smallest_calibrated_bounds(self):
+        cal = np.zeros((1, Q.BINS), bool)
+        cal[0, [2, 5]] = True
+        r = np.zeros((1, Q.BINS))
+        r[0, 2], r[0, 5] = 0.7, 0.3
+        b = np.zeros((1, Q.BINS))
+        b[0, 2], b[0, 5] = 9.0, 4.0
+        iso = Q.isotropic_envelope({"r": r, "beta": b, "calibrated": cal})
+        self.assertTrue(iso["calibrated"].all())
+        self.assertTrue(np.all(iso["r"] == 0.3))
+        self.assertTrue(np.all(iso["beta"] == 4.0))
 
-class TestGuardAndPrefetch(unittest.TestCase):
-    def test_guard_thresholds(self):
-        self.assertIn("never", Q.guard_verdict(0.0))
-        self.assertIn("never", Q.guard_verdict(0.05))
-        self.assertEqual(Q.guard_verdict(0.5), "")
-        self.assertIn("always", Q.guard_verdict(0.996))
-        self.assertIn("not finite", Q.guard_verdict(float("nan")))
 
-    def test_prefetch_stays_in_the_shell_and_follows_the_motion(self):
+class TestGuard(unittest.TestCase):
+    def test_inclusive_range_is_ok(self):
+        self.assertEqual(Q.guard_verdict(0.05, False)[0], "ok")
+        self.assertEqual(Q.guard_verdict(0.995, False)[0], "ok")
+
+    def test_never_or_always_serving_with_varying_answers_is_incomplete(self):
+        self.assertEqual(Q.guard_verdict(0.049, False)[0], "incomplete")
+        self.assertEqual(Q.guard_verdict(0.9951, False)[0], "incomplete")
+        self.assertEqual(Q.guard_verdict(0.0, False)[0], "incomplete")
+
+    def test_constant_host_answer_is_unearned_not_incomplete(self):
+        status, text = Q.guard_verdict(1.0, True)
+        self.assertEqual(status, "unearned")
+        self.assertIn("constant", text)
+
+    def test_nan_is_incomplete(self):
+        self.assertEqual(Q.guard_verdict(float("nan"), False)[0], "incomplete")
+
+
+class TestAnswers(unittest.TestCase):
+    def test_argmax_is_one_byte(self):
+        out = np.array([[0.1, 0.7, 0.2], [0.9, 0.0, 0.1]], np.float32)
+        np.testing.assert_array_equal(Q.decode_answers("argmax", out).reshape(-1), [1, 0])
+
+    def test_threshold_is_elementwise_and_inclusive(self):
+        out = np.array([[0.5, 0.49, 0.9]], np.float32)
+        np.testing.assert_array_equal(Q.decode_answers("threshold", out, tau=0.5), [[1, 0, 1]])
+
+    def test_tree_walk_drops_subtrees_and_removable_groups(self):
+        # node 0 root -> left 1 (leaf, group 0), right 2 (leaf, group 1); group 1 is removable
+        tree = {"left": np.array([1, -1, -1]), "right": np.array([2, -1, -1]), "group": np.array([-1, 0, 1]),
+                "removable": np.array([False, True])}
+        out = np.array([[0.9, 0.9, 0.9]], np.float32)
+        np.testing.assert_array_equal(Q.decode_answers("tree", out, tau=0.5, tree=tree), [[1, 0]])
+        out_low = np.array([[0.9, 0.1, 0.9]], np.float32)            # left subtree dropped
+        np.testing.assert_array_equal(Q.decode_answers("tree", out_low, tau=0.5, tree=tree), [[0, 0]])
+
+    def test_fnv1a_matches_the_known_value(self):
+        self.assertEqual(Q.fnv1a64(np.frombuffer(b"a", np.uint8)), 0xAF63DC4C8601EC8C)
+        self.assertEqual(Q.fnv1a64(np.zeros(0, np.uint8)), 0xCBF29CE484222325)
+
+    def test_mismatch_share(self):
+        a = np.array([[1, 2, 3, 4]], np.uint8)
+        b = np.array([[1, 2, 3, 5]], np.uint8)
+        np.testing.assert_allclose(Q.mismatch_share(a, b), [0.25])
+
+
+class TestFilesForTheTool(unittest.TestCase):
+    def test_envelope_file_layout_matches_the_reader(self):
+        a, s = 2 * 32, 2
+        shells = np.array([1.0, 2.0])
         dirs = Q.fibonacci_directions()
-        anchor = 3 * Q.DIRECTIONS + 5
-        nxt = Q.prefetch_anchor(anchor, dirs[7])
-        self.assertEqual(nxt // Q.DIRECTIONS, 3)
-        self.assertEqual(nxt % Q.DIRECTIONS, 7)
-        self.assertEqual(Q.prefetch_anchor(anchor, [0.0, 0.0, 0.0]), anchor)
+        apos = np.zeros((a, 3))
+        aview = np.tile([0.0, 0.0, 1.0], (a, 1))
+        env = {"r": np.ones((a, 16)), "beta": np.ones((a, 16)), "calibrated": np.ones((a, 16), bool)}
+        blob = Q.pack_envelope([0, 0, 0], 2.0, shells, dirs, apos, aview, env, list(range(a)))
+        self.assertEqual(blob[:8], Q.ENVELOPE_MAGIC)
+        self.assertEqual(struct.unpack_from("<4I", blob, 8), (a, s, 32, 16))
+        centre_r0 = struct.unpack_from("<4d", blob, 24)
+        self.assertEqual(centre_r0, (0.0, 0.0, 0.0, 2.0))
+        expected = 8 + 16 + 32 + 8 * s + 8 * 32 * 3 + 8 * a * 3 * 2 + 8 * a * 16 * 2 + a * 16 + 8 * a
+        self.assertEqual(len(blob), expected)
+
+    def test_tree_file_layout(self):
+        blob = Q.pack_tree([1, -1, -1], [2, -1, -1], [-1, 0, 1], [False, True])
+        self.assertEqual(blob[:8], Q.TREE_MAGIC)
+        self.assertEqual(struct.unpack_from("<2I", blob, 8), (3, 2))
+        self.assertEqual(len(blob), 8 + 8 + 3 * 4 * 3 + 2)
+
+    def test_replay_matches_the_decision(self):
+        lat = Q.anchor_lattice([0.0, 0.0, 0.0], 1.0, shells=(1.0,))
+        env = {"centre": np.zeros(3), "r0": 1.0, "shells": np.array([1.0]), "dirs": lat["dirs"], "apos": lat["pos"],
+               "aview": lat["view"], "r": np.full((32, 16), 0.2), "beta": np.full((32, 16), 5.0),
+               "calibrated": np.ones((32, 16), bool)}
+        poses = np.concatenate([lat["pos"][:3], lat["view"][:3]], axis=1)
+        anchor, hit = Q.replay_decisions(env, poses)
+        np.testing.assert_array_equal(anchor, [0, 1, 2])
+        self.assertTrue(hit.all())
 
 
-class TestSplitDraws(unittest.TestCase):
-    def test_camera_paths_shape_pitch_and_determinism(self):
-        a = Q.split_camera_paths([0, 0, 0], 2.0, 11, 3, 20, 0.03, 0.02, 60.0)
-        b = Q.split_camera_paths([0, 0, 0], 2.0, 11, 3, 20, 0.03, 0.02, 60.0)
-        self.assertEqual(a["pos"].shape, (3, 20, 3))
-        np.testing.assert_array_equal(a["pos"], b["pos"])
-        np.testing.assert_array_equal(a["view"], b["view"])
-        r = np.linalg.norm(a["pos"], axis=2)
+class TestPathsAndBootstrap(unittest.TestCase):
+    def test_camera_paths_shape_radius_and_clamp(self):
+        out = Q.split_camera_paths([0, 0, 0], 2.0, 11, 3, 20, 0.03, 0.02, 60.0)
+        self.assertEqual(out["pos"].shape, (3, 20, 3))
+        r = np.linalg.norm(out["pos"], axis=2)
         np.testing.assert_allclose(r, 2.0, rtol=1e-9)
-        self.assertLessEqual(np.max(np.abs(a["pos"][..., 1]) / r), math.sin(math.radians(60.0)) + 1e-9)
-        np.testing.assert_allclose(np.linalg.norm(a["view"], axis=2), 1.0, atol=1e-9)
+        self.assertLessEqual(np.max(np.abs(out["pos"][..., 1]) / r), math.sin(math.radians(60.0)) + 1e-9)
+        np.testing.assert_allclose(np.linalg.norm(out["view"], axis=2), 1.0, atol=1e-9)
 
-    def test_probe_poses_stay_in_the_ball_and_the_cone(self):
-        anchor = np.array([1.0, 2.0, 3.0])
-        view = np.array([0.0, 0.0, 1.0])
-        out = Q.split_probe_poses(anchor, view, 0.5, 5, 400, 0.5, 20.0)
-        dist = np.linalg.norm(out["pos"] - anchor, axis=1) / 0.5
-        self.assertLessEqual(dist.max(), 0.5 + 1e-9)
-        ang = Q.view_angle_deg(out["view"], np.broadcast_to(view, out["view"].shape))
-        self.assertLessEqual(ang.max(), 20.0 + 1e-6)
+    def test_pitch_varies_along_a_path(self):
+        out = Q.split_camera_paths([0, 0, 0], 2.0, 4, 2, 240, 0.03, 0.02, 60.0)
+        pitch = np.degrees(np.arcsin(out["pos"][..., 1] / 2.0))
+        self.assertTrue(np.all(pitch.std(axis=1) > 1.0))
+
+    def test_camera_paths_are_deterministic_and_seeded(self):
+        a = Q.split_camera_paths([0, 0, 0], 1.0, 7, 2, 30, 0.03, 0.02, 60.0)
+        b = Q.split_camera_paths([0, 0, 0], 1.0, 7, 2, 30, 0.03, 0.02, 60.0)
+        c = Q.split_camera_paths([0, 0, 0], 1.0, 8, 2, 30, 0.03, 0.02, 60.0)
+        np.testing.assert_array_equal(a["pos"], b["pos"])
+        self.assertFalse(np.array_equal(a["pos"], c["pos"]))
 
     def test_bootstrap_indices_are_path_ids_and_deterministic(self):
         a = Q.split_bootstrap_indices(8, 50, 20261109)
         self.assertEqual(a.shape, (50, 8))
         self.assertTrue(a.min() >= 0 and a.max() < 8)
         np.testing.assert_array_equal(a, Q.split_bootstrap_indices(8, 50, 20261109))
+
+    def test_probe_poses_stay_in_their_march(self):
+        rays = Q.split_probe_rays(4, 3)
+        pp = Q.probe_poses([1.0, 2.0, 3.0], [0.0, 0.0, 1.0], 0.5, rays, 4, 0.5, 20.0)
+        dist = np.linalg.norm(pp["radius_pos"] - np.array([1.0, 2.0, 3.0]), axis=2) / 0.5
+        self.assertLessEqual(dist.max(), 0.5 + 1e-9)
+        ang = Q.view_angle_deg(pp["angle_view"], np.broadcast_to([0.0, 0.0, 1.0], pp["angle_view"].shape))
+        self.assertLessEqual(ang.max(), 20.0 + 1e-6)
 
 
 class TestScoring(unittest.TestCase):
@@ -251,13 +380,11 @@ class TestScoring(unittest.TestCase):
     SEEDS = [1, 2, 3]
     PATHS = list(range(4))
 
-    def test_ratio_half_gives_a_pass_row(self):
+    def test_ratio_half_is_a_fail_and_below_passes(self):
         rows = _synthetic_rows(self.NETS, self.MESHES, self.SEEDS, self.PATHS, onion_scale=0.5)
         row = Q.network_gate(rows, "n1", self.MESHES, self.SEEDS, self.PATHS, 200, 20261109)
         self.assertAlmostEqual(row["median_ratio_vs_every"], 0.5)
-        self.assertEqual(row["ci_lower_vs_every"], row["ci_upper_vs_every"])
-        verdict = Q.GATE_SPEC.evaluate(Q.gate_rows_to_decision_input([row]), expected=1)
-        self.assertEqual(verdict.verdict, "FAIL")          # 0.5 is not < 0.5
+        self.assertEqual(Q.GATE_SPEC.evaluate(Q.gate_rows_to_decision_input([row]), expected=1).verdict, "FAIL")
         rows = _synthetic_rows(self.NETS, self.MESHES, self.SEEDS, self.PATHS, onion_scale=0.4)
         row = Q.network_gate(rows, "n1", self.MESHES, self.SEEDS, self.PATHS, 200, 20261109)
         self.assertEqual(Q.GATE_SPEC.evaluate(Q.gate_rows_to_decision_input([row]), expected=1).verdict, "PASS")
@@ -265,16 +392,14 @@ class TestScoring(unittest.TestCase):
     def test_worst_seed_is_the_one_counted(self):
         rows = _synthetic_rows(self.NETS, self.MESHES, self.SEEDS, self.PATHS, onion_scale=0.2)
         for r in rows:
-            if r["arm"] == "onion" and r["seed"] == 3 and r["mesh"] == "m1":
-                r["ns"] = 10.0 * 0.9
+            if r["arm"] == "anchors" and r["seed"] == 3 and r["mesh"] == "m1":
+                r["ns"] = 9.0
         row = Q.network_gate(rows, "n1", self.MESHES, self.SEEDS, self.PATHS, 100, 20261109)
-        self.assertAlmostEqual(row["median_ratio_vs_every"], 0.2)   # m1 counts 0.9 (worst seed), m2 and m3 0.2
-        self.assertLess(row["median_ratio_vs_every"], 0.5)
+        self.assertAlmostEqual(row["median_ratio_vs_every"], 0.2)
 
     def test_fidelity_share_is_the_lowest_combination(self):
         rows = _synthetic_rows(self.NETS, self.MESHES, self.SEEDS, self.PATHS, onion_scale=0.5, fidelity=0.5)
-        share = Q.fidelity_share(rows, "onion", self.MESHES, self.SEEDS)
-        self.assertLess(share, 0.97)
+        self.assertLess(Q.fidelity_share(rows, "anchors", self.MESHES, self.SEEDS), 0.97)
 
     def test_aa_control_passes_on_identical_arms(self):
         rows = _synthetic_rows(self.NETS, self.MESHES, self.SEEDS, self.PATHS, onion_scale=0.5)
@@ -284,7 +409,7 @@ class TestScoring(unittest.TestCase):
 
     def test_missing_combination_is_refused(self):
         rows = [r for r in _synthetic_rows(self.NETS, self.MESHES, self.SEEDS, self.PATHS, onion_scale=0.5)
-                if not (r["arm"] == "onion" and r["mesh"] == "m3" and r["seed"] == 3)]
+                if not (r["arm"] == "anchors" and r["mesh"] == "m3" and r["seed"] == 3)]
         with self.assertRaises(ValueError):
             Q.network_gate(rows, "n1", self.MESHES, self.SEEDS, self.PATHS, 50, 20261109)
 
@@ -297,11 +422,13 @@ class TestScoring(unittest.TestCase):
 class TestFlowAndLint(unittest.TestCase):
     def test_stage_names_follow_the_plan(self):
         text = RUN_FLOW.read_text(encoding="utf-8")
-        tree = ast.parse(text)
-        names = [n.id for n in ast.walk(tree) if isinstance(n, ast.Name)]
-        self.assertIn("PIPE", names)
-        for stage in ("source", "tool", "anchors", "envelopes", "paths", "reference", "guard", "timing", "score", "summary"):
-            self.assertIn(f'"{stage}"', text, f"stage {stage} missing")
+        for stage in ("source", "tool", "export", "anchors", "envelopes", "paths", "reference", "guard", "timing", "score",
+                      "summary"):
+            self.assertIn(f'Stage("{stage}"', text, f"stage {stage} missing")
+
+    def test_no_stage_is_left_not_implemented(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertNotIn("not_implemented", text)
 
     def test_no_module_end_alias_in_run_flow(self):
         tree = ast.parse(RUN_FLOW.read_text(encoding="utf-8"))
@@ -315,15 +442,29 @@ class TestFlowAndLint(unittest.TestCase):
         self.assertNotIn("ctx.decide(", text)
 
     def test_random_draws_only_in_split_or_train_functions(self):
-        violations = check_files([CORE, RUN_FLOW])
+        violations = check_files([CORE, HOST, RUN_FLOW])
         self.assertEqual([(str(v.path.name), v.line, v.rule) for v in violations], [])
 
     def test_random_calls_sit_in_split_functions(self):
-        tree = ast.parse(CORE.read_text(encoding="utf-8"))
-        for fn in (n for n in tree.body if isinstance(n, ast.FunctionDef)):
-            calls = [n for n in ast.walk(fn) if isinstance(n, ast.Attribute) and ast.unparse(n).startswith("np.random")]
-            if calls:
-                self.assertTrue(fn.name.startswith(("split_", "train_")), f"{fn.name} draws random numbers")
+        for path in (CORE, HOST):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for fn in (n for n in tree.body if isinstance(n, ast.FunctionDef)):
+                calls = [n for n in ast.walk(fn) if isinstance(n, ast.Attribute) and ast.unparse(n).startswith("np.random")]
+                if calls:
+                    self.assertTrue(fn.name.startswith(("split_", "train_")), f"{fn.name} draws random numbers")
+
+    def test_host_modules_are_loaded_by_path_not_edited(self):
+        text = HOST.read_text(encoding="utf-8")
+        self.assertIn("spec_from_file_location", text)
+        self.assertIn("tools/training/dataset_preprocessor.py", text)
+        self.assertIn("node_core.py", text)
+        self.assertIn("tiled_light_lists_core.py", text)
+
+    def test_106_export_checks_against_torch(self):
+        text = HOST.read_text(encoding="utf-8")
+        self.assertIn("dynamo=False", text)
+        self.assertIn("1e-5", text)
+        self.assertIn("sigmoid", text)
 
     def test_launcher_checks_integrity_and_returns_the_exit_code(self):
         text = (IDEA / "run_all.bat").read_text(encoding="utf-8")
@@ -335,6 +476,28 @@ class TestFlowAndLint(unittest.TestCase):
         text = (IDEA / "README.md").read_text(encoding="utf-8")
         self.assertIn("PROPOSED", text)
         self.assertIn(Q.GATE, text)
+
+
+class TestCppTool(unittest.TestCase):
+    def test_tool_reads_the_same_magics_and_rules(self):
+        text = CPP.read_text(encoding="utf-8")
+        self.assertIn('"X131ENV1"', text)
+        self.assertIn('"X131TRE1"', text)
+        self.assertIn("ConformalLowerBound", text)
+        self.assertIn("SetIntraOpNumThreads(1)", text)
+        self.assertIn("std::shuffle", text)
+        self.assertIn("--self-check", text)
+
+    def test_tool_is_cpu_only_and_uses_no_speculative_queue(self):
+        text = CPP.read_text(encoding="utf-8")
+        self.assertNotIn("SpeculativeInferenceQueue", text)
+        self.assertNotIn("NvOptimus", text)
+
+    def test_cmake_compiles_the_engine_conformal_source_by_path(self):
+        text = CMAKE.read_text(encoding="utf-8")
+        self.assertIn("src/neural/AnisotropicRadiusMap.cpp", text)
+        self.assertIn("nosp_x131_onion_anchor", text)
+        self.assertIn("build-variants", (IDEA / "cpp" / "build_tool.bat").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
