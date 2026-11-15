@@ -1,0 +1,175 @@
+{
+  "fingerprint": "c35de317c61c6799",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "quick_pair": {
+            "triangles": 1160,
+            "tier": "quick",
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/quick/07_prepare/quick_pair/groups.csv"
+          }
+        },
+        "order": [
+          "quick_pair"
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
+      "finished_utc": "2026-11-15T20:16:16+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x118/bin/nosp_x118_refit_or_rebuild.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
+      "finished_utc": "2026-11-15T20:16:16+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x118/bin/nosp_x118_refit_or_rebuild.exe",
+          "sha256": "250ce41861549ee5e4f4baca8964ada4557055205323a7693e88637872bb0b76",
+          "stage": "tool"
+        }
+      ]
+    },
+    "tree": {
+      "outputs": {
+        "trees": {
+          "quick_pair": {
+            "npz": "03_tree/quick_pair/tree.npz",
+            "bin": "03_tree/quick_pair/tree.bin",
+            "groups": 29,
+            "nodes": 57,
+            "candidates": 28
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
+      "finished_utc": "2026-11-15T20:16:16+00:00",
+      "binaries": []
+    },
+    "motion": {
+      "outputs": {
+        "motions": {
+          "quick_pair": {
+            "file": "04_motion/quick_pair/motion.bin",
+            "paths": 24,
+            "frames": 32,
+            "groups": 29
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
+      "finished_utc": "2026-11-15T20:16:16+00:00",
+      "binaries": []
+    },
+    "train": {
+      "outputs": {
+        "trained": {
+          "quick_pair": {
+            "seeds": {
+              "1337": {
+                "weights": [
+                  0.9263855280957207,
+                  0.8629601917264015,
+                  -3.0600441895126598,
+                  -0.15163950934338163,
+                  -0.5214460111601147,
+                  0.6785350786251223
+                ],
+                "tau": 0.26663694118267994,
+                "calib_rebuild_share": 0.0498180800447803,
+                "train_good_share": 0.9962797619047619
+              }
+            },
+            "tables": "05_train/quick_pair/tables.npz",
+            "candidates": 28,
+            "growth": {
+              "tau": 3.0,
+              "grid": [
+                1.05,
+                1.1,
+                1.2,
+                1.35,
+                1.5,
+                1.75,
+                2.0,
+                2.5,
+                3.0
+              ],
+              "time_ratio": [
+                1.0881746458669534,
+                1.0532544378698225,
+                1.0263582571274878,
+                1.0090102205486822,
+                1.0017034247803478,
+                0.9925138963600502,
+                0.9868208714362561,
+                0.9825174825174825,
+                0.9819347319347319
+              ],
+              "sah_ratio": [
+                1.0017417223221012,
+                1.0009221484651762,
+                1.0003158756614385,
+                1.0001138487322632,
+                0.9999914214456775,
+                0.9994809164910817,
+                0.9993776609686791,
+                0.9990708015506614,
+                0.9993086553640624
+              ],
+              "eligible": [
+                false,
+                false,
+                false,
+                false,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            }
+          }
+        }
+      },
+      "seconds": 1.8,
+      "metrics": {},
+      "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
+      "finished_utc": "2026-11-15T20:16:18+00:00",
+      "binaries": []
+    },
+    "timing": {
+      "outputs": {
+        "timed": {
+          "quick_pair": {
+            "timing_csv": "06_timing/quick_pair/run_timing.csv",
+            "update_csv": "06_timing/quick_pair/run_update.csv",
+            "gpu": "NVIDIA GeForce RTX 3080 Laptop GPU"
+          }
+        }
+      },
+      "seconds": 0.9,
+      "metrics": {},
+      "code_sha256": "c6a4d0c21e862e666e2da50a0b423e1beb68a0c1ec87746f57fa33d9753bc8e8",
+      "finished_utc": "2026-11-15T20:16:19+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x118/bin/nosp_x118_refit_or_rebuild.exe",
+          "sha256": "250ce41861549ee5e4f4baca8964ada4557055205323a7693e88637872bb0b76",
+          "stage": "timing"
+        }
+      ]
+    }
+  }
+}

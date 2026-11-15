@@ -413,7 +413,7 @@ def timing_stage() -> Stage:
             for csv_path in (timing_csv, update_csv):
                 if not csv_path.is_file():
                     raise fc.StepFailed(f"{m}: the tool wrote no {csv_path.name} (exit {proc.returncode})")
-            arms = len(arm_tokens(weights))
+            arms = len(arm_tokens(weights, growth_tau))
             for csv_path, want in ((timing_csv, len(sp["held"]) * arms),
                                    (update_csv, len(sp["held"]) * int(CFG["frames"]) * arms)):
                 header, rows = read_update_csv(csv_path)
