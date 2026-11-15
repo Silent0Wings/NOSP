@@ -12,9 +12,9 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for each of the three networks (idea 56's classifier on its three meshes, idea 100's network on idea 96's 9 merged meshes, idea 106's network on its 9 meshes), on the held-out views those ideas gated on and on held-out camera paths (8 per mesh, 240 frames), taking each mesh's worst of 3 seeds: the task metric of the bucket arm is within 0.5 % of the every-frame network's (idea 56: traversal cost ratio vs SAH; idea 100: pooled GPU draw time vs exact back-face; idea 106: pooled light-list build time vs the exact build), with the upper end of the 95 % bootstrap CI of (bucket / every-frame network) at most 1.005 (10000 resamples, seed 20261109), while the per-frame decision time (lookup) is at most 10 % of the network's inference time. An A/A control on the timed metric must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE. The bucket count and keying are fixed on training views before the run. Fidelity to the every-frame answer per frame, the share of buckets that store a non-constant answer, the oracle-bucket arm (the best answer per bucket chosen on the test views, reported as headroom only) and memory are reported only.
+> for each of the three networks (idea 56's classifier on its three meshes, idea 100's network on idea 96's 9 merged meshes, idea 106's network on its 9 meshes), on the held-out views those ideas gated on, taking each mesh's worst of 3 seeds: the task metric of the bucket arm is within 0.5 % of the every-frame network's (idea 56: traversal cost ratio vs SAH; idea 100: pooled GPU draw time vs exact back-face; idea 106: pooled light-list build time vs the exact build), with the upper end of the 95 % bootstrap CI of (bucket / every-frame network) at most 1.005 (10000 resamples, seed 20261109), while the per-frame decision time (lookup) is at most 10 % of the network's inference time. An A/A control on the timed metric must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE. The bucket count and keying are fixed on training views before the run. Fidelity to the every-frame answer per frame, the share of buckets that store a non-constant answer, the oracle-bucket arm (the best answer per bucket chosen on the test views, reported as headroom only) and memory are reported only.
 
-Decided by `GateSpec`: **every** `network x mesh`, minimum 1 unit(s).
+Decided by `GateSpec`: **every** `network`, minimum 1 unit(s).
 
 | Criterion | Must be |
 |---|---|
@@ -35,62 +35,106 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: CODED, NOT RUN.** Counted part built; the timed part is not implemented, so a run ends INCOMPLETE (exit 3).
+**Status: CODED, NOT RUN.** Counted part built; the timed part is not built, so a run ends INCOMPLETE (exit 3).
 Gate: PROPOSED [ambigious] [need revision]; the owner confirms it by multiple choice before any run.
 
 - **Plan:** [`.ignore/implementation/plan_bucket_answer_table.md`](../../.ignore/implementation/plan_bucket_answer_table.md)
-- **Backlog:** `bucket-answer-table` in `.ignore/todo/todo.md`
-- **Lineage:** a variant of idea 73 (direction x distance-band table); it builds on ideas 34, 57, 65, 66 and 79, and on ideas 56, 100 and 106 (their networks, reused by recorded outputs only).
+- **Lineage:** a variant of idea 73 (direction x distance-band table); it builds on ideas 34, 57, 65, 66 and 79, and on ideas 56, 100 and 106 (their outputs, reused by path only).
 
 ## Idea
 
-The networks of ideas 56, 100 and 106 answer per view. This idea puts a table in front of them: idea 73's keying (a cube-map
-cell of the view direction x a distance band of the shell, 288 buckets) and one stored answer per bucket. The answer is the
-candidate, among the network's own answers on that bucket's **training** views, with the lowest mean measured cost over them.
-At frame time the camera's bucket is a lookup and its answer is served; no network runs. Held-out views are scored only.
+The networks of ideas 56, 100 and 106 answer per view. A table in front of them keys each view by idea 73's direction cell and
+distance band (288 buckets) and stores one answer per bucket, fitted on that bucket's **training** views only. Held-out views
+are scored only. At frame time the camera's bucket is a lookup and its answer is served; no network runs.
 
-Empty buckets (no training view) take the nearest filled bucket of the same band (idea 73's rule), else the single best
-constant answer.
+Two answer kinds, one per host family:
 
-## Gate (PROPOSED, verbatim from the plan, section 2)
+- **column** (idea 56, a selection): the bucket's answer is one of the network's own candidates, the one with the lowest mean
+  measured cost over the bucket's training views. Scored by counted cost against the every-frame network.
+- **mask** (ideas 100 and 106, keep masks over groups or light pairs): a bucket keeps a group or pair if **any** of its training
+  views keeps it (any-view-keeps; no costs needed). Scored by holes: visible groups or pairs the bucket removed. Its gated ratio is
+  timed, so it is not counted here.
 
-> for each of the three networks (idea 56's classifier on its three meshes, idea 100's network on idea 96's 9 merged meshes, idea 106's network on its 9 meshes), on the held-out views those ideas gated on and on held-out camera paths (8 per mesh, 240 frames), taking each mesh's worst of 3 seeds: the task metric of the bucket arm is within 0.5 % of the every-frame network's (idea 56: traversal cost ratio vs SAH; idea 100: pooled GPU draw time vs exact back-face; idea 106: pooled light-list build time vs the exact build), with the upper end of the 95 % bootstrap CI of (bucket / every-frame network) at most 1.005 (10000 resamples, seed 20261109), while the per-frame decision time (lookup) is at most 10 % of the network's inference time. An A/A control on the timed metric must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE. The bucket count and keying are fixed on training views before the run. Fidelity to the every-frame answer per frame, the share of buckets that store a non-constant answer, the oracle-bucket arm (the best answer per bucket chosen on the test views, reported as headroom only) and memory are reported only.
+Empty buckets (no training view) take the nearest filled bucket of the same band (idea 73's rule), else the constant answer
+(the best single column, or the any-view mask over every training view).
 
-The decision: `GateSpec` with quantifier `every` over network x mesh units (21 in a full run), criteria
-`ratio_vs_network <= 1.005`, `ci_upper <= 1.005` and `decision_fraction <= 0.10`.
+**Where the held-out views sit.** All gated host views are unseen directions (y > 0.7), so they are served by the nearest-bucket
+fill, not by a bucket trained on their own direction.
+
+## Gate (PROPOSED, the plan's section 2 with one removal)
+
+The gate in `configs/bucket_answer.json` is the plan's section 2 sentence with the held-out camera-path part removed
+(` and on held-out camera paths (8 per mesh, 240 frames)`), by the owner's decision (items 37, 39): the bootstrap resamples whole
+held-out directions. Everything else is verbatim, marked PROPOSED [ambigious] [need revision]:
+
+> for each of the three networks (idea 56's classifier on its three meshes, idea 100's network on idea 96's 9 merged meshes, idea 106's network on its 9 meshes), on the held-out views those ideas gated on, taking each mesh's worst of 3 seeds: the task metric of the bucket arm is within 0.5 % of the every-frame network's (idea 56: traversal cost ratio vs SAH; idea 100: pooled GPU draw time vs exact back-face; idea 106: pooled light-list build time vs the exact build), with the upper end of the 95 % bootstrap CI of (bucket / every-frame network) at most 1.005 (10000 resamples, seed 20261109), while the per-frame decision time (lookup) is at most 10 % of the network's inference time. An A/A control on the timed metric must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE. The bucket count and keying are fixed on training views before the run. Fidelity to the every-frame answer per frame, the share of buckets that store a non-constant answer, the oracle-bucket arm (the best answer per bucket chosen on the test views, reported as headroom only) and memory are reported only.
+
+Decision: `GateSpec` with quantifier `every` over **network** units (3 in a full run, 1 in a quick run). Each row is the
+network's worst mesh, each mesh's worst seed. Criteria: `ratio_vs_network <= 1.005`, `ci_upper <= 1.005`,
+`decision_fraction <= 0.10`. A missing timed value is INCOMPLETE, never a FAIL.
+
+Owner decisions carried in the config (`gate_note`):
+
+- Idea 56 is a selection idea: a constant table is reported, not FAIL. A PASS that the constant arm matches
+  (`ratio_vs_constant >= 1`) is kept and marked unearned.
+- Ideas 100 and 106: a bucket keeps a group or light pair if any training view keeps it; holes are reported.
 
 ## Stages (scripts/run_flow.py, on the pipeline engine)
 
 | Stage | What | State |
 |---|---|---|
-| `source` | pins: this idea's core, idea 73's and idea 65's keying code, the three host `state.json` files | built; pins empty, so INCOMPLETE until filled |
-| `tables` | per network mesh: the per-view cost table (contract in `scripts/bucket_answer_core.py`), checked, copied | built; INCOMPLETE until the host export exists |
+| `source` | pins: idea 73's and idea 65's keying code, the three host `state.json` files (this idea's own core is not pinned) | built; pins empty, so INCOMPLETE until filled |
+| `export` | per network, mesh and seed: the table from the host outputs (`export_idea56`, `export_masks`) | built, unrun; INCOMPLETE until host outputs exist |
+| `tables` | per network, mesh and seed: `<mesh>__seed<S>.npz` read back, checked, copied | built |
 | `keys` | idea 73's cell x band key of every view | built |
-| `fill` | per bucket: answer from training views only; empty buckets filled | built |
-| `guard` | every table must hold two or more distinct answers, else FAIL before scoring (the constant arm would be the result) | built |
-| `measure` | held-out views: bucket / every-frame network with a bootstrap CI; bucket / constant (single global answer); bucket / oracle; fidelity | built (counted cost only) |
-| `timing` | lookup decision time vs the network's inference; the A/A control | NOT IMPLEMENTED (declared) |
-| `summary` | `gate_summary.md` and the GateSpec decision | built; reached only after `timing` exists |
+| `fill` | per bucket: answer from training views only (column: lowest mean cost; mask: any view keeps); empty buckets filled | built |
+| `guard` | a degenerate table (one answer in every bucket) is reported, not FAIL | built |
+| `measure` | held-out views: counted cost (column) or holes plus the host tool's timed ratio (mask); bootstrap over whole held-out directions | built, unrun |
+| `timing` | the lookup tool against the every-frame network, and its A/A twin | built, unrun; INCOMPLETE on missing timing inputs |
+| `summary` | worst seed per mesh, worst mesh per network, GateSpec decision, unearned marks, failure breakdown, A/A and memory | built; INCOMPLETE until timing exists |
 
 Random draws: only in `split_bootstrap_ci` (name starts with `split_`), seeded with 20261109.
 
-## What is not built, and why
+## Table contract (per network, mesh and seed)
 
-- **The cost-table export.** The table needs, per view, the measured cost of every candidate column and the network's answer.
-  No host run writes that file yet. The `tables` stage stops INCOMPLETE until the export of each host's dataset exists.
-- **Timed metrics (ideas 100 and 106) and the A/A control.** The plan runs them through this idea's own timed tool. No
-  `cpp/` tool is written in this pass, so `timing` is declared NOT IMPLEMENTED and the flow ends INCOMPLETE (exit 3).
-- **Seeds.** The plan takes each mesh's worst of 3 seeds; each host unit here is one seed, and the summary says so.
-- **Quick run.** One table (idea 56's first mesh), wiring only, never a verdict.
+Common arrays: `kind` ("column" or "mask"), `view`, `direction` (V,3), `direction_id` (V,, the held-out direction, the bootstrap
+unit), `shell` (V,, 0..5; ideas 100 and 106 map their distances to the same six shells), `split` ("train" or "heldout").
+Column: `network_answer` (V,), `costs` (V,C), finite and >= 0 (a rejected candidate charged SAH). Mask: `keep` (V,G) and
+`visible` (V,G), 0/1.
 
-## Decisions taken where the plan was open
+## What is built (code only, nothing run), and what is still missing
 
-1. Keying: idea 73's `cell_band` mode (288 buckets), fixed in the config before any run.
-2. Empty buckets: nearest same-band bucket, else the constant answer (idea 73's rule).
-3. Bootstrap resamples held-out views (the plan says camera paths; the paths are not in the table contract yet).
-4. A degenerate table ends the flow FAIL at `guard`, not INCOMPLETE: a single answer is the constant arm, which the plan says is the result.
+Built and unrun: `scripts/export_idea56.py` (idea 56's per-seed tables: its cap_holdout split, the charged costs, the classifier
+pick on every view), `scripts/export_masks.py` (ideas 100 and 106: keep masks from the host ONNX walk and MLP at the host tau, the
+viewmask and learned-arm files, and the host tool calls for the timed ratio), and `cpp/` (the lookup tool
+`nosp_x132_bucket_lookup`, with `--self-check`; built by `cpp/build_tool.bat`). The export stage writes the tables, the measure
+stage calls the host tools, and the timing stage calls the lookup tool.
+
+Seeds: ideas 100 and 106 use 1337, 2024, 7 (their configs); idea 56 uses 1337, 7, 42.
+
+Shell rule for idea 106: its three distances 2, 4, 8 x the mesh's unit radius map to distance bands 0, 1, 2 of the table (nearest
+of the three). Idea 100 uses the nearest of the six shell distances of idea 96's inputs. Idea 56 uses its classifier's shell ids.
+
+Still missing (each ends the run INCOMPLETE with its reason):
+
+- **Timing inputs.** The lookup tool needs, per unit, the every-frame network's input features and ONNX file for the held-out
+  views (`<mesh>__seedS__timing.json` in the export folder). No export writes them yet (idea 56: `encode_pose_direction_logdist_rot6d`
+  on the held-out views; idea 100: `camera_features`; idea 106: `tile_features`). Until then the timing stage is INCOMPLETE.
+- **Mask lookup in the tool.** The C++ tool serves column answers only. The mask lookup (a keep row per bucket) is not in it, so
+  the timing stage refuses mask units.
+- **The timed ratio's CI.** For ideas 100 and 106 the measure stage takes one timed ratio per unit from the host tool; its
+  bootstrap CI is not computed, so the summary is INCOMPLETE on it.
+- **Not built or run:** the C++ tool (compile, `--self-check`, ORT names), the host tools (`nosp_x100_node_pruning.exe`,
+  `nosp_x106_tiled_light_lists.exe`), and the export functions against the real host files. Their tool hashes are in `tool_pins`,
+  empty; the main session fills them after the builds.
+- **Quick run.** One table (idea 56, bunny, seed 1337), wiring only, never a verdict.
+
+Tool contract of `nosp_x132_bucket_lookup`: `--onnx --input --features --poses --rows --in-dim --out-dim --decode argmax
+--arm net=every --arm net_b=every_b --arm bucket=table:<keys file> --warmup 5 --repeats 20 --inner 64 --order-seed S --out <prefix>`
+(`--self-check` for a unit check). It writes `<prefix>_frames.csv`, `<prefix>_summary.csv` (median ns per arm) and `<prefix>_phases.csv`.
+The keys file is int32: K, in_key_count (288), then K entries (288 buckets and the constant fallback last).
 
 ## Run
 
-`run_all.bat` (full), `run_all.bat --quick` (smoke), `run_all.bat --list`. Not run in this pass; the tests are the only check
-made: `python -m pytest -q playground/132_bucket_answer_table/tests`.
+`run_all.bat` (full), `run_all.bat --quick` (smoke), `run_all.bat --list`. Not run. The check made is the pure test suite:
+`python -m pytest -q playground/132_bucket_answer_table/tests` (36 tests).

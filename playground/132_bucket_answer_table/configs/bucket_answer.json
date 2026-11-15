@@ -1,29 +1,71 @@
 {
-  "_comment": "Idea 132, fixed before any run (plan_bucket_answer_table.md sections 2 and 3). The gate is the plan's section 2 text, verbatim, PROPOSED [ambigious] [need revision]: the owner confirms it by multiple choice before any run. Pins stay empty until the main session fills them (sha256 of each file, from sha256sum); the tests accept empty or 64-char hex.",
+  "_comment": "Idea 132, fixed before any run (plan_bucket_answer_table.md sections 2 and 3, with the owner's round decisions 37 and 39). The gate is the plan's section 2 text with ONE removal (the held-out camera paths; owner decision: the CI resamples whole held-out directions), PROPOSED [ambigious] [need revision]: the owner confirms it by multiple choice before any run. Pins stay empty until the main session fills them (sha256 of each file); the tests accept empty or 64-char hex.",
   "gate_status": "PROPOSED [ambigious] [need revision]",
-  "gate": "for each of the three networks (idea 56's classifier on its three meshes, idea 100's network on idea 96's 9 merged meshes, idea 106's network on its 9 meshes), on the held-out views those ideas gated on and on held-out camera paths (8 per mesh, 240 frames), taking each mesh's worst of 3 seeds: the task metric of the bucket arm is within 0.5 % of the every-frame network's (idea 56: traversal cost ratio vs SAH; idea 100: pooled GPU draw time vs exact back-face; idea 106: pooled light-list build time vs the exact build), with the upper end of the 95 % bootstrap CI of (bucket / every-frame network) at most 1.005 (10000 resamples, seed 20261109), while the per-frame decision time (lookup) is at most 10 % of the network's inference time. An A/A control on the timed metric must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE. The bucket count and keying are fixed on training views before the run. Fidelity to the every-frame answer per frame, the share of buckets that store a non-constant answer, the oracle-bucket arm (the best answer per bucket chosen on the test views, reported as headroom only) and memory are reported only.",
+  "gate": "for each of the three networks (idea 56's classifier on its three meshes, idea 100's network on idea 96's 9 merged meshes, idea 106's network on its 9 meshes), on the held-out views those ideas gated on, taking each mesh's worst of 3 seeds: the task metric of the bucket arm is within 0.5 % of the every-frame network's (idea 56: traversal cost ratio vs SAH; idea 100: pooled GPU draw time vs exact back-face; idea 106: pooled light-list build time vs the exact build), with the upper end of the 95 % bootstrap CI of (bucket / every-frame network) at most 1.005 (10000 resamples, seed 20261109), while the per-frame decision time (lookup) is at most 10 % of the network's inference time. An A/A control on the timed metric must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE. The bucket count and keying are fixed on training views before the run. Fidelity to the every-frame answer per frame, the share of buckets that store a non-constant answer, the oracle-bucket arm (the best answer per bucket chosen on the test views, reported as headroom only) and memory are reported only.",
+  "gate_note": "Owner decisions (items 37 and 39): the held-out camera-path part (' and on held-out camera paths (8 per mesh, 240 frames)') is removed from the gate; the bootstrap resamples whole held-out directions. Idea 56 is a selection idea: a constant table is reported, not FAIL, and a PASS that the constant arm matches (ratio_vs_constant >= 1) is marked unearned. For ideas 100 and 106 a bucket keeps a group or light pair if ANY of its training views keeps it (holes reported; their gated ratio is timed).",
+  "gate_removed_text": " and on held-out camera paths (8 per mesh, 240 frames)",
   "quantifier_phrase": "for each of the three networks",
+  "unit": "network (each row: the mesh's worst seed, then the network's worst mesh)",
   "criteria": {"ratio_vs_network_max": 1.005, "ci_upper_max": 1.005, "decision_fraction_max": 0.10},
   "bootstrap_resamples": 10000,
   "bootstrap_seed": 20261109,
   "ci_level": 0.95,
   "key_mode": "cell_band",
-  "fill_empty": "nearest",
-  "guard": "every unit's table must hold at least two distinct answers before scoring",
+  "fill_empty": "nearest (idea 73's rule, same band), else the constant",
+  "guard": "a degenerate table (one answer in every bucket) is reported, not FAIL: its constant arm is the table",
+  "seeds_note": "Ideas 100 and 106 use seeds 1337, 2024, 7 (their configs' seeds). Idea 56 uses 1337, 7, 42 (its seeds).",
+  "shell_rules": {
+    "idea56": "idea 56's classifier_core.shell_ids (the six shells of idea 73's keying)",
+    "idea100": "nearest of the six shell distances (idea 96's inputs), midpoint breakpoints",
+    "idea106": "distance / unit radius, nearest of 2, 4, 8 -> bands 0, 1, 2 (owner decision: fixed mapping)"
+  },
   "pins": {
-    "playground/132_bucket_answer_table/scripts/bucket_answer_core.py": "",
     "playground/73_direction_distance_table/scripts/table_core.py": "",
     "playground/65_structure_bucket_table/scripts/table_core.py": "",
     "playground/_output/56_classifier_vs_sah/full/state.json": "",
     "playground/_output/100_occlusion_node_pruning/full/state.json": "",
     "playground/_output/106_tiled_light_lists/full/state.json": ""
   },
+  "tool_pins": {
+    "build-variants/x100/bin/nosp_x100_node_pruning.exe": "",
+    "build-variants/x106/bin/nosp_x106_tiled_light_lists.exe": "",
+    "build-variants/x132/bin/nosp_x132_bucket_lookup.exe": ""
+  },
+  "tiers_core": "playground/95_occlusion_mesh_size_tiers/scripts/size_core.py",
+  "cfg56": {
+    "dataset": "playground/_cache/datasets/bunny_v1080_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+    "state": "playground/_output/56_classifier_vs_sah/full/state.json",
+    "split": "cap_holdout",
+    "models": "playground/_output/56_classifier_vs_sah/full/03_train/cap_holdout/seed<S>/model.onnx",
+    "norm_stats": "playground/_output/56_classifier_vs_sah/full/02_prepare/norm_stats_cap_holdout.json"
+  },
+  "cfg_masks": {
+    "idea100_state": "playground/_output/100_occlusion_node_pruning/full/state.json",
+    "idea100_source96_state": "playground/_output/96_occlusion_size_tiers_all_meshes/full/state.json",
+    "idea100_tool": "build-variants/x100/bin/nosp_x100_node_pruning.exe",
+    "idea106_state": "playground/_output/106_tiled_light_lists/full/state.json",
+    "idea106_tool": "build-variants/x106/bin/nosp_x106_tiled_light_lists.exe",
+    "idea95_state": "playground/_output/95_occlusion_mesh_size_tiers/full/state.json",
+    "image": {"width": 1024, "height": 1024, "tile": 64},
+    "mlp_hidden": [128, 128],
+    "draw100": {"directions": 32, "max_group": 64, "margin": 0.01, "width": 1024, "height": 1024, "draws": 512, "warmup": 5, "repeats": 20, "order_seed": 20261300, "renderer_required": "RTX 3080", "allow_battery": false},
+    "time106": {"warmup": 5, "repeats": 20, "inner": 64, "order_seed": 20261113, "renderer_required": "RTX 3080", "allow_battery": false}
+  },
+  "timing": {
+    "tool": "build-variants/x132/bin/nosp_x132_bucket_lookup.exe",
+    "decode": "argmax",
+    "warmup": 5,
+    "repeats": 20,
+    "inner": 64,
+    "order_seed": 20261132,
+    "aa_ratio_max": 0.0025
+  },
   "cost_tables": {
-    "idea56": {"root": "playground/_output/56_classifier_vs_sah/full/cost_tables", "meshes": 3},
-    "idea100": {"root": "playground/_output/100_occlusion_node_pruning/full/cost_tables", "meshes": 9},
-    "idea106": {"root": "playground/_output/106_tiled_light_lists/full/cost_tables", "meshes": 9}
+    "idea56": {"mesh_source": "names", "mesh_names": ["bunny"], "kind": "column", "seeds": [1337, 7, 42]},
+    "idea100": {"mesh_source": "idea95_group_names", "meshes": 9, "kind": "mask", "seeds": [1337, 2024, 7]},
+    "idea106": {"mesh_source": "idea95_group_names", "meshes": 9, "kind": "mask", "seeds": [1337, 2024, 7]}
   },
   "quick_cost_tables": {
-    "idea56": {"root": "playground/_output/56_classifier_vs_sah/full/cost_tables", "meshes": 1}
+    "idea56": {"mesh_source": "names", "mesh_names": ["bunny"], "kind": "column", "seeds": [1337]}
   }
 }
