@@ -12,10 +12,10 @@ This index covers all 125 ideas. Project overview: [root README](../../README.md
 |---|---|
 | PASS | 26 |
 | FAIL | 69 |
-| INCOMPLETE | 11 |
-| NOT RUN | 19 |
+| INCOMPLETE | 12 |
+| NOT RUN | 18 |
 
-**0 of the 106 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 107 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -194,7 +194,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 11 | [_reflection_probe_choice](../../playground/119_reflection_probe_choice/README.md) | Learned reflection probe choice per region from the camera position. | Not run | not checked | [folder](../../playground/119_reflection_probe_choice/) | [plan](../../.ignore/implementation/plan_reflection_probe_choice.md) |
 | 12 | [_frustum_early_stop](../../playground/120_frustum_early_stop/README.md) | A frustum test that stops early on tree nodes fully inside the view. | Not run | not checked | [folder](../../playground/120_frustum_early_stop/) | [plan](../../.ignore/implementation/plan_frustum_early_stop.md) |
 | 12 | [_occlusion_cell_mask_one_mesh](../../playground/121_occlusion_cell_mask_one_mesh/README.md) | One mesh on the GPU, its triangles ordered by cell; a network predicts a 1/0 mask per cell and the frame multi-draws the kept cells. | **INCOMPLETE** | not checked | [folder](../../playground/121_occlusion_cell_mask_one_mesh/) | [plan](../../.ignore/implementation/plan_occlusion_cell_mask_one_mesh.md) |
-| 12 | [_occlusion_pooled_masks_async](../../playground/122_occlusion_pooled_masks_async/README.md) | Idea 99 iterated: pooled region masks drawn at once, the exact mask inferred on a second thread for the next frame, one mesh on the GPU. | Not run | not checked | [folder](../../playground/122_occlusion_pooled_masks_async/) | [plan](../../.ignore/implementation/plan_occlusion_pooled_masks_async.md) |
+| 12 | [_occlusion_pooled_masks_async](../../playground/122_occlusion_pooled_masks_async/README.md) | Idea 99 iterated: pooled region masks drawn at once, the exact mask inferred on a second thread for the next frame, one mesh on the GPU. | **INCOMPLETE** | not checked | [folder](../../playground/122_occlusion_pooled_masks_async/) | [plan](../../.ignore/implementation/plan_occlusion_pooled_masks_async.md) |
 | 12 | [_occlusion_gpu_driven_culling](../../playground/123_occlusion_gpu_driven_culling/README.md) | Learned culling fully on the GPU: the camera in, a compute-shader network, a cell mask and an indirect multi-draw; nothing else crosses the bus. | Not run | not checked | [folder](../../playground/123_occlusion_gpu_driven_culling/) | [plan](../../.ignore/implementation/plan_occlusion_gpu_driven_culling.md) |
 | 12 | [_occlusion_visible_part_lod](../../playground/124_occlusion_visible_part_lod/README.md) | A level of detail per mesh part, chosen from what is visible. | Not run | not checked | [folder](../../playground/124_occlusion_visible_part_lod/) | [plan](../../.ignore/implementation/plan_occlusion_visible_part_lod.md) |
 | 12 | [_occlusion_live_cache_rebuilt](../../playground/125_occlusion_live_cache_rebuilt/README.md) | Idea 99 rebuilt so a cache miss is cheap: one camera-network inference writes a per-cell mask on one shared mesh. | Not run | not checked | [folder](../../playground/125_occlusion_live_cache_rebuilt/) | [plan](../../.ignore/implementation/plan_occlusion_live_cache_rebuilt.md) |
