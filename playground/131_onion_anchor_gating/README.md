@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `network`, minimum 3 unit(s).
 
 Baseline: running the network on every frame.
 
-Note: PROPOSED 2026-11-15 (owner_decisions items 36 and 39 applied: one camera speed, gated; for idea 56 fidelity is the same split picked on >= 97 % of frames); coded and audited, C++ tool not built, not run; the gate itself waits for the owner's confirmation.
+Note: Declared 2026-11-15 (owner_decisions items 36, 39 and 40: one camera speed, gated; for idea 56 the same split picked on >= 97 % of frames); coded and audited, C++ tool not built, not run.
 
 - **Folder:** [`playground/131_onion_anchor_gating/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

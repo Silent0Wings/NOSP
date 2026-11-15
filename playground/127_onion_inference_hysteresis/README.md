@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `network`, minimum 3 unit(s).
 
 Baseline: running the network on every frame (its own every-frame answer is the reference).
 
-Note: PROPOSED 2026-11-15, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-15).
+Note: Declared 2026-11-15 (owner_decisions items 39 and 40); coded and audited, C++ tool not built, not run.
 
 - **Folder:** [`playground/127_onion_inference_hysteresis/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

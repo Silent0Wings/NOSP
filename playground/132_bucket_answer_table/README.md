@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `network`, minimum 1 unit(s).
 
 Baseline: the every-frame network's own answer on the same held-out views.
 
-Note: PROPOSED 2026-11-15, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-15).
+Note: Declared 2026-11-15 (owner_decisions items 39 and 40: any-view-keeps buckets for masks, CI over whole directions, no camera-path part); coded and audited, not built or run; three gaps end it INCOMPLETE (timing inputs, mask timing, mask CI).
 
 - **Folder:** [`playground/132_bucket_answer_table/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
