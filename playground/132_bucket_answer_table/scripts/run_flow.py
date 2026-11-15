@@ -1,24 +1,25 @@
 """
 Idea 132 - the bucket answer table: idea 73's direction x distance-band keying used as an answer cache in front of the
-networks of ideas 56, 100 and 106. Each bucket stores one precomputed answer (the candidate with the lowest mean measured
-cost over the bucket's TRAINING views, among the answers the network gave there); at frame time a lookup serves it and no
-network runs.
+networks of ideas 56, 100 and 106. Each bucket stores one precomputed answer, fitted on its TRAINING views only:
+    idea 56 (kind column): the network's own candidate with the lowest mean measured cost over the bucket's training views;
+    ideas 100 and 106 (kind mask): a bucket keeps a group or light pair if ANY of its training views keeps it.
+At frame time a lookup serves it and no network runs.
 Plan: .ignore/implementation/plan_bucket_answer_table.md (sections 2 to 4). The gate is PROPOSED [ambigious] [need revision];
-the owner confirms it before any run.
+the owner confirms it before any run. Owner decisions (items 37, 39) are in configs/bucket_answer.json (gate_note).
 
 Stages:
-    source    the pins (this idea's core, idea 73's and idea 65's keying code, the three host states), read, not re-run
-    tables    per network: the per-view cost tables (bucket_answer_core.read_cost_table contract), copied in canonical form
+    source    the pins (idea 73's and 65's keying code, the three host states), read, not re-run
+    export    per network, mesh and seed: the table, written by export_idea56 (column) or export_masks (mask) from the host runs
+    tables    per network, mesh and seed: the table read back, checked, copied in canonical form
     keys      per table: idea 73's key of every view (cell x band)
     fill      per table: the bucket answers from TRAINING views, empty buckets filled (nearest same band, else constant)
-    guard     every table must hold at least two distinct answers, else FAIL (the constant arm would be the result)
-    measure   held-out views: bucket / every-frame network (bootstrap CI), bucket / constant, bucket / oracle, fidelity
-    timing    NOT IMPLEMENTED: the lookup's decision time against the network's inference (needs this idea's timed tool)
-    summary   gate_summary.md and the PASS/FAIL decision (GateSpec, one row per network mesh)
+    guard     a degenerate table is reported (its constant arm is the table), never a FAIL
+    measure   held-out views: counted cost (column); for masks the timed ratio from the host tool (viewmask / learned arm)
+    timing    the lookup tool (cpp/, nosp_x132_bucket_lookup) against the every-frame network, and its A/A twin
+    summary   worst seed per mesh, worst mesh per network, GateSpec decision, unearned marks, failure breakdown, memory
 
-Only the counted part is built here. The timed metrics of ideas 100 and 106 and the A/A control are declared, not run, so the
-flow ends INCOMPLETE at `timing`. The export of the per-view cost tables from the host runs is not built either; the tables
-stage ends INCOMPLETE until those files exist.
+Nothing here runs without the host outputs and the host tools being built; each missing input ends the run INCOMPLETE with
+the reason. Quick runs use one table and are never a verdict.
 
   run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list] [--describe-gate]
 """
@@ -26,7 +27,10 @@ from __future__ import annotations
 
 import csv
 import functools
+import importlib.util
 import json
+import math
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -40,25 +44,55 @@ for _p in (_playground / "_shared", _scripts):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-import bucket_answer_core as Q  # noqa: E402  (this idea's tables, keys, fill, guard, scoring, bootstrap)
+import bucket_answer_core as Q  # noqa: E402  (this idea's tables, keys, fill, scoring, bootstrap, reductions)
 import flow_common as fc  # type: ignore # noqa: E402
 from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
-from pipeline import Context, GateFailed, Incomplete, Params, Pipeline, Stage  # type: ignore # noqa: E402
+from pipeline import Context, Incomplete, Params, Pipeline, Stage  # type: ignore # noqa: E402
 
 CFG: Dict[str, Any] = json.loads((IDEA / "configs" / "bucket_answer.json").read_text(encoding="utf-8"))
 GATE = CFG["gate"]
 CRIT = CFG["criteria"]
+CRITERIA_FOR_BREAKDOWN = {"ratio_vs_network": ("<=", float(CRIT["ratio_vs_network_max"])),
+                          "ci_upper": ("<=", float(CRIT["ci_upper_max"])),
+                          "decision_fraction": ("<=", float(CRIT["decision_fraction_max"]))}
 GATE_SPEC = GateSpec(
     quantifier="every",
-    unit="network x mesh",
-    criteria=(Criterion("ratio_vs_network", "<=", float(CRIT["ratio_vs_network_max"])),
-              Criterion("ci_upper", "<=", float(CRIT["ci_upper_max"])),
-              Criterion("decision_fraction", "<=", float(CRIT["decision_fraction_max"]))),
+    unit="network",
+    criteria=(Criterion("ratio_vs_network", "<=", CRITERIA_FOR_BREAKDOWN["ratio_vs_network"][1]),
+              Criterion("ci_upper", "<=", CRITERIA_FOR_BREAKDOWN["ci_upper"][1]),
+              Criterion("decision_fraction", "<=", CRITERIA_FOR_BREAKDOWN["decision_fraction"][1])),
     quantifier_phrase=CFG["quantifier_phrase"],
     baseline="the every-frame network's own answer on the same held-out views",
     model_scored=True,  # the answers are the host networks' recorded predictions
-    notes="PROPOSED [ambigious] [need revision]; the timed criterion is INCOMPLETE until the timing stage exists.",
+    notes="PROPOSED [ambigious] [need revision]; the timed criteria are INCOMPLETE until the timing stage exists.",
 )
+FIELDS = ["ratio_vs_network", "ci_upper", "ratio_vs_constant", "holes_per_view_bucket", "holes_per_view_network",
+          "holes_per_view_constant", "fidelity", "nonconstant_bucket_share", "table_bytes"]
+UNIT_RE = re.compile(r"^(?P<mesh>.+)__seed(?P<seed>\d+)$")
+
+
+def _load_by_path(name: str, rel: str) -> Any:
+    """A file of another idea under a private name (idea 126's pattern). Nothing of theirs is edited."""
+    if name in sys.modules:
+        return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(name, fc.REPO / rel)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {rel}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module  # before exec: dataclasses look their module up by name
+    spec.loader.exec_module(module)
+    return module
+
+
+Z = _load_by_path("idea95_size_core", CFG["tiers_core"])  # idea 95's size_core: group_names (the 9 merged meshes of idea 96)
+
+
+def _meshes(spec: Dict[str, Any]) -> List[str]:
+    if spec["mesh_source"] == "names":
+        return [str(m) for m in spec["mesh_names"]]
+    if spec["mesh_source"] == "idea95_group_names":
+        return list(Z.group_names(quick=False))
+    raise ValueError(f"unknown mesh_source {spec['mesh_source']!r}")
 
 
 def _rel(ctx: Context, path: Any) -> str:
@@ -85,6 +119,13 @@ def _pin_check() -> None:
         raise fc.StepFailed("pinned files changed or are missing: " + "; ".join(problems))
 
 
+def _require(rel_paths: List[str], what: str) -> None:
+    """A missing host output or tool ends the run INCOMPLETE with the reason (never a crash, never a guess)."""
+    missing = [r for r in rel_paths if not (fc.REPO / r).exists()]
+    if missing:
+        raise Incomplete(f"{what}: missing {missing}; the host output or tool is not there yet")
+
+
 def guarded(fn: Any) -> Any:
     """A stage body: bad input files and shapes end the run as ERROR (StepFailed) with the reason, not as a crash."""
     @functools.wraps(fn)
@@ -96,8 +137,8 @@ def guarded(fn: Any) -> Any:
     return inner
 
 
-def _load_table(ctx: Context, unit: str) -> Dict[str, np.ndarray]:
-    return Q.read_cost_table(ctx.root / ctx.out["units"][unit]["table"])
+def _load_table(ctx: Context, unit: str) -> Dict[str, Any]:
+    return Q.read_table(ctx.root / ctx.out["units"][unit]["table"])
 
 
 # -- stages ---------------------------------------------------------------------------------------------------------------
@@ -108,34 +149,79 @@ def source_stage() -> Stage:
         problem = Q.keys_module().cell_source_problem()
         if problem:
             raise Incomplete(f"idea 73's cell indexing is not pinned: {problem}")
-        print(f"  pins checked: {len(CFG['pins'])} files (this idea's core, idea 73's and 65's keying, three host states)")
+        print(f"  pins checked: {len(CFG['pins'])} files (idea 73's and 65's keying, three host states)")
         return {"pins": sorted(CFG["pins"])}
-    return Stage("source", guarded(fn), "the pins, read, not re-run: this idea's core, idea 73's and 65's keying, host states")
+    return Stage("source", guarded(fn), "the pins, read, not re-run: idea 73's and 65's keying, host states")
+
+
+def export_stage() -> Stage:
+    """Writes every table from the host outputs. Idea 56: export_idea56 (dataset, state, ONNX per seed). Ideas 100 and 106:
+    export_masks (the host states, ONNX walk and MLP per seed)."""
+    def fn(ctx: Context):
+        import export_idea56 as E56  # the modules load the host code by path inside their functions
+        import export_masks as EM
+        exports: Dict[str, str] = {}
+        for net, spec in ctx.p["cost_tables"].items():
+            folder = ctx.stage_dir / net
+            folder.mkdir(parents=True, exist_ok=True)
+            seeds = [int(s) for s in spec["seeds"]]
+            meshes = _meshes(spec)
+            if net == "idea56":
+                c = CFG["cfg56"]
+                _require([c["dataset"], c["state"], c["norm_stats"]] + [c["models"].replace("<S>", str(s)) for s in seeds],
+                         "idea 56 export")
+                for mesh in meshes:
+                    E56.export_idea56(c, folder, mesh, seeds)
+            else:
+                c = CFG["cfg_masks"]
+                state = c["idea100_state"] if net == "idea100" else c["idea106_state"]
+                _require([state, c["idea95_state"]] + ([c["idea100_source96_state"]] if net == "idea100" else []),
+                         f"{net} export")
+                for mesh in meshes:
+                    for seed in seeds:
+                        if net == "idea100":
+                            EM.export_idea100(c, folder, mesh, seed)
+                        else:
+                            EM.export_idea106(c, folder, mesh, seed)
+            exports[net] = _rel(ctx, folder)
+        return {"exports": exports}
+    return Stage("export", guarded(fn), "per network, mesh and seed: the table written from the host outputs (no run here)")
 
 
 def tables_stage() -> Stage:
-    """Per network: every cost table of its mesh count, read and checked, copied in canonical form to this stage."""
+    """Per network: every table of its meshes and seeds (<mesh>__seed<S>.npz) read back from the export, checked, copied."""
     def fn(ctx: Context):
         units: Dict[str, Any] = {}
         for net, spec in ctx.p["cost_tables"].items():
-            root = fc.REPO / spec["root"]
-            files = sorted(root.glob("*.npz")) if root.is_dir() else []
-            if len(files) != int(spec["meshes"]):
-                raise Incomplete(f"{net}: {len(files)} cost table(s) in {spec['root']}, expected {spec['meshes']}; the export of "
-                                 f"per-view candidate costs from that idea's run is not built yet")
-            for path in files:
-                unit = f"{net}/{path.stem}"
-                table = Q.read_cost_table(path)
-                out = ctx.stage_dir / f"{net}__{path.stem}.npz"
-                np.savez(out, **table)
-                units[unit] = {"table": _rel(ctx, out), "source_sha256": fc.sha256_file(path),
-                               "views": int(table["view"].shape[0]),
-                               "train_views": int(np.count_nonzero(table["split"] == "train")),
-                               "heldout_views": int(np.count_nonzero(table["split"] == "heldout")),
-                               "candidates": int(table["costs"].shape[1])}
-        print(f"  {len(units)} cost table(s) read and checked")
+            folder = ctx.root / ctx.out["exports"][net]
+            seeds = {int(s) for s in spec["seeds"]}
+            want = set(_meshes(spec))
+            found: Dict[str, Dict[int, Any]] = {}
+            for path in sorted(folder.glob("*__seed*.npz")):
+                m = UNIT_RE.match(path.stem)
+                if m and int(m.group("seed")) in seeds:
+                    found.setdefault(m.group("mesh"), {})[int(m.group("seed"))] = path
+            complete = {mesh for mesh, by_seed in found.items() if set(by_seed) == seeds}
+            if complete != want:
+                raise Incomplete(f"{net}: {len(complete & want)} of {len(want)} meshes have every seed {sorted(seeds)} in "
+                                 f"{ctx.out['exports'][net]}")
+            for mesh in sorted(want):
+                for seed in sorted(seeds):
+                    path = found[mesh][seed]
+                    table = Q.read_table(path)
+                    if Q.table_kind(table) != spec["kind"]:
+                        raise ValueError(f"{path.name}: kind {Q.table_kind(table)}, configured {spec['kind']}")
+                    unit = f"{net}/{mesh}/seed{seed}"
+                    out = ctx.stage_dir / f"{net}__{mesh}__seed{seed}.npz"
+                    np.savez(out, **table)
+                    units[unit] = {"table": _rel(ctx, out), "kind": Q.table_kind(table),
+                                   "source_sha256": fc.sha256_file(path), "views": int(table["view"].shape[0]),
+                                   "train_views": int(np.count_nonzero(table["split"] == "train")),
+                                   "heldout_views": int(np.count_nonzero(table["split"] == "heldout")),
+                                   "answer_bytes_each": Q.answer_bytes(table)}
+        print(f"  {len(units)} table(s) read and checked")
         return {"units": units, "order": sorted(units)}
-    return Stage("tables", guarded(fn), "per network mesh: the per-view cost table, checked (train and held-out views both present)")
+    return Stage("tables", guarded(fn), "per network, mesh and seed: the table, checked (train and held-out views both present)")
 
 
 def keys_stage() -> Stage:
@@ -150,7 +236,7 @@ def keys_stage() -> Stage:
             path = folder / "keys.npz"
             np.savez(path, keys=keys)
             train = np.bincount(keys[table["split"] == "train"], minlength=count)
-            out[unit] = {"keys": _rel(ctx, path), "buckets": count, "train_views_per_bucket_max": int(train.max()),
+            out[unit] = {"keys": _rel(ctx, path), "buckets": count,
                          "empty_training_buckets": int(np.count_nonzero(train == 0))}
         return {"keys": out}
     return Stage("keys", guarded(fn), "idea 73's cell x band key of every view (no random draw)")
@@ -163,50 +249,78 @@ def fill_stage() -> Stage:
             table = _load_table(ctx, unit)
             keys = np.load(ctx.root / ctx.out["keys"][unit]["keys"])["keys"]
             count = Q.n_keys(ctx.p["key_mode"])
-            raw = Q.fill_bucket_answers(keys, table["split"], table["network_answer"], table["costs"], count)
-            const = Q.constant_answer(table["split"], table["costs"])
-            answers, source = Q.fill_empty(raw, const, ctx.p["key_mode"])
             folder = ctx.stage_dir / unit.replace("/", "__")
             folder.mkdir(parents=True, exist_ok=True)
             path = folder / "bucket_answers.npz"
-            np.savez(path, answers=answers, source=source, constant=np.int64(const))
-            out[unit] = {"answers": _rel(ctx, path), "constant": const,
+            if Q.table_kind(table) == "column":
+                raw = Q.fill_columns(keys, table["split"], table["network_answer"], table["costs"], count)
+                const = Q.constant_column(table["split"], table["costs"])
+                answers, source = Q.fill_columns_full(raw, const, ctx.p["key_mode"])
+                np.savez(path, answers=answers, source=source, constant=np.int64(const))
+                distinct = int(np.unique(answers).size)
+            else:
+                raw, filled = Q.fill_masks(keys, table["split"], table["keep"], count)
+                const = Q.constant_mask(table["split"], table["keep"])
+                answers, source = Q.fill_masks_full(raw, filled, const, ctx.p["key_mode"])
+                np.savez(path, answers=answers, source=source, constant=const)
+                distinct = int(np.unique(answers, axis=0).shape[0])
+            out[unit] = {"answers": _rel(ctx, path),
                          "filled_from_training": int(np.count_nonzero(source == 0)),
                          "filled_nearest": int(np.count_nonzero(source == 1)),
                          "filled_constant": int(np.count_nonzero(source == 2)),
-                         "distinct_answers": int(np.unique(answers).size)}
+                         "distinct_answers": distinct}
         return {"fill": out}
-    return Stage("fill", guarded(fn), "per bucket: the answer with the lowest mean cost over its TRAINING views only")
+    return Stage("fill", guarded(fn), "per bucket: the answer from its TRAINING views only (column: lowest mean cost; mask: any view keeps)")
 
 
 def guard_stage() -> Stage:
-    """A degenerate table (one answer in every bucket) is the constant arm itself: it is not scored, the flow ends FAIL."""
+    """A degenerate table (one answer in every bucket) is reported: it is the single global answer, not a FAIL."""
     def fn(ctx: Context):
         report: Dict[str, bool] = {}
         for unit in ctx.out["order"]:
-            answers = np.load(ctx.root / ctx.out["fill"][unit]["answers"])["answers"]
-            report[unit] = Q.degenerate(answers)
+            data = np.load(ctx.root / ctx.out["fill"][unit]["answers"])
+            report[unit] = Q.degenerate(data["answers"])
         path = ctx.stage_dir / "guard_report.json"
         path.write_text(json.dumps(report, indent=2), encoding="utf-8")
-        bad = sorted(u for u, flag in report.items() if flag)
-        if bad:
-            raise GateFailed("degenerate table, not scored (one answer in every bucket, the constant arm is the result): "
-                             + ", ".join(bad))
-        return {"guard_report": _rel(ctx, path), "units_checked": len(report)}
-    return Stage("guard", guarded(fn), "every table holds at least two distinct answers, else FAIL before scoring")
+        return {"guard_report": _rel(ctx, path), "degenerate_units": sorted(u for u, flag in report.items() if flag)}
+    return Stage("guard", guarded(fn), "a degenerate table is reported (the constant arm is the table), not a FAIL")
+
+
+def _mask_timed_ratio(unit: str, table: Dict[str, Any], keys: np.ndarray, answers: np.ndarray, folder: Path) -> float:
+    """Bucket / every-frame network for a mask unit, from the host tool: idea 100's viewmask arm (draw step) or idea 106's
+    learned arm (time mode). The bucket's keep rows of the held-out views go to the host's file format first."""
+    import export_masks as EM
+    net, mesh, seed_txt = unit.split("/")
+    seed = int(seed_txt.replace("seed", ""))
+    c = CFG["cfg_masks"]
+    tool_key = "idea100_tool" if net == "idea100" else "idea106_tool"
+    _require([c[tool_key]], f"{unit}: host tool")
+    h = np.flatnonzero(table["split"] == "heldout")
+    keep_ho = answers[keys[h]]
+    folder.mkdir(parents=True, exist_ok=True)
+    if net == "idea100":
+        path = EM.bucket_viewmask_file(keep_ho, folder / "bucket_viewmask.bin")
+        return float(EM.timed_ratio_100(c, mesh, seed, path, folder / "timed"))
+    path = EM.bucket_probs_file(keep_ho, folder / "bucket_probs.bin")
+    return float(EM.timed_ratio_106(c, mesh, seed, path, 0.5, folder / "timed"))
 
 
 def measure_stage() -> Stage:
-    """Held-out views only. The bootstrap resamples held-out views (seed fixed); the constant and oracle arms are reported."""
+    """Held-out views only. Column: the counted cost and the bootstrap over whole held-out directions. Mask: holes (counted)
+    and the timed ratio from the host tool; its CI is not computed here, so ci_upper stays NaN and the summary is INCOMPLETE."""
     def fn(ctx: Context):
         measured: Dict[str, Any] = {}
         for unit in ctx.out["order"]:
             table = _load_table(ctx, unit)
             keys = np.load(ctx.root / ctx.out["keys"][unit]["keys"])["keys"]
-            fill = np.load(ctx.root / ctx.out["fill"][unit]["answers"])
-            metrics = Q.measure_unit(table, keys, fill["answers"], int(fill["constant"]),
-                                     int(ctx.p["bootstrap_resamples"]), int(ctx.p["bootstrap_seed"]))
-            measured[unit] = metrics
+            data = np.load(ctx.root / ctx.out["fill"][unit]["answers"])
+            m = Q.measure_table(table, keys, data["answers"], data["constant"],
+                                int(ctx.p["bootstrap_resamples"]), int(ctx.p["bootstrap_seed"]))
+            m["degenerate"] = bool(Q.degenerate(data["answers"]))
+            if Q.table_kind(table) == "mask":
+                folder = ctx.stage_dir / unit.replace("/", "__") / "host_tool"
+                m["ratio_vs_network"] = _mask_timed_ratio(unit, table, keys, data["answers"], folder)
+            measured[unit] = m
         path = ctx.stage_dir / "measure.json"
         path.write_text(json.dumps(measured, indent=2), encoding="utf-8")
         csv_path = ctx.stage_dir / "measure.csv"
@@ -217,66 +331,160 @@ def measure_stage() -> Stage:
             for unit, m in measured.items():
                 w.writerow({"unit": unit, **m})
         return {"measure": _rel(ctx, path), "measure_csv": _rel(ctx, csv_path), "units": sorted(measured)}
-    return Stage("measure", guarded(fn), "held-out views: bucket vs every-frame network (bootstrap CI), vs constant, vs oracle")
+    return Stage("measure", guarded(fn), "held-out views: counted cost (column) or holes plus the host tool's timed ratio (mask)")
+
+
+def _timing_command(tool: Path, inputs: Dict[str, Any], folder: Path, keys_file: Path, poses: Path, prefix: Path) -> List[str]:
+    t = CFG["timing"]
+    return [str(tool), "--onnx", str(inputs["onnx"]), "--input", str(inputs["features"]), "--features", str(inputs["features"]),
+            "--poses", str(poses), "--rows", str(int(inputs["rows"])), "--in-dim", str(int(inputs["in_dim"])),
+            "--out-dim", str(int(inputs["out_dim"])), "--decode", t["decode"],
+            "--arm", "net=every", "--arm", "net_b=every_b", "--arm", f"bucket=table:{keys_file}",
+            "--warmup", str(t["warmup"]), "--repeats", str(t["repeats"]), "--inner", str(t["inner"]),
+            "--order-seed", str(t["order_seed"]), "--out", str(prefix)]
 
 
 def timing_stage() -> Stage:
+    """Per column unit: the lookup tool times the bucket arm against the every-frame network (and its A/A twin). The tool
+    needs the network's input features and ONNX file per unit (timing inputs), which no export writes yet: a unit without
+    them is INCOMPLETE with the reason."""
     def fn(ctx: Context):
-        raise Incomplete("stage 'timing' not implemented yet: the lookup's decision time against the network's inference "
-                         "needs this idea's timed tool (cpp/ not built); the A/A control is part of it")
-    return Stage("timing", fn, "NOT IMPLEMENTED: per-frame decision time (lookup) vs the network's inference, and the A/A control")
+        t = CFG["timing"]
+        tool = fc.REPO / t["tool"]
+        if not tool.is_file():
+            raise Incomplete(f"the lookup tool {t['tool']} is not built (build it with cpp/build_tool.bat)")
+        decision: Dict[str, float] = {}
+        aa: Dict[str, float] = {}
+        for unit in ctx.out["order"]:
+            table = _load_table(ctx, unit)
+            if Q.table_kind(table) != "column":
+                raise Incomplete(f"{unit}: the lookup tool serves column answers only; the mask lookup is not in the tool yet")
+            net, mesh, seed_txt = unit.split("/")
+            inputs_path = ctx.root / ctx.out["exports"][net] / f"{mesh}__{seed_txt}__timing.json"
+            if not inputs_path.is_file():
+                raise Incomplete(f"{unit}: timing inputs not exported ({inputs_path.name}: the every-frame network's features "
+                                 f"and ONNX file for the held-out views); no export writes them yet")
+            inputs = json.loads(inputs_path.read_text(encoding="utf-8"))
+            folder = ctx.stage_dir / unit.replace("/", "__") / "timing"
+            folder.mkdir(parents=True, exist_ok=True)
+            fill = np.load(ctx.root / ctx.out["fill"][unit]["answers"])
+            keys_file = folder / "keys_table.bin"
+            count = Q.n_keys(ctx.p["key_mode"])
+            # header: K entries, in_key_count; the entries are one column per key, then the constant fallback (the last)
+            np.array([count + 1, count, *fill["answers"].astype(np.int64).tolist(), int(fill["constant"])],
+                     np.int32).tofile(keys_file)
+            h = np.flatnonzero(table["split"] == "heldout")
+            poses = folder / "poses.f64"
+            np.ascontiguousarray(np.column_stack([table["direction"][h], table["shell"][h]]), np.float64).tofile(poses)
+            prefix = folder / "lookup"
+            fc.run(_timing_command(tool, inputs, folder, keys_file, poses, prefix), log=folder / "timing.log")
+            with open(str(prefix) + "_summary.csv", newline="", encoding="utf-8") as f:
+                med = {row["arm"]: float(row["median_ns"]) for row in csv.DictReader(f)}
+            decision[unit] = med["bucket"] / med["net"]
+            aa[unit] = med["net_b"] / med["net"]
+        return {"decision_fraction": decision, "aa": aa}
+    return Stage("timing", guarded(fn), "per column unit: the lookup tool's bucket arm vs the every-frame network, and its A/A twin")
 
 
 def summary_stage() -> Stage:
     def fn(ctx: Context):
         measured = json.loads((ctx.root / ctx.out["measure"]).read_text(encoding="utf-8"))
         timed = ctx.out.get("decision_fraction", {})
-        rows = [Q.gate_row(unit, m, float(timed.get(unit, float("nan")))) for unit, m in measured.items()]
+        per: Dict[str, Dict[str, float]] = {}
+        for unit, m in measured.items():
+            row = {f: float(m[f]) for f in FIELDS}
+            row["decision_fraction"] = float(timed.get(unit, float("nan")))
+            per[unit] = row
+        red = Q.reduce_units(per, [*FIELDS, "decision_fraction"])
+
+        # Timed gaps first: a unit without its timed metric is INCOMPLETE, never a FAIL built on missing numbers.
+        gaps = []
+        for net, r in red.items():
+            if not math.isfinite(r["ratio_vs_network"]):
+                gaps.append(f"{net}: timed ratio not measured")
+            if not math.isfinite(r["ci_upper"]):
+                gaps.append(f"{net}: CI of the timed ratio not computed")
+            if not math.isfinite(r["decision_fraction"]):
+                gaps.append(f"{net}: decision_fraction not measured (timing stage)")
+        aa = ctx.out.get("aa")
+        if aa is None:
+            gaps.append("A/A control not measured (timing stage)")
+        else:
+            for unit, ratio in aa.items():
+                if not abs(float(ratio) - 1.0) <= float(CFG["timing"]["aa_ratio_max"]):
+                    gaps.append(f"{unit}: A/A ratio {float(ratio):.5f} outside 1 +- {CFG['timing']['aa_ratio_max']}")
+        if gaps:
+            raise Incomplete("timed metrics missing or out of limits: " + "; ".join(gaps))
+
+        rows = [Q.gate_row(net, r) for net, r in red.items()]
         result = GATE_SPEC.evaluate(rows, expected=int(ctx.p["expected_units"]))
+        unearned: Dict[str, str] = {}
+        for row in rows:
+            reason = Q.unearned_reason(GATE_SPEC.unit_passes(row), red[row["unit"]]["ratio_vs_constant"])
+            if reason:
+                unearned[row["unit"]] = reason
+        note = "" if not unearned else "; UNEARNED (verdict kept): " + "; ".join(f"{k}: {v}" for k, v in unearned.items())
 
         def f(v: Any) -> str:
-            return f"{v:.4f}" if isinstance(v, (int, float)) and np.isfinite(v) else "n/a"
+            return f"{v:.4f}" if isinstance(v, (int, float)) and math.isfinite(v) else "n/a"
 
         lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "",
-                 f"Gate status: {CFG['gate_status']}. Decision: {result.verdict}, {result.passed}/{result.total} units pass "
-                 f"({result.detail}).", "",
-                 "## Gate: bucket / every-frame network, per network mesh", "",
-                 "| unit | bucket / network | CI upper | decision fraction | gate |", "|---|---:|---:|---:|---|"]
+                 f"Gate status: {CFG['gate_status']}. Decision: {result.verdict}, {result.passed}/{result.total} networks pass "
+                 f"({result.detail}{note}).", "", CFG["gate_note"], "",
+                 "## Gate: bucket / every-frame network, worst seed then worst mesh", "",
+                 "| network | meshes | seeds | bucket / network | CI upper | decision fraction | gate |",
+                 "|---|---:|---:|---:|---:|---:|---|"]
         for row in rows:
+            r = red[row["unit"]]
             word = "pass" if GATE_SPEC.unit_passes(row) else "fail"
-            lines.append(f"| {row['unit']} | {f(row['ratio_vs_network'])} | {f(row['ci_upper'])} | "
-                         f"{f(row['decision_fraction'])} | {word} |")
+            if row["unit"] in unearned:
+                word = "pass (unearned)"
+            lines.append(f"| {row['unit']} | {int(r['meshes'])} | {int(r['seeds_min'])} | {f(row['ratio_vs_network'])} | "
+                         f"{f(row['ci_upper'])} | {f(row['decision_fraction'])} | {word} |")
+        lines += ["", "## Failure breakdown", ""]
+        for row in rows:
+            miss = Q.failing_criteria(row, CRITERIA_FOR_BREAKDOWN)
+            lines.append(f"- {row['unit']}: " + ("; ".join(miss) if miss else "no failing criterion"))
         lines += ["", "## Reported, never gated", "",
-                  "| unit | CI lower | bucket / constant (single global answer) | bucket / oracle | fidelity | "
-                  "non-constant buckets | distinct answers | held-out views | filled buckets |",
-                  "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+                  "| network | bucket / constant (single global answer) | holes per view: bucket, network, constant | "
+                  "fidelity | non-constant buckets | table bytes |",
+                  "|---|---:|---:|---:|---:|---:|"]
+        for net, r in red.items():
+            lines.append(f"| {net} | {f(r['ratio_vs_constant'])} | {f(r['holes_per_view_bucket'])}, "
+                         f"{f(r['holes_per_view_network'])}, {f(r['holes_per_view_constant'])} | {f(r['fidelity'])} | "
+                         f"{f(r['nonconstant_bucket_share'])} | {int(r['table_bytes'])} |")
+        lines += ["", "## Per table (reported)", "", "| unit | kind | degenerate | held-out directions | ratio CI upper |",
+                  "|---|---|---|---:|---:|"]
         for unit, m in measured.items():
-            lines.append(f"| {unit} | {f(m['ci_lower'])} | {f(m['ratio_vs_constant'])} | {f(m['ratio_vs_oracle'])} | "
-                         f"{f(m['fidelity'])} | {f(m['nonconstant_bucket_share'])} | {m['distinct_answers']} | "
-                         f"{m['heldout_views']} | {m['filled_buckets']} / {m['buckets']} |")
-        lines += ["", "## What this does not say", "",
+            lines.append(f"| {unit} | {m['kind']} | {m['degenerate']} | {m['heldout_directions']} | {f(m['ci_upper'])} |")
+        lines += ["", "## A/A control and memory", "",
+                  "- A/A control (every_b / every, per unit): " + ("; ".join(f"{u}: {float(v):.5f}" for u, v in aa.items())
+                                                                  if aa else "not measured") + ".",
+                  f"- Table memory: {sum(int(m['table_bytes']) for m in measured.values())} bytes over {len(measured)} tables "
+                  "(column: 4 bytes per bucket; mask: G bits per bucket; the keying is not counted).", "",
+                  "## What this does not say", "",
                   "- The gate is PROPOSED and [ambigious] [need revision]; the owner confirms it before any run.",
-                  "- Counted cost only. The lookup's time, the A/A control and memory are not measured here.",
-                  "- A bucket answer chosen by mean cost can be wrong for single views inside the bucket; fidelity is reported.",
-                  "- Each unit is one seed of its host; the gate's worst-of-3-seeds rule is not applied.",
+                  "- Ideas 100 and 106: the timed ratio is one number per unit from the host tool; its bootstrap CI is not computed.",
+                  "- A bucket answer chosen by mean cost (or any-view-keeps) can be wrong for single views inside the bucket.",
+                  "- The held-out views are unseen directions (y > 0.7), so they are served by the nearest-bucket fill.",
                   "- Quick runs use one table and are never a verdict.", ""]
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
         print("\n".join(lines[:8]))
-        return ctx.decide_gate(result, report=_rel(ctx, report))
-    return Stage("summary", guarded(fn), "gate_summary.md and the PASS/FAIL decision (GateSpec, one row per network mesh)")
+        return ctx.decide_gate(result, report=_rel(ctx, report), note=note)
+    return Stage("summary", guarded(fn), "gate_summary.md and the PASS/FAIL decision (GateSpec, one row per network)")
 
 
 PARAMS = Params(
     # The digests of every pinned file are part of the params, so a resumed run cannot skip `source` onto changed files.
     common=dict(config=CFG, pinned_sha256=_digests(), key_mode=CFG["key_mode"],
                 bootstrap_resamples=int(CFG["bootstrap_resamples"]), bootstrap_seed=int(CFG["bootstrap_seed"])),
-    full=dict(cost_tables=CFG["cost_tables"], expected_units=sum(int(s["meshes"]) for s in CFG["cost_tables"].values())),
-    quick=dict(cost_tables=CFG["quick_cost_tables"], expected_units=1),
+    full=dict(cost_tables=CFG["cost_tables"], expected_units=len(CFG["cost_tables"])),
+    quick=dict(cost_tables=CFG["quick_cost_tables"], expected_units=len(CFG["quick_cost_tables"])),
 )
 
-STAGES = [source_stage(), tables_stage(), keys_stage(), fill_stage(), guard_stage(), measure_stage(), timing_stage(),
-          summary_stage()]
+STAGES = [source_stage(), export_stage(), tables_stage(), keys_stage(), fill_stage(), guard_stage(), measure_stage(),
+          timing_stage(), summary_stage()]
 
 PIPE = Pipeline(IDEA, gate=GATE, params=PARAMS, stages=STAGES, gate_spec=GATE_SPEC)
 
