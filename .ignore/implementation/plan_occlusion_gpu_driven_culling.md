@@ -126,3 +126,5 @@ Haiku workers write the code; nothing is built, run or trained by them. The main
 - S3-6: `const` dropped from `xi` in mlp.comp. S3-7: one ONNX warm-up before the timed inference loop. S3-8: README score row updated.
 
 2026-11-14: unearned fix (owner round 51 item 8): a PASS that the distance rule or the constant mask matches is recorded as unearned with the verdict kept (summary section and verdict note), no longer BLOCKED; 51 pure tests pass; not built or run.
+
+2026-11-15 (main session): the network-must-decide guard now also runs on the CPU masks in the masks stage, before the draw (the same Q.degenerate rule as the score stage's GPU-mask check, which stays): idea 100's seed-1337 network is constant on T100k_1 and blocked ideas 103, 121 and 122, the last only after 3 h of timing. 51 tests pass; not built or run.
