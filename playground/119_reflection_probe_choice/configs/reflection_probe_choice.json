@@ -1,48 +1,52 @@
 {
-  "_comment": "Fixed before any run: .ignore/implementation/plan_reflection_probe_choice.md sections 2 to 4 (REDESIGNED 2026-11-13, owner round 51 item 5; the gate is tagged [ambigious] [need revision]). Pins stay empty until idea 96's and idea 95's finished runs, the tool and the code are pinned by the main session; an empty pin ends the run INCOMPLETE. Draw recipe and A/A limits as idea 96 (idea 92's recipe, 512 draws, 5 warm-up and 20 timed rounds, order seed 20261319 here).",
-  "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
-  "idea100_node_core": "playground/100_occlusion_node_pruning/scripts/node_core.py",
-  "tool": "build-variants/x119/bin/nosp_x119_reflection_probe_choice.exe",
-  "tool_sha256": "",
-  "pins": {},
-  "source_runs": {
-    "full": {
-      "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
-      "state_sha256": "",
-      "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/full",
-      "idea95_state_sha256": "",
-      "input_pins": {}
-    },
-    "quick": {
-      "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
-      "state_sha256": "",
-      "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/quick",
-      "idea95_state_sha256": "",
-      "input_pins": {}
-    }
+ "_comment": "Fixed before any run: .ignore/implementation/plan_reflection_probe_choice.md sections 2 to 4 (REDESIGNED 2026-11-13, owner round 51 item 5; the gate is tagged [ambigious] [need revision]). Pins stay empty until idea 96's and idea 95's finished runs, the tool and the code are pinned by the main session; an empty pin ends the run INCOMPLETE. Draw recipe and A/A limits as idea 96 (idea 92's recipe, 512 draws, 5 warm-up and 20 timed rounds, order seed 20261319 here).",
+ "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "idea100_node_core": "playground/100_occlusion_node_pruning/scripts/node_core.py",
+ "tool": "build-variants/x119/bin/nosp_x119_reflection_probe_choice.exe",
+ "tool_sha256": "69156eb2a365f765d772ce24662740633d5c4fb4706322670bf461fad8a57a1b",
+ "pins": {},
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "state_sha256": "19f3ba9ae158d5a632ddb81f32134ba943b872f60951bcc7b29c858cc39ee86b",
+   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/full",
+   "idea95_state_sha256": "b90947f5181574a2b63600598a7a12ea9f46c7f31a4a37e0cf6b44a1e22a65d9",
+   "input_pins": {}
   },
-  "probes": 8,
-  "atlas_size": 64,
-  "seed_probes": 20261119,
-  "seed_env": 20261129,
-  "min_blend_share": 0.2,
-  "train": {
-    "hidden": 64,
-    "epochs": 200,
-    "learning_rate": 0.001,
-    "batch": 256,
-    "held_out_fraction": 0.1,
-    "seeds": [1337, 2024, 7],
-    "split_seed": 20261119
-  },
-  "draws": 512,
-  "warmup": 5,
-  "repeats": 20,
-  "quick_repeats": 3,
-  "order_seed": 20261319,
-  "aa_half_width_max": 0.005,
-  "aa_ratio_max": 0.0025,
-  "renderer_required": "RTX 3080",
-  "allow_battery": false,
-  "min_free_gb": 5
+  "quick": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+   "state_sha256": "600e3c1d470dd521273cfcc97a5641eacea729a02d8e172c07cd9763756df1c1",
+   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/quick",
+   "idea95_state_sha256": "bdfe4c78e7baa62c43aa3917b3d7fb5456f80aa7c5009d05b98a4c9e9c34711d",
+   "input_pins": {}
+  }
+ },
+ "probes": 8,
+ "atlas_size": 64,
+ "seed_probes": 20261119,
+ "seed_env": 20261129,
+ "min_blend_share": 0.2,
+ "train": {
+  "hidden": 64,
+  "epochs": 200,
+  "learning_rate": 0.001,
+  "batch": 256,
+  "held_out_fraction": 0.1,
+  "seeds": [
+   1337,
+   2024,
+   7
+  ],
+  "split_seed": 20261119
+ },
+ "draws": 512,
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 3,
+ "order_seed": 20261319,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 5
 }

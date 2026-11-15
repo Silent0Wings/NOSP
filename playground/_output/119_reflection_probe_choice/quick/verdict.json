@@ -1,0 +1,165 @@
+{
+  "idea": "119_reflection_probe_choice",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out far cap views at distance shells 2, 4 and 8 (every one of them, one probe sample per fragment in both arms), taking each mesh's worst of 3 seeds: pooled median image error, against a ground-truth reflection rendered from each fragment's own position, of the reflection-probe-choice network's frame (one probe sample per fragment, the probe chosen per region from the camera position) / that of the best constant probe's frame (one probe sample per fragment, the one probe with the lowest total training-label error, chosen before the held-out views are read), the median over the tier's meshes < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the blend baseline's frame, rendered twice from the same choice file: a determinism check, not a noise control) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, if the renderer is not the RTX 3080, if on any mesh the blend baseline blends two probes on fewer than 20 % of the held-out far cap views, if the network's choice is one probe on every view or equals the baseline's nearer probe on every view, or if the labels name one probe on every training pose of any mesh, the verdict is INCOMPLETE, recorded BLOCKED. The GPU time of the same frames is reported beside the gate, never gated; the nearest-to-camera probe rule and the blend baseline's error are reported, never gated; a PASS where a rule is at least as good as the network is recorded as unearned, the verdict kept.",
+  "passed": 1,
+  "total": 1,
+  "key_metrics": {
+    "quality_ratio_vs_nearest_quick": 0.822007835,
+    "ci_upper_vs_nearest_quick": 0.88667636,
+    "aa_quality_ratio_quick": 1.0
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": "10_summary/gate_summary.md",
+  "detail": "every tier must satisfy median_ratio_vs_nearest < 1 and ci_upper_vs_nearest < 1: 1/1 pass; REDESIGNED 2026-11-13 (owner round 51 item 5; re-audits: quality at equal cost, best constant probe) [ambigious] [need revision] (plan_reflection_probe_choice.md section 2)",
+  "finished_utc": "2026-11-15T23:02:11+00:00",
+  "provenance": {
+    "flow_sha256": "5476477c80c3e0723cbbeff11bee1467980ab8e51d729fa3617080c8debd3ab9",
+    "shared_sha256": "e620d4fe681f22424bd3585985d6b551a46b8332a58c10306ae139b395060285",
+    "imported_sha256": {},
+    "git_commit": "c71d9629b4b74f0953d4d5000dead46975852d18",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x119/bin/nosp_x119_reflection_probe_choice.exe",
+        "sha256": "69156eb2a365f765d772ce24662740633d5c4fb4706322670bf461fad8a57a1b",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x119/bin/nosp_x119_reflection_probe_choice.exe",
+        "sha256": "69156eb2a365f765d772ce24662740633d5c4fb4706322670bf461fad8a57a1b",
+        "stage": "labels"
+      },
+      {
+        "path": "build-variants/x119/bin/nosp_x119_reflection_probe_choice.exe",
+        "sha256": "69156eb2a365f765d772ce24662740633d5c4fb4706322670bf461fad8a57a1b",
+        "stage": "draw"
+      },
+      {
+        "path": "build-variants/x119/bin/nosp_x119_reflection_probe_choice.exe",
+        "sha256": "69156eb2a365f765d772ce24662740633d5c4fb4706322670bf461fad8a57a1b",
+        "stage": "quality"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+        "finished_utc": "2026-11-15T23:00:21+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+        "finished_utc": "2026-11-15T23:00:23+00:00"
+      },
+      {
+        "name": "probes",
+        "status": "ran",
+        "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+        "finished_utc": "2026-11-15T23:00:23+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+        "finished_utc": "2026-11-15T23:01:48+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+        "finished_utc": "2026-11-15T23:01:51+00:00"
+      },
+      {
+        "name": "choices",
+        "status": "ran",
+        "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+        "finished_utc": "2026-11-15T23:01:51+00:00"
+      },
+      {
+        "name": "draw",
+        "status": "ran",
+        "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+        "finished_utc": "2026-11-15T23:01:59+00:00"
+      },
+      {
+        "name": "quality",
+        "status": "ran",
+        "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+        "finished_utc": "2026-11-15T23:02:03+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+        "finished_utc": "2026-11-15T23:02:03+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+        "finished_utc": "2026-11-15T23:02:03+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_nearest",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_nearest",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the best constant probe (one probe sample per fragment, the probe with the lowest total training-label error), rendered in the same views against the same ground-truth reflection; the nearest-to-camera probe and the blend baseline are reported beside it",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio of image error (learned frame) / (best-constant-probe frame) against the ground-truth reflection, with a percentile CI from resampling the shared cap direction ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control (baseline_b / baseline: a determinism check) is read before the gate; the GPU time ratios, the nearest-to-camera rule and the blend baseline's error are reported, never gated; a PASS where a rule is at least as good as the network is recorded as unearned, the verdict kept",
+      "describe": "every tier: median_ratio_vs_nearest < 1 and ci_upper_vs_nearest < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}
