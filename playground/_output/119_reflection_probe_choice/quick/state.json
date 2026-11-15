@@ -1,0 +1,487 @@
+{
+  "fingerprint": "b198b364a447428f",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "quick_pair": {
+            "triangles": 1160,
+            "fovy": 45.0,
+            "tier": "quick",
+            "rig_centre": [
+              0.982081831,
+              0.255393684,
+              0.5
+            ],
+            "distances": [
+              6.79898453,
+              13.5979691,
+              27.1959381
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\quick\\04_merge\\quick_pair.obj"
+            ],
+            "cap_far_rows": [
+              924,
+              925,
+              926,
+              927,
+              928,
+              929,
+              930,
+              931,
+              932,
+              933,
+              934,
+              935,
+              936,
+              937,
+              938,
+              939,
+              940,
+              941,
+              942,
+              943,
+              944,
+              945,
+              946,
+              947,
+              948,
+              949,
+              950,
+              951,
+              952,
+              953,
+              954,
+              955,
+              956,
+              957,
+              958,
+              959,
+              1164,
+              1165,
+              1166,
+              1167,
+              1168,
+              1169,
+              1170,
+              1171,
+              1172,
+              1173,
+              1174,
+              1175,
+              1176,
+              1177,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1185,
+              1186,
+              1187,
+              1188,
+              1189,
+              1190,
+              1191,
+              1192,
+              1193,
+              1194,
+              1195,
+              1196,
+              1197,
+              1198,
+              1199,
+              1404,
+              1405,
+              1406,
+              1407,
+              1408,
+              1409,
+              1410,
+              1411,
+              1412,
+              1413,
+              1414,
+              1415,
+              1416,
+              1417,
+              1418,
+              1419,
+              1420,
+              1421,
+              1422,
+              1423,
+              1424,
+              1425,
+              1426,
+              1427,
+              1428,
+              1429,
+              1430,
+              1431,
+              1432,
+              1433,
+              1434,
+              1435,
+              1436,
+              1437,
+              1438,
+              1439
+            ],
+            "direction_id": [
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221,
+              222,
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221,
+              222,
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221,
+              222,
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239
+            ],
+            "unit_radius": 3.39949226,
+            "cap_min_y": 0.7225454392213148
+          }
+        },
+        "order": [
+          "quick_pair"
+        ],
+        "direction_ids": [
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210,
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217,
+          218,
+          219,
+          220,
+          221,
+          222,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231,
+          232,
+          233,
+          234,
+          235,
+          236,
+          237,
+          238,
+          239
+        ],
+        "recorded": {
+          "quick_pair": {
+            "dir": "05_costs/quick_pair",
+            "dataset": "C:/Users/Gica/Github_Clones/NOSP-/playground/_cache/datasets/quick_pair_4d40d31b_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "seconds": 19.5,
+            "category": "quick"
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+      "finished_utc": "2026-11-15T23:00:21+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x119/bin/nosp_x119_reflection_probe_choice.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 1.6,
+      "metrics": {},
+      "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+      "finished_utc": "2026-11-15T23:00:23+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x119/bin/nosp_x119_reflection_probe_choice.exe",
+          "sha256": "69156eb2a365f765d772ce24662740633d5c4fb4706322670bf461fad8a57a1b",
+          "stage": "tool"
+        }
+      ]
+    },
+    "probes": {
+      "outputs": {
+        "probes": {
+          "quick_pair": {
+            "dir": "03_probes/quick_pair",
+            "unit_radius": 3.39949226,
+            "blend_share_heldout": 0.8981481481481481,
+            "train_views": 1224,
+            "choice_baseline": "03_probes/quick_pair/choice_baseline_heldout.csv"
+          }
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+      "finished_utc": "2026-11-15T23:00:23+00:00",
+      "binaries": []
+    },
+    "labels": {
+      "outputs": {
+        "labels": {
+          "quick_pair": {
+            "labels": "03_probes/quick_pair/train_labels.json",
+            "distinct_labels": 3,
+            "constant_probe": 0
+          }
+        }
+      },
+      "seconds": 84.6,
+      "metrics": {},
+      "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+      "finished_utc": "2026-11-15T23:01:48+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x119/bin/nosp_x119_reflection_probe_choice.exe",
+          "sha256": "69156eb2a365f765d772ce24662740633d5c4fb4706322670bf461fad8a57a1b",
+          "stage": "labels"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "train": {
+          "quick_pair": {
+            "1337": {
+              "onnx": "03_probes/quick_pair/model_seed1337.onnx",
+              "held_out_loss": 0.6366857290267944,
+              "held_out_accuracy": 0.7377049326896667,
+              "epochs_run": 165
+            }
+          }
+        }
+      },
+      "seconds": 3.8,
+      "metrics": {},
+      "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+      "finished_utc": "2026-11-15T23:01:51+00:00",
+      "binaries": []
+    },
+    "choices": {
+      "outputs": {
+        "choices": {
+          "quick_pair": {
+            "1337": {
+              "choice": "03_probes/quick_pair/choice_learned_seed1337.csv",
+              "agreement": 0.10185185185185185,
+              "probes_used": 3,
+              "probes_used_train": 3
+            }
+          }
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+      "finished_utc": "2026-11-15T23:01:51+00:00",
+      "binaries": []
+    },
+    "draw": {
+      "outputs": {
+        "draw": {
+          "quick_pair": {
+            "dir": "03_probes/quick_pair",
+            "draw": "03_probes/quick_pair/draw_draw.csv",
+            "header": {
+              "tool": "nosp_x119_reflection_probe_choice",
+              "mode": "draw",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261319",
+              "warmup": "5",
+              "repeats": "3",
+              "draws": "512",
+              "probes": "8",
+              "width": "1024",
+              "height": "1024"
+            }
+          }
+        }
+      },
+      "seconds": 7.5,
+      "metrics": {},
+      "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+      "finished_utc": "2026-11-15T23:01:59+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x119/bin/nosp_x119_reflection_probe_choice.exe",
+          "sha256": "69156eb2a365f765d772ce24662740633d5c4fb4706322670bf461fad8a57a1b",
+          "stage": "draw"
+        }
+      ]
+    },
+    "quality": {
+      "outputs": {
+        "quality": {
+          "quick_pair": {
+            "quality": "03_probes/quick_pair/quality_quality.csv"
+          }
+        }
+      },
+      "seconds": 4.0,
+      "metrics": {},
+      "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+      "finished_utc": "2026-11-15T23:02:03+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x119/bin/nosp_x119_reflection_probe_choice.exe",
+          "sha256": "69156eb2a365f765d772ce24662740633d5c4fb4706322670bf461fad8a57a1b",
+          "stage": "quality"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "tier_scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\119_reflection_probe_choice\\quick\\09_score\\scores.json"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "quality_ratio_vs_nearest_quick": 0.822007835,
+        "ci_upper_vs_nearest_quick": 0.88667636,
+        "aa_quality_ratio_quick": 1.0
+      },
+      "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+      "finished_utc": "2026-11-15T23:02:03+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 1,
+          "total": 1,
+          "report": "10_summary/gate_summary.md",
+          "detail": "every tier must satisfy median_ratio_vs_nearest < 1 and ci_upper_vs_nearest < 1: 1/1 pass; REDESIGNED 2026-11-13 (owner round 51 item 5; re-audits: quality at equal cost, best constant probe) [ambigious] [need revision] (plan_reflection_probe_choice.md section 2)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "d3807e501087cbdd9ed3cb2bad50f26844c8ddd5966ef954964c7a114831640d",
+      "finished_utc": "2026-11-15T23:02:03+00:00",
+      "binaries": []
+    }
+  }
+}
