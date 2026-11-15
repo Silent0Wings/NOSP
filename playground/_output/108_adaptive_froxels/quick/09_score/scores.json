@@ -1,0 +1,74 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 0.9981833846433664,
+    "ci_lower": 0.9946882534474941,
+    "ci_upper": 1.0016758276517885,
+    "half_width": 0.0034937871021472056,
+    "per_mesh": {
+     "quick_pair": 0.9981833846433664
+    },
+    "fails": false
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 0.7994049979657502,
+    "ci_lower": 0.7965739845318275,
+    "ci_upper": 0.8021985968140604,
+    "half_width": 0.0028123061411164385,
+    "per_mesh": {
+     "quick_pair": 0.7994049979657502
+    }
+   },
+   "reported": {
+    "constant": {
+     "meshes": 1,
+     "median": 0.7739472642502455,
+     "ci_lower": 0.7710107506634654,
+     "ci_upper": 0.7768290126619951,
+     "half_width": 0.002909130999264875,
+     "per_mesh": {
+      "quick_pair": 0.7739472642502455
+     }
+    },
+    "distance": {
+     "meshes": 1,
+     "median": 0.773673158481355,
+     "ci_lower": 0.7710399377861739,
+     "ci_upper": 0.7762115355093598,
+     "half_width": 0.0025857988615929917,
+     "per_mesh": {
+      "quick_pair": 0.773673158481355
+     }
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "triangles": 1160,
+   "worst_seed_ratio": 0.7994049979657502,
+   "image_error_mean": {
+    "fixed": 0.0017952074629629634,
+    "learned_seed1337": 0.0029789638333333336,
+    "constant": 0.0035818116851851853,
+    "distance": 0.003577325962962963
+   },
+   "froxels_mean": {
+    "fixed": 921600.0,
+    "learned_seed1337": 261888.0,
+    "constant": 230400.0,
+    "distance": 231040.0
+   },
+   "covered_ratio": {
+    "1337": 0.9640046296296296
+   }
+  }
+ }
+}
