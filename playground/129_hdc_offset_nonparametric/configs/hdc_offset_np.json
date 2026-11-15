@@ -3,10 +3,12 @@
   "parent": "21_axis_split_model1_hdc_3bands_8seeds",
   "plan": ".ignore/implementation/plan_hdc_offset_nonparametric.md",
   "gate": {
-    "status": "PROPOSED",
-    "sentence": "The declared hdc Model 1 gate (cap holdout, its seeds and eta thresholds, as in idea 21's plan section 2), applied to each new arm; the ResMLP of idea 21 is a reported arm. A PASS where `const_train` is at least as good is recorded unearned.",
-    "thresholds": {"required_eta": 0.85, "cap_eta_min": 0.514, "quantifier": "every new arm", "unit": "arm"}
+    "status": "declared, owner 2026-11-15",
+    "sentence": "The declared hdc Model 1 gate (cap holdout, its seeds and eta thresholds, as in idea 21's plan section 2), applied to each gated arm (`knn_offset` and `gbdt_offset`); `const_train` is the reported ablation and the ResMLP of idea 21 is a reported arm. A gated arm whose worst-seed cap_holdout eta is at or below `const_train`'s is recorded unearned.",
+    "thresholds": {"required_eta": 0.85, "cap_eta_min": 0.514, "quantifier": "every gated arm", "unit": "arm"}
   },
+  "gated_arms": ["knn_offset", "gbdt_offset"],
+  "ablation_arm": "const_train",
   "common": {
     "shells": "0.4,0.6,1,2,4,8",
     "datagen_seed": 1337
@@ -23,8 +25,7 @@
   },
   "arms": {
     "k_max": 16,
-    "inner_val_fraction": 0.2,
-    "gbdt_backend": "auto",
+    "gbdt_backend": "numpy",
     "gbdt": {
       "n_iter": 100,
       "learning_rate": 0.1,

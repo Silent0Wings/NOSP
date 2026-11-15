@@ -12,9 +12,9 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> The declared hdc Model 1 gate (cap holdout, its seeds and eta thresholds, as in idea 21's plan section 2), applied to each new arm; the ResMLP of idea 21 is a reported arm. A PASS where `const_train` is at least as good is recorded unearned. Thresholds of idea 21's gate, per new arm and per seed: the interleaved split passes nosp_eval (mean eta >= 0.85), and the cap_holdout pooled eta is > 0.514. The arm's worst seed decides the cap criterion.
+> The declared hdc Model 1 gate (cap holdout, its seeds and eta thresholds, as in idea 21's plan section 2), applied to each gated arm (`knn_offset` and `gbdt_offset`); `const_train` is the reported ablation and the ResMLP of idea 21 is a reported arm. A gated arm whose worst-seed cap_holdout eta is at or below `const_train`'s is recorded unearned. Thresholds of idea 21's gate, per gated arm and per seed: the interleaved split passes nosp_eval (mean eta >= 0.85), and the cap_holdout pooled eta is > 0.514. The arm's worst seed decides the cap criterion.
 
-Decided by `GateSpec`: **every** `arm`, minimum 3 unit(s).
+Decided by `GateSpec`: **every** `arm`, minimum 2 unit(s).
 
 | Criterion | Must be |
 |---|---|
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `arm`, minimum 3 unit(s).
 
 Baseline: idea 21 gate: cap_holdout pooled eta > 0.514 on every seed, interleaved passes nosp_eval on every seed.
 
-Note: PROPOSED 2026-11-15, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-15).
+Note: Declared 2026-11-15 (owner_decisions item 38: kNN and boosted-tree arms gated, the train-chosen constant reported as the ablation, numpy booster); coded and audited, not built or run.
 
 - **Folder:** [`playground/129_hdc_offset_nonparametric/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -34,8 +34,8 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: CODED, NOT RUN.** The gate is PROPOSED (plan section 2, verbatim below). Nothing has been built, trained or
-run; the owner confirms the gate before any run. No verdict exists yet, and no number below is a result.
+**Status: CODED, NOT RUN.** The gate is declared by the owner (2026-11-15). Nothing has been built, trained or run; no
+verdict exists yet, and no number below is a result.
 
 Variant of idea 21 (`21_axis_split_model1_hdc_3bands_8seeds`). Plan: `.ignore/implementation/plan_hdc_offset_nonparametric.md`.
 Backlog: `hdc-offset-nonparametric`.
@@ -47,40 +47,45 @@ fails is the offset on unseen cap views (seed 1337: cap eta 0.389 in ideas 19 an
 A neural regressor extrapolates badly; a non-parametric learner (kNN, boosted trees) falls back to offsets it has seen.
 
 Also (finding CODE-01 in `.ignore/audit/audit_2026-11-15_060923.md`): the "best const" column of the existing Model 1
-summaries is chosen on the evaluated views. Here the constant is chosen on the training views only, inside this flow.
+summaries is chosen on the evaluated views. Here the constant is chosen on the training views only, inside this flow,
+with HeadroomAudit's rule (cells finite on every training view, mean of cost / sahCost).
 
-## Gate (PROPOSED)
+## Gate (declared, owner 2026-11-15)
 
-Verbatim from plan section 2:
+> The declared hdc Model 1 gate (cap holdout, its seeds and eta thresholds, as in idea 21's plan section 2), applied to
+> each gated arm (`knn_offset` and `gbdt_offset`); `const_train` is the reported ablation and the ResMLP of idea 21 is a
+> reported arm. A gated arm whose worst-seed cap_holdout eta is at or below `const_train`'s is recorded unearned.
 
-> The declared hdc Model 1 gate (cap holdout, its seeds and eta thresholds, as in idea 21's plan section 2),
-> applied to each new arm; the ResMLP of idea 21 is a reported arm. A PASS where `const_train` is at least as good is
-> recorded unearned.
-
-Thresholds (idea 21's gate, taken from its declaration): per new arm and per seed, the interleaved split passes nosp_eval
-(mean eta >= 0.85) and the cap_holdout pooled eta is > 0.514. The arm's worst seed decides the cap criterion. The seeds
-are idea 21's eight: 1337, 2024, 7, 11, 23, 42, 99, 314.
-
-Decision: `every` new arm (unit `arm`, three units). A PASS where `const_train`'s worst-seed cap eta is at least the best
-non-parametric arm's is recorded `unearned` in the verdict detail; the verdict is kept.
+Thresholds (idea 21's gate): per gated arm and per seed, the interleaved split passes nosp_eval (mean eta >= 0.85) and
+the cap_holdout pooled eta is > 0.514. The arm's worst seed decides the cap criterion. Decision: `every` gated arm (two
+units). Each gated arm that passes but whose worst-seed cap eta is at or below the constant's is marked unearned, per
+arm; the verdict is kept. The seeds are idea 21's eight: 1337, 2024, 7, 11, 23, 42, 99, 314.
 
 ## Arms
 
-| arm | fitted on | axis | offset |
-|---|---|---|---|
-| `const_train` | training views of the split | the best constant cell's axis | the best constant cell's offset (cell scored by mean cost ratio) |
-| `knn_offset` | training views | train-chosen constant axis | mean best offset of k nearest training views (pose features), k in 1..16 chosen on a seeded inner split of the training views |
-| `gbdt_offset` | training views | train-chosen constant axis | boosted trees on the pose features; sklearn `HistGradientBoostingRegressor` if importable, else a numpy implementation (`gbdt_backend` is recorded) |
-| `resmlp` | (idea 21, reported) | | read from idea 21's full nosp_eval reports if they exist; never re-trained, never decides |
+| arm | role | fitted on | axis | offset |
+|---|---|---|---|---|
+| `const_train` | reported ablation (not gated) | training views of the split | the constant cell's axis | the constant cell's offset (cells finite on every training view, mean of cost / sahCost) |
+| `knn_offset` | gated | training views with a valid target | the constant axis | mean target of the k nearest training views in pose space; k in 1..16 chosen on the repo's validation fold (sp.val) |
+| `gbdt_offset` | gated | training views with a valid target | the constant axis | the hand-written numpy booster on the pose features (always numpy; the config says so) |
+| `resmlp` | reported | (idea 21) | | read from idea 21's full nosp_eval reports if they exist; never re-trained, never decides |
 
-Only the training views are read by any choice. Random draws happen only in `split_*` (the inner split) and fixed-seed
-fits; the held-out views are only predicted.
+Target: per training view, the best offset on the constant axis (argmin of the view's cost / sahCost over that axis's
+51 cells). Views with no finite cell on that axis are left out of the fit.
+
+Only the training views are read by any fit. k is chosen on the validation fold; the held-out test views are only
+predicted. The routine is deterministic, so the seed does not enter it: the eight seeds give identical numbers for
+every arm (the folders differ, the results do not). The cell-usage report (distinct cells per arm, and the share of
+views whose cell differs from the constant cell) is written for information only and decides nothing.
 
 ## Stages
 
-`S.datagen()` (shared cache) -> `predict_arms` (fit per seed x split, write each arm's m2 CSV on the test views, record
-provenance) -> `eval_arms` (nosp_eval.exe per arm x seed x split) -> `gate` (GateSpec over the three arms, decide_gate)
--> `resmlp_reference` (reported only).
+`S.datagen()` (shared cache) -> `predict_arms` (fit per split, write each arm's m2 CSV on the test views, cell usage,
+provenance) -> `eval_arms` (nosp_eval.exe per arm x seed x split; the nosp_eval.exe pin is checked in full runs) ->
+`gate` (GateSpec over the two gated arms, decide_gate, per-arm unearned notes) -> `resmlp_reference` (reported only).
+
+Full runs also check `pins.dataset_sha256` and `pins.tool_sha256` against what ran; a filled pin that differs stops
+the run. Empty pins are allowed until the main session fills them.
 
 Outputs: `playground/_output/129_hdc_offset_nonparametric/<mode>/`.
 
@@ -89,7 +94,7 @@ Outputs: `playground/_output/129_hdc_offset_nonparametric/<mode>/`.
 - `run_all.bat` the only entry point (exit codes per PLAYGROUND_RULES.md)
 - `configs/hdc_offset_np.json` settings; `pins` are empty strings until the main session fills them
 - `scripts/run_flow.py` the pipeline declaration
-- `scripts/hdc_offset_np_core.py` gate, cost-cell arithmetic, arms, CSV and gate rows
+- `scripts/hdc_offset_np_core.py` gate, cost-cell arithmetic, arms, CSV, gate rows and the unearned rule
 - `tests/test_hdc_offset_np.py` pure unit tests (no tool, no GPU, no training)
 
 ## Run (owner decision first)
@@ -99,11 +104,9 @@ run_all.bat --quick    smoke run, 2 seeds, small dataset (never a result)
 run_all.bat            full run (hdc dataset, 8 seeds)
 ```
 
-Tests (pure): `python -m pytest -q playground/129_hdc_offset_nonparametric/tests`
+Tests (pure): `python -m pytest -q -p no:cacheprovider playground/129_hdc_offset_nonparametric/tests`
 
 ## Notes
 
-- The knn and constant arms are deterministic given the training views; the seed only changes the inner split used to
-  pick k. The gbdt arm is fixed-seed. So the eight seeds mainly measure the inner-split choice, not a training lottery.
 - The catalog entry (`doc/ideas/catalog.json`) and the lineage graph are not edited here; the main session adds them
   (the one-line description must name idea 21 first, as a variant).
