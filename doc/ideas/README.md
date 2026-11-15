@@ -12,10 +12,10 @@ This index covers all 125 ideas. Project overview: [root README](../../README.md
 |---|---|
 | PASS | 29 |
 | FAIL | 69 |
-| INCOMPLETE | 13 |
-| NOT RUN | 14 |
+| INCOMPLETE | 14 |
+| NOT RUN | 13 |
 
-**0 of the 111 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 112 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -184,7 +184,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 10 | [_shadow_caster_culling](../../playground/109_shadow_caster_culling/README.md) | Shadow-caster culling learned from the light view. | **INCOMPLETE** | not checked | [folder](../../playground/109_shadow_caster_culling/) | [plan](../../.ignore/implementation/plan_shadow_caster_culling.md) |
 | 11 | [_learned_node_batching](../../playground/110_learned_node_batching/README.md) | Learned batching of tree nodes per camera region. | Not run | not checked | [folder](../../playground/110_learned_node_batching/) | [plan](../../.ignore/implementation/plan_learned_node_batching.md) |
 | 11 | [_instance_culling](../../playground/111_instance_culling/README.md) | Instance culling. | **PASS** (3/3 units) | not checked | [folder](../../playground/111_instance_culling/) | [plan](../../.ignore/implementation/plan_instance_culling.md) |
-| 11 | [_state_sort_order](../../playground/112_state_sort_order/README.md) | A material and state sort learned together with the draw order. | Not run | not checked | [folder](../../playground/112_state_sort_order/) | [plan](../../.ignore/implementation/plan_state_sort_order.md) |
+| 11 | [_state_sort_order](../../playground/112_state_sort_order/README.md) | A material and state sort learned together with the draw order. | **INCOMPLETE** | not checked | [folder](../../playground/112_state_sort_order/) | [plan](../../.ignore/implementation/plan_state_sort_order.md) |
 | 11 | [_mip_residency_prefetch](../../playground/113_mip_residency_prefetch/README.md) | Texture mip residency predicted from the camera path. | Not run | not checked | [folder](../../playground/113_mip_residency_prefetch/) | [plan](../../.ignore/implementation/plan_mip_residency_prefetch.md) |
 | 11 | [_pick_ray_first_node](../../playground/114_pick_ray_first_node/README.md) | Mouse picking that tests the likely-hit tree node first. | Not run | not checked | [folder](../../playground/114_pick_ray_first_node/) | [plan](../../.ignore/implementation/plan_pick_ray_first_node.md) |
 | 11 | [_gameplay_ray_skip](../../playground/115_gameplay_ray_skip/README.md) | Gameplay raycasts that reuse idea 103's subtree skip. | Not run | not checked | [folder](../../playground/115_gameplay_ray_skip/) | [plan](../../.ignore/implementation/plan_gameplay_ray_skip.md) |
