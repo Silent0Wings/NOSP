@@ -394,6 +394,7 @@ def orders_stage() -> Stage:
             cams = poses[timed]
             direction_of = dict(zip(far.tolist(), np.asarray(info["direction_id"], np.int64).tolist()))
             folder = ctx.stage_dir / mesh
+            folder.mkdir(parents=True, exist_ok=True)  # main session fix 2026-11-15: the stage writes here
             rows_file = write_rows(folder / "timed_rows.txt", timed)
             distance = Q.distance_keys(cams, groups["centroid"])
             constant = Q.constant_keys(timed.size, count)

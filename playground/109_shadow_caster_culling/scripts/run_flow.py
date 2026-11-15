@@ -486,6 +486,7 @@ def draw_stage() -> Stage:
             rig, unit = _geometry(ctx, mesh)
             groups = ctx.out["groups"][mesh]
             folder = ctx.stage_dir / mesh
+            folder.mkdir(parents=True, exist_ok=True)  # main session fix 2026-11-15: the tool writes run_*.csv here
             prefix = folder / "run"
             held = ctx.root / ctx.out["poses"][mesh]["lights"]["heldout"]
             arms = ["--arm", "full=full", "--arm", "full_b=full_b", "--arm", "lightfrustum=lightfrustum"]

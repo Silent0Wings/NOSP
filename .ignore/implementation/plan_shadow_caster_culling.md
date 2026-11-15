@@ -179,3 +179,5 @@ The main session then builds, reviews, has a fable audit, asks the owner to conf
 - S1-3 (unearned PASS blocked): the PASS verdict is kept; the decision note and gate_summary.md record UNEARNED. The gate sentence and this plan say so.
 - S3 (stale 10 x text): removed from the flow, the README and the tests; the README card is redesigned, not proposed.
 - Open: the tool's pin (after the build, main session).
+
+2026-11-15 (main session): built into build-variants/x109; 17 pins, --self-check ok; the catalog gate_note still said PROPOSED (a test checks the card): set to REDESIGNED; the draw stage did not create its mesh folder (the tool could not write run_shadow.csv): fixed; 62 tests pass. Quick run (second, never a verdict): every stage ran; INCOMPLETE at the guard on the 1160-triangle quick mesh (light-frustum culling keeps 90.8 % of groups at shell 1.25, above 90 %). Full run next (plan: 1-2 h).
