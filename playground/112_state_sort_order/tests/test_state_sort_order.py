@@ -79,7 +79,7 @@ class TestConfig(unittest.TestCase):
                     self.assertTrue(pinned_ok(want))
 
     def test_reduced_design(self):
-        self.assertEqual((CFG["draws"], CFG["warmup"], CFG["repeats"], CFG["order_seed"]), (64, 2, 10, 20261112))
+        self.assertEqual((CFG["draws"], CFG["warmup"], CFG["repeats"], CFG["order_seed"]), (64, 2, 25, 20261112))
         self.assertEqual(CFG["directions"], 12)
         self.assertEqual(CFG["train_seeds"], [1337, 2024, 7])
         self.assertGreaterEqual(CFG["draws"], 64)
