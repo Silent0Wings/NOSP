@@ -34,5 +34,6 @@ def test_every_catalog_idea_is_a_node() -> None:
 
 def test_parents_are_earlier_ideas() -> None:
     graph = json.loads((REPO / "doc" / "ideas" / "lineage.json").read_text(encoding="utf-8"))
-    bad = [(n["id"], n["parent"]) for n in graph["nodes"] if n["parent"] and _num(n["parent"]) >= _num(n["id"])]
+    bad = [(n["id"], p) for n in graph["nodes"] for p in n.get("parents", []) if _num(p) >= _num(n["id"])]
+    bad += [(n["id"], n["parent"]) for n in graph["nodes"] if n["parent"] and n["parent"] not in n.get("parents", [n["parent"]])]
     assert not bad, f"parent links that point to the same or a later idea: {bad}"

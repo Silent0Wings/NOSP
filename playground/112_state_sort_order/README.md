@@ -4,7 +4,7 @@
 
 **Abstract:** A renderer sorts its draws to cut state switches (shader and texture binds) and overdraw (a pixel shaded twice, once by a far group and once by a near one). The usual engine sort orders by material first, which removes binds but ignores depth, and front-to-back sorting cuts overdraw but breaks the material runs. This idea learns one sort key per group and view that trades the two, from the camera position and the group's own features, so one network gives the order for a view without a per-frame search.
 
-**Current status:** **INCOMPLETE** (full run 2026-11-15).
+**Current status:** **FAIL** (0/3 units, full run 2026-11-15).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the same draw set sorted by shader, then texture, front to back within each state (the usual engine key), timed in the same rounds on the same held-out views.
 
-Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
+Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13). FAIL 2026-11-15 (re-run with 25 timed rounds, the one re-run of its INCOMPLETE; hardware record INVALID: foreign load 13.7 % and 8.7 % in two of 13 samples, from the desktop app's git and turns while the owner was messaging; the A/A passed in every tier under the same load): learned / state sort (pooled, worst seed) 1.3302 (CI upper 1.3663) at T100k, 1.3647 (1.3929) at T250k, 1.1309 (1.1424) at T500k, i.e. 13-36 % slower; the constant key (1.11-1.34) and the distance order (1.08-1.32) are also slower than the state sort; the learned order makes about 71 state switches against 23 (the 3 x 24 bucketing); pooled A/A 1.0003-1.0014, half-width 0.08-0.46 %.
 
 - **Folder:** [`playground/112_state_sort_order/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

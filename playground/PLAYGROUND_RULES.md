@@ -210,9 +210,10 @@ lineage graph (`doc/ideas/LINEAGE.md`, `doc/ideas/lineage.json`,
 
 - A **variant** names its parent in the first words of its catalog one-line
   description, for example `Idea 99 rebuilt so ...` or `Idea 96's ... with ...`.
-  The generator takes the first earlier idea named there as the parent; ideas
-  it reuses without descending from them go later in the abstract (they become
-  builds-on links).
+  An idea may have **more than one parent** (owner 2026-11-15): every earlier
+  idea named in the one-line description is a parent, the first being the main
+  line (`Ideas 71 and 131 combined: ...`). Ideas it only reuses go in the
+  abstract, not the one-line description (they become builds-on links).
 - A **root** (a new question) names no earlier idea in its one-line
   description, and its plan says it is a root.
 - After adding the catalog entry, run
