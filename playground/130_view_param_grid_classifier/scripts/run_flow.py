@@ -98,7 +98,9 @@ def guarded(fn):
     def inner(ctx: Context):
         try:
             return fn(ctx)
-        except (ValueError, OSError, KeyError, TypeError) as exc:
+        except (fc.StepFailed, Incomplete):
+            raise
+        except (ValueError, OSError, KeyError, TypeError, RuntimeError, ImportError) as exc:
             raise fc.StepFailed(f"{type(exc).__name__}: {exc}") from exc
     return inner
 
@@ -206,6 +208,7 @@ def stage_pca_dataset() -> Stage:
     return Stage("pca_dataset", fn, "same bunny views with the PCA family (for the PCA baseline)")
 
 
+@guarded
 def stage_split(ctx: Context) -> Dict[str, Any]:
     """Idea 16's split strategy (F.splits_for), restricted to views with a valid family oracle."""
     lab = _labels(ctx)
@@ -256,6 +259,14 @@ def stage_train_grid(ctx: Context) -> Dict[str, Any]:
     reg_joint = np.zeros((N, G.NORMALS * K))
     reg_joint[valid] = G.regret_matrix(lab.costs[valid], sah[valid])
     weight = G.view_weights(sah, split["train"])
+    # View smoothness (the gate's "view-smoothness regularized"): idea 16's nearest same-shell train view.
+    from dataset_preprocessor import compute_norm_stats, compute_radii, compute_unit_directions, detect_shells
+    stats = compute_norm_stats(lab.records)
+    shell = detect_shells(compute_radii(lab.records, stats))
+    dirs = compute_unit_directions(lab.records, stats)
+    train_idx = np.asarray(split["train"], dtype=np.int64)
+    pair_of = np.arange(N, dtype=np.int64)
+    pair_of[train_idx] = OB.neighbour_pairs(dirs, shell, train_idx)
     net = CFG["network"]
     folder = _out(ctx)
     seed = int(ctx.p["seeds"][0])
@@ -263,10 +274,11 @@ def stage_train_grid(ctx: Context) -> Dict[str, Any]:
     summaries: Dict[str, Any] = {}
     for arm, cls_target, reg in ((G.ARM_GRID, lab.normal, reg_grid), (G.ARM_JOINT, lab.best_index, reg_joint)):
         model, summary = G.train_grid_net(
-            arm, feats, cls_target, lab.t, reg, weight, split["train"], split["val"],
+            arm, feats, cls_target, lab.t, reg, weight, split["train"], split["val"], pair_of,
             offset_count=K, seed=seed, epochs=int(ctx.p["epochs"]), hidden=int(net["hidden"]),
             batch=int(net["batch"]), lr=float(net["learning_rate"]),
-            lambda_cost=float(net["lambda_cost"]), lambda_offset=float(net["lambda_offset"]))
+            lambda_cost=float(net["lambda_cost"]), lambda_offset=float(net["lambda_offset"]),
+            lambda_smooth=float(net["lambda_smooth"]))
         ckpt = folder / f"{arm}_model.pt"
         torch.save(model.state_dict(), ckpt)
         (folder / f"{arm}_train_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
@@ -302,7 +314,8 @@ def stage_export_onnx(ctx: Context) -> Dict[str, Any]:
 @guarded
 def stage_guard(ctx: Context) -> Dict[str, Any]:
     """Network-must-decide on the VALIDATION views, before any scored or timed stage. Every arm is
-    checked and written to guard_report.json first; the run is then BLOCKED (INCOMPLETE) if any fails."""
+    checked and written to guard_report.json. REPORTED ONLY (owner 2026-11-15): a failure does not stop
+    the run; the always-most-common-class ablation decides whether a PASS is earned (stage_verdict)."""
     import predict_onnx as po
     lab = _labels(ctx)
     split = _split(ctx)
@@ -348,13 +361,15 @@ def stage_predict(ctx: Context) -> Dict[str, Any]:
     folder = _out(ctx)
     dataset = Path(ctx.out["dataset"])
     csvs: Dict[str, str] = {}
+    provenance: List[Dict[str, Any]] = []
     decoders = {G.ARM_GRID: G.decode_grid_rows,
                 G.ARM_JOINT: functools.partial(G.decode_joint_rows, offset_count=K)}
     for arm, decode in decoders.items():
         out = folder / f"pred_{arm}.csv"
-        po.predict(ctx.root / ctx.out["onnx"][arm], {G.INPUT_NAME: feats[test]}, test, decode,
-                   mode="root", out=out, eval_dataset=dataset)
+        prov = po.predict(ctx.root / ctx.out["onnx"][arm], {G.INPUT_NAME: feats[test]}, test, decode,
+                          mode="root", out=out, eval_dataset=dataset)
         csvs[arm] = _rel(ctx, out)
+        provenance.append(prov.__dict__)
     train = np.asarray(split["train"], dtype=np.int64)
     cls = G.most_common_class(lab.normal[train])
     t_const = G.constant_offset(lab.normal[train], lab.t[train], cls)
@@ -363,7 +378,7 @@ def stage_predict(ctx: Context) -> Dict[str, Any]:
     po.write_predictions_csv(out, "root", G.constant_rows(test, cls, t_const), onnx=Path("none"),
                              model_sha256="constant-most-common-class", train_sha256=sha, eval_sha256=sha)
     csvs[G.ARM_CONST] = _rel(ctx, out)
-    return {"predictions": csvs, "constant_class": cls, "constant_t": t_const}
+    return {"predictions": csvs, "prediction_provenance": provenance, "constant_class": cls, "constant_t": t_const}
 
 
 @guarded
@@ -398,68 +413,87 @@ def stage_eval(ctx: Context) -> Dict[str, Any]:
 @guarded
 def stage_eval_baselines(ctx: Context) -> Dict[str, Any]:
     """AA-SAH, PCA, the exhaustive oracle, each arm, idea 16's reference, and the latency of the gated arm."""
-    lab = _labels(ctx)
-    split = _split(ctx)
-    test = [int(v) for v in split["test"]]
+    test = [int(v) for v in _split(ctx)["test"]]
     tables = {arm: G.read_views_csv(ctx.root / rel) for arm, rel in ctx.out["views"].items()}
-    common = G.common_views(test, tables.values())
-    if not common:
-        raise Incomplete("no held-out view has a non-degenerate plane in every arm and in PCA")
     grid, joint, const, pca = (tables[G.ARM_GRID], tables[G.ARM_JOINT], tables[G.ARM_CONST], tables["pca"])
-    costs = {
-        "nosp": np.array([grid[v]["pred_cost"] for v in common]),
-        "aa_sah": np.array([grid[v]["sah_cost_dataset"] for v in common]),
-        "exhaustive": np.array([grid[v]["opt_cost"] for v in common]),
-        "pca": np.array([pca[v]["pred_cost"] for v in common]),
-        G.ARM_JOINT: np.array([joint[v]["pred_cost"] for v in common]),
-        G.ARM_CONST: np.array([const[v]["pred_cost"] for v in common]),
-    }
+    # The gated set: held-out views that the grid_classifier and PCA planes both score non-degenerate.
+    gated = G.common_views(test, [grid, pca])
+    if not gated:
+        raise Incomplete("no held-out view has a non-degenerate grid_classifier plane and PCA plane")
+    # Reported arms: the gated set intersected with each arm's own non-degenerate views (own AA sum).
+    joint_views = G.common_views(gated, [joint])
+    const_views = G.common_views(gated, [const])
+    # The unearned comparison: views where the grid_classifier and the ablation both score non-degenerate.
+    gc_views = G.common_views(test, [grid, const])
+    if not joint_views or not const_views or not gc_views:
+        raise Incomplete("an arm has no non-degenerate held-out view to compare on")
+
+    def column(table, views, name):
+        return np.array([table[v][name] for v in views], dtype=np.float64)
+
+    costs = {"nosp": column(grid, gated, "pred_cost"), "aa_sah": column(grid, gated, "sah_cost_dataset"),
+             "exhaustive": column(grid, gated, "opt_cost"), "pca": column(pca, gated, "pred_cost")}
     r_aa = G.ratio_table(costs, "aa_sah")
     r_pca = G.ratio_table(costs, "pca")
     means = G.regret_summary(costs)
+    joint_ratio = G.ratio_table({"joint": column(joint, joint_views, "pred_cost"),
+                                 "aa": column(joint, joint_views, "sah_cost_dataset")}, "aa")["joint"]
+    const_ratio = G.ratio_table({"const": column(const, const_views, "pred_cost"),
+                                 "aa": column(const, const_views, "sah_cost_dataset")}, "aa")["const"]
+    gc = G.ratio_table({"nosp": column(grid, gc_views, "pred_cost"), "const": column(const, gc_views, "pred_cost"),
+                        "aa": column(grid, gc_views, "sah_cost_dataset")}, "aa")
 
-    sample = np.load(ctx.root / ctx.out["features"])[np.asarray(common[:1], dtype=np.int64)][0]
+    sample = np.load(ctx.root / ctx.out["features"])[np.asarray(gated[:1], dtype=np.int64)][0]
     lat = _latency_us(ctx.root / ctx.out["onnx"][G.ARM_GRID], sample,
                       iters=int(CFG["latency_iters"]), warmup=int(CFG["latency_warmup"]))
 
-    reference = None
+    # Idea 16's finished verdict: a reported reference only, not pinned; its sha256 is recorded instead.
+    reference, reference_sha = None, None
     ref_path = fc.REPO / CFG["reference"]["regress_snap_verdict"]
     if ref_path.is_file():
+        reference_sha = fc.sha256_file(ref_path)
         reference = json.loads(ref_path.read_text(encoding="utf-8")).get("key_metrics", {}).get("nosp_vs_aa_ratio")
 
     ctx.metrics.update(
-        views_scored=len(common), views_test=len(test),
+        views_test=len(test), views_scored=len(gated),
+        views_grid_21x25=len(joint_views), views_constant_most_common=len(const_views),
+        views_grid_and_constant=len(gc_views),
         mean_cost_aa_sah=round(means["aa_sah"], 3), mean_cost_pca=round(means["pca"], 3),
         mean_cost_exhaustive=round(means["exhaustive"], 3), mean_cost_nosp=round(means["nosp"], 3),
         nosp_vs_aa_ratio=round(r_aa["nosp"], 4), nosp_vs_pca_ratio=round(r_pca["nosp"], 4),
         exhaustive_vs_aa_ratio=round(r_aa["exhaustive"], 4),
-        grid_21x25_vs_aa_ratio=round(r_aa[G.ARM_JOINT], 4),
-        constant_most_common_vs_aa_ratio=round(r_aa[G.ARM_CONST], 4),
+        grid_21x25_vs_aa_ratio=round(joint_ratio, 4),
+        constant_most_common_vs_aa_ratio=round(const_ratio, 4),
+        unearned_nosp_vs_aa_gc=round(gc["nosp"], 4), unearned_constant_vs_aa_gc=round(gc["const"], 4),
         inference_latency_us=round(lat["mean_us"], 2), inference_latency_p99_us=round(lat["p99_us"], 2))
 
     lines = [
         "# Idea 130: view-parameter grid classifier, baselines (bunny, measured)", "",
-        f"{len(common)} of {len(test)} held-out views scored (interleaved split, every cost from nosp_pred_eval).",
+        f"Gated set: {len(gated)} of {len(test)} held-out views (grid_classifier and PCA both non-degenerate). "
+        "Every cost is nosp_pred_eval's rebuild + ray trace.",
         "",
-        "| Arm | Mean traversal cost | cost / AA-SAH | cost / PCA | role |",
-        "|---|---:|---:|---:|---|",
-        f"| AA-SAH (tool SAH baseline) | {means['aa_sah']:.3f} | 1.0000 | {means['aa_sah'] / means['pca']:.4f} | baseline |",
-        f"| PCA family (best offset per view) | {means['pca']:.3f} | {means['pca'] / means['aa_sah']:.4f} | 1.0000 | baseline |",
-        f"| Exhaustive family-3 search (oracle) | {means['exhaustive']:.3f} | {r_aa['exhaustive']:.4f} | {means['exhaustive'] / means['pca']:.4f} | reported |",
-        f"| **grid_classifier (21-way + per-class offset)** | **{means['nosp']:.3f}** | **{r_aa['nosp']:.4f}** | **{r_pca['nosp']:.4f}** | gated |",
-        f"| grid_21x25 (joint 21 x {CFG['offset_count']} grid) | {means[G.ARM_JOINT]:.3f} | {r_aa[G.ARM_JOINT]:.4f} | {means[G.ARM_JOINT] / means['pca']:.4f} | reported |",
-        f"| always most common class (ablation) | {means[G.ARM_CONST]:.3f} | {r_aa[G.ARM_CONST]:.4f} | {means[G.ARM_CONST] / means['pca']:.4f} | reported |",
-        f"| regress_snap (idea 16, its finished run) | - | {reference if reference is not None else 'not available'} | - | reference |",
+        "| Arm | Views | Mean traversal cost | cost / AA-SAH (own views) | cost / PCA | role |",
+        "|---|---:|---:|---:|---:|---|",
+        f"| AA-SAH (tool SAH baseline) | {len(gated)} | {means['aa_sah']:.3f} | 1.0000 | {means['aa_sah'] / means['pca']:.4f} | baseline |",
+        f"| PCA family (best offset per view) | {len(gated)} | {means['pca']:.3f} | {means['pca'] / means['aa_sah']:.4f} | 1.0000 | baseline |",
+        f"| Exhaustive family-3 search (oracle) | {len(gated)} | {means['exhaustive']:.3f} | {r_aa['exhaustive']:.4f} | {means['exhaustive'] / means['pca']:.4f} | reported |",
+        f"| **grid_classifier (21-way + per-class offset)** | {len(gated)} | **{means['nosp']:.3f}** | **{r_aa['nosp']:.4f}** | **{r_pca['nosp']:.4f}** | gated |",
+        f"| grid_21x25 (joint 21 x {CFG['offset_count']} grid) | {len(joint_views)} | - | {joint_ratio:.4f} | - | reported |",
+        f"| always most common class (ablation) | {len(const_views)} | - | {const_ratio:.4f} | - | reported |",
+        f"| grid_classifier vs ablation on the same views | {len(gc_views)} | - | nosp {gc['nosp']:.4f}, ablation {gc['const']:.4f} | - | unearned check |",
+        f"| regress_snap (idea 16, its finished run; sha256 {reference_sha or 'not available'}) | - | - | {reference if reference is not None else 'not available'} | - | reference |",
         "",
         f"- Inference latency of grid_classifier (onnxruntime CPU, batch 1, 1 thread, includes Python overhead): "
         f"mean **{lat['mean_us']:.2f} us**, p50 {lat['p50_us']:.2f}, p99 {lat['p99_us']:.2f} (target < 100 us).",
         "- The class is the argmax of the normal head; the reported offset is that class's own head.",
-        "- The view-smoothness term of the gate is not implemented in this classifier; it is reported, not measured.",
+        f"- View smoothness (gate wording) is a training term: L2 between neighbour class distributions, "
+        f"weight {CFG['network']['lambda_smooth']} (config). It is a training property, reported, not gated.",
     ]
     report = _out(ctx) / "baselines_report.md"
     report.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n" + "\n".join(lines) + "\n")
-    return {"report": _rel(ctx, report), "latency": lat, "regress_snap_reference": reference}
+    return {"report": _rel(ctx, report), "latency": lat, "regress_snap_reference": reference,
+            "regress_snap_verdict_sha256": reference_sha}
 
 
 def stage_verdict(ctx: Context) -> Dict[str, Any]:
@@ -469,16 +503,29 @@ def stage_verdict(ctx: Context) -> Dict[str, Any]:
     if row["nosp_vs_pca_ratio"] is None:
         raise Incomplete("the PCA baseline was not measured; no gate decision")
     result = G.GATE_SPEC.evaluate([row])
-    const = ctx.metrics.get("constant_most_common_vs_aa_ratio")
-    unearned = (const is not None and row["nosp_vs_aa_ratio"] is not None and const <= row["nosp_vs_aa_ratio"])
+    nosp_gc = ctx.metrics.get("unearned_nosp_vs_aa_gc")
+    const_gc = ctx.metrics.get("unearned_constant_vs_aa_gc")
+    # The ablation is at least as good as the model on the views both score: the model has not earned a PASS.
+    unearned = nosp_gc is not None and const_gc is not None and const_gc <= nosp_gc
+    passed = result.verdict == "PASS"
+    ctx.metrics["pass_unearned"] = 1.0 if (passed and unearned) else 0.0
+    if passed and unearned:
+        word = (f"UNEARNED PASS: the always-most-common-class ablation is at least as good on the same views "
+                f"(ablation {const_gc} <= grid_classifier {nosp_gc})")
+    elif passed:
+        word = (f"PASS earned: the grid_classifier beats the ablation on the same views "
+                f"(grid_classifier {nosp_gc} < ablation {const_gc})")
+    elif unearned:
+        word = (f"FAIL; the ablation is at least as good on the same views (ablation {const_gc} <= "
+                f"grid_classifier {nosp_gc})")
+    else:
+        word = f"FAIL; the grid_classifier beats the ablation on the same views ({nosp_gc} vs {const_gc})"
     return ctx.decide_gate(
         result, report=ctx.out.get("report"),
-        note=(f"{G.DECLARED}; " + ("UNEARNED if PASS: always picking the most common class is at least as good "
-                                   f"(constant_vs_aa={const}); " if unearned else "")
-              + f"guard notes (reported only): {ctx.out.get('guard_notes') or 'none'}; "
+        note=(f"{G.DECLARED}; {word}; guard notes (reported only): {ctx.out.get('guard_notes') or 'none'}; "
               f"nosp_vs_aa={row['nosp_vs_aa_ratio']}, nosp_vs_pca={row['nosp_vs_pca_ratio']}, "
-              f"latency_us={row['inference_latency_us']}; 'view-smoothness regularized' is not implemented "
-              f"in this classifier (reported, not measured)"))
+              f"latency_us={row['inference_latency_us']}; view smoothness is a training term "
+              f"(lambda_smooth={CFG['network']['lambda_smooth']}), reported, not gated"))
 
 
 # ---------------------------------------------------------------------------

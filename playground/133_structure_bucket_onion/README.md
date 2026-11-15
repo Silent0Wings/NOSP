@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: CODED, NOT RUN (2026-11-15).** The flow and its pure tests are written (42 tests pass). Nothing is built, traced or
+**Status: CODED, NOT RUN (2026-11-15).** The flow and its pure tests are written (43 tests pass). Nothing is built, traced or
 run: the panel costs, the buckets and the gate need the owner's go-ahead, the pins filled by the main session, and idea 72's
 tool built. Quick runs prove the wiring and are never a result.
 
@@ -77,8 +77,10 @@ Run: `run_all.bat` (full), `run_all.bat --quick` (wiring only). Exit codes follo
 - **Families.** The 7 countable members of idea 72's panel (default SAH, tinybvh, bvh-index, uniform-grid, rtree, pca-oriented,
   lbvh). Octree and kd-tree are not counted by idea 72; sparse spatial hash and idea 75's root-split BVH have no per-view counted
   cost here. They are absent, and the panel decides the ceiling.
-- **Held-out views.** Idea 89's far-cap protocol was not readable from the plan. `cap_holdout` holds out 60 of the 240 directions
-  on every shell (seed 20261133); `interleaved` (every 5th view) is reported only.
+- **Held-out views.** `cap_holdout` is the repository's cap protocol: every view whose unit direction has y > 0.7, on every
+  shell (`tools/training/dataset_preprocessor.py` CAP_DEFAULT; idea 46's `selector_core.split_views`). A direction that would
+  span both folds raises. `interleaved` (every 5th view) is reported only.
+- **Timed confirmation and structure memory** named in the gate are not implemented and not measured; the decision note says so.
 - **Gated statistic.** Held-out views and path frames are pooled per mesh; the CI resamples held-out directions.
 - **Paths.** Nearest-neighbour walks over measured views (8 x 240 frames), not camera orbits.
 - **k.** Candidates 1 to 64, chosen on an inner split (every 4th training direction is validation). Ties keep the smaller k.
@@ -99,7 +101,7 @@ Run: `run_all.bat` (full), `run_all.bat --quick` (wiring only). Exit codes follo
 - `configs/bucket_onion.json`: the gate, the pins (empty until the main session fills them), the choices above
 - `scripts/run_flow.py`: the pipeline declaration
 - `scripts/structure_bucket_onion_core.py`: pure core (keys, buckets, envelopes, onion replay, splits, draws, gate statistics)
-- `tests/test_structure_bucket_onion.py`: 42 pure tests (`python -m pytest -q playground/133_structure_bucket_onion/tests`)
+- `tests/test_structure_bucket_onion.py`: 43 pure tests (`python -m pytest -q playground/133_structure_bucket_onion/tests`)
 - `run_all.bat`: the entry point
 
 Not done here (main session): pins and `tool_sha256`; catalog entry and lineage files (rule 12); the owner's gate confirmation.

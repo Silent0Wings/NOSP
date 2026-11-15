@@ -99,6 +99,11 @@ def test_config_reused_files_exist():
     assert (ROOT / CFG["plan"]).is_file(), "this idea's plan is missing"
 
 
+def test_config_has_the_smoothness_weight_and_no_pin_for_idea16_verdict():
+    assert float(CFG["network"]["lambda_smooth"]) > 0.0
+    assert "playground/_output/16_view_conditioned_parameter_predictor/full/verdict.json" not in CFG["pins"]
+
+
 def test_config_modes_are_small_and_consistent():
     assert CFG["quick"]["views"] < CFG["full"]["views"]
     assert CFG["quick"]["epochs"] < CFG["full"]["epochs"]
@@ -125,13 +130,28 @@ def test_per_normal_costs_takes_the_cheapest_offset_of_each_normal():
             assert per[v, n] == costs[v, n * K:(n + 1) * K].min()
 
 
-def test_per_normal_costs_rejects_bad_shape_and_nonfinite():
+def test_per_normal_costs_rejects_bad_shape_and_a_normal_without_any_finite_cost():
     with pytest.raises(ValueError):
         G.per_normal_costs(np.ones((2, G.NORMALS * K + 1)), K)
-    bad = np.ones((1, G.NORMALS * K))
-    bad[0, 3] = np.nan
+    # one degenerate candidate is skipped: the normal keeps its cheapest finite offset
+    some = np.full((1, G.NORMALS * K), 5.0)
+    some[0, 3] = np.nan
+    some[0, 4] = 2.0
+    assert G.per_normal_costs(some, K)[0, 0] == pytest.approx(2.0)
+    # a normal whose 25 offsets are all degenerate has no measured cost: an error
+    dead = np.full((1, G.NORMALS * K), 5.0)
+    dead[0, 0:K] = np.inf
     with pytest.raises(ValueError):
-        G.per_normal_costs(bad, K)
+        G.per_normal_costs(dead, K)
+
+
+def test_regret_treats_degenerate_classes_as_the_views_largest_finite_regret():
+    costs = np.array([[5.0, np.nan, 3.0, 4.0]])
+    reg = G.regret_matrix(costs, np.array([10.0]))
+    assert np.all(np.isfinite(reg))
+    assert reg[0].tolist() == pytest.approx([0.2, 0.2, 0.0, 0.1])   # nan takes the row's max finite regret (0.2)
+    with pytest.raises(ValueError):
+        G.regret_matrix(np.array([[np.nan, np.inf]]), np.array([1.0]))
 
 
 def test_regret_is_zero_at_the_cheapest_class_and_in_sah_units():

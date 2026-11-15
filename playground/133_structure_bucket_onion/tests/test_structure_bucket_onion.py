@@ -171,27 +171,35 @@ def test_best_family_is_the_lowest_pooled_column_and_a_tie_keeps_the_lower():
 
 # -- splits, inner split, paths, draws (random only inside split_*) -----------------------------
 
-def test_held_rows_partition_the_views_and_cap_holds_out_whole_directions():
-    dirs = np.arange(120) % 12
-    train, held, held_dirs = Q.split_held_rows(dirs, "cap_holdout", stride=5, cap_count=3, cap_seed=7, dirs_total=12)
-    assert len(held_dirs) == 3
-    assert set(dirs[held].tolist()) == set(held_dirs.tolist())
+def test_cap_holds_out_whole_directions_with_y_above_the_threshold_on_every_shell():
+    directions = np.array([[0.0, 0.9, 0.4], [0.0, 0.2, 0.9], [0.0, 0.8, -0.5], [1.0, 0.0, 0.0]])
+    dirs = np.arange(12) % 4
+    dkeys = np.tile(directions, (3, 1))
+    train, held, held_dirs = Q.split_held_rows(dirs, dkeys, "cap_holdout", stride=5, cap_threshold=0.7)
+    assert held_dirs.tolist() == [0, 2]
+    assert set(dirs[held].tolist()) == {0, 2}
+    assert len(held) == 6 and len(train) == 6
     assert np.intersect1d(train, held).size == 0
-    assert len(train) + len(held) == 120
-    assert set(np.unique(dirs[train]).tolist()).isdisjoint(set(held_dirs.tolist()))
 
 
 def test_held_rows_interleaved_takes_every_stride_th_view():
-    dirs = np.arange(20) % 4
-    train, held, _ = Q.split_held_rows(dirs, "interleaved", stride=5, cap_count=1, cap_seed=1, dirs_total=4)
+    dirs = np.arange(20) % 5  # 5 directions per shell, so view i = shell * 5 + direction and a direction stays in one fold
+    dkeys = np.tile(np.eye(3)[[0, 1, 2, 0, 1]], (4, 1))
+    train, held, _ = Q.split_held_rows(dirs, dkeys, "interleaved", stride=5, cap_threshold=0.7)
     assert held.tolist() == [0, 5, 10, 15]
     assert len(train) == 16
 
 
-def test_cap_directions_are_seeded_and_sorted():
-    a = Q.split_cap_directions(240, 60, 20261133)
-    b = Q.split_cap_directions(240, 60, 20261133)
-    assert np.array_equal(a, b) and np.all(np.diff(a) > 0) and len(a) == 60
+def test_a_direction_spanning_both_folds_is_refused():
+    dirs = np.arange(20) % 4  # interleaved with stride 5 puts direction 0,1,2,3 across folds
+    dkeys = np.tile(np.eye(3)[[0, 1, 2, 0]], (5, 1))
+    with pytest.raises(ValueError):
+        Q.split_held_rows(dirs, dkeys, "interleaved", stride=5, cap_threshold=0.7)
+
+
+def test_the_cap_protocol_is_the_repository_rule_and_the_config_has_no_seeded_draw():
+    assert CFG["cap_threshold"] == 0.7
+    assert "cap_directions" not in CFG and "cap_seed" not in CFG
 
 
 def test_inner_split_is_deterministic_and_leaves_no_overlap():

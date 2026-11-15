@@ -11,8 +11,7 @@
   "regress_snap_verdict": "playground/_output/16_view_conditioned_parameter_predictor/full/verdict.json"
  },
  "pins": {
-  "playground/16_view_conditioned_parameter_predictor/scripts/oriented_bunny.py": "",
-  "playground/_output/16_view_conditioned_parameter_predictor/full/verdict.json": ""
+  "playground/16_view_conditioned_parameter_predictor/scripts/oriented_bunny.py": ""
  },
  "common": {
   "shells": "0.4,0.6,1,2,4,8",
@@ -36,7 +35,8 @@
   "batch": 64,
   "learning_rate": 0.001,
   "lambda_cost": 1.0,
-  "lambda_offset": 1.0
+  "lambda_offset": 1.0,
+  "lambda_smooth": 0.2
  },
  "offset_count": 25,
  "required_eta": 0.85,
