@@ -7,10 +7,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 125,
+  "ideas": 126,
   "roots": 51,
-  "variant_edges": 74,
-  "builds_on_edges": 55
+  "variant_edges": 75,
+  "builds_on_edges": 57
  },
  "roots": [
   "01_axis_split_model1",
@@ -2348,7 +2348,9 @@
    "backlog": [
     "occlusion-cell-mask-one-mesh"
    ],
-   "children": []
+   "children": [
+    "126_free_view_predictive_masks"
+   ]
   },
   {
    "id": "122_occlusion_pooled_masks_async",
@@ -2422,6 +2424,26 @@
    ],
    "backlog": [
     "occlusion-live-cache-rebuilt"
+   ],
+   "children": []
+  },
+  {
+   "id": "126_free_view_predictive_masks",
+   "number": 126,
+   "family": "culling",
+   "summary": "A free camera's position and rotation predict a per-cell mask; bucketed views give an instant fallback and motion prediction uploads the exact mask ahead of time. Ideas 121-123 and 125 decide a cell mask for a camera that always looks at the rig centre.",
+   "parent": "121_occlusion_cell_mask_one_mesh",
+   "parent_source": "abstract",
+   "builds_on": [
+    "123_occlusion_gpu_driven_culling",
+    "125_occlusion_live_cache_rebuilt"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_free_view_predictive_masks.md"
+   ],
+   "backlog": [
+    "free-view-predictive-masks"
    ],
    "children": []
   }
@@ -3070,6 +3092,21 @@
   {
    "from": "121_occlusion_cell_mask_one_mesh",
    "to": "125_occlusion_live_cache_rebuilt",
+   "kind": "builds_on"
+  },
+  {
+   "from": "121_occlusion_cell_mask_one_mesh",
+   "to": "126_free_view_predictive_masks",
+   "kind": "variant"
+  },
+  {
+   "from": "123_occlusion_gpu_driven_culling",
+   "to": "126_free_view_predictive_masks",
+   "kind": "builds_on"
+  },
+  {
+   "from": "125_occlusion_live_cache_rebuilt",
+   "to": "126_free_view_predictive_masks",
    "kind": "builds_on"
   }
  ]
