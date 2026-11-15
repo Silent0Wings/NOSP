@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 133,
+  "ideas": 134,
   "roots": 51,
-  "variant_edges": 89,
-  "builds_on_edges": 68
+  "variant_edges": 90,
+  "builds_on_edges": 71
  },
  "roots": [
   "01_axis_split_model1",
@@ -2224,7 +2224,8 @@
    ],
    "children": [
     "108_adaptive_froxels",
-    "123_occlusion_gpu_driven_culling"
+    "123_occlusion_gpu_driven_culling",
+    "134_occlusion_node_pruning_usable"
    ]
   },
   {
@@ -2466,7 +2467,7 @@
    "parent_source": "root",
    "parents": [],
    "builds_on": [],
-   "status": "not run",
+   "status": "INCOMPLETE",
    "plans": [
     "plan_mip_residency_prefetch.md"
    ],
@@ -2899,6 +2900,30 @@
    ],
    "backlog": [
     "structure-bucket-onion"
+   ],
+   "children": []
+  },
+  {
+   "id": "134_occlusion_node_pruning_usable",
+   "number": 134,
+   "family": "culling",
+   "summary": "Idea 100 rebuilt with a usable-network rule: a seed whose network decides nothing is retrained with the next seed, logged. Idea 100's seed-1337 network on T100k_1 keeps every cell, which blocked ideas 121 and 122.",
+   "parent": "100_occlusion_node_pruning",
+   "parent_source": "one_line",
+   "parents": [
+    "100_occlusion_node_pruning"
+   ],
+   "builds_on": [
+    "121_occlusion_cell_mask_one_mesh",
+    "122_occlusion_pooled_masks_async",
+    "125_occlusion_live_cache_rebuilt"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_occlusion_node_pruning_usable.md"
+   ],
+   "backlog": [
+    "occlusion-node-pruning-usable"
    ],
    "children": []
   }
@@ -3687,6 +3712,26 @@
   {
    "from": "131_onion_anchor_gating",
    "to": "133_structure_bucket_onion",
+   "kind": "builds_on"
+  },
+  {
+   "from": "100_occlusion_node_pruning",
+   "to": "134_occlusion_node_pruning_usable",
+   "kind": "variant"
+  },
+  {
+   "from": "121_occlusion_cell_mask_one_mesh",
+   "to": "134_occlusion_node_pruning_usable",
+   "kind": "builds_on"
+  },
+  {
+   "from": "122_occlusion_pooled_masks_async",
+   "to": "134_occlusion_node_pruning_usable",
+   "kind": "builds_on"
+  },
+  {
+   "from": "125_occlusion_live_cache_rebuilt",
+   "to": "134_occlusion_node_pruning_usable",
    "kind": "builds_on"
   }
  ]
