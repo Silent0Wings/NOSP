@@ -6,3 +6,16 @@
 
 # The pinned bunny is SHA-256 checked byte for byte: never normalize its CRLF.
 assets/canonical/bunny.obj.txt -text
+
+# Run outputs are binary data (float tables, masks, arrays, models): never convert their line endings on checkout
+# (core.autocrlf would turn a 0x0A byte into 0x0D 0x0A and corrupt them). Added 2026-11-15.
+*.f32 binary
+*.f64 binary
+*.bin binary
+*.npy binary
+*.npz binary
+*.onnx binary
+*.pt binary
+*.mask binary
+*.nospds binary
+*.nospvis binary
