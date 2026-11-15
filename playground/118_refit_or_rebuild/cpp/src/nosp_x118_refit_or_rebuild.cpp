@@ -7,7 +7,7 @@
 //                              --path-ids a,b,c --warmup W --repeats R --order-seed S --max-root-depth D --out PREFIX
 //                              [--allow-battery]
 //
-// SPEC is one of: baseline | always_refit | always_rebuild | interval:K | learned:W0,W1,W2,W3,W4,W5:TAU
+// SPEC is one of: baseline | always_refit | always_rebuild | interval:K | growth:TAU | learned:W0,W1,W2,W3,W4,W5:TAU
 // (the five features of plan 3.5 then the bias; the learned arm computes its features from its own live tree).
 // Each (round, path, arm) is one timed block of all the path's frames. Output: PREFIX_timing.csv (one row per path and arm: the
 // median and minimum block time over the timed rounds) and PREFIX_update.csv (one row per path, frame and arm: the rebuilt
@@ -49,7 +49,7 @@ constexpr double kSahFactor = 1.2;  // the baseline rebuilds the whole tree past
 constexpr std::size_t kMaxOrderDraws = 100000;
 constexpr std::size_t kBoxFloats = 6;
 
-enum class Kind { Baseline, Learned, AlwaysRefit, AlwaysRebuild, Interval };
+enum class Kind { Baseline, Learned, AlwaysRefit, AlwaysRebuild, Interval, Growth };
 
 struct Args {
     std::string tree;
@@ -85,6 +85,7 @@ struct ArmState {
     nosp::x118::Tree tree;
     double sah_at_rebuild = 0.0;
     std::vector<double> prev;  // 3N: the box centres of the previous frame, before any rebuild of that frame
+    std::vector<double> ref;   // per candidate: the surface area of its box at its last rebuild (or at the frame-0 reset)
 };
 
 /// Per path, untimed: the frame-0 SAH, box diagonal and centre of each candidate (in Shape::cand order).
@@ -187,6 +188,10 @@ ArmSpec ParseArm(const std::string& text, const std::vector<std::string>& earlie
         a.kind = Kind::Interval;
         a.interval = static_cast<std::int32_t>(std::strtol(spec.c_str() + 9, nullptr, 10));
         if (a.interval < 1) Usage("interval wants a count of at least 1, got " + spec);
+    } else if (spec.rfind("growth:", 0) == 0) {
+        a.kind = Kind::Growth;
+        a.tau = std::strtof(spec.c_str() + 7, nullptr);
+        if (!(a.tau > 0.0f)) Usage("growth wants a threshold above 0, got " + spec);
     } else if (spec.rfind("learned:", 0) == 0) {
         const std::string rest = spec.substr(8);
         const auto colon = rest.rfind(':');
@@ -206,7 +211,7 @@ ArmSpec ParseArm(const std::string& text, const std::vector<std::string>& earlie
         }
         if (count != 6) Usage("learned arm wants six weights (five features and the bias), got " + spec);
     } else {
-        Usage("arm spec must be baseline, always_refit, always_rebuild, interval:K or learned:W0,...,W5:TAU, got " + spec);
+        Usage("arm spec must be baseline, always_refit, always_rebuild, interval:K, growth:TAU or learned:W0,...,W5:TAU, got " + spec);
     }
     // baseline_b is the A/A twin of baseline: the same family, so the order rule never draws the two back to back.
     a.family = -1;
@@ -305,6 +310,33 @@ double BoxSah(const nosp::x118::Tree& t, std::size_t k) {
     return 2.0 * (dx * dy + dy * dz + dz * dx);
 }
 
+/// Growth ablation (no model, plan 3.8 note, idea 118 backlog): refit every frame; a candidate whose box area has grown past
+/// tau times its area at its last rebuild is a rebuild root (the top-most such, as ChooseRoots walks them); the roots are
+/// re-split and refit, and every candidate under a chosen root takes its new area as its reference.
+Outcome GrowthUpdate(ArmState& st, std::span<const float> gb, const ArmSpec& arm, const nosp::x118::Shape& shape,
+                     Work& w, nosp::x118::Scratch& s) {
+    nosp::x118::Tree& t = st.tree;
+    nosp::x118::RefitAll(t, gb);
+    const std::size_t c_count = shape.cand.size();
+    for (std::size_t c = 0; c < c_count; ++c) {
+        const auto k = static_cast<std::size_t>(shape.cand[c]);
+        const bool grown = BoxSah(t, k) > static_cast<double>(arm.tau) * st.ref[c];
+        w.keep[c] = grown ? 0.0f : 1.0f;  // ChooseRoots picks the candidates with keep below 0.5
+    }
+    nosp::x118::ChooseRoots(shape, std::span<const float>(w.keep.data(), c_count), 0.5f, s);
+    Outcome out;
+    out.roots = s.roots.size();
+    if (!s.roots.empty()) {
+        for (const std::int32_t root : s.roots) out.nodes += nosp::x118::RebuildSubtree(t, gb, root, s);
+        for (const std::int32_t root : s.roots) nosp::x118::RefreshTriangles(t, root, s);
+        nosp::x118::RefitAll(t, gb);
+        for (std::size_t c = 0; c < c_count; ++c) {
+            if (s.covered[c]) st.ref[c] = BoxSah(t, static_cast<std::size_t>(shape.cand[c]));
+        }
+    }
+    return out;
+}
+
 /// The learned rule (plan 3.8), on the candidates only: refit every box; for each candidate, the five features from the live
 /// tree (its triangle sum, its SAH and centre after the refit, its move since the previous frame's final centre) and its
 /// refit-ok probability; the rebuild roots are the top-most candidates below tau. Their subtrees are re-split and their
@@ -359,6 +391,7 @@ Outcome Step(const ArmSpec& arm, ArmState& st, std::span<const float> gb, std::s
         case Kind::AlwaysRefit: return AlwaysRefitUpdate(st, gb);
         case Kind::AlwaysRebuild: return AlwaysRebuildUpdate(st, gb, s);
         case Kind::Interval: return IntervalUpdate(st, gb, frame, arm.interval, s);
+        case Kind::Growth: return GrowthUpdate(st, gb, arm, shape, w, s);
         case Kind::Learned: return LearnedUpdate(st, gb, arm, frame, shape, f0, w, s);
     }
     return {};
@@ -380,12 +413,15 @@ void RunBlock(const ArmSpec& arm, ArmState& st, const float* base, std::size_t f
 
 /// Untimed: the arm's tree back to the frame-0 state (the initial tree refit to frame 0, triangle sums), its SAH and its
 /// previous centres (the candidates' frame-0 centres).
-void ResetArm(ArmState& st, const nosp::x118::Tree& initial, std::span<const float> frame0, const Frame0& f0) {
+void ResetArm(ArmState& st, const nosp::x118::Tree& initial, std::span<const float> frame0, const Frame0& f0,
+              const nosp::x118::Shape& shape) {
     st.tree = initial;
     nosp::x118::RefitAll(st.tree, frame0);
     nosp::x118::SumTriangles(st.tree);
     st.sah_at_rebuild = nosp::x118::SahSum(st.tree);
     st.prev = f0.centre0;
+    st.ref.resize(shape.cand.size());
+    for (std::size_t c = 0; c < shape.cand.size(); ++c) st.ref[c] = BoxSah(st.tree, static_cast<std::size_t>(shape.cand[c]));
 }
 
 /// Untimed: the per-path constants of plan 3.5 for the candidates (frame-0 SAH, diagonal and centres), from the initial tree.
@@ -548,7 +584,7 @@ int Run(const Args& args) {
             const auto order = DrawOrder(rng, families, previous);
             previous = families[order.back()];
             for (const std::size_t a : order) {
-                ResetArm(states[a], initial, frame0, f0);
+                ResetArm(states[a], initial, frame0, f0, shape);
                 const std::uint64_t t0 = NowNs();
                 RunBlock(arms[a], states[a], base, frames, groups, shape, f0, work, scratch, nullptr, 1);
                 const std::uint64_t t1 = NowNs();
@@ -564,7 +600,7 @@ int Run(const Args& args) {
         const std::span<const float> frame0(base, groups * kBoxFloats);
         ComputeFrame0(initial, shape, frame0, f0);
         for (std::size_t a = 0; a < arm_count; ++a) {
-            ResetArm(states[a], initial, frame0, f0);
+            ResetArm(states[a], initial, frame0, f0, shape);
             RunBlock(arms[a], states[a], base, frames, groups, shape, f0, work, scratch,
                      replay.data() + slot * frames * arm_count + a, arm_count);
         }
