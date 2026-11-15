@@ -12,10 +12,10 @@ This index covers all 134 ideas. Project overview: [root README](../../README.md
 |---|---|
 | PASS | 29 |
 | FAIL | 70 |
-| INCOMPLETE | 14 |
-| NOT RUN | 21 |
+| INCOMPLETE | 15 |
+| NOT RUN | 20 |
 
-**0 of the 113 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 114 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -193,7 +193,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 11 | [_instance_culling](../../playground/111_instance_culling/README.md) | Instance culling. | **PASS** (3/3 units) | not checked | [folder](../../playground/111_instance_culling/) | [plan](../../.ignore/implementation/plan_instance_culling.md) |
 | 11 | [_state_sort_order](../../playground/112_state_sort_order/README.md) | A material and state sort learned together with the draw order. | **FAIL** (0/3 units) | not checked | [folder](../../playground/112_state_sort_order/) | [plan](../../.ignore/implementation/plan_state_sort_order.md) |
 | 11 | [_mip_residency_prefetch](../../playground/113_mip_residency_prefetch/README.md) | Texture mip residency predicted from the camera path. | **INCOMPLETE** | not checked | [folder](../../playground/113_mip_residency_prefetch/) | [plan](../../.ignore/implementation/plan_mip_residency_prefetch.md) |
-| 11 | [_pick_ray_first_node](../../playground/114_pick_ray_first_node/README.md) | Mouse picking that tests the likely-hit tree node first. | Not run | not checked | [folder](../../playground/114_pick_ray_first_node/) | [plan](../../.ignore/implementation/plan_pick_ray_first_node.md) |
+| 11 | [_pick_ray_first_node](../../playground/114_pick_ray_first_node/README.md) | Mouse picking that tests the likely-hit tree node first. | **INCOMPLETE** | not checked | [folder](../../playground/114_pick_ray_first_node/) | [plan](../../.ignore/implementation/plan_pick_ray_first_node.md) |
 | 11 | [_gameplay_ray_skip](../../playground/115_gameplay_ray_skip/README.md) | Gameplay raycasts that reuse idea 103's subtree skip. | Not run | not checked | [folder](../../playground/115_gameplay_ray_skip/) | [plan](../../.ignore/implementation/plan_gameplay_ray_skip.md) |
 | 11 | [_broadphase_pair_pruning](../../playground/116_broadphase_pair_pruning/README.md) | A collision broad phase with learned pair pruning per region. | Not run | not checked | [folder](../../playground/116_broadphase_pair_pruning/) | [plan](../../.ignore/implementation/plan_broadphase_pair_pruning.md) |
 | 11 | [_proximity_query_radius](../../playground/117_proximity_query_radius/README.md) | A learned search radius per cell for nearby-object queries. | Not run | not checked | [folder](../../playground/117_proximity_query_radius/) | [plan](../../.ignore/implementation/plan_proximity_query_radius.md) |
