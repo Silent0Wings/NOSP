@@ -4,7 +4,7 @@
 
 **Abstract:** A uniform grid answers "which objects lie within radius R of p" by visiting every cell whose box lies within R of p. Most of those cells are empty or far from where the queries actually go, but the search radius is the same everywhere. A small network reads each grid cell and predicts how far the search really has to reach from that cell, so the query visits fewer cells. Where the prediction is short, the learned query can miss an object that is within R but beyond the predicted reach; those misses are counted and reported.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **INCOMPLETE** (full run 2026-11-15).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the same uniform grid's exact radius query (every cell whose box lies within the radius, the usual engine scan), timed in the same rounds on the same query paths.
 
-Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
+Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13). BLOCKED 2026-11-15 (full run, hardware record VALID; the timing ran, the guard is in the score stage): the network-must-decide guard: on 18 of 27 mesh-seed pairs the learned reach is the full query radius on every path ('keeps everything'). Not a bug: the radius tables hold absolute radii, and on the full meshes the network, the constant ablation (the 1 - budget quantile of the train needs) and the per-cell quantile ablation all give the full radius in nearly every cell, so the coverage target needs the full radius there and shrinking it has no room (the quick pair had room: quick learned / baseline 0.76, wiring only). No fix inside the idea changes the data; recorded BLOCKED. Owner option: a larger hole budget, or queries whose radius is large against the cell size.
 
 - **Folder:** [`playground/117_proximity_query_radius/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

@@ -12,10 +12,10 @@ This index covers all 134 ideas. Project overview: [root README](../../README.md
 |---|---|
 | PASS | 29 |
 | FAIL | 71 |
-| INCOMPLETE | 16 |
-| NOT RUN | 18 |
+| INCOMPLETE | 17 |
+| NOT RUN | 17 |
 
-**0 of the 116 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 117 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -196,7 +196,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 11 | [_pick_ray_first_node](../../playground/114_pick_ray_first_node/README.md) | Mouse picking that tests the likely-hit tree node first. | **INCOMPLETE** | not checked | [folder](../../playground/114_pick_ray_first_node/) | [plan](../../.ignore/implementation/plan_pick_ray_first_node.md) |
 | 11 | [_gameplay_ray_skip](../../playground/115_gameplay_ray_skip/README.md) | Gameplay raycasts that reuse idea 103's subtree skip. | **INCOMPLETE** | not checked | [folder](../../playground/115_gameplay_ray_skip/) | [plan](../../.ignore/implementation/plan_gameplay_ray_skip.md) |
 | 11 | [_broadphase_pair_pruning](../../playground/116_broadphase_pair_pruning/README.md) | A collision broad phase with learned pair pruning per region. | **FAIL** (0/3 units) | not checked | [folder](../../playground/116_broadphase_pair_pruning/) | [plan](../../.ignore/implementation/plan_broadphase_pair_pruning.md) |
-| 11 | [_proximity_query_radius](../../playground/117_proximity_query_radius/README.md) | A learned search radius per cell for nearby-object queries. | Not run | not checked | [folder](../../playground/117_proximity_query_radius/) | [plan](../../.ignore/implementation/plan_proximity_query_radius.md) |
+| 11 | [_proximity_query_radius](../../playground/117_proximity_query_radius/README.md) | A learned search radius per cell for nearby-object queries. | **INCOMPLETE** | not checked | [folder](../../playground/117_proximity_query_radius/) | [plan](../../.ignore/implementation/plan_proximity_query_radius.md) |
 | 11 | [_refit_or_rebuild](../../playground/118_refit_or_rebuild/README.md) | A learned refit-or-rebuild decision per tree node in moving scenes. | Not run | not checked | [folder](../../playground/118_refit_or_rebuild/) | [plan](../../.ignore/implementation/plan_refit_or_rebuild.md) |
 | 11 | [_reflection_probe_choice](../../playground/119_reflection_probe_choice/README.md) | Learned reflection probe choice per region from the camera position. | Not run | not checked | [folder](../../playground/119_reflection_probe_choice/) | [plan](../../.ignore/implementation/plan_reflection_probe_choice.md) |
 | 12 | [_frustum_early_stop](../../playground/120_frustum_early_stop/README.md) | A frustum test that stops early on tree nodes fully inside the view. | Not run | not checked | [folder](../../playground/120_frustum_early_stop/) | [plan](../../.ignore/implementation/plan_frustum_early_stop.md) |
