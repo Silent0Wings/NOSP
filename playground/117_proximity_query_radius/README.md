@@ -45,7 +45,7 @@ A uniform grid answers "which objects lie within radius R of p" by visiting ever
 ## How
 
 - `cpp/` builds `build-variants/x117/bin/nosp_x117_proximity_query_radius.exe`: a standalone CPU tool (no engine library). It builds the grid, writes the labels of the train query paths, and times the exact query (twice, the A/A pair) and the learned queries (one table per seed) on the test paths.
-- `scripts/proximity_query_radius_core.py`: the gate, the grid geometry, the synthetic query paths (`split_query_paths`), the network inputs, the pinball loss, the two ablations (constant, distance rule) and the network guard. Numbers in, numbers out.
+- `scripts/proximity_query_radius_core.py`: the gate, the grid geometry, the synthetic query paths (`split_query_paths`), the network inputs, the pinball loss, the three ablations (constant, distance rule, per-cell train quantile table; no model, report-only, a PASS they match is recorded UNEARNED) and the network guard. Numbers in, numbers out.
 - `scripts/run_flow.py`: the flow (source, tool, queries, labels, train, timing, score, summary). It loads idea 96's flow by path for idea 93's pooled statistic, idea 56's draws and idea 73's constants. The guard: a learned output that decides nothing on any mesh and seed ends the run BLOCKED (INCOMPLETE). Misses are holes, reported only.
 - `configs/proximity_query_radius.json`: the settings and the pins (the tool, the meshes and `cpu_required` are still empty: see below).
 - `tests/test_proximity_query_radius.py`: pure tests (gate text, grid, query paths, loss, tables, config, stage order). They run no binary and import no torch.
