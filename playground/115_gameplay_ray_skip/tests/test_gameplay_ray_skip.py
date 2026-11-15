@@ -339,3 +339,20 @@ class TestText(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRemovalProblemsBeforeTiming(unittest.TestCase):
+    """Pre-build checklist item 7: the output-only guard, run before any timing."""
+
+    def test_flags_constant_all_and_none(self):
+        self.assertTrue(Q.removal_problems(np.ones((3, 4))))
+        self.assertTrue(Q.removal_problems(np.zeros((3, 4))))
+        self.assertTrue(Q.removal_problems(np.array([[1, 0], [1, 0]])))
+
+    def test_accepts_a_view_dependent_removal(self):
+        self.assertEqual(Q.removal_problems(np.array([[1, 0], [0, 1]])), [])
+
+    def test_runs_in_the_timing_stage_before_the_tool(self):
+        text = (Path(__file__).resolve().parents[1] / "scripts" / "run_flow.py").read_text(encoding="utf-8")
+        start = text.index("def timing_stage")
+        self.assertLess(text.index("Q.removal_problems", start), text.index("args: List[Any] = [TOOL", start))

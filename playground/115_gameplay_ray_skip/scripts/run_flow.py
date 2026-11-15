@@ -192,6 +192,19 @@ def timing_stage() -> Stage:
         F103.bind(ctx)
         seeds = [int(s) for s in ctx.p["seeds"]]
         arms = Q.all_arm_names(seeds)
+        # Pre-build checklist item 7: the output-only part of the network-must-decide guard runs before any timing, on every
+        # mesh first (the full guard, with the traced counts, stays in the score stage).
+        early: List[str] = []
+        for m in ctx.out["order"]:
+            info = ctx.out["meshes"][m]
+            removable, _, _ = F103.read_groups(fc.REPO / info["groups"])
+            groups_count = int(ctx.out["targets"][m]["groups"])
+            for s in seeds:
+                probs = read_probs(Path(ctx.out["probs"][m][str(s)]), len(info["cap_far_rows"]), groups_count)
+                removed = _network_removal(probs, float(ctx.out["tau"][m][str(s)]), removable)
+                early += [f"{m} {Q.gameplay_arm(s)}: {t}" for t in Q.removal_problems(removed)]
+        if early:
+            raise Incomplete("BLOCKED: degenerate (before timing): " + "; ".join(early))
         timed: Dict[str, Any] = {}
         for m in ctx.out["order"]:
             info = ctx.out["meshes"][m]

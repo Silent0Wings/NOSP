@@ -206,6 +206,22 @@ def tool_header_problems(header: Mapping[str, str], *, order_seed: int, warmup: 
     return problems
 
 
+def removal_problems(removed: Any) -> List[str]:
+    """The part of the network-must-decide guard that needs only the network's output (checked before any timing,
+    pre-build checklist item 7): the same removal on every view, every group removed, or no group removed."""
+    rm = np.asarray(removed, np.int64)
+    if rm.ndim != 2 or rm.shape[0] == 0 or rm.shape[1] == 0:
+        raise ValueError(f"removed must be a non-empty (V, G) array, got {rm.shape}")
+    problems: List[str] = []
+    if rm.shape[0] > 1 and bool((rm == rm[0]).all()):
+        problems.append("the same removal on every view (the network's output does not depend on the view)")
+    if bool(rm.all()):
+        problems.append("drops every group on every view")
+    elif not bool(rm.any()):
+        problems.append("keeps every group on every view (removes nothing)")
+    return problems
+
+
 def learned_arm_problems(removed: Any, blocks_off: Any, hits_skip: Any, hits_full: Any) -> List[str]:
     """The network-must-decide guard (owner, round 51, item 3), for one learned arm on one mesh and seed. Every problem as
     text; empty when the network made a real choice. `removed` is (V, G) 0/1 (the groups the arm removes on each view);
