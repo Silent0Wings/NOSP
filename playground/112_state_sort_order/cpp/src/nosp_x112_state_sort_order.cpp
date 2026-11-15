@@ -982,7 +982,7 @@ int RunDepth(const Args& a, std::span<const Triangle> tris, const Groups& groups
 
 // ---- self-check (no window, no GL) -------------------------------------------------------------------------
 
-int RunSelfCheck() {
+int RunX112SelfCheck() {  // renamed 2026-11-15 (main session): x79::RunSelfCheck made the call ambiguous
     int failures = 0;
     const auto expect = [&failures](bool ok, const char* what) {
         if (ok) return;
@@ -1054,7 +1054,7 @@ int main(int argc, char** argv) {
         return 2;
     }
     try {
-        if (a.selfCheck) return RunSelfCheck();
+        if (a.selfCheck) return RunX112SelfCheck();
         nosp::render::MeshLoadResult mesh;
         if (!LoadMesh(a.meshPath, mesh)) return 2;
         const std::span<const Triangle> tris{ mesh.mesh.triangles };

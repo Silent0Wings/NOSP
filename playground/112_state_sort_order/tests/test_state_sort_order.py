@@ -61,10 +61,12 @@ class TestGate(unittest.TestCase):
 
 class TestConfig(unittest.TestCase):
     def test_pins_are_declared_and_empty(self):
-        # Empty pins end the flow INCOMPLETE until the main session fills them after the build (plan section 4).
-        self.assertEqual(CFG["tool_sha256"], "")
+        # Empty pins end the flow INCOMPLETE until the main session fills them after the build (plan section 4); once filled,
+        # every pin is a 64-hex sha256 (main session 2026-11-15: the tool pin is filled after the build).
         def pinned_ok(want):
             return want == "" or re.fullmatch(r"[0-9a-f]{64}", want) is not None
+
+        self.assertTrue(pinned_ok(CFG["tool_sha256"]))
 
         for rel, want in CFG["pins"].items():
             with self.subTest(rel=rel):

@@ -1,0 +1,103 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 0.9944802207911684,
+    "ci_lower": 0.9663246989357186,
+    "ci_upper": 1.0265677899869863,
+    "half_width": 0.03012154552563384,
+    "per_mesh": {
+     "quick_pair": 0.9944802207911684
+    },
+    "fails": true
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 1.3116166262440412,
+    "ci_lower": 1.2669146828150768,
+    "ci_upper": 1.356029095183607,
+    "half_width": 0.044557206184265064,
+    "per_mesh": {
+     "quick_pair": 1.3116166262440412
+    }
+   },
+   "reported": {
+    "learned_vs_statesort_each_seed": {
+     "learned_seed1337": {
+      "meshes": 1,
+      "median": 1.3116166262440412,
+      "ci_lower": 1.2669146828150768,
+      "ci_upper": 1.356029095183607,
+      "half_width": 0.044557206184265064,
+      "per_mesh": {
+       "quick_pair": 1.3116166262440412
+      }
+     }
+    },
+    "constant_vs_statesort": {
+     "meshes": 1,
+     "median": 1.3622982353433135,
+     "ci_lower": 1.3299276747198694,
+     "ci_upper": 1.3990492749299495,
+     "half_width": 0.034560800105040035,
+     "per_mesh": {
+      "quick_pair": 1.3622982353433135
+     }
+    },
+    "distance_vs_statesort": {
+     "meshes": 1,
+     "median": 1.3733656714337488,
+     "ci_lower": 1.3329788683871315,
+     "ci_upper": 1.4086922060059803,
+     "half_width": 0.0378566688094244,
+     "per_mesh": {
+      "quick_pair": 1.3733656714337488
+     }
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "triangles": 1160,
+   "shell_ratio": {
+    "3": 1.0085461285008237,
+    "4": 1.5062896350972035,
+    "5": 1.8995313415348563
+   },
+   "cpu_ns_mean": {
+    "statesort": 305.9896388888889,
+    "statesort_b": 298.52419444444445,
+    "learned_seed1337": 374.5660277777778,
+    "constant": 339.23619444444444,
+    "distance": 364.0625
+   },
+   "switches": {
+    "statesort": 13.555555555555555,
+    "statesort_b": 13.555555555555555,
+    "learned_seed1337": 17.38888888888889,
+    "constant": 17.47222222222222,
+    "distance": 17.666666666666668
+   },
+   "gpu_ns_mean": {
+    "statesort": 15942.666666666666,
+    "statesort_b": 15854.666666666666,
+    "learned_seed1337": 20910.666666666668,
+    "constant": 21718.666666666668,
+    "distance": 21895.11111111111
+   },
+   "diff_pixels_mean_seed1337": 0.0,
+   "inference_ms_median": {
+    "1337": 0.052700000000127645
+   }
+  }
+ },
+ "hole_shares": {
+  "quick_pair": 0.031791907514450865
+ }
+}
