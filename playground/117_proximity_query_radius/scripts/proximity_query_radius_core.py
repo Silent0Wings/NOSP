@@ -11,11 +11,13 @@ plan_proximity_query_radius.md sections 2 and 3.
     radius_from_fraction           the learned radius of a cell from the network's fraction of the query radius (plan 3.3)
     constant_fraction              the report-only constant ablation's fraction (plan 3.5)
     distance_rule_fraction         the report-only distance-rule ablation's fraction (plan 3.5)
+    quantile_fraction              the report-only per-cell empirical-quantile ablation's fraction (train labels only)
+    unearned                       the rule that records a PASS as unearned when an ablation matches or beats the arm
     network_guard, FRAC_TOL        the reasons a learned output decides nothing (plan 2, guards) and its fraction tolerance
     pinball                        the quantile loss the network is trained with (plan 3.3)
     split_query_paths              the synthetic query paths, per split and seed (plan 3.1)
     read_table, path_values        the CSV readers the flow uses: header comments, rows, one value per path and arm
-    arm_names, learned_name        the arm names of the timing (plan 3.4), ABLATIONS the two report-only arms
+    arm_names, learned_name        the arm names of the timing (plan 3.4), ABLATIONS the three report-only arms
 """
 from __future__ import annotations
 
@@ -126,6 +128,36 @@ def constant_fraction(need: Any, budget: float) -> float:
     if need_a.size == 0:
         raise ValueError("no train labels, so no constant")
     return float(np.quantile(need_a, 1.0 - float(budget)))
+
+
+def quantile_fraction(cells: Any, need: Any, cells_total: int, budget: float, fallback: float) -> np.ndarray:
+    """The per-cell empirical-quantile ablation (no network): each cell's fraction is the 1 - budget quantile of the needs of
+    that cell's TRAIN labels, the same target the network is trained to (pinball at tau = 1 - budget). A cell with no train
+    label gets `fallback` (the constant fraction). Flat order over all `cells_total` cells, as the network's table. The
+    caller passes the train split's labels only; nothing from the test paths is read here."""
+    cells_a = np.asarray(cells, np.int64).ravel()
+    need_a = np.asarray(need, np.float64).ravel()
+    if need_a.size == 0:
+        raise ValueError("no train labels, so no quantile table")
+    if cells_a.size != need_a.size:
+        raise ValueError(f"{cells_a.size} cells but {need_a.size} needs")
+    if int(cells_a.min()) < 0 or int(cells_a.max()) >= int(cells_total):
+        raise ValueError("a label's cell is outside the grid")
+    tau = 1.0 - float(budget)
+    out = np.full(int(cells_total), float(fallback), np.float64)
+    order = np.argsort(cells_a, kind="stable")
+    sorted_cells, sorted_need = cells_a[order], need_a[order]
+    starts = np.flatnonzero(np.r_[True, sorted_cells[1:] != sorted_cells[:-1]])
+    ends = np.r_[starts[1:], sorted_cells.size]
+    for s, e in zip(starts, ends):
+        out[sorted_cells[s]] = float(np.quantile(sorted_need[s:e], tau))
+    return out
+
+
+def unearned(gate_median: float, ablation_median: float, found_ablation: float, found_worst: float) -> bool:
+    """A PASS is recorded unearned when an ablation is at least as fast (its median CPU ratio no larger than the arm's) and
+    finds at least as much of the oracle's objects (worst seed of the arm)."""
+    return bool(ablation_median <= gate_median and found_ablation >= found_worst)
 
 
 def _dilate(mask: np.ndarray) -> np.ndarray:
@@ -256,10 +288,10 @@ def learned_name(seed: int) -> str:
     return f"learned_seed{int(seed)}"
 
 
-ABLATIONS = ("ablation_constant", "ablation_distance")
+ABLATIONS = ("ablation_constant", "ablation_distance", "ablation_quantile")
 
 
 def arm_names(seeds: Sequence[int]) -> List[str]:
-    """The timing arms: the exact radius query twice (the A/A pair), one learned arm per training seed, then the two
-    report-only ablations (a constant radius fraction and the distance rule)."""
+    """The timing arms: the exact radius query twice (the A/A pair), one learned arm per training seed, then the three
+    report-only ablations (a constant radius fraction, the distance rule, and the per-cell train quantile table)."""
     return ["baseline", "baseline_b", *[learned_name(s) for s in seeds], *ABLATIONS]

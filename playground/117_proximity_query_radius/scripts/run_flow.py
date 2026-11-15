@@ -17,7 +17,7 @@ draws (K), idea 73's CI constants (BAR) and idea 96's tier check (Z).
     train       per mesh and seed, a small network per grid cell (torch, CPU, pinball loss at tau = 1 - budget); the
                 radius table for every cell, float32 (learned radius = network fraction x radius); the two ablation tables
     timing      per mesh, the tool on the test paths: arms baseline, baseline_b (the A/A pair), one learned arm per seed,
-                and the two report-only ablations
+                and the three report-only ablations (constant, distance rule, per-cell train quantile)
     score       per tier: the pooled A/A control of the exact query and the pooled worst-seed median with its joint CI;
                 the network guard per mesh and seed (INCOMPLETE "BLOCKED: degenerate" when it decides nothing)
     summary     the gate (GateSpec, one row per tier) and gate_summary.md; the found share per seed is reported only
@@ -136,8 +136,8 @@ def train_radius_net(x: np.ndarray, y: np.ndarray, tau: float, seed: int) -> Any
     return net
 
 
-# The report-only ablation arms and the table each one reads (train writes both, timing reads both).
-ABLATION_TABLE = {"ablation_constant": "constant", "ablation_distance": "distance"}
+# The report-only ablation arms and the table each one reads (train writes all three, timing reads all three).
+ABLATION_TABLE = {"ablation_constant": "constant", "ablation_distance": "distance", "ablation_quantile": "quantile"}
 
 
 def _dims_path(table: Path) -> Path:
@@ -260,10 +260,14 @@ def train_stage() -> Stage:
                 tables[mesh][str(seed)] = path.relative_to(ctx.root).as_posix()
                 # The share of the train queries whose learned radius covers their need (a training fit, reported only).
                 cover[mesh][str(seed)] = float(np.mean(frac[cells] >= need))
-            # The report-only ablations, no network: a constant fraction (the 1 - budget quantile of all train needs) and the
-            # distance rule (gap to the nearest occupied cell). Same grid and table format as the learned tables.
-            ablation = {"constant": np.full(len(feats), Q.constant_fraction(need, float(CFG["budget"]))),
-                        "distance": Q.distance_rule_fraction(counts, dims, cell, radius)}
+            # The report-only ablations, no network: a constant fraction (the 1 - budget quantile of all train needs), the
+            # distance rule (gap to the nearest occupied cell) and a per-cell quantile table (the same 1 - budget quantile,
+            # fitted cell by cell on the train labels only; a cell without a train label takes the constant). Same grid and
+            # table format as the learned tables.
+            const = Q.constant_fraction(need, float(CFG["budget"]))
+            ablation = {"constant": np.full(len(feats), const),
+                        "distance": Q.distance_rule_fraction(counts, dims, cell, radius),
+                        "quantile": Q.quantile_fraction(cells, need, len(feats), float(CFG["budget"]), const)}
             for key, frac in ablation.items():
                 path = folder / f"table_{key}.f32"
                 Q.radius_from_fraction(frac, radius).astype("<f4").tofile(path)
@@ -273,7 +277,7 @@ def train_stage() -> Stage:
                   ", ".join(f"{k} {100.0 * v:.2f} %" for k, v in cover[mesh].items()))
         return {"tables": tables, "train_cover": cover}
     return Stage("train", guarded(fn), "per mesh and seed, a small network on the cells and its radius table (float32), "
-                                       "and the two report-only ablation tables")
+                                       "and the three report-only ablation tables")
 
 
 def _share(num: Any, den: Any) -> float:
@@ -330,10 +334,10 @@ def timing_stage() -> Stage:
                                    "train_dataset_sha256": fc.sha256_file(labels),
                                    "eval_dataset_sha256": fc.sha256_file(test_queries)})
             out[mesh] = {"timing": timing.relative_to(ctx.root).as_posix(), "objects": int(hdr["objects"])}
-            print(f"  {mesh}: {paths} paths timed, {len(seeds)} learned arms, 2 ablation arms")
+            print(f"  {mesh}: {paths} paths timed, {len(seeds)} learned arms, {len(ABLATION_TABLE)} ablation arms")
         return {"timed": out, "prediction_provenance": provenance}
     return Stage("timing", guarded(fn), "per mesh, the tool on the test paths: exact query twice, one learned arm per seed, "
-                                        "and the two report-only ablations")
+                                        "and the three report-only ablations")
 
 
 def score_stage() -> Stage:
@@ -455,7 +459,8 @@ def summary_stage() -> Stage:
         for unit, u in units.items():
             r = u["reported"]
             for a in Q.ABLATIONS:
-                if r["ablation"][a]["median"] <= u["gate"]["median"] and r["found_ablation"][a] >= r["found_vs_oracle_worst_seed"]:
+                if Q.unearned(u["gate"]["median"], r["ablation"][a]["median"], r["found_ablation"][a],
+                              r["found_vs_oracle_worst_seed"]):
                     unearned.append(f"{unit} {a}")
         status = "PASS unearned" if result.verdict == "PASS" and unearned else result.verdict
         lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "", DECLARED + ".", "",
@@ -477,17 +482,20 @@ def summary_stage() -> Stage:
                   "",
                   "## Per tier, reported with the gate (never gated)", "",
                   "| tier | cells scanned, learned / exact | found, learned / oracle (worst seed) | found, constant / oracle "
-                  "| found, distance / oracle | train cover, learned (worst seed) | oracle queries finding nothing | "
-                  "constant ablation / exact CPU | distance-rule ablation / exact CPU |",
-                  "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+                  "| found, distance / oracle | found, quantile / oracle | train cover, learned (worst seed) | "
+                  "oracle queries finding nothing | constant ablation / exact CPU | distance-rule ablation / exact CPU | "
+                  "quantile ablation / exact CPU |",
+                  "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
         for unit, u in units.items():
             r = u["reported"]
             lines.append(f"| {unit} | {_f(r['cells_vs_baseline']['median'])} | "
                          f"{_f(r['found_vs_oracle_worst_seed'])} | {_f(r['found_ablation']['ablation_constant'])} | "
-                         f"{_f(r['found_ablation']['ablation_distance'])} | {_f(r['train_cover_worst_seed'])} | "
+                         f"{_f(r['found_ablation']['ablation_distance'])} | "
+                         f"{_f(r['found_ablation']['ablation_quantile'])} | {_f(r['train_cover_worst_seed'])} | "
                          f"{100.0 * r['empty_share']:.2f} % | "
                          f"{_f(r['ablation']['ablation_constant']['median'])} | "
-                         f"{_f(r['ablation']['ablation_distance']['median'])} |")
+                         f"{_f(r['ablation']['ablation_distance']['median'])} | "
+                         f"{_f(r['ablation']['ablation_quantile']['median'])} |")
         lines += ["", "## Per mesh (reported, never gated)", "",
                   "| mesh | tier | objects | mean CPU ns per path (exact) | mean CPU ns per path, per arm | "
                   "share of oracle objects missed, per arm |", "|---|---|---:|---:|---|---|"]
@@ -505,6 +513,9 @@ def summary_stage() -> Stage:
                   "never a stop or a demotion.",
                   "- The constant and distance-rule ablations are reported beside the gate, never gated: they show what a "
                   "rule without training does on the same paths. The distance rule is [ambigious] [need revision].",
+                  "- The per-cell quantile ablation is a no-model table: each cell's train-label quantile at the same target "
+                  "as the network, reported beside the gate and never gated. A PASS that an ablation matches or beats is "
+                  "recorded UNEARNED (the verdict is kept).",
                   f"- Quick runs use one mesh, one seed and {CFG['quick_repeats']} timed rounds, and are never a verdict.", ""]
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")

@@ -131,7 +131,7 @@ un_measured.bat 97_occlusion_pick_cost`). DONE 2026-11-13: PASS, with the CPU pi
   - [ ] **headroom-const-in-sample**: the engine's HeadroomEvaluator picks the best constant on the evaluated views; fix needs the owner's OK (engine code); idea 129 computes it on training views meanwhile.
 - [ ] 🆕 **view-param-grid-classifier** (2026-11-15; idea 130, plan `plan_view_param_grid_classifier.md`, a variant of idea 16): a 21-way normal classifier with per-class offsets instead of regress-and-snap (62 % of snapped normals right); upside at most 1.1 % vs SAH — audit: .ignore/audit/audit_2026-11-15_060923.md CODED 2026-11-15 (40 pure tests, not run; the torch and ONNX code only parsed); guard limit 0.9 of views per class.
 - [ ] 🆕 **no-model-ablation-arms** (2026-11-15, from the architecture audit): add the missing table / rule arms to ideas not yet run, inside each idea, before its full run — audit: .ignore/audit/audit_2026-11-15_060923.md
-  - [ ] **117-quantile-table-arm**: a per-cell empirical-quantile reach table beside the network-fitted table.
+  - [x] **117-quantile-table-arm**: a per-cell empirical-quantile reach table beside the network-fitted table. DONE 2026-11-15: arm ablation_quantile (train labels only; an empty cell takes the constant fraction), reported, a PASS it matches is unearned.
   - [ ] **118-growth-threshold-arm**: a per-node surface-area growth threshold (no network) beside the learned refit-or-rebuild.
   - [ ] **125-nearest-ball-arm**: the nearest stored ball's mask (no inference on a miss) as an arm.
   - [ ] **111b-direction-table-arm**: a per-direction-cell keep-bit table instead of the MLP (inference is about 14 x the saving).

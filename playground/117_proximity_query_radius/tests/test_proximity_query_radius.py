@@ -132,7 +132,7 @@ class TestTables(unittest.TestCase):
 
     def test_arm_names(self):
         self.assertEqual(Q.arm_names([1337, 7]), ["baseline", "baseline_b", "learned_seed1337", "learned_seed7",
-                                                  "ablation_constant", "ablation_distance"])
+                                                  "ablation_constant", "ablation_distance", "ablation_quantile"])
 
     def test_constant_ablation_is_the_quantile(self):
         need = np.linspace(0.0, 1.0, 101)
@@ -172,6 +172,60 @@ class TestTables(unittest.TestCase):
                       Q.network_guard(ok, ok * 0.5, ok, cells_a, cells_a, q))
         one_cell = np.array([200.0, 200.0, 200.0])
         self.assertIn("scans one cell per query", Q.network_guard(ok, ok * 0.5, ok, one_cell, cells_b, q))
+
+
+class TestQuantileArm(unittest.TestCase):
+    def test_quantile_fit_per_cell_at_the_network_target(self):
+        # cell 0 has needs 0.1, 0.2, 0.3, 0.9; cell 1 has 0.5, 0.5; cell 2 has no train label and takes the fallback.
+        # budget 0.25 -> tau 0.75: np.quantile of cell 0 is 0.3 + 0.25 * (0.9 - 0.3) = 0.45.
+        table = Q.quantile_fraction([0, 0, 0, 0, 1, 1], [0.1, 0.2, 0.3, 0.9, 0.5, 0.5], 3, 0.25, 0.07)
+        np.testing.assert_allclose(table, [0.45, 0.5, 0.07])
+        # the target covers 3 of the 4 train needs of cell 0 (the 1 - budget share, as the network's table)
+        needs0 = np.array([0.1, 0.2, 0.3, 0.9])
+        self.assertAlmostEqual(float(np.mean(needs0 <= table[0] + 1e-12)), 0.75)
+
+    def test_quantile_fit_is_flat_order_and_refuses_bad_input(self):
+        table = Q.quantile_fraction([2, 2], [0.4, 0.8], 4, 0.5, 0.0)
+        self.assertEqual(table.shape, (4,))
+        self.assertAlmostEqual(table[2], 0.6)  # the median of 0.4 and 0.8
+        self.assertEqual(table[0], 0.0)
+        with self.assertRaises(ValueError):
+            Q.quantile_fraction([], [], 3, 0.25, 0.0)
+        with self.assertRaises(ValueError):
+            Q.quantile_fraction([3], [0.5], 3, 0.25, 0.0)  # outside the grid
+        with self.assertRaises(ValueError):
+            Q.quantile_fraction([0, 1], [0.5], 3, 0.25, 0.0)  # cells and needs differ
+
+    def test_quantile_fit_uses_only_the_labels_given(self):
+        # the table is a function of the train labels alone: the same train labels give the same table, whatever else exists
+        a = Q.quantile_fraction([0, 1, 1], [0.2, 0.6, 0.8], 2, 0.1, 0.0)
+        b = Q.quantile_fraction(np.array([0, 1, 1]), np.array([0.2, 0.6, 0.8]), 2, 0.1, 0.0)
+        np.testing.assert_array_equal(a, b)
+
+    def test_unearned_rule(self):
+        # an ablation at least as fast (median no larger) and finding at least as much as the arm's worst seed: unearned
+        self.assertTrue(Q.unearned(0.9, 0.8, 0.99, 0.98))
+        self.assertTrue(Q.unearned(0.9, 0.9, 0.98, 0.98))  # ties count as matching
+        self.assertFalse(Q.unearned(0.9, 0.95, 0.99, 0.98))  # slower: earned
+        self.assertFalse(Q.unearned(0.9, 0.8, 0.97, 0.98))  # finds less: earned
+
+    def test_quantile_is_an_ablation_arm_in_the_flow(self):
+        self.assertIn("ablation_quantile", Q.ABLATIONS)
+        flow = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertIn('"ablation_quantile": "quantile"', flow)  # the arm list the timing stage reads
+        self.assertIn('"quantile": Q.quantile_fraction(cells, need,', flow)  # written by the train stage
+        self.assertIn('ABLATION_TABLE.values()', flow)
+        self.assertIn('Q.unearned(', flow)  # the unearned rule of the summary
+        self.assertIn('for a in Q.ABLATIONS', flow)  # applied to every ablation, the quantile arm included
+
+    def test_quantile_fit_is_train_only_in_the_flow(self):
+        flow = RUN_FLOW.read_text(encoding="utf-8")
+        # the labels are the tool's labels on the TRAIN paths only
+        self.assertIn('ctx.out["queries"][mesh]["train"]', flow)
+        # the train stage reads the labels table for both the network and the quantile table
+        self.assertIn('Q.read_table(ctx.root / ctx.out["labels"][mesh])', flow)
+        self.assertIn('cells = np.asarray([int(r["cell"]) for r in rows], np.int64)', flow)
+
 
 class TestConfig(unittest.TestCase):
     def test_pins_are_empty_or_current(self):
