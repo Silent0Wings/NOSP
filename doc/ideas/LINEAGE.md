@@ -34,7 +34,8 @@ its family, its full-run status and its parent, children and builds-on lists.
 
 - `doc/ideas/lineage.json`: the structured graph (schema `nosp-idea-lineage/1`): `nodes` (id, number, family, summary,
   parent, children, builds_on, status, plans, backlog), `edges` (from, to, kind = `variant` or `builds_on`), `roots`.
-- `tools/docs/build_idea_lineage.py`: rebuilds both files from the catalog (`--check` reports stale files).
+- `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
+- `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
 Counts: 125 ideas, 51 roots, 74 variant edges, 55 builds-on edges.
 

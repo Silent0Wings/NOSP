@@ -157,8 +157,8 @@ def markdown(g: dict) -> str:
            "## Files", "",
            "- `doc/ideas/lineage.json`: the structured graph (schema `nosp-idea-lineage/1`): `nodes` (id, number, family, summary,",
            "  parent, children, builds_on, status, plans, backlog), `edges` (from, to, kind = `variant` or `builds_on`), `roots`.",
-           "- `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
-- `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).", "",
+           "- `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).",
+           "- `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).", "",
            f"Counts: {g['counts']['ideas']} ideas, {g['counts']['roots']} roots, {g['counts']['variant_edges']} variant edges, "
            f"{g['counts']['builds_on_edges']} builds-on edges.", "",
            "Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A",
