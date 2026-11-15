@@ -286,7 +286,8 @@ class TestUnearned(unittest.TestCase):
 
 class TestConfig(unittest.TestCase):
     def test_recipe(self):
-        self.assertEqual((CFG["warmup"], CFG["repeats"], CFG["order_seed"]), (5, 150, 20261318)  # 50 -> 150 after full run 1 (A/A, owner_decisions item 47))
+        # 50 -> 150 timed rounds after full run 1 (A/A, owner_decisions item 47)
+        self.assertEqual((CFG["warmup"], CFG["repeats"], CFG["order_seed"]), (5, 150, 20261318))
         self.assertEqual((CFG["split"]["train"], CFG["split"]["calib"], CFG["split"]["paths"]), (12, 4, 24))
         self.assertEqual(CFG["frames"], 32)
         self.assertEqual(CFG["seeds"], [1337, 2024, 7])
