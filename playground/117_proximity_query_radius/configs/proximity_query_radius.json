@@ -3,18 +3,28 @@
  "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
  "tool": "build-variants/x117/bin/nosp_x117_proximity_query_radius.exe",
  "tool_sha256": "",
- "cpu_required": "",
+ "cpu_required": "AMD Ryzen 9 5900HS",
  "radius_frac": 0.03,
  "cell_frac": 0.5,
  "step_frac": 0.01,
  "paths": 64,
  "steps": 200,
  "quick_paths": 8,
- "quick_seeds": [1337],
+ "quick_seeds": [
+  1337
+ ],
  "quick_repeats": 3,
- "tiers": ["T100k", "T250k", "T500k"],
+ "tiers": [
+  "T100k",
+  "T250k",
+  "T500k"
+ ],
  "quick_tier": "quick",
- "seeds": [1337, 2024, 7],
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
  "query_seed": 20261117,
  "budget": 0.01,
  "hidden": 32,
@@ -27,15 +37,55 @@
  "aa_ratio_max": 0.0025,
  "min_free_gb": 2,
  "meshes": {
-  "T100k_1": {"tier": "T100k", "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj", "sha256": ""},
-  "T100k_2": {"tier": "T100k", "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_2.obj", "sha256": ""},
-  "T100k_3": {"tier": "T100k", "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj", "sha256": ""},
-  "T250k_1": {"tier": "T250k", "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_1.obj", "sha256": ""},
-  "T250k_2": {"tier": "T250k", "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_2.obj", "sha256": ""},
-  "T250k_3": {"tier": "T250k", "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_3.obj", "sha256": ""},
-  "T500k_1": {"tier": "T500k", "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_1.obj", "sha256": ""},
-  "T500k_2": {"tier": "T500k", "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj", "sha256": ""},
-  "T500k_3": {"tier": "T500k", "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj", "sha256": ""},
-  "quick_pair": {"tier": "quick", "obj": "playground/_output/95_occlusion_mesh_size_tiers/quick/04_merge/quick_pair.obj", "sha256": ""}
+  "T100k_1": {
+   "tier": "T100k",
+   "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj",
+   "sha256": "c16e05c943273d3f8de5d28b0d64d9d2a63f46c10e48511075fa9a96090244e2"
+  },
+  "T100k_2": {
+   "tier": "T100k",
+   "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_2.obj",
+   "sha256": "6a0afc01441766657620b5b19478d91ba2657e8e2609989eec44edb94834d98b"
+  },
+  "T100k_3": {
+   "tier": "T100k",
+   "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj",
+   "sha256": "7130aabcd8263ff44908e5a949e7bb0e9ff8876a3b19abd3c571cf88caae38de"
+  },
+  "T250k_1": {
+   "tier": "T250k",
+   "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_1.obj",
+   "sha256": "c43d3e3048b551566364b1e5f04e8966056acfc37a1deee28bc671bc8ef1411a"
+  },
+  "T250k_2": {
+   "tier": "T250k",
+   "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_2.obj",
+   "sha256": "c2650b17d68e95cca9fc4e9194d4e2e463105e8ca47c3da855de3c26311f2d29"
+  },
+  "T250k_3": {
+   "tier": "T250k",
+   "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_3.obj",
+   "sha256": "9b7b4d168aff1479d7b9fbb45a5556c90a6eb470259f1ce1ed0fc7443ad0b79f"
+  },
+  "T500k_1": {
+   "tier": "T500k",
+   "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_1.obj",
+   "sha256": "9d90a52001b679fe7cae6d01f74e0f2290eafa222af1a49fd19c05d0b74a2a53"
+  },
+  "T500k_2": {
+   "tier": "T500k",
+   "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj",
+   "sha256": "bd11e5eba3cab0bf29b443f4929b76660a01e9f5fb3ba87b9dafaebed92bed29"
+  },
+  "T500k_3": {
+   "tier": "T500k",
+   "obj": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj",
+   "sha256": "7e615a266170c6bb5b6f55fe058a8298cc5b7f31a37c68d26a293ab07cea290d"
+  },
+  "quick_pair": {
+   "tier": "quick",
+   "obj": "playground/_output/95_occlusion_mesh_size_tiers/quick/04_merge/quick_pair.obj",
+   "sha256": "4d40d31b44e6feb0a891aaa5b7d03134e98a2d29fad564d31eed15b987bc7d8a"
+  }
  }
 }

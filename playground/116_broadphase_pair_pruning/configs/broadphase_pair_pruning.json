@@ -3,7 +3,7 @@
  "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
  "tool": "build-variants/x116/bin/nosp_x116_broadphase_pair_pruning.exe",
  "tool_sha256": "",
- "cpu_required": "",
+ "cpu_required": "AMD Ryzen 9 5900HS",
  "region_depth": 6,
  "bodies": 512,
  "half_frac": 0.002,
