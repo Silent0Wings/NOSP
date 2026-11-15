@@ -214,6 +214,7 @@ def labels_stage() -> Stage:
         out: Dict[str, str] = {}
         for mesh in ctx.out["order"]:
             folder = ctx.stage_dir / mesh
+            folder.mkdir(parents=True, exist_ok=True)  # main session fix 2026-11-15: the stage writes here
             prefix = folder / "train"
             args = [TOOL, "--mode", "labels", "--mesh", fc.REPO / ctx.out["meshes"][mesh]["obj"],
                     "--queries", ctx.root / ctx.out["queries"][mesh]["train"],
@@ -237,6 +238,7 @@ def train_stage() -> Stage:
         cover: Dict[str, Dict[str, float]] = {}
         for mesh in ctx.out["order"]:
             folder = ctx.stage_dir / mesh
+            folder.mkdir(parents=True, exist_ok=True)  # main session fix 2026-11-15: the stage writes here
             hdr, rows = Q.read_table(ctx.root / ctx.out["labels"][mesh])
             dims, lo = Q.header_ints(hdr, "dims"), Q.header_floats(hdr, "lo")
             cell, radius = float(hdr["cell_size"]), float(hdr["radius"])
@@ -290,6 +292,7 @@ def timing_stage() -> Stage:
         provenance: List[Dict[str, Any]] = []
         for mesh in ctx.out["order"]:
             folder = ctx.stage_dir / mesh
+            folder.mkdir(parents=True, exist_ok=True)  # main session fix 2026-11-15: the stage writes here
             prefix = folder / "test"
             tables = {str(s): ctx.root / ctx.out["tables"][mesh][str(s)] for s in seeds}
             tables.update({k: ctx.root / ctx.out["tables"][mesh][k] for k in ABLATION_TABLE.values()})

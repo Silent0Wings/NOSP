@@ -5,7 +5,7 @@
  "idea100_train_nodes": "playground/100_occlusion_node_pruning/scripts/train_nodes.py",
  "idea100_config": "playground/100_occlusion_node_pruning/configs/node_pruning.json",
  "tool": "build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe",
- "tool_sha256": "",
+ "tool_sha256": "8df99ccb5bed2108ed5aa8b5dd47ad881d8054373d095d49822908cc2ae77a99",
  "renderer_required": "RTX 3080",
  "allow_battery": false,
  "min_free_gb": 5,

@@ -1,0 +1,220 @@
+{
+  "fingerprint": "f469fbb73cdf0823",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "quick_pair": {
+            "triangles": 1160,
+            "fovy": 45.0,
+            "tier": "quick",
+            "rig_centre": [
+              0.982081831,
+              0.255393684,
+              0.5
+            ],
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\quick\\04_merge\\quick_pair.obj"
+            ],
+            "groups": "playground/_output/95_occlusion_mesh_size_tiers/quick/07_prepare/quick_pair/groups.csv"
+          }
+        },
+        "order": [
+          "quick_pair"
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0ec0c7675fbd12428e21ae57cac6c5dcdadd724811cd4aa10cb0f255024abcb0",
+      "finished_utc": "2026-11-15T06:31:50+00:00",
+      "binaries": []
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "0ec0c7675fbd12428e21ae57cac6c5dcdadd724811cd4aa10cb0f255024abcb0",
+      "finished_utc": "2026-11-15T06:31:50+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe",
+          "sha256": "8df99ccb5bed2108ed5aa8b5dd47ad881d8054373d095d49822908cc2ae77a99",
+          "stage": "tool"
+        }
+      ]
+    },
+    "tree": {
+      "outputs": {
+        "groups": {
+          "quick_pair": {
+            "group_of": "03_tree/quick_pair/groups_group_of.bin",
+            "groups": 29,
+            "nodes": 57,
+            "radius": 1.08947367,
+            "boxes": "03_tree/quick_pair/groups_boxes.bin"
+          }
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "0ec0c7675fbd12428e21ae57cac6c5dcdadd724811cd4aa10cb0f255024abcb0",
+      "finished_utc": "2026-11-15T06:31:50+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe",
+          "sha256": "8df99ccb5bed2108ed5aa8b5dd47ad881d8054373d095d49822908cc2ae77a99",
+          "stage": "tree"
+        }
+      ]
+    },
+    "poses": {
+      "outputs": {
+        "poses": {
+          "quick_pair": {
+            "lights": {
+              "train": "04_poses/quick_pair/train_lights.csv",
+              "heldout": "04_poses/quick_pair/heldout_lights.csv"
+            },
+            "counts": {
+              "train": 512,
+              "heldout": 128
+            }
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "0ec0c7675fbd12428e21ae57cac6c5dcdadd724811cd4aa10cb0f255024abcb0",
+      "finished_utc": "2026-11-15T06:31:50+00:00",
+      "binaries": []
+    },
+    "labels": {
+      "outputs": {
+        "labels": {
+          "quick_pair": {
+            "train": "05_labels/quick_pair/labels_train_visible.bin",
+            "poses_train": 512,
+            "heldout": "05_labels/quick_pair/labels_heldout_visible.bin",
+            "poses_heldout": 128
+          }
+        }
+      },
+      "seconds": 2.5,
+      "metrics": {},
+      "code_sha256": "0ec0c7675fbd12428e21ae57cac6c5dcdadd724811cd4aa10cb0f255024abcb0",
+      "finished_utc": "2026-11-15T06:31:52+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe",
+          "sha256": "8df99ccb5bed2108ed5aa8b5dd47ad881d8054373d095d49822908cc2ae77a99",
+          "stage": "labels"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "networks": {
+          "quick_pair": {
+            "1337": {
+              "onnx": "06_train/quick_pair/seed1337/node_net_seed1337.onnx",
+              "sha256": "3f8f00cdb75f8be5f1e5d4fa4614ee3d1275f411aea40a4b5e07636594fa5f4b",
+              "nodes": 57,
+              "val_loss": 0.13134075701236725,
+              "best_step": 244,
+              "steps_run": 544,
+              "parameters": 147769,
+              "fit_rows": 461,
+              "held_rows": 51,
+              "torch_version": "2.8.0+cpu"
+            }
+          }
+        }
+      },
+      "seconds": 5.0,
+      "metrics": {},
+      "code_sha256": "0ec0c7675fbd12428e21ae57cac6c5dcdadd724811cd4aa10cb0f255024abcb0",
+      "finished_utc": "2026-11-15T06:31:57+00:00",
+      "binaries": []
+    },
+    "masks": {
+      "outputs": {
+        "masks": {
+          "quick_pair": {
+            "1337": {
+              "mask": "07_masks/quick_pair/heldout_seed1337_mask.bin",
+              "tau": 0.005653291940689087,
+              "nodes_tested_mean": 52.171875,
+              "infer_ms_per_pose": 0.0038203124999997007,
+              "kept_share_heldout": 0.6045258620689655,
+              "hole_share_heldout": 0.0005973715651135006,
+              "hole_share_calibration": 0.0,
+              "ablation": {
+                "constant": "07_masks/quick_pair/heldout_seed1337_constant.bin",
+                "distance": "07_masks/quick_pair/heldout_seed1337_distance.bin",
+                "k_constant": 29,
+                "k_distance": 29,
+                "frustum_kept_share_heldout": 0.9329202586206896,
+                "kept_share_heldout_constant": 0.9329202586206896,
+                "kept_share_heldout_distance": 0.9329202586206896,
+                "drop_share_calibration_constant": 0.0,
+                "drop_share_calibration_distance": 0.0,
+                "hole_share_heldout_constant": 0.0,
+                "hole_share_heldout_distance": 0.0
+              }
+            }
+          }
+        },
+        "ablation_seed": 1337
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "0ec0c7675fbd12428e21ae57cac6c5dcdadd724811cd4aa10cb0f255024abcb0",
+      "finished_utc": "2026-11-15T06:31:57+00:00",
+      "binaries": []
+    },
+    "draw": {
+      "outputs": {
+        "drawn": {
+          "quick_pair": {
+            "shadow": "08_draw/quick_pair/run_shadow.csv",
+            "lightfrustum_keep": "08_draw/quick_pair/run_lightfrustum_keep.bin",
+            "header": {
+              "tool": "nosp_x109_shadow_caster_culling",
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "adjacent_same_mesh": "0",
+              "order_seed": "20261309",
+              "warmup": "5",
+              "repeats": "3",
+              "draws": "64",
+              "map": "1024",
+              "near": "0.0544737",
+              "far": "21.7895",
+              "poses": "128",
+              "groups": "29",
+              "discrete_exports": "1"
+            }
+          }
+        }
+      },
+      "seconds": 2.5,
+      "metrics": {},
+      "code_sha256": "0ec0c7675fbd12428e21ae57cac6c5dcdadd724811cd4aa10cb0f255024abcb0",
+      "finished_utc": "2026-11-15T06:32:00+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x109/bin/nosp_x109_shadow_caster_culling.exe",
+          "sha256": "8df99ccb5bed2108ed5aa8b5dd47ad881d8054373d095d49822908cc2ae77a99",
+          "stage": "draw"
+        }
+      ]
+    }
+  }
+}

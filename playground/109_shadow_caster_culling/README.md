@@ -4,7 +4,7 @@
 
 **Abstract:** A shadow map is rendered once per light and per frame from the light's point of view. Every triangle inside the light's frustum is drawn into it, even the ones hidden behind other casters or lying where no receiver can see a shadow. Engines cut this with a test of each group's box against the light's frustum. That test ignores what the light actually sees. A network that reads the light's direction and distance can say which tree nodes cast into the shadow map at all, so one test removes a whole subtree of casters before the draw.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: exact light-frustum culling of every group's box at the light pose, field of view 30 degrees (arm lightfrustum, drawn in the same rounds on the same light poses).
 
-Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
+Note: REDESIGNED 2026-11-13 (owner round 51 items 5 and 6, [ambigious] [need revision], plan section 2); coded by haiku workers, fixed after the audits; built and pinned 2026-11-14 (main session), not yet run.
 
 - **Folder:** [`playground/109_shadow_caster_culling/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
