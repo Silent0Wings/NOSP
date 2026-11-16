@@ -4,7 +4,7 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 134 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 135 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
@@ -13,7 +13,7 @@ This index covers all 134 ideas. Project overview: [root README](../../README.md
 | PASS | 31 |
 | FAIL | 72 |
 | INCOMPLETE | 18 |
-| NOT RUN | 13 |
+| NOT RUN | 14 |
 
 **0 of the 121 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
@@ -207,6 +207,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 12 | [_occlusion_live_cache_rebuilt](../../playground/125_occlusion_live_cache_rebuilt/README.md) | Idea 99 rebuilt so a cache miss is cheap: one camera-network inference writes a per-cell mask on one shared mesh. | Not run | not checked | [folder](../../playground/125_occlusion_live_cache_rebuilt/) | [plan](../../.ignore/implementation/plan_occlusion_live_cache_rebuilt.md) |
 | 12 | [_free_view_predictive_masks](../../playground/126_free_view_predictive_masks/README.md) | A free camera's position and rotation predict a per-cell mask; bucketed views give an instant fallback and motion prediction uploads the exact mask ahead of time. | Not run | not checked | [folder](../../playground/126_free_view_predictive_masks/) | [plan](../../.ignore/implementation/plan_free_view_predictive_masks.md) |
 | 13 | [_occlusion_node_pruning_usable](../../playground/134_occlusion_node_pruning_usable/README.md) | Idea 100 rebuilt with a usable-network rule: a seed whose network decides nothing is retrained with the next seed, logged. | **PASS** (3/3 units) | not checked | [folder](../../playground/134_occlusion_node_pruning_usable/) | [plan](../../.ignore/implementation/plan_occlusion_node_pruning_usable.md) |
+| 13 | [_occlusion_node_pruning_far_usable](../../playground/135_occlusion_node_pruning_far_usable/README.md) | Idea 134 rebuilt so the usable-network test also runs on far training views, where idea 100's seed-1337 network keeps every node. | Not run | not checked | [folder](../../playground/135_occlusion_node_pruning_far_usable/) | [plan](../../.ignore/implementation/plan_occlusion_node_pruning_far_usable.md) |
 
 ## Keeping this current
 

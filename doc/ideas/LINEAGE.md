@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 134 ideas, 51 roots, 90 variant edges, 71 builds-on edges.
+Counts: 135 ideas, 51 roots, 92 variant edges, 76 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -173,7 +173,7 @@ graph LR
   n117["117 proximity query radius"]:::blocked
   n118["118 refit or rebuild"]:::blocked
   n119["119 reflection probe choice"]:::pass
-  n120["120 frustum early stop"]:::notrun
+  n120["120 frustum early stop"]:::fail
   n121["121 occlusion cell mask one mesh"]:::blocked
   n122["122 occlusion pooled masks async"]:::blocked
   n123["123 occlusion gpu driven culling"]:::notrun
@@ -187,7 +187,8 @@ graph LR
   n131["131 onion anchor gating"]:::notrun
   n132["132 bucket answer table"]:::notrun
   n133["133 structure bucket onion"]:::notrun
-  n134["134 occlusion node pruning usable"]:::notrun
+  n134["134 occlusion node pruning usable"]:::pass
+  n135["135 occlusion node pruning far usable"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -278,6 +279,8 @@ graph LR
   n73 --> n132
   n71 --> n133
   n100 --> n134
+  n134 --> n135
+  n100 --> n135
 ```
 
 ## Nodes
@@ -383,7 +386,7 @@ graph LR
 | 97 occlusion pick cost | culling | PASS | 96 | - | Idea 96's GPU gain with the CPU pick counted: find each view's entry and bind its kept mesh, per size tier. Idea 96 timed only the GPU draw. |
 | 98 occlusion real model | culling | PASS | 96, 95, 92 | - | Idea 96's GPU question on one real model: an Objaverse scan of 290k triangles, idea 95's recipe and idea 92's draw. Idea 96's meshes are scenes of separate objects on a grid. |
 | 99 occlusion live onion cache | culling | FAIL | 79 | 122, 125 | Idea 79's network run live for a ball around a freely moving camera, answers kept in an onion cache; frame cost against the full mesh. Ideas 96 and 97 bake the network's answer for 96 fixed view balls. |
-| 100 occlusion node pruning | culling | PASS | 79 | 108, 123, 134 | A network maps the camera position to keep or drop per node of a tree over idea 79's groups; a dropped node removes its subtree. Ideas 79-98 switch off idea 79's flat triangle groups per view ball. |
+| 100 occlusion node pruning | culling | PASS | 79 | 108, 123, 134, 135 | A network maps the camera position to keep or drop per node of a tree over idea 79's groups; a dropped node removes its subtree. Ideas 79-98 switch off idea 79's flat triangle groups per view ball. |
 | 101 occlusion query skip | culling | PASS | 92 | - | Learned skipping of GPU occlusion queries. Engines test tree nodes for occlusion with GPU queries (GL_ANY_SAMPLES_PASSED on a node's box against the depth buffer); the queries cost GPU and CPU time and stall the pipeline. |
 | 102 occlusion node lod | culling | FAIL | root | 124 | A level of detail per tree node from the camera position. Level of detail usually follows distance only. |
 | 103 occlusion ray subtree skip | culling | BLOCKED | 91 | 115 | Ray tracing that skips subtrees the camera's rays will miss. A primary ray walks a fixed BVH from its root. |
@@ -403,7 +406,7 @@ graph LR
 | 117 proximity query radius | culling | BLOCKED | root | - | A learned search radius per cell for nearby-object queries. A uniform grid answers "which objects lie within radius R of p" by visiting every cell whose box lies within R of p. |
 | 118 refit or rebuild | culling | BLOCKED | root | - | A learned refit-or-rebuild decision per tree node in moving scenes. A tree over moving objects must be updated every frame. |
 | 119 reflection probe choice | culling | PASS | root | - | Learned reflection probe choice per region from the camera position. A reflective material samples a reflection probe (a pre-captured cubemap) per fragment. |
-| 120 frustum early stop | culling | not run | root | - | A frustum test that stops early on tree nodes fully inside the view. A hierarchical frustum walk tests every reached node's box against the six view planes (Ericson, *Real-Time Collision Detection*, ch. 7). |
+| 120 frustum early stop | culling | FAIL | root | - | A frustum test that stops early on tree nodes fully inside the view. A hierarchical frustum walk tests every reached node's box against the six view planes (Ericson, *Real-Time Collision Detection*, ch. 7). |
 | 121 occlusion cell mask one mesh | culling | BLOCKED | 96 | 126 | One mesh on the GPU, its triangles ordered by cell; a network predicts a 1/0 mask per cell and the frame multi-draws the kept cells. Ideas 96-98 keep a trimmed mesh copy per camera region on the GPU (2.24 GB for idea 98's scan against about 24 MB). |
 | 122 occlusion pooled masks async | culling | BLOCKED | 99 | - | Idea 99 iterated: pooled region masks drawn at once, the exact mask inferred on a second thread for the next frame, one mesh on the GPU. Idea 99 failed because a cache miss stalled the frame for 5-28 ms. |
 | 123 occlusion gpu driven culling | culling | not run | 100 | - | Learned culling fully on the GPU: the camera in, a compute-shader network, a cell mask and an indirect multi-draw; nothing else crosses the bus. Idea 100's network decides which tree nodes to drop but runs on the CPU. |
@@ -417,4 +420,5 @@ graph LR
 | 131 onion anchor gating | knn | not run | 32 | - | Idea 32's onion as the report's anchored validity gate: 192 anchors on six shells serve stored answers inside measured envelopes. The report's onion solution: anchors on six concentric shells store the network's answer with a 16-bin anisotropic validity envelope each; a pose inside an envelope is served with no inference, a miss runs the network and prefetches the next anchor. |
 | 132 bucket answer table | gradient | not run | 73 | - | Idea 73's direction-distance table used as an answer cache in front of the networks, no inference at frame time. Direction x distance-band buckets each store one answer chosen on training views from the network of ideas 56, 100 or 106; at frame time a constant-time lookup serves it. |
 | 133 structure bucket onion | splits | not run | 71 | - | Idea 71 rebuilt: one mesh, a bucket of spatial partitioning families; k-means view buckets on direction and distance learn which family is best per view, inference is view -> bucket index, and an onion envelope decides when to switch. Every family (SAH BVH, LBVH, octree, uniform grid, k-d tree, sparse hash, root-split BVH) is built once for the mesh and kept resident. |
-| 134 occlusion node pruning usable | culling | not run | 100 | - | Idea 100 rebuilt with a usable-network rule: a seed whose network decides nothing is retrained with the next seed, logged. Idea 100's seed-1337 network on T100k_1 keeps every cell, which blocked ideas 121 and 122. |
+| 134 occlusion node pruning usable | culling | PASS | 100 | 135 | Idea 100 rebuilt with a usable-network rule: a seed whose network decides nothing is retrained with the next seed, logged. Idea 100's seed-1337 network on T100k_1 keeps every cell, which blocked ideas 121 and 122. |
+| 135 occlusion node pruning far usable | culling | not run | 134, 100 | - | Idea 134 rebuilt so the usable-network test also runs on far training views, where idea 100's seed-1337 network keeps every node. Idea 134's retry rule tested each network on its own validation views, where idea 100's seed-1337 network on T100k_1 decides; on the held-out far cap views it keeps every node, so 134 never retrained it. |
