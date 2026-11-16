@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 100's network decides which tree nodes to drop but runs on the CPU. This idea runs it in a compute shader from the camera uniform, builds the cell mask and an indirect draw list on the GPU, and multi-draws the kept cells of one shared mesh, gated on GPU time against the full mesh, GPU memory near one mesh and at most 256 bytes of CPU-to-GPU traffic per frame, with a guard that the network must decide something.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
