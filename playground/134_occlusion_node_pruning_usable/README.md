@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 100's seed-1337 network on T100k_1 keeps every cell, which blocked ideas 121 and 122. This idea reuses idea 100's stages unchanged and adds one rule: after training, a network that decides nothing on its own validation views (idea 121's guard rule) is retrained with the next seed of a fixed list (at most 3 retries, logged); still degenerate means BLOCKED. The output layout is idea 100's, so ideas 121, 122 and 125 can read it.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (3/3 units, full run 2026-11-16).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: exact back-face culling at the camera position alone (idea 92's tool, arm backface_point), drawn in the same rounds on the same cap views.
 
-Note: Idea 100's gate, unchanged (owner_decisions item 40d, 2026-11-15); coded by a haiku worker, not built or run.
+Note: Idea 100's gate, unchanged (owner_decisions item 40d, 2026-11-15); coded by a haiku worker, not built or run. PASS 2026-11-15 (full run, hardware record VALID), 3/3 (idea 100's gate): learned / back-face 0.9688 (CI upper 0.9723) at T100k, 0.9002 (0.9032) at T250k, 0.8193 (0.8301) at T500k, i.e. 3-18 % faster; A/A 0.9997-0.9999. BUT the usable-network rule never fired (retries: none): T100k_1 seed 1337 kept tau 2.59e-06, the same network that blocked 114, 115, 121 and 122. The rule tests each network on its own validation views (where it decides), while the downstream guards test the held-out far cap views (where it keeps every node), so 134 reproduces idea 100 and does NOT unblock the family. Fix needed (owner): run the degenerate test on the same held-out far cap views the downstream ideas use (idea 134b).
 
 - **Folder:** [`playground/134_occlusion_node_pruning_usable/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

@@ -82,6 +82,7 @@ NOSP asks whether knowing where the camera is can make a spatial partition cheap
 | 118 | Learned refit-or-rebuild per node (round 51) | **BLOCKED** (2026-11-15): the A/A control at T100k fails even with 150 timed rounds; reported 84-125 % slower than the baseline |
 | 119 | Learned reflection probe choice (round 51) | **PASS, earned** (2026-11-15): 10-14 % lower image error than the best constant probe in every tier, at the same GPU time |
 | 120 | Learned frustum-walk early stop (round 51) | **FAIL** 1/3 (2026-11-15): 8 % faster than the exact early stop at T100k only; the gain over the full walk is the early stop itself, and inference makes it about 5 x slower |
+| 134 | Idea 100 with a usable-network rule (2026-11-15) | **PASS** 3/3 (3-18 % faster than back-face, as idea 100), but the rule never fired: the seed-1337 network on T100k_1 is unchanged, so the blocked family stays blocked until the test uses the far cap views |
 | 121 | One mesh + per-cell mask from idea 100's network, multi-draw (round 51) | **BLOCKED** (2026-11-14): idea 100's seed-1337 network keeps every cell on T100k_1, so the network-must-decide guard stops the run before any timing |
 | 122 | Pooled region masks drawn at once, the exact mask inferred async for the next frame (round 51) | **BLOCKED** (2026-11-14): idea 100's seed-1337 network is constant on T100k_1; the reported timing was 12-34 % slower than back-face |
 
