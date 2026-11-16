@@ -25,3 +25,7 @@ The owner stopped the runs for the night ("for the run we stop here ... restart 
 4. Idea 126 (independent of 135): checklist done (its CPU check reads the CPUID brand string, so the product name is right; guard before timing; GPU exports present). Launch `chain_quick.bat 126_free_view_predictive_masks 126` behind the cooldown, then the full run.
 5. Then the 109 re-run, then 128, 129, 130, 127, 131, 132, 133 (files 03 and 08).
 6. Open owner questions: file 10 (now 10 items).
+
+## Update 2026-11-16 (main session)
+
+Idea 135's full run: PASS 3/3 (node pruning / back-face 0.9688 (CI upper 0.9722) at T100k, 0.9007 (0.9035) at T250k, 0.8196 (0.8305) at T500k, i.e. 3-18 % faster; pooled A/A 0.9997-0.9999, half-width 0.046-0.050 %), record INVALID on one early load sample. T100k_1 seed 1337 was NOT retrained, so the family re-runs wait on the owner's answer (owner_decisions item 55).

@@ -71,3 +71,5 @@ Each attempt adds one ONNX inference pass over the training split's far poses pe
 ## 8. Execution log
 
 - 2026-11-15: coded (`scripts/far_usable_core.py`, `scripts/run_flow.py`, `configs/far_usable_pruning.json`, `tests/test_far_usable_pruning.py`, `run_all.bat`, `README.md`). Not built, not run, not pinned.
+
+- 2026-11-16 (main session): full run from the start, PASS 3/3: node pruning / back-face 0.9688 (CI upper 0.9722) at T100k, 0.9007 (0.9035) at T250k, 0.8196 (0.8305) at T500k, i.e. 3-18 % faster; pooled A/A 0.9997-0.9999, half-width 0.046-0.050 %. Hardware record INVALID (one load sample at 18:37:21Z, 31.4 %, desktop-app git, before training). train_summary: every seed usable at the first try, so T100k_1 seed 1337 kept (tau 2.59e-06); the far-training-view test missed it. Owner asked (owner_decisions item 55).
