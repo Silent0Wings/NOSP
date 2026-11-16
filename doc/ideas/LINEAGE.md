@@ -170,9 +170,9 @@ graph LR
   n114["114 pick ray first node"]:::blocked
   n115["115 gameplay ray skip"]:::blocked
   n116["116 broadphase pair pruning"]:::fail
-  n117["117 proximity query radius"]:::notrun
-  n118["118 refit or rebuild"]:::notrun
-  n119["119 reflection probe choice"]:::notrun
+  n117["117 proximity query radius"]:::blocked
+  n118["118 refit or rebuild"]:::blocked
+  n119["119 reflection probe choice"]:::pass
   n120["120 frustum early stop"]:::notrun
   n121["121 occlusion cell mask one mesh"]:::blocked
   n122["122 occlusion pooled masks async"]:::blocked
@@ -400,9 +400,9 @@ graph LR
 | 114 pick ray first node | culling | BLOCKED | root | - | Mouse picking that tests the likely-hit tree node first. A mouse pick casts one ray from the camera through the pixel under the cursor and finds the closest triangle it hits. |
 | 115 gameplay ray skip | culling | BLOCKED | 103 | - | Gameplay raycasts that reuse idea 103's subtree skip. Gameplay code asks many questions of the mesh each frame: line of sight from a camera or an actor to a target, a hitscan shot, a sound or AI visibility test. |
 | 116 broadphase pair pruning | culling | FAIL | root | - | A collision broad phase with learned pair pruning per region. A collision broad phase finds the pairs of bodies whose boxes overlap before the narrow phase tests the shapes. |
-| 117 proximity query radius | culling | not run | root | - | A learned search radius per cell for nearby-object queries. A uniform grid answers "which objects lie within radius R of p" by visiting every cell whose box lies within R of p. |
-| 118 refit or rebuild | culling | not run | root | - | A learned refit-or-rebuild decision per tree node in moving scenes. A tree over moving objects must be updated every frame. |
-| 119 reflection probe choice | culling | not run | root | - | Learned reflection probe choice per region from the camera position. A reflective material samples a reflection probe (a pre-captured cubemap) per fragment. |
+| 117 proximity query radius | culling | BLOCKED | root | - | A learned search radius per cell for nearby-object queries. A uniform grid answers "which objects lie within radius R of p" by visiting every cell whose box lies within R of p. |
+| 118 refit or rebuild | culling | BLOCKED | root | - | A learned refit-or-rebuild decision per tree node in moving scenes. A tree over moving objects must be updated every frame. |
+| 119 reflection probe choice | culling | PASS | root | - | Learned reflection probe choice per region from the camera position. A reflective material samples a reflection probe (a pre-captured cubemap) per fragment. |
 | 120 frustum early stop | culling | not run | root | - | A frustum test that stops early on tree nodes fully inside the view. A hierarchical frustum walk tests every reached node's box against the six view planes (Ericson, *Real-Time Collision Detection*, ch. 7). |
 | 121 occlusion cell mask one mesh | culling | BLOCKED | 96 | 126 | One mesh on the GPU, its triangles ordered by cell; a network predicts a 1/0 mask per cell and the frame multi-draws the kept cells. Ideas 96-98 keep a trimmed mesh copy per camera region on the GPU (2.24 GB for idea 98's scan against about 24 MB). |
 | 122 occlusion pooled masks async | culling | BLOCKED | 99 | - | Idea 99 iterated: pooled region masks drawn at once, the exact mask inferred on a second thread for the next frame, one mesh on the GPU. Idea 99 failed because a cache miss stalled the frame for 5-28 ms. |

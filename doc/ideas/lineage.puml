@@ -134,9 +134,9 @@ package "culling" {
   rectangle "114 pick ray first node\n<size:9>BLOCKED</size>" as n114 #9E9E9E
   rectangle "115 gameplay ray skip\n<size:9>BLOCKED</size>" as n115 #9E9E9E
   rectangle "116 broadphase pair pruning\n<size:9>FAIL</size>" as n116 #C62828
-  rectangle "117 proximity query radius\n<size:9>not run</size>" as n117 #FFFFFF
-  rectangle "118 refit or rebuild\n<size:9>not run</size>" as n118 #FFFFFF
-  rectangle "119 reflection probe choice\n<size:9>not run</size>" as n119 #FFFFFF
+  rectangle "117 proximity query radius\n<size:9>BLOCKED</size>" as n117 #9E9E9E
+  rectangle "118 refit or rebuild\n<size:9>BLOCKED</size>" as n118 #9E9E9E
+  rectangle "119 reflection probe choice\n<size:9>PASS</size>" as n119 #2E7D32
   rectangle "120 frustum early stop\n<size:9>not run</size>" as n120 #FFFFFF
   rectangle "121 occlusion cell mask one mesh\n<size:9>BLOCKED</size>" as n121 #9E9E9E
   rectangle "122 occlusion pooled masks async\n<size:9>BLOCKED</size>" as n122 #9E9E9E
