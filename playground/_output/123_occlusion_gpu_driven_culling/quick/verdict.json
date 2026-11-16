@@ -1,0 +1,150 @@
+{
+  "idea": "123_occlusion_gpu_driven_culling",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled GPU time on the RTX 3080 of the GPU-driven pass (the network's compute dispatch, the mask and draw-list pass and the indirect multi-draw of the kept cells of the one shared mesh, all inside one GL_TIME_ELAPSED query, N = 64 repeats per query) / that of exact back-face culling at the camera point (backface_point, timed on the same cap views in the same rounds) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1; on every mesh the resident GPU bytes at most 1.10 x the full mesh's plus the network's weights; and the CPU-to-GPU bytes per frame at most 256. Per tier, a pooled A/A control (the full mesh drawn twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes, the renderer is not the RTX 3080, the GL context is below 4.3 (BLOCKED: no GL 4.3), the network decides nothing (on any mesh and seed its mask is the same on every view, keeps or drops every removable cell, or removes nothing beyond what a constant mask removes), or the hole guard trips (on any mesh and seed the pooled share of ray-visible cells that the GPU mask does not draw is above 10 times idea 100's hole budget). The ratio to the full mesh, the other arms and the holes within the guard are reported only.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "median_ratio_vs_backface_quick": 552.550291262,
+    "ci_upper_vs_backface_quick": 568.110801384,
+    "memory_ratio_worst_vs_full_quick": 1.202014443,
+    "upload_bytes_worst_quick": 16,
+    "aa_pooled_ratio_quick": 1.054644809,
+    "aa_pooled_half_width_quick": 0.020381223
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "BLOCKED: quick: pooled A/A control failed, median 1.0546, half-width 2.038 % (limits 0.25 % from 1, 0.50 %)",
+  "finished_utc": "2026-11-16T04:36:12+00:00",
+  "provenance": {
+    "flow_sha256": "17f09de20cef14ebe3a4a52e23231887f931a21dcb8432df7f2388fcdf75ee22",
+    "shared_sha256": "e620d4fe681f22424bd3585985d6b551a46b8332a58c10306ae139b395060285",
+    "imported_sha256": {},
+    "git_commit": "13a6c319cfbfb533ce922f63b3b3a31cfbca1e53",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x123/bin/nosp_x123_gpu_culling.exe",
+        "sha256": "97545d58c7f0f9b5d1e2126a382dd08516f6e9051a60d857c6905ff3e343dbe2",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x123/bin/nosp_x123_gpu_culling.exe",
+        "sha256": "97545d58c7f0f9b5d1e2126a382dd08516f6e9051a60d857c6905ff3e343dbe2",
+        "stage": "draw"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "8a8da6786bb870f6b43e9e5dc6d4eda2676b7b218125796815129a6b08800ae8",
+        "finished_utc": "2026-11-16T04:35:34+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "8a8da6786bb870f6b43e9e5dc6d4eda2676b7b218125796815129a6b08800ae8",
+        "finished_utc": "2026-11-16T04:35:34+00:00"
+      },
+      {
+        "name": "tree",
+        "status": "ran",
+        "code_sha256": "8a8da6786bb870f6b43e9e5dc6d4eda2676b7b218125796815129a6b08800ae8",
+        "finished_utc": "2026-11-16T04:35:34+00:00"
+      },
+      {
+        "name": "weights",
+        "status": "ran",
+        "code_sha256": "8a8da6786bb870f6b43e9e5dc6d4eda2676b7b218125796815129a6b08800ae8",
+        "finished_utc": "2026-11-16T04:35:34+00:00"
+      },
+      {
+        "name": "masks",
+        "status": "ran",
+        "code_sha256": "8a8da6786bb870f6b43e9e5dc6d4eda2676b7b218125796815129a6b08800ae8",
+        "finished_utc": "2026-11-16T04:35:35+00:00"
+      },
+      {
+        "name": "draw",
+        "status": "ran",
+        "code_sha256": "8a8da6786bb870f6b43e9e5dc6d4eda2676b7b218125796815129a6b08800ae8",
+        "finished_utc": "2026-11-16T04:36:03+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "8a8da6786bb870f6b43e9e5dc6d4eda2676b7b218125796815129a6b08800ae8",
+        "finished_utc": "2026-11-16T04:36:03+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_backface",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_backface",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "memory_ratio_worst_vs_full",
+          "op": "<=",
+          "threshold": 1.1
+        },
+        {
+          "metric": "upload_bytes_worst",
+          "op": "<=",
+          "threshold": 256.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "exact back-face culling at the camera point (backface_point) on the same cap views, timed in the same rounds, and the full mesh's resident GPU bytes (memory)",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio (GPU-driven pass) / (backface_point), with a percentile CI from resampling the shared cap direction ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control (full_b / full) is read before the gate; the memory criterion is the largest, over the tier's meshes and seeds, of (the GPU pass's resident bytes minus the weights' data bytes) over the full mesh's (at most 1.10); the upload criterion is the largest per-frame CPU-to-GPU byte count (at most 256); the ratio to the full mesh, the CPU-mask arm, the compute passes alone, the ablations, the agreement with idea 100's ONNX output and the kept share per view are reported, never gated; the hole guard and the degeneracy guard end the run INCOMPLETE",
+      "describe": "every tier: median_ratio_vs_backface < 1 and ci_upper_vs_backface < 1 and memory_ratio_worst_vs_full <= 1.1 and upload_bytes_worst <= 256"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}
