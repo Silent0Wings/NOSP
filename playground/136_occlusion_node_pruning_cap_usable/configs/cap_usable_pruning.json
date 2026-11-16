@@ -1,0 +1,33 @@
+{
+ "_comment": "Idea 136 (idea 135 plus the held-out far cap views): idea 100's node network plus the usable-network rule of idea 134 (owner decision 40d), the far-training-view test (owner decision 52, 2026-11-15) and the held-out far cap view test (owner decision 56, 2026-11-16). Everything else (source runs, tool, tree, labels, masks, draw, score, draw settings, gate, training settings, seeds) is read from idea 100's own config and flow by path. Pins and tool_sha256 are empty until the main session records them after the files are final: an empty pin ends the run INCOMPLETE at the source stage. An attempt is usable only when all three view sets pass; after max_retries retries a still-degenerate network makes the run BLOCKED.",
+ "idea100_flow": "playground/100_occlusion_node_pruning/scripts/run_flow.py",
+ "idea100_config": "playground/100_occlusion_node_pruning/configs/node_pruning.json",
+ "idea135_far_usable_core": "playground/135_occlusion_node_pruning_far_usable/scripts/far_usable_core.py",
+ "idea134_usable_core": "playground/134_occlusion_node_pruning_usable/scripts/usable_core.py",
+ "tool": "build-variants/x100/bin/nosp_x100_node_pruning.exe",
+ "tool_sha256": "c8b1081a62bce1f35b2a428be7c0327dc83445048fa189dbdcb0531f8363cf32",
+ "max_retries": 3,
+ "retry_seeds": {
+  "1337": [
+   1338,
+   1339,
+   1340
+  ],
+  "2024": [
+   2025,
+   2026,
+   2027
+  ],
+  "7": [
+   8,
+   9,
+   10
+  ]
+ },
+ "pins": {
+  "playground/134_occlusion_node_pruning_usable/scripts/usable_core.py": "1ef43a7468416fb931c1064457243c4429ddc413dbde0d4de2dd13808a4edd22",
+  "playground/135_occlusion_node_pruning_far_usable/scripts/far_usable_core.py": "efd7bc17705169aef135271d8a63352c575c90a8e3a68b8b0b315f9330d91eab",
+  "playground/136_occlusion_node_pruning_cap_usable/scripts/cap_usable_core.py": "68e44a984271f10146a7f81718caad63283df042ae48ce6e515c4e0ecd855ffe",
+  "playground/136_occlusion_node_pruning_cap_usable/scripts/run_flow.py": "3d8242bbf7256b3320e591da548789989bcf17bd593c7a18848db57a43c46367"
+ }
+}
