@@ -1,0 +1,171 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 1.0546448087431695,
+    "ci_lower": 1.0345579822205644,
+    "ci_upper": 1.075320427415719,
+    "half_width": 0.020381222597577353,
+    "per_mesh": {
+     "quick_pair": 1.0546448087431695
+    },
+    "fails": true
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 552.5502912621359,
+    "ci_lower": 537.9790755078375,
+    "ci_upper": 568.1108013844515,
+    "half_width": 15.06586293830702,
+    "per_mesh": {
+     "quick_pair": 552.5502912621359
+    }
+   },
+   "memory_ratio_worst": 1.202014443177499,
+   "upload_bytes_worst": 16,
+   "reported": {
+    "gpu_vs_full": {
+     "meshes": 1,
+     "median": 518.3304189435337,
+     "ci_lower": 509.0399281365406,
+     "ci_upper": 528.51345235556,
+     "half_width": 9.736762109509726,
+     "per_mesh": {
+      "quick_pair": 518.3304189435337
+     }
+    },
+    "full_copy": {
+     "meshes": 1,
+     "median": 1.0178506375227687,
+     "ci_lower": 0.993833597328365,
+     "ci_upper": 1.0423576645753347,
+     "half_width": 0.02426203362348489,
+     "per_mesh": {
+      "quick_pair": 1.0178506375227687
+     }
+    },
+    "cpu_mask": {
+     "meshes": 1,
+     "median": 37.13661202185792,
+     "ci_lower": 36.426510488468395,
+     "ci_upper": 37.906337635963105,
+     "half_width": 0.739913573747355,
+     "per_mesh": {
+      "quick_pair": 37.13661202185792
+     }
+    },
+    "compute_only": {
+     "meshes": 1,
+     "median": 501.20874316939893,
+     "ci_lower": 491.71144798736486,
+     "ci_upper": 511.36047755484617,
+     "half_width": 9.824514783740653,
+     "per_mesh": {
+      "quick_pair": 501.20874316939893
+     }
+    },
+    "distance_rule": {
+     "meshes": 1,
+     "median": 36.91693989071038,
+     "ci_lower": 36.2576111827871,
+     "ci_upper": 37.628948322596905,
+     "half_width": 0.6856685699049017,
+     "per_mesh": {
+      "quick_pair": 36.91693989071038
+     }
+    },
+    "constant_mask": {
+     "meshes": 1,
+     "median": 33.16502732240437,
+     "ci_lower": 32.550589517027106,
+     "ci_upper": 33.83290569894554,
+     "half_width": 0.641158090959216,
+     "per_mesh": {
+      "quick_pair": 33.16502732240437
+     }
+    },
+    "backface_point": {
+     "meshes": 1,
+     "median": 0.9380692167577414,
+     "ci_lower": 0.9100470576996862,
+     "ci_upper": 0.9664930211899635,
+     "half_width": 0.028222981745138653,
+     "per_mesh": {
+      "quick_pair": 0.9380692167577414
+     }
+    },
+    "cpu_mask_vs_backface": {
+     "meshes": 1,
+     "median": 39.588349514563106,
+     "ci_lower": 38.53705497289868,
+     "ci_upper": 40.71252576974183,
+     "half_width": 1.0877353984215752,
+     "per_mesh": {
+      "quick_pair": 39.588349514563106
+     }
+    }
+   },
+   "unearned": ""
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "triangles": 1160,
+   "worst_seed_ratio_vs_backface": 552.5502912621359,
+   "worst_seed_ratio_vs_full": 518.3304189435337,
+   "ratio_cpu_mask": 37.13661202185792,
+   "ratio_compute": 501.20874316939893,
+   "ratio_distance": 36.91693989071038,
+   "ratio_constant": 33.16502732240437,
+   "ratio_backface_vs_full": 0.9380692167577414,
+   "memory_ratio": {
+    "1337": 1.202014443177499
+   },
+   "memory_ratio_worst": 1.202014443177499,
+   "upload_bytes": {
+    "1337": 16
+   },
+   "upload_bytes_worst": 16,
+   "degenerate": {
+    "1337": false
+   },
+   "hole_share_pooled": {
+    "1337": 0.0
+   },
+   "kept_share": {
+    "1337": {
+     "mean": 0.9070881226053641,
+     "spread": 0.037380874140015063
+    }
+   },
+   "keep_max_abs_diff": {
+    "1337": 1.7881393432617188e-07
+   },
+   "mask_mismatches": {
+    "1337": 1
+   },
+   "cells": {
+    "1337": 3132
+   },
+   "bytes": {
+    "full": 21048,
+    "full_b": 21048,
+    "full_copy": 21048,
+    "gpu_net_seed1337": 616376,
+    "cpu_mask_seed1337": 22012,
+    "compute_seed1337": 616376,
+    "distance_rule_seed1337": 22012,
+    "constant_mask": 22012,
+    "backface_point": 21048
+   },
+   "weights_bytes": {
+    "1337": 591076
+   }
+  }
+ }
+}
