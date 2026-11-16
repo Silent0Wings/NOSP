@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 134's retry rule tested each network on its own validation views, where idea 100's seed-1337 network on T100k_1 decides; on the held-out far cap views it keeps every node, so 134 never retrained it. This idea adds the same degenerate test on the training split's far views (the far shells, other directions; no held-out view chooses a network); a seed is kept only when both tests pass, else it is retrained with the next seed (at most 3, logged). Idea 100's gate and output layout are unchanged, so ideas 114, 115, 121, 122 and 125 can read it.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
