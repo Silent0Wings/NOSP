@@ -1,5 +1,7 @@
 # NOSP handoff, 2026-11-15 evening (session ee711c67), START HERE
 
+**UPDATE 2026-11-16: read `11_STATE_AT_STOP.md` first (state at the stop, tomorrow's order); it supersedes the first actions below.**
+
 Written right before a 12-hour usage pause, while idea 119's full run was timing (so these files sit OUTSIDE the repo, in `C:\Users\Gica\.claude\nosp_handoff_2026-11-15\`; copy them into `.ignore/context/handoff_2026-11-15/` once no run is timing, and commit).
 
 ## Read in this order

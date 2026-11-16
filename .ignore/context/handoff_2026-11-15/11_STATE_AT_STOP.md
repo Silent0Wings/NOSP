@@ -1,0 +1,27 @@
+# State at stop (2026-11-16 about 00:50) and tomorrow's order: READ THIS FIRST
+
+The owner stopped the runs for the night ("for the run we stop here ... restart tomorrow"). This file supersedes the "first actions" in 01_START_HERE.md.
+
+## State
+
+- Nothing is running. All work is committed and pushed (master = origin/master).
+- Done since the first handoff:
+  - 119 PASS, earned (item 49): 10-14 % lower image error than the best constant probe, same GPU time.
+  - 120 FAIL 1/3 (item 50): the gain is the early stop itself; inference makes it ~5 x slower.
+  - 134 PASS 3/3 (3-18 % faster than back-face, as idea 100) but its retry rule never fired (item 51): it tested on the network's own validation views.
+  - 135 coded (idea 134 + the usable test on far TRAINING views, item 52), pinned, quick run OK (wiring); its full run was STOPPED by the owner for high temperature during training (item 54). Not an INCOMPLETE: its one re-run is unused. Partial output set aside outside the repo.
+- 123: another session ran its full run at 23:40 and wrote a BLOCKED record (idea 100's network, stopped before the draw) that was discarded before commit. Its quick run and pins ARE committed and valid (90 pins match, 51 tests). 123 needs its full run again (on 135's networks once they exist).
+- Push: 6 run outputs over 100 MB (102 `labels_train_sse.bin` x3, 118 `motion.bin` x3) were removed from the unpushed history and are ignored in `.gitignore`; they are on disk. The pre-rewrite history is in branch `backup/pre-bigfile-strip-2026-11-15`. Pushing ~1 GB needed steps of 10 commits (`git push origin <sha>:refs/heads/master`).
+- Another session was active in this repo around 23:40-00:45 (it wrote `.plan/winning_ideas_ios_page.puml` and a `.dsh/` folder, both untracked, left alone). The owner chose this line of work to continue: make sure only one session runs heavy jobs.
+- New skill, groundwork only: `C:\Users\Gica\.claude\skills\asus-mode\` (AsusMode CLI wrapper: status, -Install clone + cargo build, silent / balanced / turbo). Do NOT install or run it; the owner finishes the implementation and dependencies.
+
+## Tomorrow, in order
+
+1. Temperature first: read the GPU (hw-temps skill). The launcher's cooldown ends early below 47 C. The owner stopped 135 because it ran hot: start on a cool machine.
+2. Re-create the scratchpad tools from `tools/` (fix the SP / S paths at the top of each) and add a line to `heavy_mark.log` in the new scratchpad so the first cooldown counts.
+3. Idea 135 full run from the start: `timed_gpu.sh f135 'playground\run_measured.bat 135_occlusion_node_pruning_far_usable'` with `watch_c.sh f135`. Then read `playground/_output/135_occlusion_node_pruning_far_usable/full/05_train/train_summary.md`: was T100k_1 seed 1337 retrained?
+   - Yes: re-run 114, then 103 -> 115, 121, 122, 123, 124, 125 on 135's networks (point each config at `_output/135_...` instead of `_output/100_...`, a logged fix inside each idea).
+   - No: ask the owner before using held-out views for the test (item 52).
+4. Idea 126 (independent of 135): checklist done (its CPU check reads the CPUID brand string, so the product name is right; guard before timing; GPU exports present). Launch `chain_quick.bat 126_free_view_predictive_masks 126` behind the cooldown, then the full run.
+5. Then the 109 re-run, then 128, 129, 130, 127, 131, 132, 133 (files 03 and 08).
+6. Open owner questions: file 10 (now 10 items).
