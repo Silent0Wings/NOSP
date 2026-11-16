@@ -4,7 +4,7 @@
  "idea100_nodes": "playground/100_occlusion_node_pruning/scripts/node_core.py",
  "idea100_train": "playground/100_occlusion_node_pruning/scripts/train_nodes.py",
  "tool": "build-variants/x120/bin/nosp_x120_frustum_early_stop.exe",
- "tool_sha256": "",
+ "tool_sha256": "47ccd7bdc6721bac8ede870d976d458f128e94165ea1d44118dcab943012bec9",
  "group_triangles": 64,
  "eval_views": 48,
  "eval_seed": 20261121,
@@ -42,24 +42,24 @@
  "source_runs": {
   "full": {
    "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
-   "state_sha256": ""
+   "state_sha256": "19f3ba9ae158d5a632ddb81f32134ba943b872f60951bcc7b29c858cc39ee86b"
   },
   "quick": {
    "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
-   "state_sha256": ""
+   "state_sha256": "600e3c1d470dd521273cfcc97a5641eacea729a02d8e172c07cd9763756df1c1"
   }
  },
  "pins": {
-  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "",
-  "playground/96_occlusion_size_tiers_all_meshes/scripts/tiers_core.py": "",
-  "playground/96_occlusion_size_tiers_all_meshes/configs/all_meshes.json": "",
-  "playground/95_occlusion_mesh_size_tiers/scripts/run_flow.py": "",
-  "playground/95_occlusion_mesh_size_tiers/scripts/size_core.py": "",
-  "playground/95_occlusion_mesh_size_tiers/scripts/mesh_merge.py": "",
-  "playground/95_occlusion_mesh_size_tiers/scripts/mesh_source.py": "",
-  "playground/95_occlusion_mesh_size_tiers/configs/size_tiers.json": "",
-  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": "",
-  "playground/100_occlusion_node_pruning/scripts/node_core.py": "",
-  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": ""
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "6eee140e151f7d07b474452150593123df0e4101c31434c8c004dab0842ff96b",
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/tiers_core.py": "21180bda9b682a402bb5ef7f65379d434ba65006de42154537005c61695e614d",
+  "playground/96_occlusion_size_tiers_all_meshes/configs/all_meshes.json": "370bb07cdfe6ef6314439a52968b6031cf4b989d5a56e9a07f56977bc8e0da12",
+  "playground/95_occlusion_mesh_size_tiers/scripts/run_flow.py": "6093a02e0c7bca6e734e6ea7f8f38c16d887380752236ab5af9c41b84ebe2e56",
+  "playground/95_occlusion_mesh_size_tiers/scripts/size_core.py": "9ed41bd6aaaf636412a1eaa64a9c7b71babe9f3b2a34a0a446fd28ba558df1be",
+  "playground/95_occlusion_mesh_size_tiers/scripts/mesh_merge.py": "f6f416a282ec1a72bffbe32a605b2032713b7c5491806fdaafd911f706da2e93",
+  "playground/95_occlusion_mesh_size_tiers/scripts/mesh_source.py": "41614aa848319743b6a7e2cc751e12892a66e2a37272f24a21cb379a74fe371e",
+  "playground/95_occlusion_mesh_size_tiers/configs/size_tiers.json": "d3cd2e0e08c90b662ad5f4114e05fed4e1b69695cae3059a8e5ffd4719aaf830",
+  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": "9a7cd466bdb498e73ccd6c833a2298d33baee53a923df3eef44435dbf9373288",
+  "playground/100_occlusion_node_pruning/scripts/node_core.py": "3d4302f454f872363e9b6228b53ac12cf174216667e7b59b40b6e6099a417e34",
+  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": "9fe3e1d4cbdb8bd064a74ca50e57c38866c2356b68b23a33d98d3a57df461656"
  }
 }
