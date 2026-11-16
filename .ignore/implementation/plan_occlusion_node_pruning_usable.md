@@ -67,3 +67,5 @@ Idea 100's cost plus retraining: a seed that is degenerate costs up to 3 more tr
 ## 8. Execution log
 
 - 2026-11-15: folder `playground/134_occlusion_node_pruning_usable/` coded (configs, scripts, tests, run_all.bat, README). Tests run: pure, 22 tests.
+
+2026-11-15 (main session): pinned (no build: idea 100's tool), quick run (wiring only). PASS 2026-11-15 (full run, hardware record VALID), 3/3 (idea 100's gate): learned / back-face 0.9688 (CI upper 0.9723) at T100k, 0.9002 (0.9032) at T250k, 0.8193 (0.8301) at T500k, i.e. 3-18 % faster; A/A 0.9997-0.9999. BUT the usable-network rule never fired (retries: none): T100k_1 seed 1337 kept tau 2.59e-06, the same network that blocked 114, 115, 121 and 122. The rule tests each network on its own validation views (where it decides), while the downstream guards test the held-out far cap views (where it keeps every node), so 134 reproduces idea 100 and does NOT unblock the family. Fix needed (owner): run the degenerate test on the same held-out far cap views the downstream ideas use (idea 134b).

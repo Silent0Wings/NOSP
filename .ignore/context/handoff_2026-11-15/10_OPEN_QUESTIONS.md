@@ -9,3 +9,4 @@
 7. **132 bucket table**: give a worker the round to fill its 3 gaps before building, or drop the mask hosts (100, 106) and gate on idea 56 only?
 8. **131 onion anchors**: if the 2-million-host-call cost estimate exceeds 6 h, reduce probes per anchor (fewer bins) or record BLOCKED?
 9. **126 / 131 cpu_required** values: switch to the processor identifier text if their checks compare PROCESSOR_IDENTIFIER (checklist 3) — mechanical, recommended yes.
+10. **Idea 134 (item 51)**: its retry rule never fired because it tests on the network's own validation views; build 134b with the test on the held-out far cap views the downstream ideas use (recommended), or drop seed 1337 on T100k_1 for the family, or keep the family BLOCKED? Steps 4-5 of the queue wait on this.

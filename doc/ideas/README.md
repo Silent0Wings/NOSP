@@ -10,12 +10,12 @@ This index covers all 134 ideas. Project overview: [root README](../../README.md
 
 | Status | Ideas |
 |---|---|
-| PASS | 30 |
+| PASS | 31 |
 | FAIL | 72 |
 | INCOMPLETE | 18 |
-| NOT RUN | 14 |
+| NOT RUN | 13 |
 
-**0 of the 120 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 121 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -206,7 +206,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 12 | [_occlusion_visible_part_lod](../../playground/124_occlusion_visible_part_lod/README.md) | A level of detail per mesh part, chosen from what is visible. | Not run | not checked | [folder](../../playground/124_occlusion_visible_part_lod/) | [plan](../../.ignore/implementation/plan_occlusion_visible_part_lod.md) |
 | 12 | [_occlusion_live_cache_rebuilt](../../playground/125_occlusion_live_cache_rebuilt/README.md) | Idea 99 rebuilt so a cache miss is cheap: one camera-network inference writes a per-cell mask on one shared mesh. | Not run | not checked | [folder](../../playground/125_occlusion_live_cache_rebuilt/) | [plan](../../.ignore/implementation/plan_occlusion_live_cache_rebuilt.md) |
 | 12 | [_free_view_predictive_masks](../../playground/126_free_view_predictive_masks/README.md) | A free camera's position and rotation predict a per-cell mask; bucketed views give an instant fallback and motion prediction uploads the exact mask ahead of time. | Not run | not checked | [folder](../../playground/126_free_view_predictive_masks/) | [plan](../../.ignore/implementation/plan_free_view_predictive_masks.md) |
-| 13 | [_occlusion_node_pruning_usable](../../playground/134_occlusion_node_pruning_usable/README.md) | Idea 100 rebuilt with a usable-network rule: a seed whose network decides nothing is retrained with the next seed, logged. | Not run | not checked | [folder](../../playground/134_occlusion_node_pruning_usable/) | [plan](../../.ignore/implementation/plan_occlusion_node_pruning_usable.md) |
+| 13 | [_occlusion_node_pruning_usable](../../playground/134_occlusion_node_pruning_usable/README.md) | Idea 100 rebuilt with a usable-network rule: a seed whose network decides nothing is retrained with the next seed, logged. | **PASS** (3/3 units) | not checked | [folder](../../playground/134_occlusion_node_pruning_usable/) | [plan](../../.ignore/implementation/plan_occlusion_node_pruning_usable.md) |
 
 ## Keeping this current
 

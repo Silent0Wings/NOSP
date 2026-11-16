@@ -4,7 +4,7 @@ One heavy job at a time; each idea: pre-build checklist (file 07) -> `chain_quic
 
 1. **119 reflection probe choice**: DONE, PASS earned (recorded).
 2. **120 frustum early stop**: DONE, FAIL 1/3 (recorded, item 50). NEXT: step 3, idea 134.
-3. **134 occlusion node pruning usable (idea 100b)**: build, pin, self-check, quick, full (it trains 9 meshes x 3 seeds, possibly with retries: expect hours; idea 100's own run time is the guide). Owner item 40d. Its outputs keep idea 100's layout keyed by the ORIGINAL seed.
+3. **134: DONE, PASS but the rule never fired (item 51). Ask the owner about 134b (degenerate test on the held-out far cap views) before step 4; meanwhile continue with steps 6-8 (126, 109, 127-133).** Old text: **134 occlusion node pruning usable (idea 100b)**: build, pin, self-check, quick, full (it trains 9 meshes x 3 seeds, possibly with retries: expect hours; idea 100's own run time is the guide). Owner item 40d. Its outputs keep idea 100's layout keyed by the ORIGINAL seed.
 4. Re-runs on 134's networks (each needs its config pointed at `playground/_output/134_occlusion_node_pruning_usable/...` instead of `100_occlusion_node_pruning`, a fix inside the idea, logged):
    - 114 pick ray first node (BLOCKED; its one INCOMPLETE re-run),
    - 103 (re-run on 134) then 115 gameplay ray skip,
