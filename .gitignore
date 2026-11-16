@@ -128,3 +128,7 @@ bench_out/
 
 # Exceeds GitHub's 100 MB file limit; regenerate with the 27_svm_curved_occlusion_split flow
 /playground/_output/27_svm_curved_occlusion_split/full/01_labels/dragon_res4/labels_tri.nospvis
+
+# Run outputs over GitHub's 100 MB file limit (regenerable training data; kept on disk, not in git). Added 2026-11-16.
+/playground/_output/102_occlusion_node_lod/full/04_labels/T500k_*/labels_train_sse.bin
+/playground/_output/118_refit_or_rebuild/full/04_motion/T500k_*/motion.bin
