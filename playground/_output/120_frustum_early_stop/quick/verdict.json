@@ -1,0 +1,161 @@
+{
+  "idea": "120_frustum_early_stop",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "for every size tier of idea 95 (T100k, T250k, T500k) where meshes apply, on idea 96's 9 merged meshes, on 48 of idea 95's measured camera poses per mesh (each kept where the exact early-stop walk tests between 5 % and 80 % of the tree's nodes, drawn with seed 20261121), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the CPU time per view of the frustum walk with the learned early stop (a node whose keep_prob is at least tau_hi is accepted with no box test, and a node whose box is fully inside accepts its subtree) / the same pooled sum for the exact early stop alone (a node whose box is fully inside accepts its subtree) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1; and the same two numbers for the standard hierarchical frustum walk (every reached node's box tested against the six planes) in place of the exact early stop, both < 1. Per tier, a pooled A/A control (the hierarchical walk timed twice) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the learned output is degenerate on any mesh and seed (the same on every view, keeps or drops every node, or changes no decision beyond the exact early stop), the verdict is INCOMPLETE, recorded BLOCKED. The distance-rule ablation, the extra kept groups and the missed kept groups are reported only; the learned walk plus its inference per view against the exact early stop is reported beside the gate, and a PASS whose learned walk plus inference is not faster, or whose distance rule is at least as fast as the learned walk, is marked unearned in the summary.",
+  "passed": 1,
+  "total": 1,
+  "key_metrics": {
+    "median_ratio_vs_exact_quick": 0.975627747,
+    "median_ratio_vs_hier_quick": 0.70016076,
+    "aa_pooled_ratio_quick": 1.000118946,
+    "aa_pooled_half_width_quick": 0.00076097,
+    "median_ratio_plus_vs_exact_quick": 54.762565316
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": "09_summary/gate_summary.md",
+  "detail": "every tier must satisfy median_ratio_vs_exact < 1 and ci_upper_vs_exact < 1 and median_ratio_vs_hier < 1 and ci_upper_vs_hier < 1: 1/1 pass; PASS UNEARNED (quick: saving); REDESIGNED 2026-11-13, owner round 51 item 5 [ambigious] [need revision]; not run, fable re-audit pending (plan_frustum_early_stop.md section 2) (PASS UNEARNED: {\"quick\": [\"saving\"]})",
+  "finished_utc": "2026-11-16T01:28:53+00:00",
+  "provenance": {
+    "flow_sha256": "a3c2b631361382fc93d5633f9251213913694fc0d0fa6b82b446526a303348d6",
+    "shared_sha256": "e620d4fe681f22424bd3585985d6b551a46b8332a58c10306ae139b395060285",
+    "imported_sha256": {},
+    "git_commit": "03619d1ce5d7ace31589ab871484ee3e1636a432",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x120/bin/nosp_x120_frustum_early_stop.exe",
+        "sha256": "47ccd7bdc6721bac8ede870d976d458f128e94165ea1d44118dcab943012bec9",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x120/bin/nosp_x120_frustum_early_stop.exe",
+        "sha256": "47ccd7bdc6721bac8ede870d976d458f128e94165ea1d44118dcab943012bec9",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "029cf00fe6f36b03749ed7cfb1480fdd2fc4a05d01fd0924a85b1ce38465c214",
+        "finished_utc": "2026-11-16T01:28:40+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "029cf00fe6f36b03749ed7cfb1480fdd2fc4a05d01fd0924a85b1ce38465c214",
+        "finished_utc": "2026-11-16T01:28:40+00:00"
+      },
+      {
+        "name": "tree",
+        "status": "ran",
+        "code_sha256": "029cf00fe6f36b03749ed7cfb1480fdd2fc4a05d01fd0924a85b1ce38465c214",
+        "finished_utc": "2026-11-16T01:28:40+00:00"
+      },
+      {
+        "name": "views",
+        "status": "ran",
+        "code_sha256": "029cf00fe6f36b03749ed7cfb1480fdd2fc4a05d01fd0924a85b1ce38465c214",
+        "finished_utc": "2026-11-16T01:28:41+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "029cf00fe6f36b03749ed7cfb1480fdd2fc4a05d01fd0924a85b1ce38465c214",
+        "finished_utc": "2026-11-16T01:28:45+00:00"
+      },
+      {
+        "name": "probs",
+        "status": "ran",
+        "code_sha256": "029cf00fe6f36b03749ed7cfb1480fdd2fc4a05d01fd0924a85b1ce38465c214",
+        "finished_utc": "2026-11-16T01:28:45+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "029cf00fe6f36b03749ed7cfb1480fdd2fc4a05d01fd0924a85b1ce38465c214",
+        "finished_utc": "2026-11-16T01:28:45+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "029cf00fe6f36b03749ed7cfb1480fdd2fc4a05d01fd0924a85b1ce38465c214",
+        "finished_utc": "2026-11-16T01:28:45+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "029cf00fe6f36b03749ed7cfb1480fdd2fc4a05d01fd0924a85b1ce38465c214",
+        "finished_utc": "2026-11-16T01:28:45+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_exact",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_exact",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "median_ratio_vs_hier",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_hier",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the exact early stop alone (a box fully inside the view accepts its subtree) and the standard hierarchical frustum walk (every reached node's box tested against the six planes, Ericson 2005 ch. 7), timed on the same views in the same rounds",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio of the learned early stop to the exact early stop, and to the standard hierarchical walk, each with a percentile CI from resampling the shared direction indices jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control (hier_b / hier) is read before the gate; the degenerate-output guard ends the run BLOCKED before any ratio is read; the distance-rule ablation, the box tests, the accepted subtrees, the extra kept groups, the missed kept groups and the ONNX inference time per view are reported, never gated",
+      "describe": "every tier: median_ratio_vs_exact < 1 and ci_upper_vs_exact < 1 and median_ratio_vs_hier < 1 and ci_upper_vs_hier < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}
