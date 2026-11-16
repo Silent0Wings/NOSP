@@ -187,3 +187,5 @@ Still open (main session, before the first run):
 - S2-4: per-view maximum of extra kept groups reported.
 - S3-6: stale pins test replaced (pins are empty or sha256). S3-7: unused `min_free_gb` removed. S3-8: run_all.bat text updated. Views stage reads tree.bin (`read_tree_bin`), not a rebuild.
 - Cost: unchanged in order of magnitude (about 1.5 to 2.5 hours); the per-view inference timing adds 48 calls per seed per mesh.
+
+2026-11-15 (main session): built, pinned, quick PASS unearned (wiring only). FAIL 2026-11-15 (full run, hardware record VALID), 1/3 tiers: learned walk / exact early stop (pooled, worst seed) 0.9221 (CI upper 0.9319) at T100k (pass), 1.0129 (1.0332) at T250k, 0.9848 (1.0077) at T500k (fail); learned / hierarchical 0.21-0.32 (68-79 % faster), but the exact early stop alone is 0.22-0.32 of the hierarchical walk, so nearly all the gain is the early stop, not the network; with inference counted the learned walk is 4.9-5.6 x the exact early stop (mark 'saving' in every tier); the distance rule is 1.01 x exact (mark 'ablation' at T250k); pooled A/A 0.9998-1.0003, half-width 0.05-0.09 %.

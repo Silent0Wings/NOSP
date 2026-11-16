@@ -25,7 +25,7 @@ Backlog: the entry **current-work-2026-11-15** in `.ignore/todo/todo.md` (top of
 2. Copy this folder into the repo (`.ignore/context/handoff_2026-11-15/`) and commit (title only).
 3. Run `git log -3`, `git status -sb`; list stale chains with the stop-run-chain skill (no -Kill) before any launch.
 4. Re-create the scratchpad tools: copy `tools/*` into the new session's scratchpad and fix the `SP=` path at the top of `timed_gpu.sh` and the `S=`/`SP` path in `watch_c.sh` and `chain_quick.bat` to the new scratchpad.
-5. Continue the queue in `03_QUEUE_NEXT.md` (next: idea 120).
+5. Continue the queue in `03_QUEUE_NEXT.md` (120 done: FAIL 1/3; next: idea 134).
 
 ## The goal prompt (still the active goal; paste after /goal if it was cleared)
 

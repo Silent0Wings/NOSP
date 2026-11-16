@@ -4,7 +4,7 @@
 
 **Abstract:** A hierarchical frustum walk tests every reached node's box against the six view planes (Ericson, *Real-Time Collision Detection*, ch. 7). A node whose box is fully inside the view needs no test for its children, and that stop is exact. A network that reads the camera position and look direction can say, before any test, that a node is surely inside the view; those nodes are accepted with no box test at all. The gain is the test cost that is left; the cost of a wrong accept is extra kept groups (overdraw), reported and not gated.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **FAIL** (1/3 units, full run 2026-11-16).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -25,7 +25,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the exact early stop alone (a box fully inside the view accepts its subtree) and the standard hierarchical frustum walk (every reached node's box tested against the six planes, Ericson 2005 ch. 7), timed on the same views in the same rounds.
 
-Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
+Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13). FAIL 2026-11-15 (full run, hardware record VALID), 1/3 tiers: learned walk / exact early stop (pooled, worst seed) 0.9221 (CI upper 0.9319) at T100k (pass), 1.0129 (1.0332) at T250k, 0.9848 (1.0077) at T500k (fail); learned / hierarchical 0.21-0.32 (68-79 % faster), but the exact early stop alone is 0.22-0.32 of the hierarchical walk, so nearly all the gain is the early stop, not the network; with inference counted the learned walk is 4.9-5.6 x the exact early stop (mark 'saving' in every tier); the distance rule is 1.01 x exact (mark 'ablation' at T250k); pooled A/A 0.9998-1.0003, half-width 0.05-0.09 %.
 
 - **Folder:** [`playground/120_frustum_early_stop/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
