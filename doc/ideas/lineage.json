@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 134,
+  "ideas": 135,
   "roots": 51,
-  "variant_edges": 90,
-  "builds_on_edges": 71
+  "variant_edges": 92,
+  "builds_on_edges": 76
  },
  "roots": [
   "01_axis_split_model1",
@@ -2225,7 +2225,8 @@
    "children": [
     "108_adaptive_froxels",
     "123_occlusion_gpu_driven_culling",
-    "134_occlusion_node_pruning_usable"
+    "134_occlusion_node_pruning_usable",
+    "135_occlusion_node_pruning_far_usable"
    ]
   },
   {
@@ -2595,7 +2596,7 @@
    "parent_source": "root",
    "parents": [],
    "builds_on": [],
-   "status": "not run",
+   "status": "FAIL",
    "plans": [
     "plan_frustum_early_stop.md"
    ],
@@ -2918,12 +2919,41 @@
     "122_occlusion_pooled_masks_async",
     "125_occlusion_live_cache_rebuilt"
    ],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_occlusion_node_pruning_usable.md"
    ],
    "backlog": [
     "occlusion-node-pruning-usable"
+   ],
+   "children": [
+    "135_occlusion_node_pruning_far_usable"
+   ]
+  },
+  {
+   "id": "135_occlusion_node_pruning_far_usable",
+   "number": 135,
+   "family": "culling",
+   "summary": "Idea 134 rebuilt so the usable-network test also runs on far training views, where idea 100's seed-1337 network keeps every node. Idea 134's retry rule tested each network on its own validation views, where idea 100's seed-1337 network on T100k_1 decides; on the held-out far cap views it keeps every node, so 134 never retrained it.",
+   "parent": "134_occlusion_node_pruning_usable",
+   "parent_source": "one_line",
+   "parents": [
+    "134_occlusion_node_pruning_usable",
+    "100_occlusion_node_pruning"
+   ],
+   "builds_on": [
+    "114_pick_ray_first_node",
+    "115_gameplay_ray_skip",
+    "121_occlusion_cell_mask_one_mesh",
+    "122_occlusion_pooled_masks_async",
+    "125_occlusion_live_cache_rebuilt"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_occlusion_node_pruning_far_usable.md"
+   ],
+   "backlog": [
+    "occlusion-node-pruning-far-usable"
    ],
    "children": []
   }
@@ -3732,6 +3762,41 @@
   {
    "from": "125_occlusion_live_cache_rebuilt",
    "to": "134_occlusion_node_pruning_usable",
+   "kind": "builds_on"
+  },
+  {
+   "from": "134_occlusion_node_pruning_usable",
+   "to": "135_occlusion_node_pruning_far_usable",
+   "kind": "variant"
+  },
+  {
+   "from": "100_occlusion_node_pruning",
+   "to": "135_occlusion_node_pruning_far_usable",
+   "kind": "variant"
+  },
+  {
+   "from": "114_pick_ray_first_node",
+   "to": "135_occlusion_node_pruning_far_usable",
+   "kind": "builds_on"
+  },
+  {
+   "from": "115_gameplay_ray_skip",
+   "to": "135_occlusion_node_pruning_far_usable",
+   "kind": "builds_on"
+  },
+  {
+   "from": "121_occlusion_cell_mask_one_mesh",
+   "to": "135_occlusion_node_pruning_far_usable",
+   "kind": "builds_on"
+  },
+  {
+   "from": "122_occlusion_pooled_masks_async",
+   "to": "135_occlusion_node_pruning_far_usable",
+   "kind": "builds_on"
+  },
+  {
+   "from": "125_occlusion_live_cache_rebuilt",
+   "to": "135_occlusion_node_pruning_far_usable",
    "kind": "builds_on"
   }
  ]
