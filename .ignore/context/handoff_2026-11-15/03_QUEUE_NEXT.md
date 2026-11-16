@@ -2,7 +2,7 @@
 
 One heavy job at a time; each idea: pre-build checklist (file 07) -> `chain_quick.bat <idea> <N>` behind `timed_gpu.sh q<N>` (build, pin, tests, quick) -> read quick -> commit -> `timed_gpu.sh f<N> 'playground\run_measured.bat <idea>'` + `watch_c.sh f<N>` -> record -> commit.
 
-1. **119 reflection probe choice**: full run in progress at handoff; record its verdict (file 01, step 1).
+1. **119 reflection probe choice**: DONE, PASS earned (recorded).
 2. **120 frustum early stop**: next. Reads idea 96 only (no idea-100 network). Do the checklist scan first (guard before timing, cpu_required = processor identifier text if it has one, pins test, mkdir, NvOptimus if GPU).
 3. **134 occlusion node pruning usable (idea 100b)**: build, pin, self-check, quick, full (it trains 9 meshes x 3 seeds, possibly with retries: expect hours; idea 100's own run time is the guide). Owner item 40d. Its outputs keep idea 100's layout keyed by the ORIGINAL seed.
 4. Re-runs on 134's networks (each needs its config pointed at `playground/_output/134_occlusion_node_pruning_usable/...` instead of `100_occlusion_node_pruning`, a fix inside the idea, logged):

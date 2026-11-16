@@ -217,3 +217,5 @@ The main session then builds, reviews, has a fable re-audit (no S0 or S1), pins,
 - Tests: 54 pure tests. Open: not built; pins and tool_sha256 empty (main session).
 
 2026-11-14: small polish from the third audit: the probes the network uses on the training poses are reported beside the held-out count (report only; the constant-output guard stays on the held-out views) [ambigious] [need revision]; the summary says there is no render-noise control; labels cost about 1 h in 3.9. Not done: the held-out post-hoc best constant beside the gate (needs every constant probe's quality on the held-out views). 54 pure tests pass; not built or run.
+
+2026-11-15 (main session): built, pinned, quick PASS (wiring only, 0.82). PASS 2026-11-15 (full run, hardware record VALID), earned (no unearned mark): image quality, learned probe choice / best constant probe (pooled, worst seed) 0.8968 (CI upper 0.9325) at T100k, 0.8554 (0.9038) at T250k, 0.9003 (0.9428) at T500k, i.e. 10-14 % lower image error; reported: 23-28 % lower than the nearest-to-camera probe and 39-41 % lower than the blend baseline, at the same GPU time (learned / blend 0.9999-1.0003); A/A (determinism) 1.0000.

@@ -2541,7 +2541,7 @@
    "parent_source": "root",
    "parents": [],
    "builds_on": [],
-   "status": "not run",
+   "status": "BLOCKED",
    "plans": [
     "plan_proximity_query_radius.md"
    ],
@@ -2559,7 +2559,7 @@
    "parent_source": "root",
    "parents": [],
    "builds_on": [],
-   "status": "not run",
+   "status": "BLOCKED",
    "plans": [
     "plan_refit_or_rebuild.md"
    ],
@@ -2577,7 +2577,7 @@
    "parent_source": "root",
    "parents": [],
    "builds_on": [],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_reflection_probe_choice.md"
    ],

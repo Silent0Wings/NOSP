@@ -4,7 +4,7 @@
 
 **Abstract:** A reflective material samples a reflection probe (a pre-captured cubemap) per fragment. Where two probes' influence volumes overlap, the usual engine rule blends two samples per fragment, so every fragment there pays two probe fetches. The probe layout is the spatial partition here: it is built once per mesh, and it is the only thing that changes per region. A network that reads the exact camera position picks one probe per region, so each fragment takes one fetch, and only the overlap regions change cost.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (3/3 units, full run 2026-11-16).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the best constant probe (one probe sample per fragment, the probe with the lowest total training-label error), rendered in the same views against the same ground-truth reflection; the nearest-to-camera probe and the blend baseline are reported beside it.
 
-Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13).
+Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13). PASS 2026-11-15 (full run, hardware record VALID), earned (no unearned mark): image quality, learned probe choice / best constant probe (pooled, worst seed) 0.8968 (CI upper 0.9325) at T100k, 0.8554 (0.9038) at T250k, 0.9003 (0.9428) at T500k, i.e. 10-14 % lower image error; reported: 23-28 % lower than the nearest-to-camera probe and 39-41 % lower than the blend baseline, at the same GPU time (learned / blend 0.9999-1.0003); A/A (determinism) 1.0000.
 
 - **Folder:** [`playground/119_reflection_probe_choice/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

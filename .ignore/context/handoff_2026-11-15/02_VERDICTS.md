@@ -18,7 +18,7 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 116 broadphase pair pruning | FAIL | 1.57 / 1.64 / 1.72 (57-72 % slower); A/A passed | INVALID (one 9.3 % sample) | halves candidate pairs but region bookkeeping costs more | 45 |
 | 117 proximity query radius | BLOCKED | 18 of 27 mesh-seed pairs "keep everything" | VALID | coverage target needs the full radius on the full meshes (constant and quantile ablations too); quick had room (0.76) | 46 |
 | 118 refit or rebuild | BLOCKED | reported 2.25 / 2.08 / 1.84 (84-125 % slower) | VALID | A/A at T100k 1.0041 (limit 0.25 %) even with 150 rounds; offset looks systematic | 47, 48 |
-| 119 reflection probe choice | RUNNING (full) | quick PASS: quality ratio 0.822 (CI 0.887) vs nearest probe, A/A 1.0 | - | record it first on resume | (49) |
+| 119 reflection probe choice | PASS, earned | 0.90 / 0.86 / 0.90 (10-14 % lower image error than the best constant probe); same GPU time | VALID | first PASS of the queue | 49 |
 | 121 cell mask one mesh | BLOCKED | | VALID | idea 100's seed-1337 network | earlier |
 | 122 pooled masks async | BLOCKED | | INVALID end sample | same network | earlier |
 
