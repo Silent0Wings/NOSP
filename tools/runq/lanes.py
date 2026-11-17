@@ -260,6 +260,8 @@ class Config:
     stall_s: float = 1800.0
     fill_pins: bool = False
     python: Path = VENV_PY
+    # owner item 64 (2026-11-16): flags for every measured run, e.g. --thermal-guard --pin-cores 4,5
+    measured_args: Tuple[str, ...] = ()
 
 
 def boxes_for(item: QueueItem, cfg: Config) -> Tuple[List[Box], List[Box]]:
@@ -278,10 +280,13 @@ def boxes_for(item: QueueItem, cfg: Config) -> Tuple[List[Box], List[Box]]:
                      {"NOSP_ORT_THREADS": str(cfg.ort_threads)}, stage=st))
     a: List[Box] = []
     measured = ["cmd", "/c", str(repo / "playground" / "run_measured.bat"), item.idea]
+    # run_measured.bat hands everything after the idea to the flow, so run_measured's own flags travel in
+    # NOSP_MEASURED_ARGS (owner item 64)
+    menv = {"NOSP_MEASURED_ARGS": " ".join(cfg.measured_args)} if cfg.measured_args else {}
     if item.quick:
-        a.append(Box("A", item.idea, "quick", measured + ["--quick"]))
+        a.append(Box("A", item.idea, "quick", measured + ["--quick"], dict(menv)))
     if item.full:
-        a.append(Box("A", item.idea, "full", list(measured)))
+        a.append(Box("A", item.idea, "full", list(measured), dict(menv)))
     return b, a
 
 
@@ -625,6 +630,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--no-first-cooldown", action="store_true", help="the first lane-A run does not wait to cool")
     ap.add_argument("--ort-threads", type=int, default=3, help="NOSP_ORT_THREADS of the untimed lane-B stages")
     ap.add_argument("--fill-pins", action="store_true", help="fill the pins (pin_config.py, writes configs)")
+    ap.add_argument("--measured-args", default="", help="extra run_measured flags for every measured run, space-separated "
+                    "(owner item 64: '--thermal-guard --pin-cores 4,5')")
     a = ap.parse_args(argv)
     try:
         items = parse_queue(a.queue.read_text(encoding="utf-8"))
@@ -633,7 +640,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 2
     cfg = Config(state=a.state, log=a.log, temp_limit=a.temp_limit, poll_s=a.poll_s,
                  cooldown_max_s=a.cooldown_max_min * 60, first_cooldown=not a.no_first_cooldown,
-                 ort_threads=a.ort_threads, fill_pins=a.fill_pins)
+                 ort_threads=a.ort_threads, fill_pins=a.fill_pins, measured_args=tuple(a.measured_args.split()))
     return Lanes(items, cfg, plan=a.plan).run()
 
 

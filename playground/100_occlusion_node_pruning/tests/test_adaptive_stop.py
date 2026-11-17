@@ -149,8 +149,8 @@ class AdaptiveStop(unittest.TestCase):
             AD.header_record({**h, "rounds_used": "5"}, 20, 8)
         self.assertEqual(AD.header_record({**h, "rounds_used": "3"}, 3, 8)["rounds_used"], 3)  # quick: max below min
 
-    def test_default_config_keeps_fixed_rounds(self):
-        self.assertIs(CFG["adaptive"], False)
+    def test_config_adaptive_is_a_bool_and_keeps_the_maximum(self):
+        self.assertIsInstance(CFG["adaptive"], bool)  # owner item 64 (2026-11-16): on by default for the coming runs
         self.assertEqual(int(CFG["draws"]), 512)
         self.assertEqual(int(CFG["repeats"]), 20)
         self.assertLess(int(CFG["adaptive_min_rounds"]), int(CFG["repeats"]))

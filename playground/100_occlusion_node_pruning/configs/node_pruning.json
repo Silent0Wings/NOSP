@@ -32,7 +32,7 @@
  "aa_half_width_max": 0.005,
  "aa_ratio_max": 0.0025,
  "_adaptive_comment": "Owner decision 61 item 6: opt-in adaptive stop of the draw (scripts/adaptive_core.py, cpp/src/x100_adaptive.hpp). false keeps the recorded runs fixed rounds. When true the tool times the views in passes (adaptive_min_rounds timed rounds, then + adaptive_step, up to repeats) and stops a mesh once its A/A half-width is at most aa_half_width_max and the worst seed ratio CI over backface is entirely below 1 - adaptive_margin or above 1 + adaptive_margin.",
- "adaptive": false,
+ "adaptive": true,
  "adaptive_min_rounds": 8,
  "adaptive_step": 4,
  "adaptive_margin": 0.01,
