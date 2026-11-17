@@ -174,7 +174,7 @@ def audit(idea: str, mode: str = "full", repo: Path = REPO) -> Dict[str, Any]:
     rows, by_cat, total = time_split(state)
     flags = metric_flags(km, detail)
     guess = first_guess(verdict, flags, by_cat, total)
-    needs = verdict in ("FAIL", "INCOMPLETE", "BLOCKED", "UNKNOWN") or bool(flags)
+    needs = verdict in ("FAIL", "INCOMPLETE", "BLOCKED", "ERROR", "UNKNOWN") or bool(flags)
     return {"idea": idea, "mode": mode, "verdict": verdict, "passed": v.get("passed"), "total": v.get("total"),
             "detail": detail, "stage_seconds": [{"stage": n, "seconds": s, "category": c} for n, s, c in rows],
             "seconds_by_category": by_cat, "seconds_total": total, "flags": flags, "cause_first_guess": guess,
