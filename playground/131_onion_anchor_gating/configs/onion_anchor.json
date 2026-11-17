@@ -3,7 +3,7 @@
  "gate": "for each of the three networks (idea 56's classifier on its three meshes, idea 100's network on idea 96's 9 merged meshes, idea 106's network on its 9 meshes), on held-out camera paths (8 per mesh, idea 99's orbit paths with idea 126's rotation walk, 240 frames; one camera speed, gated), taking each mesh's worst of the network's seeds: (a) the median over meshes of the pooled per-frame decision time of the onion arm (anchor lookup and envelope test on every frame, plus the network's inference on miss frames, in C++ with a reused ONNX session) over that of running the network on every frame, < 0.5, with the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109) < 0.5; and (b) fidelity: on at least 97 % of frames the served answer equals the every-frame answer (for idea 56: the same split picked on >= 97 % of frames; for masks and lists: at most 0.1 % of cells or pairs differ). A pooled A/A control (two every-frame arms) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE. A PASS where idea 132's bucket arm (no envelope, always served) or the fixed-interval arm is at least as fast at equal fidelity is recorded unearned with the verdict kept. The hit rate (the report's 82 % claim), envelope sizes per shell, fidelity to the oracle and the end-to-end frame effect are reported only.",
  "declared": "PROPOSED 2026-11-15 from plan_onion_anchor_gating.md section 2 by a coding worker, with the owner's rewording (one camera speed; idea 56 picks the same split); [ambigious] [need revision]; the owner confirms before any run",
  "tool": "build-variants/x131/bin/nosp_x131_onion_anchor.exe",
- "tool_sha256": "",
+ "tool_sha256": "b29fc200e60c707110a4b31cae5a03ffea7ee4c71cf78e37daa51148e51e9a6b",
  "cpu_required": "AMD Ryzen 9 5900HS",
  "allow_battery": false,
  "min_free_gb": 5,
@@ -56,9 +56,9 @@
   "classifier_56": {
    "idea": "56_classifier_vs_sah",
    "state": "playground/_output/56_classifier_vs_sah/full/state.json",
-   "state_sha256": "",
+   "state_sha256": "a7bcc0b99ec0e049b9291b974569071b50d3fd206104839db75d75e58e7d1edd",
    "norm_stats": "playground/_output/56_classifier_vs_sah/full/02_prepare/norm_stats_cap_holdout.json",
-   "norm_stats_sha256": "",
+   "norm_stats_sha256": "35472f1aec37430c5e228abad633700ab384926b7fc9b96682d36bc63edff306",
    "onnx_pattern": "playground/_output/56_classifier_vs_sah/full/03_train/cap_holdout/seed{seed}/model.onnx",
    "meshes": [
     "bunny"
@@ -82,9 +82,9 @@
    "out_dim": 153,
    "quick": {
     "state": "playground/_output/56_classifier_vs_sah/quick/state.json",
-    "state_sha256": "",
+    "state_sha256": "e307a58bdbc35a80744240f84fe6a84c77083f74e54a4560ac26f059fb1508bb",
     "norm_stats": "playground/_output/56_classifier_vs_sah/quick/02_prepare/norm_stats_cap_holdout.json",
-    "norm_stats_sha256": "",
+    "norm_stats_sha256": "10952a25c93a1725e0ec75f9dbde74b69d5f44dc8a5601fd219c50664c4cae28",
     "onnx_pattern": "playground/_output/56_classifier_vs_sah/quick/03_train/cap_holdout/seed{seed}/model.onnx",
     "meshes": [
      "bunny"
@@ -97,7 +97,7 @@
   "occlusion_100": {
    "idea": "100_occlusion_node_pruning",
    "state": "playground/_output/100_occlusion_node_pruning/full/state.json",
-   "state_sha256": "",
+   "state_sha256": "c471d45d8af90d97b8c62fc7184d296d2a41cd1afe859f5f2402828d365f4b4b",
    "onnx_pattern": "playground/_output/100_occlusion_node_pruning/full/05_train/{mesh}/seed{seed}/node_net_seed{seed}.onnx",
    "tree_pattern": "playground/_output/100_occlusion_node_pruning/full/03_tree/{mesh}/tree.npz",
    "meshes": [
@@ -129,7 +129,7 @@
    "in_dim": 5,
    "quick": {
     "state": "playground/_output/100_occlusion_node_pruning/quick/state.json",
-    "state_sha256": "",
+    "state_sha256": "22d6d6280560a18c197ecba1045f6ea7eaa45af82ca90120b630dac46c36c025",
     "onnx_pattern": "playground/_output/100_occlusion_node_pruning/quick/05_train/{mesh}/seed{seed}/node_net_seed{seed}.onnx",
     "tree_pattern": "playground/_output/100_occlusion_node_pruning/quick/03_tree/{mesh}/tree.npz",
     "meshes": [
@@ -143,7 +143,7 @@
   "tiled_106": {
    "idea": "106_tiled_light_lists",
    "state": "playground/_output/106_tiled_light_lists/full/state.json",
-   "state_sha256": "",
+   "state_sha256": "ead5b1029e1aee3fc547f0dd1fff04ed672541978de80d0e761d9f3976d5b7ad",
    "model_root": "playground/_output/106_tiled_light_lists/full",
    "meshes": [
     "T100k_1",
@@ -177,7 +177,7 @@
    "config": "playground/106_tiled_light_lists/configs/tiled_light_lists.json",
    "quick": {
     "state": "playground/_output/106_tiled_light_lists/quick/state.json",
-    "state_sha256": "",
+    "state_sha256": "c5202cad61fc0fac96f8f9e4cc1d9c1879cf568c374a068d0a1292127f8e3a9e",
     "model_root": "playground/_output/106_tiled_light_lists/quick",
     "meshes": [
      "quick_pair"

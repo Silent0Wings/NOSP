@@ -2,25 +2,37 @@
  "_comment": "Fixed before any run (PROPOSED 2026-11-15, [ambigious] [need revision]: the owner confirms the gate by multiple choice before any run). Plan: .ignore/implementation/plan_onion_inference_hysteresis.md sections 1 to 4. Idea 32's onion rebuilt as pure inference hysteresis: the last network answer is reused while the camera stays inside a validity envelope; judged on inference removed at kept fidelity, per network. Host networks are read by path and never edited: idea 56's classifier (one mesh, bunny; seeds 1337, 7, 42), idea 100's node-pruning network (idea 96's 9 meshes; seeds 1337, 2024, 7) and idea 106's tile light-list network (idea 96's 9 meshes; seeds 1337, 2024, 7; a torch state dict, exported to ONNX here). Every pin is an EMPTY string until the main session fills it (sha256 of the file as it stands); an empty pin ends the run INCOMPLETE. The tool's pin is filled after its build. Model files are not pinned one by one: their host state files and the tool are. Values marked [ambigious] are not in the plan and are the main session's to confirm: the training path seed offset, the speed steps, the rotation walk, the height share, the orbit radius (4 unit radii), the drift budget (16 frames), the quick mesh count, the look-at quaternion convention of idea 56's records, the envelope grid, the timing repeats and inner loop.",
  "gate_status": "PROPOSED [ambigious] [need revision]",
  "tool": "build-variants/x127/bin/nosp_x127_onion_hysteresis.exe",
- "tool_sha256": "",
+ "tool_sha256": "4f489a72e36503dbd832169875779e396cbd475e0e9433cbc6742140abe462d8",
  "pins": {
-  "playground/_output/56_classifier_vs_sah/full/state.json": "",
-  "playground/_output/56_classifier_vs_sah/full/02_prepare/norm_stats_cap_holdout.json": "",
-  "playground/_output/100_occlusion_node_pruning/full/state.json": "",
-  "playground/_output/100_occlusion_node_pruning/quick/state.json": "",
-  "playground/_output/106_tiled_light_lists/full/state.json": "",
-  "playground/_output/106_tiled_light_lists/quick/state.json": "",
-  "playground/106_tiled_light_lists/configs/tiled_light_lists.json": ""
+  "playground/_output/56_classifier_vs_sah/full/state.json": "a7bcc0b99ec0e049b9291b974569071b50d3fd206104839db75d75e58e7d1edd",
+  "playground/_output/56_classifier_vs_sah/full/02_prepare/norm_stats_cap_holdout.json": "35472f1aec37430c5e228abad633700ab384926b7fc9b96682d36bc63edff306",
+  "playground/_output/100_occlusion_node_pruning/full/state.json": "c471d45d8af90d97b8c62fc7184d296d2a41cd1afe859f5f2402828d365f4b4b",
+  "playground/_output/100_occlusion_node_pruning/quick/state.json": "22d6d6280560a18c197ecba1045f6ea7eaa45af82ca90120b630dac46c36c025",
+  "playground/_output/106_tiled_light_lists/full/state.json": "ead5b1029e1aee3fc547f0dd1fff04ed672541978de80d0e761d9f3976d5b7ad",
+  "playground/_output/106_tiled_light_lists/quick/state.json": "c5202cad61fc0fac96f8f9e4cc1d9c1879cf568c374a068d0a1292127f8e3a9e",
+  "playground/106_tiled_light_lists/configs/tiled_light_lists.json": "7595cadec88c80177b8fefe9f9b83e6e563b33b5cea536ef563c201dce53e3d5"
  },
  "source_runs": {
-  "full": {"root": "playground/_output/96_occlusion_size_tiers_all_meshes/full", "state_sha256": ""},
-  "quick": {"root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick", "state_sha256": ""}
+  "full": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "state_sha256": "19f3ba9ae158d5a632ddb81f32134ba943b872f60951bcc7b29c858cc39ee86b"
+  },
+  "quick": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
+   "state_sha256": "600e3c1d470dd521273cfcc97a5641eacea729a02d8e172c07cd9763756df1c1"
+  }
  },
  "networks": {
   "classifier_56": {
    "host": "playground/56_classifier_vs_sah",
-   "meshes": ["bunny"],
-   "seeds": [1337, 7, 42],
+   "meshes": [
+    "bunny"
+   ],
+   "seeds": [
+    1337,
+    7,
+    42
+   ],
    "input_dim": 10,
    "output_dim": 153,
    "decode": "argmax",
@@ -35,7 +47,11 @@
    "host": "playground/100_occlusion_node_pruning",
    "meshes": "idea96",
    "expected_meshes": 9,
-   "seeds": [1337, 2024, 7],
+   "seeds": [
+    1337,
+    2024,
+    7
+   ],
    "input_dim": 5,
    "decode": "threshold",
    "tolerance": 0.001,
@@ -51,7 +67,11 @@
    "host": "playground/106_tiled_light_lists",
    "meshes": "idea96",
    "expected_meshes": 9,
-   "seeds": [1337, 2024, 7],
+   "seeds": [
+    1337,
+    2024,
+    7
+   ],
    "input_dim": 7,
    "rows": 256,
    "lights": 128,
@@ -72,27 +92,64 @@
   "train_seed_offset": 1000000,
   "paths_per_mesh": 8,
   "frames": 240,
-  "speeds": {"slow": 0.01, "middle": 0.03, "fast": 0.09},
+  "speeds": {
+   "slow": 0.01,
+   "middle": 0.03,
+   "fast": 0.09
+  },
   "gate_speed": "middle",
   "rotation_rad": 0.02,
   "height_share": 0.2
  },
- "envelope": {"bins": 16, "eps": 0.03, "min_pairs": 50, "n_r": 24, "n_beta": 12},
- "fidelity": {"min_frame_share": 0.97},
- "drift": {"k_frames": 16},
- "timing": {"warmup": 5, "repeats": 20, "inner": 64, "order_seed": 20261115,
-            "note": "one thread, one reused session, power state recorded by the owner's run; not measured in this version"},
- "bootstrap": {"resamples": 10000, "seed": 20261109, "ci": 0.95},
- "aa": {"half_width_max": 0.005, "ratio_tol": 0.0025},
- "guard": {"skip_min": 0.05, "skip_max": 0.995},
+ "envelope": {
+  "bins": 16,
+  "eps": 0.03,
+  "min_pairs": 50,
+  "n_r": 24,
+  "n_beta": 12
+ },
+ "fidelity": {
+  "min_frame_share": 0.97
+ },
+ "drift": {
+  "k_frames": 16
+ },
+ "timing": {
+  "warmup": 5,
+  "repeats": 20,
+  "inner": 64,
+  "order_seed": 20261115,
+  "note": "one thread, one reused session, power state recorded by the owner's run; not measured in this version"
+ },
+ "bootstrap": {
+  "resamples": 10000,
+  "seed": 20261109,
+  "ci": 0.95
+ },
+ "aa": {
+  "half_width_max": 0.005,
+  "ratio_tol": 0.0025
+ },
+ "guard": {
+  "skip_min": 0.05,
+  "skip_max": 0.995
+ },
  "quick": {
-  "networks": ["node_100"],
-  "seeds": {"node_100": [1337]},
+  "networks": [
+   "node_100"
+  ],
+  "seeds": {
+   "node_100": [
+    1337
+   ]
+  },
   "mesh_count": 2,
   "paths_per_mesh": 2,
   "frames": 60,
   "expected_units": 1
  },
  "full_expected_units": 3,
- "stubs": ["timing needs the C++ tool built from cpp/ (build_tool.bat) and its pin filled"]
+ "stubs": [
+  "timing needs the C++ tool built from cpp/ (build_tool.bat) and its pin filled"
+ ]
 }
