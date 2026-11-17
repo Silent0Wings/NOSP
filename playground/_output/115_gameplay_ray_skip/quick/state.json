@@ -1,5 +1,6 @@
 {
-  "fingerprint": "c7bc077f9318a04f",
+  "fingerprint": "dd4823e00879e1a0",
+  "config_fingerprint": "1bd619077e9bf4bb",
   "stages": {
     "source": {
       "outputs": {
@@ -296,7 +297,7 @@
           }
         },
         "idea100": {
-          "root": "playground/_output/100_occlusion_node_pruning/quick",
+          "root": "playground/_output/136_occlusion_node_pruning_cap_usable/quick",
           "labels": {
             "quick_pair": {
               "dir": "04_labels/quick_pair",
@@ -313,6 +314,23 @@
               "1337": {
                 "onnx": "05_train/quick_pair/seed1337/node_net_seed1337.onnx",
                 "tau": 4.470348358154297e-07,
+                "train_seed": 1337,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 1337,
+                    "tau": 4.470348358154297e-07,
+                    "val_loss": 0.1049160361289978,
+                    "validation_views": 50,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/quick_pair/seed1337/attempt_seed1337/node_net_seed1337.onnx"
+                  }
+                ],
                 "first_loss": 0.7091227769851685,
                 "final_loss": 0.06310857087373734,
                 "val_loss": 0.1049160361289978,
@@ -321,6 +339,8 @@
                 "parameters": 147769,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.7376734319458778,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -331,9 +351,11 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-      "finished_utc": "2026-11-15T16:04:58+00:00",
-      "binaries": []
+      "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+      "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+      "finished_utc": "2026-11-17T04:50:25+00:00",
+      "binaries": [],
+      "paused_s": 0.0
     },
     "run103": {
       "outputs": {
@@ -354,9 +376,11 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-      "finished_utc": "2026-11-15T16:04:58+00:00",
-      "binaries": []
+      "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+      "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+      "finished_utc": "2026-11-17T04:50:25+00:00",
+      "binaries": [],
+      "paused_s": 0.0
     },
     "tool": {
       "outputs": {
@@ -365,15 +389,17 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-      "finished_utc": "2026-11-15T16:04:58+00:00",
+      "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+      "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+      "finished_utc": "2026-11-17T04:50:25+00:00",
       "binaries": [
         {
           "path": "build-variants/x115/bin/nosp_x115_gameplay_ray_skip.exe",
           "sha256": "6770681dea2c3bf37baa8f46db494ed1543e642dc574ef345692c2585cfdfaab",
           "stage": "tool"
         }
-      ]
+      ],
+      "paused_s": 0.0
     },
     "targets": {
       "outputs": {
@@ -387,9 +413,11 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-      "finished_utc": "2026-11-15T16:04:58+00:00",
-      "binaries": []
+      "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+      "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+      "finished_utc": "2026-11-17T04:50:25+00:00",
+      "binaries": [],
+      "paused_s": 0.0
     },
     "timing": {
       "outputs": {
@@ -414,7 +442,7 @@
               "views": "108",
               "arms": "5",
               "max_group": "64",
-              "seconds": "0.037"
+              "seconds": "0.035"
             },
             "views": 108,
             "rows": 540
@@ -423,46 +451,17 @@
       },
       "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-      "finished_utc": "2026-11-15T16:04:58+00:00",
+      "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+      "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+      "finished_utc": "2026-11-17T04:50:25+00:00",
       "binaries": [
         {
           "path": "build-variants/x115/bin/nosp_x115_gameplay_ray_skip.exe",
           "sha256": "6770681dea2c3bf37baa8f46db494ed1543e642dc574ef345692c2585cfdfaab",
           "stage": "timing"
         }
-      ]
-    },
-    "score": {
-      "outputs": {
-        "tier_scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\115_gameplay_ray_skip\\quick\\06_score\\scores.json"
-      },
-      "seconds": 0.0,
-      "metrics": {
-        "median_ratio_vs_full_quick": 0.998848324,
-        "ci_upper_vs_full_quick": 1.000688632,
-        "aa_pooled_ratio_quick": 0.998733157,
-        "aa_pooled_half_width_quick": 0.001459214
-      },
-      "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-      "finished_utc": "2026-11-15T16:04:58+00:00",
-      "binaries": []
-    },
-    "summary": {
-      "outputs": {
-        "_decision": {
-          "verdict": "FAIL",
-          "passed": 0,
-          "total": 1,
-          "report": "07_summary/gate_summary.md",
-          "detail": "every tier must satisfy median_ratio_vs_full < 1 and ci_upper_vs_full < 1: 0/1 pass; Gate declared 2026-11-13 by the owner (round 51, after the pre-run audit: READY AFTER FIXES, keep the declared gate; plan_gameplay_ray_skip.md section 2)"
-        }
-      },
-      "seconds": 0.0,
-      "metrics": {},
-      "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-      "finished_utc": "2026-11-15T16:04:58+00:00",
-      "binaries": []
+      ],
+      "paused_s": 0.0
     }
   }
 }

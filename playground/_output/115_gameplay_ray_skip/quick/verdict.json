@@ -1,26 +1,45 @@
 {
   "idea": "115_gameplay_ray_skip",
-  "verdict": "FAIL",
-  "exit_code": 4,
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
   "gate": "for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled single-thread time of 512 gameplay line-of-sight queries per view (a segment from the view's camera to each of 512 seeded targets on the mesh, stopped at 99 % of its length, closest hit through idea 103's BVH8_CPU walk) with idea 103's network's disabled nodes skipped / the same walk with no node skipped (the usual closest-hit BVH walk over the full mesh) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (two copies of the tree, each walked with no node skipped) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes. Line-of-sight answers that change (blocked becomes clear or the reverse) are reported only.",
-  "passed": 0,
-  "total": 1,
+  "passed": null,
+  "total": null,
   "key_metrics": {
-    "median_ratio_vs_full_quick": 0.998848324,
-    "ci_upper_vs_full_quick": 1.000688632,
-    "aa_pooled_ratio_quick": 0.998733157,
-    "aa_pooled_half_width_quick": 0.001459214
+    "median_ratio_vs_full_quick": 0.995315878,
+    "ci_upper_vs_full_quick": 0.99757199,
+    "aa_pooled_ratio_quick": 0.99219313,
+    "aa_pooled_half_width_quick": 0.001388625
   },
   "mode": "quick",
   "dataset": null,
-  "report": "07_summary/gate_summary.md",
-  "detail": "every tier must satisfy median_ratio_vs_full < 1 and ci_upper_vs_full < 1: 0/1 pass; Gate declared 2026-11-13 by the owner (round 51, after the pre-run audit: READY AFTER FIXES, keep the declared gate; plan_gameplay_ray_skip.md section 2)",
-  "finished_utc": "2026-11-15T16:05:05+00:00",
+  "report": null,
+  "detail": "BLOCKED: quick: pooled A/A control failed, median 0.9922, half-width 0.139 % (limits 0.25 % from 1, 0.50 %)",
+  "finished_utc": "2026-11-17T04:50:36+00:00",
   "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 6,
+      "paused_s": 0.0,
+      "pauses": []
+    },
     "flow_sha256": "099b820de51df2a8265bec7f374910633f8151d4a3d27f34e408f1b6a6026e5d",
-    "shared_sha256": "e620d4fe681f22424bd3585985d6b551a46b8332a58c10306ae139b395060285",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
     "imported_sha256": {},
-    "git_commit": "ea40e8a4740960aec305236a2931f0a7a176e6f3",
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "a2cbd19e7b1ca0e464e30cd0acad6e50ab549bc6",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -43,7 +62,7 @@
           "driver": "31.0.21924.61"
         }
       ],
-      "power_plan": "Performance",
+      "power_plan": "Turbo",
       "battery_status": 2
     },
     "binaries": [
@@ -62,44 +81,44 @@
       {
         "name": "source",
         "status": "ran",
-        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-        "finished_utc": "2026-11-15T16:04:58+00:00"
+        "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+        "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+        "finished_utc": "2026-11-17T04:50:25+00:00"
       },
       {
         "name": "run103",
         "status": "ran",
-        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-        "finished_utc": "2026-11-15T16:04:58+00:00"
+        "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+        "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+        "finished_utc": "2026-11-17T04:50:25+00:00"
       },
       {
         "name": "tool",
         "status": "ran",
-        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-        "finished_utc": "2026-11-15T16:04:58+00:00"
+        "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+        "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+        "finished_utc": "2026-11-17T04:50:25+00:00"
       },
       {
         "name": "targets",
         "status": "ran",
-        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-        "finished_utc": "2026-11-15T16:04:58+00:00"
+        "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+        "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+        "finished_utc": "2026-11-17T04:50:25+00:00"
       },
       {
         "name": "timing",
         "status": "ran",
-        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-        "finished_utc": "2026-11-15T16:04:58+00:00"
+        "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+        "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+        "finished_utc": "2026-11-17T04:50:25+00:00"
       },
       {
         "name": "score",
         "status": "ran",
-        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-        "finished_utc": "2026-11-15T16:04:58+00:00"
-      },
-      {
-        "name": "summary",
-        "status": "ran",
-        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-        "finished_utc": "2026-11-15T16:04:58+00:00"
+        "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+        "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+        "finished_utc": "2026-11-17T04:50:25+00:00"
       }
     ],
     "gate_spec": {

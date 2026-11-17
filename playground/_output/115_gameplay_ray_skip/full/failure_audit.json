@@ -1,0 +1,61 @@
+{
+ "idea": "115_gameplay_ray_skip",
+ "mode": "full",
+ "verdict": "INCOMPLETE",
+ "passed": null,
+ "total": null,
+ "detail": "BLOCKED: degenerate (before timing): T100k_1 gameplay_seed1337: the same removal on every view (the network's output does not depend on the view); T100k_1 gameplay_seed1337: keeps every group on every view (removes nothing)",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.2,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "run103",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "tool",
+   "seconds": 0.0,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "targets",
+   "seconds": 0.2,
+   "category": "data / inputs"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.4,
+  "other": 0.0,
+  "build / structure / search": 0.0
+ },
+ "seconds_total": 0.4,
+ "flags": [
+  {
+   "kind": "degenerate",
+   "key": "detail",
+   "cause": "training_data",
+   "text": "the network's output does not depend on the view (degenerate): training or labels",
+   "count": "1"
+  }
+ ],
+ "cause_first_guess": [
+  "training_data"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

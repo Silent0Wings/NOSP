@@ -15,6 +15,7 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 113 mip residency prefetch | BLOCKED | needed mips 1.24-3.71 % of all mip bytes; 5 of 9 meshes fit the 2 % budget | (no timing) | budget too generous at far shells; option: 1 % budget | 41, 42 |
 | 114 pick ray first node | INCOMPLETE, BLOCKED | 1.0490 / 1.0230 / 1.0105 | VALID | BLOCKED: T500k: pooled A/A control failed, median 1.0011, half-width 0.526 % (limits 0.25 % from 1, 0.50 %); median_ratio_vs_baseline at T100k / T250k / T500k | 63 |
 | 114 pick ray first node | BLOCKED | | VALID | idea 100's seed-1337 network constant on T100k_1 (tau 2.59e-06) | 43 |
+| 115 gameplay ray skip | INCOMPLETE, BLOCKED | numbers unknown | PREFLIGHT FAIL (P3 power), ran anyway | BLOCKED: degenerate (before timing): T100k_1 gameplay_seed1337: the same removal on every view (the network's output does not depend on the view) | 77 |
 | 115 gameplay ray skip | BLOCKED (before timing) | quick: 0.9988, CI 1.0007 | INVALID (no timing) | idea 103's seed-1337 network (from idea 100) removes nothing on T100k_1 | 44 |
 | 116 broadphase pair pruning | FAIL | 1.57 / 1.64 / 1.72 (57-72 % slower); A/A passed | INVALID (one 9.3 % sample) | halves candidate pairs but region bookkeeping costs more | 45 |
 | 117 proximity query radius | BLOCKED | 18 of 27 mesh-seed pairs "keep everything" | VALID | coverage target needs the full radius on the full meshes (constant and quantile ablations too); quick had room (0.76) | 46 |
@@ -24,6 +25,8 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 134 node pruning usable (100b) | PASS 3/3 | 0.97 / 0.90 / 0.82 vs back-face (as idea 100) | VALID | the retry rule never fired: its test uses the network's own validation views, not the far cap views where seed 1337 keeps everything | 51 |
 | 135 node pruning far usable (134b) | PASS 3/3 | 0.97 / 0.90 / 0.82 vs back-face | INVALID (one early sample, before timing) | the far-training-view test did not fire either: T100k_1 seed 1337 kept (tau 2.59e-06) | 55 |
 | 136 node pruning cap usable (135b) | PASS 3/3 | 0.97 / 0.90 / 0.82 vs back-face | INVALID (load during training, before timing) | T100k_1 seed 1337 retrained: train seed 1340 kept after 3 retries; the family re-runs now point at 136 | 57 |
+| 141 selection calibrated fallback | FAIL 4/6 | pins_filled 5.0000, poses 6000, view_dependence_index 0.3955, oracle_gain_pct 5.6930, ratio_vs_global_best_interleaved_seed1337 0.9435, ratio_vs_selector_interleaved_seed1337 0.9999 | PREFLIGHT FAIL (P3 power), ran anyway |  | 78 |
+| 144 structure kmeans density | FAIL 1/3 | eye_gap_bunny 4.994e-09, eye_gap_dragon_res4 4.998e-09, eye_gap_dragon_res3 4.999e-09, views_per_mesh 6000, ceiling_vs_single_train_bunny_interleaved 0.9418, ceiling_vs_single_heldout_bunny_interleaved 0.9416 | VALID |  | 79 |
 | 121 cell mask one mesh | BLOCKED | | VALID | idea 100's seed-1337 network | earlier |
 | 122 pooled masks async | BLOCKED | | INVALID end sample | same network | earlier |
 

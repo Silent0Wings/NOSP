@@ -1,0 +1,270 @@
+{
+  "interleaved": {
+    "1337": {
+      "k": 5,
+      "best_single": 2,
+      "best_single_name": "tinybvh",
+      "temperature": {
+        "temperature": 0.11115047846091418,
+        "nll_before": 1.2830521051601977,
+        "nll_after": 0.9942494942123419
+      },
+      "isotonic": {
+        "edges": [
+          0.3516142093002545,
+          0.3726189908742892,
+          0.5015572612603111,
+          0.5815807549281086,
+          0.6071357448891814,
+          0.6594647006231106,
+          0.6690346076426691,
+          0.67606085715992
+        ],
+        "values": [
+          0.0,
+          0.0,
+          0.75,
+          0.75,
+          0.75,
+          0.875,
+          1.0,
+          1.0
+        ]
+      },
+      "reliability_calibration": {
+        "ece_raw": 0.46034450726147114,
+        "ece_temperature": 0.23764490247349446,
+        "brier_raw": 0.39576118804955995,
+        "brier_temperature": 0.21666371958457945,
+        "brier_isotonic": 0.14930555555555555
+      },
+      "train_views": 108,
+      "calibration_views": 36,
+      "train_views_without_winner": 0,
+      "table_keys": 288,
+      "table_keys_with_views": 54,
+      "fit": {
+        "views": 36,
+        "cost_best_single": 123183.60048437119,
+        "table": {
+          "cost_without": 123183.60048437119,
+          "cost_with": 123183.60048437119,
+          "fires": false
+        },
+        "knn": {
+          "cost_without": 123183.60048437119,
+          "cost_with": 108915.80135726929,
+          "fires": true
+        },
+        "network": {
+          "cost_without": 108915.80135726929,
+          "cost_with": 108865.4013569355,
+          "fires": true
+        },
+        "thresholds": {
+          "table_min_views": null,
+          "knn_min_margin": 0.2,
+          "knn_max_dist": 1.5,
+          "net_min_gain": 0.02
+        },
+        "cost_chain": 108865.4013569355
+      }
+    },
+    "7": {
+      "k": 5,
+      "best_single": 2,
+      "best_single_name": "tinybvh",
+      "temperature": {
+        "temperature": 0.25973860395343273,
+        "nll_before": 1.2914604999618442,
+        "nll_after": 1.177673970760683
+      },
+      "isotonic": {
+        "edges": [
+          0.46171785431541035,
+          0.5607360904256159,
+          0.608587791543795,
+          0.6723881994911666,
+          0.6773610072342069,
+          0.6915866988712642,
+          0.7115331844177669
+        ],
+        "values": [
+          0.1875,
+          0.3333333333333333,
+          0.6666666666666666,
+          0.875,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "reliability_calibration": {
+        "ece_raw": 0.2268337049458891,
+        "ece_temperature": 0.21324018809896206,
+        "brier_raw": 0.2608038898880031,
+        "brier_temperature": 0.20338247853829886,
+        "brier_isotonic": 0.14756944444444445
+      },
+      "train_views": 108,
+      "calibration_views": 36,
+      "train_views_without_winner": 0,
+      "table_keys": 288,
+      "table_keys_with_views": 54,
+      "fit": {
+        "views": 36,
+        "cost_best_single": 123183.60048437119,
+        "table": {
+          "cost_without": 123183.60048437119,
+          "cost_with": 123183.60048437119,
+          "fires": false
+        },
+        "knn": {
+          "cost_without": 123183.60048437119,
+          "cost_with": 108915.80135726929,
+          "fires": true
+        },
+        "network": {
+          "cost_without": 108915.80135726929,
+          "cost_with": 108915.80135726929,
+          "fires": false
+        },
+        "thresholds": {
+          "table_min_views": null,
+          "knn_min_margin": 0.2,
+          "knn_max_dist": 1.5,
+          "net_min_gain": null
+        },
+        "cost_chain": 108915.80135726929
+      }
+    }
+  },
+  "cap_holdout": {
+    "1337": {
+      "k": 5,
+      "best_single": 2,
+      "best_single_name": "tinybvh",
+      "temperature": {
+        "temperature": 0.7411344491069478,
+        "nll_before": 1.3540086319278355,
+        "nll_after": 1.3515921544055263
+      },
+      "isotonic": {
+        "edges": [
+          0.2923524630386047,
+          0.2952171847631028,
+          0.35989061144193885,
+          0.3638365998489671,
+          0.37088758161230545
+        ],
+        "values": [
+          0.0,
+          0.0,
+          0.027777777777777776,
+          0.5,
+          0.5
+        ]
+      },
+      "reliability_calibration": {
+        "ece_raw": 0.2422894866930781,
+        "ece_temperature": 0.2653295780888145,
+        "brier_raw": 0.12477254333754055,
+        "brier_temperature": 0.1365211476396033,
+        "brier_isotonic": 0.04695767195767195
+      },
+      "train_views": 120,
+      "calibration_views": 42,
+      "train_views_without_winner": 0,
+      "table_keys": 288,
+      "table_keys_with_views": 60,
+      "fit": {
+        "views": 42,
+        "cost_best_single": 143678.80058050156,
+        "table": {
+          "cost_without": 143678.80058050156,
+          "cost_with": 143678.80058050156,
+          "fires": false
+        },
+        "knn": {
+          "cost_without": 143678.80058050156,
+          "cost_with": 143678.80058050156,
+          "fires": false
+        },
+        "network": {
+          "cost_without": 143678.80058050156,
+          "cost_with": 143095.40071964264,
+          "fires": true
+        },
+        "thresholds": {
+          "table_min_views": null,
+          "knn_min_margin": null,
+          "knn_max_dist": 0.0,
+          "net_min_gain": 0.002
+        },
+        "cost_chain": 143095.40071964264
+      }
+    },
+    "7": {
+      "k": 5,
+      "best_single": 2,
+      "best_single_name": "tinybvh",
+      "temperature": {
+        "temperature": 0.18312585657472313,
+        "nll_before": 1.2979018478119067,
+        "nll_after": 1.1221539407775627
+      },
+      "isotonic": {
+        "edges": [
+          0.3160611575011978,
+          0.4067619336389672,
+          0.7941401482118833,
+          0.804640449324549
+        ],
+        "values": [
+          0.0,
+          0.5,
+          0.65625,
+          1.0
+        ]
+      },
+      "reliability_calibration": {
+        "ece_raw": 0.32012861816853816,
+        "ece_temperature": 0.2225648364760689,
+        "brier_raw": 0.34086230266191786,
+        "brier_temperature": 0.27469337455084925,
+        "brier_isotonic": 0.21949404761904762
+      },
+      "train_views": 120,
+      "calibration_views": 42,
+      "train_views_without_winner": 0,
+      "table_keys": 288,
+      "table_keys_with_views": 60,
+      "fit": {
+        "views": 42,
+        "cost_best_single": 143678.80058050156,
+        "table": {
+          "cost_without": 143678.80058050156,
+          "cost_with": 143678.80058050156,
+          "fires": false
+        },
+        "knn": {
+          "cost_without": 143678.80058050156,
+          "cost_with": 143678.80058050156,
+          "fires": false
+        },
+        "network": {
+          "cost_without": 143678.80058050156,
+          "cost_with": 142982.4009025097,
+          "fires": true
+        },
+        "thresholds": {
+          "table_min_views": null,
+          "knn_min_margin": null,
+          "knn_max_dist": 0.0,
+          "net_min_gain": 0.01
+        },
+        "cost_chain": 142982.4009025097
+      }
+    }
+  }
+}

@@ -104,3 +104,4 @@ In the config under `original_gate`; the summary prints its would-be pass count.
 
 - 2026-11-16, owner request: plan written; folder created; `calibrated_policy.py`, `decision_timing.py`, `run_flow.py`, the tool source, the config and 57 pure tests written; tests pass. Not built, not run, pins empty.
 - 2026-11-16, owner decision (owner_decisions item 64): the proposal became the deciding gate (`GATE`, `GATE_SPEC`, config `gate` and `gate_rule`); idea 40's gate is printed as the original gate reading (config `original_gate`). Tests updated and passing. Not built here, not run.
+- 2026-11-17 (tools/runq/record_verdict.py): full run FAIL 4/6: pins_filled 5.0000, poses 6000, view_dependence_index 0.3955, oracle_gain_pct 5.6930, ratio_vs_global_best_interleaved_seed1337 0.9435, ratio_vs_selector_interleaved_seed1337 0.9999. Hardware record PREFLIGHT FAIL (P3 power), ran anyway (worst sample during #6 2.1 % at 2026-11-17T05:29:19Z). owner_decisions item 78.

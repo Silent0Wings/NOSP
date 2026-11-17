@@ -33,3 +33,9 @@ Idea 135's full run: PASS 3/3 (node pruning / back-face 0.9688 (CI upper 0.9722)
 Idea 136's full run (2026-11-16): PASS 3/3 (node pruning / back-face 0.9691 (CI upper 0.9725) at T100k, 0.9009 (0.9037) at T250k, 0.8193 (0.8302) at T500k, i.e. 3-18 % faster; pooled A/A 0.9996-1.0003, half-width 0.049-0.071 %); T100k_1 seed 1337 retrained (train seed 1340 kept after 3 retries). Next: the family re-runs on idea 136's networks (owner_decisions item 57).
 
 Idea 114's full run (2026-11-16): INCOMPLETE, BLOCKED (T500k: pooled A/A control failed, median 1.0011, half-width 0.526 % (limits 0.25 % from 1, 0.50 %)); median_ratio_vs_baseline 1.0490 at T100k, 1.0230 at T250k, 1.0105 at T500k; ci_upper_vs_baseline 1.0741 at T100k, 1.0352 at T250k, 1.0190 at T500k; pooled A/A ratio 0.9993-1.0015, half-width 0.0025-0.0053; hardware record VALID (owner_decisions item 63).
+
+Idea 115's full run (2026-11-16): INCOMPLETE, BLOCKED (degenerate (before timing): T100k_1 gameplay_seed1337: the same removal on every view (the network's output does not depend on the view)); numbers unknown; hardware record PREFLIGHT FAIL (P3 power), ran anyway (owner_decisions item 77).
+
+Idea 141's full run (2026-11-17): FAIL 4/6; pins_filled 5.0000, poses 6000, view_dependence_index 0.3955, oracle_gain_pct 5.6930, ratio_vs_global_best_interleaved_seed1337 0.9435, ratio_vs_selector_interleaved_seed1337 0.9999; hardware record PREFLIGHT FAIL (P3 power), ran anyway (owner_decisions item 78).
+
+Idea 144's full run (2026-11-17): FAIL 1/3; eye_gap_bunny 4.994e-09, eye_gap_dragon_res4 4.998e-09, eye_gap_dragon_res3 4.999e-09, views_per_mesh 6000, ceiling_vs_single_train_bunny_interleaved 0.9418, ceiling_vs_single_heldout_bunny_interleaved 0.9416; hardware record VALID (owner_decisions item 79).

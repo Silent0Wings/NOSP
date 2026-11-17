@@ -1,0 +1,15 @@
+{
+  "arm": "ce",
+  "seed": 1337,
+  "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\142_selection_regret_vs_single\\quick\\04_train\\interleaved\\seed1337\\ce\\selector.onnx",
+  "train_views": 144,
+  "epochs": 2,
+  "first_train_loss": 1.3501599497265286,
+  "final_train_loss": 1.3014442655775282,
+  "entrants": [
+    "flatbvh-sah",
+    "uniform-grid",
+    "tinybvh",
+    "bvh-index"
+  ]
+}

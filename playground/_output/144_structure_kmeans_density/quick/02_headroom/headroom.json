@@ -1,0 +1,98 @@
+{
+ "bunny": {
+  "interleaved": {
+   "best_single": "tinybvh",
+   "train": {
+    "views": 960,
+    "ceiling_vs_single": 0.942522370251765,
+    "headroom": 0.057477629748235004,
+    "no_headroom": false
+   },
+   "heldout": {
+    "views": 240,
+    "ceiling_vs_single": 0.9381586961314617,
+    "headroom": 0.061841303868538255,
+    "no_headroom": false
+   }
+  },
+  "cap_holdout": {
+   "best_single": "uniform-grid",
+   "train": {
+    "views": 1020,
+    "ceiling_vs_single": 0.9466229166834275,
+    "headroom": 0.05337708331657254,
+    "no_headroom": false
+   },
+   "heldout": {
+    "views": 180,
+    "ceiling_vs_single": 0.8614429167165272,
+    "headroom": 0.13855708328347283,
+    "no_headroom": false
+   }
+  }
+ },
+ "dragon_res4": {
+  "interleaved": {
+   "best_single": "default-sah",
+   "train": {
+    "views": 960,
+    "ceiling_vs_single": 0.9670467050186963,
+    "headroom": 0.03295329498130373,
+    "no_headroom": false
+   },
+   "heldout": {
+    "views": 240,
+    "ceiling_vs_single": 0.9672214364779882,
+    "headroom": 0.032778563522011805,
+    "no_headroom": false
+   }
+  },
+  "cap_holdout": {
+   "best_single": "default-sah",
+   "train": {
+    "views": 1020,
+    "ceiling_vs_single": 0.9621729065571151,
+    "headroom": 0.03782709344288493,
+    "no_headroom": false
+   },
+   "heldout": {
+    "views": 180,
+    "ceiling_vs_single": 0.9988495324422016,
+    "headroom": 0.0011504675577983514,
+    "no_headroom": true
+   }
+  }
+ },
+ "dragon_res3": {
+  "interleaved": {
+   "best_single": "default-sah",
+   "train": {
+    "views": 960,
+    "ceiling_vs_single": 0.993120272544293,
+    "headroom": 0.006879727455706974,
+    "no_headroom": false
+   },
+   "heldout": {
+    "views": 240,
+    "ceiling_vs_single": 0.9930790430460975,
+    "headroom": 0.006920956953902491,
+    "no_headroom": false
+   }
+  },
+  "cap_holdout": {
+   "best_single": "default-sah",
+   "train": {
+    "views": 1020,
+    "ceiling_vs_single": 0.9920621685227212,
+    "headroom": 0.007937831477278778,
+    "no_headroom": false
+   },
+   "heldout": {
+    "views": 180,
+    "ceiling_vs_single": 0.9999490322465099,
+    "headroom": 5.096775349011651e-05,
+    "no_headroom": true
+   }
+  }
+ }
+}

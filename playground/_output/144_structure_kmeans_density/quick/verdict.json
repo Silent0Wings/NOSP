@@ -1,0 +1,295 @@
+{
+  "idea": "144_structure_kmeans_density",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: a mesh with headroom (per-view ceiling at least 0.5 % under the best single on its interleaved training views) must have, on the seen directions (interleaved), pooled table-pick cost / pooled best-single-structure cost < 1 with the upper bound of its 95 % bootstrap CI < 1, and on the unseen directions (cap_holdout) a ratio <= 1.0 (do no harm); a mesh without headroom must have both ratios <= 1.0 and is reported as 'no headroom'",
+  "passed": 0,
+  "total": 3,
+  "key_metrics": {
+    "eye_gap_bunny": 4.993896407512466e-09,
+    "eye_gap_dragon_res4": 4.9984740790876e-09,
+    "eye_gap_dragon_res3": 4.999389568993706e-09,
+    "views_per_mesh": 6000,
+    "ceiling_vs_single_train_bunny_interleaved": 0.942522,
+    "ceiling_vs_single_heldout_bunny_interleaved": 0.938159,
+    "ceiling_vs_single_train_bunny_cap_holdout": 0.946623,
+    "ceiling_vs_single_heldout_bunny_cap_holdout": 0.861443,
+    "ceiling_vs_single_train_dragon_res4_interleaved": 0.967047,
+    "ceiling_vs_single_heldout_dragon_res4_interleaved": 0.967221,
+    "ceiling_vs_single_train_dragon_res4_cap_holdout": 0.962173,
+    "ceiling_vs_single_heldout_dragon_res4_cap_holdout": 0.99885,
+    "ceiling_vs_single_train_dragon_res3_interleaved": 0.99312,
+    "ceiling_vs_single_heldout_dragon_res3_interleaved": 0.993079,
+    "ceiling_vs_single_train_dragon_res3_cap_holdout": 0.992062,
+    "ceiling_vs_single_heldout_dragon_res3_cap_holdout": 0.999949,
+    "views_per_cluster_mean_k8_bunny_interleaved_seed1": 120.0,
+    "k_bunny_interleaved_seed1": 8.0,
+    "views_per_cluster_mean_k8_bunny_interleaved_seed2": 120.0,
+    "k_bunny_interleaved_seed2": 8.0,
+    "views_per_cluster_mean_k8_bunny_interleaved_seed3": 120.0,
+    "k_bunny_interleaved_seed3": 8.0,
+    "views_per_cluster_mean_k8_bunny_cap_holdout_seed1": 127.5,
+    "k_bunny_cap_holdout_seed1": 8.0,
+    "views_per_cluster_mean_k8_bunny_cap_holdout_seed2": 127.5,
+    "k_bunny_cap_holdout_seed2": 8.0,
+    "views_per_cluster_mean_k8_bunny_cap_holdout_seed3": 127.5,
+    "k_bunny_cap_holdout_seed3": 8.0,
+    "views_per_cluster_mean_k8_dragon_res4_interleaved_seed1": 120.0,
+    "k_dragon_res4_interleaved_seed1": 8.0,
+    "views_per_cluster_mean_k8_dragon_res4_interleaved_seed2": 120.0,
+    "k_dragon_res4_interleaved_seed2": 8.0,
+    "views_per_cluster_mean_k8_dragon_res4_interleaved_seed3": 120.0,
+    "k_dragon_res4_interleaved_seed3": 8.0,
+    "views_per_cluster_mean_k8_dragon_res4_cap_holdout_seed1": 127.5,
+    "k_dragon_res4_cap_holdout_seed1": 8.0,
+    "views_per_cluster_mean_k8_dragon_res4_cap_holdout_seed2": 127.5,
+    "k_dragon_res4_cap_holdout_seed2": 8.0,
+    "views_per_cluster_mean_k8_dragon_res4_cap_holdout_seed3": 127.5,
+    "k_dragon_res4_cap_holdout_seed3": 8.0,
+    "views_per_cluster_mean_k8_dragon_res3_interleaved_seed1": 120.0,
+    "k_dragon_res3_interleaved_seed1": 8.0,
+    "views_per_cluster_mean_k8_dragon_res3_interleaved_seed2": 120.0,
+    "k_dragon_res3_interleaved_seed2": 8.0,
+    "views_per_cluster_mean_k8_dragon_res3_interleaved_seed3": 120.0,
+    "k_dragon_res3_interleaved_seed3": 8.0,
+    "views_per_cluster_mean_k8_dragon_res3_cap_holdout_seed1": 127.5,
+    "k_dragon_res3_cap_holdout_seed1": 8.0,
+    "views_per_cluster_mean_k8_dragon_res3_cap_holdout_seed2": 127.5,
+    "k_dragon_res3_cap_holdout_seed2": 8.0,
+    "views_per_cluster_mean_k8_dragon_res3_cap_holdout_seed3": 127.5,
+    "k_dragon_res3_cap_holdout_seed3": 8.0,
+    "table_vs_single_bunny_interleaved_seed1": 0.989333,
+    "share_cluster_bunny_interleaved_seed1": 0.9708,
+    "table_vs_single_bunny_interleaved_seed2": 0.976684,
+    "share_cluster_bunny_interleaved_seed2": 0.9875,
+    "table_vs_single_bunny_interleaved_seed3": 0.954693,
+    "share_cluster_bunny_interleaved_seed3": 1.0,
+    "table_vs_single_worst_bunny_interleaved": 0.989333,
+    "table_vs_single_bunny_cap_holdout_seed1": 0.957706,
+    "share_cluster_bunny_cap_holdout_seed1": 0.7222,
+    "table_vs_single_bunny_cap_holdout_seed2": 0.945014,
+    "share_cluster_bunny_cap_holdout_seed2": 0.55,
+    "table_vs_single_bunny_cap_holdout_seed3": 0.943765,
+    "share_cluster_bunny_cap_holdout_seed3": 0.5833,
+    "table_vs_single_worst_bunny_cap_holdout": 0.957706,
+    "table_vs_single_dragon_res4_interleaved_seed1": 0.999781,
+    "share_cluster_dragon_res4_interleaved_seed1": 0.9708,
+    "table_vs_single_dragon_res4_interleaved_seed2": 0.997977,
+    "share_cluster_dragon_res4_interleaved_seed2": 0.9875,
+    "table_vs_single_dragon_res4_interleaved_seed3": 0.979157,
+    "share_cluster_dragon_res4_interleaved_seed3": 1.0,
+    "table_vs_single_worst_dragon_res4_interleaved": 0.999781,
+    "table_vs_single_dragon_res4_cap_holdout_seed1": 1.0,
+    "share_cluster_dragon_res4_cap_holdout_seed1": 0.7222,
+    "table_vs_single_dragon_res4_cap_holdout_seed2": 1.034308,
+    "share_cluster_dragon_res4_cap_holdout_seed2": 0.55,
+    "table_vs_single_dragon_res4_cap_holdout_seed3": 1.0,
+    "share_cluster_dragon_res4_cap_holdout_seed3": 0.5833,
+    "table_vs_single_worst_dragon_res4_cap_holdout": 1.034308,
+    "table_vs_single_dragon_res3_interleaved_seed1": 1.0,
+    "share_cluster_dragon_res3_interleaved_seed1": 0.9708,
+    "table_vs_single_dragon_res3_interleaved_seed2": 1.000597,
+    "share_cluster_dragon_res3_interleaved_seed2": 0.9875,
+    "table_vs_single_dragon_res3_interleaved_seed3": 1.0,
+    "share_cluster_dragon_res3_interleaved_seed3": 1.0,
+    "table_vs_single_worst_dragon_res3_interleaved": 1.000597,
+    "table_vs_single_dragon_res3_cap_holdout_seed1": 1.0,
+    "share_cluster_dragon_res3_cap_holdout_seed1": 0.7222,
+    "table_vs_single_dragon_res3_cap_holdout_seed2": 1.0,
+    "share_cluster_dragon_res3_cap_holdout_seed2": 0.55,
+    "table_vs_single_dragon_res3_cap_holdout_seed3": 1.0,
+    "share_cluster_dragon_res3_cap_holdout_seed3": 0.5833,
+    "table_vs_single_worst_dragon_res3_cap_holdout": 1.0,
+    "counted_ratio_table_bunny_interleaved": 1.170122,
+    "lookup_ns_bunny_interleaved": 22.08,
+    "counted_ratio_table_bunny_cap_holdout": 0.882646,
+    "lookup_ns_bunny_cap_holdout": 22.22,
+    "lookup_ns_dragon_res4_interleaved": 22.5,
+    "lookup_ns_dragon_res4_cap_holdout": 22.78,
+    "lookup_ns_dragon_res3_interleaved": 23.33,
+    "lookup_ns_dragon_res3_cap_holdout": 23.33,
+    "original_gate_would_pass": 1.0
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": "06_summary/gate_summary.md",
+  "detail": "every mesh must satisfy seen_ok >= 1 and seen_ci_ok >= 1 and unseen_ok >= 1: 0/3 pass; gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16); idea 71's original gate is printed beside it as a reported reading and decides nothing",
+  "finished_utc": "2026-11-17T07:12:08+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 6,
+      "paused_s": 121.9,
+      "pauses": [
+        {
+          "id": "29932-1-1794899391",
+          "where": "before stage headroom",
+          "start_utc": "2026-11-17T07:09:51+00:00",
+          "limit_c": 78.0,
+          "resume_c": 47.0,
+          "temp_start_c": 38.0,
+          "reasons_start": "0x0000000000000024",
+          "sm_mhz_start": 1245.0,
+          "thermal_slowdown_start": true,
+          "end_utc": "2026-11-17T07:10:52+00:00",
+          "seconds": 61.0,
+          "temp_end_c": 36.0,
+          "reasons_end": "0x0000000000000001",
+          "sm_mhz_end": 1245.0,
+          "readings": 1,
+          "timed_out": false
+        },
+        {
+          "id": "29932-2-1794899452",
+          "where": "before stage density",
+          "start_utc": "2026-11-17T07:10:52+00:00",
+          "limit_c": 78.0,
+          "resume_c": 47.0,
+          "temp_start_c": 36.0,
+          "reasons_start": "0x0000000000000024",
+          "sm_mhz_start": 1245.0,
+          "thermal_slowdown_start": true,
+          "end_utc": "2026-11-17T07:11:53+00:00",
+          "seconds": 60.8,
+          "temp_end_c": 36.0,
+          "reasons_end": "0x0000000000000001",
+          "sm_mhz_end": 1245.0,
+          "readings": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    "flow_sha256": "b78769959c9e7db2d78c2bf83769596fdae39ec944d9868aa5ea82ed5580dcd3",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d"
+    },
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "bcec85534606b17beffa84b15ad957e5108922ee",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x141/bin/nosp_x141_decision_timing.exe",
+        "sha256": "fdda5dd985575fe3f6c96dca0c991e9084f8ca08480ba530085e70fa4cc9fc5c",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "inputs",
+        "status": "ran",
+        "code_sha256": "77b88e09c2ae674216629d1bdebb58a4981afcfa46447984fb783ed7a309f883",
+        "resume_sha256": "e4b22449ccb1aa759f4293ec9651a2416b2e64ecf017e93846237645ceac27b0",
+        "finished_utc": "2026-11-17T07:09:50+00:00"
+      },
+      {
+        "name": "headroom",
+        "status": "ran",
+        "code_sha256": "77b88e09c2ae674216629d1bdebb58a4981afcfa46447984fb783ed7a309f883",
+        "resume_sha256": "e4b22449ccb1aa759f4293ec9651a2416b2e64ecf017e93846237645ceac27b0",
+        "finished_utc": "2026-11-17T07:10:52+00:00"
+      },
+      {
+        "name": "density",
+        "status": "ran",
+        "code_sha256": "77b88e09c2ae674216629d1bdebb58a4981afcfa46447984fb783ed7a309f883",
+        "resume_sha256": "e4b22449ccb1aa759f4293ec9651a2416b2e64ecf017e93846237645ceac27b0",
+        "finished_utc": "2026-11-17T07:11:54+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "77b88e09c2ae674216629d1bdebb58a4981afcfa46447984fb783ed7a309f883",
+        "resume_sha256": "e4b22449ccb1aa759f4293ec9651a2416b2e64ecf017e93846237645ceac27b0",
+        "finished_utc": "2026-11-17T07:11:55+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "77b88e09c2ae674216629d1bdebb58a4981afcfa46447984fb783ed7a309f883",
+        "resume_sha256": "e4b22449ccb1aa759f4293ec9651a2416b2e64ecf017e93846237645ceac27b0",
+        "finished_utc": "2026-11-17T07:11:57+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "77b88e09c2ae674216629d1bdebb58a4981afcfa46447984fb783ed7a309f883",
+        "resume_sha256": "e4b22449ccb1aa759f4293ec9651a2416b2e64ecf017e93846237645ceac27b0",
+        "finished_utc": "2026-11-17T07:11:58+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "seen_ok",
+          "op": ">=",
+          "threshold": 1.0
+        },
+        {
+          "metric": "seen_ci_ok",
+          "op": ">=",
+          "threshold": 1.0
+        },
+        {
+          "metric": "unseen_ok",
+          "op": ">=",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every mesh (bunny, dragon_res4, dragon_res3)",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the best single structure: the column with the lowest pooled cost over the same training views; the default SAH (dataset sahCost) is reported beside it",
+      "baseline_nested": true,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "k-means on (unit direction, log radius) with k chosen from the training density, fitted by exact Hamerly; a view outside every cluster's training footprint takes the best single; the pick is served from a direction-cell x distance-band table; counted composites from idea 65's recorded per-view costs; gated row = worst of 3 seeds per split; seen_ok / seen_ci_ok / unseen_ok are 1 when the mesh meets its limit (headroom: seen ratio < 1, seen CI upper < 1, unseen ratio <= 1.0; no headroom: both ratios <= 1.0, no CI asked); owner proposal accepted, owner_decisions item 64, 2026-11-16",
+      "describe": "every mesh: seen_ok >= 1 and seen_ci_ok >= 1 and unseen_ok >= 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}
