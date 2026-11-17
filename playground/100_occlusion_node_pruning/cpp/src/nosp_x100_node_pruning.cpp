@@ -8,6 +8,9 @@
 //                        --warmup W --repeats R --draws N --order-seed S
 //                        --arm NAME=backface --arm NAME=net:MASKPATH --arm NAME=viewmask:MASKPATH --arm NAME=backface_point
 //                        [--no-discrete] [--allow-battery]
+//                        [--adaptive --adaptive-min-rounds M --adaptive-step S --adaptive-boot FILE --adaptive-dirs FILE
+//                         --adaptive-num ARM[,ARM...] --adaptive-den ARM --adaptive-aa-half-width H --adaptive-margin X
+//                         [--adaptive-level L]]
 //   nosp_x100_node_pruning --mode labels [--mesh OBJ] --poses CSV --view-rows FILE --rays R --max-group N --out PREFIX
 //
 // Draw mode writes PREFIX_draw.csv (columns view,entry,arm,kept_triangles,median_ns,min_ns), PREFIX_upload.csv (columns
@@ -29,12 +32,21 @@
 // against the full mesh, and the group of every hit triangle marked visible. Writes PREFIX_visible.bin (uint8, views x G,
 // row-major) and PREFIX_rows.txt (the rows in order).
 //
+// --adaptive (opt-in, owner decision 61 item 6; x100_adaptive.hpp): the views are timed in passes, the first with M timed
+// rounds per view, each later one adding S, up to --repeats; after each pass the mesh stops early when its A/A half-width
+// is at most H and the worst --adaptive-num arm over --adaptive-den has a bootstrap CI (the score stage's, over whole
+// directions: --adaptive-boot holds the resamples, --adaptive-dirs each view's direction position) entirely below 1 - X
+// or above 1 + X. Each later pass re-uploads the view's meshes (untimed) and runs the --warmup rounds again before its
+// timed rounds; a view's median is over all its timed rounds. The header adds the adaptive settings and rounds_used.
+// Without --adaptive the run is the single pass of the recorded runs, unchanged, and the header has no adaptive line.
+//
 // --no-discrete only records the request in the header. The discrete-GPU exports are compiled in (NOSP_X100_DISCRETE_EXPORTS,
 // set by CMake), and the driver reads them when the exe starts, so this binary cannot drop them at run time. The renderer
 // line of the header is the record of which GPU drew.
 
 #include "x79_contract.hpp"
 
+#include "x100_adaptive.hpp"
 #include "x100_gl_timer.hpp"
 
 #include "PowerStatus.hpp"
@@ -134,6 +146,17 @@ struct Args {
     std::uint32_t orderSeed = 0;
     std::uint32_t rays = 0;  ///< labels: R x R primary rays per pose, 16..128
     std::vector<std::string> armSpecs;
+    // --adaptive (x100_adaptive.hpp); off by default
+    bool adaptive = false;
+    std::uint32_t adaptiveMinRounds = 0;
+    std::uint32_t adaptiveStep = 0;
+    std::string adaptiveBoot;
+    std::string adaptiveDirs;
+    std::vector<std::string> adaptiveNum;
+    std::string adaptiveDen;
+    float adaptiveAaHalfWidth = 0.0f;
+    float adaptiveMargin = 0.0f;
+    float adaptiveLevel = 0.95f;
 };
 
 void Usage() {
@@ -144,6 +167,9 @@ void Usage() {
                  "                        [--width W] [--height H] --fovy F --warmup W --repeats R --draws N --order-seed S\n"
                  "                        [--arm NAME=backface | --arm NAME=net:MASKPATH | --arm NAME=viewmask:MASKPATH |\n"
                  "                         --arm NAME=backface_point]... [--no-discrete] [--allow-battery]\n"
+                 "                        [--adaptive --adaptive-min-rounds M --adaptive-step S --adaptive-boot FILE\n"
+                 "                         --adaptive-dirs FILE --adaptive-num ARM[,ARM] --adaptive-den ARM\n"
+                 "                         --adaptive-aa-half-width H --adaptive-margin X [--adaptive-level L]]\n"
                  "       nosp_x100_node_pruning --mode labels [--mesh OBJ] --poses CSV --view-rows FILE --rays R\n"
                  "                        --max-group N --out PREFIX\n"
                  "exit codes: 0 ok, 1 write failure, 2 usage or input error, 3 not on AC power without --allow-battery\n");
@@ -223,6 +249,29 @@ bool SetArg(const std::string& flag, const std::string& v, Args& a) {
     if (flag == "--view-rows") { a.viewRowsPath = v; return true; }
     if (flag == "--out") { a.outPrefix = v; return true; }
     if (flag == "--arm") { a.armSpecs.push_back(v); return true; }
+    if (flag == "--adaptive-boot") { a.adaptiveBoot = v; return true; }
+    if (flag == "--adaptive-dirs") { a.adaptiveDirs = v; return true; }
+    if (flag == "--adaptive-den") { a.adaptiveDen = v; return true; }
+    if (flag == "--adaptive-num") {
+        a.adaptiveNum.clear();
+        for (const std::string& part : Split(v, ',')) {
+            if (part.empty()) return Bad(flag, "a comma-separated list of arm names");
+            a.adaptiveNum.push_back(part);
+        }
+        return true;
+    }
+    if (flag == "--adaptive-aa-half-width" || flag == "--adaptive-margin") {
+        float f = 0.0f;
+        if (!ParseFloat(v, f) || f < 0.0f || f >= 1.0f) return Bad(flag, "a finite value in [0, 1)");
+        (flag == "--adaptive-margin" ? a.adaptiveMargin : a.adaptiveAaHalfWidth) = f;
+        return true;
+    }
+    if (flag == "--adaptive-level") {
+        float f = 0.0f;
+        if (!ParseFloat(v, f) || !(f > 0.0f) || !(f < 1.0f)) return Bad(flag, "a value in (0, 1)");
+        a.adaptiveLevel = f;
+        return true;
+    }
     if (flag == "--target") return ParseVec3(v, a.target) || Bad(flag, "x,y,z with three finite values");
     if (flag == "--shell-distances") return ParseShells(v, a.shells) || Bad(flag, "a,b,c positive distances");
     if (flag == "--margin") {
@@ -247,6 +296,8 @@ bool SetArg(const std::string& flag, const std::string& v, Args& a) {
     else if (flag == "--max-group") a.maxGroup = u;
     else if (flag == "--repeats") a.repeats = u;
     else if (flag == "--draws") a.draws = u;
+    else if (flag == "--adaptive-min-rounds") a.adaptiveMinRounds = u;
+    else if (flag == "--adaptive-step") a.adaptiveStep = u;
     else if (flag == "--rays") {
         if (u < 16 || u > 128) return Bad(flag, "an integer in 16..128");
         a.rays = u;
@@ -267,13 +318,15 @@ bool ParseArgs(int argc, char** argv, Args& a) {
     static const char* const kValueFlags[] = {
         "--mode", "--mesh", "--target", "--shell-distances", "--directions", "--max-group", "--margin", "--poses",
         "--view-rows", "--out", "--width", "--height", "--fovy", "--warmup", "--repeats", "--draws", "--order-seed",
-        "--rays", "--arm"};
+        "--rays", "--arm", "--adaptive-min-rounds", "--adaptive-step", "--adaptive-boot", "--adaptive-dirs",
+        "--adaptive-num", "--adaptive-den", "--adaptive-aa-half-width", "--adaptive-margin", "--adaptive-level"};
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         if (arg == "--help" || arg == "-h") return false;
         if (arg == "--self-check") { a.selfCheck = true; continue; }
         if (arg == "--no-discrete") { a.noDiscrete = true; continue; }
         if (arg == "--allow-battery") { a.allowBattery = true; continue; }
+        if (arg == "--adaptive") { a.adaptive = true; continue; }
         const bool known = std::any_of(std::begin(kValueFlags), std::end(kValueFlags),
                                        [&arg](const char* f) { return arg == f; });
         if (!known) {
@@ -312,7 +365,26 @@ bool ValidateArgs(const Args& a) {
             std::fprintf(stderr, "%s --arm is for --mode draw only\n", kTag);
             ok = false;
         }
+        if (a.adaptive) {
+            std::fprintf(stderr, "%s --adaptive is for --mode draw only\n", kTag);
+            ok = false;
+        }
         return ok;
+    }
+    if (a.adaptive) {
+        for (const char* f : {"--adaptive-min-rounds", "--adaptive-step", "--adaptive-boot", "--adaptive-dirs",
+                              "--adaptive-num", "--adaptive-den", "--adaptive-aa-half-width", "--adaptive-margin"}) {
+            ok = Need(a, f) && ok;
+        }
+    } else {
+        for (const char* f : {"--adaptive-min-rounds", "--adaptive-step", "--adaptive-boot", "--adaptive-dirs",
+                              "--adaptive-num", "--adaptive-den", "--adaptive-aa-half-width", "--adaptive-margin",
+                              "--adaptive-level"}) {
+            if (a.given.count(f) != 0) {
+                std::fprintf(stderr, "%s %s needs --adaptive\n", kTag, f);
+                ok = false;
+            }
+        }
     }
     for (const char* f : {"--target", "--shell-distances", "--directions", "--max-group", "--margin", "--poses",
                           "--view-rows", "--out", "--fovy", "--warmup", "--repeats", "--draws", "--order-seed"}) {
@@ -827,6 +899,32 @@ int Run(const Args& a, std::span<const Triangle> tris) {
         arms.push_back(std::move(spec));
     }
 
+    // --adaptive inputs (x100_adaptive.hpp), checked before any timing: the numerator and denominator arms must be
+    // drawn arms, the direction positions cover every view, and the resamples cover the same directions.
+    nosp::x100::BootDraws boot;
+    std::vector<std::int32_t> dirPos;
+    if (a.adaptive) {
+        const auto drawn = [&arms](const std::string& name) {
+            if (name == "full" || name == "full_b") return true;
+            return std::any_of(arms.begin(), arms.end(), [&name](const ArmArg& x) { return x.name == name; });
+        };
+        for (const std::string& name : a.adaptiveNum) {
+            if (!drawn(name)) {
+                std::fprintf(stderr, "%s --adaptive-num %s is not a drawn arm\n", kTag, name.c_str());
+                return 2;
+            }
+        }
+        if (!drawn(a.adaptiveDen)) {
+            std::fprintf(stderr, "%s --adaptive-den %s is not a drawn arm\n", kTag, a.adaptiveDen.c_str());
+            return 2;
+        }
+        if (!nosp::x100::ReadBootDraws(a.adaptiveBoot, boot, err) ||
+            !nosp::x100::ReadDirPositions(a.adaptiveDirs, rows.size(), boot.directions, dirPos, err)) {
+            std::fprintf(stderr, "%s %s\n", kTag, err.c_str());
+            return 2;
+        }
+    }
+
     Plan plan;
     BuildPlan(tris, topo, groups, bucket, arms, plan);
     const std::size_t base = plan.slots.size(); // per-view slots are numbered from here, in each view
@@ -884,7 +982,23 @@ int Run(const Args& a, std::span<const Triangle> tris) {
     std::uint64_t adjacent = 0;
     const auto clock0 = std::chrono::steady_clock::now();
 
-    for (std::size_t r = 0; r < rows.size(); ++r) {
+    // What a view keeps across passes: its distinct meshes (units), every timed sample of each unit, and the slot, kept
+    // triangles and entry column of each report row (taken on the first visit, while its per-view slots are the
+    // current ones). Without --adaptive there is one pass with every timed round, as in the recorded runs.
+    struct ViewState {
+        std::vector<std::size_t> units;
+        std::vector<std::vector<std::uint64_t>> samples;
+        std::vector<std::vector<std::uint64_t>> cpuSamples;
+        std::vector<std::size_t> reportSlot;      ///< full, full_b, then each user arm
+        std::vector<std::size_t> reportKept;
+        std::vector<std::int32_t> reportEntry;
+    };
+    std::vector<ViewState> states(rows.size());
+
+    // One visit of view r: build its per-view slots, upload every mesh it draws (untimed, shuffled), --warmup rounds,
+    // then `timedRounds` timed rounds appended to the view's samples; the per-view meshes are freed at the end.
+    const auto visit = [&](std::size_t r, std::uint32_t timedRounds, bool firstVisit) {
+        ViewState& st = states[r];
         const std::uint32_t row = rows[r];
         const Camera3D& camera = poses[row].camera;
         const std::int32_t e = FindEntry(bucket, camera.position);
@@ -898,29 +1012,48 @@ int Run(const Args& a, std::span<const Triangle> tris) {
         for (const std::size_t s : armSlot) {
             if (std::find(units.begin(), units.end(), s) == units.end()) units.push_back(s);
         }
+        if (firstVisit) {
+            st.units = units;
+            st.samples.assign(units.size(), {});
+            for (auto& s : st.samples) s.reserve(a.repeats);
+            st.cpuSamples.assign(units.size(), {});
+            for (auto& s : st.cpuSamples) s.reserve(a.repeats);
+            // Report rows: the two full arms, then each user arm. An arm that drew the full mesh (slot 0) reports
+            // entry -1, a per-view arm reports entry -2, and a bucket arm reports the view's entry.
+            st.reportSlot = { 0, 1 };
+            st.reportEntry = { -1, -1 };
+            for (std::size_t ai = 0; ai < arms.size(); ++ai) {
+                const std::size_t slot = armSlot[ai];
+                std::int32_t entryColumn = -1;
+                if (slot != 0) entryColumn = slot >= base ? kPerViewEntry : e;
+                st.reportSlot.push_back(slot);
+                st.reportEntry.push_back(entryColumn);
+            }
+            st.reportKept.clear();
+            for (const std::size_t slot : st.reportSlot) st.reportKept.push_back(slotOf(slot).kept);
+        } else if (units != st.units) {
+            throw std::runtime_error("a view's meshes changed between adaptive passes");
+        }
         // Fresh uploads per view (the first full run's A/A control read about 0.3 % apart on 9 meshes with each mesh
         // uploaded once): every mesh this view draws is uploaded again, untimed, in an order shuffled from its own
         // stream, so no arm keeps a lucky or unlucky buffer placement across views. The upload report keeps the first.
-        // A per-view mesh is always new here (it was freed at the end of the previous view), so its upload is reported.
+        // A per-view mesh is always new here (it was freed at the end of the previous view), so its upload is reported,
+        // on the view's first visit only (a later adaptive pass uploads it again, unreported).
         std::vector<std::size_t> uploadOrder(units.size());
         ShuffleIndices(uploadRng, uploadOrder);
         for (const std::size_t k : uploadOrder) {
             const std::size_t s = units[k];
             const bool first = !gpu[s].Loaded();
             UploadRow up = UploadSlot(tris, slotOf(s), gpu[s]);
-            if (first) uploadRows.push_back(std::move(up));
+            if (first && firstVisit) uploadRows.push_back(std::move(up));
         }
 
         std::vector<int> keys(units.size());
         for (std::size_t i = 0; i < units.size(); ++i) keys[i] = static_cast<int>(units[i]);
-        std::vector<std::vector<std::uint64_t>> samples(units.size());
-        for (auto& s : samples) s.reserve(a.repeats);
-        std::vector<std::vector<std::uint64_t>> cpuSamples(units.size());
-        for (auto& s : cpuSamples) s.reserve(a.repeats);
         std::vector<std::uint64_t> cpuRound(units.size(), 0);
 
         int previous = kNoUnit;
-        const std::uint32_t rounds = a.warmup + a.repeats;
+        const std::uint32_t rounds = a.warmup + timedRounds;
         for (std::uint32_t rd = 0; rd < rounds; ++rd) {
             const std::vector<std::size_t> order = DrawOrder(orderRng, keys, previous);
             for (std::size_t k = 0; k < units.size(); ++k) {
@@ -931,38 +1064,79 @@ int Run(const Args& a, std::span<const Triangle> tris) {
             }
             nosp::x100::GlFinish();
             if (rd >= a.warmup) {
-                for (std::size_t k = 0; k < units.size(); ++k) samples[order[k]].push_back(timer.Elapsed(k));
-                for (std::size_t u = 0; u < units.size(); ++u) cpuSamples[u].push_back(cpuRound[u]);
+                for (std::size_t k = 0; k < units.size(); ++k) st.samples[order[k]].push_back(timer.Elapsed(k));
+                for (std::size_t u = 0; u < units.size(); ++u) st.cpuSamples[u].push_back(cpuRound[u]);
             }
-        }
-
-        // Report: the two full arms, then each user arm. An arm that drew the full mesh (slot 0) reports entry -1, a
-        // per-view arm reports entry -2, and a bucket arm reports the view's entry.
-        const auto unitOf = [&units](std::size_t slot) {
-            return static_cast<std::size_t>(std::find(units.begin(), units.end(), slot) - units.begin());
-        };
-        const auto emit = [&](const std::string& name, std::int32_t entryColumn, std::size_t slot) {
-            DrawRow d;
-            d.view = row;
-            d.entry = entryColumn;
-            d.arm = name;
-            d.kept = slotOf(slot).kept;
-            Stats(samples[unitOf(slot)], a.draws, d.median, d.minimum);
-            double cpuMin = 0.0;
-            Stats(cpuSamples[unitOf(slot)], a.draws, d.cpuMedian, cpuMin);
-            drawRows.push_back(std::move(d));
-        };
-        emit("full", -1, 0);
-        emit("full_b", -1, 1);
-        for (std::size_t ai = 0; ai < arms.size(); ++ai) {
-            const std::size_t slot = armSlot[ai];
-            std::int32_t entryColumn = -1;
-            if (slot != 0) entryColumn = slot >= base ? kPerViewEntry : e;
-            emit(arms[ai].name, entryColumn, slot);
         }
 
         // The per-view meshes of this view are released before the next view builds its own.
         for (std::size_t j = 0; j < viewSlots.size(); ++j) gpu[base + j].Free();
+    };
+
+    const auto unitIndex = [](const ViewState& st, std::size_t slot) {
+        return static_cast<std::size_t>(std::find(st.units.begin(), st.units.end(), slot) - st.units.begin());
+    };
+    // Median ns per draw of one report arm on every view, from the samples so far (outside any timed round).
+    const auto armMedians = [&](const std::string& name) {
+        std::size_t col = 0;
+        if (name == "full_b") col = 1;
+        for (std::size_t ai = 0; ai < arms.size(); ++ai) {
+            if (arms[ai].name == name) col = 2 + ai;
+        }
+        std::vector<double> out(states.size(), 0.0);
+        for (std::size_t r = 0; r < states.size(); ++r) {
+            double med = 0.0;
+            double mn = 0.0;
+            Stats(states[r].samples[unitIndex(states[r], states[r].reportSlot[col])], a.draws, med, mn);
+            out[r] = med;
+        }
+        return out;
+    };
+
+    const std::vector<std::uint32_t> schedule =
+        a.adaptive ? nosp::x100::AdaptiveSchedule(a.adaptiveMinRounds, a.adaptiveStep, a.repeats)
+                   : std::vector<std::uint32_t>{ a.repeats };
+    std::uint32_t roundsDone = 0;
+    std::uint32_t passes = 0;
+    bool stoppedEarly = false;
+    nosp::x100::AdaptiveDecision lastDecision;
+    for (const std::uint32_t targetRounds : schedule) {
+        const bool firstPass = passes == 0;
+        for (std::size_t r = 0; r < rows.size(); ++r) visit(r, targetRounds - roundsDone, firstPass);
+        roundsDone = targetRounds;
+        ++passes;
+        if (!a.adaptive) break;
+        std::vector<std::vector<double>> num;
+        for (const std::string& name : a.adaptiveNum) num.push_back(armMedians(name));
+        lastDecision = nosp::x100::AdaptiveDecide(armMedians("full"), armMedians("full_b"), num,
+                                                  armMedians(a.adaptiveDen), dirPos, boot,
+                                                  static_cast<double>(a.adaptiveLevel),
+                                                  static_cast<double>(a.adaptiveAaHalfWidth),
+                                                  static_cast<double>(a.adaptiveMargin), roundsDone,
+                                                  a.adaptiveMinRounds);
+        std::fprintf(stderr, "%s adaptive pass %u: %u timed rounds per view, A/A half-width %.5f, ratio CI [%.5f, %.5f]%s\n",
+                     kTag, passes, roundsDone, lastDecision.aa.halfWidth, lastDecision.ratio.lower,
+                     lastDecision.ratio.upper, lastDecision.stop ? ", stop" : "");
+        if (lastDecision.stop) {
+            stoppedEarly = roundsDone < a.repeats;
+            break;
+        }
+    }
+
+    for (std::size_t r = 0; r < rows.size(); ++r) {
+        const ViewState& st = states[r];
+        for (std::size_t col = 0; col < st.reportSlot.size(); ++col) {
+            DrawRow d;
+            d.view = rows[r];
+            d.entry = st.reportEntry[col];
+            d.arm = col == 0 ? std::string("full") : col == 1 ? std::string("full_b") : arms[col - 2].name;
+            d.kept = st.reportKept[col];
+            const std::size_t u = unitIndex(st, st.reportSlot[col]);
+            Stats(st.samples[u], a.draws, d.median, d.minimum);
+            double cpuMin = 0.0;
+            Stats(st.cpuSamples[u], a.draws, d.cpuMedian, cpuMin);
+            drawRows.push_back(std::move(d));
+        }
     }
 
     const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - clock0).count();
@@ -989,6 +1163,25 @@ int Run(const Args& a, std::span<const Triangle> tris) {
     drawCsv += buf;
     std::snprintf(buf, sizeof buf, "# width=%u height=%u fovy=%.9g\n", a.width, a.height, static_cast<double>(a.fovy));
     drawCsv += buf;
+    if (a.adaptive) {
+        // repeats above stays the maximum; rounds_used is what every view of this mesh was timed with.
+        std::snprintf(buf, sizeof buf,
+                      "# adaptive=1 adaptive_min_rounds=%u adaptive_step=%u adaptive_aa_half_width_max=%.9g "
+                      "adaptive_margin=%.9g adaptive_level=%.9g adaptive_resamples=%u adaptive_directions=%u\n",
+                      a.adaptiveMinRounds, a.adaptiveStep, static_cast<double>(a.adaptiveAaHalfWidth),
+                      static_cast<double>(a.adaptiveMargin), static_cast<double>(a.adaptiveLevel), boot.resamples,
+                      boot.directions);
+        drawCsv += buf;
+        std::string numList;
+        for (const std::string& n : a.adaptiveNum) numList += (numList.empty() ? "" : ",") + n;
+        drawCsv += "# adaptive_num=" + numList + " adaptive_den=" + a.adaptiveDen + "\n";
+        std::snprintf(buf, sizeof buf,
+                      "# rounds_used=%u adaptive_passes=%u adaptive_stopped_early=%d adaptive_aa_half_width=%.9g "
+                      "adaptive_ci_lower=%.9g adaptive_ci_upper=%.9g\n",
+                      roundsDone, passes, stoppedEarly ? 1 : 0, lastDecision.aa.halfWidth, lastDecision.ratio.lower,
+                      lastDecision.ratio.upper);
+        drawCsv += buf;
+    }
     std::snprintf(buf, sizeof buf, "# triangles=%zu entries=%zu groups=%zu arms=%zu views=%zu seconds=%.3f\n",
                   triCount, entryCount, groupCount, arms.size(), rows.size(), seconds);
     drawCsv += buf;
@@ -1168,6 +1361,38 @@ int RunToolSelfCheck() {
         expect(drew, "the order rule found a feasible order");
         expect(allPermutations, "every round is a permutation of the draws");
         expect(allApart, "no two draws of one mesh are adjacent, across rounds too");
+    }
+
+    // The adaptive stop (x100_adaptive.hpp): the pass schedule, numpy's linear percentile, and the rule on a tiny case.
+    {
+        using nosp::x100::AdaptiveSchedule;
+        expect(AdaptiveSchedule(8, 4, 20) == std::vector<std::uint32_t>({ 8, 12, 16, 20 }), "schedule 8 + 4 up to 20");
+        expect(AdaptiveSchedule(8, 5, 20) == std::vector<std::uint32_t>({ 8, 13, 18, 20 }), "the last pass is the maximum");
+        expect(AdaptiveSchedule(8, 4, 3) == std::vector<std::uint32_t>({ 3 }), "a maximum below the minimum is one pass");
+        expect(std::fabs(nosp::x100::PercentileLinear({ 1.0, 2.0, 3.0, 4.0 }, 25.0) - 1.75) < 1e-12,
+               "percentile 25 of 1..4 is 1.75");
+        expect(std::fabs(nosp::x100::PercentileLinear({ 4.0, 1.0, 3.0, 2.0 }, 97.5) - 3.925) < 1e-12,
+               "percentile 97.5 of 1..4 is 3.925");
+        // 4 views on 2 directions, 3 resamples: {0,1}, {0,0}, {1,1}.
+        nosp::x100::BootDraws b;
+        b.resamples = 3;
+        b.directions = 2;
+        b.pos = { 0, 1, 0, 0, 1, 1 };
+        const std::vector<std::int32_t> dp = { 0, 0, 1, 1 };
+        const std::vector<double> full = { 100, 100, 100, 100 };
+        const std::vector<double> fullB = { 100, 100, 100, 100 };
+        const std::vector<double> den = { 100, 100, 100, 100 };
+        const std::vector<double> num = { 80, 80, 80, 80 };
+        auto d = nosp::x100::AdaptiveDecide(full, fullB, { num }, den, dp, b, 0.95, 0.005, 0.01, 8, 8);
+        expect(d.stop && d.aaOk && d.ratioClear && std::fabs(d.ratio.point - 0.8) < 1e-12, "a clear win with a tight A/A stops");
+        d = nosp::x100::AdaptiveDecide(full, fullB, { num }, den, dp, b, 0.95, 0.005, 0.01, 7, 8);
+        expect(!d.stop, "never before the minimum");
+        const std::vector<double> noisyB = { 90, 90, 110, 110 };
+        d = nosp::x100::AdaptiveDecide(full, noisyB, { num }, den, dp, b, 0.95, 0.005, 0.01, 8, 8);
+        expect(!d.stop && !d.aaOk && d.ratioClear, "a wide A/A never stops");
+        const std::vector<double> even = { 99.5, 99.5, 100.5, 100.5 };
+        d = nosp::x100::AdaptiveDecide(full, fullB, { even }, den, dp, b, 0.95, 0.005, 0.01, 8, 8);
+        expect(!d.stop && d.aaOk && !d.ratioClear, "a ratio within the margin of 1 never stops");
     }
 
     if (failures == 0) std::fprintf(stderr, "%s self-check ok\n", kTag);
