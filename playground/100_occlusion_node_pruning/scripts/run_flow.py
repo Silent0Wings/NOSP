@@ -47,6 +47,8 @@ for _p in (_playground / "_shared", _scripts):
         sys.path.insert(0, str(_p))
 
 import node_core as Q  # noqa: E402  (this idea's gate, tree, walk, threshold and removal rows)
+import adaptive_core as AD  # noqa: E402  (the opt-in adaptive stop of the draw, owner decision 61)
+import thermal  # type: ignore # noqa: E402  (the shared thermal guard: a no-op unless NOSP_THERMAL_GUARD=1)
 import train_nodes as TN  # noqa: E402  (this idea's network: training, ONNX inference, the held-out split)
 import flow_common as fc  # type: ignore # noqa: E402
 from pipeline import Context, Incomplete, Params, Pipeline, Stage  # type: ignore # noqa: E402
@@ -402,13 +404,46 @@ def masks_stage() -> Stage:
     return Stage("masks", guarded(fn), "per held-out view and seed: the timed ONNX inference, the walk, the removal rows")
 
 
+def adaptive_on() -> bool:
+    """The opt-in adaptive stop (config "adaptive", default false: the recorded runs' fixed rounds)."""
+    return bool(CFG.get("adaptive", False))
+
+
+def _adaptive_args(ctx: Context, folder: Path, info: Dict[str, Any]) -> List[str]:
+    """The tool's --adaptive flags for one mesh: the score stage's resamples of the shared direction ids and each view's
+    direction position, written next to the mesh's draw."""
+    ids = np.asarray(ctx.out["direction_ids"], np.int64)
+    pos = AD.direction_positions(info["direction_id"], ids)
+    files = AD.write_inputs(folder, pos, K.split_bootstrap_draws(len(ids), BAR.CI_RESAMPLES, BAR.CI_SEED))
+    return AD.tool_arguments(CFG, files, [G.net_arm(s) for s in ctx.p["seeds"]], "backface")
+
+
+def _restore_binaries(entries: List[Dict[str, str]]) -> None:
+    """A mesh skipped from the done list still names the binary that drew it in the stage's provenance."""
+    for b in entries:
+        if b not in fc.BINARY_LEDGER:
+            fc.BINARY_LEDGER.append(dict(b))
+
+
 def draw_stage() -> Stage:
     """Idea 92's draw on the RTX 3080 (idea 92's tool with the viewmask arm): per mesh, cheapest first, the header and the
-    rows checked. Arms: backface (backface_point), net_seed<S> (viewmask)."""
+    rows checked. Arms: backface (backface_point), net_seed<S> (viewmask). With the thermal guard on (NOSP_THERMAL_GUARD)
+    the GPU is read between meshes, the run pauses while it is hot, and a resumed stage skips the meshes in its done list
+    (never inside a mesh's interleaved block, so each mesh's A/A control and ratios come from one sitting). With config
+    "adaptive" the tool stops a mesh's rounds early (adaptive_core); rounds_used is recorded per mesh."""
     def fn(ctx: Context):
         bind(ctx)
         drawn: Dict[str, Any] = {}
+        done = ctx.done_list()
         for m in ctx.out["order"]:
+            prev = done.get(m)
+            if prev is not None and (ctx.root / prev["draw"]).is_file() and (ctx.root / prev["upload"]).is_file():
+                drawn[m] = prev
+                _restore_binaries(done.binaries(m))
+                print(f"  {m}: drawn in an earlier sitting of this stage (done list), skipped")
+                continue
+            thermal.between(f"draw: before {m}")
+            ledger_mark = len(fc.BINARY_LEDGER)
             problem = G.disk_problem(shutil.disk_usage(ctx.stage_dir).free, CFG["min_free_gb"])
             if problem:
                 raise Incomplete(f"{m}: {problem}")
@@ -428,6 +463,8 @@ def draw_stage() -> Stage:
                                       fovy=info["fovy"], warmup=int(CFG["warmup"]), repeats=ctx.p["repeats"],
                                       order_seed=int(CFG["order_seed"]), arms=arms),
                     "--draws", str(int(CFG["draws"]))]
+            if adaptive_on():
+                args += _adaptive_args(ctx, folder, info)
             proc = fc.run(args, log=folder / "tool.log", ok_codes=(0, 3))
             if proc.returncode == 3:
                 raise Incomplete(f"{m}: the tool reports no AC power; plug in and re-run")
@@ -450,7 +487,16 @@ def draw_stage() -> Stage:
             entries = G.view_entries(rows, info["cap_far_rows"])
             drawn[m] = {"dir": _rel(ctx, folder), "draw": _rel(ctx, draw_path), "upload": _rel(ctx, upload_path),
                         "header": dict(header), "views": len(entries), "upload_rows": len(uploads)}
-            print(f"  {m}: drawn on the discrete GPU, {drawn[m]['views']} views")
+            if adaptive_on():
+                try:
+                    drawn[m]["adaptive"] = AD.header_record(header, int(ctx.p["repeats"]),
+                                                            int(CFG["adaptive_min_rounds"]))
+                except ValueError as exc:
+                    raise fc.StepFailed(f"{m}: draw.csv header: {exc}")
+                drawn[m]["rounds_used"] = drawn[m]["adaptive"]["rounds_used"]
+            done.mark(m, drawn[m], fc.BINARY_LEDGER[ledger_mark:])
+            print(f"  {m}: drawn on the discrete GPU, {drawn[m]['views']} views"
+                  + (f", {drawn[m]['rounds_used']} timed rounds (adaptive)" if "rounds_used" in drawn[m] else ""))
         return {"drawn": drawn}
     return Stage("draw", guarded(fn), "per mesh: the tool with --draws 512 on the RTX 3080 (backface_point and viewmask arms); "
                                       "header and rows checked")
@@ -490,6 +536,16 @@ def score_stage() -> Stage:
                            "worst_seed_ratio": max(float(sums[m][n].sum() / sums[m]["backface"].sum()) for n in nets),
                            "gpu_ns_mean_backface": float(G.series(rows, "backface", views).mean()),
                            "gpu_ns_mean_full": float(G.series(rows, "full", views).mean())}
+            if "adaptive" in draw:
+                # Reported only: the tool's own stop, re-read from the CSV medians with adaptive_core (the same rule).
+                medians = {a: G.series(rows, a, views) for a in ["full", "full_b", "backface"] + nets}
+                recheck = AD.decide(medians, nets, "backface", AD.direction_positions(directions, ids), len(ids),
+                                    K.split_bootstrap_draws(len(ids), BAR.CI_RESAMPLES, BAR.CI_SEED), BAR.CI_LEVEL,
+                                    half, float(CFG["adaptive_margin"]), draw["adaptive"]["rounds_used"],
+                                    int(CFG["adaptive_min_rounds"]))
+                per_mesh[m]["adaptive"] = {**draw["adaptive"], "python_stop": recheck["stop"],
+                                           "python_aa_half_width": recheck["aa"]["half_width"],
+                                           "python_ci": [recheck["ratio"]["lower"], recheck["ratio"]["upper"]]}
         draws = K.split_bootstrap_draws(len(ids), BAR.CI_RESAMPLES, BAR.CI_SEED)
         level = BAR.CI_LEVEL
 
@@ -569,6 +625,17 @@ def summary_stage() -> Stage:
                 lines.append(f"| {m} | {unit} | {s['triangles']} | {_f(s['worst_seed_ratio'])} | "
                              f"{kt['full']:.0f}, {kt['backface']:.0f}, {net:.0f}, {s['idea96_net_kept_triangles']:.0f} | "
                              f"{s['resident_gb']:.2f} |")
+        adaptive_rows = [(m, per_mesh[m]["adaptive"]) for u in units.values() for m in u["meshes"]
+                         if "adaptive" in per_mesh[m]]
+        if adaptive_rows:
+            lines += ["", f"## Adaptive stop (owner decision 61; at most {ctx.p['repeats']} timed rounds, at least "
+                      f"{CFG['adaptive_min_rounds']}, margin {CFG['adaptive_margin']})", "",
+                      "| mesh | timed rounds used | stopped early | A/A half-width | ratio CI (tool) | Python re-check stops |",
+                      "|---|---:|---|---:|---|---|"]
+            for m, ad in adaptive_rows:
+                lines.append(f"| {m} | {ad['rounds_used']} | {'yes' if ad['stopped_early'] else 'no'} | "
+                             f"{100.0 * ad['aa_half_width']:.3f} % | [{_f(ad['ci_lower'])}, {_f(ad['ci_upper'])}] | "
+                             f"{'yes' if ad['python_stop'] else 'no'} |")
         lines += ["", "## Walk, inference and holes per mesh (reported, never gated; held-out far cap views)", "",
                   "| mesh | seed | nodes tested (mean) | nodes | ONNX inference us per view (median) | hole share (pooled) "
                   "| hole share (worst view) |", "|---|---:|---:|---:|---:|---:|---:|"]

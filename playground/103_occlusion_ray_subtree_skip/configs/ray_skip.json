@@ -6,7 +6,7 @@
  "tool": "build-variants/x103/bin/nosp_x103_ray_skip.exe",
  "tool_sha256": "c6dffee3ab42a089d61eb9f27c3ae38e1dc24de89275c4313d1abe7a0163b372",
  "tool100": "build-variants/x100/bin/nosp_x100_node_pruning.exe",
- "tool100_sha256": "c8b1081a62bce1f35b2a428be7c0327dc83445048fa189dbdcb0531f8363cf32",
+ "tool100_sha256": "a6e3e141a5aa5e29a00aab243c904f8c1409c0c3f3f7ff339c1c58bdc3f21e9d",
  "rays_side": 64,
  "label_rays": 128,
  "hidden": [

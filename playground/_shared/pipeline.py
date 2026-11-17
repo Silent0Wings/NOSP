@@ -21,6 +21,13 @@ The engine owns everything flows used to repeat:
     stages, git state, gate spec) for check_integrity.bat
   * --quick / --from STAGE / --only STAGE / --force / --list / --dataset PATH
   * verdict.json + the exit code (0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR)
+  * thermal guard (thermal.py, owner decision 61): off unless NOSP_THERMAL_GUARD=1; when on, the GPU is read
+    before every stage that runs and the run pauses while it is hot (paused time is recorded per stage as paused_s,
+    never timed). ctx.done_list() is a per-mesh done list in the stage folder: with the guard on, a stage that was
+    interrupted resumes and skips the meshes it finished (same fingerprint, same binaries); with the guard off, or
+    when a stage is re-run on purpose (--from, --force, --only), the list is cleared first, as before.
+  * timed stages (run_measured.py --rerun-timed-only): a flow may declare TIMED_STAGES (or pass timed_stages=);
+    by default a stage named draw, time, timing, live, measure, pick or lights is timed. --describe-gate lists them.
 
 A stage is any callable `fn(ctx) -> dict` wrapped in `Stage(name, fn)`. The
 dict holds JSON-serializable outputs that later stages read via `ctx.out[key]`.
@@ -43,6 +50,27 @@ from typing import Any, Callable, Dict, List, Optional
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import flow_common as fc  # noqa: E402
 import import_scan  # noqa: E402
+import thermal  # noqa: E402
+
+# Stage names that time something on the hardware, when a flow declares no TIMED_STAGES (owner decision 61).
+DEFAULT_TIMED_NAMES = ("draw", "time", "timing", "live", "measure", "pick", "lights")
+
+
+def timed_stages(names: List[str], declared: Optional[List[str]] = None) -> List[str]:
+    """The timed stages among `names`, in flow order: the flow's declared list when given (names it does not have are
+    a ValueError), else every stage whose name is one of DEFAULT_TIMED_NAMES."""
+    if declared is not None:
+        unknown = [d for d in declared if d not in names]
+        if unknown:
+            raise ValueError(f"TIMED_STAGES names stages the flow does not have: {unknown}")
+        return [n for n in names if n in set(declared)]
+    return [n for n in names if n in DEFAULT_TIMED_NAMES]
+
+
+def first_timed_stage(names: List[str], declared: Optional[List[str]] = None) -> Optional[str]:
+    """The stage a timed-only re-run starts from (--from), or None when the flow times nothing."""
+    timed = timed_stages(names, declared)
+    return timed[0] if timed else None
 
 
 class GateFailed(Exception):
@@ -144,6 +172,7 @@ class Context:
         self.root = fc.output_root(idea, mode)
         self.root.mkdir(parents=True, exist_ok=True)
         self.stage_dir = self.root               # set to <root>/NN_<stage> while a stage runs
+        self.fingerprint = ""                    # set by Pipeline.run (params + code), for done lists
         self.out: Dict[str, Any] = {}           # merged outputs of every finished stage
         self.metrics: Dict[str, float] = {}     # key metrics accumulated for verdict.json
 
@@ -151,6 +180,11 @@ class Context:
         self.stage_dir = self.root / f"{index:02d}_{name}"
         self.stage_dir.mkdir(parents=True, exist_ok=True)
         return self.stage_dir
+
+    def done_list(self) -> "thermal.DoneList":
+        """The per-mesh done list of the running stage (thermal.DoneList): skip an item whose outputs it holds, mark an
+        item when it is finished. Binaries rebuilt since an item finished drop that item."""
+        return thermal.DoneList(self.stage_dir, self.fingerprint, stale=fc.stale_binaries)
 
     @staticmethod
     def decide(verdict: str, *, passed: Optional[int] = None, total: Optional[int] = None,
@@ -170,7 +204,7 @@ class Context:
 
 class Pipeline:
     def __init__(self, idea: Path, *, gate: str, params: Params, stages: List[Stage],
-                 gate_spec: Any = None):
+                 gate_spec: Any = None, timed_stages: Optional[List[str]] = None):
         names = [s.name for s in stages]
         if len(set(names)) != len(names):
             raise ValueError(f"duplicate stage names: {names}")
@@ -178,6 +212,7 @@ class Pipeline:
         # gate_spec.GateSpec (or a dict of them by name); recorded in provenance and
         # checked against the decision code by check_integrity.bat (C4).
         self.gate_spec = gate_spec
+        self.timed_declared = list(timed_stages) if timed_stages is not None else None
         self._stage_log: List[Dict[str, Any]] = []
         self._code: Dict[str, str] = {}
 
@@ -205,8 +240,15 @@ class Pipeline:
             spec = spec.to_dict()
         elif isinstance(spec, dict):
             spec = {k: (v.to_dict() if hasattr(v, "to_dict") else v) for k, v in spec.items()}
+        names = [s.name for s in self.stages]
+        declared = self.timed_declared
+        if declared is None:
+            main = sys.modules.get("__main__")
+            if main is not None and isinstance(getattr(main, "TIMED_STAGES", None), (list, tuple)):
+                declared = list(main.TIMED_STAGES)
         return {"idea": self.idea.name, "gate": self.gate, "gate_spec": spec,
-                "stages": [s.name for s in self.stages]}
+                "stages": names, "timed_stages": timed_stages(names, declared),
+                "first_timed_stage": first_timed_stage(names, declared)}
 
     # -- engine ------------------------------------------------------------
     def run(self, a: argparse.Namespace) -> int:
@@ -224,6 +266,7 @@ class Pipeline:
         state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.is_file() else {}
         if state.get("fingerprint") != fingerprint or a.force:
             state = {"fingerprint": fingerprint, "stages": {}}
+        ctx.fingerprint = fingerprint
         names = [s.name for s in self.stages]
 
         if a.list:
@@ -268,8 +311,16 @@ class Pipeline:
                             "name": s.name, "status": "resumed", "code_sha256": rec["code_sha256"],
                             "finished_utc": rec.get("finished_utc"), "binaries": rec.get("binaries", [])})
                     continue
+                # Thermal guard (off by default: no reading, no pause): wait here, between stages, while the GPU is hot.
+                tguard = thermal.guard(default_log=ctx.root / "thermal_pauses.jsonl")
+                paused0 = tguard.paused_s if tguard is not None else 0.0
+                thermal.between(f"before stage {s.name}", default_log=ctx.root / "thermal_pauses.jsonl")
                 fc.banner(f"[{i + 1}/{len(names)}] {s.name}")
                 ctx.enter_stage(i + 1, s.name)
+                # Per-mesh resume inside a stage only with the guard on, and never for a deliberate re-run.
+                deliberate = a.force or a.only == s.name or (a.from_stage is not None and i >= start) or rec is not None
+                if tguard is None or deliberate:
+                    thermal.DoneList.clear(ctx.stage_dir)
                 fc.CURRENT_STAGE = s.name
                 ledger_mark = len(fc.BINARY_LEDGER)
                 t0 = time.time()
@@ -288,6 +339,9 @@ class Pipeline:
                     "metrics": {k: v for k, v in ctx.metrics.items() if before.get(k) != v},
                     "code_sha256": code_sha, "finished_utc": self._stage_log[-1]["finished_utc"],
                     "binaries": fc.BINARY_LEDGER[ledger_mark:]}
+                if tguard is not None:
+                    # Wall time of the pauses before and inside this stage (seconds above includes the ones inside).
+                    state["stages"][s.name]["paused_s"] = round(tguard.paused_s - paused0, 1)
                 # later stages depend on this one: drop their stale records
                 for later in names[i + 1:]:
                     state["stages"].pop(later, None)
@@ -331,7 +385,9 @@ class Pipeline:
                     binaries.append(b)
         spec = self.describe_gate()["gate_spec"]
         seeds = ctx.p.get("seeds")
-        return {
+        tguard = thermal.guard()
+        extra = {"thermal": tguard.describe()} if tguard is not None else {}
+        return {**extra,
             **self._code, **_git_state(),
             "hardware": _hardware(),
             "binaries": binaries,
