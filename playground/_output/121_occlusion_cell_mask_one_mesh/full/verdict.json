@@ -1,21 +1,62 @@
 {
   "idea": "121_occlusion_cell_mask_one_mesh",
-  "verdict": "INCOMPLETE",
-  "exit_code": 3,
+  "verdict": "FAIL",
+  "exit_code": 4,
   "gate": "for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-out far cap views, taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled GPU time on the RTX 3080 (N = 512 repeated draws per timer query) of drawing the predicted cells of the one shared mesh (one glMultiDrawElements over the cells marked 1, the network's mask) / that of exact back-face culling at the camera point alone (idea 100's backface_point arm, drawn in the same rounds on the same views) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1, with two draws of one mesh never timed back to back; per tier, a pooled A/A control (two separate uploads of the full mesh) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. Holes are reported; the run ends INCOMPLETE, recorded BLOCKED, when on any mesh and seed the pooled hole share on the cap views exceeds 10 x idea 100's hole budget, or more than 90 % of the views share one mask, keeps or drops everything, or equals the complement of the removable cells. The ratio to the full mesh, the resident GPU bytes of the masked arm against the full mesh (against 1.10 x, reported only), the copies, the cells arm, full over full_copy, the draw ranges, the inference time and the ablations are reported, never gated.",
-  "passed": null,
-  "total": null,
-  "key_metrics": {},
+  "passed": 0,
+  "total": 3,
+  "key_metrics": {
+    "median_ratio_vs_backface_T100k": 1.08971014,
+    "ci_upper_vs_backface_T100k": 1.094617847,
+    "median_ratio_vs_full_T100k": 0.766105923,
+    "full_over_full_copy_T100k": 0.999902588,
+    "memory_ratio_worst_vs_full_T100k": 1.007015577,
+    "aa_pooled_ratio_T100k": 1.000047234,
+    "aa_pooled_half_width_T100k": 0.000103259,
+    "median_ratio_vs_backface_T250k": 1.176378543,
+    "ci_upper_vs_backface_T250k": 1.187961968,
+    "median_ratio_vs_full_T250k": 0.812109381,
+    "full_over_full_copy_T250k": 0.999749448,
+    "memory_ratio_worst_vs_full_T250k": 1.006980959,
+    "aa_pooled_ratio_T250k": 1.000118416,
+    "aa_pooled_half_width_T250k": 0.000146958,
+    "median_ratio_vs_backface_T500k": 1.121312119,
+    "ci_upper_vs_backface_T500k": 1.14068962,
+    "median_ratio_vs_full_T500k": 0.690881906,
+    "full_over_full_copy_T500k": 0.999976355,
+    "memory_ratio_worst_vs_full_T500k": 1.006942786,
+    "aa_pooled_ratio_T500k": 1.000060101,
+    "aa_pooled_half_width_T500k": 0.000225613
+  },
   "mode": "full",
   "dataset": null,
-  "report": null,
-  "detail": "BLOCKED: degenerate, T100k_1 seed 1337: the mask keeps or drops everything (share drawn 1); the network decided nothing a baseline would not, so no verdict is read",
-  "finished_utc": "2026-11-14T20:25:29+00:00",
+  "report": "07_summary/gate_summary.md",
+  "detail": "every tier must satisfy median_ratio_vs_backface < 1 and ci_upper_vs_backface < 1: 0/3 pass; REDESIGNED 2026-11-13, owner round 51 item 5; [ambigious] [need revision]; not yet run (plan_occlusion_cell_mask_one_mesh.md section 2)",
+  "finished_utc": "2026-11-17T20:50:55+00:00",
   "provenance": {
-    "flow_sha256": "9670cdee46e53cfe2344ca75b5d1ec550311167231d6bb313f885ae206130380",
-    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 7,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "b32e3354c30decaa071780853ad9e50d0584fb4a57c5cb506e23fbb3674e5808",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
     "imported_sha256": {},
-    "git_commit": "efbcd8d8eca41593fdaf9abb08bc92a7f891ca17",
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "122135db3547a2eddc22160427c5bed8c1e608b1",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -38,7 +79,7 @@
           "driver": "31.0.21924.61"
         }
       ],
-      "power_plan": "Performance",
+      "power_plan": "Turbo",
       "battery_status": 2
     },
     "binaries": [
@@ -46,32 +87,62 @@
         "path": "build-variants/x121/bin/nosp_x121_cell_mask.exe",
         "sha256": "408834ace110e014f66b1c9f50a62b1f6d9e8e024a0bf1531b8e959f39c84e08",
         "stage": "tool"
+      },
+      {
+        "path": "build-variants/x121/bin/nosp_x121_cell_mask.exe",
+        "sha256": "408834ace110e014f66b1c9f50a62b1f6d9e8e024a0bf1531b8e959f39c84e08",
+        "stage": "draw"
       }
     ],
     "stages": [
       {
         "name": "source",
         "status": "ran",
-        "code_sha256": "0b8a32e3876db0340f09eb69051281d721fd39c5e4a5e969954aa22f7d4b1b0a",
-        "finished_utc": "2026-11-14T20:25:19+00:00"
+        "code_sha256": "995f7f10ed0349258872393af4b11f351e3310903d5fa4fc6d7c6be66c7432f7",
+        "resume_sha256": "5fed35dafc097a8da4375e02d703b53779c952ecb190e3a60ac1be2eeeb848a5",
+        "finished_utc": "2026-11-17T19:36:32+00:00"
       },
       {
         "name": "tool",
         "status": "ran",
-        "code_sha256": "0b8a32e3876db0340f09eb69051281d721fd39c5e4a5e969954aa22f7d4b1b0a",
-        "finished_utc": "2026-11-14T20:25:19+00:00"
+        "code_sha256": "995f7f10ed0349258872393af4b11f351e3310903d5fa4fc6d7c6be66c7432f7",
+        "resume_sha256": "5fed35dafc097a8da4375e02d703b53779c952ecb190e3a60ac1be2eeeb848a5",
+        "finished_utc": "2026-11-17T19:36:32+00:00"
       },
       {
         "name": "tree",
         "status": "ran",
-        "code_sha256": "0b8a32e3876db0340f09eb69051281d721fd39c5e4a5e969954aa22f7d4b1b0a",
-        "finished_utc": "2026-11-14T20:25:20+00:00"
+        "code_sha256": "995f7f10ed0349258872393af4b11f351e3310903d5fa4fc6d7c6be66c7432f7",
+        "resume_sha256": "5fed35dafc097a8da4375e02d703b53779c952ecb190e3a60ac1be2eeeb848a5",
+        "finished_utc": "2026-11-17T19:36:33+00:00"
       },
       {
         "name": "mask",
         "status": "ran",
-        "code_sha256": "0b8a32e3876db0340f09eb69051281d721fd39c5e4a5e969954aa22f7d4b1b0a",
-        "finished_utc": "2026-11-14T20:25:21+00:00"
+        "code_sha256": "995f7f10ed0349258872393af4b11f351e3310903d5fa4fc6d7c6be66c7432f7",
+        "resume_sha256": "5fed35dafc097a8da4375e02d703b53779c952ecb190e3a60ac1be2eeeb848a5",
+        "finished_utc": "2026-11-17T19:36:58+00:00"
+      },
+      {
+        "name": "draw",
+        "status": "ran",
+        "code_sha256": "995f7f10ed0349258872393af4b11f351e3310903d5fa4fc6d7c6be66c7432f7",
+        "resume_sha256": "5fed35dafc097a8da4375e02d703b53779c952ecb190e3a60ac1be2eeeb848a5",
+        "finished_utc": "2026-11-17T20:50:44+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "995f7f10ed0349258872393af4b11f351e3310903d5fa4fc6d7c6be66c7432f7",
+        "resume_sha256": "5fed35dafc097a8da4375e02d703b53779c952ecb190e3a60ac1be2eeeb848a5",
+        "finished_utc": "2026-11-17T20:50:45+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "995f7f10ed0349258872393af4b11f351e3310903d5fa4fc6d7c6be66c7432f7",
+        "resume_sha256": "5fed35dafc097a8da4375e02d703b53779c952ecb190e3a60ac1be2eeeb848a5",
+        "finished_utc": "2026-11-17T20:50:45+00:00"
       }
     ],
     "gate_spec": {

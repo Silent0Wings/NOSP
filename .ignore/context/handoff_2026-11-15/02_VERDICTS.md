@@ -22,6 +22,7 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 118 refit or rebuild | BLOCKED | reported 2.25 / 2.08 / 1.84 (84-125 % slower) | VALID | A/A at T100k 1.0041 (limit 0.25 %) even with 150 rounds; offset looks systematic | 47, 48 |
 | 119 reflection probe choice | PASS, earned | 0.90 / 0.86 / 0.90 (10-14 % lower image error than the best constant probe); same GPU time | VALID | first PASS of the queue | 49 |
 | 120 frustum early stop | FAIL 1/3 | vs exact early stop 0.92 / 1.01 / 0.98; inference makes it ~5 x slower | VALID | the gain is the early stop, not the network | 50 |
+| 121 occlusion cell mask one mesh | FAIL 0/3 | 1.0897 / 1.1764 / 1.1213 | VALID | median_ratio_vs_backface at T100k / T250k / T500k | 98 |
 | 134 node pruning usable (100b) | PASS 3/3 | 0.97 / 0.90 / 0.82 vs back-face (as idea 100) | VALID | the retry rule never fired: its test uses the network's own validation views, not the far cap views where seed 1337 keeps everything | 51 |
 | 135 node pruning far usable (134b) | PASS 3/3 | 0.97 / 0.90 / 0.82 vs back-face | INVALID (one early sample, before timing) | the far-training-view test did not fire either: T100k_1 seed 1337 kept (tau 2.59e-06) | 55 |
 | 136 node pruning cap usable (135b) | PASS 3/3 | 0.97 / 0.90 / 0.82 vs back-face | INVALID (load during training, before timing) | T100k_1 seed 1337 retrained: train seed 1340 kept after 3 retries; the family re-runs now point at 136 | 57 |
