@@ -10,12 +10,31 @@
   "dataset": null,
   "report": null,
   "detail": "BLOCKED: degenerate (before timing): T100k_1 gameplay_seed1337: the same removal on every view (the network's output does not depend on the view); T100k_1 gameplay_seed1337: keeps every group on every view (removes nothing)",
-  "finished_utc": "2026-11-15T16:09:15+00:00",
+  "finished_utc": "2026-11-17T04:54:17+00:00",
   "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 5,
+      "paused_s": 0.0,
+      "pauses": []
+    },
     "flow_sha256": "099b820de51df2a8265bec7f374910633f8151d4a3d27f34e408f1b6a6026e5d",
-    "shared_sha256": "e620d4fe681f22424bd3585985d6b551a46b8332a58c10306ae139b395060285",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
     "imported_sha256": {},
-    "git_commit": "c7f5941296db9cf981e84a28606fe5d3b9924455",
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "a2cbd19e7b1ca0e464e30cd0acad6e50ab549bc6",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -38,7 +57,7 @@
           "driver": "31.0.21924.61"
         }
       ],
-      "power_plan": "Performance",
+      "power_plan": "Turbo",
       "battery_status": 2
     },
     "binaries": [
@@ -52,32 +71,37 @@
       {
         "name": "source",
         "status": "ran",
-        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-        "finished_utc": "2026-11-15T16:09:06+00:00"
+        "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+        "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+        "finished_utc": "2026-11-17T04:54:07+00:00"
       },
       {
         "name": "run103",
         "status": "ran",
-        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-        "finished_utc": "2026-11-15T16:09:06+00:00"
+        "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+        "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+        "finished_utc": "2026-11-17T04:54:07+00:00"
       },
       {
         "name": "tool",
         "status": "ran",
-        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-        "finished_utc": "2026-11-15T16:09:06+00:00"
+        "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+        "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+        "finished_utc": "2026-11-17T04:54:07+00:00"
       },
       {
         "name": "targets",
         "status": "ran",
-        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-        "finished_utc": "2026-11-15T16:09:07+00:00"
+        "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+        "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+        "finished_utc": "2026-11-17T04:54:07+00:00"
       },
       {
         "name": "timing",
         "status": "ran",
-        "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-        "finished_utc": "2026-11-15T16:09:07+00:00"
+        "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+        "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+        "finished_utc": "2026-11-17T04:54:08+00:00"
       }
     ],
     "gate_spec": {

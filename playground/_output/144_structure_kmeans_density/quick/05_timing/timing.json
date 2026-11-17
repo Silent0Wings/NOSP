@@ -1,0 +1,108 @@
+{
+ "bunny": {
+  "interleaved": {
+   "seed": 1,
+   "views": 240,
+   "ns_per_view": {
+    "table": 22.0833,
+    "single": 1.25,
+    "centre_loop": 62.9167
+   },
+   "float32_pick_differs": 0,
+   "counted": {
+    "table": {
+     "walk_ratio": 1.170089719841636,
+     "counted_ratio": 1.1701224805105181,
+     "decision_share": 2.998349546856391e-05,
+     "walk_us_per_view": 736.4931113060844,
+     "baseline_walk_us_per_view": 629.4330245083804,
+     "decision_us_per_view": 0.0220833
+    },
+    "centre_loop": {
+     "walk_ratio": 1.168694427362159,
+     "counted_ratio": 1.168792063977219,
+     "decision_share": 8.552208765366982e-05,
+     "walk_us_per_view": 735.6148681406534,
+     "baseline_walk_us_per_view": 629.4330245083804,
+     "decision_us_per_view": 0.06291669999999999
+    }
+   }
+  },
+  "cap_holdout": {
+   "seed": 1,
+   "views": 180,
+   "ns_per_view": {
+    "table": 22.2222,
+    "single": 1.66667,
+    "centre_loop": 60.5556
+   },
+   "float32_pick_differs": 0,
+   "counted": {
+    "table": {
+     "walk_ratio": 0.8826271280999963,
+     "counted_ratio": 0.8826462414653847,
+     "decision_share": 2.3189710644561725e-05,
+     "walk_us_per_view": 958.2562289893589,
+     "baseline_walk_us_per_view": 1085.6863543863274,
+     "decision_us_per_view": 0.0222222
+    },
+    "centre_loop": {
+     "walk_ratio": 0.8709671043925012,
+     "counted_ratio": 0.871021543590604,
+     "decision_share": 6.403543567638563e-05,
+     "walk_us_per_view": 945.5971003583105,
+     "baseline_walk_us_per_view": 1085.6863543863274,
+     "decision_us_per_view": 0.0605556
+    }
+   }
+  }
+ },
+ "dragon_res4": {
+  "interleaved": {
+   "seed": 1,
+   "views": 240,
+   "ns_per_view": {
+    "table": 22.5,
+    "single": 0.0,
+    "centre_loop": 62.9167
+   },
+   "float32_pick_differs": 0,
+   "counted": null
+  },
+  "cap_holdout": {
+   "seed": 1,
+   "views": 180,
+   "ns_per_view": {
+    "table": 22.7778,
+    "single": 1.66667,
+    "centre_loop": 60.0
+   },
+   "float32_pick_differs": 0,
+   "counted": null
+  }
+ },
+ "dragon_res3": {
+  "interleaved": {
+   "seed": 1,
+   "views": 240,
+   "ns_per_view": {
+    "table": 23.3333,
+    "single": 0.833333,
+    "centre_loop": 63.3333
+   },
+   "float32_pick_differs": 0,
+   "counted": null
+  },
+  "cap_holdout": {
+   "seed": 1,
+   "views": 180,
+   "ns_per_view": {
+    "table": 23.3333,
+    "single": 1.66667,
+    "centre_loop": 61.6667
+   },
+   "float32_pick_differs": 0,
+   "counted": null
+  }
+ }
+}

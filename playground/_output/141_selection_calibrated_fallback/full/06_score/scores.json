@@ -1,0 +1,700 @@
+{
+  "results": {
+    "interleaved": {
+      "1337": {
+        "views": 1200,
+        "pooled_cost": 51425.97889259716,
+        "pooled_global_best": 54505.771212937834,
+        "pooled_selector_only": 51429.231560140055,
+        "pooled_best_single": 54505.771212937834,
+        "pooled_oracle": 51395.402076106664,
+        "ratio_vs_global_best": 0.9434960325887539,
+        "ratio_vs_selector": 0.9999367544984783,
+        "ratio_vs_best_single": 0.9434960325887539,
+        "selector_ratio_vs_global_best": 0.9435557082427354,
+        "oracle_vs_global_best": 0.942935049488982,
+        "unmeasured_choices": 0,
+        "paths": {
+          "network": {
+            "views": 7,
+            "share": 0.005833333333333334,
+            "pooled_cost": 53180.000760793686,
+            "pooled_selector_only": 53180.000760793686,
+            "pooled_best_single": 53820.9716304711,
+            "pooled_oracle": 53024.4290902274
+          },
+          "knn": {
+            "views": 1164,
+            "share": 0.97,
+            "pooled_cost": 52574.71569213507,
+            "pooled_selector_only": 52578.022222284395,
+            "pooled_best_single": 55745.97891238731,
+            "pooled_oracle": 52544.44492056157
+          },
+          "table": {
+            "views": 29,
+            "share": 0.024166666666666666,
+            "pooled_cost": 4894.675867097131,
+            "pooled_selector_only": 4896.551727705988,
+            "pooled_best_single": 4891.696554940322,
+            "pooled_oracle": 4881.986212508432
+          },
+          "best_single": {
+            "views": 0,
+            "share": 0.0,
+            "pooled_cost": NaN,
+            "pooled_selector_only": NaN,
+            "pooled_best_single": NaN,
+            "pooled_oracle": NaN
+          }
+        },
+        "per_shell": {
+          "0": {
+            "views": 200,
+            "ratio_vs_global_best": 0.9114948731431435,
+            "ratio_vs_selector": 0.999888170837285,
+            "oracle_vs_global_best": 0.9109638929204041
+          },
+          "1": {
+            "views": 200,
+            "ratio_vs_global_best": 0.9658309329191688,
+            "ratio_vs_selector": 0.9999903623723019,
+            "oracle_vs_global_best": 0.9653447322271943
+          },
+          "2": {
+            "views": 200,
+            "ratio_vs_global_best": 0.9800845315134146,
+            "ratio_vs_selector": 1.0000181526077918,
+            "oracle_vs_global_best": 0.979563816489765
+          },
+          "3": {
+            "views": 200,
+            "ratio_vs_global_best": 0.9891095406525016,
+            "ratio_vs_selector": 0.9997809142232178,
+            "oracle_vs_global_best": 0.988293027811523
+          },
+          "4": {
+            "views": 200,
+            "ratio_vs_global_best": 0.9954938663667843,
+            "ratio_vs_selector": 1.0000105608787133,
+            "oracle_vs_global_best": 0.9940040600840139
+          },
+          "5": {
+            "views": 200,
+            "ratio_vs_global_best": 0.9975849142701628,
+            "ratio_vs_selector": 0.9998655580113867,
+            "oracle_vs_global_best": 0.9958574072147723
+          }
+        },
+        "baked": {
+          "keys": 2304,
+          "ratio_vs_global_best": 0.9438678436829503,
+          "ratio_vs_chain": 1.0003940780685385,
+          "ratio_vs_best_single": 0.9438678436829503,
+          "agreement_with_chain": 0.9466666666666667,
+          "unmeasured_choices": 0
+        },
+        "reliability_heldout": {
+          "ece_raw": 0.008776693319543286,
+          "ece_temperature": 0.008776693319543286,
+          "brier_raw": 0.08070249600252076,
+          "brier_temperature": 0.08070249600252076,
+          "brier_isotonic": 0.0805106569465517
+        }
+      },
+      "7": {
+        "views": 1200,
+        "pooled_cost": 51426.04355953952,
+        "pooled_global_best": 54505.771212937834,
+        "pooled_selector_only": 51433.7210728397,
+        "pooled_best_single": 54505.771212937834,
+        "pooled_oracle": 51395.402076106664,
+        "ratio_vs_global_best": 0.94349721901252,
+        "ratio_vs_selector": 0.999850729965866,
+        "ratio_vs_best_single": 0.94349721901252,
+        "selector_ratio_vs_global_best": 0.9436380759003198,
+        "oracle_vs_global_best": 0.942935049488982,
+        "unmeasured_choices": 0,
+        "paths": {
+          "network": {
+            "views": 9,
+            "share": 0.0075,
+            "pooled_cost": 42624.95616949929,
+            "pooled_selector_only": 42624.95616949929,
+            "pooled_best_single": 43114.97793624136,
+            "pooled_oracle": 42482.55596423149
+          },
+          "knn": {
+            "views": 1162,
+            "share": 0.9683333333333334,
+            "pooled_cost": 52655.49231133916,
+            "pooled_selector_only": 52663.13001866041,
+            "pooled_best_single": 55832.2129552547,
+            "pooled_oracle": 52625.26840575488
+          },
+          "table": {
+            "views": 29,
+            "share": 0.024166666666666666,
+            "pooled_cost": 4894.675867097131,
+            "pooled_selector_only": 4906.33104133606,
+            "pooled_best_single": 4891.696554940322,
+            "pooled_oracle": 4881.986212508432
+          },
+          "best_single": {
+            "views": 0,
+            "share": 0.0,
+            "pooled_cost": NaN,
+            "pooled_selector_only": NaN,
+            "pooled_best_single": NaN,
+            "pooled_oracle": NaN
+          }
+        },
+        "per_shell": {
+          "0": {
+            "views": 200,
+            "ratio_vs_global_best": 0.9114948731431435,
+            "ratio_vs_selector": 0.9996951154046975,
+            "oracle_vs_global_best": 0.9109638929204041
+          },
+          "1": {
+            "views": 200,
+            "ratio_vs_global_best": 0.9658309329191688,
+            "ratio_vs_selector": 0.9999138816336277,
+            "oracle_vs_global_best": 0.9653447322271943
+          },
+          "2": {
+            "views": 200,
+            "ratio_vs_global_best": 0.9800845315134146,
+            "ratio_vs_selector": 1.0002908048176946,
+            "oracle_vs_global_best": 0.979563816489765
+          },
+          "3": {
+            "views": 200,
+            "ratio_vs_global_best": 0.9891782713403915,
+            "ratio_vs_selector": 0.999836269226077,
+            "oracle_vs_global_best": 0.988293027811523
+          },
+          "4": {
+            "views": 200,
+            "ratio_vs_global_best": 0.9954000559733142,
+            "ratio_vs_selector": 0.9999494680567732,
+            "oracle_vs_global_best": 0.9940040600840139
+          },
+          "5": {
+            "views": 200,
+            "ratio_vs_global_best": 0.9976070173562657,
+            "ratio_vs_selector": 0.9994440173322267,
+            "oracle_vs_global_best": 0.9958574072147723
+          }
+        },
+        "baked": {
+          "keys": 2304,
+          "ratio_vs_global_best": 0.9438440235940061,
+          "ratio_vs_chain": 1.0003675735068398,
+          "ratio_vs_best_single": 0.9438440235940061,
+          "agreement_with_chain": 0.95,
+          "unmeasured_choices": 0
+        },
+        "reliability_heldout": {
+          "ece_raw": 0.02182213808349268,
+          "ece_temperature": 0.013812184734293036,
+          "brier_raw": 0.08031149019692022,
+          "brier_temperature": 0.08052218984327925,
+          "brier_isotonic": 0.0807613665065772
+        }
+      },
+      "42": {
+        "views": 1200,
+        "pooled_cost": 51425.18105741223,
+        "pooled_global_best": 54505.771212937834,
+        "pooled_selector_only": 51459.71254537523,
+        "pooled_best_single": 54505.771212937834,
+        "pooled_oracle": 51395.402076106664,
+        "ratio_vs_global_best": 0.943481394961083,
+        "ratio_vs_selector": 0.9993289607295697,
+        "ratio_vs_best_single": 0.943481394961083,
+        "selector_ratio_vs_global_best": 0.9441149331570311,
+        "oracle_vs_global_best": 0.942935049488982,
+        "unmeasured_choices": 0,
+        "paths": {
+          "network": {
+            "views": 4,
+            "share": 0.0033333333333333335,
+            "pooled_cost": 65190.55076700449,
+            "pooled_selector_only": 65190.55076700449,
+            "pooled_best_single": 66511.50025653839,
+            "pooled_oracle": 65190.55076700449
+          },
+          "knn": {
+            "views": 1167,
+            "share": 0.9725,
+            "pooled_cost": 52534.28403228863,
+            "pooled_selector_only": 52569.74537384643,
+            "pooled_best_single": 55697.53235167607,
+            "pooled_oracle": 52503.97831028041
+          },
+          "table": {
+            "views": 29,
+            "share": 0.024166666666666666,
+            "pooled_cost": 4894.675867097131,
+            "pooled_selector_only": 4896.551727705988,
+            "pooled_best_single": 4891.696554940322,
+            "pooled_oracle": 4881.986212508432
+          },
+          "best_single": {
+            "views": 0,
+            "share": 0.0,
+            "pooled_cost": NaN,
+            "pooled_selector_only": NaN,
+            "pooled_best_single": NaN,
+            "pooled_oracle": NaN
+          }
+        },
+        "per_shell": {
+          "0": {
+            "views": 200,
+            "ratio_vs_global_best": 0.9114948731431435,
+            "ratio_vs_selector": 0.9989399779791871,
+            "oracle_vs_global_best": 0.9109638929204041
+          },
+          "1": {
+            "views": 200,
+            "ratio_vs_global_best": 0.9657730144436344,
+            "ratio_vs_selector": 0.9994866272614674,
+            "oracle_vs_global_best": 0.9653447322271943
+          },
+          "2": {
+            "views": 200,
+            "ratio_vs_global_best": 0.9800845315134146,
+            "ratio_vs_selector": 0.9999463208581952,
+            "oracle_vs_global_best": 0.979563816489765
+          },
+          "3": {
+            "views": 200,
+            "ratio_vs_global_best": 0.9891889061565291,
+            "ratio_vs_selector": 0.9998526338500758,
+            "oracle_vs_global_best": 0.988293027811523
+          },
+          "4": {
+            "views": 200,
+            "ratio_vs_global_best": 0.9955682677019205,
+            "ratio_vs_selector": 1.00035949538172,
+            "oracle_vs_global_best": 0.9940040600840139
+          },
+          "5": {
+            "views": 200,
+            "ratio_vs_global_best": 0.9975849142701628,
+            "ratio_vs_selector": 0.9998180016457476,
+            "oracle_vs_global_best": 0.9958574072147723
+          }
+        },
+        "baked": {
+          "keys": 2304,
+          "ratio_vs_global_best": 0.9438450141990739,
+          "ratio_vs_chain": 1.000385401598731,
+          "ratio_vs_best_single": 0.9438450141990739,
+          "agreement_with_chain": 0.9466666666666667,
+          "unmeasured_choices": 0
+        },
+        "reliability_heldout": {
+          "ece_raw": 0.019970332711018546,
+          "ece_temperature": 0.01639432253508358,
+          "brier_raw": 0.08365118341806269,
+          "brier_temperature": 0.08371519675205442,
+          "brier_isotonic": 0.0841549687976315
+        }
+      }
+    },
+    "cap_holdout": {
+      "1337": {
+        "views": 900,
+        "pooled_cost": 51915.27646118296,
+        "pooled_global_best": 51562.58775508033,
+        "pooled_selector_only": 51915.27646118296,
+        "pooled_best_single": 60038.98472750611,
+        "pooled_oracle": 51560.9424221664,
+        "ratio_vs_global_best": 1.0068400117499512,
+        "ratio_vs_selector": 1.0,
+        "ratio_vs_best_single": 0.8646927774812726,
+        "selector_ratio_vs_global_best": 1.0068400117499512,
+        "oracle_vs_global_best": 0.9999680905674917,
+        "unmeasured_choices": 0,
+        "paths": {
+          "network": {
+            "views": 900,
+            "share": 1.0,
+            "pooled_cost": 51915.27646118296,
+            "pooled_selector_only": 51915.27646118296,
+            "pooled_best_single": 60038.98472750611,
+            "pooled_oracle": 51560.9424221664
+          },
+          "knn": {
+            "views": 0,
+            "share": 0.0,
+            "pooled_cost": NaN,
+            "pooled_selector_only": NaN,
+            "pooled_best_single": NaN,
+            "pooled_oracle": NaN
+          },
+          "table": {
+            "views": 0,
+            "share": 0.0,
+            "pooled_cost": NaN,
+            "pooled_selector_only": NaN,
+            "pooled_best_single": NaN,
+            "pooled_oracle": NaN
+          },
+          "best_single": {
+            "views": 0,
+            "share": 0.0,
+            "pooled_cost": NaN,
+            "pooled_selector_only": NaN,
+            "pooled_best_single": NaN,
+            "pooled_oracle": NaN
+          }
+        },
+        "per_shell": {
+          "0": {
+            "views": 150,
+            "ratio_vs_global_best": 1.0137803342093497,
+            "ratio_vs_selector": 1.0,
+            "oracle_vs_global_best": 1.0
+          },
+          "1": {
+            "views": 150,
+            "ratio_vs_global_best": 1.0,
+            "ratio_vs_selector": 1.0,
+            "oracle_vs_global_best": 1.0
+          },
+          "2": {
+            "views": 150,
+            "ratio_vs_global_best": 1.0,
+            "ratio_vs_selector": 1.0,
+            "oracle_vs_global_best": 1.0
+          },
+          "3": {
+            "views": 150,
+            "ratio_vs_global_best": 1.0,
+            "ratio_vs_selector": 1.0,
+            "oracle_vs_global_best": 1.0
+          },
+          "4": {
+            "views": 150,
+            "ratio_vs_global_best": 1.0,
+            "ratio_vs_selector": 1.0,
+            "oracle_vs_global_best": 0.9992440888848807
+          },
+          "5": {
+            "views": 150,
+            "ratio_vs_global_best": 1.0,
+            "ratio_vs_selector": 1.0,
+            "oracle_vs_global_best": 0.9988563263634236
+          }
+        },
+        "baked": {
+          "keys": 2304,
+          "ratio_vs_global_best": 1.0062951506686233,
+          "ratio_vs_chain": 0.9994588404563095,
+          "ratio_vs_best_single": 0.8642248407323784,
+          "agreement_with_chain": 0.9966666666666667,
+          "unmeasured_choices": 0
+        },
+        "reliability_heldout": {
+          "ece_raw": 0.03141593117840806,
+          "ece_temperature": 0.020049538236609873,
+          "brier_raw": 0.06592234301818622,
+          "brier_temperature": 0.06551209461572628,
+          "brier_isotonic": 0.06755866496495555
+        }
+      },
+      "7": {
+        "views": 900,
+        "pooled_cost": 51805.55711621735,
+        "pooled_global_best": 51562.58775508033,
+        "pooled_selector_only": 51779.658446762296,
+        "pooled_best_single": 60038.98472750611,
+        "pooled_oracle": 51560.9424221664,
+        "ratio_vs_global_best": 1.0047121250448312,
+        "ratio_vs_selector": 1.0005001707278869,
+        "ratio_vs_best_single": 0.8628653091211131,
+        "selector_ratio_vs_global_best": 1.0042098486738689,
+        "oracle_vs_global_best": 0.9999680905674917,
+        "unmeasured_choices": 0,
+        "paths": {
+          "network": {
+            "views": 180,
+            "share": 0.2,
+            "pooled_cost": 73508.24477541579,
+            "pooled_selector_only": 73508.24477541579,
+            "pooled_best_single": 79807.75028808911,
+            "pooled_oracle": 73164.47474814653
+          },
+          "knn": {
+            "views": 714,
+            "share": 0.7933333333333333,
+            "pooled_cost": 46729.9665895657,
+            "pooled_selector_only": 46697.66602589436,
+            "pooled_best_single": 55520.12605438179,
+            "pooled_oracle": 46508.70857880964
+          },
+          "table": {
+            "views": 0,
+            "share": 0.0,
+            "pooled_cost": NaN,
+            "pooled_selector_only": NaN,
+            "pooled_best_single": NaN,
+            "pooled_oracle": NaN
+          },
+          "best_single": {
+            "views": 6,
+            "share": 0.006666666666666667,
+            "pooled_cost": 4720.200011809667,
+            "pooled_selector_only": 4679.1666704416275,
+            "pooled_best_single": 4720.200011809667,
+            "pooled_oracle": 4670.800002217293
+          }
+        },
+        "per_shell": {
+          "0": {
+            "views": 150,
+            "ratio_vs_global_best": 1.0094724814806133,
+            "ratio_vs_selector": 1.0009928199126834,
+            "oracle_vs_global_best": 1.0
+          },
+          "1": {
+            "views": 150,
+            "ratio_vs_global_best": 1.0,
+            "ratio_vs_selector": 1.0,
+            "oracle_vs_global_best": 1.0
+          },
+          "2": {
+            "views": 150,
+            "ratio_vs_global_best": 1.0,
+            "ratio_vs_selector": 1.0,
+            "oracle_vs_global_best": 1.0
+          },
+          "3": {
+            "views": 150,
+            "ratio_vs_global_best": 1.0,
+            "ratio_vs_selector": 1.0,
+            "oracle_vs_global_best": 1.0
+          },
+          "4": {
+            "views": 150,
+            "ratio_vs_global_best": 1.0,
+            "ratio_vs_selector": 1.0,
+            "oracle_vs_global_best": 0.9992440888848807
+          },
+          "5": {
+            "views": 150,
+            "ratio_vs_global_best": 1.0006978153629016,
+            "ratio_vs_selector": 1.0003572039670339,
+            "oracle_vs_global_best": 0.9988563263634236
+          }
+        },
+        "baked": {
+          "keys": 2304,
+          "ratio_vs_global_best": 1.0061326770823922,
+          "ratio_vs_chain": 1.0014138896129052,
+          "ratio_vs_best_single": 0.8640853054190157,
+          "agreement_with_chain": 0.9911111111111112,
+          "unmeasured_choices": 0
+        },
+        "reliability_heldout": {
+          "ece_raw": 0.02798688816333309,
+          "ece_temperature": 0.024081214736510644,
+          "brier_raw": 0.06046386073848966,
+          "brier_temperature": 0.06051783294262615,
+          "brier_isotonic": 0.061612991087015116
+        }
+      },
+      "42": {
+        "views": 900,
+        "pooled_cost": 51583.36353582594,
+        "pooled_global_best": 51562.58775508033,
+        "pooled_selector_only": 51583.36353582594,
+        "pooled_best_single": 60038.98472750611,
+        "pooled_oracle": 51560.9424221664,
+        "ratio_vs_global_best": 1.0004029235468999,
+        "ratio_vs_selector": 1.0,
+        "ratio_vs_best_single": 0.8591644873733794,
+        "selector_ratio_vs_global_best": 1.0004029235468999,
+        "oracle_vs_global_best": 0.9999680905674917,
+        "unmeasured_choices": 0,
+        "paths": {
+          "network": {
+            "views": 900,
+            "share": 1.0,
+            "pooled_cost": 51583.36353582594,
+            "pooled_selector_only": 51583.36353582594,
+            "pooled_best_single": 60038.98472750611,
+            "pooled_oracle": 51560.9424221664
+          },
+          "knn": {
+            "views": 0,
+            "share": 0.0,
+            "pooled_cost": NaN,
+            "pooled_selector_only": NaN,
+            "pooled_best_single": NaN,
+            "pooled_oracle": NaN
+          },
+          "table": {
+            "views": 0,
+            "share": 0.0,
+            "pooled_cost": NaN,
+            "pooled_selector_only": NaN,
+            "pooled_best_single": NaN,
+            "pooled_oracle": NaN
+          },
+          "best_single": {
+            "views": 0,
+            "share": 0.0,
+            "pooled_cost": NaN,
+            "pooled_selector_only": NaN,
+            "pooled_best_single": NaN,
+            "pooled_oracle": NaN
+          }
+        },
+        "per_shell": {
+          "0": {
+            "views": 150,
+            "ratio_vs_global_best": 1.0008117560817256,
+            "ratio_vs_selector": 1.0,
+            "oracle_vs_global_best": 1.0
+          },
+          "1": {
+            "views": 150,
+            "ratio_vs_global_best": 1.0,
+            "ratio_vs_selector": 1.0,
+            "oracle_vs_global_best": 1.0
+          },
+          "2": {
+            "views": 150,
+            "ratio_vs_global_best": 1.0,
+            "ratio_vs_selector": 1.0,
+            "oracle_vs_global_best": 1.0
+          },
+          "3": {
+            "views": 150,
+            "ratio_vs_global_best": 1.0,
+            "ratio_vs_selector": 1.0,
+            "oracle_vs_global_best": 1.0
+          },
+          "4": {
+            "views": 150,
+            "ratio_vs_global_best": 1.0,
+            "ratio_vs_selector": 1.0,
+            "oracle_vs_global_best": 0.9992440888848807
+          },
+          "5": {
+            "views": 150,
+            "ratio_vs_global_best": 1.0,
+            "ratio_vs_selector": 1.0,
+            "oracle_vs_global_best": 0.9988563263634236
+          }
+        },
+        "baked": {
+          "keys": 2304,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_chain": 0.9995972387350975,
+          "ratio_vs_best_single": 0.8588184491976856,
+          "agreement_with_chain": 0.9988888888888889,
+          "unmeasured_choices": 0
+        },
+        "reliability_heldout": {
+          "ece_raw": 0.04410413801137978,
+          "ece_temperature": 0.04038735853166974,
+          "brier_raw": 0.05841390806958979,
+          "brier_temperature": 0.05795726912196732,
+          "brier_isotonic": 0.05859589610494797
+        }
+      }
+    }
+  },
+  "files": {
+    "interleaved_seed1337": {
+      "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\interleaved_seed1337_poses.f32",
+      "rows": 1200,
+      "knn_keys": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\interleaved_seed1337_keys.f32",
+      "knn_labels": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\interleaved_seed1337_labels.i32",
+      "knn_rows": 3600,
+      "tier_table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\interleaved_seed1337_tier.table",
+      "baked_table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\interleaved_seed1337_baked.table",
+      "views": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\interleaved_seed1337_views.npz",
+      "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\04_train\\interleaved\\seed1337\\selector.onnx",
+      "temperature": 1.0,
+      "best_single": 2
+    },
+    "interleaved_seed7": {
+      "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\interleaved_seed7_poses.f32",
+      "rows": 1200,
+      "knn_keys": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\interleaved_seed7_keys.f32",
+      "knn_labels": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\interleaved_seed7_labels.i32",
+      "knn_rows": 3600,
+      "tier_table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\interleaved_seed7_tier.table",
+      "baked_table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\interleaved_seed7_baked.table",
+      "views": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\interleaved_seed7_views.npz",
+      "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\04_train\\interleaved\\seed7\\selector.onnx",
+      "temperature": 1.051196323410978,
+      "best_single": 2
+    },
+    "interleaved_seed42": {
+      "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\interleaved_seed42_poses.f32",
+      "rows": 1200,
+      "knn_keys": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\interleaved_seed42_keys.f32",
+      "knn_labels": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\interleaved_seed42_labels.i32",
+      "knn_rows": 3600,
+      "tier_table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\interleaved_seed42_tier.table",
+      "baked_table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\interleaved_seed42_baked.table",
+      "views": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\interleaved_seed42_views.npz",
+      "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\04_train\\interleaved\\seed42\\selector.onnx",
+      "temperature": 1.1050137103527575,
+      "best_single": 2
+    },
+    "cap_holdout_seed1337": {
+      "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\cap_holdout_seed1337_poses.f32",
+      "rows": 900,
+      "knn_keys": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\cap_holdout_seed1337_keys.f32",
+      "knn_labels": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\cap_holdout_seed1337_labels.i32",
+      "knn_rows": 4194,
+      "tier_table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\cap_holdout_seed1337_tier.table",
+      "baked_table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\cap_holdout_seed1337_baked.table",
+      "views": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\cap_holdout_seed1337_views.npz",
+      "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\04_train\\cap_holdout\\seed1337\\selector.onnx",
+      "temperature": 1.2210553000675681,
+      "best_single": 1
+    },
+    "cap_holdout_seed7": {
+      "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\cap_holdout_seed7_poses.f32",
+      "rows": 900,
+      "knn_keys": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\cap_holdout_seed7_keys.f32",
+      "knn_labels": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\cap_holdout_seed7_labels.i32",
+      "knn_rows": 4194,
+      "tier_table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\cap_holdout_seed7_tier.table",
+      "baked_table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\cap_holdout_seed7_baked.table",
+      "views": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\cap_holdout_seed7_views.npz",
+      "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\04_train\\cap_holdout\\seed7\\selector.onnx",
+      "temperature": 1.1050137103527575,
+      "best_single": 1
+    },
+    "cap_holdout_seed42": {
+      "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\cap_holdout_seed42_poses.f32",
+      "rows": 900,
+      "knn_keys": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\cap_holdout_seed42_keys.f32",
+      "knn_labels": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\cap_holdout_seed42_labels.i32",
+      "knn_rows": 4194,
+      "tier_table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\cap_holdout_seed42_tier.table",
+      "baked_table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\cap_holdout_seed42_baked.table",
+      "views": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\06_score\\cap_holdout_seed42_views.npz",
+      "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\141_selection_calibrated_fallback\\full\\04_train\\cap_holdout\\seed42\\selector.onnx",
+      "temperature": 1.2835688421125162,
+      "best_single": 1
+    }
+  },
+  "entrants": [
+    "flatbvh-sah",
+    "uniform-grid",
+    "tinybvh",
+    "bvh-index"
+  ]
+}

@@ -1,0 +1,684 @@
+{
+  "folds": {
+    "interleaved": {
+      "train_views": 144,
+      "heldout_views": 36,
+      "train_best": "tinybvh",
+      "heldout_constants": {
+        "flatbvh-sah": 3626.05559535159,
+        "uniform-grid": 3462.2833940453,
+        "tinybvh": 3408.0777909358344,
+        "bvh-index": 3587.3333722088073
+      },
+      "heldout_oracle": 3230.5833618773354,
+      "heldout_global_best": 3408.0777909358344,
+      "best_single": "tinybvh",
+      "abstain_threshold_deg": 0.0,
+      "abstain_share": 1.0,
+      "heldout_nearest_training_deg_median": 37.70552998059276
+    },
+    "cap_holdout": {
+      "train_views": 162,
+      "heldout_views": 18,
+      "train_best": "tinybvh",
+      "heldout_constants": {
+        "flatbvh-sah": 3316.466701719496,
+        "uniform-grid": 3570.6889457702637,
+        "tinybvh": 3091.5333450900184,
+        "bvh-index": 3305.666701700952
+      },
+      "heldout_oracle": 3088.1111230187944,
+      "heldout_global_best": 3091.5333450900184,
+      "best_single": "tinybvh",
+      "abstain_threshold_deg": 0.0,
+      "abstain_share": 1.0,
+      "heldout_nearest_training_deg_median": 37.65527275730347
+    }
+  },
+  "results": {
+    "interleaved": {
+      "1337": {
+        "ce": {
+          "winner_accuracy": 0.4722222222222222,
+          "policies": {
+            "network_only": {
+              "views": 36,
+              "pooled_cost": 3353.994481444359,
+              "pooled_best_single": 3408.0777909358344,
+              "pooled_oracle": 3230.5833618773354,
+              "pooled_global_best": 3408.0777909358344,
+              "ratio_vs_global_best": 0.9841308465331055,
+              "ratio_vs_best_single": 0.9841308465331055,
+              "oracle_vs_best_single": 0.9479194901212157,
+              "oracle_vs_global_best": 0.9479194901212157,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.5,
+              "shares": {
+                "network": 1.0,
+                "local_single": 0.0,
+                "best_single": 0.0
+              }
+            },
+            "abstain_best_single": {
+              "views": 36,
+              "pooled_cost": 3408.0777909358344,
+              "pooled_best_single": 3408.0777909358344,
+              "pooled_oracle": 3230.5833618773354,
+              "pooled_global_best": 3408.0777909358344,
+              "ratio_vs_global_best": 1.0,
+              "ratio_vs_best_single": 1.0,
+              "oracle_vs_best_single": 0.9479194901212157,
+              "oracle_vs_global_best": 0.9479194901212157,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.0,
+              "shares": {
+                "network": 0.0,
+                "local_single": 0.0,
+                "best_single": 1.0
+              }
+            },
+            "abstain_local_single": {
+              "views": 36,
+              "pooled_cost": 3344.250037630399,
+              "pooled_best_single": 3408.0777909358344,
+              "pooled_oracle": 3230.5833618773354,
+              "pooled_global_best": 3408.0777909358344,
+              "ratio_vs_global_best": 0.9812716266409199,
+              "ratio_vs_best_single": 0.9812716266409199,
+              "oracle_vs_best_single": 0.9479194901212157,
+              "oracle_vs_global_best": 0.9479194901212157,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.3333333333333333,
+              "shares": {
+                "network": 0.0,
+                "local_single": 1.0,
+                "best_single": 0.0
+              }
+            }
+          },
+          "views": 36,
+          "pooled_cost": 3344.250037630399,
+          "pooled_best_single": 3408.0777909358344,
+          "pooled_oracle": 3230.5833618773354,
+          "pooled_global_best": 3408.0777909358344,
+          "ratio_vs_global_best": 0.9812716266409199,
+          "ratio_vs_best_single": 0.9812716266409199,
+          "oracle_vs_best_single": 0.9479194901212157,
+          "oracle_vs_global_best": 0.9479194901212157,
+          "best_single_vs_global_best": 1.0,
+          "unmeasured_choices": 0,
+          "picked_away_from_single": 0.3333333333333333,
+          "shares": {
+            "network": 0.0,
+            "local_single": 1.0,
+            "best_single": 0.0
+          }
+        },
+        "regret": {
+          "winner_accuracy": 0.5277777777777778,
+          "policies": {
+            "network_only": {
+              "views": 36,
+              "pooled_cost": 3348.0389163692794,
+              "pooled_best_single": 3408.0777909358344,
+              "pooled_oracle": 3230.5833618773354,
+              "pooled_global_best": 3408.0777909358344,
+              "ratio_vs_global_best": 0.9823833614578179,
+              "ratio_vs_best_single": 0.9823833614578179,
+              "oracle_vs_best_single": 0.9479194901212157,
+              "oracle_vs_global_best": 0.9479194901212157,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.16666666666666666,
+              "shares": {
+                "network": 1.0,
+                "local_single": 0.0,
+                "best_single": 0.0
+              }
+            },
+            "abstain_best_single": {
+              "views": 36,
+              "pooled_cost": 3408.0777909358344,
+              "pooled_best_single": 3408.0777909358344,
+              "pooled_oracle": 3230.5833618773354,
+              "pooled_global_best": 3408.0777909358344,
+              "ratio_vs_global_best": 1.0,
+              "ratio_vs_best_single": 1.0,
+              "oracle_vs_best_single": 0.9479194901212157,
+              "oracle_vs_global_best": 0.9479194901212157,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.0,
+              "shares": {
+                "network": 0.0,
+                "local_single": 0.0,
+                "best_single": 1.0
+              }
+            },
+            "abstain_local_single": {
+              "views": 36,
+              "pooled_cost": 3344.250037630399,
+              "pooled_best_single": 3408.0777909358344,
+              "pooled_oracle": 3230.5833618773354,
+              "pooled_global_best": 3408.0777909358344,
+              "ratio_vs_global_best": 0.9812716266409199,
+              "ratio_vs_best_single": 0.9812716266409199,
+              "oracle_vs_best_single": 0.9479194901212157,
+              "oracle_vs_global_best": 0.9479194901212157,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.3333333333333333,
+              "shares": {
+                "network": 0.0,
+                "local_single": 1.0,
+                "best_single": 0.0
+              }
+            }
+          },
+          "views": 36,
+          "pooled_cost": 3344.250037630399,
+          "pooled_best_single": 3408.0777909358344,
+          "pooled_oracle": 3230.5833618773354,
+          "pooled_global_best": 3408.0777909358344,
+          "ratio_vs_global_best": 0.9812716266409199,
+          "ratio_vs_best_single": 0.9812716266409199,
+          "oracle_vs_best_single": 0.9479194901212157,
+          "oracle_vs_global_best": 0.9479194901212157,
+          "best_single_vs_global_best": 1.0,
+          "unmeasured_choices": 0,
+          "picked_away_from_single": 0.3333333333333333,
+          "shares": {
+            "network": 0.0,
+            "local_single": 1.0,
+            "best_single": 0.0
+          }
+        }
+      },
+      "7": {
+        "ce": {
+          "winner_accuracy": 0.5277777777777778,
+          "policies": {
+            "network_only": {
+              "views": 36,
+              "pooled_cost": 3408.0777909358344,
+              "pooled_best_single": 3408.0777909358344,
+              "pooled_oracle": 3230.5833618773354,
+              "pooled_global_best": 3408.0777909358344,
+              "ratio_vs_global_best": 1.0,
+              "ratio_vs_best_single": 1.0,
+              "oracle_vs_best_single": 0.9479194901212157,
+              "oracle_vs_global_best": 0.9479194901212157,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.0,
+              "shares": {
+                "network": 1.0,
+                "local_single": 0.0,
+                "best_single": 0.0
+              }
+            },
+            "abstain_best_single": {
+              "views": 36,
+              "pooled_cost": 3408.0777909358344,
+              "pooled_best_single": 3408.0777909358344,
+              "pooled_oracle": 3230.5833618773354,
+              "pooled_global_best": 3408.0777909358344,
+              "ratio_vs_global_best": 1.0,
+              "ratio_vs_best_single": 1.0,
+              "oracle_vs_best_single": 0.9479194901212157,
+              "oracle_vs_global_best": 0.9479194901212157,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.0,
+              "shares": {
+                "network": 0.0,
+                "local_single": 0.0,
+                "best_single": 1.0
+              }
+            },
+            "abstain_local_single": {
+              "views": 36,
+              "pooled_cost": 3344.250037630399,
+              "pooled_best_single": 3408.0777909358344,
+              "pooled_oracle": 3230.5833618773354,
+              "pooled_global_best": 3408.0777909358344,
+              "ratio_vs_global_best": 0.9812716266409199,
+              "ratio_vs_best_single": 0.9812716266409199,
+              "oracle_vs_best_single": 0.9479194901212157,
+              "oracle_vs_global_best": 0.9479194901212157,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.3333333333333333,
+              "shares": {
+                "network": 0.0,
+                "local_single": 1.0,
+                "best_single": 0.0
+              }
+            }
+          },
+          "views": 36,
+          "pooled_cost": 3344.250037630399,
+          "pooled_best_single": 3408.0777909358344,
+          "pooled_oracle": 3230.5833618773354,
+          "pooled_global_best": 3408.0777909358344,
+          "ratio_vs_global_best": 0.9812716266409199,
+          "ratio_vs_best_single": 0.9812716266409199,
+          "oracle_vs_best_single": 0.9479194901212157,
+          "oracle_vs_global_best": 0.9479194901212157,
+          "best_single_vs_global_best": 1.0,
+          "unmeasured_choices": 0,
+          "picked_away_from_single": 0.3333333333333333,
+          "shares": {
+            "network": 0.0,
+            "local_single": 1.0,
+            "best_single": 0.0
+          }
+        },
+        "regret": {
+          "winner_accuracy": 0.5277777777777778,
+          "policies": {
+            "network_only": {
+              "views": 36,
+              "pooled_cost": 3408.0777909358344,
+              "pooled_best_single": 3408.0777909358344,
+              "pooled_oracle": 3230.5833618773354,
+              "pooled_global_best": 3408.0777909358344,
+              "ratio_vs_global_best": 1.0,
+              "ratio_vs_best_single": 1.0,
+              "oracle_vs_best_single": 0.9479194901212157,
+              "oracle_vs_global_best": 0.9479194901212157,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.0,
+              "shares": {
+                "network": 1.0,
+                "local_single": 0.0,
+                "best_single": 0.0
+              }
+            },
+            "abstain_best_single": {
+              "views": 36,
+              "pooled_cost": 3408.0777909358344,
+              "pooled_best_single": 3408.0777909358344,
+              "pooled_oracle": 3230.5833618773354,
+              "pooled_global_best": 3408.0777909358344,
+              "ratio_vs_global_best": 1.0,
+              "ratio_vs_best_single": 1.0,
+              "oracle_vs_best_single": 0.9479194901212157,
+              "oracle_vs_global_best": 0.9479194901212157,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.0,
+              "shares": {
+                "network": 0.0,
+                "local_single": 0.0,
+                "best_single": 1.0
+              }
+            },
+            "abstain_local_single": {
+              "views": 36,
+              "pooled_cost": 3344.250037630399,
+              "pooled_best_single": 3408.0777909358344,
+              "pooled_oracle": 3230.5833618773354,
+              "pooled_global_best": 3408.0777909358344,
+              "ratio_vs_global_best": 0.9812716266409199,
+              "ratio_vs_best_single": 0.9812716266409199,
+              "oracle_vs_best_single": 0.9479194901212157,
+              "oracle_vs_global_best": 0.9479194901212157,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.3333333333333333,
+              "shares": {
+                "network": 0.0,
+                "local_single": 1.0,
+                "best_single": 0.0
+              }
+            }
+          },
+          "views": 36,
+          "pooled_cost": 3344.250037630399,
+          "pooled_best_single": 3408.0777909358344,
+          "pooled_oracle": 3230.5833618773354,
+          "pooled_global_best": 3408.0777909358344,
+          "ratio_vs_global_best": 0.9812716266409199,
+          "ratio_vs_best_single": 0.9812716266409199,
+          "oracle_vs_best_single": 0.9479194901212157,
+          "oracle_vs_global_best": 0.9479194901212157,
+          "best_single_vs_global_best": 1.0,
+          "unmeasured_choices": 0,
+          "picked_away_from_single": 0.3333333333333333,
+          "shares": {
+            "network": 0.0,
+            "local_single": 1.0,
+            "best_single": 0.0
+          }
+        }
+      }
+    },
+    "cap_holdout": {
+      "1337": {
+        "ce": {
+          "winner_accuracy": 0.6666666666666666,
+          "policies": {
+            "network_only": {
+              "views": 18,
+              "pooled_cost": 3091.5333450900184,
+              "pooled_best_single": 3091.5333450900184,
+              "pooled_oracle": 3088.1111230187944,
+              "pooled_global_best": 3091.5333450900184,
+              "ratio_vs_global_best": 1.0,
+              "ratio_vs_best_single": 1.0,
+              "oracle_vs_best_single": 0.9988930340742858,
+              "oracle_vs_global_best": 0.9988930340742858,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.0,
+              "shares": {
+                "network": 1.0,
+                "local_single": 0.0,
+                "best_single": 0.0
+              }
+            },
+            "abstain_best_single": {
+              "views": 18,
+              "pooled_cost": 3091.5333450900184,
+              "pooled_best_single": 3091.5333450900184,
+              "pooled_oracle": 3088.1111230187944,
+              "pooled_global_best": 3091.5333450900184,
+              "ratio_vs_global_best": 1.0,
+              "ratio_vs_best_single": 1.0,
+              "oracle_vs_best_single": 0.9988930340742858,
+              "oracle_vs_global_best": 0.9988930340742858,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.0,
+              "shares": {
+                "network": 0.0,
+                "local_single": 0.0,
+                "best_single": 1.0
+              }
+            },
+            "abstain_local_single": {
+              "views": 18,
+              "pooled_cost": 3258.7778136465286,
+              "pooled_best_single": 3091.5333450900184,
+              "pooled_oracle": 3088.1111230187944,
+              "pooled_global_best": 3091.5333450900184,
+              "ratio_vs_global_best": 1.0540975787377898,
+              "ratio_vs_best_single": 1.0540975787377898,
+              "oracle_vs_best_single": 0.9988930340742858,
+              "oracle_vs_global_best": 0.9988930340742858,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.16666666666666666,
+              "shares": {
+                "network": 0.0,
+                "local_single": 1.0,
+                "best_single": 0.0
+              }
+            }
+          },
+          "views": 18,
+          "pooled_cost": 3258.7778136465286,
+          "pooled_best_single": 3091.5333450900184,
+          "pooled_oracle": 3088.1111230187944,
+          "pooled_global_best": 3091.5333450900184,
+          "ratio_vs_global_best": 1.0540975787377898,
+          "ratio_vs_best_single": 1.0540975787377898,
+          "oracle_vs_best_single": 0.9988930340742858,
+          "oracle_vs_global_best": 0.9988930340742858,
+          "best_single_vs_global_best": 1.0,
+          "unmeasured_choices": 0,
+          "picked_away_from_single": 0.16666666666666666,
+          "shares": {
+            "network": 0.0,
+            "local_single": 1.0,
+            "best_single": 0.0
+          }
+        },
+        "regret": {
+          "winner_accuracy": 0.6666666666666666,
+          "policies": {
+            "network_only": {
+              "views": 18,
+              "pooled_cost": 3091.5333450900184,
+              "pooled_best_single": 3091.5333450900184,
+              "pooled_oracle": 3088.1111230187944,
+              "pooled_global_best": 3091.5333450900184,
+              "ratio_vs_global_best": 1.0,
+              "ratio_vs_best_single": 1.0,
+              "oracle_vs_best_single": 0.9988930340742858,
+              "oracle_vs_global_best": 0.9988930340742858,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.0,
+              "shares": {
+                "network": 1.0,
+                "local_single": 0.0,
+                "best_single": 0.0
+              }
+            },
+            "abstain_best_single": {
+              "views": 18,
+              "pooled_cost": 3091.5333450900184,
+              "pooled_best_single": 3091.5333450900184,
+              "pooled_oracle": 3088.1111230187944,
+              "pooled_global_best": 3091.5333450900184,
+              "ratio_vs_global_best": 1.0,
+              "ratio_vs_best_single": 1.0,
+              "oracle_vs_best_single": 0.9988930340742858,
+              "oracle_vs_global_best": 0.9988930340742858,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.0,
+              "shares": {
+                "network": 0.0,
+                "local_single": 0.0,
+                "best_single": 1.0
+              }
+            },
+            "abstain_local_single": {
+              "views": 18,
+              "pooled_cost": 3258.7778136465286,
+              "pooled_best_single": 3091.5333450900184,
+              "pooled_oracle": 3088.1111230187944,
+              "pooled_global_best": 3091.5333450900184,
+              "ratio_vs_global_best": 1.0540975787377898,
+              "ratio_vs_best_single": 1.0540975787377898,
+              "oracle_vs_best_single": 0.9988930340742858,
+              "oracle_vs_global_best": 0.9988930340742858,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.16666666666666666,
+              "shares": {
+                "network": 0.0,
+                "local_single": 1.0,
+                "best_single": 0.0
+              }
+            }
+          },
+          "views": 18,
+          "pooled_cost": 3258.7778136465286,
+          "pooled_best_single": 3091.5333450900184,
+          "pooled_oracle": 3088.1111230187944,
+          "pooled_global_best": 3091.5333450900184,
+          "ratio_vs_global_best": 1.0540975787377898,
+          "ratio_vs_best_single": 1.0540975787377898,
+          "oracle_vs_best_single": 0.9988930340742858,
+          "oracle_vs_global_best": 0.9988930340742858,
+          "best_single_vs_global_best": 1.0,
+          "unmeasured_choices": 0,
+          "picked_away_from_single": 0.16666666666666666,
+          "shares": {
+            "network": 0.0,
+            "local_single": 1.0,
+            "best_single": 0.0
+          }
+        }
+      },
+      "7": {
+        "ce": {
+          "winner_accuracy": 0.6666666666666666,
+          "policies": {
+            "network_only": {
+              "views": 18,
+              "pooled_cost": 3091.5333450900184,
+              "pooled_best_single": 3091.5333450900184,
+              "pooled_oracle": 3088.1111230187944,
+              "pooled_global_best": 3091.5333450900184,
+              "ratio_vs_global_best": 1.0,
+              "ratio_vs_best_single": 1.0,
+              "oracle_vs_best_single": 0.9988930340742858,
+              "oracle_vs_global_best": 0.9988930340742858,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.0,
+              "shares": {
+                "network": 1.0,
+                "local_single": 0.0,
+                "best_single": 0.0
+              }
+            },
+            "abstain_best_single": {
+              "views": 18,
+              "pooled_cost": 3091.5333450900184,
+              "pooled_best_single": 3091.5333450900184,
+              "pooled_oracle": 3088.1111230187944,
+              "pooled_global_best": 3091.5333450900184,
+              "ratio_vs_global_best": 1.0,
+              "ratio_vs_best_single": 1.0,
+              "oracle_vs_best_single": 0.9988930340742858,
+              "oracle_vs_global_best": 0.9988930340742858,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.0,
+              "shares": {
+                "network": 0.0,
+                "local_single": 0.0,
+                "best_single": 1.0
+              }
+            },
+            "abstain_local_single": {
+              "views": 18,
+              "pooled_cost": 3258.7778136465286,
+              "pooled_best_single": 3091.5333450900184,
+              "pooled_oracle": 3088.1111230187944,
+              "pooled_global_best": 3091.5333450900184,
+              "ratio_vs_global_best": 1.0540975787377898,
+              "ratio_vs_best_single": 1.0540975787377898,
+              "oracle_vs_best_single": 0.9988930340742858,
+              "oracle_vs_global_best": 0.9988930340742858,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.16666666666666666,
+              "shares": {
+                "network": 0.0,
+                "local_single": 1.0,
+                "best_single": 0.0
+              }
+            }
+          },
+          "views": 18,
+          "pooled_cost": 3258.7778136465286,
+          "pooled_best_single": 3091.5333450900184,
+          "pooled_oracle": 3088.1111230187944,
+          "pooled_global_best": 3091.5333450900184,
+          "ratio_vs_global_best": 1.0540975787377898,
+          "ratio_vs_best_single": 1.0540975787377898,
+          "oracle_vs_best_single": 0.9988930340742858,
+          "oracle_vs_global_best": 0.9988930340742858,
+          "best_single_vs_global_best": 1.0,
+          "unmeasured_choices": 0,
+          "picked_away_from_single": 0.16666666666666666,
+          "shares": {
+            "network": 0.0,
+            "local_single": 1.0,
+            "best_single": 0.0
+          }
+        },
+        "regret": {
+          "winner_accuracy": 0.6666666666666666,
+          "policies": {
+            "network_only": {
+              "views": 18,
+              "pooled_cost": 3091.5333450900184,
+              "pooled_best_single": 3091.5333450900184,
+              "pooled_oracle": 3088.1111230187944,
+              "pooled_global_best": 3091.5333450900184,
+              "ratio_vs_global_best": 1.0,
+              "ratio_vs_best_single": 1.0,
+              "oracle_vs_best_single": 0.9988930340742858,
+              "oracle_vs_global_best": 0.9988930340742858,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.0,
+              "shares": {
+                "network": 1.0,
+                "local_single": 0.0,
+                "best_single": 0.0
+              }
+            },
+            "abstain_best_single": {
+              "views": 18,
+              "pooled_cost": 3091.5333450900184,
+              "pooled_best_single": 3091.5333450900184,
+              "pooled_oracle": 3088.1111230187944,
+              "pooled_global_best": 3091.5333450900184,
+              "ratio_vs_global_best": 1.0,
+              "ratio_vs_best_single": 1.0,
+              "oracle_vs_best_single": 0.9988930340742858,
+              "oracle_vs_global_best": 0.9988930340742858,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.0,
+              "shares": {
+                "network": 0.0,
+                "local_single": 0.0,
+                "best_single": 1.0
+              }
+            },
+            "abstain_local_single": {
+              "views": 18,
+              "pooled_cost": 3258.7778136465286,
+              "pooled_best_single": 3091.5333450900184,
+              "pooled_oracle": 3088.1111230187944,
+              "pooled_global_best": 3091.5333450900184,
+              "ratio_vs_global_best": 1.0540975787377898,
+              "ratio_vs_best_single": 1.0540975787377898,
+              "oracle_vs_best_single": 0.9988930340742858,
+              "oracle_vs_global_best": 0.9988930340742858,
+              "best_single_vs_global_best": 1.0,
+              "unmeasured_choices": 0,
+              "picked_away_from_single": 0.16666666666666666,
+              "shares": {
+                "network": 0.0,
+                "local_single": 1.0,
+                "best_single": 0.0
+              }
+            }
+          },
+          "views": 18,
+          "pooled_cost": 3258.7778136465286,
+          "pooled_best_single": 3091.5333450900184,
+          "pooled_oracle": 3088.1111230187944,
+          "pooled_global_best": 3091.5333450900184,
+          "ratio_vs_global_best": 1.0540975787377898,
+          "ratio_vs_best_single": 1.0540975787377898,
+          "oracle_vs_best_single": 0.9988930340742858,
+          "oracle_vs_global_best": 0.9988930340742858,
+          "best_single_vs_global_best": 1.0,
+          "unmeasured_choices": 0,
+          "picked_away_from_single": 0.16666666666666666,
+          "shares": {
+            "network": 0.0,
+            "local_single": 1.0,
+            "best_single": 0.0
+          }
+        }
+      }
+    }
+  }
+}

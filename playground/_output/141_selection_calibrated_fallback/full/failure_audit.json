@@ -1,0 +1,91 @@
+{
+ "idea": "141_selection_calibrated_fallback",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": 4,
+ "total": 6,
+ "detail": "every seed x split must satisfy excess_vs_global_best_limit <= 0 and excess_vs_selector_limit <= 0: 4/6 pass; gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16); idea 40's original gate is a reported reading and decides nothing",
+ "stage_seconds": [
+  {
+   "stage": "pins",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "poses",
+   "seconds": 0.2,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "select",
+   "seconds": 1774.2,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "train",
+   "seconds": 39.9,
+   "category": "training"
+  },
+  {
+   "stage": "calibrate",
+   "seconds": 5.8,
+   "category": "training"
+  },
+  {
+   "stage": "score",
+   "seconds": 10.3,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "timing",
+   "seconds": 27.9,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.2,
+  "build / structure / search": 1774.2,
+  "training": 45.699999999999996,
+  "scoring / report": 10.3,
+  "timed work (draw / traversal / decision)": 27.9
+ },
+ "seconds_total": 1858.3000000000002,
+ "flags": [
+  {
+   "kind": "path_share",
+   "key": "share_network_cap_holdout_seed1337",
+   "cause": "harness_bug",
+   "text": "`share_network_cap_holdout` = 1: this path was used for every view (100 %); check the rule that routes views to it",
+   "count": "2"
+  },
+  {
+   "kind": "count_vs_time",
+   "key": "counted_ratio_*table*",
+   "cause": "gate_baseline",
+   "text": "even the near-free table path is slower than the baseline in measured time: the walk itself loses, so the count-based gate and the timed reading disagree",
+   "count": "1"
+  }
+ ],
+ "cause_first_guess": [
+  "harness_bug",
+  "gate_baseline"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

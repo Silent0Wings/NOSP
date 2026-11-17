@@ -100,14 +100,16 @@ def metric_flags(km: Dict[str, Any], detail: str) -> List[Dict[str, str]]:
                       "text": f"{len(same)} metric(s) are identical across every seed (e.g. `{same[0]}`): the seed may "
                               "not reach the method (or the method has no randomness; then it is fine)"})
     # 4. a win before the decision cost that is gone after it. When even a near-free path (a baked table) loses,
-    #    the decision cost is not the reason: the walk itself is slower in measured time, so the count-based gate
-    #    and the timed reading disagree (gate / baseline question, not inference).
+    #    the decision cost is not the reason: the walk itself is slower in its TIME READING, which in the selection
+    #    ideas is counted cost x idea 55's per-structure price (not a measured walk), so the count-based gate and the
+    #    time reading disagree (gate / baseline question, not inference; audits of 141 / 144, 2026-11-17).
     table_loses = any(k.startswith("counted_ratio_") and re.search(r"table|baked", k) and v > 1.0
                       for k, v in nums.items())
     if table_loses:
         flags.append({"kind": "count_vs_time", "key": "counted_ratio_*table*", "cause": "gate_baseline",
-                      "text": "even the near-free table path is slower than the baseline in measured time: the walk "
-                              "itself loses, so the count-based gate and the timed reading disagree"})
+                      "text": "even the near-free table path is slower than the baseline in the time reading (in the "
+                              "selection ideas: counted cost x a per-structure price, not a measured walk): the walk "
+                              "itself loses, so the count-based gate and the time reading disagree"})
     for k, v in nums.items():
         if k.startswith("counted_ratio_") and v > 1.0 and not table_loses:
             base = k.replace("counted_ratio_", "")

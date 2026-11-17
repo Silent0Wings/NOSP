@@ -1,5 +1,6 @@
 {
-  "fingerprint": "456ff09db628013d",
+  "fingerprint": "088cc6d5e89b350d",
+  "config_fingerprint": "a5530a9000fd9773",
   "stages": {
     "source": {
       "outputs": {
@@ -2280,7 +2281,7 @@
           }
         },
         "idea100": {
-          "root": "playground/_output/100_occlusion_node_pruning/full",
+          "root": "playground/_output/136_occlusion_node_pruning_cap_usable/full",
           "labels": {
             "T100k_3": {
               "dir": "04_labels/T100k_3",
@@ -2369,6 +2370,23 @@
               "1337": {
                 "onnx": "05_train/T100k_3/seed1337/node_net_seed1337.onnx",
                 "tau": 0.0022661983966827393,
+                "train_seed": 1337,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 1337,
+                    "tau": 0.0022661983966827393,
+                    "val_loss": 0.24443626403808594,
+                    "validation_views": 50,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T100k_3/seed1337/attempt_seed1337/node_net_seed1337.onnx"
+                  }
+                ],
                 "first_loss": 0.8215774297714233,
                 "final_loss": 0.11659637093544006,
                 "val_loss": 0.24443626403808594,
@@ -2377,6 +2395,8 @@
                 "parameters": 838071,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.13685310677922888,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2384,6 +2404,23 @@
               "2024": {
                 "onnx": "05_train/T100k_3/seed2024/node_net_seed2024.onnx",
                 "tau": 0.002994328737258911,
+                "train_seed": 2024,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 2024,
+                    "tau": 0.002994328737258911,
+                    "val_loss": 0.23934249579906464,
+                    "validation_views": 58,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T100k_3/seed2024/attempt_seed2024/node_net_seed2024.onnx"
+                  }
+                ],
                 "first_loss": 0.8223687410354614,
                 "final_loss": 0.11533646285533905,
                 "val_loss": 0.23934249579906464,
@@ -2392,6 +2429,8 @@
                 "parameters": 838071,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.13685310677922888,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2399,6 +2438,23 @@
               "7": {
                 "onnx": "05_train/T100k_3/seed7/node_net_seed7.onnx",
                 "tau": 0.0001977682113647461,
+                "train_seed": 7,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 7,
+                    "tau": 0.0001977682113647461,
+                    "val_loss": 0.3191874623298645,
+                    "validation_views": 51,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T100k_3/seed7/attempt_seed7/node_net_seed7.onnx"
+                  }
+                ],
                 "first_loss": 0.8222339153289795,
                 "final_loss": 0.12195685505867004,
                 "val_loss": 0.3191874623298645,
@@ -2407,6 +2463,8 @@
                 "parameters": 838071,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.13685310677922888,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2415,15 +2473,73 @@
             "T100k_1": {
               "1337": {
                 "onnx": "05_train/T100k_1/seed1337/node_net_seed1337.onnx",
-                "tau": 2.592802047729492e-06,
-                "first_loss": 0.9275104403495789,
-                "final_loss": 0.13760802149772644,
-                "val_loss": 0.4964006245136261,
-                "best_step": 43,
-                "steps_run": 343,
+                "tau": 1.564621925354004e-05,
+                "train_seed": 1340,
+                "retries": 3,
+                "attempts": [
+                  {
+                    "train_seed": 1337,
+                    "tau": 2.592802047729492e-06,
+                    "val_loss": 0.4964006245136261,
+                    "validation_views": 50,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "held-out far cap views: the mask keeps or drops everything (share drawn 1)",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "the mask keeps or drops everything (share drawn 1)",
+                    "onnx": "05_train/T100k_1/seed1337/attempt_seed1337/node_net_seed1337.onnx"
+                  },
+                  {
+                    "train_seed": 1338,
+                    "tau": 7.539987564086914e-06,
+                    "val_loss": 0.38410627841949463,
+                    "validation_views": 60,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "held-out far cap views: the mask keeps or drops everything (share drawn 1)",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "the mask keeps or drops everything (share drawn 1)",
+                    "onnx": "05_train/T100k_1/seed1337/attempt_seed1338/node_net_seed1338.onnx"
+                  },
+                  {
+                    "train_seed": 1339,
+                    "tau": 4.0531158447265625e-06,
+                    "val_loss": 0.45729494094848633,
+                    "validation_views": 65,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "held-out far cap views: the mask keeps or drops everything (share drawn 1)",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "the mask keeps or drops everything (share drawn 1)",
+                    "onnx": "05_train/T100k_1/seed1337/attempt_seed1339/node_net_seed1339.onnx"
+                  },
+                  {
+                    "train_seed": 1340,
+                    "tau": 1.564621925354004e-05,
+                    "val_loss": 0.4625985324382782,
+                    "validation_views": 56,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T100k_1/seed1337/attempt_seed1340/node_net_seed1340.onnx"
+                  }
+                ],
+                "first_loss": 0.9278783798217773,
+                "final_loss": 0.1430467665195465,
+                "val_loss": 0.4625985324382782,
+                "best_step": 41,
+                "steps_run": 341,
                 "parameters": 885359,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.19951164613436764,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2431,6 +2547,23 @@
               "2024": {
                 "onnx": "05_train/T100k_1/seed2024/node_net_seed2024.onnx",
                 "tau": 2.104043960571289e-05,
+                "train_seed": 2024,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 2024,
+                    "tau": 2.104043960571289e-05,
+                    "val_loss": 0.5209609270095825,
+                    "validation_views": 58,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T100k_1/seed2024/attempt_seed2024/node_net_seed2024.onnx"
+                  }
+                ],
                 "first_loss": 0.9268020987510681,
                 "final_loss": 0.13697683811187744,
                 "val_loss": 0.5209609270095825,
@@ -2439,6 +2572,8 @@
                 "parameters": 885359,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.19951164613436764,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2446,6 +2581,23 @@
               "7": {
                 "onnx": "05_train/T100k_1/seed7/node_net_seed7.onnx",
                 "tau": 9.804964065551758e-05,
+                "train_seed": 7,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 7,
+                    "tau": 9.804964065551758e-05,
+                    "val_loss": 0.4173325300216675,
+                    "validation_views": 51,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T100k_1/seed7/attempt_seed7/node_net_seed7.onnx"
+                  }
+                ],
                 "first_loss": 0.928534746170044,
                 "final_loss": 0.13780833780765533,
                 "val_loss": 0.4173325300216675,
@@ -2454,6 +2606,8 @@
                 "parameters": 885359,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.19951164613436764,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2463,6 +2617,23 @@
               "1337": {
                 "onnx": "05_train/T100k_2/seed1337/node_net_seed1337.onnx",
                 "tau": 0.008554279804229736,
+                "train_seed": 1337,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 1337,
+                    "tau": 0.008554279804229736,
+                    "val_loss": 0.35219117999076843,
+                    "validation_views": 50,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T100k_2/seed1337/attempt_seed1337/node_net_seed1337.onnx"
+                  }
+                ],
                 "first_loss": 0.910686731338501,
                 "final_loss": 0.19994527101516724,
                 "val_loss": 0.35219117999076843,
@@ -2471,6 +2642,8 @@
                 "parameters": 1110491,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.3641741384081023,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2478,6 +2651,23 @@
               "2024": {
                 "onnx": "05_train/T100k_2/seed2024/node_net_seed2024.onnx",
                 "tau": 0.006426632404327393,
+                "train_seed": 2024,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 2024,
+                    "tau": 0.006426632404327393,
+                    "val_loss": 0.3329358696937561,
+                    "validation_views": 58,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T100k_2/seed2024/attempt_seed2024/node_net_seed2024.onnx"
+                  }
+                ],
                 "first_loss": 0.914262592792511,
                 "final_loss": 0.1949535608291626,
                 "val_loss": 0.3329358696937561,
@@ -2486,6 +2676,8 @@
                 "parameters": 1110491,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.3641741384081023,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2493,6 +2685,23 @@
               "7": {
                 "onnx": "05_train/T100k_2/seed7/node_net_seed7.onnx",
                 "tau": 0.00393223762512207,
+                "train_seed": 7,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 7,
+                    "tau": 0.00393223762512207,
+                    "val_loss": 0.35777243971824646,
+                    "validation_views": 51,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T100k_2/seed7/attempt_seed7/node_net_seed7.onnx"
+                  }
+                ],
                 "first_loss": 0.9110432267189026,
                 "final_loss": 0.1988087296485901,
                 "val_loss": 0.35777243971824646,
@@ -2501,6 +2710,8 @@
                 "parameters": 1110491,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.3641741384081023,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2510,6 +2721,23 @@
               "1337": {
                 "onnx": "05_train/T250k_3/seed1337/node_net_seed1337.onnx",
                 "tau": 0.0030353665351867676,
+                "train_seed": 1337,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 1337,
+                    "tau": 0.0030353665351867676,
+                    "val_loss": 0.572270393371582,
+                    "validation_views": 50,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T250k_3/seed1337/attempt_seed1337/node_net_seed1337.onnx"
+                  }
+                ],
                 "first_loss": 1.037530541419983,
                 "final_loss": 0.32180318236351013,
                 "val_loss": 0.572270393371582,
@@ -2518,6 +2746,8 @@
                 "parameters": 1765841,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.22649635960160863,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2525,6 +2755,23 @@
               "2024": {
                 "onnx": "05_train/T250k_3/seed2024/node_net_seed2024.onnx",
                 "tau": 0.004088640213012695,
+                "train_seed": 2024,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 2024,
+                    "tau": 0.004088640213012695,
+                    "val_loss": 0.5557355284690857,
+                    "validation_views": 58,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T250k_3/seed2024/attempt_seed2024/node_net_seed2024.onnx"
+                  }
+                ],
                 "first_loss": 1.0372475385665894,
                 "final_loss": 0.3228495419025421,
                 "val_loss": 0.5557355284690857,
@@ -2533,6 +2780,8 @@
                 "parameters": 1765841,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.22649635960160863,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2540,6 +2789,23 @@
               "7": {
                 "onnx": "05_train/T250k_3/seed7/node_net_seed7.onnx",
                 "tau": 0.002373993396759033,
+                "train_seed": 7,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 7,
+                    "tau": 0.002373993396759033,
+                    "val_loss": 0.567811131477356,
+                    "validation_views": 51,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T250k_3/seed7/attempt_seed7/node_net_seed7.onnx"
+                  }
+                ],
                 "first_loss": 1.0374400615692139,
                 "final_loss": 0.31739452481269836,
                 "val_loss": 0.567811131477356,
@@ -2548,6 +2814,8 @@
                 "parameters": 1765841,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.22649635960160863,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2557,6 +2825,23 @@
               "1337": {
                 "onnx": "05_train/T250k_2/seed1337/node_net_seed1337.onnx",
                 "tau": 0.005285471677780151,
+                "train_seed": 1337,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 1337,
+                    "tau": 0.005285471677780151,
+                    "val_loss": 0.528079092502594,
+                    "validation_views": 50,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T250k_2/seed1337/attempt_seed1337/node_net_seed1337.onnx"
+                  }
+                ],
                 "first_loss": 0.9880417585372925,
                 "final_loss": 0.2872850298881531,
                 "val_loss": 0.528079092502594,
@@ -2565,6 +2850,8 @@
                 "parameters": 1820839,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.2216031633708252,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2572,6 +2859,23 @@
               "2024": {
                 "onnx": "05_train/T250k_2/seed2024/node_net_seed2024.onnx",
                 "tau": 0.0023972392082214355,
+                "train_seed": 2024,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 2024,
+                    "tau": 0.0023972392082214355,
+                    "val_loss": 0.5275874733924866,
+                    "validation_views": 58,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T250k_2/seed2024/attempt_seed2024/node_net_seed2024.onnx"
+                  }
+                ],
                 "first_loss": 0.9905959367752075,
                 "final_loss": 0.2876588702201843,
                 "val_loss": 0.5275874733924866,
@@ -2580,6 +2884,8 @@
                 "parameters": 1820839,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.2216031633708252,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2587,6 +2893,23 @@
               "7": {
                 "onnx": "05_train/T250k_2/seed7/node_net_seed7.onnx",
                 "tau": 0.00735887885093689,
+                "train_seed": 7,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 7,
+                    "tau": 0.00735887885093689,
+                    "val_loss": 0.5389224290847778,
+                    "validation_views": 51,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T250k_2/seed7/attempt_seed7/node_net_seed7.onnx"
+                  }
+                ],
                 "first_loss": 0.9893578290939331,
                 "final_loss": 0.29435768723487854,
                 "val_loss": 0.5389224290847778,
@@ -2595,6 +2918,8 @@
                 "parameters": 1820839,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.2216031633708252,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2604,6 +2929,23 @@
               "1337": {
                 "onnx": "05_train/T250k_1/seed1337/node_net_seed1337.onnx",
                 "tau": 0.007939070463180542,
+                "train_seed": 1337,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 1337,
+                    "tau": 0.007939070463180542,
+                    "val_loss": 0.4895225763320923,
+                    "validation_views": 50,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T250k_1/seed1337/attempt_seed1337/node_net_seed1337.onnx"
+                  }
+                ],
                 "first_loss": 0.9425934553146362,
                 "final_loss": 0.2287396341562271,
                 "val_loss": 0.4895225763320923,
@@ -2612,6 +2954,8 @@
                 "parameters": 1836773,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.2814098184152225,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2619,6 +2963,23 @@
               "2024": {
                 "onnx": "05_train/T250k_1/seed2024/node_net_seed2024.onnx",
                 "tau": 0.008501827716827393,
+                "train_seed": 2024,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 2024,
+                    "tau": 0.008501827716827393,
+                    "val_loss": 0.481937050819397,
+                    "validation_views": 58,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T250k_1/seed2024/attempt_seed2024/node_net_seed2024.onnx"
+                  }
+                ],
                 "first_loss": 0.9445522427558899,
                 "final_loss": 0.227827787399292,
                 "val_loss": 0.481937050819397,
@@ -2627,6 +2988,8 @@
                 "parameters": 1836773,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.2814098184152225,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2634,6 +2997,23 @@
               "7": {
                 "onnx": "05_train/T250k_1/seed7/node_net_seed7.onnx",
                 "tau": 0.005791991949081421,
+                "train_seed": 7,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 7,
+                    "tau": 0.005791991949081421,
+                    "val_loss": 0.44771143794059753,
+                    "validation_views": 51,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T250k_1/seed7/attempt_seed7/node_net_seed7.onnx"
+                  }
+                ],
                 "first_loss": 0.9437946677207947,
                 "final_loss": 0.22942130267620087,
                 "val_loss": 0.44771143794059753,
@@ -2642,6 +3022,8 @@
                 "parameters": 1836773,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.2814098184152225,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2651,6 +3033,23 @@
               "1337": {
                 "onnx": "05_train/T500k_3/seed1337/node_net_seed1337.onnx",
                 "tau": 0.007510483264923096,
+                "train_seed": 1337,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 1337,
+                    "tau": 0.007510483264923096,
+                    "val_loss": 0.4180912971496582,
+                    "validation_views": 50,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T500k_3/seed1337/attempt_seed1337/node_net_seed1337.onnx"
+                  }
+                ],
                 "first_loss": 0.938877522945404,
                 "final_loss": 0.24997267127037048,
                 "val_loss": 0.4180912971496582,
@@ -2659,6 +3058,8 @@
                 "parameters": 3375175,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.16471598548257987,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2666,6 +3067,23 @@
               "2024": {
                 "onnx": "05_train/T500k_3/seed2024/node_net_seed2024.onnx",
                 "tau": 0.0045472681522369385,
+                "train_seed": 2024,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 2024,
+                    "tau": 0.0045472681522369385,
+                    "val_loss": 0.43707549571990967,
+                    "validation_views": 58,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T500k_3/seed2024/attempt_seed2024/node_net_seed2024.onnx"
+                  }
+                ],
                 "first_loss": 0.9379627108573914,
                 "final_loss": 0.24544167518615723,
                 "val_loss": 0.43707549571990967,
@@ -2674,6 +3092,8 @@
                 "parameters": 3375175,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.16471598548257987,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2681,6 +3101,23 @@
               "7": {
                 "onnx": "05_train/T500k_3/seed7/node_net_seed7.onnx",
                 "tau": 0.007127612829208374,
+                "train_seed": 7,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 7,
+                    "tau": 0.007127612829208374,
+                    "val_loss": 0.4170764088630676,
+                    "validation_views": 51,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T500k_3/seed7/attempt_seed7/node_net_seed7.onnx"
+                  }
+                ],
                 "first_loss": 0.9390649199485779,
                 "final_loss": 0.2485157549381256,
                 "val_loss": 0.4170764088630676,
@@ -2689,6 +3126,8 @@
                 "parameters": 3375175,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.16471598548257987,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2698,6 +3137,23 @@
               "1337": {
                 "onnx": "05_train/T500k_1/seed1337/node_net_seed1337.onnx",
                 "tau": 0.0020250678062438965,
+                "train_seed": 1337,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 1337,
+                    "tau": 0.0020250678062438965,
+                    "val_loss": 0.5393190979957581,
+                    "validation_views": 50,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T500k_1/seed1337/attempt_seed1337/node_net_seed1337.onnx"
+                  }
+                ],
                 "first_loss": 0.9737743735313416,
                 "final_loss": 0.24462011456489563,
                 "val_loss": 0.5393190979957581,
@@ -2706,6 +3162,8 @@
                 "parameters": 3380315,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.1641673197441488,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2713,6 +3171,23 @@
               "2024": {
                 "onnx": "05_train/T500k_1/seed2024/node_net_seed2024.onnx",
                 "tau": 0.0021860897541046143,
+                "train_seed": 2024,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 2024,
+                    "tau": 0.0021860897541046143,
+                    "val_loss": 0.5412880182266235,
+                    "validation_views": 58,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T500k_1/seed2024/attempt_seed2024/node_net_seed2024.onnx"
+                  }
+                ],
                 "first_loss": 0.9746130704879761,
                 "final_loss": 0.23824499547481537,
                 "val_loss": 0.5412880182266235,
@@ -2721,6 +3196,8 @@
                 "parameters": 3380315,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.1641673197441488,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2728,6 +3205,23 @@
               "7": {
                 "onnx": "05_train/T500k_1/seed7/node_net_seed7.onnx",
                 "tau": 0.0026874840259552,
+                "train_seed": 7,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 7,
+                    "tau": 0.0026874840259552,
+                    "val_loss": 0.4884817600250244,
+                    "validation_views": 51,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T500k_1/seed7/attempt_seed7/node_net_seed7.onnx"
+                  }
+                ],
                 "first_loss": 0.9757005572319031,
                 "final_loss": 0.23828348517417908,
                 "val_loss": 0.4884817600250244,
@@ -2736,6 +3230,8 @@
                 "parameters": 3380315,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.1641673197441488,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2745,6 +3241,23 @@
               "1337": {
                 "onnx": "05_train/T500k_2/seed1337/node_net_seed1337.onnx",
                 "tau": 0.002525806427001953,
+                "train_seed": 1337,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 1337,
+                    "tau": 0.002525806427001953,
+                    "val_loss": 0.612091600894928,
+                    "validation_views": 50,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T500k_2/seed1337/attempt_seed1337/node_net_seed1337.onnx"
+                  }
+                ],
                 "first_loss": 1.020880937576294,
                 "final_loss": 0.3117128610610962,
                 "val_loss": 0.612091600894928,
@@ -2753,6 +3266,8 @@
                 "parameters": 3673809,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.1891930213327982,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2760,6 +3275,23 @@
               "2024": {
                 "onnx": "05_train/T500k_2/seed2024/node_net_seed2024.onnx",
                 "tau": 0.004179716110229492,
+                "train_seed": 2024,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 2024,
+                    "tau": 0.004179716110229492,
+                    "val_loss": 0.579275906085968,
+                    "validation_views": 58,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T500k_2/seed2024/attempt_seed2024/node_net_seed2024.onnx"
+                  }
+                ],
                 "first_loss": 1.02195405960083,
                 "final_loss": 0.31189990043640137,
                 "val_loss": 0.579275906085968,
@@ -2768,6 +3300,8 @@
                 "parameters": 3673809,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.1891930213327982,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2775,6 +3309,23 @@
               "7": {
                 "onnx": "05_train/T500k_2/seed7/node_net_seed7.onnx",
                 "tau": 0.003323197364807129,
+                "train_seed": 7,
+                "retries": 0,
+                "attempts": [
+                  {
+                    "train_seed": 7,
+                    "tau": 0.003323197364807129,
+                    "val_loss": 0.5697526931762695,
+                    "validation_views": 51,
+                    "far_training_views": 612,
+                    "cap_views": 108,
+                    "degenerate": "",
+                    "degenerate_validation": "",
+                    "degenerate_far_training": "",
+                    "degenerate_cap": "",
+                    "onnx": "05_train/T500k_2/seed7/attempt_seed7/node_net_seed7.onnx"
+                  }
+                ],
                 "first_loss": 1.0217196941375732,
                 "final_loss": 0.30842292308807373,
                 "val_loss": 0.5697526931762695,
@@ -2783,6 +3334,8 @@
                 "parameters": 3673809,
                 "fit_rows": 1102,
                 "held_rows": 122,
+                "far_training_views": 612,
+                "cap_views": 108,
                 "visible_share_of_nodes": 0.1891930213327982,
                 "threads": 8,
                 "torch_version": "2.8.0+cpu"
@@ -2793,9 +3346,11 @@
       },
       "seconds": 0.2,
       "metrics": {},
-      "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-      "finished_utc": "2026-11-15T16:09:06+00:00",
-      "binaries": []
+      "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+      "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+      "finished_utc": "2026-11-17T04:54:07+00:00",
+      "binaries": [],
+      "paused_s": 0.0
     },
     "run103": {
       "outputs": {
@@ -2908,9 +3463,11 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-      "finished_utc": "2026-11-15T16:09:06+00:00",
-      "binaries": []
+      "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+      "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+      "finished_utc": "2026-11-17T04:54:07+00:00",
+      "binaries": [],
+      "paused_s": 0.0
     },
     "tool": {
       "outputs": {
@@ -2919,15 +3476,17 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-      "finished_utc": "2026-11-15T16:09:06+00:00",
+      "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+      "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+      "finished_utc": "2026-11-17T04:54:07+00:00",
       "binaries": [
         {
           "path": "build-variants/x115/bin/nosp_x115_gameplay_ray_skip.exe",
           "sha256": "6770681dea2c3bf37baa8f46db494ed1543e642dc574ef345692c2585cfdfaab",
           "stage": "tool"
         }
-      ]
+      ],
+      "paused_s": 0.0
     },
     "targets": {
       "outputs": {
@@ -2981,9 +3540,11 @@
       },
       "seconds": 0.2,
       "metrics": {},
-      "code_sha256": "18551b7389b7e856dcb7b97404b695a9f08c63a51f237cfc8f97596348dd20da",
-      "finished_utc": "2026-11-15T16:09:07+00:00",
-      "binaries": []
+      "code_sha256": "22aa0e5715c2f414563cd8877516b7dd5601efb496688bccbc41bf730e5bb43e",
+      "resume_sha256": "4fa9acd7131c4094c713a3862fee35d7ffeec3069761d23fb46fff230067e2fd",
+      "finished_utc": "2026-11-17T04:54:07+00:00",
+      "binaries": [],
+      "paused_s": 0.0
     }
   }
 }

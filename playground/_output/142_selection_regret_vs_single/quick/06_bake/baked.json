@@ -1,0 +1,90 @@
+{
+  "cells_per_side": 8,
+  "bands": 6,
+  "units": {
+    "interleaved": {
+      "1337": {
+        "views": 36,
+        "pooled_cost": 3344.250037630399,
+        "pooled_best_single": 3408.0777909358344,
+        "pooled_oracle": 3230.5833618773354,
+        "pooled_global_best": 3408.0777909358344,
+        "ratio_vs_global_best": 0.9812716266409199,
+        "ratio_vs_best_single": 0.9812716266409199,
+        "oracle_vs_best_single": 0.9479194901212157,
+        "oracle_vs_global_best": 0.9479194901212157,
+        "best_single_vs_global_best": 1.0,
+        "unmeasured_choices": 0,
+        "picked_away_from_single": 0.3333333333333333,
+        "keys": 2304,
+        "keys_with_answer": 2304,
+        "share_table": 1.0,
+        "share_best_single": 0.0,
+        "table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\142_selection_regret_vs_single\\quick\\06_bake\\interleaved_seed1337.table",
+        "bytes": 9248
+      },
+      "7": {
+        "views": 36,
+        "pooled_cost": 3344.250037630399,
+        "pooled_best_single": 3408.0777909358344,
+        "pooled_oracle": 3230.5833618773354,
+        "pooled_global_best": 3408.0777909358344,
+        "ratio_vs_global_best": 0.9812716266409199,
+        "ratio_vs_best_single": 0.9812716266409199,
+        "oracle_vs_best_single": 0.9479194901212157,
+        "oracle_vs_global_best": 0.9479194901212157,
+        "best_single_vs_global_best": 1.0,
+        "unmeasured_choices": 0,
+        "picked_away_from_single": 0.3333333333333333,
+        "keys": 2304,
+        "keys_with_answer": 2304,
+        "share_table": 1.0,
+        "share_best_single": 0.0,
+        "table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\142_selection_regret_vs_single\\quick\\06_bake\\interleaved_seed7.table",
+        "bytes": 9248
+      }
+    },
+    "cap_holdout": {
+      "1337": {
+        "views": 18,
+        "pooled_cost": 3258.7778136465286,
+        "pooled_best_single": 3091.5333450900184,
+        "pooled_oracle": 3088.1111230187944,
+        "pooled_global_best": 3091.5333450900184,
+        "ratio_vs_global_best": 1.0540975787377898,
+        "ratio_vs_best_single": 1.0540975787377898,
+        "oracle_vs_best_single": 0.9988930340742858,
+        "oracle_vs_global_best": 0.9988930340742858,
+        "best_single_vs_global_best": 1.0,
+        "unmeasured_choices": 0,
+        "picked_away_from_single": 0.16666666666666666,
+        "keys": 2304,
+        "keys_with_answer": 2304,
+        "share_table": 1.0,
+        "share_best_single": 0.0,
+        "table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\142_selection_regret_vs_single\\quick\\06_bake\\cap_holdout_seed1337.table",
+        "bytes": 9248
+      },
+      "7": {
+        "views": 18,
+        "pooled_cost": 3258.7778136465286,
+        "pooled_best_single": 3091.5333450900184,
+        "pooled_oracle": 3088.1111230187944,
+        "pooled_global_best": 3091.5333450900184,
+        "ratio_vs_global_best": 1.0540975787377898,
+        "ratio_vs_best_single": 1.0540975787377898,
+        "oracle_vs_best_single": 0.9988930340742858,
+        "oracle_vs_global_best": 0.9988930340742858,
+        "best_single_vs_global_best": 1.0,
+        "unmeasured_choices": 0,
+        "picked_away_from_single": 0.16666666666666666,
+        "keys": 2304,
+        "keys_with_answer": 2304,
+        "share_table": 1.0,
+        "share_best_single": 0.0,
+        "table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\142_selection_regret_vs_single\\quick\\06_bake\\cap_holdout_seed7.table",
+        "bytes": 9248
+      }
+    }
+  }
+}

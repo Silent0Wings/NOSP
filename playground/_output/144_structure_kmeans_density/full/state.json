@@ -1,0 +1,216 @@
+{
+  "fingerprint": "62b108cfed3694ad",
+  "config_fingerprint": "6b5c7bc93389fcd1",
+  "stages": {
+    "inputs": {
+      "outputs": {
+        "inputs": {
+          "bunny": {
+            "poses": "b68067a0a860701896d93b1459ba5bb42f716514906b3e24ed4f601eea80a2ab",
+            "sidecar": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+            "dataset": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c"
+          },
+          "dragon_res4": {
+            "poses": "679227a97c44fa138e7a34a51a7bc1753b37100dd73d92d29288bb45cad3e3ae",
+            "sidecar": "f9bd5a42fc189b68341d769242c8934a2c12d675668208284b57572e7c631f15",
+            "dataset": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26"
+          },
+          "dragon_res3": {
+            "poses": "3fa5839a4c2d8d9aaaf49884bb0b931945cf2124a6bb0014351511651894ca25",
+            "sidecar": "5cbe717f7ad2962ef5b6dc3634b4a15d387f421dcb3f4ae13de54a512ad9e607",
+            "dataset": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90"
+          }
+        }
+      },
+      "seconds": 0.3,
+      "metrics": {
+        "eye_gap_bunny": 4.993896407512466e-09,
+        "eye_gap_dragon_res4": 4.9984740790876e-09,
+        "eye_gap_dragon_res3": 4.999389568993706e-09,
+        "views_per_mesh": 6000
+      },
+      "code_sha256": "77b88e09c2ae674216629d1bdebb58a4981afcfa46447984fb783ed7a309f883",
+      "resume_sha256": "e4b22449ccb1aa759f4293ec9651a2416b2e64ecf017e93846237645ceac27b0",
+      "finished_utc": "2026-11-17T07:18:15+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "headroom": {
+      "outputs": {
+        "headroom": "02_headroom/headroom.json"
+      },
+      "seconds": 0.3,
+      "metrics": {
+        "ceiling_vs_single_train_bunny_interleaved": 0.941765,
+        "ceiling_vs_single_heldout_bunny_interleaved": 0.941647,
+        "ceiling_vs_single_train_bunny_cap_holdout": 0.947119,
+        "ceiling_vs_single_heldout_bunny_cap_holdout": 0.857996,
+        "ceiling_vs_single_train_dragon_res4_interleaved": 0.967619,
+        "ceiling_vs_single_heldout_dragon_res4_interleaved": 0.967082,
+        "ceiling_vs_single_train_dragon_res4_cap_holdout": 0.962671,
+        "ceiling_vs_single_heldout_dragon_res4_cap_holdout": 0.998985,
+        "ceiling_vs_single_train_dragon_res3_interleaved": 0.993439,
+        "ceiling_vs_single_heldout_dragon_res3_interleaved": 0.993112,
+        "ceiling_vs_single_train_dragon_res3_cap_holdout": 0.99237,
+        "ceiling_vs_single_heldout_dragon_res3_cap_holdout": 0.999934
+      },
+      "code_sha256": "77b88e09c2ae674216629d1bdebb58a4981afcfa46447984fb783ed7a309f883",
+      "resume_sha256": "e4b22449ccb1aa759f4293ec9651a2416b2e64ecf017e93846237645ceac27b0",
+      "finished_utc": "2026-11-17T07:18:16+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "density": {
+      "outputs": {
+        "density": "03_density/density.json"
+      },
+      "seconds": 9.7,
+      "metrics": {
+        "views_per_cluster_mean_k64_bunny_interleaved_seed1": 75.0,
+        "k_bunny_interleaved_seed1": 64.0,
+        "views_per_cluster_mean_k64_bunny_interleaved_seed2": 75.0,
+        "k_bunny_interleaved_seed2": 64.0,
+        "views_per_cluster_mean_k64_bunny_interleaved_seed3": 75.0,
+        "k_bunny_interleaved_seed3": 64.0,
+        "views_per_cluster_mean_k64_bunny_cap_holdout_seed1": 79.69,
+        "k_bunny_cap_holdout_seed1": 64.0,
+        "views_per_cluster_mean_k64_bunny_cap_holdout_seed2": 79.69,
+        "k_bunny_cap_holdout_seed2": 64.0,
+        "views_per_cluster_mean_k64_bunny_cap_holdout_seed3": 79.69,
+        "k_bunny_cap_holdout_seed3": 64.0,
+        "views_per_cluster_mean_k64_dragon_res4_interleaved_seed1": 75.0,
+        "k_dragon_res4_interleaved_seed1": 64.0,
+        "views_per_cluster_mean_k64_dragon_res4_interleaved_seed2": 75.0,
+        "k_dragon_res4_interleaved_seed2": 64.0,
+        "views_per_cluster_mean_k64_dragon_res4_interleaved_seed3": 75.0,
+        "k_dragon_res4_interleaved_seed3": 64.0,
+        "views_per_cluster_mean_k64_dragon_res4_cap_holdout_seed1": 79.69,
+        "k_dragon_res4_cap_holdout_seed1": 64.0,
+        "views_per_cluster_mean_k64_dragon_res4_cap_holdout_seed2": 79.69,
+        "k_dragon_res4_cap_holdout_seed2": 64.0,
+        "views_per_cluster_mean_k64_dragon_res4_cap_holdout_seed3": 79.69,
+        "k_dragon_res4_cap_holdout_seed3": 64.0,
+        "views_per_cluster_mean_k64_dragon_res3_interleaved_seed1": 75.0,
+        "k_dragon_res3_interleaved_seed1": 64.0,
+        "views_per_cluster_mean_k64_dragon_res3_interleaved_seed2": 75.0,
+        "k_dragon_res3_interleaved_seed2": 64.0,
+        "views_per_cluster_mean_k64_dragon_res3_interleaved_seed3": 75.0,
+        "k_dragon_res3_interleaved_seed3": 64.0,
+        "views_per_cluster_mean_k64_dragon_res3_cap_holdout_seed1": 79.69,
+        "k_dragon_res3_cap_holdout_seed1": 64.0,
+        "views_per_cluster_mean_k64_dragon_res3_cap_holdout_seed2": 79.69,
+        "k_dragon_res3_cap_holdout_seed2": 64.0,
+        "views_per_cluster_mean_k64_dragon_res3_cap_holdout_seed3": 79.69,
+        "k_dragon_res3_cap_holdout_seed3": 64.0
+      },
+      "code_sha256": "77b88e09c2ae674216629d1bdebb58a4981afcfa46447984fb783ed7a309f883",
+      "resume_sha256": "e4b22449ccb1aa759f4293ec9651a2416b2e64ecf017e93846237645ceac27b0",
+      "finished_utc": "2026-11-17T07:18:27+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "scores": "04_score/scores.json",
+        "score_dir": "04_score"
+      },
+      "seconds": 10.7,
+      "metrics": {
+        "table_vs_single_bunny_interleaved_seed1": 0.95428,
+        "share_cluster_bunny_interleaved_seed1": 0.9733,
+        "table_vs_single_bunny_interleaved_seed2": 0.953878,
+        "share_cluster_bunny_interleaved_seed2": 0.98,
+        "table_vs_single_bunny_interleaved_seed3": 0.957307,
+        "share_cluster_bunny_interleaved_seed3": 0.9517,
+        "table_vs_single_worst_bunny_interleaved": 0.957307,
+        "table_vs_single_bunny_cap_holdout_seed1": 0.969502,
+        "share_cluster_bunny_cap_holdout_seed1": 0.2211,
+        "table_vs_single_bunny_cap_holdout_seed2": 0.977306,
+        "share_cluster_bunny_cap_holdout_seed2": 0.2033,
+        "table_vs_single_bunny_cap_holdout_seed3": 0.963311,
+        "share_cluster_bunny_cap_holdout_seed3": 0.2767,
+        "table_vs_single_worst_bunny_cap_holdout": 0.977306,
+        "table_vs_single_dragon_res4_interleaved_seed1": 0.976571,
+        "share_cluster_dragon_res4_interleaved_seed1": 0.9642,
+        "table_vs_single_dragon_res4_interleaved_seed2": 0.975943,
+        "share_cluster_dragon_res4_interleaved_seed2": 0.98,
+        "table_vs_single_dragon_res4_interleaved_seed3": 0.976795,
+        "share_cluster_dragon_res4_interleaved_seed3": 0.9517,
+        "table_vs_single_worst_dragon_res4_interleaved": 0.976795,
+        "table_vs_single_dragon_res4_cap_holdout_seed1": 1.004497,
+        "share_cluster_dragon_res4_cap_holdout_seed1": 0.2211,
+        "table_vs_single_dragon_res4_cap_holdout_seed2": 1.005649,
+        "share_cluster_dragon_res4_cap_holdout_seed2": 0.2033,
+        "table_vs_single_dragon_res4_cap_holdout_seed3": 1.003655,
+        "share_cluster_dragon_res4_cap_holdout_seed3": 0.2767,
+        "table_vs_single_worst_dragon_res4_cap_holdout": 1.005649,
+        "table_vs_single_dragon_res3_interleaved_seed1": 0.999145,
+        "share_cluster_dragon_res3_interleaved_seed1": 0.9692,
+        "table_vs_single_dragon_res3_interleaved_seed2": 0.999175,
+        "share_cluster_dragon_res3_interleaved_seed2": 0.98,
+        "table_vs_single_dragon_res3_interleaved_seed3": 0.999503,
+        "share_cluster_dragon_res3_interleaved_seed3": 0.9517,
+        "table_vs_single_worst_dragon_res3_interleaved": 0.999503,
+        "table_vs_single_dragon_res3_cap_holdout_seed1": 1.0,
+        "share_cluster_dragon_res3_cap_holdout_seed1": 0.2211,
+        "table_vs_single_dragon_res3_cap_holdout_seed2": 1.0,
+        "share_cluster_dragon_res3_cap_holdout_seed2": 0.2033,
+        "table_vs_single_dragon_res3_cap_holdout_seed3": 1.0,
+        "share_cluster_dragon_res3_cap_holdout_seed3": 0.2767,
+        "table_vs_single_worst_dragon_res3_cap_holdout": 1.0
+      },
+      "code_sha256": "77b88e09c2ae674216629d1bdebb58a4981afcfa46447984fb783ed7a309f883",
+      "resume_sha256": "e4b22449ccb1aa759f4293ec9651a2416b2e64ecf017e93846237645ceac27b0",
+      "finished_utc": "2026-11-17T07:18:39+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "timing": {
+      "outputs": {
+        "timing": "05_timing/timing.json"
+      },
+      "seconds": 0.8,
+      "metrics": {
+        "counted_ratio_table_bunny_interleaved": 1.155308,
+        "lookup_ns_bunny_interleaved": 22.46,
+        "counted_ratio_table_bunny_cap_holdout": 0.918824,
+        "lookup_ns_bunny_cap_holdout": 22.56,
+        "lookup_ns_dragon_res4_interleaved": 22.25,
+        "lookup_ns_dragon_res4_cap_holdout": 22.56,
+        "lookup_ns_dragon_res3_interleaved": 22.38,
+        "lookup_ns_dragon_res3_cap_holdout": 22.44
+      },
+      "code_sha256": "77b88e09c2ae674216629d1bdebb58a4981afcfa46447984fb783ed7a309f883",
+      "resume_sha256": "e4b22449ccb1aa759f4293ec9651a2416b2e64ecf017e93846237645ceac27b0",
+      "finished_utc": "2026-11-17T07:18:40+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x141/bin/nosp_x141_decision_timing.exe",
+          "sha256": "fdda5dd985575fe3f6c96dca0c991e9084f8ca08480ba530085e70fa4cc9fc5c",
+          "stage": "timing"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 1,
+          "total": 3,
+          "report": "06_summary/gate_summary.md",
+          "detail": "every mesh must satisfy seen_ok >= 1 and seen_ci_ok >= 1 and unseen_ok >= 1: 1/3 pass; gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16); idea 71's original gate is printed beside it as a reported reading and decides nothing"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "original_gate_would_pass": 1.0
+      },
+      "code_sha256": "77b88e09c2ae674216629d1bdebb58a4981afcfa46447984fb783ed7a309f883",
+      "resume_sha256": "e4b22449ccb1aa759f4293ec9651a2416b2e64ecf017e93846237645ceac27b0",
+      "finished_utc": "2026-11-17T07:18:41+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}
