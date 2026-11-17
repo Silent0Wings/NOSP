@@ -25,7 +25,7 @@ set NOSP_ARGS=%NOSP_ARGS% %1
 shift
 goto :collect
 :run
-"%NOSP_PY%" "%NOSP_ROOT%\tools\bench\run_measured.py" %NOSP_ENFORCE% --playground "%NOSP_IDEA%" %NOSP_ARGS%
+"%NOSP_PY%" "%NOSP_ROOT%\tools\bench\run_measured.py" %NOSP_ENFORCE% %NOSP_MEASURED_ARGS% --playground "%NOSP_IDEA%" %NOSP_ARGS%
 exit /b %errorlevel%
 
 :usage
