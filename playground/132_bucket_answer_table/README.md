@@ -4,7 +4,7 @@
 
 **Abstract:** Direction x distance-band buckets each store one answer chosen on training views from the network of ideas 56, 100 or 106; at frame time a constant-time lookup serves it. Gated on the task metric within 0.5 % of the every-frame network, with the lookup at most 10 % of the inference time.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **ERROR** (full run 2026-11-17).
 
 **Integrity check (2026-11-09):** not checked
 

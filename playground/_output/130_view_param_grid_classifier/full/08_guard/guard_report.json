@@ -1,0 +1,18 @@
+{
+  "grid_classifier": {
+    "val_views": 600,
+    "distinct_classes": 7,
+    "top1": 0.6866666666666666,
+    "most_common_class": 3,
+    "most_common_top1": 0.44333333333333336,
+    "problems": []
+  },
+  "grid_21x25": {
+    "val_views": 600,
+    "distinct_classes": 52,
+    "top1": 0.35333333333333333,
+    "most_common_class": 87,
+    "most_common_top1": 0.08333333333333333,
+    "problems": []
+  }
+}

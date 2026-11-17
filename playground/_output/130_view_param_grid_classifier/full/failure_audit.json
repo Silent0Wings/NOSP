@@ -1,0 +1,100 @@
+{
+ "idea": "130_view_param_grid_classifier",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": 0,
+ "total": 1,
+ "detail": "every run must satisfy nosp_vs_aa_ratio <= 1 and nosp_vs_pca_ratio <= 1 and inference_latency_us < 100: 0/1 pass; PROPOSED 2026-11-15: idea 16's gate, unchanged (plan section 2); the owner confirms before any run; FAIL; the grid_classifier beats the ablation on the same views (1.0019 vs 1.0091); guard notes (reported only): none; nosp_vs_aa=1.0019, nosp_vs_pca=0.9718, latency_us=2.37 (native avx2:1, 1 thread(s), none (native C++), fp32, p50/p95/p99 2.4/2.7/2.9 us; Python ORT mean 36.40795 us, reported); trained on cuda (NVIDIA GeForce RTX 3080 Laptop GPU), torch 2.8.0+cu126 (CUDA 12.6), fp32 (TF32 off); view smoothness is a training term (lambda_smooth=0.2), reported, not gated",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "dataset",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "pca_dataset",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "split",
+   "seconds": 0.1,
+   "category": "other"
+  },
+  {
+   "stage": "geometry_features",
+   "seconds": 1.8,
+   "category": "other"
+  },
+  {
+   "stage": "train_grid",
+   "seconds": 60.2,
+   "category": "training"
+  },
+  {
+   "stage": "export_onnx",
+   "seconds": 0.3,
+   "category": "other"
+  },
+  {
+   "stage": "guard",
+   "seconds": 0.1,
+   "category": "other"
+  },
+  {
+   "stage": "latency",
+   "seconds": 0.6,
+   "category": "other"
+  },
+  {
+   "stage": "predict",
+   "seconds": 0.1,
+   "category": "inference (untimed)"
+  },
+  {
+   "stage": "eval",
+   "seconds": 12.3,
+   "category": "other"
+  },
+  {
+   "stage": "eval_baselines",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "verdict",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.0,
+  "other": 15.200000000000001,
+  "training": 60.2,
+  "inference (untimed)": 0.1,
+  "scoring / report": 0.0
+ },
+ "seconds_total": 75.5,
+ "flags": [],
+ "cause_first_guess": [
+  "other"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

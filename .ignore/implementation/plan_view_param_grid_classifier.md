@@ -22,6 +22,7 @@ Minutes (counted cost: training on the GPU since 2026-11-16, the latency stage o
 
 2026-11-15: planned; not coded.
 2026-11-16 (owner request): performance rework, coded, not built or run. GPU training (CUDA only, fail loudly), the native per-view latency tool `cpp/nosp_x130_infer` (ORT C++ threads 1 / 2 / 4 and an AVX2 MLP, picked by p50, A/A confirmation), new stage `latency`, pure tests (`tests/test_native_latency.py`). Gate unchanged. `tool_sha256` and `latency.tool_sha256` emptied: the main session builds (`cpp/build_tool.bat`) and re-pins. See section 6.
+- 2026-11-17 (tools/runq/record_verdict.py): full run FAIL 0/1: pca_lambda_max 0.0024, val_top1_grid_classifier 0.6867, train_seconds_grid_classifier 31.9, val_top1_grid_21x25 0.3533, train_seconds_grid_21x25 26.87, onnx_size_bytes_grid_classifier 105575. Hardware record VALID. owner_decisions item 83.
 
 ## 6. Rework 2026-11-16 (owner request): GPU training and native inference
 

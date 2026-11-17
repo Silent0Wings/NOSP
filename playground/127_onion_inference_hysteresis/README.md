@@ -4,7 +4,7 @@
 
 **Abstract:** The onion keeps the answer of a network (ideas 56, 100 and 106) while the camera moves inside a per-direction validity envelope calibrated on training paths, and runs the network again only when the camera leaves it. Judged on the inference removed at kept fidelity, end to end.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 

@@ -1,0 +1,390 @@
+{
+  "fingerprint": "d1b042b7a95cbbe0",
+  "config_fingerprint": "629dea08ae8aeb2e",
+  "stages": {
+    "source": {
+      "outputs": {
+        "tool": "build/bin/nosp_pred_eval.exe",
+        "latency_tool": "build-variants/x130/bin/nosp_x130_infer.exe",
+        "pins_checked": 3
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "267414b9e47e5e890a9ddd6512457040bc15cd99eab9d7f68163d0540d0e8358",
+      "resume_sha256": "b0b7247e52bc1a43d2bb46328ebfeefa0b6bf216867b521cd1b5eb6556164a12",
+      "finished_utc": "2026-11-17T12:47:56+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "267414b9e47e5e890a9ddd6512457040bc15cd99eab9d7f68163d0540d0e8358",
+      "resume_sha256": "b0b7247e52bc1a43d2bb46328ebfeefa0b6bf216867b521cd1b5eb6556164a12",
+      "finished_utc": "2026-11-17T12:47:56+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds",
+          "sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "dataset"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "pca_dataset": {
+      "outputs": {
+        "dataset_pca": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-pca.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "267414b9e47e5e890a9ddd6512457040bc15cd99eab9d7f68163d0540d0e8358",
+      "resume_sha256": "b0b7247e52bc1a43d2bb46328ebfeefa0b6bf216867b521cd1b5eb6556164a12",
+      "finished_utc": "2026-11-17T12:47:56+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-pca.nospds",
+          "sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "pca_dataset"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "split": {
+      "outputs": {
+        "split_indices": "04_split/split_indices.json",
+        "sizes": {
+          "train": 4800,
+          "val": 600,
+          "test": 600
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "267414b9e47e5e890a9ddd6512457040bc15cd99eab9d7f68163d0540d0e8358",
+      "resume_sha256": "b0b7247e52bc1a43d2bb46328ebfeefa0b6bf216867b521cd1b5eb6556164a12",
+      "finished_utc": "2026-11-17T12:47:57+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "geometry_features": {
+      "outputs": {
+        "features": "05_geometry_features/features.npy",
+        "geometry_file": "05_geometry_features/geometry_descriptors.json",
+        "feature_dim": 30,
+        "views": 6000
+      },
+      "seconds": 1.8,
+      "metrics": {
+        "pca_lambda_max": 0.002408
+      },
+      "code_sha256": "267414b9e47e5e890a9ddd6512457040bc15cd99eab9d7f68163d0540d0e8358",
+      "resume_sha256": "b0b7247e52bc1a43d2bb46328ebfeefa0b6bf216867b521cd1b5eb6556164a12",
+      "finished_utc": "2026-11-17T12:47:58+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "train_grid": {
+      "outputs": {
+        "checkpoints": {
+          "grid_classifier": "06_train_grid/grid_classifier_model.pt",
+          "grid_21x25": "06_train_grid/grid_21x25_model.pt"
+        },
+        "seed": 1337,
+        "train_summary": {
+          "grid_classifier": {
+            "arm": "grid_classifier",
+            "epochs": 100,
+            "seed": 1337,
+            "lambda_smooth": 0.2,
+            "train_views": 4800,
+            "val_views": 600,
+            "final_train_loss": 0.461528065999349,
+            "best_val_loss": 0.4353277087211609,
+            "val_top1": 0.6866666666666666,
+            "device": "cuda",
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "torch_build": "2.8.0+cu126 (CUDA 12.6)",
+            "cudnn": 91002,
+            "precision": "fp32 (TF32 off)",
+            "deterministic": "seeded; CUBLAS_WORKSPACE_CONFIG :4096:8; deterministic algorithms (warn_only)",
+            "train_seconds": 31.901
+          },
+          "grid_21x25": {
+            "arm": "grid_21x25",
+            "epochs": 100,
+            "seed": 1337,
+            "lambda_smooth": 0.2,
+            "train_views": 4800,
+            "val_views": 600,
+            "final_train_loss": 0.9259748331705729,
+            "best_val_loss": 1.1468195915222168,
+            "val_top1": 0.35333333333333333,
+            "device": "cuda",
+            "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+            "torch_build": "2.8.0+cu126 (CUDA 12.6)",
+            "cudnn": 91002,
+            "precision": "fp32 (TF32 off)",
+            "deterministic": "seeded; CUBLAS_WORKSPACE_CONFIG :4096:8; deterministic algorithms (warn_only)",
+            "train_seconds": 26.869
+          }
+        },
+        "training": {
+          "device": "cuda",
+          "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "torch_build": "2.8.0+cu126 (CUDA 12.6)",
+          "cudnn": 91002,
+          "precision": "fp32 (TF32 off)",
+          "deterministic": "seeded; CUBLAS_WORKSPACE_CONFIG :4096:8; deterministic algorithms (warn_only)",
+          "bf16_trial": "off"
+        }
+      },
+      "seconds": 60.2,
+      "metrics": {
+        "val_top1_grid_classifier": 0.6867,
+        "train_seconds_grid_classifier": 31.901,
+        "val_top1_grid_21x25": 0.3533,
+        "train_seconds_grid_21x25": 26.869
+      },
+      "code_sha256": "267414b9e47e5e890a9ddd6512457040bc15cd99eab9d7f68163d0540d0e8358",
+      "resume_sha256": "b0b7247e52bc1a43d2bb46328ebfeefa0b6bf216867b521cd1b5eb6556164a12",
+      "finished_utc": "2026-11-17T12:48:59+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "export_onnx": {
+      "outputs": {
+        "onnx": {
+          "grid_classifier": "07_export_onnx/grid_classifier.onnx",
+          "grid_21x25": "07_export_onnx/grid_21x25.onnx"
+        },
+        "mlp_weights": "07_export_onnx/grid_classifier.x130w"
+      },
+      "seconds": 0.3,
+      "metrics": {
+        "onnx_size_bytes_grid_classifier": 105575,
+        "weights_file_vs_onnx_max_abs": 1.1782821566441726e-05,
+        "onnx_size_bytes_grid_21x25": 354254
+      },
+      "code_sha256": "267414b9e47e5e890a9ddd6512457040bc15cd99eab9d7f68163d0540d0e8358",
+      "resume_sha256": "b0b7247e52bc1a43d2bb46328ebfeefa0b6bf216867b521cd1b5eb6556164a12",
+      "finished_utc": "2026-11-17T12:48:59+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "guard": {
+      "outputs": {
+        "guard_report": "08_guard/guard_report.json",
+        "guard_notes": []
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "267414b9e47e5e890a9ddd6512457040bc15cd99eab9d7f68163d0540d0e8358",
+      "resume_sha256": "b0b7247e52bc1a43d2bb46328ebfeefa0b6bf216867b521cd1b5eb6556164a12",
+      "finished_utc": "2026-11-17T12:48:59+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "latency": {
+      "outputs": {
+        "latency": {
+          "picked": "avx2:1",
+          "backend": "hand-written AVX2 MLP",
+          "threads": 1,
+          "inter_op_threads": null,
+          "provider": "none (native C++)",
+          "precision": "fp32",
+          "batch": 1,
+          "ort_version": "1.30.0",
+          "graph_optimization": "ORT_ENABLE_ALL",
+          "spinning": "off",
+          "io": "IoBinding over pre-allocated buffers",
+          "ftz_daz": true,
+          "pin_core": -1,
+          "timed_region": "features copy + forward + argmax + clipped offset of the class",
+          "confirm": {
+            "a": {
+              "mean_us": 2.37,
+              "p50_us": 2.4,
+              "p95_us": 2.7,
+              "p99_us": 2.9,
+              "max_us": 16.0,
+              "calls": 2000
+            },
+            "b": {
+              "mean_us": 2.06175,
+              "p50_us": 2.0,
+              "p95_us": 2.4,
+              "p99_us": 2.5,
+              "max_us": 59.6,
+              "calls": 2000
+            },
+            "aa_p50_ratio": 0.8333333333333334
+          },
+          "python_onnxruntime_1_thread": {
+            "mean_us": 36.40795,
+            "p50_us": 29.5,
+            "p95_us": 57.30499999999999,
+            "p99_us": 66.103,
+            "max_us": 101.5,
+            "calls": 2000
+          },
+          "calls_csv": {
+            "select": "09_latency/select_calls.csv",
+            "confirm": "09_latency/confirm_calls.csv"
+          }
+        },
+        "latency_report": "09_latency/latency_report.json"
+      },
+      "seconds": 0.6,
+      "metrics": {
+        "inference_latency_us": 2.37,
+        "inference_latency_p50_us": 2.4,
+        "inference_latency_p95_us": 2.7,
+        "inference_latency_p99_us": 2.9,
+        "inference_latency_aa_p50_ratio": 0.8333,
+        "inference_threads": 1.0,
+        "inference_backend_avx2": 1.0,
+        "inference_latency_python_mean_us": 36.408,
+        "inference_latency_python_p50_us": 29.5,
+        "latency_select_p50_us_ort_t1": 12.8,
+        "latency_select_p50_us_ort_t2": 12.8,
+        "latency_select_p50_us_ort_t4": 12.7,
+        "latency_select_p50_us_avx2_t1": 1.6
+      },
+      "code_sha256": "267414b9e47e5e890a9ddd6512457040bc15cd99eab9d7f68163d0540d0e8358",
+      "resume_sha256": "b0b7247e52bc1a43d2bb46328ebfeefa0b6bf216867b521cd1b5eb6556164a12",
+      "finished_utc": "2026-11-17T12:49:00+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x130/bin/nosp_x130_infer.exe",
+          "sha256": "69a409deef9a49a93e15d8a2508b45df57187526bbb19f3f0eb7ec07092672e4",
+          "stage": "latency"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "predict": {
+      "outputs": {
+        "predictions": {
+          "grid_classifier": "10_predict/pred_grid_classifier.csv",
+          "grid_21x25": "10_predict/pred_grid_21x25.csv",
+          "constant_most_common": "10_predict/pred_constant_most_common.csv"
+        },
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\130_view_param_grid_classifier\\full\\10_predict\\pred_grid_classifier.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\130_view_param_grid_classifier\\full\\07_export_onnx\\grid_classifier.onnx",
+            "mode": "root",
+            "rows": 600,
+            "model_sha256": "e1f11e8c7ae4926511aa7301b097e25f33e96b08d28387fac9a5c643bb9c6da5",
+            "train_dataset_sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+            "eval_dataset_sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\130_view_param_grid_classifier\\full\\10_predict\\pred_grid_21x25.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\130_view_param_grid_classifier\\full\\07_export_onnx\\grid_21x25.onnx",
+            "mode": "root",
+            "rows": 600,
+            "model_sha256": "5adf229395acbb024b3e02c09661c238a3b391cd5ecb282499ad10b6619ac485",
+            "train_dataset_sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+            "eval_dataset_sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c"
+          }
+        ],
+        "constant_class": 3,
+        "constant_t": 0.46000003814697266
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "267414b9e47e5e890a9ddd6512457040bc15cd99eab9d7f68163d0540d0e8358",
+      "resume_sha256": "b0b7247e52bc1a43d2bb46328ebfeefa0b6bf216867b521cd1b5eb6556164a12",
+      "finished_utc": "2026-11-17T12:49:00+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "eval": {
+      "outputs": {
+        "views": {
+          "grid_classifier": "11_eval/grid_classifier_views.csv",
+          "grid_21x25": "11_eval/grid_21x25_views.csv",
+          "constant_most_common": "11_eval/constant_most_common_views.csv",
+          "pca": "11_eval/pca_views.csv"
+        }
+      },
+      "seconds": 12.3,
+      "metrics": {},
+      "code_sha256": "267414b9e47e5e890a9ddd6512457040bc15cd99eab9d7f68163d0540d0e8358",
+      "resume_sha256": "b0b7247e52bc1a43d2bb46328ebfeefa0b6bf216867b521cd1b5eb6556164a12",
+      "finished_utc": "2026-11-17T12:49:13+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_pred_eval.exe",
+          "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+          "stage": "eval"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "eval_baselines": {
+      "outputs": {
+        "report": "12_eval_baselines/baselines_report.md",
+        "regress_snap_reference": 1.016,
+        "regress_snap_verdict_sha256": "8d62b1e9b70a604dd6c31e42c371f350d62bddc11a60a34245cca6ad91c04c67"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "views_test": 600,
+        "views_scored": 600,
+        "views_grid_21x25": 600,
+        "views_constant_most_common": 600,
+        "views_grid_and_constant": 600,
+        "mean_cost_aa_sah": 54626.813,
+        "mean_cost_pca": 56317.863,
+        "mean_cost_exhaustive": 54003.013,
+        "mean_cost_nosp": 54730.65,
+        "nosp_vs_aa_ratio": 1.0019,
+        "nosp_vs_pca_ratio": 0.9718,
+        "exhaustive_vs_aa_ratio": 0.9886,
+        "grid_21x25_vs_aa_ratio": 0.9904,
+        "constant_most_common_vs_aa_ratio": 1.0091,
+        "unearned_nosp_vs_aa_gc": 1.0019,
+        "unearned_constant_vs_aa_gc": 1.0091
+      },
+      "code_sha256": "267414b9e47e5e890a9ddd6512457040bc15cd99eab9d7f68163d0540d0e8358",
+      "resume_sha256": "b0b7247e52bc1a43d2bb46328ebfeefa0b6bf216867b521cd1b5eb6556164a12",
+      "finished_utc": "2026-11-17T12:49:13+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "verdict": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 1,
+          "report": "12_eval_baselines/baselines_report.md",
+          "detail": "every run must satisfy nosp_vs_aa_ratio <= 1 and nosp_vs_pca_ratio <= 1 and inference_latency_us < 100: 0/1 pass; PROPOSED 2026-11-15: idea 16's gate, unchanged (plan section 2); the owner confirms before any run; FAIL; the grid_classifier beats the ablation on the same views (1.0019 vs 1.0091); guard notes (reported only): none; nosp_vs_aa=1.0019, nosp_vs_pca=0.9718, latency_us=2.37 (native avx2:1, 1 thread(s), none (native C++), fp32, p50/p95/p99 2.4/2.7/2.9 us; Python ORT mean 36.40795 us, reported); trained on cuda (NVIDIA GeForce RTX 3080 Laptop GPU), torch 2.8.0+cu126 (CUDA 12.6), fp32 (TF32 off); view smoothness is a training term (lambda_smooth=0.2), reported, not gated"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "pass_unearned": 0.0
+      },
+      "code_sha256": "267414b9e47e5e890a9ddd6512457040bc15cd99eab9d7f68163d0540d0e8358",
+      "resume_sha256": "b0b7247e52bc1a43d2bb46328ebfeefa0b6bf216867b521cd1b5eb6556164a12",
+      "finished_utc": "2026-11-17T12:49:13+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}

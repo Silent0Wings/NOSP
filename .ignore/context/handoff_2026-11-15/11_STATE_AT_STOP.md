@@ -39,3 +39,5 @@ Idea 115's full run (2026-11-16): INCOMPLETE, BLOCKED (degenerate (before timing
 Idea 141's full run (2026-11-17): FAIL 4/6; pins_filled 5.0000, poses 6000, view_dependence_index 0.3955, oracle_gain_pct 5.6930, ratio_vs_global_best_interleaved_seed1337 0.9435, ratio_vs_selector_interleaved_seed1337 0.9999; hardware record PREFLIGHT FAIL (P3 power), ran anyway (owner_decisions item 78).
 
 Idea 144's full run (2026-11-17): FAIL 1/3; eye_gap_bunny 4.994e-09, eye_gap_dragon_res4 4.998e-09, eye_gap_dragon_res3 4.999e-09, views_per_mesh 6000, ceiling_vs_single_train_bunny_interleaved 0.9418, ceiling_vs_single_heldout_bunny_interleaved 0.9416; hardware record VALID (owner_decisions item 79).
+
+Idea 130's full run (2026-11-17): FAIL 0/1; pca_lambda_max 0.0024, val_top1_grid_classifier 0.6867, train_seconds_grid_classifier 31.9, val_top1_grid_21x25 0.3533, train_seconds_grid_21x25 26.87, onnx_size_bytes_grid_classifier 105575; hardware record VALID (owner_decisions item 83).
