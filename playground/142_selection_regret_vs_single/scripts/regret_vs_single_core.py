@@ -147,7 +147,7 @@ def ratio(num: float, den: float) -> float:
 def score(picks: np.ndarray, costs: np.ndarray, single: int, global_best_costs: np.ndarray) -> Dict[str, Any]:
     """The policy's picks on the scored views, each looked up in the measured table. `costs` is (N, E) for exactly
     those views. Both baselines are reported: the global best of the whole sidecar (idea 46's gate) and the best
-    single of the training views (the proposal)."""
+    single of the training views (the gate's baseline, item 64)."""
     costs = np.asarray(costs, np.float64)
     picks = np.asarray(picks, np.int64)
     if costs.ndim != 2 or len(picks) != len(costs) or len(global_best_costs) != len(costs):
@@ -191,37 +191,48 @@ def table_usage(entries: np.ndarray, hit: np.ndarray) -> Dict[str, float]:
             "share_best_single": float((~hit).mean()) if hit.size else 0.0}
 
 
-# -- gate rows and the proposed-gate reading ------------------------------------------------
+# -- the gate rows and the original-gate reading ----------------------------------------------
 
 def gate_rows(results: Mapping[str, Mapping[str, Mapping[str, Mapping[str, Any]]]], splits: Sequence[str],
-              seeds: Sequence[Any], *, net_arm: str = "regret", other_arm: str = "ce") -> List[Dict[str, Any]]:
-    """Idea 46's rows, one per seed x split: results[split][seed][arm] is the shipped policy's score for that
-    network. Both arms run under the same policy, so the loss is the only difference. A NaN fails its criterion."""
-    rows = []
-    for split in splits:
-        for seed in seeds:
-            unit = results[split][str(seed)]
-            rows.append({"unit": f"{split}/{seed}", "ratio_vs_global_best": float(unit[net_arm]["ratio_vs_global_best"]),
-                         "ratio_vs_ce": ratio(float(unit[net_arm]["pooled_cost"]), float(unit[other_arm]["pooled_cost"]))})
-    return rows
-
-
-def proposal_reading(results: Mapping[str, Mapping[str, Mapping[str, Mapping[str, Any]]]], splits: Sequence[str],
-                     seeds: Sequence[Any], bounds: Mapping[str, float], *, net_arm: str = "regret",
-                     other_arm: str = "ce") -> Dict[str, Any]:
-    """The PROPOSED gate, as a reading: per seed x split, shipped policy / best single of the training views <= the
-    split's bound. Regret vs CE is a reported column. It decides nothing; the owner confirms or rejects it."""
+              seeds: Sequence[Any], bounds: Mapping[str, float], *, net_arm: str = "regret",
+              other_arm: str = "ce") -> List[Dict[str, Any]]:
+    """The deciding rows (owner_decisions item 64, 2026-11-16), one per seed x split: results[split][seed][arm] is the
+    shipped policy's score for that network. The criterion is shipped policy / best single of the training views <=
+    the split's limit. The limit differs per split, so the row carries `excess_vs_best_single_limit` = ratio - limit,
+    which the GateSpec compares with 0. A NaN ratio gives a NaN excess, which no criterion accepts. Regret vs CE is a
+    reported column."""
     rows = []
     for split in splits:
         if split not in bounds:
-            raise ValueError(f"the proposal has no bound for split {split!r}")
+            raise ValueError(f"the gate has no limit for split {split!r}")
+        limit = float(bounds[split])
         for seed in seeds:
             unit = results[split][str(seed)]
             value = float(unit[net_arm]["ratio_vs_best_single"])
-            rows.append({"unit": f"{split}/{seed}", "split": split, "ratio_vs_best_single": value,
-                         "bound": float(bounds[split]), "ok": bool(math.isfinite(value) and value <= float(bounds[split])),
+            rows.append({"unit": f"{split}/{seed}", "split": split, "ratio_vs_best_single": value, "bound": limit,
+                         "excess_vs_best_single_limit": value - limit if math.isfinite(value) else math.nan,
+                         "ok": bool(math.isfinite(value) and value <= limit),
                          "oracle_vs_best_single": float(unit[net_arm]["oracle_vs_best_single"]),
                          "regret_vs_ce": ratio(float(unit[net_arm]["pooled_cost"]), float(unit[other_arm]["pooled_cost"]))})
+    return rows
+
+
+def original_reading(results: Mapping[str, Mapping[str, Mapping[str, Mapping[str, Any]]]], splits: Sequence[str],
+                     seeds: Sequence[Any], limits: Mapping[str, float], *, net_arm: str = "regret",
+                     other_arm: str = "ce") -> Dict[str, Any]:
+    """Idea 46's original gate, as a reading: per seed x split, regret arm / global best <= max_ratio_vs_global_best
+    and regret arm / CE arm <= max_ratio_vs_ce. Both arms run under the same policy, so the loss is the only
+    difference. It decides nothing (the owner's gate decides, item 64); a NaN fails."""
+    max_global, max_ce = float(limits["max_ratio_vs_global_best"]), float(limits["max_ratio_vs_ce"])
+    rows = []
+    for split in splits:
+        for seed in seeds:
+            unit = results[split][str(seed)]
+            vs_global = float(unit[net_arm]["ratio_vs_global_best"])
+            vs_ce = ratio(float(unit[net_arm]["pooled_cost"]), float(unit[other_arm]["pooled_cost"]))
+            rows.append({"unit": f"{split}/{seed}", "ratio_vs_global_best": vs_global, "ratio_vs_ce": vs_ce,
+                         "ok": bool(math.isfinite(vs_global) and math.isfinite(vs_ce) and vs_global <= max_global
+                                    and vs_ce <= max_ce)})
     passed = sum(1 for r in rows if r["ok"])
     return {"rows": rows, "passed": passed, "total": len(rows),
             "would_be": "PASS" if rows and passed == len(rows) else "FAIL"}

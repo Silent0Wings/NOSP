@@ -1,10 +1,9 @@
 {
  "_comment": "Idea 141, a variant of idea 40 (owner request, 2026-11-16). The selector arm, the folds, the calibration folds, the model, the training settings, the seeds and k are idea 40's, read from its own config and code by path; nothing of them is repeated here. This file holds only what idea 141 adds. Fixed before any run; do not change after the first full run.",
- "gate_status": "DECLARED = idea 40's gate, unchanged. gate_proposal is a PROPOSAL for the owner to confirm; it decides nothing.",
- "gate_max_ratio_vs_global_best": 0.985,
- "gate_max_ratio_vs_selector": 1.0,
- "gate_proposal": {
-  "_comment": "PROPOSAL (owner to confirm before any run). A unit has headroom when the per-view oracle / global best on its held-out views is at most headroom_max_oracle (idea 40 recorded 0.943 on interleaved and 0.99997 on cap_holdout, so cap_holdout cannot reach 0.985 with any policy). Headroom units: the declared 0.985, and the chain may cost at most 0.2 % more than the network alone (the network sits within 0.1 % of the oracle there). No-headroom units: do no harm, policy / global best <= 1.005 and policy / selector <= 1.0. Printed in the summary as a reading, never the verdict.",
+ "gate_status": "gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16). The gate below decides; idea 40's gate is kept as original_gate and printed as a reported reading.",
+ "gate": "for every seed x split: a unit with headroom (per-view oracle cost / global-best cost on its held-out views <= 0.985) needs pooled policy cost / pooled global-best cost <= 0.985 and pooled policy cost / pooled selector-only cost <= 1.002; a unit without headroom needs pooled policy cost / pooled global-best cost <= 1.005 and pooled policy cost / pooled selector-only cost <= 1.0 (do no harm)",
+ "gate_rule": {
+  "_comment": "The deciding gate's limits (owner proposal accepted, item 64). A unit has headroom when the per-view oracle / global best on its held-out views is at most headroom_max_oracle (idea 40 recorded 0.943 on interleaved and 0.99997 on cap_holdout). Headroom units: 0.985 against the global best, and at most 0.2 % above the network alone. No-headroom units: do no harm. The headroom mark only picks which limits a unit gets; no choice of the policy reads it.",
   "headroom_max_oracle": 0.985,
   "headroom": {
    "max_ratio_vs_global_best": 0.985,
@@ -14,6 +13,12 @@
    "max_ratio_vs_global_best": 1.005,
    "max_ratio_vs_selector": 1.0
   }
+ },
+ "original_gate": {
+  "_comment": "Idea 40's gate. Not deciding: printed in the summary as the original gate reading.",
+  "sentence": "for every seed x split: pooled policy cost / pooled global-best cost on the held-out views <= 0.985, and pooled policy cost / pooled selector-only cost <= 1.0",
+  "max_ratio_vs_global_best": 0.985,
+  "max_ratio_vs_selector": 1.0
  },
  "host": {
   "idea": "40_per_view_selection_with_knn_fallback",

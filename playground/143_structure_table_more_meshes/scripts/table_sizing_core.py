@@ -9,7 +9,8 @@ Pure numpy: no model, no tool, no file is read or written here, and no random nu
     fill_nearest      idea 65's rule (reported arm): an unanswered key takes the nearest answered cell of its band
     apply_entries     held-out views look their key up; NO_ANSWER takes the best single structure
     evaluate_unit     one mesh x split: the gated arm and the two reported arms
-    proposed_reading  the proposed gate's reading of the units (reported, never the verdict)
+    gate_reading      the gate's per-unit limits and rows (owner proposal accepted, item 64): this decides
+    original_reading  idea 65's criterion on the same units (reported, never the verdict)
     priced_inputs     the inputs of the counted (time) ratio, or None when a picked structure has no recorded price
 
 The keying (idea 65's cube-map cell, a log-radius band) is idea 141's `decision_timing.py`, loaded by path: it is the
@@ -266,21 +267,37 @@ def evaluate_unit(costs: np.ndarray, directions: np.ndarray, log_radii: np.ndarr
             "single_vs_default_sah": pooled_ratio(held[:, single], held[:, 0])}
 
 
-# -- the proposed gate's reading (reported, never the verdict) ------------------------------
+# -- the gate (owner proposal accepted, item 64) and idea 65's original reading -------------
 
-def proposed_reading(units: Sequence[Mapping[str, Any]], *, gain_max_ratio: float, harm_max_ratio: float,
+def gate_reading(units: Sequence[Mapping[str, Any]], *, gain_max_ratio: float, harm_max_ratio: float,
                      do_no_harm_splits: Sequence[str]) -> Dict[str, Any]:
     """Each unit is {"unit", "split", "ratio_vs_best_single", "no_headroom"}. A unit with headroom on a split with
     seen directions must reach gain_max_ratio. A `no_headroom` unit, and every unit of a split listed in
     `do_no_harm_splits` (no training view in the held-out region, so the fallback serves it), must only do no harm:
-    ratio <= harm_max_ratio. A NaN ratio never passes."""
+    ratio <= harm_max_ratio. A NaN ratio never passes. Each row carries `excess_vs_limit` = ratio - the unit's
+    limit (NaN stays NaN): the gate's one criterion is excess_vs_limit <= 0."""
     rows = []
     for unit in units:
         ratio = float(unit["ratio_vs_best_single"])
         harm = bool(unit["no_headroom"]) or unit["split"] in tuple(do_no_harm_splits)
         bound = float(harm_max_ratio if harm else gain_max_ratio)
         rows.append({"unit": unit["unit"], "kind": "do_no_harm" if harm else "gain", "bound": bound,
-                     "ratio_vs_best_single": ratio, "passes": bool(np.isfinite(ratio) and ratio <= bound)})
+                     "ratio_vs_best_single": ratio,
+                     "excess_vs_limit": ratio - bound if np.isfinite(ratio) else float("nan"),
+                     "passes": bool(np.isfinite(ratio) and ratio <= bound)})
+    passed = sum(1 for r in rows if r["passes"])
+    return {"rows": rows, "passed": passed, "total": len(rows),
+            "reading": "PASS" if rows and passed == len(rows) else "FAIL"}
+
+
+def original_reading(units: Sequence[Mapping[str, Any]], max_ratio: float) -> Dict[str, Any]:
+    """Idea 65's criterion on the same units: every unit ratio <= max_ratio. Reported beside the verdict, never
+    deciding. A NaN ratio never passes."""
+    rows = []
+    for unit in units:
+        ratio = float(unit["ratio_vs_best_single"])
+        rows.append({"unit": unit["unit"], "ratio_vs_best_single": ratio,
+                     "passes": bool(np.isfinite(ratio) and ratio <= float(max_ratio))})
     passed = sum(1 for r in rows if r["passes"])
     return {"rows": rows, "passed": passed, "total": len(rows),
             "reading": "PASS" if rows and passed == len(rows) else "FAIL"}

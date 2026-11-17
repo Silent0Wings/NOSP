@@ -1,16 +1,22 @@
 {
- "_comment": "Idea 143 (rework of idea 65, owner request 2026-11-16). CODED, NOT RUN. The gate below is idea 65's criterion over idea 72's 9 measured meshes; the mesh list and gate_proposal are PROPOSED and await the owner. Do not change after the first full run.",
- "gate_status": "PROPOSED 2026-11-16: idea 65's declared criterion (<= 0.97, every mesh x split) kept; the 9-mesh list and gate_proposal await owner confirmation before any run",
- "gate": "for every mesh (the 9 measured meshes of idea 72's panel) and every split (interleaved, cap_holdout): pooled table cost / pooled best-single-structure cost on the held-out views <= 0.97",
+ "_comment": "Idea 143 (rework of idea 65, owner request 2026-11-16). CODED, NOT RUN. gate: owner proposal accepted, item 64 (owner_decisions, 2026-11-16). Do not change after the first full run.",
+ "gate_status": "gate: owner proposal accepted, item 64 (owner_decisions, 2026-11-16); idea 65's criterion is kept as original_gate and printed as a reported reading",
+ "gate": "for every mesh (the 9 measured meshes of idea 72's panel) and every split (interleaved, cap_holdout): pooled table cost / pooled best-single-structure cost on the held-out views <= 0.97 where the unit has headroom on seen directions (interleaved, per-view ceiling on the training views <= 0.97), and <= 1.0 (do no harm) for a unit with no headroom and for every cap_holdout unit",
  "gate_max_ratio": 0.97,
  "gate_proposal": {
-  "_comment": "PROPOSAL for the owner, reported in the summary as 'proposed-gate reading, not the verdict'. Not used for the decision.",
+  "_comment": "The accepted proposal (item 64): these limits DECIDE. A unit with headroom on a split with seen directions must reach gain_max_ratio; a no_headroom unit, and every unit of a split in do_no_harm_splits, must reach harm_max_ratio. The headroom mark reads training views only.",
+  "accepted": "owner_decisions item 64, 2026-11-16",
   "text": "for every mesh of idea 72's panel and every split: a unit with headroom on seen directions (interleaved, training ceiling <= 0.97) must reach table / best single <= 0.97; a unit with no headroom, and every cap_holdout unit (no training view in the held-out cap, so the best-single fallback serves it), must do no harm: table / best single <= 1.0; no-headroom units are reported",
   "gain_max_ratio": 0.97,
   "harm_max_ratio": 1.0,
   "do_no_harm_splits": [
    "cap_holdout"
   ]
+ },
+ "original_gate": {
+  "_comment": "Idea 65's criterion over the same 18 units. Not deciding: printed in the summary as 'original gate reading (idea 65's criterion, not the verdict)'. Its limit is gate_max_ratio.",
+  "text": "for every mesh (the 9 measured meshes of idea 72's panel) and every split (interleaved, cap_holdout): pooled table cost / pooled best-single-structure cost on the held-out views <= 0.97",
+  "max_ratio": 0.97
  },
  "upstream": {
   "idea": "72_baseline_panel",

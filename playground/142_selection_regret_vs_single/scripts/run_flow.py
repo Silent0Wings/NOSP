@@ -15,10 +15,12 @@ its training and its folds are idea 46's own code and config, loaded by path. Wh
                the local single); both baselines; the share of each path
   06_bake      the shipped policy at every direction-cell x shell centre (one batched call) -> the O(1) table, scored
   07_timing    idea 141's C++ tool: network per view (1, 4, 8 threads), batched network, table lookup; the counted ratio
-  08_summary   gate_summary.md: idea 46's gate (decides), the proposed gate (a reading), the counted lines
+  08_summary   gate_summary.md: the gate against the best single (decides), idea 46's original gate (a reading),
+               the counted lines
 
-Every cost is measured (rule 9): choices are looked up in the sidecar. The gate in code is idea 46's, unchanged. The
-gate against the best single structure is a PROPOSAL for the owner; it is printed as a reading and decides nothing.
+Every cost is measured (rule 9): choices are looked up in the sidecar. Gate: owner proposal accepted, item 64
+(owner_decisions item 64, 2026-11-16): the shipped policy against the best single structure of the training views.
+Idea 46's original gate is printed beside it as a reported reading and decides nothing.
 
   run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list]
 """
@@ -82,29 +84,33 @@ SPLITS: Tuple[str, ...] = tuple(H.SPLITS)   # idea 46's folds
 NET_ARMS: Tuple[str, ...] = tuple(H.ARMS)   # ("ce", "regret"), idea 46's arms
 SHIPPED_NET = CFG["shipped_net_arm"]
 SHIPPED = CFG["shipped_policy"]
-PROPOSAL_BOUNDS = CFG["gate_proposal"]["max_ratio_vs_best_single"]
+GATE_BOUNDS = CFG["gate"]["max_ratio_vs_best_single"]
+ORIGINAL_GATE = CFG["original_gate"]
 THREADS: Tuple[int, ...] = tuple(int(t) for t in CFG["timing"]["threads"])
 PRICES = fc.OUTPUT / CFG["timing"]["prices"]["idea"] / CFG["timing"]["prices"]["verdict"]
 PIN_RE = re.compile(r"^(|[0-9a-f]{64})$")
 
-GATE = ("for every seed x split: pooled regret-arm cost / pooled global-best cost on the held-out views <= 0.985, "
-        "and pooled regret-arm cost / pooled CE-arm cost <= 1.0")
+GATE = ("for every seed x split: pooled shipped-policy cost / pooled cost of the best single structure of the "
+        "training views, on the held-out views, <= 0.985 on interleaved and <= 1.0 on cap_holdout")
+
+ORIGINAL_GATE_TEXT = ("for every seed x split: pooled regret-arm cost / pooled global-best cost on the held-out views "
+                      "<= 0.985, and pooled regret-arm cost / pooled CE-arm cost <= 1.0")  # idea 46's, reported only
 
 GATE_SPEC = GateSpec(
     quantifier="every", unit="seed x split",
-    criteria=(Criterion("ratio_vs_global_best", "<=", CFG["gate_max_ratio_vs_global_best"]),
-              Criterion("ratio_vs_ce", "<=", CFG["gate_max_ratio_vs_ce"]),),
+    # The limit differs per split (CFG gate.max_ratio_vs_best_single), so the row carries ratio - limit.
+    criteria=(Criterion("excess_vs_best_single_limit", "<=", 0.0),),
     quantifier_phrase="for every seed x split:",
     min_units=6, model_scored=True, min_seeds_full=3,
-    baseline_nested=True,  # the global best is one of the entrants a selector can choose on every view
-    baseline="global best entrant (uniform-grid on the bunny): idea 14's definition, Ok on every view with the "
-             "lowest mean composite over the whole sidecar",
-    notes="idea 46's gate, unchanged, on the regret arm under the shipped policy; the CE arm runs under the same "
-          "policy, so the loss is the only difference. The gate against the best single structure is a PROPOSAL "
-          "(owner to confirm) and is printed as a reading only")
+    baseline_nested=True,  # the best single is one of the entrants the policy can choose on every view
+    baseline="the best single structure of the training views: the entrant with the lowest pooled cost on the "
+             "training fold, scored on the same held-out views",
+    notes="gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16). excess_vs_best_single_limit "
+          "= shipped policy / best single of the training views minus the split's limit (0.985 interleaved, 1.0 "
+          "cap_holdout). Regret vs CE is reported only; idea 46's original gate is printed as a reading")
 
-DECLARED = ("gate = idea 46's, unchanged; the gate against the best single structure is a PROPOSAL awaiting the "
-            "owner (2026-11-16) and decides nothing")
+DECLARED = ("gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16); idea 46's original gate is "
+            "a reported reading and decides nothing")
 EXPECTED_CT, EXPECTED_CI = 1.0, 1.2
 WEIGHT_TOL = 1e-6
 
@@ -138,12 +144,12 @@ def check_config(cfg: Mapping[str, Any], shells: int) -> None:
     if cfg["shipped_policy"] not in Q.POLICIES:
         raise ValueError(f"shipped_policy {cfg['shipped_policy']!r} is not one of {Q.POLICIES}")
     if cfg["shipped_net_arm"] != "regret":
-        raise ValueError("the gate is idea 46's: the shipped network arm is the regret arm")
+        raise ValueError("the gate reads the regret arm, as idea 46's did: the shipped network arm is the regret arm")
     if int(cfg["baked_table"]["bands"]) != int(shells):
         raise ValueError(f"the baked table has {cfg['baked_table']['bands']} bands for {shells} shells: one band per "
                          "shell, so a key centre is a pose the selector was trained near")
-    if set(cfg["gate_proposal"]["max_ratio_vs_best_single"]) != set(SPLITS):
-        raise ValueError("the proposal needs one bound per split")
+    if set(cfg["gate"]["max_ratio_vs_best_single"]) != set(SPLITS):
+        raise ValueError("the gate needs one limit per split")
 
 
 def _load(ctx: Context):
@@ -420,11 +426,11 @@ def summary_stage() -> Stage:
         baked = json.loads(Path(ctx.out["baked"]).read_text(encoding="utf-8"))
         timing = json.loads(Path(ctx.out["timing"]).read_text(encoding="utf-8"))
         seeds = list(ctx.p["seeds"])
-        rows = Q.gate_rows(results, SPLITS, seeds, net_arm=SHIPPED_NET)
+        rows = Q.gate_rows(results, SPLITS, seeds, GATE_BOUNDS, net_arm=SHIPPED_NET)
         result = GATE_SPEC.evaluate(rows, expected=len(SPLITS) * len(seeds))
-        reading = Q.proposal_reading(results, SPLITS, seeds, PROPOSAL_BOUNDS, net_arm=SHIPPED_NET)
-        by_unit = {r["unit"]: r for r in rows}
-        prop = {r["unit"]: r for r in reading["rows"]}
+        reading = Q.original_reading(results, SPLITS, seeds, ORIGINAL_GATE, net_arm=SHIPPED_NET)
+        prop = {r["unit"]: r for r in rows}                 # the deciding rows
+        by_unit = {r["unit"]: r for r in reading["rows"]}   # idea 46's original gate, reported
 
         gate_lines, policy_lines, share_lines, time_lines, bake_lines = [], [], [], [], []
         for split in SPLITS:
@@ -435,8 +441,9 @@ def summary_stage() -> Stage:
                 _finite_metric(ctx, f"ratio_vs_ce_{tag}", row["ratio_vs_ce"])
                 _finite_metric(ctx, f"ratio_vs_best_single_{tag}", ship["ratio_vs_best_single"])
                 ctx.metrics[f"unmeasured_choices_{tag}"] = float(ship["unmeasured_choices"] + ce["unmeasured_choices"])
-                gate_lines.append(f"| {split} | {seed} | {_fmt(row['ratio_vs_global_best'])} | {_fmt(row['ratio_vs_ce'])} | "
-                                  f"{_fmt(ship['ratio_vs_best_single'])} | {pr['bound']:g} | {'ok' if pr['ok'] else 'no'} | "
+                gate_lines.append(f"| {split} | {seed} | {_fmt(ship['ratio_vs_best_single'])} | {pr['bound']:g} | "
+                                  f"{'pass' if pr['ok'] else 'fail'} | {_fmt(row['ratio_vs_global_best'])} | "
+                                  f"{_fmt(row['ratio_vs_ce'])} | {'ok' if row['ok'] else 'no'} | "
                                   f"{_fmt(ship['oracle_vs_best_single'])} | {_fmt(ship['best_single_vs_global_best'])} | "
                                   f"{ship['unmeasured_choices']} / {ce['unmeasured_choices']} |")
                 for arm in NET_ARMS:
@@ -460,7 +467,7 @@ def summary_stage() -> Stage:
                     time_lines.append(f"| {split} | {seed} | {name} | `{path['arm']}` | {us:.3f} | "
                                       f"{_fmt(path.get('walk_ratio', math.nan))} | {_fmt(path.get('counted_ratio', math.nan))} | "
                                       f"{_fmt(path.get('decision_share', math.nan), 4)} |")
-        ctx.metrics["proposal_units_ok"] = float(reading["passed"])
+        ctx.metrics["original_gate_units_ok"] = float(reading["passed"])
 
         fold_lines = [f"| {split} | {f['train_views']} | {f['heldout_views']} | `{f['best_single']}` | "
                       f"{f['abstain_threshold_deg']:.2f} | {f['heldout_nearest_training_deg_median']:.2f} | {f['abstain_share']:.3f} |"
@@ -474,13 +481,15 @@ def summary_stage() -> Stage:
                  f"global best (idea 14's definition, whole sidecar): `{ctx.out['global_best']}`  ",
                  f"gate: {GATE}  ", f"{DECLARED}.", "",
                  f"**Verdict: {result.verdict} - {result.passed}/{result.total} seed x split units pass**", "",
-                 f"**Proposed-gate reading, not the verdict:** {reading['would_be']}, {reading['passed']}/{reading['total']} "
-                 "units (shipped policy / best single of the training views <= the split's bound; regret vs CE reported).", "",
-                 "| split | seed | regret / global best (gated) | regret / CE (gated) | regret / best single (proposal) | "
-                 "proposal bound | proposal | per-view ceiling / best single | best single / global best | unmeasured regret / CE |",
-                 "|---|---:|---:|---:|---:|---:|---|---:|---:|---:|", *gate_lines, "",
-                 "The first two ratios decide. Both networks run under the same policy, so regret / CE compares the losses. "
-                 "The best single is chosen on the training views; the global best reads the whole sidecar.", "",
+                 f"**Original gate reading (idea 46's, not the verdict):** {reading['would_be']}, "
+                 f"{reading['passed']}/{reading['total']} units ({ORIGINAL_GATE_TEXT}).", "",
+                 "| split | seed | shipped policy / best single (gated) | limit | gate | regret / global best (original) | "
+                 "regret / CE (original, reported) | original | per-view ceiling / best single | best single / global best | "
+                 "unmeasured regret / CE |",
+                 "|---|---:|---:|---:|---|---:|---:|---|---:|---:|---:|", *gate_lines, "",
+                 "Only the first ratio decides, against its split's limit. Both networks run under the same policy, so "
+                 "regret / CE compares the losses; it is reported. The best single is chosen on the training views; the "
+                 "global best reads the whole sidecar.", "",
                  "## Counted beside the gate: walk + decision per view against the best single (no decision)", "",
                  priced + " The decision time is the tool's median ns per view. The network lines count the inference "
                  "only: the angle test of the exact policy is not timed, so they are a lower bound. The baked table is the "
@@ -505,12 +514,14 @@ def summary_stage() -> Stage:
                  "## What this does not say", "",
                  "- The memory and one-time build of keeping every entrant resident are not counted.",
                  "- Counted costs flatter the uniform grid: its time per unit is higher (idea 55). Read the walk ratio.",
-                 "- The proposed gate is a reading. Only the owner can make it the gate.", ""]
+                 "- On cap_holdout the best single of the training views can be a poor structure for the unseen cap, so "
+                 "its limit of 1.0 is a do-no-harm test, not a claim of a gain there.",
+                 "- Idea 46's original gate is a reading here. It does not decide (owner_decisions item 64).", ""]
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
         print("\n".join(lines))
         return ctx.decide_gate(result, report=report.relative_to(ctx.root).as_posix(), note=DECLARED)
-    return Stage("summary", fn, "gate_summary.md: idea 46's gate (decides), the proposed gate (a reading), the counted lines")
+    return Stage("summary", fn, "gate_summary.md: the gate against the best single (decides), idea 46's original gate (a reading), the counted lines")
 
 
 PIPE = Pipeline(

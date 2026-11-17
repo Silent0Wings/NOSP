@@ -3,7 +3,7 @@ Idea 144 - idea 71's k-means structure swap, reworked (owner request, 2026-11-16
 Plan: .ignore/implementation/plan_structure_kmeans_density.md
 
 Idea 71 failed 1/3: 64 clusters on every mesh, no way to say "I do not know this view", and a gated region
-(cap_holdout) with no training view at all. This flow keeps idea 71's inputs, columns, splits, seeds and gate, and
+(cap_holdout) with no training view at all. This flow keeps idea 71's inputs, columns, splits and seeds, and
 changes how the pick is made and served:
 
     inputs    idea 65's pose lists and sidecars, the cached datasets, the dragons' mesh sha256, the pins
@@ -11,7 +11,7 @@ changes how the pick is made and served:
     density   training views per cluster (idea 71's k and the chosen k) and per direction cell (reported first)
     score     per mesh, split, seed: k from the density, Hamerly fit, abstain rule, the lookup table; three arms
     timing    the table lookup against the nearest-centre loop, timed by idea 141's tool; counted beside the gate
-    summary   the gate (idea 71's, unchanged), the proposed-gate reading, shares, density, headroom, timing
+    summary   the gate (owner proposal accepted, item 64), idea 71's original gate reading, shares, density, headroom, timing
 
 Nothing is built, traced or trained here; costs are idea 65's recorded counts. The timing stage calls idea 141's
 tool and ends INCOMPLETE when it is not built.
@@ -67,24 +67,30 @@ GATED = CFG["gated_split"]
 DIRS = int(CFG["directions_per_shell"])
 SHELL_COUNT = len(CFG["shells"].split(","))
 BOUND = float(CFG["gate_bound"])
-PROPOSAL = CFG["gate_proposal"]
+RULE = CFG["gate_rule"]
+ORIGINAL_GATE = CFG["original_gate"]["text"]
 TIMING = CFG["timing"]
 UPSTREAM = fc.OUTPUT / CFG["upstream"]["idea"] / CFG["upstream"]["run"]
 TIMING_VERDICT = fc.OUTPUT / TIMING["idea"] / TIMING["verdict"]
 PIN_RE = re.compile(r"^(|[0-9a-f]{64})$")
 ARMS: Tuple[str, ...] = ("table", "exact", "kmeans71")
 
-GATE = ("for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: on the held-out "
-        "unseen directions (cap_holdout), pooled table-pick cost / pooled best-single-structure cost < 1, and the "
-        "upper bound of its 95 % bootstrap CI, resampling whole directions, < 1")
+GATE = ("for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: a mesh with headroom "
+        "(per-view ceiling at least 0.5 % under the best single on its interleaved training views) must have, on the "
+        "seen directions (interleaved), pooled table-pick cost / pooled best-single-structure cost < 1 with the upper "
+        "bound of its 95 % bootstrap CI < 1, and on the unseen directions (cap_holdout) a ratio <= 1.0 (do no harm); "
+        "a mesh without headroom must have both ratios <= 1.0 and is reported as 'no headroom'")
 
-DECLARED = ("idea 71's gate, unchanged, applied to the table pick (2026-11-16 rework, owner request); a proposed "
-            "replacement is in configs/kmeans_density.json gate_proposal and decides nothing until the owner confirms it")
+DECLARED = ("gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16); idea 71's original gate is "
+            "printed beside it as a reported reading and decides nothing")
 
+# The limits differ per mesh (headroom or not), so each row carries three 0/1 metrics computed by
+# kmeans_density_core.gate_reading with the limits of the sentence above; a NaN is never ok.
 GATE_SPEC = GateSpec(
     quantifier="every", unit="mesh",
-    criteria=(Criterion("ratio_vs_best_single", "<", BOUND),
-              Criterion("ratio_vs_best_single_ci_upper", "<", BOUND)),
+    criteria=(Criterion("seen_ok", ">=", 1.0),
+              Criterion("seen_ci_ok", ">=", 1.0),
+              Criterion("unseen_ok", ">=", 1.0)),
     quantifier_phrase="for every mesh (bunny, dragon_res4, dragon_res3)",
     min_units=len(MESHES),
     baseline_nested=True,
@@ -93,9 +99,17 @@ GATE_SPEC = GateSpec(
     notes="k-means on (unit direction, log radius) with k chosen from the training density, fitted by exact Hamerly; "
           "a view outside every cluster's training footprint takes the best single; the pick is served from a "
           "direction-cell x distance-band table; counted composites from idea 65's recorded per-view costs; gated "
-          "row = worst of 3 seeds for the ratio and for the CI upper bound; idea 71's gate, unchanged")
+          "row = worst of 3 seeds per split; seen_ok / seen_ci_ok / unseen_ok are 1 when the mesh meets its limit "
+          "(headroom: seen ratio < 1, seen CI upper < 1, unseen ratio <= 1.0; no headroom: both ratios <= 1.0, no "
+          "CI asked); owner proposal accepted, owner_decisions item 64, 2026-11-16")
 
-NOT_VERDICT = "proposed-gate reading, not the verdict"
+NOT_VERDICT = "original gate reading (idea 71's, not the verdict)"
+
+
+def original_passes(row: Dict[str, Any]) -> bool:
+    """Idea 71's criteria on its row: ratio < gate_bound and CI upper < gate_bound. A NaN fails. Reported only."""
+    a, b = row["ratio_vs_best_single"], row["ratio_vs_best_single_ci_upper"]
+    return bool(np.isfinite(a) and np.isfinite(b) and a < BOUND and b < BOUND)
 
 
 # -- helpers ----------------------------------------------------------------------------
@@ -233,27 +247,28 @@ def unit_file(folder: Path, mesh: str, split: str, seed: int, suffix: str) -> Pa
     return folder / f"{mesh}__{split}__seed{seed}{suffix}"
 
 
-def gate_rows(cells: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Idea 71's gated rows: per mesh, the worst seed of the table arm on the gated split."""
+def original_rows(cells: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Idea 71's rows (the original gate, reported only): per mesh, the worst seed of the table arm on cap_holdout."""
     rows = []
     for mesh in MESHES:
         per_seed = [{"ratio": nan(cells[mesh][GATED][str(s)]["arms"]["table"]["vs_single"]),
                      "ci_high": nan(cells[mesh][GATED][str(s)]["ci"]["table"]["high"])} for s in SEEDS]
-        rows.append(Q.gate_row(mesh, per_seed))
+        rows.append(Q.original_row(mesh, per_seed))
     return rows
 
 
-def proposed_rows(cells: Dict[str, Any], headroom: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """The proposed gate's reading per mesh (never the verdict): worst seed on the seen and on the unseen split."""
+def gate_rows(cells: Dict[str, Any], headroom: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """The deciding rows (owner proposal accepted, item 64): per mesh, the worst seed on the seen and on the unseen
+    split, read with the mesh's limits (headroom or not)."""
     out = []
     for mesh in MESHES:
         worst = {}
-        for split in (PROPOSAL["seen_split"], PROPOSAL["unseen_split"]):
+        for split in (RULE["seen_split"], RULE["unseen_split"]):
             worst[split] = {"ratio": Q.worst_of([nan(cells[mesh][split][str(s)]["arms"]["table"]["vs_single"]) for s in SEEDS]),
                             "ci_high": Q.worst_of([nan(cells[mesh][split][str(s)]["ci"]["table"]["high"]) for s in SEEDS])}
-        out.append(Q.proposed_reading(mesh, worst[PROPOSAL["seen_split"]], worst[PROPOSAL["unseen_split"]],
-                                      bool(headroom[mesh][PROPOSAL["seen_split"]]["train"]["no_headroom"]),
-                                      float(PROPOSAL["harm_bound"])))
+        out.append(Q.gate_reading(mesh, worst[RULE["seen_split"]], worst[RULE["unseen_split"]],
+                                  bool(headroom[mesh][RULE["seen_split"]]["train"]["no_headroom"]),
+                                  float(RULE["harm_bound"])))
     return out
 
 
@@ -473,25 +488,26 @@ def timing_stage() -> Stage:
 
 
 def summary_lines(mode: str, cells: Dict[str, Any], headroom: Dict[str, Any], density: Dict[str, Any],
-                  timing: Dict[str, Any], rows: Sequence[Dict[str, Any]], proposed: Sequence[Dict[str, Any]],
+                  timing: Dict[str, Any], rows: Sequence[Dict[str, Any]], original: Sequence[Dict[str, Any]],
                   k_reference: int) -> List[str]:
     lines = [f"# {IDEA.name} - gate summary ({mode} run)", "", f"gate: {GATE}", "", DECLARED + ".", "",
-             "Gated row per mesh: the worst of the k-means seeds on cap_holdout, for the table pick's ratio and for the "
-             "upper bound of its CI. cap_holdout has no training view in the held-out cap by design. Where the abstain "
-             "rule sends every cap view to the best single, the ratio is exactly 1 and the strict `< 1` fails by "
-             "construction; the proposed gate below is the owner's to confirm.", "",
-             "| mesh | worst table pick / best single (gated) | worst CI upper (gated) | row ok |", "|---|---:|---:|---|"]
-    for row in rows:
-        ok = "pass" if GATE_SPEC.unit_passes(row) else "fail"
-        lines.append(f"| {row['unit']} | {fmt(row['ratio_vs_best_single'])} | {fmt(row['ratio_vs_best_single_ci_upper'])} | {ok} |")
-    passed = sum(1 for r in proposed if r["passes"])
-    lines += ["", f"## Proposed gate ({NOT_VERDICT})", "", f"> {PROPOSAL['text']}", "",
-              f"Would pass {passed}/{len(proposed)} meshes. PROPOSED; it decides nothing until the owner confirms it.", "",
-              "| mesh | rule | worst seen ratio (interleaved) | worst seen CI upper | worst unseen ratio (cap_holdout) | reading |",
-              "|---|---|---:|---:|---:|---|"]
-    for r in proposed:
+             "Gated row per mesh: the worst of the k-means seeds on each split, for the table pick. A mesh with "
+             "headroom must win on the seen directions (interleaved: ratio < 1 and CI upper < 1) and do no harm on "
+             "the unseen ones (cap_holdout: ratio <= 1.0; the cap has no training view by design, so an abstaining "
+             "view takes the best single). A mesh without headroom must do no harm on both.", "",
+             "| mesh | rule | worst seen ratio (interleaved) | worst seen CI upper | worst unseen ratio (cap_holdout) | row ok |",
+             "|---|---|---:|---:|---:|---|"]
+    for r in rows:
         lines.append(f"| {r['unit']} | {r['rule']} | {fmt(r['seen_ratio'])} | {fmt(r['seen_ci_high'])} | "
-                     f"{fmt(r['unseen_ratio'])} | {'pass' if r['passes'] else 'fail'} |")
+                     f"{fmt(r['unseen_ratio'])} | {'pass' if GATE_SPEC.unit_passes(r) else 'fail'} |")
+    passed = sum(1 for r in original if original_passes(r))
+    lines += ["", f"## Original gate ({NOT_VERDICT})", "", f"> {ORIGINAL_GATE}", "",
+              f"Would pass {passed}/{len(original)} meshes. Reported only: where the abstain rule sends every cap view "
+              "to the best single, the ratio is exactly 1 and its strict `< 1` fails by construction.", "",
+              "| mesh | worst table pick / best single (cap_holdout) | worst CI upper | reading |", "|---|---:|---:|---|"]
+    for row in original:
+        lines.append(f"| {row['unit']} | {fmt(row['ratio_vs_best_single'])} | {fmt(row['ratio_vs_best_single_ci_upper'])} | "
+                     f"{'pass' if original_passes(row) else 'fail'} |")
     lines += ["", "## Headroom (measured first)", "",
               f"Per-view ceiling / best single. A unit whose training headroom is under {CFG['min_headroom']} is marked "
               "`no headroom`: no pick can win there, and it is reported, not hidden.", "",
@@ -531,7 +547,7 @@ def summary_lines(mode: str, cells: Dict[str, Any], headroom: Dict[str, Any], de
                 chosen = "none (density not met: best single everywhere)" if s["k"] is None else str(s["k"])
                 lines.append(f"| {mesh} | {split} | {seed} | {dens(s['reference'])} | {chosen} | {dens(s['chosen'])} | {skipped} |")
     lines += ["", "## Per split, seed (reported)", "",
-              "table = the shipped lookup (gated on cap_holdout). exact = nearest centre per view with the same abstain "
+              "table = the shipped lookup (gated). exact = nearest centre per view with the same abstain "
               f"rule. kmeans71 = idea 71's arm (k = {k_reference}, no abstain). Shares are of the held-out views.", "",
               "| mesh | split | seed | table / best single [95 % CI] | exact / best single | kmeans71 / best single | "
               "per-view ceiling / best single | share served by a cluster | share sent to the best single | "
@@ -591,16 +607,16 @@ def summary_stage() -> Stage:
         headroom = json.loads((ctx.root / ctx.out["headroom"]).read_text(encoding="utf-8"))
         density = json.loads((ctx.root / ctx.out["density"]).read_text(encoding="utf-8"))
         timing = json.loads((ctx.root / ctx.out["timing"]).read_text(encoding="utf-8"))
-        rows = gate_rows(cells)
+        rows = gate_rows(cells, headroom)
         result = GATE_SPEC.evaluate(rows, expected=len(MESHES))
-        proposed = proposed_rows(cells, headroom)
-        ctx.metrics["proposed_gate_would_pass"] = float(sum(1 for r in proposed if r["passes"]))
-        lines = summary_lines(ctx.mode, cells, headroom, density, timing, rows, proposed, int(ctx.p["k_reference"]))
+        original = original_rows(cells)
+        ctx.metrics["original_gate_would_pass"] = float(sum(1 for r in original if original_passes(r)))
+        lines = summary_lines(ctx.mode, cells, headroom, density, timing, rows, original, int(ctx.p["k_reference"]))
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
         print("\n".join(lines))
         return ctx.decide_gate(result, report=report.relative_to(ctx.root).as_posix(), note=DECLARED)
-    return Stage("summary", fn, "gate_summary.md + PASS/FAIL decision (GateSpec); the proposed-gate reading beside it")
+    return Stage("summary", fn, "gate_summary.md + PASS/FAIL decision (GateSpec); idea 71's original gate reading beside it")
 
 
 PIPE = Pipeline(

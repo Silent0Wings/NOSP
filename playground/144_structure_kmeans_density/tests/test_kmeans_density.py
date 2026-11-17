@@ -290,81 +290,135 @@ def test_evaluate_refuses_bad_inputs():
         Q.evaluate(keys, costs, ids, shells, np.zeros(len(keys), bool), test, 1, **PARAMS)
 
 
-# -- gate rows and the proposed reading ---------------------------------------------------------
+# -- gate rows (owner proposal accepted, item 64) and the original gate reading -------------------
 
-def test_gate_row_is_the_worst_seed_and_nan_fails():
-    row = Q.gate_row("bunny", [{"ratio": 0.90, "ci_high": 0.95}, {"ratio": 0.93, "ci_high": 0.94}])
+def test_original_row_is_the_worst_seed_and_nan_fails():
+    row = Q.original_row("bunny", [{"ratio": 0.90, "ci_high": 0.95}, {"ratio": 0.93, "ci_high": 0.94}])
     assert row == {"unit": "bunny", "ratio_vs_best_single": 0.93, "ratio_vs_best_single_ci_upper": 0.95}
-    assert F.GATE_SPEC.unit_passes(row)
-    nan_row = Q.gate_row("bunny", [{"ratio": 0.90, "ci_high": 0.95}, {"ratio": float("nan"), "ci_high": 0.94}])
-    assert math.isnan(nan_row["ratio_vs_best_single"]) and not F.GATE_SPEC.unit_passes(nan_row)
+    assert F.original_passes(row)
+    nan_row = Q.original_row("bunny", [{"ratio": 0.90, "ci_high": 0.95}, {"ratio": float("nan"), "ci_high": 0.94}])
+    assert math.isnan(nan_row["ratio_vs_best_single"]) and not F.original_passes(nan_row)
     assert math.isnan(Q.worst_of([]))
 
 
-def test_declared_gate_fails_a_ratio_of_exactly_one():
-    """A perfect abstain on the unseen cap gives exactly the best single: the strict `< 1` fails it by construction."""
-    rows = [Q.gate_row(m, [{"ratio": 1.0, "ci_high": 1.0}] * 3) for m in F.MESHES]
-    result = F.GATE_SPEC.evaluate(rows, expected=len(F.MESHES))
-    assert result.verdict == "FAIL" and result.passed == 0
-    wins = [Q.gate_row(m, [{"ratio": 0.97, "ci_high": 0.99}] * 3) for m in F.MESHES]
-    assert F.GATE_SPEC.evaluate(wins, expected=len(F.MESHES)).verdict == "PASS"
-    assert F.GATE_SPEC.evaluate(wins[:2], expected=len(F.MESHES)).verdict == "FAIL"  # a missing mesh never passes
+def test_original_gate_reading_is_idea_71s_and_fails_a_ratio_of_exactly_one():
+    """Idea 71's criteria (< 1 and CI upper < 1 on cap_holdout), reported only: a perfect abstain gives exactly 1."""
+    assert not F.original_passes(Q.original_row("m", [{"ratio": 1.0, "ci_high": 1.0}] * 3))
+    assert F.original_passes(Q.original_row("m", [{"ratio": 0.97, "ci_high": 0.99}] * 3))
+    assert not F.original_passes(Q.original_row("m", [{"ratio": 0.97, "ci_high": 1.0}] * 3))
+    swap = json.loads((PLAYGROUND / "71_structure_kmeans_swap" / "configs" / "swap.json").read_text(encoding="utf-8"))
+    assert F.BOUND == swap["gate_bound"] == 1.0 and F.GATED == swap["gated_split"] == "cap_holdout"
+    assert F.ORIGINAL_GATE == CFG["original_gate"]["text"] and "cap_holdout" in F.ORIGINAL_GATE
 
 
-def test_proposed_reading():
+def test_gate_reading_limits_with_and_without_headroom():
     seen_win = {"ratio": 0.95, "ci_high": 0.97}
     abstained = {"ratio": 1.0, "ci_high": 1.0}
-    assert Q.proposed_reading("m", seen_win, abstained, False)["passes"]
-    assert not Q.proposed_reading("m", seen_win, {"ratio": 1.01, "ci_high": 1.02}, False)["passes"]  # harm on unseen
-    assert not Q.proposed_reading("m", {"ratio": 0.99, "ci_high": 1.0}, abstained, False)["passes"]  # CI touches 1
-    assert not Q.proposed_reading("m", abstained, abstained, False)["passes"]  # headroom, but no win
-    flat = Q.proposed_reading("m", abstained, abstained, True)
-    assert flat["passes"] and flat["rule"].startswith("do no harm")
-    assert not Q.proposed_reading("m", {"ratio": 1.001, "ci_high": 1.0}, abstained, True)["passes"]
-    assert not Q.proposed_reading("m", {"ratio": float("nan"), "ci_high": 1.0}, abstained, True)["passes"]
+    win = Q.gate_reading("m", seen_win, abstained, False)
+    assert win["passes"] and (win["seen_ok"], win["seen_ci_ok"], win["unseen_ok"]) == (True, True, True)
+    assert F.GATE_SPEC.unit_passes(win)
+    harm = Q.gate_reading("m", seen_win, {"ratio": 1.01, "ci_high": 1.02}, False)  # harm on unseen
+    assert not harm["passes"] and not harm["unseen_ok"] and not F.GATE_SPEC.unit_passes(harm)
+    ci = Q.gate_reading("m", {"ratio": 0.99, "ci_high": 1.0}, abstained, False)  # CI touches 1
+    assert ci["seen_ok"] and not ci["seen_ci_ok"] and not F.GATE_SPEC.unit_passes(ci)
+    no_win = Q.gate_reading("m", abstained, abstained, False)  # headroom, but no win
+    assert not no_win["seen_ok"] and not F.GATE_SPEC.unit_passes(no_win)
+    flat = Q.gate_reading("m", abstained, abstained, True)
+    assert flat["passes"] and flat["rule"].startswith("do no harm") and flat["seen_ci_ok"]
+    assert F.GATE_SPEC.unit_passes(flat)   # no headroom: 1.0 on both is a pass, no CI asked
+    assert not F.GATE_SPEC.unit_passes(Q.gate_reading("m", {"ratio": 1.001, "ci_high": 1.0}, abstained, True))
+    assert not F.GATE_SPEC.unit_passes(Q.gate_reading("m", abstained, {"ratio": 1.001, "ci_high": 1.0}, True))
+
+
+def test_gate_reading_nan_fails():
+    abstained = {"ratio": 1.0, "ci_high": 1.0}
+    nan = float("nan")
+    for seen, unseen, flat in (({"ratio": nan, "ci_high": 1.0}, abstained, True),
+                               ({"ratio": nan, "ci_high": 0.9}, abstained, False),
+                               ({"ratio": 0.9, "ci_high": nan}, abstained, False),
+                               ({"ratio": 0.9, "ci_high": 0.95}, {"ratio": nan, "ci_high": nan}, False),
+                               (abstained, {"ratio": nan, "ci_high": nan}, True)):
+        row = Q.gate_reading("m", seen, unseen, flat)
+        assert not row["passes"] and not F.GATE_SPEC.unit_passes(row)
+    for key in ("seen_ok", "seen_ci_ok", "unseen_ok"):   # a row without a metric never passes
+        row = Q.gate_reading("m", {"ratio": 0.9, "ci_high": 0.95}, abstained, False)
+        del row[key]
+        assert not F.GATE_SPEC.unit_passes(row)
+
+
+def test_gate_spec_agrees_with_the_reading_and_needs_every_mesh():
+    abstained = {"ratio": 1.0, "ci_high": 1.0}
+    wins = [Q.gate_reading(m, {"ratio": 0.97, "ci_high": 0.99}, abstained, False) for m in F.MESHES]
+    assert F.GATE_SPEC.evaluate(wins, expected=len(F.MESHES)).verdict == "PASS"
+    assert F.GATE_SPEC.evaluate(wins[:2], expected=len(F.MESHES)).verdict == "FAIL"  # a missing mesh never passes
+    ties = [Q.gate_reading(m, abstained, abstained, False) for m in F.MESHES]
+    result = F.GATE_SPEC.evaluate(ties, expected=len(F.MESHES))
+    assert result.verdict == "FAIL" and result.passed == 0   # headroom and no win
+    flat = [Q.gate_reading(m, abstained, abstained, True) for m in F.MESHES]
+    assert F.GATE_SPEC.evaluate(flat, expected=len(F.MESHES)).verdict == "PASS"
+    for row in wins + ties + flat:
+        assert F.GATE_SPEC.unit_passes(row) == row["passes"]
 
 
 def _cell(ratio: float, high: float):
     return {"arms": {"table": {"vs_single": ratio}}, "ci": {"table": {"low": ratio, "high": high}}}
 
 
-def test_flow_gate_rows_and_proposed_rows():
+def test_flow_gate_rows_and_original_rows():
     cells = {m: {"interleaved": {str(s): _cell(0.95 + 0.01 * i, 0.98) for i, s in enumerate(F.SEEDS)},
                  "cap_holdout": {str(s): _cell(1.0, 1.0) for s in F.SEEDS}} for m in F.MESHES}
     cells["bunny"]["cap_holdout"]["2"] = _cell(None, None)  # a NaN written as null
-    rows = F.gate_rows(cells)
-    assert [r["unit"] for r in rows] == list(F.MESHES)
-    assert math.isnan(rows[0]["ratio_vs_best_single"]) and rows[1]["ratio_vs_best_single"] == 1.0
+    original = F.original_rows(cells)
+    assert [r["unit"] for r in original] == list(F.MESHES)
+    assert math.isnan(original[0]["ratio_vs_best_single"]) and original[1]["ratio_vs_best_single"] == 1.0
+    assert not any(F.original_passes(r) for r in original)   # idea 71's strict < 1 on the cap
     headroom = {m: {"interleaved": {"train": {"no_headroom": m == "dragon_res3"}}} for m in F.MESHES}
-    proposed = F.proposed_rows(cells, headroom)
-    by_mesh = {r["unit"]: r for r in proposed}
-    assert not by_mesh["bunny"]["passes"]            # an unmeasured seed never passes
-    assert by_mesh["dragon_res4"]["passes"] and by_mesh["dragon_res4"]["seen_ratio"] == pytest.approx(0.97)
-    assert by_mesh["dragon_res3"]["passes"] and by_mesh["dragon_res3"]["no_headroom"]  # no headroom: do no harm only
+    rows = F.gate_rows(cells, headroom)
+    by_mesh = {r["unit"]: r for r in rows}
+    assert [r["unit"] for r in rows] == list(F.MESHES)
+    assert not F.GATE_SPEC.unit_passes(by_mesh["bunny"])            # an unmeasured seed never passes
+    assert F.GATE_SPEC.unit_passes(by_mesh["dragon_res4"]) and by_mesh["dragon_res4"]["seen_ratio"] == pytest.approx(0.97)
+    assert F.GATE_SPEC.unit_passes(by_mesh["dragon_res3"]) and by_mesh["dragon_res3"]["no_headroom"]
+    result = F.GATE_SPEC.evaluate(rows, expected=len(F.MESHES))
+    assert result.verdict == "FAIL" and result.passed == 2
 
 
-def test_proposed_rows_no_headroom_mesh_passes_when_it_does_no_harm():
+def test_gate_rows_no_headroom_mesh_passes_when_it_does_no_harm():
     cells = {m: {"interleaved": {str(s): _cell(1.0, 1.0) for s in F.SEEDS},
                  "cap_holdout": {str(s): _cell(1.0, 1.0) for s in F.SEEDS}} for m in F.MESHES}
     headroom = {m: {"interleaved": {"train": {"no_headroom": True}}} for m in F.MESHES}
-    assert all(r["passes"] for r in F.proposed_rows(cells, headroom))
+    assert F.GATE_SPEC.evaluate(F.gate_rows(cells, headroom), expected=len(F.MESHES)).verdict == "PASS"
 
 
 # -- the flow's wiring --------------------------------------------------------------------------
 
-def test_gate_text_and_spec_are_idea_71s():
-    assert F.GATE == CFG["gate"]
+def test_gate_is_the_accepted_proposal_and_the_rest_is_idea_71s():
+    assert F.GATE == CFG["gate"] and F.GATE != CFG["original_gate"]["text"]
+    assert "item 64" in CFG["gate_status"] and "owner proposal accepted" in CFG["gate_status"]
+    assert "item 64" in F.DECLARED and "gate_proposal" not in CFG
+    for phrase in ("interleaved", "cap_holdout", "< 1", "<= 1.0", "0.5 %", "no headroom", "worst of 3 k-means seeds"):
+        assert phrase in F.GATE, phrase
     assert F.GATE_SPEC.quantifier == "every" and F.GATE_SPEC.unit == "mesh" and F.GATE_SPEC.min_units == 3
     assert [(c.metric, c.op, c.threshold) for c in F.GATE_SPEC.criteria] == [
-        ("ratio_vs_best_single", "<", 1.0), ("ratio_vs_best_single_ci_upper", "<", 1.0)]
+        ("seen_ok", ">=", 1.0), ("seen_ci_ok", ">=", 1.0), ("unseen_ok", ">=", 1.0)]
     assert F.GATE_SPEC.quantifier_phrase in F.GATE
     assert not gate_spec.spec_consistency_errors(F.GATE_SPEC.to_dict(), F.GATE)
+    assert F.RULE["seen_split"] == "interleaved"
+    assert F.RULE["unseen_split"] == "cap_holdout" and F.RULE["harm_bound"] == 1.0 and CFG["min_headroom"] == 0.005
     swap = json.loads((PLAYGROUND / "71_structure_kmeans_swap" / "configs" / "swap.json").read_text(encoding="utf-8"))
     for key in ("meshes", "splits", "gated_split", "seeds", "entrants", "default_column", "gate_bound", "kmeans_iters",
                 "bootstrap_resamples", "bootstrap_seed", "ci_level", "datasets", "upstream", "directions_per_shell"):
         assert CFG[key] == swap[key], key
     assert CFG["k_reference"] == swap["k_clusters"]
-    assert CFG["gate_proposal"]["text"] != CFG["gate"]
+    # The original gate is idea 71's sentence with "k-means-pick" reworded to "table-pick".
+    host = (PLAYGROUND / "71_structure_kmeans_swap" / "scripts" / "run_flow.py").read_text(encoding="utf-8")
+    for piece in ("taking the worst of 3 k-means seeds", "pooled k-means-pick cost / pooled best-single-structure cost"):
+        assert piece in host and piece.replace("k-means-pick", "table-pick") in CFG["original_gate"]["text"]
+    plan = IDEA.parents[1] / ".ignore" / "implementation" / "plan_structure_kmeans_density.md"
+    for path in (IDEA / "README.md", plan):
+        text = path.read_text(encoding="utf-8")
+        assert "gate: owner proposal accepted, item 64" in text, path.name
+        assert "owner to confirm" not in text and "not in force" not in text, path.name
 
 
 def test_config_pins_are_empty_and_well_formed():
@@ -450,10 +504,12 @@ def test_summary_renders_with_untimed_meshes():
                    for sp in F.SPLITS} for m in F.MESHES}
     timing = {m: {sp: {"ns_per_view": {"table": 4.0, "single": 1.0}, "counted": None, "float32_pick_differs": 0}
                   for sp in F.SPLITS} for m in F.MESHES}
-    rows = F.gate_rows(cells)
-    text = "\n".join(F.summary_lines("quick", cells, headroom, density, timing, rows, F.proposed_rows(cells, headroom), 64))
+    rows = F.gate_rows(cells, headroom)
+    text = "\n".join(F.summary_lines("quick", cells, headroom, density, timing, rows, F.original_rows(cells), 64))
     assert F.NOT_VERDICT in text and "not timed: no recorded time per unit" in text
-    assert "density not met" in text and "| bunny | 0.99000 | 0.99000 | pass |" in text
+    assert "gate: owner proposal accepted, item 64" in text and "Would pass 3/3 meshes" in text
+    assert "density not met" in text and "| bunny | 0.99000 | 0.99000 | pass |" in text   # the original reading's row
+    assert "| bunny | win on seen directions, do no harm on unseen | 0.99000 | 0.99000 | 0.99000 | pass |" in text
 
 
 def test_random_draws_only_in_split_functions():

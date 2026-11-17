@@ -1,15 +1,18 @@
 {
  "_comment": "Idea 142, a variant of idea 46 (owner request, 2026-11-16). The selector, its two losses, its training settings, the folds and the seeds are idea 46's, read from its own config and code by path; nothing of them is repeated here. This file holds only what idea 142 adds. Fixed before any run; do not change after the first full run.",
- "gate_status": "DECLARED = idea 46's gate, unchanged. gate_proposal is a PROPOSAL for the owner to confirm; it decides nothing.",
- "gate_max_ratio_vs_global_best": 0.985,
- "gate_max_ratio_vs_ce": 1.0,
- "gate_proposal": {
-  "_comment": "PROPOSAL (owner to confirm before any run): gate against the best single structure chosen on the training views; regret vs CE becomes a reported line. Printed in the summary as a reading, never the verdict.",
+ "gate_status": "gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16). The gate decides against the best single structure of the training views; original_gate (idea 46's) is a reported reading and decides nothing.",
+ "gate": {
+  "_comment": "DECIDES (owner_decisions item 64, 2026-11-16; it was this idea's proposal): for every seed x split, shipped policy / best single structure of the training views <= the split's limit on the held-out views. Regret vs CE is a reported line.",
   "max_ratio_vs_best_single": {
    "interleaved": 0.985,
    "cap_holdout": 1.0
   },
   "regret_vs_ce": "reported"
+ },
+ "original_gate": {
+  "_comment": "Idea 46's gate, reported as the 'original gate reading' in the summary. It decides nothing.",
+  "max_ratio_vs_global_best": 0.985,
+  "max_ratio_vs_ce": 1.0
  },
  "host": {
   "idea": "46_per_view_selection_regret_loss",

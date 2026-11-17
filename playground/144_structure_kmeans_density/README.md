@@ -3,7 +3,7 @@
 **Status: CODED, NOT RUN.** Flow and tests written on 2026-11-16 (owner request). Nothing was built, run or measured.
 A run ends INCOMPLETE (exit 3) until idea 141's timing tool is built.
 
-**Gate: idea 71's, unchanged. A replacement is PROPOSED below; the owner confirms one of them before any run.**
+**gate: owner proposal accepted, item 64** (owner_decisions item 64, 2026-11-16). Idea 71's original gate is printed beside it as a reported reading and decides nothing.
 
 - **Plan:** [`.ignore/implementation/plan_structure_kmeans_density.md`](../../.ignore/implementation/plan_structure_kmeans_density.md)
 - **Lineage:** a variant of idea 71 (`71_structure_kmeans_swap`). It reuses idea 71's `swap_core.py`, idea 141's
@@ -51,24 +51,29 @@ distribution per mesh, split and seed (min, median, mean, max, empty clusters), 
 What is certain by design: the held-out cap of cap_holdout has **zero** training views. Any pick there is made
 from clusters fitted somewhere else.
 
-## Gate (declared: idea 71's, unchanged)
+## Gate (owner proposal accepted, item 64)
 
-> for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: on the held-out unseen directions (cap_holdout), pooled table-pick cost / pooled best-single-structure cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1
-
-- `GateSpec`: every mesh, 3 units, `ratio_vs_best_single < 1` and `ratio_vs_best_single_ci_upper < 1`. The gated arm
-  is the table pick (the policy that would ship). The only wording change from idea 71 is "k-means-pick" to
-  "table-pick".
-- **This gate fails by construction where the abstain rule works.** A cap view outside every cluster's footprint
-  takes the best single, so its cost equals the baseline's. If every cap view abstains, the ratio is exactly 1.0,
-  and the strict `< 1` fails. Idea 71 recorded a ceiling of 0.999 and 1.000 on the dragons' cap: there is nothing to
-  win there either way.
-
-### Proposed gate (PROPOSAL, not in force; owner to confirm)
+gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16). In code as `GATE` and `GATE_SPEC`:
 
 > for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: a mesh with headroom (per-view ceiling at least 0.5 % under the best single on its interleaved training views) must have, on the seen directions (interleaved), pooled table-pick cost / pooled best-single-structure cost < 1 with the upper bound of its 95 % bootstrap CI < 1, and on the unseen directions (cap_holdout) a ratio <= 1.0 (do no harm); a mesh without headroom must have both ratios <= 1.0 and is reported as 'no headroom'
 
-It is in `configs/kmeans_density.json` (`gate_proposal`). The summary prints its reading under "proposed-gate
-reading, not the verdict" with its would-be pass count. It never changes the verdict.
+- `GateSpec`: every mesh, 3 units. Each row is the worst of the 3 seeds per split, for the table pick (the policy
+  that would ship). The limits differ per mesh, so the row carries three 0/1 metrics and the spec asks
+  `seen_ok >= 1`, `seen_ci_ok >= 1` and `unseen_ok >= 1`:
+  - mesh with headroom: interleaved ratio `< 1`, interleaved CI upper `< 1`, cap_holdout ratio `<= 1.0`;
+  - mesh without headroom: both ratios `<= 1.0`, no CI asked (`seen_ci_ok` is 1); the row is marked `no headroom`.
+- The headroom mark is the `headroom` stage's: per-view ceiling / best single on the interleaved **training** views,
+  under 0.5 % is `no headroom`. No held-out cost picks a mesh's rule.
+- A NaN (an unmeasured seed) is never ok, so its mesh fails.
+
+### Original gate reading (idea 71's, not the verdict)
+
+> for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: on the held-out unseen directions (cap_holdout), pooled table-pick cost / pooled best-single-structure cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1
+
+Idea 71's gate with "k-means-pick" reworded to "table-pick". It is kept in `configs/kmeans_density.json`
+(`original_gate`) and printed in the summary with its would-be pass count. It never changes the verdict. Where the
+abstain rule sends every cap view to the best single, its ratio is exactly 1.0 and its strict `< 1` fails by
+construction; idea 71 recorded a ceiling of 0.999 and 1.000 on the dragons' cap.
 
 ## How it works
 
@@ -79,7 +84,7 @@ reading, not the verdict" with its would-be pass count. It never changes the ver
 | `density` | per mesh, split, seed: views per cluster for k = 64 and for the chosen k; views per direction cell; held-out views in unseen cells |
 | `score` | per mesh, split, seed: choose k, fit (Hamerly), give each cluster its cheapest structure, build the table, score three arms on the held-out views, bootstrap CI over whole directions |
 | `timing` | per mesh and split (seed 1): idea 141's tool on the held-out poses; parity of the tool's answers with the Python lookup; ns per view; counted ratio on the bunny |
-| `summary` | the gate, the proposed-gate reading, headroom, density, per-seed arms and path shares, timing |
+| `summary` | the gate (decides), idea 71's original gate reading, headroom, density, per-seed arms and path shares, timing |
 
 The three arms, all on the same held-out views and measured costs:
 
@@ -121,10 +126,10 @@ time-priced walk ratio can differ a lot from the counted-cost ratio, because ide
 
 ## Before a run (main session)
 
-1. Owner: confirm the declared gate or the proposal.
+1. Gate: done (owner proposal accepted, item 64). Open for the owner: the abstain factor (1.0 as coded).
 2. Build idea 141's tool (`playground/141_selection_calibrated_fallback/cpp/build_tool.bat`) and check its
    `--self-check`.
-3. Fill the pins in `configs/kmeans_density.json` (five imported files and the tool).
+3. Pins in `configs/kmeans_density.json`: filled by the main session on 2026-11-16. The gate change touched no pinned file, but it changed this idea's own scripts and config (the flow hash), so a run made before it is stale.
 4. Idea 65's full outputs and the three cached datasets must exist (they do for idea 71's run).
 5. `run_all.bat --quick` first (wiring only), then `run_all.bat`.
 
@@ -138,7 +143,14 @@ playground\144_structure_kmeans_density\run_all.bat            rem full run
 
 Tests (pure, no tool, no run):
 `PYTHONDONTWRITEBYTECODE=1 tools/training/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider playground/144_structure_kmeans_density/tests`
-(36 tests, pass, 2026-11-16).
+(38 tests, pass, 2026-11-16).
+
+## Log
+
+- 2026-11-16, owner request: folder created as a rework of idea 71 (flow, core, config, tests). Not built, not run.
+- 2026-11-16, owner_decisions item 64: gate: owner proposal accepted, item 64. The former proposal is now `GATE` and
+  `GATE_SPEC`; idea 71's gate became the reported "original gate reading". Config key `gate_proposal` became
+  `gate_rule`, and `original_gate` was added. Tests updated.
 
 ## Results
 

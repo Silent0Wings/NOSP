@@ -237,7 +237,7 @@ def test_local_policy_bakes_an_answer_in_every_key():
     assert np.all(Q.baked_entries(picks, sources) == 2)
 
 
-# -- gate rows and the proposal reading -----------------------------------------------------
+# -- the gate rows and the original-gate reading ---------------------------------------------
 
 def _results(regret_cost, ce_cost, vs_global, vs_single, oracle=0.94):
     unit = {"regret": {"pooled_cost": regret_cost, "ratio_vs_global_best": vs_global, "ratio_vs_best_single": vs_single,
@@ -247,58 +247,98 @@ def _results(regret_cost, ce_cost, vs_global, vs_single, oracle=0.94):
     return {"interleaved": {"1": unit, "2": unit}, "cap_holdout": {"1": unit, "2": unit}}
 
 
-def test_gate_rows_are_idea_46s():
-    rows = Q.gate_rows(_results(94.6, 94.5, 0.946, 0.95), ("interleaved", "cap_holdout"), (1, 2))
-    assert [r["unit"] for r in rows] == ["interleaved/1", "interleaved/2", "cap_holdout/1", "cap_holdout/2"]
-    assert rows[0]["ratio_vs_global_best"] == 0.946 and rows[0]["ratio_vs_ce"] == pytest.approx(94.6 / 94.5)
-    assert set(rows[0]) == {"unit", "ratio_vs_global_best", "ratio_vs_ce"}
-    # Idea 46's own outcome: the regret arm passes the first criterion and loses the second.
-    result = F.GATE_SPEC.evaluate(rows, expected=4)
-    assert result.verdict == "FAIL" and result.passed == 0
+BOUNDS = {"interleaved": 0.985, "cap_holdout": 1.0}
+ORIGINAL = {"max_ratio_vs_global_best": 0.985, "max_ratio_vs_ce": 1.0}
+BOTH = ("interleaved", "cap_holdout")
 
 
-def test_gate_passes_when_both_criteria_hold_and_nan_fails():
-    rows = Q.gate_rows(_results(94.0, 94.5, 0.94, 0.95), ("interleaved", "cap_holdout"), (1, 2))
-    assert F.GATE_SPEC.evaluate(rows, expected=4).verdict == "PASS"
-    nan_rows = Q.gate_rows(_results(math.nan, 94.5, math.nan, 0.95), ("interleaved", "cap_holdout"), (1, 2))
-    assert all(math.isnan(r["ratio_vs_ce"]) for r in nan_rows)
-    assert F.GATE_SPEC.evaluate(nan_rows, expected=4).verdict == "FAIL"
-    assert F.GATE_SPEC.evaluate(rows[:2], expected=4).verdict == "FAIL"  # too few units can never pass
-
-
-def test_proposal_reading_uses_the_split_bounds_and_decides_nothing():
-    bounds = CFG["gate_proposal"]["max_ratio_vs_best_single"]
-    res = _results(94.6, 94.5, 0.946, 0.95)
-    res["cap_holdout"] = {s: {a: {**u, "ratio_vs_best_single": 1.0} for a, u in unit.items()}
+def _with_cap(res, vs_single):
+    """The same results with another shipped-policy / best-single ratio on cap_holdout."""
+    res["cap_holdout"] = {s: {a: {**u, "ratio_vs_best_single": vs_single} for a, u in unit.items()}
                           for s, unit in res["cap_holdout"].items()}
-    reading = Q.proposal_reading(res, ("interleaved", "cap_holdout"), (1, 2), bounds)
-    assert reading["would_be"] == "PASS" and reading["passed"] == reading["total"] == 4
-    assert [r["bound"] for r in reading["rows"]] == [0.985, 0.985, 1.0, 1.0]
-    assert reading["rows"][0]["regret_vs_ce"] == pytest.approx(94.6 / 94.5)  # reported, not a criterion
-    # The same numbers fail idea 46's declared gate: the reading is not the verdict.
-    assert F.GATE_SPEC.evaluate(Q.gate_rows(res, ("interleaved", "cap_holdout"), (1, 2)), expected=4).verdict == "FAIL"
+    return res
 
 
-def test_proposal_reading_fails_on_a_loss_a_nan_or_a_missing_bound():
-    bounds = {"interleaved": 0.985, "cap_holdout": 1.0}
-    lose = Q.proposal_reading(_results(1.0, 1.0, 1.0, 1.001), ("interleaved", "cap_holdout"), (1,), bounds)
-    assert lose["would_be"] == "FAIL" and lose["passed"] == 0
-    nan = Q.proposal_reading(_results(1.0, 1.0, 1.0, math.nan), ("cap_holdout",), (1,), bounds)
-    assert nan["would_be"] == "FAIL"
+def test_gate_rows_carry_the_split_limit_and_the_excess():
+    rows = Q.gate_rows(_with_cap(_results(94.6, 94.5, 0.946, 0.95), 1.0), BOTH, (1, 2), BOUNDS)
+    assert [r["unit"] for r in rows] == ["interleaved/1", "interleaved/2", "cap_holdout/1", "cap_holdout/2"]
+    assert [r["bound"] for r in rows] == [0.985, 0.985, 1.0, 1.0]
+    assert rows[0]["ratio_vs_best_single"] == 0.95
+    assert rows[0]["excess_vs_best_single_limit"] == pytest.approx(0.95 - 0.985)
+    assert rows[2]["excess_vs_best_single_limit"] == 0.0 and rows[2]["ok"]   # exactly on the limit passes (<=)
+    assert rows[0]["regret_vs_ce"] == pytest.approx(94.6 / 94.5)             # reported, not a criterion
+    result = F.GATE_SPEC.evaluate(rows, expected=4)
+    assert result.verdict == "PASS" and result.passed == 4
+    assert [F.GATE_SPEC.unit_passes(r) for r in rows] == [r["ok"] for r in rows]
+
+
+def test_gate_limits_differ_per_split():
+    # 0.99 against the best single: over the interleaved limit (0.985), under the cap_holdout one (1.0).
+    rows = Q.gate_rows(_results(1.0, 1.0, 1.0, 0.99), BOTH, (1,), BOUNDS)
+    assert [F.GATE_SPEC.unit_passes(r) for r in rows] == [False, True]
+    assert F.GATE_SPEC.evaluate(rows, expected=2).verdict == "FAIL"
+    lose = Q.gate_rows(_results(1.0, 1.0, 1.0, 1.001), BOTH, (1,), BOUNDS)
+    assert not any(F.GATE_SPEC.unit_passes(r) for r in lose)
+
+
+def test_gate_nan_fails_too_few_units_fail_and_a_missing_limit_raises():
+    nan_rows = Q.gate_rows(_results(1.0, 1.0, 1.0, math.nan), BOTH, (1, 2), BOUNDS)
+    assert all(math.isnan(r["excess_vs_best_single_limit"]) and not r["ok"] for r in nan_rows)
+    assert F.GATE_SPEC.evaluate(nan_rows, expected=4).verdict == "FAIL"
+    good = Q.gate_rows(_results(1.0, 1.0, 1.0, 0.9), BOTH, (1, 2), BOUNDS)
+    assert F.GATE_SPEC.evaluate(good[:2], expected=4).verdict == "FAIL"  # too few units can never pass
     with pytest.raises(ValueError):
-        Q.proposal_reading(_results(1.0, 1.0, 1.0, 0.9), ("interleaved",), (1,), {"cap_holdout": 1.0})
+        Q.gate_rows(_results(1.0, 1.0, 1.0, 0.9), ("interleaved",), (1,), {"cap_holdout": 1.0})
+
+
+def test_gate_does_not_read_regret_vs_ce():
+    # Idea 46's own outcome: regret loses to CE by 0.1 %. The owner's gate (item 64) only reports that.
+    res = _with_cap(_results(94.6, 94.5, 0.946, 0.95), 1.0)
+    rows = Q.gate_rows(res, BOTH, (1, 2), BOUNDS)
+    assert F.GATE_SPEC.evaluate(rows, expected=4).verdict == "PASS"
+    reading = Q.original_reading(res, BOTH, (1, 2), ORIGINAL)
+    assert reading["would_be"] == "FAIL" and reading["passed"] == 0   # the original gate would still fail
+
+
+def test_original_reading_is_idea_46s_gate_and_decides_nothing():
+    reading = Q.original_reading(_results(94.0, 94.5, 0.94, 0.95), BOTH, (1, 2), ORIGINAL)
+    assert reading["would_be"] == "PASS" and reading["passed"] == reading["total"] == 4
+    assert set(reading["rows"][0]) == {"unit", "ratio_vs_global_best", "ratio_vs_ce", "ok"}
+    assert reading["rows"][0]["ratio_vs_ce"] == pytest.approx(94.0 / 94.5)
+    # The same rows through idea 46's own GateSpec give the same answer per unit.
+    assert [F.H.GATE_SPEC.unit_passes(r) for r in reading["rows"]] == [r["ok"] for r in reading["rows"]]
+    lose_ce = Q.original_reading(_results(94.6, 94.5, 0.946, 0.95), BOTH, (1, 2), ORIGINAL)
+    assert [F.H.GATE_SPEC.unit_passes(r) for r in lose_ce["rows"]] == [False] * 4 == [r["ok"] for r in lose_ce["rows"]]
+    over = Q.original_reading(_results(94.0, 94.5, 0.99, 0.95), BOTH, (1,), ORIGINAL)
+    assert over["passed"] == 0
+    nan = Q.original_reading(_results(math.nan, 94.5, math.nan, 0.95), BOTH, (1,), ORIGINAL)
+    assert nan["would_be"] == "FAIL" and all(math.isnan(r["ratio_vs_ce"]) for r in nan["rows"])
+    assert Q.original_reading(_results(1.0, 1.0, 1.0, 1.0), (), (), ORIGINAL)["would_be"] == "FAIL"
 
 
 # -- the flow's own pieces ------------------------------------------------------------------
 
-def test_gate_text_and_spec_are_idea_46s():
-    assert F.GATE == F.H.GATE
-    assert F.GATE_SPEC.criteria == F.H.GATE_SPEC.criteria
+def test_gate_is_the_owners_accepted_proposal():
+    assert "best single structure of the training views" in F.GATE
+    assert "<= 0.985 on interleaved and <= 1.0 on cap_holdout" in F.GATE
     assert (F.GATE_SPEC.quantifier, F.GATE_SPEC.unit, F.GATE_SPEC.min_units) == ("every", "seed x split", 6)
     assert F.GATE_SPEC.quantifier_phrase in F.GATE
-    assert F.GATE_SPEC.baseline == F.H.GATE_SPEC.baseline
-    assert CFG["gate_max_ratio_vs_global_best"] == F.H.CFG["gate_max_ratio_vs_global_best"] == 0.985
-    assert CFG["gate_max_ratio_vs_ce"] == F.H.CFG["gate_max_ratio_vs_ce"] == 1.0
+    assert [(c.metric, c.op, c.threshold) for c in F.GATE_SPEC.criteria] == [("excess_vs_best_single_limit", "<=", 0.0)]
+    assert "best single structure of the training views" in F.GATE_SPEC.baseline
+    assert F.GATE_BOUNDS == CFG["gate"]["max_ratio_vs_best_single"] == {"interleaved": 0.985, "cap_holdout": 1.0}
+    assert CFG["gate"]["regret_vs_ce"] == "reported"
+    for text in (CFG["gate_status"], F.DECLARED, F.GATE_SPEC.notes):
+        assert "owner proposal accepted, item 64" in text
+    assert "gate_proposal" not in CFG and "gate_max_ratio_vs_ce" not in CFG
+
+
+def test_original_gate_reading_keeps_idea_46s_text_and_criteria():
+    assert F.ORIGINAL_GATE_TEXT == F.H.GATE and F.GATE != F.H.GATE
+    limits = {c.metric: (c.op, c.threshold) for c in F.H.GATE_SPEC.criteria}
+    assert limits == {"ratio_vs_global_best": ("<=", F.ORIGINAL_GATE["max_ratio_vs_global_best"]),
+                      "ratio_vs_ce": ("<=", F.ORIGINAL_GATE["max_ratio_vs_ce"])}
+    assert CFG["original_gate"]["max_ratio_vs_global_best"] == F.H.CFG["gate_max_ratio_vs_global_best"] == 0.985
+    assert CFG["original_gate"]["max_ratio_vs_ce"] == F.H.CFG["gate_max_ratio_vs_ce"] == 1.0
 
 
 def test_folds_seeds_and_arms_are_idea_46s():
@@ -310,7 +350,7 @@ def test_folds_seeds_and_arms_are_idea_46s():
 def test_config_pins_are_empty_or_sha256_and_cover_the_borrowed_files():
     pins = CFG["pins"]
     assert all(re.fullmatch(r"(|[0-9a-f]{64})", v) for v in pins.values())
-    # (pins start empty; the main session fills them, 2026-11-16)
+    # (each pin is empty or 64 hex; the main session fills them)
     for needed in ("playground/46_per_view_selection_regret_loss/scripts/selector_core.py",
                    "playground/46_per_view_selection_regret_loss/scripts/train_selector.py",
                    "playground/141_selection_calibrated_fallback/scripts/decision_timing.py", D.TOOL_REL):
@@ -339,7 +379,7 @@ def test_check_config():
     with pytest.raises(ValueError):
         F.check_config({**CFG, "shipped_net_arm": "ce"}, 6)
     with pytest.raises(ValueError):
-        F.check_config({**CFG, "gate_proposal": {"max_ratio_vs_best_single": {"interleaved": 0.985}}}, 6)
+        F.check_config({**CFG, "gate": {"max_ratio_vs_best_single": {"interleaved": 0.985}}}, 6)
 
 
 def test_batched_choices_is_one_call_and_refuses_bad_logits():
@@ -426,10 +466,10 @@ def test_flow_declares_its_stages_in_order_and_the_readme_carries_the_dated_line
     names = [s.name for s in F.PIPE.stages]
     assert names == ["poses", "select", "precheck", "train", "score", "bake", "timing", "summary"]
     readme = (IDEA / "README.md").read_text(encoding="utf-8")
-    assert "2026-11-16" in readme and "owner request" in readme and "PROPOSAL" in readme
-    assert F.GATE in readme
+    assert "2026-11-16" in readme and "owner request" in readme
+    assert "gate: owner proposal accepted, item 64" in readme and F.GATE in readme and F.ORIGINAL_GATE_TEXT in readme
     plan = (F.fc.REPO / ".ignore" / "implementation" / "plan_selection_regret_vs_single.md").read_text(encoding="utf-8")
-    assert "2026-11-16" in plan and F.GATE in plan
+    assert "2026-11-16" in plan and F.GATE in plan and "gate: owner proposal accepted, item 64" in plan
 
 
 def test_random_draws_only_in_split_functions():

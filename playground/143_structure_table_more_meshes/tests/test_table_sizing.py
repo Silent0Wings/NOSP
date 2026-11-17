@@ -289,7 +289,7 @@ def test_unit_size_is_json_ready():
     json.dumps({"size": res["size"], "headroom": res["headroom"], "shares": res["sized"]["shares"]})
 
 
-# -- the gate and the proposal ----------------------------------------------------------------
+# -- the gate (owner proposal accepted, item 64) and the original gate reading -----------------
 
 def cells_fixture():
     def cell(ratio, no_headroom):
@@ -299,16 +299,38 @@ def cells_fixture():
             "c": {"interleaved": cell(0.98, False), "cap_holdout": cell(1.02, False)}}
 
 
-def test_gate_rows_and_declared_decision():
+def test_gate_rows_decide_with_per_unit_limits():
     rows = F.gate_rows(cells_fixture(), ["a", "b", "c"])
     assert [r["unit"] for r in rows][:2] == ["a/interleaved", "a/cap_holdout"]
+    by = {r["unit"]: r for r in rows}
+    assert by["a/interleaved"]["kind"] == "gain" and by["a/interleaved"]["bound"] == 0.97
+    assert by["a/interleaved"]["excess_vs_limit"] == pytest.approx(-0.02)
+    assert by["a/cap_holdout"]["kind"] == "do_no_harm" and by["a/cap_holdout"]["excess_vs_limit"] == 0.0
+    assert by["b/interleaved"]["kind"] == "do_no_harm" and by["b/interleaved"]["bound"] == 1.0   # no headroom
+    assert by["c/interleaved"]["excess_vs_limit"] == pytest.approx(0.01)                          # headroom, not reached
+    assert by["c/cap_holdout"]["excess_vs_limit"] == pytest.approx(0.02)                          # harm
+    passing = [r["unit"] for r in rows if F.GATE_SPEC.unit_passes(r)]
+    assert passing == ["a/interleaved", "a/cap_holdout", "b/interleaved", "b/cap_holdout"]
+    assert [r["unit"] for r in rows if r["passes"]] == passing        # the row's own mark agrees with the GateSpec
     result = F.GATE_SPEC.evaluate(rows, expected=6)
-    assert result.verdict == "FAIL" and result.passed == 1  # a fallback's exact 1.0 fails the declared gate
+    assert result.verdict == "FAIL" and result.passed == 4 and result.total == 6
 
 
-def test_proposed_reading_kinds_and_bounds():
-    units = F.proposal_units(cells_fixture(), ["a", "b", "c"])
-    reading = T.proposed_reading(units, gain_max_ratio=0.97, harm_max_ratio=1.0, do_no_harm_splits=["cap_holdout"])
+def test_gate_passes_when_every_unit_meets_its_own_limit():
+    cells = cells_fixture()
+    cells["c"]["interleaved"]["ratio_vs_best_single"] = 0.97     # on the limit: passes (<=)
+    cells["c"]["cap_holdout"]["ratio_vs_best_single"] = 1.0      # a correct fallback: exactly 1.0, do no harm
+    rows = F.gate_rows(cells, ["a", "b", "c"])
+    spec = F.GATE_SPEC
+    assert all(spec.unit_passes(r) for r in rows)
+    result = type(spec)(quantifier=spec.quantifier, unit=spec.unit, criteria=spec.criteria,
+                        quantifier_phrase=spec.quantifier_phrase, min_units=6).evaluate(rows, expected=6)
+    assert result.verdict == "PASS" and result.passed == 6
+
+
+def test_gate_reading_kinds_and_bounds():
+    units = F.gate_units(cells_fixture(), ["a", "b", "c"])
+    reading = T.gate_reading(units, gain_max_ratio=0.97, harm_max_ratio=1.0, do_no_harm_splits=["cap_holdout"])
     by = {r["unit"]: r for r in reading["rows"]}
     assert by["a/interleaved"]["kind"] == "gain" and by["a/interleaved"]["passes"]
     assert by["a/cap_holdout"]["kind"] == "do_no_harm" and by["a/cap_holdout"]["passes"]
@@ -316,70 +338,132 @@ def test_proposed_reading_kinds_and_bounds():
     assert by["c/interleaved"]["kind"] == "gain" and not by["c/interleaved"]["passes"]    # headroom, not reached
     assert not by["c/cap_holdout"]["passes"]                                              # harm
     assert reading["passed"] == 4 and reading["total"] == 6 and reading["reading"] == "FAIL"
+    assert reading == F.gate_reading(cells_fixture(), ["a", "b", "c"])                    # the flow uses the config's limits
 
 
-def test_proposed_reading_never_passes_nan_or_nothing():
-    reading = T.proposed_reading([{"unit": "x", "split": "interleaved", "ratio_vs_best_single": float("nan"),
-                                   "no_headroom": True}], gain_max_ratio=0.97, harm_max_ratio=1.0, do_no_harm_splits=[])
-    assert reading["reading"] == "FAIL"
-    assert T.proposed_reading([], gain_max_ratio=0.97, harm_max_ratio=1.0, do_no_harm_splits=[])["reading"] == "FAIL"
+def test_gate_never_passes_nan_or_nothing():
+    reading = T.gate_reading([{"unit": "x", "split": "interleaved", "ratio_vs_best_single": float("nan"),
+                               "no_headroom": True}], gain_max_ratio=0.97, harm_max_ratio=1.0, do_no_harm_splits=[])
+    row = reading["rows"][0]
+    assert reading["reading"] == "FAIL" and not row["passes"] and np.isnan(row["excess_vs_limit"])
+    assert not F.GATE_SPEC.unit_passes(row)                           # NaN stays NaN and fails the criterion
+    assert not F.GATE_SPEC.unit_passes({"unit": "y"})                 # a row without the metric fails
+    assert T.gate_reading([], gain_max_ratio=0.97, harm_max_ratio=1.0, do_no_harm_splits=[])["reading"] == "FAIL"
+
+
+def test_original_gate_reading_is_idea_65s_criterion_and_never_decides():
+    units = F.gate_units(cells_fixture(), ["a", "b", "c"])
+    original = T.original_reading(units, 0.97)
+    assert [r["unit"] for r in original["rows"] if r["passes"]] == ["a/interleaved"]   # a fallback's exact 1.0 fails it
+    assert original["passed"] == 1 and original["total"] == 6 and original["reading"] == "FAIL"
+    nan = T.original_reading([{"unit": "x", "ratio_vs_best_single": float("nan")}], 0.97)
+    assert nan["passed"] == 0 and nan["reading"] == "FAIL"
+    assert T.original_reading([], 0.97)["reading"] == "FAIL"
+    assert T.original_reading([{"unit": "x", "ratio_vs_best_single": 0.97}], 0.97)["reading"] == "PASS"
 
 
 def test_gate_spec_matches_the_config_and_the_text():
     assert F.GATE == CFG["gate"]
-    assert F.GATE_SPEC.quantifier_phrase in F.GATE
-    assert F.GATE_SPEC.criteria[0].threshold == CFG["gate_max_ratio"] == 0.97
+    assert F.GATE_SPEC.quantifier == "every" and F.GATE_SPEC.quantifier_phrase in F.GATE
+    assert len(F.GATE_SPEC.criteria) == 1
+    criterion = F.GATE_SPEC.criteria[0]
+    assert (criterion.metric, criterion.op, criterion.threshold) == ("excess_vs_limit", "<=", 0.0)
     assert F.GATE_SPEC.min_units == 18 and len(F.MESHES) == 9 and "rungholt" not in F.MESHES
     assert "rungholt" in CFG["not_measured"]
     assert CFG["gate_proposal"]["gain_max_ratio"] == 0.97 and CFG["gate_proposal"]["harm_max_ratio"] == 1.0
+    assert CFG["gate_proposal"]["do_no_harm_splits"] == ["cap_holdout"]
+    assert "<= 0.97" in F.GATE and "<= 1.0 (do no harm)" in F.GATE and "cap_holdout unit" in F.GATE
 
 
-def test_meshes_are_idea_72s_in_its_order():
-    panel = json.loads((PLAYGROUND / "72_baseline_panel" / "configs" / "panel.json").read_text(encoding="utf-8"))
-    measured = [m for m in panel["meshes"] if m != "rungholt"]
-    assert list(F.MESHES) == measured
-    assert {m: CFG["meshes"][m] for m in measured} == {m: panel["meshes"][m] for m in measured}
-    assert list(F.MEMBERS) == panel["table_members"] and F.MEMBERS[0] == "default-sah"
+def test_owner_decision_item_64_is_recorded_and_the_original_gate_is_kept():
+    phrase = "gate: owner proposal accepted, item 64"
+    plan = (IDEA.parents[1] / ".ignore" / "implementation" / "plan_structure_table_more_meshes.md").read_text(encoding="utf-8")
+    readme = (IDEA / "README.md").read_text(encoding="utf-8")
+    for name, text in (("config", CFG["gate_status"]), ("README", readme), ("plan", plan), ("flow", F.DECLARED),
+                       ("spec notes", F.GATE_SPEC.notes)):
+        assert phrase in text or phrase.capitalize() in text, name
+    for name, text in (("README", readme), ("plan", plan), ("flow", F.DECLARED), ("config", json.dumps(CFG))):
+        assert "await" not in text and "PROPOSED" not in text, name
+    assert CFG["original_gate"]["max_ratio"] == CFG["gate_max_ratio"] == F.MAX_RATIO == 0.97
+    assert F.ORIGINAL_GATE == CFG["original_gate"]["text"] and F.ORIGINAL_GATE != F.GATE
+    assert F.ORIGINAL_GATE.endswith("on the held-out views <= 0.97") and F.GATE.startswith(F.ORIGINAL_GATE)
+    source = (IDEA / "scripts" / "run_flow.py").read_text(encoding="utf-8")
+    assert "Original gate reading (idea 65's criterion, not the verdict)" in source
+    assert "original_gate_reading_passed" in source and "proposed_reading" not in source
 
 
-# -- the counted ratio and the tool command ---------------------------------------------------
+# -- the lookup's timing inputs and the counted ratio -----------------------------------------
+# (This section was rewritten on 2026-11-16 with the gate change; it covers the same helpers as before.)
 
-def test_priced_inputs_renumber_used_columns():
-    price, compact, single = T.priced_inputs(np.array([3, 1, 3]), 1, [None, 2.0, None, 5.0])
-    assert price.tolist() == [2.0, 5.0] and compact.tolist() == [1, 0, 1] and single == 0
-
-
-def test_priced_inputs_none_when_a_used_column_has_no_price():
-    assert T.priced_inputs(np.array([0, 1]), 1, [None, 2.0]) is None       # a pick without a price
-    assert T.priced_inputs(np.array([1, 1]), 0, [None, 2.0]) is None       # the baseline without a price
-    assert T.priced_inputs(np.array([1]), 1, [None, float("nan")]) is None
-
-
-def test_counted_ratio_adds_the_lookup_to_the_walk():
-    price, compact, single = T.priced_inputs(np.array([1, 2]), 0, [1e-5, 1e-5, 2e-5])
-    out = D.counted_ratio(np.array([100.0, 100.0]), compact, np.array([200.0, 200.0]), single, price, 50.0, 0.0)
-    # walk: 100 * 1e-5 ms + 100 * 2e-5 ms = 3000 ns; baseline 400 * 1e-5 ms = 4000 ns; lookup 2 x 50 ns
-    assert out["walk_ratio"] == pytest.approx(0.75)
-    assert out["counted_ratio"] == pytest.approx(3100.0 / 4000.0)
-    assert out["decision_share"] == pytest.approx(100.0 / 3100.0)
+def test_member_matrix_orders_columns_and_refuses_bad_inputs():
+    arrays = {"b": np.array([3.0, 4.0]), "a": np.array([1.0, 2.0])}
+    assert F.member_matrix(arrays, ["a", "b"], 2).tolist() == [[1.0, 3.0], [2.0, 4.0]]
+    with pytest.raises(ValueError):
+        F.member_matrix(arrays, ["a", "c"], 2)
+    with pytest.raises(ValueError):
+        F.member_matrix(arrays, ["a", "b"], 3)
 
 
-def test_lookup_command_names_both_arms_and_the_fallback(tmp_path):
-    cmd = F.lookup_command(Path("tool.exe"), tmp_path / "p.f32", 216, tmp_path / "t.table", 3, tmp_path / "out")
-    assert cmd[0] == "tool.exe" and cmd[cmd.index("--rows") + 1] == "216"
+def test_priced_inputs_renumbers_the_used_columns():
+    prices = [1e-5, None, 2e-5, 3e-5]
+    out = T.priced_inputs(np.array([3, 0, 3, 0]), 0, prices)
+    assert out is not None
+    price, picks, single = out
+    assert price.tolist() == [1e-5, 3e-5] and picks.tolist() == [1, 0, 1, 0] and single == 0
+    price, picks, single = T.priced_inputs(np.array([0, 0]), 2, prices)   # the baseline's column is priced too
+    assert price.tolist() == [1e-5, 2e-5] and picks.tolist() == [0, 0] and single == 1
+
+
+def test_priced_inputs_is_none_when_a_used_column_has_no_price():
+    prices = [1e-5, None, 0.0, float("nan")]
+    assert T.priced_inputs(np.array([0, 1]), 0, prices) is None      # a pick with no recorded price (e.g. lbvh)
+    assert T.priced_inputs(np.array([0, 0]), 1, prices) is None      # the best single has none
+    assert T.priced_inputs(np.array([2]), 0, prices) is None         # a zero price is not a price
+    assert T.priced_inputs(np.array([3]), 0, prices) is None
+    assert T.priced_inputs(np.array([0, 0]), 0, prices) is not None  # an unpriced column nobody uses does not matter
+
+
+def test_counted_ratio_from_priced_inputs():
+    price, picks, single = T.priced_inputs(np.array([2, 0]), 0, [1e-5, None, 2e-5])
+    out = D.counted_ratio(np.array([50.0, 100.0]), picks, np.array([100.0, 100.0]), single, price, 10.0, 0.0)
+    assert out["walk_ratio"] == pytest.approx(1.0)                   # 50 x 20 ns + 100 x 10 ns against 2 x 100 x 10 ns
+    assert out["counted_ratio"] == pytest.approx(2020.0 / 2000.0)    # plus 10 ns of lookup per view
+    assert out["decision_share"] == pytest.approx(20.0 / 2020.0)
+
+
+def test_member_prices_cover_every_member_and_use_the_alias():
+    prices = F.member_prices()
+    assert len(prices) == len(F.MEMBERS)
+    assert all(p is None or (np.isfinite(p) and p > 0.0) for p in prices)
+    assert CFG["timing"]["prices"]["alias"] == {"default-sah": "flatbvh-sah"}
+    assert prices[F.MEMBERS.index("default-sah")] == prices[F.MEMBERS.index("flatbvh-sah")]
+
+
+def test_lookup_command_times_the_table_and_the_constant():
+    cmd = F.lookup_command(Path("tool.exe"), Path("p.f32"), 240, Path("t.table"), 3, Path("out/u"))
+    assert cmd[:5] == ["tool.exe", "--poses", "p.f32", "--rows", "240"]
     assert [cmd[i + 1] for i, c in enumerate(cmd) if c == "--arm"] == ["table=table", "single=single"]
-    assert cmd[cmd.index("--fallback") + 1] == "3" and "--dump-answers" in cmd
-    assert cmd[cmd.index("--repeats") + 1] == str(CFG["timing"]["repeats"])
-    assert "--onnx" not in cmd  # no network anywhere on this idea's path
+    assert cmd[cmd.index("--table") + 1] == "t.table" and cmd[cmd.index("--fallback") + 1] == "3"
+    assert cmd[cmd.index("--repeats") + 1] == str(CFG["timing"]["repeats"]) and cmd[-1] == "--dump-answers"
+    assert "--onnx" not in cmd and "--knn-keys" not in cmd
 
 
-def test_member_matrix_refuses_missing_or_short_columns():
-    arrays = {name: np.ones(4) for name in F.MEMBERS}
-    assert F.member_matrix(arrays, F.MEMBERS, 4).shape == (4, 8)
-    with pytest.raises(ValueError):
-        F.member_matrix({k: v for k, v in arrays.items() if k != "lbvh"}, F.MEMBERS, 4)
-    with pytest.raises(ValueError):
-        F.member_matrix(arrays, F.MEMBERS, 5)
+def test_tool_answers_would_equal_the_python_lookup_on_float32_poses(tmp_path):
+    directions, log_r, costs, train, held = two_sided()
+    path = tmp_path / "poses.f32"
+    D.write_poses_f32(path, directions[held], log_r[held])
+    d32, r32 = D.poses_from_f32(path)
+    table = D.GridTable(1, D.band_edges(SHELLS, 1), np.array([1, 2, -1, -1, -1, -1], np.int32))
+    answers, hit = D.lookup(table, d32, r32, 0)
+    assert answers.tolist() == [1, 2] and hit.all()                  # +x keeps column 1, -x keeps column 2
+    empty = D.GridTable(1, D.band_edges(SHELLS, 1), np.full(6, -1, np.int32))
+    answers, hit = D.lookup(empty, d32, r32, 0)
+    assert answers.tolist() == [0, 0] and not hit.any()              # no answer: the best single
+
+
+def test_fmt():
+    assert F._fmt(0.123456789) == "0.12346" and F._fmt(None) == "n/a" and F._fmt(float("nan")) == "n/a"
+    assert F._fmt(1.5, 2) == "1.50"
 
 
 # -- config and flow shape --------------------------------------------------------------------
