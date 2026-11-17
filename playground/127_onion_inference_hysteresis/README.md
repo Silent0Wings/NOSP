@@ -4,7 +4,7 @@
 
 **Abstract:** The onion keeps the answer of a network (ideas 56, 100 and 106) while the camera moves inside a per-direction validity envelope calibrated on training paths, and runs the network again only when the camera leaves it. Judged on the inference removed at kept fidelity, end to end.
 
-**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
+**Current status:** **INCOMPLETE** (full run 2026-11-17).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `network`, minimum 3 unit(s).
 
 Baseline: running the network on every frame (its own every-frame answer is the reference).
 
-Note: Declared 2026-11-15 (owner_decisions items 39 and 40); coded and audited, C++ tool not built, not run.
+Note: Declared 2026-11-15 (owner_decisions items 39 and 40); coded and audited, C++ tool not built, not run; INCOMPLETE 2026-11-17 (full run, hardware record VALID): numbers unknown (owner_decisions item 92).
 
 - **Folder:** [`playground/127_onion_inference_hysteresis/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

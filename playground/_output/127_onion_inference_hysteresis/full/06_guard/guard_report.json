@@ -1,0 +1,344 @@
+{
+ "classifier_56|bunny|1337": {
+  "status": "OK",
+  "mean_skip_rate": 0.8553819444444445,
+  "constant_answers": false,
+  "fixed_k": 7
+ },
+ "classifier_56|bunny|7": {
+  "status": "CONSTANT_ANSWERS",
+  "mean_skip_rate": 0.9958333333333332,
+  "constant_answers": true,
+  "fixed_k": 240
+ },
+ "classifier_56|bunny|42": {
+  "status": "OK",
+  "mean_skip_rate": 0.38836805555555554,
+  "constant_answers": false,
+  "fixed_k": 2
+ },
+ "node_100|T100k_3|1337": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T100k_3|2024": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T100k_3|7": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T100k_1|1337": {
+  "status": "OK",
+  "mean_skip_rate": 0.47760416666666666,
+  "constant_answers": false,
+  "fixed_k": 2
+ },
+ "node_100|T100k_1|2024": {
+  "status": "OK",
+  "mean_skip_rate": 0.23368055555555556,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T100k_1|7": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T100k_2|1337": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T100k_2|2024": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T100k_2|7": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T250k_3|1337": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T250k_3|2024": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T250k_3|7": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T250k_2|1337": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T250k_2|2024": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T250k_2|7": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T250k_1|1337": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T250k_1|2024": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T250k_1|7": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T500k_3|1337": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T500k_3|2024": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T500k_3|7": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T500k_1|1337": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T500k_1|2024": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T500k_1|7": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T500k_2|1337": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T500k_2|2024": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "node_100|T500k_2|7": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T100k_3|1337": {
+  "status": "OK",
+  "mean_skip_rate": 0.18888888888888888,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T100k_3|2024": {
+  "status": "OK",
+  "mean_skip_rate": 0.3090277777777778,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T100k_3|7": {
+  "status": "OK",
+  "mean_skip_rate": 0.31979166666666664,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T100k_1|1337": {
+  "status": "OK",
+  "mean_skip_rate": 0.38420138888888894,
+  "constant_answers": false,
+  "fixed_k": 2
+ },
+ "tiles_106|T100k_1|2024": {
+  "status": "OK",
+  "mean_skip_rate": 0.3755208333333333,
+  "constant_answers": false,
+  "fixed_k": 2
+ },
+ "tiles_106|T100k_1|7": {
+  "status": "OK",
+  "mean_skip_rate": 0.24079861111111112,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T100k_2|1337": {
+  "status": "OK",
+  "mean_skip_rate": 0.240625,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T100k_2|2024": {
+  "status": "OK",
+  "mean_skip_rate": 0.4401041666666667,
+  "constant_answers": false,
+  "fixed_k": 2
+ },
+ "tiles_106|T100k_2|7": {
+  "status": "OK",
+  "mean_skip_rate": 0.4395833333333334,
+  "constant_answers": false,
+  "fixed_k": 2
+ },
+ "tiles_106|T250k_3|1337": {
+  "status": "OK",
+  "mean_skip_rate": 0.2619791666666667,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T250k_3|2024": {
+  "status": "OK",
+  "mean_skip_rate": 0.16874999999999998,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T250k_3|7": {
+  "status": "OK",
+  "mean_skip_rate": 0.14340277777777777,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T250k_2|1337": {
+  "status": "OK",
+  "mean_skip_rate": 0.3913194444444444,
+  "constant_answers": false,
+  "fixed_k": 2
+ },
+ "tiles_106|T250k_2|2024": {
+  "status": "OK",
+  "mean_skip_rate": 0.14097222222222225,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T250k_2|7": {
+  "status": "OK",
+  "mean_skip_rate": 0.31770833333333337,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T250k_1|1337": {
+  "status": "OK",
+  "mean_skip_rate": 0.22951388888888888,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T250k_1|2024": {
+  "status": "OK",
+  "mean_skip_rate": 0.28072916666666664,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T250k_1|7": {
+  "status": "OK",
+  "mean_skip_rate": 0.20486111111111108,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T500k_3|1337": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.04756944444444445,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T500k_3|2024": {
+  "status": "OK",
+  "mean_skip_rate": 0.440625,
+  "constant_answers": false,
+  "fixed_k": 2
+ },
+ "tiles_106|T500k_3|7": {
+  "status": "OK",
+  "mean_skip_rate": 0.0890625,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T500k_1|1337": {
+  "status": "OK",
+  "mean_skip_rate": 0.20225694444444445,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T500k_1|2024": {
+  "status": "OK",
+  "mean_skip_rate": 0.16215277777777778,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T500k_1|7": {
+  "status": "OK",
+  "mean_skip_rate": 0.31666666666666665,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T500k_2|1337": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T500k_2|2024": {
+  "status": "DEGENERATE_NEVER_REUSES",
+  "mean_skip_rate": 0.0,
+  "constant_answers": false,
+  "fixed_k": 1
+ },
+ "tiles_106|T500k_2|7": {
+  "status": "OK",
+  "mean_skip_rate": 0.171875,
+  "constant_answers": false,
+  "fixed_k": 1
+ }
+}

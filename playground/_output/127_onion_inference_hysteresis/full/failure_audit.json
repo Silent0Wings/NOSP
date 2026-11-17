@@ -1,0 +1,67 @@
+{
+ "idea": "127_onion_inference_hysteresis",
+ "mode": "full",
+ "verdict": "INCOMPLETE",
+ "passed": null,
+ "total": null,
+ "detail": "degenerate envelopes, timing not run: node_100|T100k_3|1337 DEGENERATE_NEVER_REUSES; node_100|T100k_3|2024 DEGENERATE_NEVER_REUSES; node_100|T100k_3|7 DEGENERATE_NEVER_REUSES; node_100|T100k_1|7 DEGENERATE_NEVER_REUSES; node_100|T100k_2|1337 DEGENERATE_NEVER_REUSES; node_100|T100k_2|2024 DEGENERATE_NEVER_REUSES; node_100|T100k_2|7 DEGENERATE_NEVER_REUSES; node_100|T250k_3|1337 DEGENERATE_NEVER_REUSES; node_100|T250k_3|2024 DEGENERATE_NEVER_REUSES; node_100|T250k_3|7 DEGENERATE_NEVER_REUSES; node_100|T250k_2|1337 DEGENERATE_NEVER_REUSES; node_100|T250k_2|2024 DEGENERATE_NEVER_REUSES; node_100|T250k_2|7 DEGENERATE_NEVER_REUSES; node_100|T250k_1|1337 DEGENERATE_NEVER_REUSES; node_100|T250k_1|2024 DEGENERATE_NEVER_REUSES; node_100|T250k_1|7 DEGENERATE_NEVER_REUSES; node_100|T500k_3|1337 DEGENERATE_NEVER_REUSES; node_100|T500k_3|2024 DEGENERATE_NEVER_REUSES; node_100|T500k_3|7 DEGENERATE_NEVER_REUSES; node_100|T500k_1|1337 DEGENERATE_NEVER_REUSES; node_100|T500k_1|2024 DEGENERATE_NEVER_REUSES; node_100|T500k_1|7 DEGENERATE_NEVER_REUSES; node_100|T500k_2|1337 DEGENERATE_NEVER_REUSES; node_100|T500k_2|2024 DEGENERATE_NEVER_REUSES; node_100|T500k_2|7 DEGENERATE_NEVER_REUSES; tiles_106|T500k_3|1337 DEGENERATE_NEVER_REUSES; tiles_106|T500k_2|1337 DEGENERATE_NEVER_REUSES; tiles_106|T500k_2|2024 DEGENERATE_NEVER_REUSES",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 0.2,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "paths",
+   "seconds": 1.7,
+   "category": "other"
+  },
+  {
+   "stage": "reference",
+   "seconds": 1045.1,
+   "category": "other"
+  },
+  {
+   "stage": "calibrate",
+   "seconds": 610.1,
+   "category": "training"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.0,
+  "build / structure / search": 0.2,
+  "other": 1046.8,
+  "training": 610.1
+ },
+ "seconds_total": 1657.1,
+ "flags": [
+  {
+   "kind": "degenerate",
+   "key": "detail",
+   "cause": "training_data",
+   "text": "the network's output does not depend on the view (degenerate): training or labels",
+   "count": "1"
+  }
+ ],
+ "cause_first_guess": [
+  "training_data"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}
