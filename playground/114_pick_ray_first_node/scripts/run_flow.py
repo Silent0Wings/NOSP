@@ -228,8 +228,8 @@ def hints_stage() -> Stage:
             for s in seeds:
                 model = CFG["models"].get(mesh, {}).get(str(s), {})
                 if not model.get("path") or not model.get("sha256") or model.get("tau") is None:
-                    raise Incomplete(f"configs/pick_ray_first_node.json models[{mesh}][{s}] is not pinned (idea 100's network, "
-                                     "its sha256 and its calibrated tau from idea 100's train outputs)")
+                    raise Incomplete(f"configs/pick_ray_first_node.json models[{mesh}][{s}] is not pinned (idea 136's network, "
+                                     "its sha256 and its calibrated tau from idea 136's train outputs)")
                 if fc.sha256_file(fc.REPO / model["path"]) != model["sha256"]:
                     raise fc.StepFailed(f"{model['path']} does not match its pin")
                 sess = ort.InferenceSession(str(fc.REPO / model["path"]), providers=["CPUExecutionProvider"])

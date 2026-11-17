@@ -247,6 +247,27 @@ class TestConfigAndFlow(unittest.TestCase):
         self.assertNotIn("hint_k", CFG)
         self.assertNotIn("unit_radius", CFG)
 
+    def test_models_read_idea_136_networks(self):
+        # Idea 136 re-trained idea 100's networks with the usable-network rule; the models point at its output.
+        for mesh, seeds in CFG["models"].items():
+            for s, pin in seeds.items():
+                self.assertTrue(pin["path"].startswith(
+                    "playground/_output/136_occlusion_node_pruning_cap_usable/"), (mesh, s))
+                self.assertNotIn("_output/100_occlusion_node_pruning/", pin["path"])
+        state_path = REPO / "playground/_output/136_occlusion_node_pruning_cap_usable/full/state.json"
+        if not state_path.is_file():
+            self.skipTest("idea 136 full state.json not present")
+        trained = json.loads(state_path.read_text(encoding="utf-8"))["stages"]["train"]["outputs"]["trained"]
+        for mesh in FULL_MESHES:
+            for s in ("1337", "2024", "7"):
+                rec = trained[mesh][s]
+                # the recorded tau of the network the config points at (idea 136's train stage)
+                self.assertAlmostEqual(CFG["models"][mesh][s]["tau"], rec["tau"], places=12, msg=(mesh, s))
+                self.assertTrue(CFG["models"][mesh][s]["path"].endswith(rec["onnx"]), (mesh, s))
+                # the held-out split and tau were fixed by the train seed, which is the original seed except for T100k_1/1337
+                ts = int(rec.get("train_seed", s))
+                self.assertEqual(ts, 1340 if (mesh, s) == ("T100k_1", "1337") else int(s), (mesh, s))
+
     def test_stage_list(self):
         text = RUN_FLOW.read_text(encoding="utf-8")
         stages = re.findall(r'Stage\("(\w+)"', text)

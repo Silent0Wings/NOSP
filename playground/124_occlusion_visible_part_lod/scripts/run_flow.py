@@ -292,7 +292,8 @@ def source_stage() -> Stage:
             files = [rel_tree]
             for s in ctx.p["seeds"]:
                 rec = pr_trained[m][str(s)]
-                pruning["trained"][m][str(s)] = {"onnx": rec["onnx"], "tau": float(rec["tau"])}
+                pruning["trained"][m][str(s)] = {"onnx": rec["onnx"], "tau": float(rec["tau"]),
+                                                 "train_seed": Q.train_seed_of(rec, s)}
                 files.append(rec["onnx"])
             for rel in files:
                 path = fc.REPO / prun["root"] / rel

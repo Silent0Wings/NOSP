@@ -202,7 +202,8 @@ class TestConfig(unittest.TestCase):
             self.assertTrue(run["root"].endswith(f"/{mode}"))
             self.assertIn("96_occlusion_size_tiers_all_meshes", run["root"])
             self.assertIn("95_occlusion_mesh_size_tiers", run["idea95_root"])
-            self.assertIn("100_occlusion_node_pruning", run["idea100_root"])
+            self.assertIn("136_occlusion_node_pruning_cap_usable", run["idea100_root"])
+            self.assertTrue(run["idea100_state_sha256"] == "" or len(run["idea100_state_sha256"]) == 64)  # empty until pinned, then a sha256 (main session 2026-11-16)
 
     def test_every_source_file_is_pinned_by_key(self):
         for mode in ("full", "quick"):
@@ -274,6 +275,42 @@ class TestText(unittest.TestCase):
         text = CORE.read_text(encoding="utf-8")
         self.assertNotIn("torch", text)
         self.assertNotIn("import node_core", text)
+
+
+class TestTrainSeed(unittest.TestCase):
+    """Idea 136's networks: the held-out split and tau use the recorded train_seed; the key stays the original seed S."""
+
+    @staticmethod
+    def _helper():
+        import ast
+        from typing import Any, Mapping
+        tree = ast.parse(RUN_FLOW.read_text(encoding="utf-8"))
+        node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "train_seed_of")
+        ns = {"Any": Any, "Mapping": Mapping}
+        exec(compile(ast.Module(body=[node], type_ignores=[]), str(RUN_FLOW), "exec"), ns)
+        return ns["train_seed_of"]
+
+    def test_t100k_1_seed_1337_trains_with_1340(self):
+        self.assertEqual(self._helper()({"train_seed": 1340, "tau": 1.56462e-05}, 1337), 1340)
+
+    def test_other_networks_use_their_own_seed(self):
+        f = self._helper()
+        self.assertEqual(f({"tau": 1.0}, 2024), 2024)
+        self.assertEqual(f({"train_seed": 1337}, 1337), 1337)
+        self.assertEqual(f({"train_seed": 7}, 7), 7)
+
+    def test_run_flow_reads_the_recorded_train_seed_for_the_split_and_tau(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertIn('"train_seed": train_seed_of(trained100[m][str(s)], int(s))', text)
+        self.assertIn('TN.split_holdout(rows.size, train_seed_of(rec["seeds"][str(s)], int(s)), val)', text)
+
+    def test_idea_136_recorded_train_seed_for_t100k_1_seed_1337(self):
+        state = REPO / "playground" / "_output" / "136_occlusion_node_pruning_cap_usable" / "full" / "state.json"
+        if not state.is_file():
+            self.skipTest("idea 136 full output not present")
+        trained = json.loads(state.read_text(encoding="utf-8"))["stages"]["train"]["outputs"]["trained"]
+        self.assertEqual(self._helper()(trained["T100k_1"]["1337"], 1337), 1340)
+        self.assertEqual(self._helper()(trained["T100k_1"]["2024"], 2024), 2024)
 
 
 if __name__ == "__main__":

@@ -113,3 +113,4 @@ the owner confirms the gate (section 2).
 ## 6. Execution log
 
 - 2026-11-14: coded by a haiku worker from ideas 99 and 121; nothing built or run.
+- 2026-11-16 (owner goal, owner_decisions items 56-57): now reads idea 136's networks (idea 100's networks with the usable-network rule; T100k_1 seed 1337 is train seed 1340); gate unchanged.

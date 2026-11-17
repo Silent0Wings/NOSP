@@ -40,6 +40,8 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 **Plan:** [`plan_occlusion_gpu_driven_culling.md`](../../.ignore/implementation/plan_occlusion_gpu_driven_culling.md). Backlog: `occlusion-gpu-driven-culling`.
 
+2026-11-16 (owner goal, owner_decisions items 56-57): now reads idea 136's networks (idea 100's networks with the usable-network rule; T100k_1 seed 1337 is train seed 1340); gate unchanged.
+
 ## What it asks
 
 Idea 100's network decides which tree nodes to drop (PASS, 3-18 % faster than exact back-face culling), but it runs on the CPU and its mask reaches the GPU as data. Idea 99 showed that per-frame CPU work and uploads can erase the gain. Here the whole decision stays on the GPU. The CPU writes only the camera uniform (12 bytes) and a counter reset (4 bytes) each frame. A compute shader runs idea 100's network (5 inputs, 3 x 256 ReLU, one sigmoid per tree node). A second pass turns the node decisions into a cell mask and an indirect draw list, and one indirect multi-draw draws the kept cells of the one shared mesh (idea 121's layout). No mask, index or readback crosses the bus.

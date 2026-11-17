@@ -61,6 +61,10 @@ A mouse pick casts one ray through the pixel under the cursor and finds the clos
 
 ## Open items (TODO(main session))
 
-- Fill the pins: idea 100's trained node network per mesh and seed (`models`, path and sha256) after its train stage; the tool's sha256 after its build.
+- Fill the pins: idea 136's trained node network per mesh and seed (`models`, path and sha256; the networks are idea 100's with the usable-network rule) after its train stage; the tool's sha256 after its build.
 - The fable re-audit, then the owner's confirmation of the redesigned gate (tagged [ambigious] [need revision]).
 - The generated idea card and `doc/ideas/catalog.json` entry, once the folder is accepted (the card above still shows the first version's gate until then).
+
+## Log
+
+2026-11-16 (owner goal, owner_decisions items 56-57): now reads idea 136's networks (idea 100's networks with the usable-network rule; T100k_1 seed 1337 is train seed 1340); gate unchanged.

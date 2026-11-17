@@ -291,9 +291,9 @@ def labels_stage() -> Stage:
     return Stage("labels", guarded(fn), "per mesh: idea 100's labels of the training poses, read")
 
 def train_stage() -> Stage:
-    """Per mesh and seed: idea 100's node network and its tau, read (not retrained, round 50), and the group keep
-    probabilities of the held-out far cap views (the walk's rule: a group's probability is the smallest over its path),
-    written as raw float32 (views, G) rows for the tool's --probs, with idea 100's tau for --tau."""
+    """Per mesh and seed: idea 136's node network (idea 100's networks with the usable-network rule) and its tau, read (not
+    retrained), and the group keep probabilities of the held-out far cap views (the walk's rule: a group's probability is the smallest over its path),
+    written as raw float32 (views, G) rows for the tool's --probs, with the recorded tau for --tau."""
     def fn(ctx: Context):
         bind(ctx)
         root = fc.REPO / ctx.out["idea100"]["root"]
@@ -310,17 +310,19 @@ def train_stage() -> Stage:
                 if rec is None:
                     raise Incomplete(f"idea 100's run has no network for {m} seed {seed}")
                 onnx = root / rec["onnx"]
+                ts = Q.train_seed_of(rec, seed)  # idea 136's retrained network: its train seed (the key stays the seed)
                 keep_cap = TN.predict_keep(onnx, feats_cap)
                 gp = Q.group_probs(keep_cap, tree)
                 probs_path = ctx.stage_dir / m / f"probs_seed{int(seed)}.f32"
                 probs_path.parent.mkdir(parents=True, exist_ok=True)
                 gp.astype(np.float32).tofile(probs_path)
                 per_seed[str(seed)] = {"onnx": onnx.relative_to(fc.REPO).as_posix(), "tau": float(rec["tau"]),
-                                       "probs": _rel(ctx, probs_path), "probs_shape": [int(gp.shape[0]), int(gp.shape[1])]}
-                print(f"  {m} seed {seed}: idea 100's network, tau {float(rec['tau']):.6g}")
+                                       "train_seed": ts, "probs": _rel(ctx, probs_path),
+                                       "probs_shape": [int(gp.shape[0]), int(gp.shape[1])]}
+                print(f"  {m} seed {seed}: idea 136's network (train seed {ts}), tau {float(rec['tau']):.6g}")
             trained[m] = per_seed
         return {"trained": trained}
-    return Stage("train", guarded(fn), "per mesh and seed: idea 100's network and tau, read, and the group keep "
+    return Stage("train", guarded(fn), "per mesh and seed: idea 136's network and tau, read, and the group keep "
                                        "probabilities of the held-out far cap views")
 
 def timing_stage() -> Stage:

@@ -267,7 +267,28 @@ class TestConfig(unittest.TestCase):
             self.assertTrue(run["root"].endswith(f"/{mode}"))
             self.assertIn("96_occlusion_size_tiers_all_meshes", run["root"])
             self.assertIn("95_occlusion_mesh_size_tiers", run["idea95_root"])
-            self.assertIn("100_occlusion_node_pruning", run["idea100_root"])
+            self.assertIn("136_occlusion_node_pruning_cap_usable", run["idea100_root"])
+            self.assertTrue(run["idea100_root"].endswith(f"/{mode}"))
+            self.assertTrue(run["idea100_state_sha256"] == "" or len(run["idea100_state_sha256"]) == 64)  # empty until pinned, then a sha256 (main session 2026-11-16)
+            for rel, sha in run["idea100_pins"].items():
+                self.assertIn("136_occlusion_node_pruning_cap_usable", rel)
+                self.assertTrue(sha == "" or len(sha) == 64)  # empty until pinned, then a sha256 (main session 2026-11-16)
+
+    def test_train_seed_is_read_from_idea136_record(self):
+        # The flow never recomputes idea 100's split or tau from the seed: it takes each (mesh, S) network and its recorded tau
+        # from idea 136's state.json (read-only). T100k_1 seed 1337 was re-trained as train seed 1340; the key stays 1337.
+        state = REPO / CFG["source_runs"]["full"]["idea100_root"] / "state.json"
+        if not state.is_file():
+            self.skipTest("idea 136's full state.json is not there")
+        trained = json.loads(state.read_text(encoding="utf-8"))["stages"]["train"]["outputs"]["trained"]
+        rec = trained["T100k_1"]["1337"]
+        self.assertEqual(rec.get("train_seed"), 1340)
+        self.assertAlmostEqual(rec["tau"], 1.5646219e-05, places=12)
+        for mesh, per_seed in trained.items():
+            for s, r in per_seed.items():
+                if (mesh, s) != ("T100k_1", "1337"):
+                    self.assertEqual(r.get("train_seed", int(s)), int(s), (mesh, s))
+                self.assertTrue((state.parent / r["onnx"]).is_file(), (mesh, s))
 
 
 class TestContract(unittest.TestCase):

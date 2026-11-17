@@ -267,6 +267,33 @@ class TestFlowText(unittest.TestCase):
         self.assertIn("tool_sha256", CFG)
 
 
+class TestIdea136Networks(unittest.TestCase):
+    """The networks and labels come from idea 136 (idea 100's networks with the usable-network rule), read from its output."""
+    V136 = "playground/_output/136_occlusion_node_pruning_cap_usable"
+
+    def test_config_points_at_idea_136(self):
+        runs = CFG["source_runs"]
+        self.assertEqual(runs["full"]["idea100_root"], f"{self.V136}/full")
+        self.assertEqual(runs["quick"]["idea100_root"], f"{self.V136}/quick")
+        for mode in ("full", "quick"):
+            self.assertTrue(runs[mode]["idea100_state_sha256"] == "" or len(runs[mode]["idea100_state_sha256"]) == 64)  # empty until pinned, then a sha256 (main session 2026-11-16)
+            for rel in runs[mode]["idea100_pins"]:
+                self.assertTrue(rel.startswith(f"{self.V136}/{mode}/"), rel)
+        self.assertNotIn("_output/100_occlusion_node_pruning", json.dumps(CFG["source_runs"]))
+
+    def test_train_seed_of_t100k_1_is_recorded(self):
+        # Idea 136 recorded train_seed 1340 for T100k_1 / S 1337 and train_seed == S elsewhere. This flow reads the recorded
+        # tau and ONNX and does not recompute the split, so the record is the only place the train seed matters.
+        path = IDEA.parents[1] / self.V136 / "full" / "state.json"
+        if not path.is_file():
+            self.skipTest("idea 136's full state.json is not present")
+        trained = json.loads(path.read_text(encoding="utf-8"))["stages"]["train"]["outputs"]["trained"]
+        for mesh, seeds in trained.items():
+            for s, rec in seeds.items():
+                want = 1340 if (mesh, s) == ("T100k_1", "1337") else int(s)
+                self.assertEqual(int(rec.get("train_seed", s)), want, f"{mesh} seed {s}")
+
+
 class TestToolText(unittest.TestCase):
     SRC = CPP_TOOL.read_text(encoding="utf-8")
 
