@@ -377,6 +377,17 @@ class System:
                 continue
         return None
 
+    def on_ac(self) -> Optional[bool]:
+        """True on AC, False on battery, None when no battery reading exists (Win32_Battery BatteryStatus 1 = on
+        battery, discharging)."""
+        try:
+            out = subprocess.run(["powershell.exe", "-NoProfile", "-Command",
+                                  "(Get-CimInstance Win32_Battery | Select-Object -First 1).BatteryStatus"],
+                                 capture_output=True, text=True, timeout=30).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return None if not out.isdigit() else int(out) != 1
+
     def quiet_wait(self, log: Callable[[str], None]) -> bool:
         r = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(QUIET_TOOL),
                             "-Need", "6", "-Threshold", "1.5", "-LimitMinutes", "15"], capture_output=True, text=True)
@@ -650,6 +661,22 @@ class Lanes:
         self.log(f"WAIT cooldown_s={waited:.0f} ({reason})")
         return waited
 
+    def wait_ac(self) -> float:
+        """Owner item 82: never start a timed window on battery (Windows Win32_Battery BatteryStatus 1). Waits,
+        logging every 10 min, until the machine is on AC; None (no battery reading) counts as AC."""
+        if self.plan:
+            return 0.0
+        t0 = last = self.sys.now()
+        warned = False
+        while self.sys.on_ac() is False:
+            if not warned or self.sys.now() - last >= 600:
+                last, warned = self.sys.now(), True
+                self.log(f"WAIT battery: on battery for {self.sys.now() - t0:.0f} s; a timed run starts only on AC")
+            self.sys.sleep(30.0)
+        if warned:
+            self.log(f"AC back after {self.sys.now() - t0:.0f} s")
+        return self.sys.now() - t0
+
     def quiet(self) -> float:
         if self.plan:
             self.log(f"WOULD WAIT quiet check (watch_quiet_gpu.ps1, up to {self.cfg.quiet_tries} tries)")
@@ -737,6 +764,7 @@ class Lanes:
                 self.drain_b(it.idea)        # normally nothing left; lane A needs its own idea's lane B first
                 if it.idea in self.blocked:
                     continue
+                self.wait_ac()
                 quiet = self.quiet()
                 if self.plan:
                     self.run_box(a)
