@@ -23,6 +23,8 @@ Host functions reused, each loaded by path under a private name (no host file is
                                              compute_unit_directions, encode_pose_direction_logdist_rot6d, CAP_DEFAULT
     playground/_shared/predict_onnx.py     : sha256_file, train_dataset_sha (the model must be bound to this dataset)
 
+Timing inputs (2026-11-16): per seed, `<mesh>__seed<S>__timing.json` and `<mesh>__seed<S>__timing_features.f32` hold the
+held-out rows' encoded features (float32, the table's held-out order), the ONNX file of the seed and the argmax decode.
 Constants EXPECTED_CT and EXPECTED_CI are idea 56's run_flow constants, copied because importing run_flow runs its config.
 No random draws: the export is deterministic. onnxruntime is imported inside export_idea56, not at module import.
 """
@@ -35,6 +37,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Sequence, Tuple
 
 import numpy as np
+
+import bucket_answer_core as BC  # the timing-input writer (pure; no host code)
 
 PLAYGROUND = Path(__file__).resolve().parents[2]
 REPO = PLAYGROUND.parent
@@ -206,6 +210,9 @@ def export_idea56(cfg: dict, out_dir: Path, mesh: str, seeds: Sequence[int]) -> 
     encoded = mods["dataset"].encode_pose_direction_logdist_rot6d(records[rows], norm)
     dataset_sha = mods["predict"].sha256_file(dataset)
 
+    # Timing inputs (added 2026-11-16): the held-out rows' features, in the table's held-out order, for the lookup tool.
+    encoded_ho = np.asarray(encoded)[is_heldout]
+
     written: List[Path] = []
     for seed in seed_list:
         graph = models[seed]
@@ -219,5 +226,7 @@ def export_idea56(cfg: dict, out_dir: Path, mesh: str, seeds: Sequence[int]) -> 
         np.savez(target, kind=np.array("column"), view=rows.astype(np.int64), direction=direction.astype(np.float64),
                  direction_id=direction_id, shell=shell, split=split_label, network_answer=answer,
                  costs=costs, sah=sah)
+        BC.write_timing_inputs(out_dir, mesh, seed, "column", onnx=graph.resolve(), features=encoded_ho,
+                               out_dim=int(costs.shape[1]), decode="argmax")
         written.append(target)
     return written

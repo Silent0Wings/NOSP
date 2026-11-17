@@ -5,7 +5,7 @@ rem   ideas 56, 100 and 106. Each bucket stores one answer fitted on its trainin
 rem   run_all.bat               full run: every network mesh's cost table (idea 56: 3, ideas 100 and 106: 9 each)
 rem   run_all.bat --quick       smoke run: one table, wiring only, never a verdict
 rem   run_all.bat --list        list the stages
-rem The counted part is built; the timing stage is NOT IMPLEMENTED, so a run ends INCOMPLETE (exit 3). The gate is PROPOSED
+rem Built and unrun (2026-11-16: the timing inputs, the mask lookup and the mask CI are coded); a run ends INCOMPLETE (exit 3) until the tool is built. The gate is PROPOSED
 rem ([ambigious] [need revision]); the owner confirms it before any run.
 setlocal
 
