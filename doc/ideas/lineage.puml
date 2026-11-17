@@ -45,7 +45,7 @@ package "predictors" {
   rectangle "61 hybrid root confirm\n<size:9>PASS</size>" as n61 #2E7D32
   rectangle "67 model tree bucket table\n<size:9>FAIL</size>" as n67 #C62828
   rectangle "68 model tree onion cache\n<size:9>FAIL</size>" as n68 #C62828
-  rectangle "130 view param grid classifier\n<size:9>not run</size>" as n130 #FFFFFF
+  rectangle "130 view param grid classifier\n<size:9>FAIL</size>" as n130 #C62828
 }
 package "gradient" {
   rectangle "10 partitioner gradient whole view\n<size:9>FAIL</size>" as n10 #C62828
@@ -82,7 +82,11 @@ package "gradient" {
   rectangle "90 root split wide tree\n<size:9>BLOCKED</size>" as n90 #9E9E9E
   rectangle "92 gpu draw batched\n<size:9>BLOCKED</size>" as n92 #9E9E9E
   rectangle "128 direction keyed structure swap\n<size:9>not run</size>" as n128 #FFFFFF
-  rectangle "132 bucket answer table\n<size:9>not run</size>" as n132 #FFFFFF
+  rectangle "132 bucket answer table\n<size:9>INCOMPLETE</size>" as n132 #9E9E9E
+  rectangle "141 selection calibrated fallback\n<size:9>FAIL</size>" as n141 #C62828
+  rectangle "142 selection regret vs single\n<size:9>PASS</size>" as n142 #2E7D32
+  rectangle "143 structure table more meshes\n<size:9>not run</size>" as n143 #FFFFFF
+  rectangle "144 structure kmeans density\n<size:9>FAIL</size>" as n144 #C62828
 }
 package "hdc" {
   rectangle "18 axis split model1 hdc\n<size:9>FAIL</size>" as n18 #C62828
@@ -138,14 +142,18 @@ package "culling" {
   rectangle "118 refit or rebuild\n<size:9>BLOCKED</size>" as n118 #9E9E9E
   rectangle "119 reflection probe choice\n<size:9>PASS</size>" as n119 #2E7D32
   rectangle "120 frustum early stop\n<size:9>FAIL</size>" as n120 #C62828
-  rectangle "121 occlusion cell mask one mesh\n<size:9>BLOCKED</size>" as n121 #9E9E9E
+  rectangle "121 occlusion cell mask one mesh\n<size:9>FAIL</size>" as n121 #C62828
   rectangle "122 occlusion pooled masks async\n<size:9>BLOCKED</size>" as n122 #9E9E9E
   rectangle "123 occlusion gpu driven culling\n<size:9>not run</size>" as n123 #FFFFFF
   rectangle "124 occlusion visible part lod\n<size:9>not run</size>" as n124 #FFFFFF
-  rectangle "125 occlusion live cache rebuilt\n<size:9>not run</size>" as n125 #FFFFFF
+  rectangle "125 occlusion live cache rebuilt\n<size:9>PASS (unearned)</size>" as n125 #F9A825
   rectangle "126 free view predictive masks\n<size:9>not run</size>" as n126 #FFFFFF
   rectangle "134 occlusion node pruning usable\n<size:9>PASS</size>" as n134 #2E7D32
-  rectangle "135 occlusion node pruning far usable\n<size:9>not run</size>" as n135 #FFFFFF
+  rectangle "135 occlusion node pruning far usable\n<size:9>PASS</size>" as n135 #2E7D32
+  rectangle "136 occlusion node pruning cap usable\n<size:9>PASS</size>" as n136 #2E7D32
+  rectangle "139 instance culling table\n<size:9>PASS (unearned)</size>" as n139 #F9A825
+  rectangle "140 tiled light lists counted\n<size:9>PASS</size>" as n140 #2E7D32
+  rectangle "145 table vs live occlusion\n<size:9>PASS</size>" as n145 #2E7D32
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -155,7 +163,7 @@ package "knn" {
   rectangle "32 onion knn prototype solver\n<size:9>FAIL</size>" as n32 #C62828
   rectangle "36 onion kmedoids prototype solver\n<size:9>FAIL</size>" as n36 #C62828
   rectangle "70 onion kmeans fallback\n<size:9>FAIL</size>" as n70 #C62828
-  rectangle "127 onion inference hysteresis\n<size:9>not run</size>" as n127 #FFFFFF
+  rectangle "127 onion inference hysteresis\n<size:9>INCOMPLETE</size>" as n127 #9E9E9E
   rectangle "131 onion anchor gating\n<size:9>not run</size>" as n131 #FFFFFF
 }
 n1 --> n18
@@ -326,4 +334,30 @@ n115 ..> n135
 n121 ..> n135
 n122 ..> n135
 n125 ..> n135
+n135 --> n136
+n100 --> n136
+n134 ..> n136
+n114 ..> n136
+n115 ..> n136
+n121 ..> n136
+n122 ..> n136
+n96 ..> n136
+n111 --> n139
+n106 --> n140
+n40 --> n141
+n46 ..> n141
+n65 ..> n141
+n55 ..> n141
+n46 --> n142
+n141 ..> n142
+n65 --> n143
+n72 ..> n143
+n141 ..> n143
+n71 --> n144
+n65 ..> n144
+n56 ..> n144
+n141 ..> n144
+n132 --> n145
+n96 ..> n145
+n100 ..> n145
 @enduml

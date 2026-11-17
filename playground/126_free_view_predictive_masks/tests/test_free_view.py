@@ -183,7 +183,10 @@ class TestRanges(unittest.TestCase):
         order = Q.leaf_order(self.LEFT, self.RIGHT, self.GROUP)
         masks = np.array([[1, 1, 0], [0, 0, 0], [0, 1, 1]], np.uint8)
         data = Q.bucket_range_bytes(masks, order)
-        self.assertEqual(Q.read_bucket_ranges(data, 3), [[(0, 2)], [], [(1, 2)]])
+        self.assertEqual(Q.read_bucket_ranges(data, 3), [[(0, 2)], [], [(1, 3)]])
+        self.assertEqual(int(np.frombuffer(data[:4], "<u4")[0]), 3)
+        with self.assertRaises(ValueError):
+            Q.read_bucket_ranges(data[4:], 3)
 
     def test_leaf_order_rejects_a_bad_tree(self):
         with self.assertRaises(ValueError):                 # two leaves both claim group 0

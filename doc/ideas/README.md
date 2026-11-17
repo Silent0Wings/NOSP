@@ -4,18 +4,18 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 139 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 143 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
-| PASS | 37 |
-| FAIL | 74 |
+| PASS | 38 |
+| FAIL | 76 |
 | INCOMPLETE | 19 |
-| NOT RUN | 9 |
+| NOT RUN | 10 |
 
-**0 of the 130 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 133 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -131,6 +131,10 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 92 | [gpu_draw_batched](../../playground/92_gpu_draw_batched/README.md) | Idea 87's GPU draw-time question with 512 draws per timer query, so the A/A control can hold. | **INCOMPLETE** | not checked | [folder](../../playground/92_gpu_draw_batched/) | [plan](../../.ignore/implementation/plan_gpu_draw_batched.md) |
 | 12 | [_direction_keyed_structure_swap](../../playground/128_direction_keyed_structure_swap/README.md) | Idea 71 with idea 65's direction-cell keying instead of k-means on camera position. | Not run | not checked | [folder](../../playground/128_direction_keyed_structure_swap/) | [plan](../../.ignore/implementation/plan_direction_keyed_structure_swap.md) |
 | 13 | [_bucket_answer_table](../../playground/132_bucket_answer_table/README.md) | Idea 73's direction-distance table used as an answer cache in front of the networks, no inference at frame time. | **INCOMPLETE** | not checked | [folder](../../playground/132_bucket_answer_table/) | [plan](../../.ignore/implementation/plan_bucket_answer_table.md) |
+| 14 | [_selection_calibrated_fallback](../../playground/141_selection_calibrated_fallback/README.md) | Idea 40's per-view structure selection with a calibrated fallback chain and the decision time counted. | **FAIL** (4/6 units) | not checked | [folder](../../playground/141_selection_calibrated_fallback/) | [plan](../../.ignore/implementation/plan_selection_calibrated_fallback.md) |
+| 14 | [_selection_regret_vs_single](../../playground/142_selection_regret_vs_single/README.md) | Idea 46's regret-loss selector gated against the best single structure, with counted native inference, a table and a fallback. | **PASS** (6/6 units) | not checked | [folder](../../playground/142_selection_regret_vs_single/) | [plan](../../.ignore/implementation/plan_selection_regret_vs_single.md) |
+| 14 | [_structure_table_more_meshes](../../playground/143_structure_table_more_meshes/README.md) | Idea 65's structure bucket table on more meshes, with a table sized by density and a headroom-aware gate. | Not run | not checked | [folder](../../playground/143_structure_table_more_meshes/) | [plan](../../.ignore/implementation/plan_structure_table_more_meshes.md) |
+| 14 | [_structure_kmeans_density](../../playground/144_structure_kmeans_density/README.md) | Idea 71's k-means structure table with clusters sized by density and an abstain rule. | **FAIL** (1/3 units) | not checked | [folder](../../playground/144_structure_kmeans_density/) | [plan](../../.ignore/implementation/plan_structure_kmeans_density.md) |
 
 ## kNN and the onion
 
@@ -205,7 +209,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 12 | [_occlusion_gpu_driven_culling](../../playground/123_occlusion_gpu_driven_culling/README.md) | Learned culling fully on the GPU: the camera in, a compute-shader network, a cell mask and an indirect multi-draw; nothing else crosses the bus. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/123_occlusion_gpu_driven_culling/) | [plan](../../.ignore/implementation/plan_occlusion_gpu_driven_culling.md) |
 | 12 | [_occlusion_visible_part_lod](../../playground/124_occlusion_visible_part_lod/README.md) | A level of detail per mesh part, chosen from what is visible. | Not run (smoke: ERROR) | not checked | [folder](../../playground/124_occlusion_visible_part_lod/) | [plan](../../.ignore/implementation/plan_occlusion_visible_part_lod.md) |
 | 12 | [_occlusion_live_cache_rebuilt](../../playground/125_occlusion_live_cache_rebuilt/README.md) | Idea 99 rebuilt so a cache miss is cheap: one camera-network inference writes a per-cell mask on one shared mesh. | **PASS** (3/3 units) | not checked | [folder](../../playground/125_occlusion_live_cache_rebuilt/) | [plan](../../.ignore/implementation/plan_occlusion_live_cache_rebuilt.md) |
-| 12 | [_free_view_predictive_masks](../../playground/126_free_view_predictive_masks/README.md) | A free camera's position and rotation predict a per-cell mask; bucketed views give an instant fallback and motion prediction uploads the exact mask ahead of time. | Not run | not checked | [folder](../../playground/126_free_view_predictive_masks/) | [plan](../../.ignore/implementation/plan_free_view_predictive_masks.md) |
+| 12 | [_free_view_predictive_masks](../../playground/126_free_view_predictive_masks/README.md) | A free camera's position and rotation predict a per-cell mask; bucketed views give an instant fallback and motion prediction uploads the exact mask ahead of time. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/126_free_view_predictive_masks/) | [plan](../../.ignore/implementation/plan_free_view_predictive_masks.md) |
 | 13 | [_occlusion_node_pruning_usable](../../playground/134_occlusion_node_pruning_usable/README.md) | Idea 100 rebuilt with a usable-network rule: a seed whose network decides nothing is retrained with the next seed, logged. | **PASS** (3/3 units) | not checked | [folder](../../playground/134_occlusion_node_pruning_usable/) | [plan](../../.ignore/implementation/plan_occlusion_node_pruning_usable.md) |
 | 13 | [_occlusion_node_pruning_far_usable](../../playground/135_occlusion_node_pruning_far_usable/README.md) | Idea 134 rebuilt so the usable-network test also runs on far training views, where idea 100's seed-1337 network keeps every node. | **PASS** (3/3 units) | not checked | [folder](../../playground/135_occlusion_node_pruning_far_usable/) | [plan](../../.ignore/implementation/plan_occlusion_node_pruning_far_usable.md) |
 | 13 | [_occlusion_node_pruning_cap_usable](../../playground/136_occlusion_node_pruning_cap_usable/README.md) | Idea 135 with the usable-network test also on the held-out far cap views, where idea 100's seed-1337 network on T100k_1 keeps every node. | **PASS** (3/3 units) | not checked | [folder](../../playground/136_occlusion_node_pruning_cap_usable/) | [plan](../../.ignore/implementation/plan_occlusion_node_pruning_cap_usable.md) |

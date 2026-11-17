@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 135 ideas, 51 roots, 92 variant edges, 76 builds-on edges.
+Counts: 143 ideas, 51 roots, 101 variant edges, 93 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -174,21 +174,29 @@ graph LR
   n118["118 refit or rebuild"]:::blocked
   n119["119 reflection probe choice"]:::pass
   n120["120 frustum early stop"]:::fail
-  n121["121 occlusion cell mask one mesh"]:::blocked
+  n121["121 occlusion cell mask one mesh"]:::fail
   n122["122 occlusion pooled masks async"]:::blocked
   n123["123 occlusion gpu driven culling"]:::notrun
   n124["124 occlusion visible part lod"]:::notrun
-  n125["125 occlusion live cache rebuilt"]:::notrun
+  n125["125 occlusion live cache rebuilt"]:::unearned
   n126["126 free view predictive masks"]:::notrun
-  n127["127 onion inference hysteresis"]:::notrun
+  n127["127 onion inference hysteresis"]:::blocked
   n128["128 direction keyed structure swap"]:::notrun
   n129["129 hdc offset nonparametric"]:::notrun
-  n130["130 view param grid classifier"]:::notrun
+  n130["130 view param grid classifier"]:::fail
   n131["131 onion anchor gating"]:::notrun
-  n132["132 bucket answer table"]:::notrun
+  n132["132 bucket answer table"]:::blocked
   n133["133 structure bucket onion"]:::notrun
   n134["134 occlusion node pruning usable"]:::pass
-  n135["135 occlusion node pruning far usable"]:::notrun
+  n135["135 occlusion node pruning far usable"]:::pass
+  n136["136 occlusion node pruning cap usable"]:::pass
+  n139["139 instance culling table"]:::unearned
+  n140["140 tiled light lists counted"]:::pass
+  n141["141 selection calibrated fallback"]:::fail
+  n142["142 selection regret vs single"]:::pass
+  n143["143 structure table more meshes"]:::notrun
+  n144["144 structure kmeans density"]:::fail
+  n145["145 table vs live occlusion"]:::pass
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -281,6 +289,15 @@ graph LR
   n100 --> n134
   n134 --> n135
   n100 --> n135
+  n135 --> n136
+  n100 --> n136
+  n111 --> n139
+  n106 --> n140
+  n40 --> n141
+  n46 --> n142
+  n65 --> n143
+  n71 --> n144
+  n132 --> n145
 ```
 
 ## Nodes
@@ -326,13 +343,13 @@ graph LR
 | 37 per instance view bucket | path | FAIL | root | 111 | One shared bucket of 12 view-optimized trees; each instance picks by its own angle. One camera renders many instances of the same mesh, and each instance is seen from a different angle in its own local frame. |
 | 38 recursive node wise with view selection | predictors | FAIL | 9 | - | Pick a split family per view, then run the recursive predictor only inside it. Combines idea 09's recursive node model with per-view selection. |
 | 39 recursive node wise adaptive depth | predictors | FAIL | 9 | - | Idea 09 plus a learned stop decision at each node, under a node budget. Adds a learned stop criterion to idea 09's recursive predictor. |
-| 40 per view selection with knn fallback | gradient | FAIL | 29 | - | A per-view selector that falls back to same-mesh kNN or the global best when unsure. Idea 46's per-view structure selector, gated by idea 29's confidence signals. |
+| 40 per view selection with knn fallback | gradient | FAIL | 29 | 141 | A per-view selector that falls back to same-mesh kNN or the global best when unsure. Idea 46's per-view structure selector, gated by idea 29's confidence signals. |
 | 41 recursive node wise with memory | predictors | FAIL | 9 | - | Give each node its parent's prediction and a geometric residual as explicit inputs. Tests whether explicit memory helps idea 09's recursive model correct upstream mistakes. |
 | 42 recursive node wise beam search | predictors | FAIL | 9 | - | Keep the top-k splits per node and keep the full tree with the lowest measured cost. Replaces idea 09's greedy per-node choice with a beam search over full trees. |
 | 43 recursive node wise rollback | predictors | PASS | 9 | 60 | Discard a split when it makes the measured whole-view cost worse. Adds rollback to idea 09's trees: when a split makes the measured whole-view cost worse than keeping the parent as a leaf, the split is removed. |
 | 44 per view selection top k rerank | gradient | FAIL | root | - | The selector proposes its top structures; a small real trace picks the winner. Idea 46's selector proposes its top structures for a view, and a small measured trace with few rays picks among them. |
 | 45 per view selection temporal coherence | gradient | FAIL | root | - | Penalize structure switches between frames to cut flicker and rebuild cost. Runs idea 46's selector along scripted camera paths and penalizes switching structures between consecutive frames. |
-| 46 per view selection regret loss | gradient | FAIL | 14 | - | Build the per-view selector and train it on cost regret, not on accuracy. Builds the per-view structure selector that idea 14 only motivated, from a pose to the cheapest structure, using idea 14's measured per-view costs. |
+| 46 per view selection regret loss | gradient | FAIL | 14 | 142 | Build the per-view selector and train it on cost regret, not on accuracy. Builds the per-view structure selector that idea 14 only motivated, from a pose to the cheapest structure, using idea 14's measured per-view costs. |
 | 47 hybrid global local split | predictors | PASS | 9 | 61 | One fixed root split for all views, with node-wise prediction below it. Tests whether a fixed split works at the root while view-dependent splits are only needed lower down. |
 | 48 failure mining curriculum | predictors | FAIL | 9 | - | Reweight training toward the views the model gets most wrong, without leaking test views. Trains idea 09's recursive model with extra weight on the training views it handles worst. |
 | 49 mesh embedding conditioning | predictors | FAIL | 9 | - | Add a mesh descriptor to the recursive model, under leave-one-mesh-out. Conditions idea 09's recursive node model on a small mesh descriptor and tests it on meshes it never saw. |
@@ -351,13 +368,13 @@ graph LR
 | 62 classifier rejittered rays | splits | PASS | 56 | - | Idea 56's classifier picks, counted on ray grids that no label was computed on. A confirmation of idea 56, built after the 2026-11-07 review of the passing ideas. |
 | 63 hdc 3bands fresh seeds | hdc | FAIL | 23 | - | Idea 23 re-run on 8 more fresh seeds, the same gate. A confirmation of idea 23, built after the 2026-11-07 review of the passing ideas. |
 | 64 hdc ensemble fresh seeds | hdc | FAIL | 24 | - | Idea 24's seed ensembles re-run as 8 fresh ensembles, the same gate. A confirmation of idea 24, built after the 2026-11-07 review of the passing ideas. |
-| 65 structure bucket table | gradient | FAIL | 14, 57 | 128 | A table of view directions picks a whole structure per view, merging ideas 14 and 57, on the bunny and two dragons. Idea 14 showed that picking the cheapest structure per view is worth up to 5.7 percent on the bunny, as a ceiling found by trying everything, and models that tried to reach it failed. |
+| 65 structure bucket table | gradient | FAIL | 14, 57 | 128, 143 | A table of view directions picks a whole structure per view, merging ideas 14 and 57, on the bunny and two dragons. Idea 14 showed that picking the cheapest structure per view is worth up to 5.7 percent on the bunny, as a ceiling found by trying everything, and models that tried to reach it failed. |
 | 66 classifier bucket table | splits | FAIL | 56 | - | Store idea 56's classifier picks in a table of view directions, so no model runs at view time. Idea 56's classifier beat SAH by 0.2 to 0.5 percent on unseen directions, but idea 58 found its inference and rebuild costs erase that in real time. |
 | 67 model tree bucket table | predictors | FAIL | 9 | - | Store idea 09's model-built trees in a table of view directions, removing per-view inference. Idea 09 predicts a depth-2 tree per view, at the cost of running the model every view. |
 | 68 model tree onion cache | predictors | FAIL | 9 | - | A nearest-neighbour cache in front of idea 09's model reuses a stored tree on a confident hit. An onion cache stores idea 09's depth-2 trees for training views. |
 | 69 classifier onion cache | splits | PASS | 56 | - | A nearest-neighbour cache in front of idea 56's classifier reuses a stored pick on a confident hit. A cache stores idea 56's classifier picks for training views, and a held-out view reuses a pick when its five nearest stored views agree and are close enough, and runs the classifier otherwise. |
 | 70 onion kmeans fallback | knn | FAIL | root | 76 | Reuse the nearest stored plane on confident views and a k-means cluster's plane otherwise, with no model. The owner's idea: the onion answers where it is confident, and k-means, not a neural network, answers everywhere else, so no inference runs. |
-| 71 structure kmeans swap | gradient | FAIL | root | 128, 133 | K-means on camera position picks one of several prebuilt structures per view, then swaps, with no model. Eight structures are prebuilt once: the default SAH tree and seven others. |
+| 71 structure kmeans swap | gradient | FAIL | root | 128, 133, 144 | K-means on camera position picks one of several prebuilt structures per view, then swaps, with no model. Eight structures are prebuilt once: the default SAH tree and seven others. |
 | 72 baseline panel | gradient | PASS | root | 86 | Measures a panel of partitioners, LBVH included, on ten varied meshes on the same views and rays. Most ideas ran on the bunny against one SAH, and the audit found one of the SAH baselines weak. |
 | 73 direction distance table | gradient | FAIL | 57 | 132 | A camera table keyed by direction and distance band, chosen by pooled cost, with no model. Idea 57's table ignored camera distance and resolved ties between shells by floating-point rounding. |
 | 74 averaged soft classifier | gradient | FAIL | 56 | - | Idea 56's classifier retrained on costs averaged over ray grids, with soft targets and a fallback to the best fixed plane. The audit found that the best-plane label is mostly ray-sampling noise and that the classifier extrapolates badly on unseen directions. |
@@ -386,18 +403,18 @@ graph LR
 | 97 occlusion pick cost | culling | PASS | 96 | - | Idea 96's GPU gain with the CPU pick counted: find each view's entry and bind its kept mesh, per size tier. Idea 96 timed only the GPU draw. |
 | 98 occlusion real model | culling | PASS | 96, 95, 92 | - | Idea 96's GPU question on one real model: an Objaverse scan of 290k triangles, idea 95's recipe and idea 92's draw. Idea 96's meshes are scenes of separate objects on a grid. |
 | 99 occlusion live onion cache | culling | FAIL | 79 | 122, 125 | Idea 79's network run live for a ball around a freely moving camera, answers kept in an onion cache; frame cost against the full mesh. Ideas 96 and 97 bake the network's answer for 96 fixed view balls. |
-| 100 occlusion node pruning | culling | PASS | 79 | 108, 123, 134, 135 | A network maps the camera position to keep or drop per node of a tree over idea 79's groups; a dropped node removes its subtree. Ideas 79-98 switch off idea 79's flat triangle groups per view ball. |
+| 100 occlusion node pruning | culling | PASS | 79 | 108, 123, 134, 135, 136 | A network maps the camera position to keep or drop per node of a tree over idea 79's groups; a dropped node removes its subtree. Ideas 79-98 switch off idea 79's flat triangle groups per view ball. |
 | 101 occlusion query skip | culling | PASS | 92 | - | Learned skipping of GPU occlusion queries. Engines test tree nodes for occlusion with GPU queries (GL_ANY_SAMPLES_PASSED on a node's box against the depth buffer); the queries cost GPU and CPU time and stall the pipeline. |
 | 102 occlusion node lod | culling | FAIL | root | 124 | A level of detail per tree node from the camera position. Level of detail usually follows distance only. |
 | 103 occlusion ray subtree skip | culling | BLOCKED | 91 | 115 | Ray tracing that skips subtrees the camera's rays will miss. A primary ray walks a fixed BVH from its root. |
 | 104 occlusion draw order | culling | FAIL | root | - | A learned draw order for early depth rejection. With the depth test on, pixels behind what is already drawn are rejected before shading. |
 | 105 occlusion streaming prefetch | culling | BLOCKED | root | - | Predictive loading of tree nodes for scenes larger than GPU memory. A scene bigger than GPU memory keeps only some nodes resident and loads the rest when they come into view, which stalls frames. |
-| 106 tiled light lists | culling | PASS | root | - | A learned light list per screen tile from the camera position. Tiled and clustered shading (Forward+ and similar) test every light against every screen tile to build a per-tile light list. |
+| 106 tiled light lists | culling | PASS | root | 140 | A learned light list per screen tile from the camera position. Tiled and clustered shading (Forward+ and similar) test every light against every screen tile to build a per-tile light list. |
 | 107 clustered depth slices | culling | BLOCKED (before any run) | root | - | Learned depth slicing of the camera-aligned light clusters. Clustered shading cuts the view frustum into tiles on screen and slices in depth, and lists the lights that touch each cluster. |
 | 108 adaptive froxels | culling | PASS (unearned) | 100 | - | Adaptive froxel resolution per region from the camera position. Engines light fog and volumetric light in a froxel grid: a 3D grid in screen space (x, y) and view depth (z), filled by injecting light per froxel and then integrating along depth. |
 | 109 shadow caster culling | culling | BLOCKED | root | - | Shadow-caster culling learned from the light view. A shadow map is rendered once per light and per frame from the light's point of view. |
 | 110 learned node batching | culling | BLOCKED (before any run) | root | - | Learned batching of tree nodes per camera region. Each draw call costs CPU time in the driver and a state change on the GPU. |
-| 111 instance culling | culling | PASS (unearned) | 37 | - | Instance culling. When one mesh is drawn many times (trees, rocks, crowds), the engine either sends every instance to the GPU or runs a CPU bounding-sphere test on each instance against the view frustum every frame. |
+| 111 instance culling | culling | PASS (unearned) | 37 | 139 | Instance culling. When one mesh is drawn many times (trees, rocks, crowds), the engine either sends every instance to the GPU or runs a CPU bounding-sphere test on each instance against the view frustum every frame. |
 | 112 state sort order | culling | FAIL | root | - | A material and state sort learned together with the draw order. A renderer sorts its draws to cut state switches (shader and texture binds) and overdraw (a pixel shaded twice, once by a far group and once by a near one). |
 | 113 mip residency prefetch | culling | BLOCKED | root | - | Texture mip residency predicted from the camera path. A renderer keeps a texture's mip levels in video memory and streams the rest. |
 | 114 pick ray first node | culling | BLOCKED | root | - | Mouse picking that tests the likely-hit tree node first. A mouse pick casts one ray from the camera through the pixel under the cursor and finds the closest triangle it hits. |
@@ -407,18 +424,26 @@ graph LR
 | 118 refit or rebuild | culling | BLOCKED | root | - | A learned refit-or-rebuild decision per tree node in moving scenes. A tree over moving objects must be updated every frame. |
 | 119 reflection probe choice | culling | PASS | root | - | Learned reflection probe choice per region from the camera position. A reflective material samples a reflection probe (a pre-captured cubemap) per fragment. |
 | 120 frustum early stop | culling | FAIL | root | - | A frustum test that stops early on tree nodes fully inside the view. A hierarchical frustum walk tests every reached node's box against the six view planes (Ericson, *Real-Time Collision Detection*, ch. 7). |
-| 121 occlusion cell mask one mesh | culling | BLOCKED | 96 | 126 | One mesh on the GPU, its triangles ordered by cell; a network predicts a 1/0 mask per cell and the frame multi-draws the kept cells. Ideas 96-98 keep a trimmed mesh copy per camera region on the GPU (2.24 GB for idea 98's scan against about 24 MB). |
+| 121 occlusion cell mask one mesh | culling | FAIL | 96 | 126 | One mesh on the GPU, its triangles ordered by cell; a network predicts a 1/0 mask per cell and the frame multi-draws the kept cells. Ideas 96-98 keep a trimmed mesh copy per camera region on the GPU (2.24 GB for idea 98's scan against about 24 MB). |
 | 122 occlusion pooled masks async | culling | BLOCKED | 99 | - | Idea 99 iterated: pooled region masks drawn at once, the exact mask inferred on a second thread for the next frame, one mesh on the GPU. Idea 99 failed because a cache miss stalled the frame for 5-28 ms. |
 | 123 occlusion gpu driven culling | culling | not run | 100 | - | Learned culling fully on the GPU: the camera in, a compute-shader network, a cell mask and an indirect multi-draw; nothing else crosses the bus. Idea 100's network decides which tree nodes to drop but runs on the CPU. |
 | 124 occlusion visible part lod | culling | not run | 102 | - | A level of detail per mesh part, chosen from what is visible. Idea 102 tied the distance rule because on far views both chose one level for the whole mesh. |
-| 125 occlusion live cache rebuilt | culling | not run | 99 | - | Idea 99 rebuilt so a cache miss is cheap: one camera-network inference writes a per-cell mask on one shared mesh. Idea 99 failed because a cache miss rebuilt the whole mesh inside the frame (97 % of the frame cost, audit 2026-11-14_052023). |
+| 125 occlusion live cache rebuilt | culling | PASS (unearned) | 99 | - | Idea 99 rebuilt so a cache miss is cheap: one camera-network inference writes a per-cell mask on one shared mesh. Idea 99 failed because a cache miss rebuilt the whole mesh inside the frame (97 % of the frame cost, audit 2026-11-14_052023). |
 | 126 free view predictive masks | culling | not run | 121 | - | A free camera's position and rotation predict a per-cell mask; bucketed views give an instant fallback and motion prediction uploads the exact mask ahead of time. Ideas 121-123 and 125 decide a cell mask for a camera that always looks at the rig centre. |
-| 127 onion inference hysteresis | knn | not run | 32 | - | Idea 32's onion rebuilt as inference hysteresis: the last network answer is reused while the camera stays inside a validity envelope. The onion keeps the answer of a network (ideas 56, 100 and 106) while the camera moves inside a per-direction validity envelope calibrated on training paths, and runs the network again only when the camera leaves it. |
+| 127 onion inference hysteresis | knn | INCOMPLETE | 32 | - | Idea 32's onion rebuilt as inference hysteresis: the last network answer is reused while the camera stays inside a validity envelope. The onion keeps the answer of a network (ideas 56, 100 and 106) while the camera moves inside a per-direction validity envelope calibrated on training paths, and runs the network again only when the camera leaves it. |
 | 128 direction keyed structure swap | gradient | not run | 71, 65 | - | Idea 71 with idea 65's direction-cell keying instead of k-means on camera position. Idea 71 picks one of several prebuilt structures per view by k-means on camera position and failed 1 of 3; the verified architecture audit found that keying by view direction cells would pass the same gate. |
 | 129 hdc offset nonparametric | hdc | not run | 21 | - | Idea 21's Model 1 offset on hdc with a train-chosen constant, kNN and boosted-tree offset arms. Idea 21's ResMLP predicts the axis-split offset; the audit found a constant chosen on training views could match it. |
-| 130 view param grid classifier | predictors | not run | 16 | - | Idea 16's view-conditioned predictor recast as a 21-way normal classifier. Instead of regressing an oriented split normal and snapping it, a classifier picks one of 21 grid normals per view with a cost-aware loss; the most-common-class ablation is reported, and idea 16's gate is kept. |
+| 130 view param grid classifier | predictors | FAIL | 16 | - | Idea 16's view-conditioned predictor recast as a 21-way normal classifier. Instead of regressing an oriented split normal and snapping it, a classifier picks one of 21 grid normals per view with a cost-aware loss; the most-common-class ablation is reported, and idea 16's gate is kept. |
 | 131 onion anchor gating | knn | not run | 32 | - | Idea 32's onion as the report's anchored validity gate: 192 anchors on six shells serve stored answers inside measured envelopes. The report's onion solution: anchors on six concentric shells store the network's answer with a 16-bin anisotropic validity envelope each; a pose inside an envelope is served with no inference, a miss runs the network and prefetches the next anchor. |
-| 132 bucket answer table | gradient | not run | 73 | - | Idea 73's direction-distance table used as an answer cache in front of the networks, no inference at frame time. Direction x distance-band buckets each store one answer chosen on training views from the network of ideas 56, 100 or 106; at frame time a constant-time lookup serves it. |
+| 132 bucket answer table | gradient | INCOMPLETE | 73 | 145 | Idea 73's direction-distance table used as an answer cache in front of the networks, no inference at frame time. Direction x distance-band buckets each store one answer chosen on training views from the network of ideas 56, 100 or 106; at frame time a constant-time lookup serves it. |
 | 133 structure bucket onion | splits | not run | 71 | - | Idea 71 rebuilt: one mesh, a bucket of spatial partitioning families; k-means view buckets on direction and distance learn which family is best per view, inference is view -> bucket index, and an onion envelope decides when to switch. Every family (SAH BVH, LBVH, octree, uniform grid, k-d tree, sparse hash, root-split BVH) is built once for the mesh and kept resident. |
 | 134 occlusion node pruning usable | culling | PASS | 100 | 135 | Idea 100 rebuilt with a usable-network rule: a seed whose network decides nothing is retrained with the next seed, logged. Idea 100's seed-1337 network on T100k_1 keeps every cell, which blocked ideas 121 and 122. |
-| 135 occlusion node pruning far usable | culling | not run | 134, 100 | - | Idea 134 rebuilt so the usable-network test also runs on far training views, where idea 100's seed-1337 network keeps every node. Idea 134's retry rule tested each network on its own validation views, where idea 100's seed-1337 network on T100k_1 decides; on the held-out far cap views it keeps every node, so 134 never retrained it. |
+| 135 occlusion node pruning far usable | culling | PASS | 134, 100 | 136 | Idea 134 rebuilt so the usable-network test also runs on far training views, where idea 100's seed-1337 network keeps every node. Idea 134's retry rule tested each network on its own validation views, where idea 100's seed-1337 network on T100k_1 decides; on the held-out far cap views it keeps every node, so 134 never retrained it. |
+| 136 occlusion node pruning cap usable | culling | PASS | 135, 100 | - | Idea 135 with the usable-network test also on the held-out far cap views, where idea 100's seed-1337 network on T100k_1 keeps every node. Ideas 134 and 135 tested each network on its validation views and on the training split's far views; both passed T100k_1 seed 1337, which keeps every node on the held-out far cap views and blocked ideas 114, 115, 121 and 122. |
+| 139 instance culling table | culling | PASS (unearned) | 111 | - | Idea 111's instance culling with the network replaced by a camera-cell keep table, lookup inside the timed pass. Idea 111's per-instance culling network saved cull time only while its inference was left out. |
+| 140 tiled light lists counted | culling | PASS | 106 | - | Idea 106's learned tiled light lists with the network's inference counted. Idea 106's learned light list build was 59-62 % faster than the exact per-tile test while its inference was left out. |
+| 141 selection calibrated fallback | gradient | FAIL | 40 | - | Idea 40's per-view structure selection with a calibrated fallback chain and the decision time counted. Idea 40 picked an acceleration structure per view with a kNN fallback; its selector alone reached 0.944 of the global best. |
+| 142 selection regret vs single | gradient | PASS | 46 | - | Idea 46's regret-loss selector gated against the best single structure, with counted native inference, a table and a fallback. Idea 46 trained a per-view structure selector with a regret loss. |
+| 143 structure table more meshes | gradient | not run | 65 | - | Idea 65's structure bucket table on more meshes, with a table sized by density and a headroom-aware gate. Idea 65 chose an acceleration structure from a table over view-direction cells on few meshes. |
+| 144 structure kmeans density | gradient | FAIL | 71 | - | Idea 71's k-means structure table with clusters sized by density and an abstain rule. Idea 71 swapped idea 65's fixed cells for k-means clusters. |
+| 145 table vs live occlusion | culling | PASS | 132 | - | Idea 132's bucket table of hidden groups, read each frame, against live GPU occlusion culling; whole frame, hardware back-face culling on both sides. Idea 132 compared its table with the every-frame network, never with live occlusion culling, which was the owner's goal. |
