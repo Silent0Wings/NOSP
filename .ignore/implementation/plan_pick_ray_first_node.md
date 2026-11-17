@@ -169,3 +169,4 @@ The main session then builds, reviews, has a fable re-audit, asks the owner to c
 2026-11-16 (owner goal, owner_decisions items 56-57): now reads idea 136's networks (idea 100's networks with the usable-network rule; T100k_1 seed 1337 is train seed 1340); gate unchanged.
 
 2026-11-16 (owner decision 58): the flip floor is read over the views pooled (>= 1 % of both-hit nodes pooled and >= 90 % of views with a non-zero flip share), not per view; gate unchanged.
+- 2026-11-16 (tools/runq/record_verdict.py): full run INCOMPLETE, BLOCKED (T500k: pooled A/A control failed, median 1.0011, half-width 0.526 % (limits 0.25 % from 1, 0.50 %)): median_ratio_vs_baseline 1.0490 at T100k, 1.0230 at T250k, 1.0105 at T500k; ci_upper_vs_baseline 1.0741 at T100k, 1.0352 at T250k, 1.0190 at T500k; pooled A/A ratio 0.9993-1.0015, half-width 0.0025-0.0053. Hardware record VALID. owner_decisions item 63.

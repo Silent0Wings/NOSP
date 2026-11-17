@@ -5,17 +5,30 @@
   "gate": "for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out far cap views (cap_holdout at distance shells 2, 4 and 8), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the CPU time per ray of the learned pick (the same near-first tree walk, entering first the child of each node that the network keeps more) / the pooled sum over views of the CPU time per ray of the standard near-first tree walk (no network) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Per tier, a pooled A/A control (the standard walk timed twice, each with its own sample order) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE, recorded BLOCKED. A network output that is the same on every view, that keeps or drops every node on every view at the network's calibrated threshold tau (idea 100's train stage), or whose child-order flip share (flips over the inner nodes with both children hit) is below 1 % on any view, on any mesh and seed, ends the run BLOCKED (degenerate). The pick is exact, so the correctness counts (picks whose hit differs from the standard walk), the two ablations (a constant child order, a camera-distance child order), the tinybvh reference arm, the order flips, the flip shares and the hit shares are reported only.",
   "passed": null,
   "total": null,
-  "key_metrics": {},
+  "key_metrics": {
+    "median_ratio_vs_baseline_T100k": 1.049005809,
+    "ci_upper_vs_baseline_T100k": 1.074052474,
+    "aa_pooled_ratio_T100k": 1.001519381,
+    "aa_pooled_half_width_T100k": 0.0025595,
+    "median_ratio_vs_baseline_T250k": 1.023034643,
+    "ci_upper_vs_baseline_T250k": 1.03520067,
+    "aa_pooled_ratio_T250k": 0.999270956,
+    "aa_pooled_half_width_T250k": 0.002467045,
+    "median_ratio_vs_baseline_T500k": 1.010531859,
+    "ci_upper_vs_baseline_T500k": 1.018982709,
+    "aa_pooled_ratio_T500k": 1.001064341,
+    "aa_pooled_half_width_T500k": 0.005260887
+  },
   "mode": "full",
   "dataset": null,
   "report": null,
-  "detail": "BLOCKED: T100k_1, seed 1337: degenerate: arm learned_seed1337 flips under 1 % of its both-hit nodes on views [1416, 1420, 1424, 1429, 1433] (the learned order changes nothing there)",
-  "finished_utc": "2026-11-17T00:37:44+00:00",
+  "detail": "BLOCKED: T500k: pooled A/A control failed, median 1.0011, half-width 0.526 % (limits 0.25 % from 1, 0.50 %)",
+  "finished_utc": "2026-11-17T01:37:30+00:00",
   "provenance": {
-    "flow_sha256": "57d625e666b3d979b7c0f224da216d680c4a3246f1ff48bcff1159d553a2f4b9",
+    "flow_sha256": "8825854c3b38b3d2cc8400969d06ccfc170cd54b7df828ce3c1fae02190e9505",
     "shared_sha256": "e620d4fe681f22424bd3585985d6b551a46b8332a58c10306ae139b395060285",
     "imported_sha256": {},
-    "git_commit": "5794f05682d0ae5bf72f5ef75edfaebf9632a954",
+    "git_commit": "2f998d6b4d239ce14b33e29bb6d04cb1adbb481a",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -38,7 +51,7 @@
           "driver": "31.0.21924.61"
         }
       ],
-      "power_plan": "Turbo",
+      "power_plan": "Performance",
       "battery_status": 2
     },
     "binaries": [
@@ -57,32 +70,38 @@
       {
         "name": "source",
         "status": "ran",
-        "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
-        "finished_utc": "2026-11-17T00:37:12+00:00"
+        "code_sha256": "da486af7338fe125efbcd65db46db4a39574b77c4b276c1bb06c5306f5f84e66",
+        "finished_utc": "2026-11-17T01:34:21+00:00"
       },
       {
         "name": "tool",
         "status": "ran",
-        "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
-        "finished_utc": "2026-11-17T00:37:12+00:00"
+        "code_sha256": "da486af7338fe125efbcd65db46db4a39574b77c4b276c1bb06c5306f5f84e66",
+        "finished_utc": "2026-11-17T01:34:21+00:00"
       },
       {
         "name": "tree",
         "status": "ran",
-        "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
-        "finished_utc": "2026-11-17T00:37:13+00:00"
+        "code_sha256": "da486af7338fe125efbcd65db46db4a39574b77c4b276c1bb06c5306f5f84e66",
+        "finished_utc": "2026-11-17T01:34:22+00:00"
       },
       {
         "name": "hints",
         "status": "ran",
-        "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
-        "finished_utc": "2026-11-17T00:37:14+00:00"
+        "code_sha256": "da486af7338fe125efbcd65db46db4a39574b77c4b276c1bb06c5306f5f84e66",
+        "finished_utc": "2026-11-17T01:34:23+00:00"
       },
       {
         "name": "pick",
         "status": "ran",
-        "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
-        "finished_utc": "2026-11-17T00:37:35+00:00"
+        "code_sha256": "da486af7338fe125efbcd65db46db4a39574b77c4b276c1bb06c5306f5f84e66",
+        "finished_utc": "2026-11-17T01:37:18+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "da486af7338fe125efbcd65db46db4a39574b77c4b276c1bb06c5306f5f84e66",
+        "finished_utc": "2026-11-17T01:37:19+00:00"
       }
     ],
     "gate_spec": {

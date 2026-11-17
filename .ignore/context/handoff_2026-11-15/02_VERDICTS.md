@@ -13,6 +13,7 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 111 instance culling | PASS, unearned as a saving | cull 61 % faster; inference about 14 x the saving | VALID | | 34 |
 | 112 state sort order | FAIL | 1.33 / 1.36 / 1.13 (13-36 % slower); A/A passed on the 25-round re-run | INVALID (2 load samples, owner's chat) | 3 depth buckets triple the state switches | 35 |
 | 113 mip residency prefetch | BLOCKED | needed mips 1.24-3.71 % of all mip bytes; 5 of 9 meshes fit the 2 % budget | (no timing) | budget too generous at far shells; option: 1 % budget | 41, 42 |
+| 114 pick ray first node | INCOMPLETE, BLOCKED | 1.0490 / 1.0230 / 1.0105 | VALID | BLOCKED: T500k: pooled A/A control failed, median 1.0011, half-width 0.526 % (limits 0.25 % from 1, 0.50 %); median_ratio_vs_baseline at T100k / T250k / T500k | 63 |
 | 114 pick ray first node | BLOCKED | | VALID | idea 100's seed-1337 network constant on T100k_1 (tau 2.59e-06) | 43 |
 | 115 gameplay ray skip | BLOCKED (before timing) | quick: 0.9988, CI 1.0007 | INVALID (no timing) | idea 103's seed-1337 network (from idea 100) removes nothing on T100k_1 | 44 |
 | 116 broadphase pair pruning | FAIL | 1.57 / 1.64 / 1.72 (57-72 % slower); A/A passed | INVALID (one 9.3 % sample) | halves candidate pairs but region bookkeeping costs more | 45 |
