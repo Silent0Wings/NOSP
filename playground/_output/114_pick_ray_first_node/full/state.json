@@ -1,5 +1,5 @@
 {
-  "fingerprint": "928c7193bbfae5c5",
+  "fingerprint": "a32704ddaddb2596",
   "stages": {
     "source": {
       "outputs": {
@@ -2237,8 +2237,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "cfdf26499eb773f72ac6303e965b5529516b9eadce1ab23ced5617f54ff8009f",
-      "finished_utc": "2026-11-15T15:10:45+00:00",
+      "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
+      "finished_utc": "2026-11-17T00:37:12+00:00",
       "binaries": []
     },
     "tool": {
@@ -2248,8 +2248,8 @@
       },
       "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "cfdf26499eb773f72ac6303e965b5529516b9eadce1ab23ced5617f54ff8009f",
-      "finished_utc": "2026-11-15T15:10:45+00:00",
+      "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
+      "finished_utc": "2026-11-17T00:37:12+00:00",
       "binaries": [
         {
           "path": "build-variants/x114/bin/nosp_x114_pick_ray_first_node.exe",
@@ -2272,10 +2272,113 @@
           "T500k_2": "03_tree/T500k_2/tree.bin"
         }
       },
-      "seconds": 0.9,
+      "seconds": 0.8,
       "metrics": {},
-      "code_sha256": "cfdf26499eb773f72ac6303e965b5529516b9eadce1ab23ced5617f54ff8009f",
-      "finished_utc": "2026-11-15T15:10:46+00:00",
+      "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
+      "finished_utc": "2026-11-17T00:37:13+00:00",
+      "binaries": []
+    },
+    "hints": {
+      "outputs": {
+        "keep": {
+          "T100k_3": {
+            "1337": "04_hints/T100k_3/keep_seed1337.bin",
+            "2024": "04_hints/T100k_3/keep_seed2024.bin",
+            "7": "04_hints/T100k_3/keep_seed7.bin"
+          },
+          "T100k_1": {
+            "1337": "04_hints/T100k_1/keep_seed1337.bin",
+            "2024": "04_hints/T100k_1/keep_seed2024.bin",
+            "7": "04_hints/T100k_1/keep_seed7.bin"
+          },
+          "T100k_2": {
+            "1337": "04_hints/T100k_2/keep_seed1337.bin",
+            "2024": "04_hints/T100k_2/keep_seed2024.bin",
+            "7": "04_hints/T100k_2/keep_seed7.bin"
+          },
+          "T250k_3": {
+            "1337": "04_hints/T250k_3/keep_seed1337.bin",
+            "2024": "04_hints/T250k_3/keep_seed2024.bin",
+            "7": "04_hints/T250k_3/keep_seed7.bin"
+          },
+          "T250k_2": {
+            "1337": "04_hints/T250k_2/keep_seed1337.bin",
+            "2024": "04_hints/T250k_2/keep_seed2024.bin",
+            "7": "04_hints/T250k_2/keep_seed7.bin"
+          },
+          "T250k_1": {
+            "1337": "04_hints/T250k_1/keep_seed1337.bin",
+            "2024": "04_hints/T250k_1/keep_seed2024.bin",
+            "7": "04_hints/T250k_1/keep_seed7.bin"
+          },
+          "T500k_3": {
+            "1337": "04_hints/T500k_3/keep_seed1337.bin",
+            "2024": "04_hints/T500k_3/keep_seed2024.bin",
+            "7": "04_hints/T500k_3/keep_seed7.bin"
+          },
+          "T500k_1": {
+            "1337": "04_hints/T500k_1/keep_seed1337.bin",
+            "2024": "04_hints/T500k_1/keep_seed2024.bin",
+            "7": "04_hints/T500k_1/keep_seed7.bin"
+          },
+          "T500k_2": {
+            "1337": "04_hints/T500k_2/keep_seed1337.bin",
+            "2024": "04_hints/T500k_2/keep_seed2024.bin",
+            "7": "04_hints/T500k_2/keep_seed7.bin"
+          }
+        },
+        "inference_s": {
+          "T100k_3": {
+            "1337": 0.0008065999999999907,
+            "2024": 0.0008709999999998441,
+            "7": 0.0011734999999999385
+          },
+          "T100k_1": {
+            "1337": 0.0009428000000000214,
+            "2024": 0.0011094000000000381,
+            "7": 0.001145900000000033
+          },
+          "T100k_2": {
+            "1337": 0.0015283999999999853,
+            "2024": 0.001458999999999877,
+            "7": 0.0015334999999998544
+          },
+          "T250k_3": {
+            "1337": 0.002166500000000182,
+            "2024": 0.002056300000000011,
+            "7": 0.0022959000000000174
+          },
+          "T250k_2": {
+            "1337": 0.0022936000000000067,
+            "2024": 0.0022884999999999156,
+            "7": 0.0021712000000000398
+          },
+          "T250k_1": {
+            "1337": 0.003016099999999966,
+            "2024": 0.00193500000000002,
+            "7": 0.0018863999999998438
+          },
+          "T500k_3": {
+            "1337": 0.005136699999999994,
+            "2024": 0.00413869999999994,
+            "7": 0.004811600000000027
+          },
+          "T500k_1": {
+            "1337": 0.0041176000000000545,
+            "2024": 0.004758599999999946,
+            "7": 0.004875700000000371
+          },
+          "T500k_2": {
+            "1337": 0.005063599999999724,
+            "2024": 0.005199899999999591,
+            "7": 0.005056900000000031
+          }
+        }
+      },
+      "seconds": 0.8,
+      "metrics": {},
+      "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
+      "finished_utc": "2026-11-17T00:37:14+00:00",
       "binaries": []
     }
   }

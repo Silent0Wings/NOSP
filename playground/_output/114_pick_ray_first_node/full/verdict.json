@@ -9,13 +9,13 @@
   "mode": "full",
   "dataset": null,
   "report": null,
-  "detail": "BLOCKED: degenerate: the network keeps or drops every node on every view at tau 2.5928e-06 (T100k_1, seed 1337)",
-  "finished_utc": "2026-11-15T15:10:54+00:00",
+  "detail": "BLOCKED: T100k_1, seed 1337: degenerate: arm learned_seed1337 flips under 1 % of its both-hit nodes on views [1416, 1420, 1424, 1429, 1433] (the learned order changes nothing there)",
+  "finished_utc": "2026-11-17T00:37:44+00:00",
   "provenance": {
-    "flow_sha256": "338663a7ff0379cc027d41fde617f23f2ba1a089504bab39048040a9973f7dfe",
+    "flow_sha256": "57d625e666b3d979b7c0f224da216d680c4a3246f1ff48bcff1159d553a2f4b9",
     "shared_sha256": "e620d4fe681f22424bd3585985d6b551a46b8332a58c10306ae139b395060285",
     "imported_sha256": {},
-    "git_commit": "a9f8383c41d14b448ce4fc91440b1863130b913a",
+    "git_commit": "5794f05682d0ae5bf72f5ef75edfaebf9632a954",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -38,7 +38,7 @@
           "driver": "31.0.21924.61"
         }
       ],
-      "power_plan": "Performance",
+      "power_plan": "Turbo",
       "battery_status": 2
     },
     "binaries": [
@@ -46,32 +46,43 @@
         "path": "build-variants/x114/bin/nosp_x114_pick_ray_first_node.exe",
         "sha256": "8e2e25a8987d562f572c68939c627f8a6f059a7c7f00a1a0e690cfe599f74c58",
         "stage": "tool"
+      },
+      {
+        "path": "build-variants/x114/bin/nosp_x114_pick_ray_first_node.exe",
+        "sha256": "8e2e25a8987d562f572c68939c627f8a6f059a7c7f00a1a0e690cfe599f74c58",
+        "stage": "pick"
       }
     ],
     "stages": [
       {
         "name": "source",
         "status": "ran",
-        "code_sha256": "cfdf26499eb773f72ac6303e965b5529516b9eadce1ab23ced5617f54ff8009f",
-        "finished_utc": "2026-11-15T15:10:45+00:00"
+        "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
+        "finished_utc": "2026-11-17T00:37:12+00:00"
       },
       {
         "name": "tool",
         "status": "ran",
-        "code_sha256": "cfdf26499eb773f72ac6303e965b5529516b9eadce1ab23ced5617f54ff8009f",
-        "finished_utc": "2026-11-15T15:10:45+00:00"
+        "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
+        "finished_utc": "2026-11-17T00:37:12+00:00"
       },
       {
         "name": "tree",
         "status": "ran",
-        "code_sha256": "cfdf26499eb773f72ac6303e965b5529516b9eadce1ab23ced5617f54ff8009f",
-        "finished_utc": "2026-11-15T15:10:46+00:00"
+        "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
+        "finished_utc": "2026-11-17T00:37:13+00:00"
       },
       {
         "name": "hints",
         "status": "ran",
-        "code_sha256": "cfdf26499eb773f72ac6303e965b5529516b9eadce1ab23ced5617f54ff8009f",
-        "finished_utc": "2026-11-15T15:10:46+00:00"
+        "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
+        "finished_utc": "2026-11-17T00:37:14+00:00"
+      },
+      {
+        "name": "pick",
+        "status": "ran",
+        "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
+        "finished_utc": "2026-11-17T00:37:35+00:00"
       }
     ],
     "gate_spec": {
