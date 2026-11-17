@@ -1,0 +1,148 @@
+{
+  "idea": "127_onion_inference_hysteresis",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "PROPOSED [ambigious] [need revision]: for each of the three networks (idea 56's classifier on its three meshes, idea 100's network on idea 96's 9 merged meshes, idea 106's network on its 9 meshes), on held-out camera paths (8 per mesh, idea 99's orbit paths with idea 126's rotation walk, 240 frames, three speeds; the gate uses the middle speed), taking each mesh's worst of 3 seeds: (a) the median over meshes of the pooled per-frame decision time of the hysteresis arm (the envelope check on every frame plus the network's inference on the frames it recomputes, timed in C++ with a reused ONNX session) over that of running the network on every frame, < 0.5, and the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109), < 0.5; and (b) fidelity: on at least 97 % of frames the reused answer equals the every-frame answer, or (where answers are masks or lists) differs by at most 0.1 % of its cells or pairs. An A/A control (two every-frame arms) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE. A PASS where the fixed-interval arm (recompute every K frames, K matched to the hysteresis arm's skip rate) is at least as fast at equal fidelity is recorded unearned with the verdict kept. Skip rate, fidelity per frame, worst-run streak of stale frames and the end-to-end frame-time effect are reported only.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "full",
+  "dataset": null,
+  "report": null,
+  "detail": "degenerate envelopes, timing not run: node_100|T100k_3|1337 DEGENERATE_NEVER_REUSES; node_100|T100k_3|2024 DEGENERATE_NEVER_REUSES; node_100|T100k_3|7 DEGENERATE_NEVER_REUSES; node_100|T100k_1|7 DEGENERATE_NEVER_REUSES; node_100|T100k_2|1337 DEGENERATE_NEVER_REUSES; node_100|T100k_2|2024 DEGENERATE_NEVER_REUSES; node_100|T100k_2|7 DEGENERATE_NEVER_REUSES; node_100|T250k_3|1337 DEGENERATE_NEVER_REUSES; node_100|T250k_3|2024 DEGENERATE_NEVER_REUSES; node_100|T250k_3|7 DEGENERATE_NEVER_REUSES; node_100|T250k_2|1337 DEGENERATE_NEVER_REUSES; node_100|T250k_2|2024 DEGENERATE_NEVER_REUSES; node_100|T250k_2|7 DEGENERATE_NEVER_REUSES; node_100|T250k_1|1337 DEGENERATE_NEVER_REUSES; node_100|T250k_1|2024 DEGENERATE_NEVER_REUSES; node_100|T250k_1|7 DEGENERATE_NEVER_REUSES; node_100|T500k_3|1337 DEGENERATE_NEVER_REUSES; node_100|T500k_3|2024 DEGENERATE_NEVER_REUSES; node_100|T500k_3|7 DEGENERATE_NEVER_REUSES; node_100|T500k_1|1337 DEGENERATE_NEVER_REUSES; node_100|T500k_1|2024 DEGENERATE_NEVER_REUSES; node_100|T500k_1|7 DEGENERATE_NEVER_REUSES; node_100|T500k_2|1337 DEGENERATE_NEVER_REUSES; node_100|T500k_2|2024 DEGENERATE_NEVER_REUSES; node_100|T500k_2|7 DEGENERATE_NEVER_REUSES; tiles_106|T500k_3|1337 DEGENERATE_NEVER_REUSES; tiles_106|T500k_2|1337 DEGENERATE_NEVER_REUSES; tiles_106|T500k_2|2024 DEGENERATE_NEVER_REUSES",
+  "finished_utc": "2026-11-17T18:33:30+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 2,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "74178819b6c005594d9b8b3163e6a84186d93fe187ca33e064cda5753d7ea9a3",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "123cb5b9fa6c7a0194b0c64f831a8d6a0421ca7f",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x127/bin/nosp_x127_onion_hysteresis.exe",
+        "sha256": "0d0123ae228fa32458b12229c5c0e59f763effeec4e6d69f9d24ae8a386c637b",
+        "stage": "tool"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "resumed",
+        "code_sha256": "6a2d153b38f696fd1c0802a6a0fd7b01ad81802d9cf5a3d28bfc67dce1ed01d7",
+        "finished_utc": "2026-11-17T09:19:29+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "resumed",
+        "code_sha256": "6a2d153b38f696fd1c0802a6a0fd7b01ad81802d9cf5a3d28bfc67dce1ed01d7",
+        "finished_utc": "2026-11-17T09:19:29+00:00"
+      },
+      {
+        "name": "paths",
+        "status": "resumed",
+        "code_sha256": "6a2d153b38f696fd1c0802a6a0fd7b01ad81802d9cf5a3d28bfc67dce1ed01d7",
+        "finished_utc": "2026-11-17T09:20:33+00:00"
+      },
+      {
+        "name": "reference",
+        "status": "resumed",
+        "code_sha256": "6a2d153b38f696fd1c0802a6a0fd7b01ad81802d9cf5a3d28bfc67dce1ed01d7",
+        "finished_utc": "2026-11-17T09:38:00+00:00"
+      },
+      {
+        "name": "calibrate",
+        "status": "ran",
+        "code_sha256": "6a2d153b38f696fd1c0802a6a0fd7b01ad81802d9cf5a3d28bfc67dce1ed01d7",
+        "resume_sha256": "3f4ccae95489f74bc24705ebbb3469221343ec54f306f1fa675f08fb881abbb6",
+        "finished_utc": "2026-11-17T18:33:13+00:00"
+      },
+      {
+        "name": "guard",
+        "status": "ran",
+        "code_sha256": "6a2d153b38f696fd1c0802a6a0fd7b01ad81802d9cf5a3d28bfc67dce1ed01d7",
+        "resume_sha256": "3f4ccae95489f74bc24705ebbb3469221343ec54f306f1fa675f08fb881abbb6",
+        "finished_utc": "2026-11-17T18:33:20+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "network",
+      "criteria": [
+        {
+          "metric": "time_ratio_median",
+          "op": "<",
+          "threshold": 0.5
+        },
+        {
+          "metric": "time_ci_upper",
+          "op": "<",
+          "threshold": 0.5
+        },
+        {
+          "metric": "fidelity_frac",
+          "op": ">=",
+          "threshold": 0.97
+        }
+      ],
+      "quantifier_phrase": "for each of the three networks",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "running the network on every frame (its own every-frame answer is the reference)",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "The reference is the network's own every-frame answer: the gate measures the inference the onion removes, not the network's quality. PROPOSED [ambigious] [need revision]: the owner confirms before any run.",
+      "describe": "every network: time_ratio_median < 0.5 and time_ci_upper < 0.5 and fidelity_frac >= 0.97"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

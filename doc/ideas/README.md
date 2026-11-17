@@ -12,10 +12,10 @@ This index covers all 137 ideas. Project overview: [root README](../../README.md
 |---|---|
 | PASS | 34 |
 | FAIL | 73 |
-| INCOMPLETE | 19 |
-| NOT RUN | 11 |
+| INCOMPLETE | 20 |
+| NOT RUN | 10 |
 
-**0 of the 126 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 127 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -145,7 +145,7 @@ Non-neural use of measured neighbours: as a planner, a validity signal, a labell
 | 31 | [knn_cross_mesh_transfer](../../playground/31_knn_cross_mesh_transfer/README.md) | kNN variant E: borrow winning planes from similar meshes. | **FAIL** (0/5 units) | REVIEW | [folder](../../playground/31_knn_cross_mesh_transfer/) | [plan](../../.ignore/implementation/plan_knn_cross_mesh_transfer.md) |
 | 32 | [onion_knn_prototype_solver](../../playground/32_onion_knn_prototype_solver/README.md) | kNN variant A: a lossless prototype cache in front of ONNX. | **FAIL** (0/6 units) | OK | [folder](../../playground/32_onion_knn_prototype_solver/) | [plan](../../.ignore/implementation/plan_onion_knn_prototype_solver.md) |
 | 36 | [onion_kmedoids_prototype_solver](../../playground/36_onion_kmedoids_prototype_solver/README.md) | Variant of idea 32: prototypes from k-medoids on measured cost vectors. | **FAIL** (0/6 units) | OK | [folder](../../playground/36_onion_kmedoids_prototype_solver/) | [plan](../../.ignore/implementation/plan_onion_kmedoids_prototype_solver.md) |
-| 12 | [_onion_inference_hysteresis](../../playground/127_onion_inference_hysteresis/README.md) | Idea 32's onion rebuilt as inference hysteresis: the last network answer is reused while the camera stays inside a validity envelope. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/127_onion_inference_hysteresis/) | [plan](../../.ignore/implementation/plan_onion_inference_hysteresis.md) |
+| 12 | [_onion_inference_hysteresis](../../playground/127_onion_inference_hysteresis/README.md) | Idea 32's onion rebuilt as inference hysteresis: the last network answer is reused while the camera stays inside a validity envelope. | **INCOMPLETE** | not checked | [folder](../../playground/127_onion_inference_hysteresis/) | [plan](../../.ignore/implementation/plan_onion_inference_hysteresis.md) |
 | 13 | [_onion_anchor_gating](../../playground/131_onion_anchor_gating/README.md) | Idea 32's onion as the report's anchored validity gate: 192 anchors on six shells serve stored answers inside measured envelopes. | Not run | not checked | [folder](../../playground/131_onion_anchor_gating/) | [plan](../../.ignore/implementation/plan_onion_anchor_gating.md) |
 
 ## Paths and scene-start buckets

@@ -56,3 +56,4 @@ Reference inference along 3 networks x about 21 meshes x 8 paths x 3 speeds x 24
 - The gate sentence names "idea 100's network"; it now comes from idea 136's run (the usable retrain, same layout). Proposed rewording: "idea 100's network (idea 136's usable retrain)". Not applied.
 - The gated number is check + run + decode on recomputed frames; idea 100's walk and the feature copy are timed and reported apart. Proposed: count the walk inside the miss cost (the brief's "inference + walk"); it lowers the ratio slightly (it adds the same cost to every recompute of both arms). Not applied.
 - INT8 / FP16 weights are not applied: the reference is the network's own every-frame answer, so quantising would change it. A reported quantised arm is the safe form.
+- 2026-11-17 (tools/runq/record_verdict.py): full run INCOMPLETE (degenerate envelopes, timing not run: node_100|T100k_3|1337 DEGENERATE_NEVER_REUSES): numbers unknown. Hardware record VALID. owner_decisions item 92.
