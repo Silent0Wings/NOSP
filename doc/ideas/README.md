@@ -4,7 +4,7 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 136 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 137 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
@@ -13,7 +13,7 @@ This index covers all 136 ideas. Project overview: [root README](../../README.md
 | PASS | 33 |
 | FAIL | 73 |
 | INCOMPLETE | 19 |
-| NOT RUN | 11 |
+| NOT RUN | 12 |
 
 **0 of the 125 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
@@ -209,6 +209,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 13 | [_occlusion_node_pruning_usable](../../playground/134_occlusion_node_pruning_usable/README.md) | Idea 100 rebuilt with a usable-network rule: a seed whose network decides nothing is retrained with the next seed, logged. | **PASS** (3/3 units) | not checked | [folder](../../playground/134_occlusion_node_pruning_usable/) | [plan](../../.ignore/implementation/plan_occlusion_node_pruning_usable.md) |
 | 13 | [_occlusion_node_pruning_far_usable](../../playground/135_occlusion_node_pruning_far_usable/README.md) | Idea 134 rebuilt so the usable-network test also runs on far training views, where idea 100's seed-1337 network keeps every node. | **PASS** (3/3 units) | not checked | [folder](../../playground/135_occlusion_node_pruning_far_usable/) | [plan](../../.ignore/implementation/plan_occlusion_node_pruning_far_usable.md) |
 | 13 | [_occlusion_node_pruning_cap_usable](../../playground/136_occlusion_node_pruning_cap_usable/README.md) | Idea 135 with the usable-network test also on the held-out far cap views, where idea 100's seed-1337 network on T100k_1 keeps every node. | **PASS** (3/3 units) | not checked | [folder](../../playground/136_occlusion_node_pruning_cap_usable/) | [plan](../../.ignore/implementation/plan_occlusion_node_pruning_cap_usable.md) |
+| 14 | [_table_vs_live_occlusion](../../playground/145_table_vs_live_occlusion/README.md) | Idea 132's bucket table of hidden groups, read each frame, against live GPU occlusion culling; whole frame, hardware back-face culling on both sides. | Not run (smoke: PASS) | not checked | [folder](../../playground/145_table_vs_live_occlusion/) | [plan](../../.ignore/implementation/plan_table_vs_live_occlusion.md) |
 
 ## Keeping this current
 
