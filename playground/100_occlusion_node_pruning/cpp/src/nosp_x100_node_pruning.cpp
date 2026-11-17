@@ -10,7 +10,8 @@
 //                        [--no-discrete] [--allow-battery]
 //                        [--adaptive --adaptive-min-rounds M --adaptive-step S --adaptive-boot FILE --adaptive-dirs FILE
 //                         --adaptive-num ARM[,ARM...] --adaptive-den ARM --adaptive-aa-half-width H --adaptive-margin X
-//                         [--adaptive-level L]]
+//                         [--adaptive-level L] [--adaptive-futile-half-width F] [--adaptive-rewarm-gap-ms G]
+//                         [--adaptive-resident-mb B]]
 //   nosp_x100_node_pruning --mode labels [--mesh OBJ] --poses CSV --view-rows FILE --rays R --max-group N --out PREFIX
 //
 // Draw mode writes PREFIX_draw.csv (columns view,entry,arm,kept_triangles,median_ns,min_ns), PREFIX_upload.csv (columns
@@ -36,9 +37,15 @@
 // rounds per view, each later one adding S, up to --repeats; after each pass the mesh stops early when its A/A half-width
 // is at most H and the worst --adaptive-num arm over --adaptive-den has a bootstrap CI (the score stage's, over whole
 // directions: --adaptive-boot holds the resamples, --adaptive-dirs each view's direction position) entirely below 1 - X
-// or above 1 + X. Each later pass re-uploads the view's meshes (untimed) and runs the --warmup rounds again before its
-// timed rounds; a view's median is over all its timed rounds. The header adds the adaptive settings and rounds_used.
-// Without --adaptive the run is the single pass of the recorded runs, unchanged, and the header has no adaptive line.
+// or above 1 + X (clear), or entirely inside [1 - X, 1 + X] with a half-width at most F (futile, default 0.003; 0 is
+// off). Each view's meshes are uploaded once, on its first visit, into the view's own buffers and kept resident for the
+// later passes while they fit in B MB (default 6144, capped by the driver's free video memory minus 1024 MB); a view
+// that does not fit is uploaded again on each pass, as before. A later pass runs a view's --warmup rounds again only
+// when its buffers were uploaded again or more than G ms (default 1000) passed since the last GPU round; later passes
+// only add timed rounds, and a view's median is over all of them. The header adds the adaptive settings, rounds_used,
+// the stop reason, the residency and, per pass, whether warm-up ran. x100_adaptive.hpp has the rules.
+// Without --adaptive the run is the single pass of the recorded runs, unchanged (output, draw order, upload order and
+// both random streams), and the header has no adaptive line.
 //
 // --no-discrete only records the request in the header. The discrete-GPU exports are compiled in (NOSP_X100_DISCRETE_EXPORTS,
 // set by CMake), and the driver reads them when the exe starts, so this binary cannot drop them at run time. The renderer
@@ -83,6 +90,16 @@
 
 using namespace nosp::x79;
 
+// glGetIntegerv and glGetError are GL 1.1, exported by opengl32 (linked; declared as x100_gl_timer.cpp declares glFinish,
+// so the Windows headers stay out). Used only by --adaptive, for the free video memory of GL_NVX_gpu_memory_info.
+#if defined(_WIN32)
+extern "C" __declspec(dllimport) void __stdcall glGetIntegerv(unsigned int pname, int* data);
+extern "C" __declspec(dllimport) unsigned int __stdcall glGetError(void);
+#else
+extern "C" void glGetIntegerv(unsigned int pname, int* data);
+extern "C" unsigned int glGetError(void);
+#endif
+
 // Hybrid-graphics hints. NvOptimusEnablement and AmdPowerXpressRequestHighPerformance are read by the NVIDIA and AMD
 // drivers when the exe starts (the same exports as NeuralIndexDemo's NOSP_PREFER_DISCRETE_GPU build). They are compiled in
 // only when CMake sets NOSP_X100_DISCRETE_EXPORTS to 1, which is the default.
@@ -106,6 +123,17 @@ constexpr int kNoUnit = -3;          // no draw was timed before this round
 constexpr int kPerViewEntry = -2;    // draw and upload rows of a per-view arm (viewmask, backface_point)
 constexpr int kMaxOrderDraws = 10000;
 constexpr std::uint32_t kMaxSide = 8192;
+constexpr unsigned int kGlNvxCurrentAvailableVidmem = 0x9049; // GL_GPU_MEMORY_INFO_CURRENT_AVAILABLE_VIDMEM_NVX, in KB
+
+/// Free video memory in MB from GL_NVX_gpu_memory_info, or -1 when the driver does not report it (the GL error the
+/// query raises then is cleared). Needs a current context.
+std::int64_t FreeVidmemMb() noexcept {
+    for (int i = 0; i < 16 && glGetError() != 0; ++i) {} // earlier errors, bounded
+    int kb = -1;
+    glGetIntegerv(kGlNvxCurrentAvailableVidmem, &kb);
+    const bool ok = glGetError() == 0 && kb > 0;
+    return ok ? static_cast<std::int64_t>(kb) / 1024 : -1;
+}
 
 // ---- arguments -----------------------------------------------------------------------------------------
 
@@ -157,6 +185,9 @@ struct Args {
     float adaptiveAaHalfWidth = 0.0f;
     float adaptiveMargin = 0.0f;
     float adaptiveLevel = 0.95f;
+    float adaptiveFutileHalfWidth = static_cast<float>(nosp::x100::kDefaultFutileHalfWidth);
+    std::uint32_t adaptiveRewarmGapMs = nosp::x100::kDefaultRewarmGapMs;
+    std::uint32_t adaptiveResidentMb = nosp::x100::kDefaultResidentMb;
 };
 
 void Usage() {
@@ -169,7 +200,9 @@ void Usage() {
                  "                         --arm NAME=backface_point]... [--no-discrete] [--allow-battery]\n"
                  "                        [--adaptive --adaptive-min-rounds M --adaptive-step S --adaptive-boot FILE\n"
                  "                         --adaptive-dirs FILE --adaptive-num ARM[,ARM] --adaptive-den ARM\n"
-                 "                         --adaptive-aa-half-width H --adaptive-margin X [--adaptive-level L]]\n"
+                 "                         --adaptive-aa-half-width H --adaptive-margin X [--adaptive-level L]\n"
+                 "                         [--adaptive-futile-half-width F] [--adaptive-rewarm-gap-ms G]\n"
+                 "                         [--adaptive-resident-mb B]]\n"
                  "       nosp_x100_node_pruning --mode labels [--mesh OBJ] --poses CSV --view-rows FILE --rays R\n"
                  "                        --max-group N --out PREFIX\n"
                  "exit codes: 0 ok, 1 write failure, 2 usage or input error, 3 not on AC power without --allow-battery\n");
@@ -260,10 +293,12 @@ bool SetArg(const std::string& flag, const std::string& v, Args& a) {
         }
         return true;
     }
-    if (flag == "--adaptive-aa-half-width" || flag == "--adaptive-margin") {
+    if (flag == "--adaptive-aa-half-width" || flag == "--adaptive-margin" || flag == "--adaptive-futile-half-width") {
         float f = 0.0f;
         if (!ParseFloat(v, f) || f < 0.0f || f >= 1.0f) return Bad(flag, "a finite value in [0, 1)");
-        (flag == "--adaptive-margin" ? a.adaptiveMargin : a.adaptiveAaHalfWidth) = f;
+        if (flag == "--adaptive-margin") a.adaptiveMargin = f;
+        else if (flag == "--adaptive-futile-half-width") a.adaptiveFutileHalfWidth = f;
+        else a.adaptiveAaHalfWidth = f;
         return true;
     }
     if (flag == "--adaptive-level") {
@@ -291,6 +326,8 @@ bool SetArg(const std::string& flag, const std::string& v, Args& a) {
     if (!ParseU32(v, u)) return Bad(flag, "a non-negative integer");
     if (flag == "--warmup") { a.warmup = u; return true; }
     if (flag == "--order-seed") { a.orderSeed = u; return true; }
+    if (flag == "--adaptive-rewarm-gap-ms") { a.adaptiveRewarmGapMs = u; return true; }  // 0: re-warm after any gap
+    if (flag == "--adaptive-resident-mb") { a.adaptiveResidentMb = u; return true; }     // 0: nothing resident
     if (u == 0) return Bad(flag, "an integer > 0");
     if (flag == "--directions") a.directions = u;
     else if (flag == "--max-group") a.maxGroup = u;
@@ -319,7 +356,8 @@ bool ParseArgs(int argc, char** argv, Args& a) {
         "--mode", "--mesh", "--target", "--shell-distances", "--directions", "--max-group", "--margin", "--poses",
         "--view-rows", "--out", "--width", "--height", "--fovy", "--warmup", "--repeats", "--draws", "--order-seed",
         "--rays", "--arm", "--adaptive-min-rounds", "--adaptive-step", "--adaptive-boot", "--adaptive-dirs",
-        "--adaptive-num", "--adaptive-den", "--adaptive-aa-half-width", "--adaptive-margin", "--adaptive-level"};
+        "--adaptive-num", "--adaptive-den", "--adaptive-aa-half-width", "--adaptive-margin", "--adaptive-level",
+        "--adaptive-futile-half-width", "--adaptive-rewarm-gap-ms", "--adaptive-resident-mb"};
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         if (arg == "--help" || arg == "-h") return false;
@@ -379,7 +417,8 @@ bool ValidateArgs(const Args& a) {
     } else {
         for (const char* f : {"--adaptive-min-rounds", "--adaptive-step", "--adaptive-boot", "--adaptive-dirs",
                               "--adaptive-num", "--adaptive-den", "--adaptive-aa-half-width", "--adaptive-margin",
-                              "--adaptive-level"}) {
+                              "--adaptive-level", "--adaptive-futile-half-width", "--adaptive-rewarm-gap-ms",
+                              "--adaptive-resident-mb"}) {
             if (a.given.count(f) != 0) {
                 std::fprintf(stderr, "%s %s needs --adaptive\n", kTag, f);
                 ok = false;
@@ -735,6 +774,19 @@ public:
     void Free() noexcept { Release(); }
     [[nodiscard]] bool Loaded() const noexcept { return loaded_; }
     [[nodiscard]] const Mesh& Get() const noexcept { return mesh_; }
+    /// Frees the CPU arrays of an uploaded mesh and keeps its GPU buffers (only the --adaptive resident copies, which
+    /// would otherwise hold a second copy of every resident view in RAM). Safe for DrawMesh on the OpenGL 3.3 path:
+    /// raylib's rmodels.c (6.5-dev) draws from vaoId/vboId and reads only mesh.indices there (null here, as before), and
+    /// UnloadMesh frees null arrays as no-ops.
+    void DropCpuCopy() noexcept {
+        if (!loaded_) return;
+        MemFree(mesh_.vertices);
+        MemFree(mesh_.normals);
+        MemFree(mesh_.colors);
+        mesh_.vertices = nullptr;
+        mesh_.normals = nullptr;
+        mesh_.colors = nullptr;
+    }
 
 private:
     void Release() noexcept {
@@ -995,82 +1047,148 @@ int Run(const Args& a, std::span<const Triangle> tris) {
     };
     std::vector<ViewState> states(rows.size());
 
-    // One visit of view r: build its per-view slots, upload every mesh it draws (untimed, shuffled), --warmup rounds,
-    // then `timedRounds` timed rounds appended to the view's samples; the per-view meshes are freed at the end.
-    const auto visit = [&](std::size_t r, std::uint32_t timedRounds, bool firstVisit) {
+    // --adaptive residency (x100_adaptive.hpp): a resident view owns one GPU copy per unit (resident[r][k] for unit k),
+    // uploaded on its first visit and kept for every later pass. Views are taken greedily in view order while their
+    // bytes fit the budget; the others use `gpu` and are uploaded again on every visit, as before. Without --adaptive
+    // nothing is resident and `resident` stays empty. Declared after the window, so it is released before CloseWindow.
+    std::vector<std::vector<GpuMesh>> resident(rows.size());
+    std::vector<bool> isResident(rows.size(), false);
+    std::vector<bool> slotUploaded(base, false); // a shared slot (< base) was uploaded once: its later uploads are unreported
+    std::uint64_t residentBytes = 0;
+    const std::int64_t vidmemFreeMb = a.adaptive ? FreeVidmemMb() : -1;
+    const std::uint64_t residentBudget =
+        a.adaptive ? nosp::x100::ResidentBudgetBytes(a.adaptiveResidentMb, vidmemFreeMb) : 0;
+    if (a.adaptive) {
+        std::fprintf(stderr, "%s adaptive residency budget %.1f MB (--adaptive-resident-mb %u, free video memory %lld MB)\n",
+                     kTag, static_cast<double>(residentBudget) / (1024.0 * 1024.0), a.adaptiveResidentMb,
+                     static_cast<long long>(vidmemFreeMb));
+    }
+    // When the GPU last finished a round (warm-up or timed), for the re-warm gap of a later pass; adaptive only.
+    bool gpuRan = false;
+    auto lastGpuEnd = std::chrono::steady_clock::now();
+
+    // What one visit did, for the per-pass record of the header.
+    struct VisitInfo {
+        bool warmed = false;   ///< the --warmup rounds ran
+        bool uploaded = false; ///< the view's meshes were uploaded on this visit
+        double gapMs = 0.0;    ///< ms since the last GPU round when this visit's rounds began (0 when none ran yet)
+    };
+
+    // One visit of view r. On its first visit, and on every visit of a view that is not resident: build its per-view
+    // slots and upload every mesh it draws (untimed, shuffled). A later visit of a resident view builds and uploads
+    // nothing and draws its own buffers again. Then --warmup rounds when NeedsWarmup says so (always on the first visit,
+    // so the single pass without --adaptive is the recorded runs' one), then `timedRounds` timed rounds appended to the
+    // view's samples. The shared per-view meshes (`gpu`) are freed at the end.
+    const auto visit = [&](std::size_t r, std::uint32_t timedRounds, bool firstVisit) -> VisitInfo {
         ViewState& st = states[r];
         const std::uint32_t row = rows[r];
         const Camera3D& camera = poses[row].camera;
-        const std::int32_t e = FindEntry(bucket, camera.position);
-        // A view in no ball draws the full mesh for every bucket arm (slot 0), as idea 79's fallback.
-        std::vector<std::size_t> armSlot(arms.size(), 0);
-        if (e >= 0) armSlot = plan.armSlot[static_cast<std::size_t>(e)];
-        BuildViewSlots(tris, topo, groups, arms, r, camera, base, armSlot, viewSlots, viewMask);
+        VisitInfo info;
+        const bool reuse = !firstVisit && isResident[r];
+        if (!reuse) {
+            const std::int32_t e = FindEntry(bucket, camera.position);
+            // A view in no ball draws the full mesh for every bucket arm (slot 0), as idea 79's fallback.
+            std::vector<std::size_t> armSlot(arms.size(), 0);
+            if (e >= 0) armSlot = plan.armSlot[static_cast<std::size_t>(e)];
+            BuildViewSlots(tris, topo, groups, arms, r, camera, base, armSlot, viewSlots, viewMask);
 
-        // Units: the distinct meshes this view draws, full first. Each is uploaded once, the first time it is needed.
-        std::vector<std::size_t> units{ 0, 1 };
-        for (const std::size_t s : armSlot) {
-            if (std::find(units.begin(), units.end(), s) == units.end()) units.push_back(s);
-        }
-        if (firstVisit) {
-            st.units = units;
-            st.samples.assign(units.size(), {});
-            for (auto& s : st.samples) s.reserve(a.repeats);
-            st.cpuSamples.assign(units.size(), {});
-            for (auto& s : st.cpuSamples) s.reserve(a.repeats);
-            // Report rows: the two full arms, then each user arm. An arm that drew the full mesh (slot 0) reports
-            // entry -1, a per-view arm reports entry -2, and a bucket arm reports the view's entry.
-            st.reportSlot = { 0, 1 };
-            st.reportEntry = { -1, -1 };
-            for (std::size_t ai = 0; ai < arms.size(); ++ai) {
-                const std::size_t slot = armSlot[ai];
-                std::int32_t entryColumn = -1;
-                if (slot != 0) entryColumn = slot >= base ? kPerViewEntry : e;
-                st.reportSlot.push_back(slot);
-                st.reportEntry.push_back(entryColumn);
+            // Units: the distinct meshes this view draws, full first.
+            std::vector<std::size_t> units{ 0, 1 };
+            for (const std::size_t s : armSlot) {
+                if (std::find(units.begin(), units.end(), s) == units.end()) units.push_back(s);
             }
-            st.reportKept.clear();
-            for (const std::size_t slot : st.reportSlot) st.reportKept.push_back(slotOf(slot).kept);
-        } else if (units != st.units) {
-            throw std::runtime_error("a view's meshes changed between adaptive passes");
-        }
-        // Fresh uploads per view (the first full run's A/A control read about 0.3 % apart on 9 meshes with each mesh
-        // uploaded once): every mesh this view draws is uploaded again, untimed, in an order shuffled from its own
-        // stream, so no arm keeps a lucky or unlucky buffer placement across views. The upload report keeps the first.
-        // A per-view mesh is always new here (it was freed at the end of the previous view), so its upload is reported,
-        // on the view's first visit only (a later adaptive pass uploads it again, unreported).
-        std::vector<std::size_t> uploadOrder(units.size());
-        ShuffleIndices(uploadRng, uploadOrder);
-        for (const std::size_t k : uploadOrder) {
-            const std::size_t s = units[k];
-            const bool first = !gpu[s].Loaded();
-            UploadRow up = UploadSlot(tris, slotOf(s), gpu[s]);
-            if (first && firstVisit) uploadRows.push_back(std::move(up));
+            if (firstVisit) {
+                st.units = units;
+                st.samples.assign(units.size(), {});
+                for (auto& s : st.samples) s.reserve(a.repeats);
+                st.cpuSamples.assign(units.size(), {});
+                for (auto& s : st.cpuSamples) s.reserve(a.repeats);
+                // Report rows: the two full arms, then each user arm. An arm that drew the full mesh (slot 0) reports
+                // entry -1, a per-view arm reports entry -2, and a bucket arm reports the view's entry.
+                st.reportSlot = { 0, 1 };
+                st.reportEntry = { -1, -1 };
+                for (std::size_t ai = 0; ai < arms.size(); ++ai) {
+                    const std::size_t slot = armSlot[ai];
+                    std::int32_t entryColumn = -1;
+                    if (slot != 0) entryColumn = slot >= base ? kPerViewEntry : e;
+                    st.reportSlot.push_back(slot);
+                    st.reportEntry.push_back(entryColumn);
+                }
+                st.reportKept.clear();
+                for (const std::size_t slot : st.reportSlot) st.reportKept.push_back(slotOf(slot).kept);
+                // Residency is decided once, here, from the kept triangles of every unit of the view.
+                if (a.adaptive) {
+                    std::uint64_t viewBytes = 0;
+                    for (const std::size_t s : units) viewBytes += slotOf(s).kept * nosp::x100::kBytesPerKeptTriangle;
+                    if (nosp::x100::TakeResident(viewBytes, residentBudget, residentBytes)) {
+                        isResident[r] = true;
+                        resident[r] = std::vector<GpuMesh>(units.size());
+                    }
+                }
+            } else if (units != st.units) {
+                throw std::runtime_error("a view's meshes changed between adaptive passes");
+            }
+            // Fresh uploads per view (the first full run's A/A control read about 0.3 % apart on 9 meshes with each mesh
+            // uploaded once): every mesh this view draws is uploaded again, untimed, in an order shuffled from its own
+            // stream, so no arm keeps a lucky or unlucky buffer placement across views. The upload report keeps the
+            // first upload of each shared slot and every per-view mesh (always new: the shared per-view meshes are freed
+            // after each view, and a resident view's copies are its own), on the view's first visit only.
+            // A resident view uploads into its own copies and drops their CPU arrays; the others use `gpu`, as before.
+            std::vector<std::size_t> uploadOrder(units.size());
+            ShuffleIndices(uploadRng, uploadOrder);
+            for (const std::size_t k : uploadOrder) {
+                const std::size_t s = units[k];
+                const bool first = s >= base || !slotUploaded[s];
+                GpuMesh& dst = isResident[r] ? resident[r][k] : gpu[s];
+                UploadRow up = UploadSlot(tris, slotOf(s), dst);
+                if (s < base) slotUploaded[s] = true;
+                if (isResident[r]) dst.DropCpuCopy();
+                if (first && firstVisit) uploadRows.push_back(std::move(up));
+            }
+            info.uploaded = true;
         }
 
+        const std::vector<std::size_t>& units = st.units;
+        const auto meshOf = [&](std::size_t k) -> const Mesh& {
+            return isResident[r] ? resident[r][k].Get() : gpu[units[k]].Get();
+        };
         std::vector<int> keys(units.size());
         for (std::size_t i = 0; i < units.size(); ++i) keys[i] = static_cast<int>(units[i]);
         std::vector<std::uint64_t> cpuRound(units.size(), 0);
 
+        if (a.adaptive && gpuRan) {
+            info.gapMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - lastGpuEnd).count();
+        }
+        info.warmed = nosp::x100::NeedsWarmup(firstVisit, reuse, info.gapMs, static_cast<double>(a.adaptiveRewarmGapMs));
+        const std::uint32_t warmRounds = info.warmed ? a.warmup : 0;
+
         int previous = kNoUnit;
-        const std::uint32_t rounds = a.warmup + timedRounds;
+        const std::uint32_t rounds = warmRounds + timedRounds;
         for (std::uint32_t rd = 0; rd < rounds; ++rd) {
             const std::vector<std::size_t> order = DrawOrder(orderRng, keys, previous);
             for (std::size_t k = 0; k < units.size(); ++k) {
                 const std::size_t u = order[k];
                 if (keys[u] == previous) ++adjacent; // DrawOrder keeps this at 0
                 previous = keys[u];
-                cpuRound[u] = DrawUnit(target.Get(), camera, gpu[units[u]].Get(), material, timer, k, a.draws);
+                cpuRound[u] = DrawUnit(target.Get(), camera, meshOf(u), material, timer, k, a.draws);
             }
             nosp::x100::GlFinish();
-            if (rd >= a.warmup) {
+            if (a.adaptive) {
+                lastGpuEnd = std::chrono::steady_clock::now();
+                gpuRan = true;
+            }
+            if (rd >= warmRounds) {
                 for (std::size_t k = 0; k < units.size(); ++k) st.samples[order[k]].push_back(timer.Elapsed(k));
                 for (std::size_t u = 0; u < units.size(); ++u) st.cpuSamples[u].push_back(cpuRound[u]);
             }
         }
 
-        // The per-view meshes of this view are released before the next view builds its own.
-        for (std::size_t j = 0; j < viewSlots.size(); ++j) gpu[base + j].Free();
+        // The shared per-view meshes of this view are released before the next view builds its own (a resident view
+        // used none of them; its own copies stay).
+        if (!reuse) {
+            for (std::size_t j = 0; j < viewSlots.size(); ++j) gpu[base + j].Free();
+        }
+        return info;
     };
 
     const auto unitIndex = [](const ViewState& st, std::size_t slot) {
@@ -1100,12 +1218,30 @@ int Run(const Args& a, std::span<const Triangle> tris) {
     std::uint32_t passes = 0;
     bool stoppedEarly = false;
     nosp::x100::AdaptiveDecision lastDecision;
+    // Per pass (adaptive record): the cumulative timed rounds, the views whose warm-up ran, the views uploaded on that
+    // pass, and the largest gap a visit saw since the previous GPU round.
+    std::vector<std::uint32_t> passRounds;
+    std::vector<std::size_t> passWarmed;
+    std::vector<std::size_t> passUploaded;
+    std::vector<double> passMaxGapMs;
     for (const std::uint32_t targetRounds : schedule) {
         const bool firstPass = passes == 0;
-        for (std::size_t r = 0; r < rows.size(); ++r) visit(r, targetRounds - roundsDone, firstPass);
+        std::size_t warmed = 0;
+        std::size_t uploaded = 0;
+        double maxGap = 0.0;
+        for (std::size_t r = 0; r < rows.size(); ++r) {
+            const VisitInfo vi = visit(r, targetRounds - roundsDone, firstPass);
+            warmed += vi.warmed ? 1 : 0;
+            uploaded += vi.uploaded ? 1 : 0;
+            maxGap = std::max(maxGap, vi.gapMs);
+        }
         roundsDone = targetRounds;
         ++passes;
         if (!a.adaptive) break;
+        passRounds.push_back(roundsDone);
+        passWarmed.push_back(warmed);
+        passUploaded.push_back(uploaded);
+        passMaxGapMs.push_back(maxGap);
         std::vector<std::vector<double>> num;
         for (const std::string& name : a.adaptiveNum) num.push_back(armMedians(name));
         lastDecision = nosp::x100::AdaptiveDecide(armMedians("full"), armMedians("full_b"), num,
@@ -1113,15 +1249,21 @@ int Run(const Args& a, std::span<const Triangle> tris) {
                                                   static_cast<double>(a.adaptiveLevel),
                                                   static_cast<double>(a.adaptiveAaHalfWidth),
                                                   static_cast<double>(a.adaptiveMargin), roundsDone,
-                                                  a.adaptiveMinRounds);
-        std::fprintf(stderr, "%s adaptive pass %u: %u timed rounds per view, A/A half-width %.5f, ratio CI [%.5f, %.5f]%s\n",
+                                                  a.adaptiveMinRounds,
+                                                  static_cast<double>(a.adaptiveFutileHalfWidth));
+        std::fprintf(stderr,
+                     "%s adaptive pass %u: %u timed rounds per view, A/A half-width %.5f, ratio CI [%.5f, %.5f], "
+                     "%zu views warmed, %zu uploaded, largest gap %.1f ms%s%s\n",
                      kTag, passes, roundsDone, lastDecision.aa.halfWidth, lastDecision.ratio.lower,
-                     lastDecision.ratio.upper, lastDecision.stop ? ", stop" : "");
+                     lastDecision.ratio.upper, warmed, uploaded, maxGap, lastDecision.stop ? ", stop: " : "",
+                     lastDecision.stop ? lastDecision.Reason() : "");
         if (lastDecision.stop) {
             stoppedEarly = roundsDone < a.repeats;
             break;
         }
     }
+    const std::size_t residentViews =
+        static_cast<std::size_t>(std::count(isResident.begin(), isResident.end(), true));
 
     for (std::size_t r = 0; r < rows.size(); ++r) {
         const ViewState& st = states[r];
@@ -1177,10 +1319,36 @@ int Run(const Args& a, std::span<const Triangle> tris) {
         drawCsv += "# adaptive_num=" + numList + " adaptive_den=" + a.adaptiveDen + "\n";
         std::snprintf(buf, sizeof buf,
                       "# rounds_used=%u adaptive_passes=%u adaptive_stopped_early=%d adaptive_aa_half_width=%.9g "
-                      "adaptive_ci_lower=%.9g adaptive_ci_upper=%.9g\n",
+                      "adaptive_ci_lower=%.9g adaptive_ci_upper=%.9g adaptive_stopped_futile=%d adaptive_stop_reason=%s\n",
                       roundsDone, passes, stoppedEarly ? 1 : 0, lastDecision.aa.halfWidth, lastDecision.ratio.lower,
-                      lastDecision.ratio.upper);
+                      lastDecision.ratio.upper, lastDecision.stop && !lastDecision.ratioClear ? 1 : 0,
+                      lastDecision.Reason());
         drawCsv += buf;
+        // The pass costs (x100_adaptive.hpp): futility limit, re-warm rule, residency, and per pass (comma lists, one
+        // value per pass) the cumulative timed rounds, whether any view warmed up, how many did, how many were
+        // uploaded, and the largest gap since the previous GPU round.
+        std::snprintf(buf, sizeof buf,
+                      "# adaptive_futile_half_width_max=%.9g adaptive_rewarm_gap_ms=%u adaptive_resident_mb_max=%u "
+                      "adaptive_vidmem_free_mb=%lld adaptive_resident_budget_mb=%.1f adaptive_resident_views=%zu "
+                      "adaptive_resident_mb=%.1f\n",
+                      static_cast<double>(a.adaptiveFutileHalfWidth), a.adaptiveRewarmGapMs, a.adaptiveResidentMb,
+                      static_cast<long long>(vidmemFreeMb), static_cast<double>(residentBudget) / (1024.0 * 1024.0),
+                      residentViews, static_cast<double>(residentBytes) / (1024.0 * 1024.0));
+        drawCsv += buf;
+        std::string passLists[5];
+        for (std::size_t p = 0; p < passRounds.size(); ++p) {
+            const char* sep = p == 0 ? "" : ",";
+            char gap[32];
+            std::snprintf(gap, sizeof gap, "%.1f", passMaxGapMs[p]);
+            passLists[0] += sep + std::to_string(passRounds[p]);
+            passLists[1] += sep + std::to_string(passWarmed[p] > 0 ? 1 : 0);
+            passLists[2] += sep + std::to_string(passWarmed[p]);
+            passLists[3] += sep + std::to_string(passUploaded[p]);
+            passLists[4] += sep + std::string(gap);
+        }
+        drawCsv += "# adaptive_pass_rounds=" + passLists[0] + " adaptive_pass_warmup=" + passLists[1] +
+                   " adaptive_pass_warmed_views=" + passLists[2] + " adaptive_pass_uploaded_views=" + passLists[3] +
+                   " adaptive_pass_max_gap_ms=" + passLists[4] + "\n";
     }
     std::snprintf(buf, sizeof buf, "# triangles=%zu entries=%zu groups=%zu arms=%zu views=%zu seconds=%.3f\n",
                   triCount, entryCount, groupCount, arms.size(), rows.size(), seconds);
@@ -1392,7 +1560,64 @@ int RunToolSelfCheck() {
         expect(!d.stop && !d.aaOk && d.ratioClear, "a wide A/A never stops");
         const std::vector<double> even = { 99.5, 99.5, 100.5, 100.5 };
         d = nosp::x100::AdaptiveDecide(full, fullB, { even }, den, dp, b, 0.95, 0.005, 0.01, 8, 8);
-        expect(!d.stop && d.aaOk && !d.ratioClear, "a ratio within the margin of 1 never stops");
+        expect(!d.stop && d.aaOk && !d.ratioClear && !d.futile,
+               "a ratio within the margin of 1 but wider than the futility limit never stops");
+        expect(std::string(d.Reason()) == "none", "no stop reads reason none");
+        d = nosp::x100::AdaptiveDecide(full, fullB, { num }, den, dp, b, 0.95, 0.005, 0.01, 8, 8);
+        expect(std::string(d.Reason()) == "clear" && !d.futile, "a clear stop reads reason clear");
+
+        // The futility stop: the ratio CI [0.9981, 1.0019] (half-width 0.0019) lies inside [0.99, 1.01].
+        const std::vector<double> flat = { 99.8, 99.8, 100.2, 100.2 };
+        d = nosp::x100::AdaptiveDecide(full, fullB, { flat }, den, dp, b, 0.95, 0.005, 0.01, 8, 8, 0.003);
+        expect(d.stop && d.futile && !d.ratioClear && std::string(d.Reason()) == "futile",
+               "a tight CI inside the margin band stops as futile");
+        d = nosp::x100::AdaptiveDecide(full, fullB, { flat }, den, dp, b, 0.95, 0.005, 0.01, 8, 8);
+        expect(d.stop && d.futile, "the futility stop is on by default (0.003)");
+        d = nosp::x100::AdaptiveDecide(full, fullB, { flat }, den, dp, b, 0.95, 0.005, 0.01, 8, 8, 0.0);
+        expect(!d.stop && !d.futile, "a futility limit of 0 switches the futility stop off");
+        d = nosp::x100::AdaptiveDecide(full, fullB, { flat }, den, dp, b, 0.95, 0.005, 0.01, 8, 8, 0.001);
+        expect(!d.stop && !d.futile, "a CI wider than the futility limit is not futile");
+        d = nosp::x100::AdaptiveDecide(full, fullB, { flat }, den, dp, b, 0.95, 0.005, 0.01, 7, 8, 0.003);
+        expect(!d.stop && d.futile, "the futility stop keeps the minimum round count");
+        d = nosp::x100::AdaptiveDecide(full, noisyB, { flat }, den, dp, b, 0.95, 0.005, 0.01, 8, 8, 0.003);
+        expect(!d.stop && d.futile && !d.aaOk, "the futility stop needs a tight A/A too");
+        // Resample ratios 0.986, 0.984, 0.988: CI [0.9841, 0.9879], entirely below 0.99, half-width 0.0019 (under the
+        // futility limit too, so a wrong futile test would show here).
+        const std::vector<double> below = { 98.4, 98.4, 98.8, 98.8 };
+        d = nosp::x100::AdaptiveDecide(full, fullB, { below }, den, dp, b, 0.95, 0.005, 0.01, 8, 8, 0.003);
+        expect(d.stop && d.ratioClear && !d.futile && std::string(d.Reason()) == "clear",
+               "a CI below the band is clear, never futile");
+        // Resample ratios 0.99, 0.988, 0.992: CI [0.9881, 0.9919] straddles 0.99: neither clear nor futile.
+        const std::vector<double> straddle = { 98.8, 98.8, 99.2, 99.2 };
+        d = nosp::x100::AdaptiveDecide(full, fullB, { straddle }, den, dp, b, 0.95, 0.005, 0.01, 8, 8, 0.003);
+        expect(!d.stop && !d.ratioClear && !d.futile, "a CI straddling the band edge neither stops nor is futile");
+
+        // The warm-up rule: always on a first visit or after a re-upload; on a resident later visit only after a gap.
+        using nosp::x100::NeedsWarmup;
+        expect(NeedsWarmup(true, false, 0.0, 1000.0) && NeedsWarmup(true, true, 0.0, 1000.0), "a first visit warms up");
+        expect(NeedsWarmup(false, false, 0.0, 1000.0), "a view uploaded again warms up");
+        expect(!NeedsWarmup(false, true, 12.0, 1000.0), "a resident view right after the previous round skips warm-up");
+        expect(!NeedsWarmup(false, true, 1000.0, 1000.0), "a gap equal to the limit skips warm-up");
+        expect(NeedsWarmup(false, true, 1000.5, 1000.0), "a gap above the limit (a stall or pause) warms up again");
+        expect(NeedsWarmup(false, true, std::numeric_limits<double>::quiet_NaN(), 1000.0), "an unknown gap warms up");
+
+        // The residency budget and the greedy take in view order.
+        using nosp::x100::ResidentBudgetBytes;
+        constexpr std::uint64_t kMb = 1024ull * 1024ull;
+        expect(ResidentBudgetBytes(6144, -1) == 6144 * kMb, "no free-memory report: the flag's budget");
+        expect(ResidentBudgetBytes(6144, 16000) == 6144 * kMb, "plenty of free memory: the flag's budget");
+        expect(ResidentBudgetBytes(6144, 3048) == 2024 * kMb, "little free memory: free minus the 1024 MB reserve");
+        expect(ResidentBudgetBytes(6144, 900) == 0, "free memory under the reserve: nothing resident");
+        expect(ResidentBudgetBytes(0, 16000) == 0, "--adaptive-resident-mb 0: nothing resident");
+        std::uint64_t used = 0;
+        const bool t1 = nosp::x100::TakeResident(60, 100, used);
+        const bool t2 = nosp::x100::TakeResident(50, 100, used);
+        const bool t3 = nosp::x100::TakeResident(40, 100, used);
+        const bool t4 = nosp::x100::TakeResident(1, 100, used);
+        expect(t1 && !t2 && t3 && !t4 && used == 100, "views are taken greedily while they fit, up to the budget exactly");
+        std::uint64_t none = 0;
+        expect(!nosp::x100::TakeResident(1, 0, none) && none == 0, "a zero budget takes nothing");
+        expect(nosp::x100::kBytesPerKeptTriangle == 84, "84 bytes per kept triangle, as config bytes_per_triangle");
     }
 
     if (failures == 0) std::fprintf(stderr, "%s self-check ok\n", kTag);

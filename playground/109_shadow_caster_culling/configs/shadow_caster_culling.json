@@ -60,7 +60,7 @@
  },
  "pins": {
   "playground/100_occlusion_node_pruning/scripts/node_core.py": "3d4302f454f872363e9b6228b53ac12cf174216667e7b59b40b6e6099a417e34",
-  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": "9fe3e1d4cbdb8bd064a74ca50e57c38866c2356b68b23a33d98d3a57df461656"
+  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": "281fbd23296d26a91c4e09df0fb32c8477d5899ddadf49a74422f5e84ac865cb"
  },
  "light_poses": {
   "shells": [

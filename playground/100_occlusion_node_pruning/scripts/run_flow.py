@@ -18,7 +18,12 @@ Idea 79's group table (groups.csv of idea 95's prepare stage) is read here as pl
     labels      per mesh: the visible groups of the training poses (idea 79's training split, data.train_rows) and of the
                 held-out far cap views (reported holes only), by the tool's --mode labels
     train       per mesh and seed: the node network (train_nodes), tau on the held-out tenth of the training poses
-    masks       per mesh and seed: inference per held-out view (time reported), the walk, the removal rows
+    masks       per mesh and seed: one batched ONNX call over the held-out views (checked equal to one-view calls on a
+                fixed sample), the per-view latency on that sample (reported, p50/p95), the walk, the removal rows
+    early_guards  the cheap untimed guards on the masks and labels already computed, before any GPU timing: a full run's
+                tier shortfall (as the score stage), the calibration views' hole share against the hole budget (choose_tau's
+                rule re-checked); the network-must-decide guard (degenerate masks) is computed and reported
+                (EARLY_BLOCK_DEGENERATE); a blocking guard ends the run INCOMPLETE (BLOCKED) here
     draw        idea 92's draw on the RTX 3080 with arms backface=backface_point and net_seed<S>=viewmask:PATH
     score       per tier: the pooled A/A control (full_b / full) and the pooled worst-seed median with its joint CI
     summary     the gate (GateSpec, one row per tier) and gate_summary.md
@@ -51,6 +56,7 @@ import adaptive_core as AD  # noqa: E402  (the opt-in adaptive stop of the draw,
 import thermal  # type: ignore # noqa: E402  (the shared thermal guard: a no-op unless NOSP_THERMAL_GUARD=1)
 import train_nodes as TN  # noqa: E402  (this idea's network: training, ONNX inference, the held-out split)
 import flow_common as fc  # type: ignore # noqa: E402
+import early_guards as EG  # type: ignore # noqa: E402  (the shared cheap guards run before the timed draw)
 from pipeline import Context, Incomplete, Params, Pipeline, Stage  # type: ignore # noqa: E402
 
 CFG: Dict[str, Any] = json.loads((IDEA / "configs" / "node_pruning.json").read_text(encoding="utf-8"))
@@ -82,6 +88,18 @@ GATE_SPEC = Q.GATE_SPEC
 
 TOOL = fc.REPO / CFG["tool"]
 guarded = F95.guarded
+
+# Masks stage (owner 2026-11-16, runs must be faster): one batched ONNX call per mesh and seed; the per-view latency is
+# timed on LATENCY_SAMPLE evenly spaced views of a warm one-thread session (LATENCY_WARMUP calls discarded first).
+LATENCY_SAMPLE = 32
+LATENCY_WARMUP = 5
+BATCH_ATOL = 1e-6  # the batched outputs must equal the one-view ones on the sample within this (bitwise is recorded)
+TIE_EPS = 1e-5  # views with a probability this close to tau are recomputed one at a time (>= BATCH_ATOL: same walk)
+# The network-must-decide guard (idea 121's degenerate_reason) is not one of idea 100's gate guards: on the recorded full
+# run it would block T100k_1 seed 1337 (keeps every group on every view), which the gate (worst seed) accepts. So the early
+# stage reports it and blocks on it only when this is True (an owner decision; the gate is unchanged while it is False).
+EARLY_BLOCK_DEGENERATE = False
+_SESSIONS: Dict[Tuple[str, int], Any] = {}
 
 
 def _f(v: Any) -> str:
@@ -186,6 +204,39 @@ def _pin_check(pins: Dict[str, str]) -> None:
 
 def _tool_args_common(info: Dict[str, Any]) -> List[str]:
     return [str(a) for a in info["mesh_args"]]
+
+
+def _session(onnx_path: Any, threads: int) -> Any:
+    """One CPU inference session per (file, intra-op threads), built on first use (never inside a timed call). Stops the
+    run when the session does not run on the CPU provider alone."""
+    key = (str(onnx_path), int(threads))
+    if key not in _SESSIONS:
+        import onnxruntime as ort
+
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = int(threads)
+        options.inter_op_num_threads = 1
+        sess = ort.InferenceSession(key[0], options, providers=["CPUExecutionProvider"])
+        if sess.get_providers() != ["CPUExecutionProvider"]:
+            raise fc.StepFailed(f"{key[0]}: ONNX Runtime providers {sess.get_providers()}, expected the CPU provider only")
+        _SESSIONS[key] = sess
+    return _SESSIONS[key]
+
+
+def _infer(sess: Any, x: np.ndarray) -> np.ndarray:
+    """float32 (V, N) keep probabilities (input "camera", output "keep_prob", as train_nodes.predict_keep)."""
+    x = np.ascontiguousarray(x, np.float32)
+    if x.ndim != 2 or x.shape[1] != TN.N_FEATURES or x.shape[0] == 0:
+        raise ValueError(f"features must be a non-empty (V, {TN.N_FEATURES}) array, got {x.shape}")
+    return np.asarray(sess.run(["keep_prob"], {"camera": x})[0], np.float32).reshape(x.shape[0], -1)
+
+
+def _calibration_rows(m: str, rows: np.ndarray, seed: int) -> np.ndarray:
+    """Positions in `rows` (the training poses) of the calibration poses of tau: the held-out tenth of the seed's split, its
+    far-shell poses only (the gated views are far, audit S2); all held rows if none is far."""
+    _, held = TN.split_holdout(rows.size, int(seed), float(CFG["val_fraction"]))
+    far = np.isin(np.asarray(MS.load_mesh(m).shell_id)[rows[held]], np.asarray(CFG95["far_shell_indices"]))
+    return held[far] if far.any() else held
 
 
 # -- stages ---------------------------------------------------------------------------------------------------------
@@ -326,11 +377,8 @@ def train_stage() -> Stage:
             for seed in ctx.p["seeds"]:
                 out = ctx.stage_dir / m / f"seed{int(seed)}"
                 res = TN.train_node_net(feats, node_lab, seed=int(seed), cfg=cfg, out_dir=out)
-                _, held = TN.split_holdout(rows.size, int(seed), float(CFG["val_fraction"]))
                 # tau on the held tenth's far-shell poses, as the gated views are far (audit S2); all held rows if none.
-                far = np.isin(np.asarray(MS.load_mesh(m).shell_id)[rows[held]], np.asarray(CFG95["far_shell_indices"]))
-                if far.any():
-                    held = held[far]
+                held = _calibration_rows(m, rows, int(seed))
                 probs = TN.predict_keep(res["onnx"], feats[held])
                 tau = Q.choose_tau(probs, visible[held], tree, budget, removable)
                 per_seed[str(seed)] = {"onnx": _rel(ctx, Path(res["onnx"])), "tau": float(tau),
@@ -349,11 +397,16 @@ def train_stage() -> Stage:
 
 
 def masks_stage() -> Stage:
-    """Per held-out far cap view: the network's keep probabilities (one timed ONNX call per view, reported only), the walk
-    and the removal row. The hole share (visible groups dropped) is read from the labels of the same views."""
+    """Per held-out far cap view: the network's keep probabilities, the walk and the removal row. The probabilities come from
+    ONE batched ONNX call per mesh and seed (intra-op threads NOSP_ORT_THREADS, default 1, recorded); on a fixed sample of
+    LATENCY_SAMPLE evenly spaced views they are checked against one-view calls (within BATCH_ATOL, bitwise recorded), and
+    those one-view calls, on a warm one-thread session, are the reported per-view latency (p50/p95; reported only, never
+    added to the GPU time). A view with a probability within TIE_EPS of tau is recomputed with a one-view call, so the walk
+    and the removal rows are those of the per-view path. The hole share is read from the labels of the same views."""
     def fn(ctx: Context):
         bind(ctx)
         masks: Dict[str, Any] = {}
+        threads = EG.ort_threads_from_env()
         for m in ctx.out["order"]:
             info, lab = ctx.out["meshes"][m], ctx.out["labels"][m]
             tree, removable = load_tree(ctx.root / ctx.out["trees"][m]["file"])
@@ -367,20 +420,39 @@ def masks_stage() -> Stage:
             triangles = np.zeros(groups, np.int64)
             triangles[tree.group[leaves]] = tree.triangles[leaves]
             masks[m] = {}
+            sample = EG.sample_rows(cap.size, LATENCY_SAMPLE)
             for seed in ctx.p["seeds"]:
                 rec = ctx.out["trained"][m][str(seed)]
                 onnx = ctx.root / rec["onnx"]
                 tau = float(rec["tau"])
-                keep_rows, times = [], []
-                TN.predict_keep(onnx, feats[:1])  # warm-up: session construction is not timed (audit S3)
-                for i in range(cap.size):
+                batch_sess, one_sess = _session(onnx, threads), _session(onnx, 1)
+                t0 = time.perf_counter()
+                keep = _infer(batch_sess, feats)  # every held-out view in one call (untimed for the report)
+                batch_s = time.perf_counter() - t0
+                for _ in range(LATENCY_WARMUP):  # warm-up: session construction and first calls are not timed (audit S3)
+                    _infer(one_sess, feats[:1])
+                one_rows, times = [], []
+                for i in sample:
                     x = feats[i:i + 1]
                     t0 = time.perf_counter()
-                    p = TN.predict_keep(onnx, x)
+                    p = _infer(one_sess, x)
                     times.append(time.perf_counter() - t0)
-                    keep_rows.append(p[0])
-                keep = np.stack(keep_rows)
+                    one_rows.append(p[0])
+                one = np.stack(one_rows)
+                problem = EG.batch_mismatch(keep, one, sample, BATCH_ATOL)
+                if problem:
+                    raise fc.StepFailed(f"{m} seed {seed}: {problem}")
+                bitwise = bool(np.array_equal(keep[sample], one))
+                max_diff = float(np.abs(keep[sample].astype(np.float64) - one.astype(np.float64)).max())
+                near = np.flatnonzero(EG.near_threshold_views(keep, tau, TIE_EPS))
+                for i in near:
+                    keep[i] = _infer(one_sess, feats[i:i + 1])[0]
                 kept, tested = Q.walk_batch(keep, tau, tree)
+                kept_one, _ = Q.walk_batch(one, tau, tree)
+                if not np.array_equal(kept[sample], kept_one):
+                    raise fc.StepFailed(f"{m} seed {seed}: the walk of the batched outputs differs from the one-view walk on "
+                                        "the sample views")
+                lat = EG.latency_summary(times)
                 # A non-removable group is drawn whatever the walk says (audit S2).
                 drawn = kept | ~np.asarray(removable, bool).reshape(1, -1)
                 path = Q.viewmask_rows(ctx.stage_dir / m / f"viewmask_seed{int(seed)}.bin", kept, removable)
@@ -390,18 +462,104 @@ def masks_stage() -> Stage:
                 total_visible = int(visible.sum())
                 masks[m][str(seed)] = {
                     "viewmask": _rel(ctx, path), "views": int(cap.size),
-                    "inference_us_mean": float(np.mean(times)) * 1e6,
-                    "inference_us_median": float(np.median(times)) * 1e6,
+                    "inference_us_mean": lat["mean_us"], "inference_us_median": lat["p50_us"],
+                    "inference_us_p50": lat["p50_us"], "inference_us_p95": lat["p95_us"],
+                    "inference_sample_views": int(sample.size), "inference_warmup_calls": LATENCY_WARMUP,
+                    "inference_threads": 1, "batch_threads": int(threads), "batch_seconds": float(batch_s),
+                    "batch_bitwise_on_sample": bitwise, "batch_max_abs_diff_on_sample": max_diff,
+                    "views_recomputed_near_tau": int(near.size), "ort_provider": "CPUExecutionProvider",
+                    "ort_precision": "FP32",
                     "nodes_tested_mean": float(tested.mean()), "nodes_total": int(tree.left.shape[0]),
                     "kept_groups_mean": float(drawn.sum(axis=1).mean()),
                     "kept_triangles_mean": float((drawn * triangles[None, :]).sum(axis=1).mean()),
                     "hole_share_pooled": float(dropped.sum()) / total_visible if total_visible else 0.0,
                     "hole_share_worst_view": float(per_view_share.max())}
-                print(f"  {m} seed {seed}: {masks[m][str(seed)]['inference_us_median']:.1f} us per view (median), "
+                print(f"  {m} seed {seed}: {lat['p50_us']:.1f} us per view (p50; p95 {lat['p95_us']:.1f}, {sample.size} "
+                      f"views, 1 thread), batched {1e3 * batch_s:.2f} ms for {cap.size} views ({threads} threads), "
                       f"nodes tested {masks[m][str(seed)]['nodes_tested_mean']:.1f} of "
                       f"{masks[m][str(seed)]['nodes_total']}, hole share {masks[m][str(seed)]['hole_share_pooled']:.5f}")
         return {"masks": masks}
-    return Stage("masks", guarded(fn), "per held-out view and seed: the timed ONNX inference, the walk, the removal rows")
+    return Stage("masks", guarded(fn), "per held-out view and seed: one batched ONNX call (one-view check and latency on a "
+                                       "fixed sample), the walk, the removal rows")
+
+
+def early_guards_stage() -> Stage:
+    """The cheap, untimed guards, before any GPU timing (owner 2026-11-16: a run must not time for hours and then end on a
+    guard that could have run first). On the data the earlier stages already hold:
+
+    - a full run's tier shortfall: the score stage's Z.tier_shortfalls, run here first (blocks);
+    - per mesh and seed, the calibration views' hole share (the held-out far training poses tau was chosen on, labels of
+      the training split, removable groups only) against the hole budget: choose_tau's own rule re-checked on the ONNX file
+      the masks used (blocks; slack of one visible group for the tie at tau, which is itself a calibration probability);
+    - per mesh and seed, the network-must-decide guard on the drawn mask of the held-out views (early_guards
+      .degenerate_reason: the complement of the removable groups, keeps or drops everything, the same on every view, more
+      than 90 % of the views on one mask): reported, blocks only with EARLY_BLOCK_DEGENERATE (not one of idea 100's gate
+      guards);
+    - the held-out views' hole shares (pooled, worst view): reported only, as the masks stage (owner round 45).
+
+    Writes early_guards.json either way. The score stage keeps its own guards (A/A control, renderer, resident GB, tier
+    shortfall), re-checked on the drawn data."""
+    def fn(ctx: Context):
+        bind(ctx)
+        order = list(ctx.out["order"])
+        budget = float(CFG["hole_budget"])
+        problems: List[str] = []
+        if ctx.mode == "full":
+            problems += Z.tier_shortfalls({m: ctx.out["meshes"][m]["tier"] for m in order}, order)
+        report: Dict[str, Any] = {}
+        degenerate: List[str] = []
+        for m in order:
+            info, lab = ctx.out["meshes"][m], ctx.out["labels"][m]
+            tree, removable = load_tree(ctx.root / ctx.out["trees"][m]["file"])
+            removable = np.asarray(removable, bool).reshape(-1)
+            groups = int(ctx.out["trees"][m]["groups"])
+            rows = np.asarray([int(v) for v in (ctx.root / lab["rows_train"]).read_text(encoding="utf-8").split()], np.int64)
+            poses = read_poses(MS.measured_dir(m) / "poses.csv")
+            feats = Q.camera_features(poses[rows], info["rig_centre"], info["unit_radius"])
+            visible_train = np.fromfile(ctx.root / lab["visible_train"], np.uint8).reshape(rows.size, groups).astype(bool)
+            cap = np.asarray(info["cap_far_rows"], np.int64)
+            visible_cap = np.fromfile(ctx.root / lab["visible_cap"], np.uint8).reshape(cap.size, groups).astype(bool)
+            report[m] = {}
+            for seed in ctx.p["seeds"]:
+                rec, mk = ctx.out["trained"][m][str(seed)], ctx.out["masks"][m][str(seed)]
+                vm_path = ctx.root / mk["viewmask"]
+                if vm_path.stat().st_size != cap.size * groups:
+                    raise fc.StepFailed(f"{m} seed {seed}: {vm_path.name} is {vm_path.stat().st_size} bytes, expected "
+                                        f"{cap.size} x {groups}")
+                drawn = ~np.fromfile(vm_path, np.uint8).reshape(cap.size, groups).astype(bool)  # 1 = removed on disk
+                reason = EG.degenerate_reason(drawn, removable)
+                # The calibration poses as the train stage chose tau on them, with the same call (predict_keep, batched).
+                held = _calibration_rows(m, rows, int(seed))
+                probs = TN.predict_keep(ctx.root / rec["onnx"], feats[held])
+                kept_cal, _ = Q.walk_batch(probs, float(rec["tau"]), tree)
+                vis_cal = visible_train[held] & removable[None, :]
+                cal_pooled, cal_worst = EG.hole_shares(vis_cal, kept_cal | ~removable[None, :])
+                total = int(vis_cal.sum())
+                hole = EG.hole_budget_problem(cal_pooled, budget, slack=(1.0 / total if total else 0.0))
+                cap_pooled, cap_worst = EG.hole_shares(visible_cap, drawn)
+                report[m][str(seed)] = {"degenerate": reason, "top_mask_share": EG.top_mask_share(drawn),
+                                        "share_drawn": float(drawn.mean()), "calibration_views": int(held.size),
+                                        "calibration_hole_share_pooled": cal_pooled,
+                                        "calibration_hole_share_worst_view": cal_worst, "calibration_hole_problem": hole,
+                                        "cap_hole_share_pooled": cap_pooled, "cap_hole_share_worst_view": cap_worst}
+                if hole:
+                    problems.append(f"{m} seed {seed}: {hole}")
+                if reason:
+                    degenerate.append(f"{m} seed {seed}: {reason}")
+                    if EARLY_BLOCK_DEGENERATE:
+                        problems.append(f"{m} seed {seed}: degenerate: {reason}")
+                print(f"  {m} seed {seed}: calibration hole share {cal_pooled:.6f} (budget {budget:g}), cap hole share "
+                      f"{cap_pooled:.5f}, top mask share {report[m][str(seed)]['top_mask_share']:.3f}"
+                      + (f", degenerate (reported): {reason}" if reason else ""))
+        path = ctx.stage_dir / "early_guards.json"
+        path.write_text(json.dumps({"per_mesh": report, "problems": problems, "degenerate": degenerate,
+                                    "block_degenerate": EARLY_BLOCK_DEGENERATE, "hole_budget": budget},
+                                   indent=1, default=float), encoding="utf-8")
+        if problems:
+            raise Incomplete("BLOCKED (early guards, before any GPU timing): " + "; ".join(problems))
+        return {"early_guards": {"file": _rel(ctx, path), "degenerate_reported": degenerate}}
+    return Stage("early_guards", guarded(fn), "the cheap untimed guards on the masks and labels, before the timed draw "
+                                              "(tier shortfall, calibration hole share; degenerate masks reported)")
 
 
 def adaptive_on() -> bool:
@@ -539,7 +697,7 @@ def score_stage() -> Stage:
             if "adaptive" in draw:
                 # Reported only: the tool's own stop, re-read from the CSV medians with adaptive_core (the same rule).
                 medians = {a: G.series(rows, a, views) for a in ["full", "full_b", "backface"] + nets}
-                recheck = AD.decide(medians, nets, "backface", AD.direction_positions(directions, ids), len(ids),
+                recheck = AD.stop_decision(medians, nets, "backface", AD.direction_positions(directions, ids), len(ids),
                                     K.split_bootstrap_draws(len(ids), BAR.CI_RESAMPLES, BAR.CI_SEED), BAR.CI_LEVEL,
                                     half, float(CFG["adaptive_margin"]), draw["adaptive"]["rounds_used"],
                                     int(CFG["adaptive_min_rounds"]))
@@ -649,7 +807,9 @@ def summary_stage() -> Stage:
                   "for free; the gain must come from the occlusion the network finds.",
                   "- The network sees only the camera position: a moving object or a changed mesh needs new labels and training.",
                   "- One laptop and GPU model (RTX 3080 Laptop), the default material, a fixed 1024 x 1024 target, hot buffers.",
-                  "- The ONNX time is CPU, Python, one call per view; it is reported, not added to the GPU time.",
+                  "- The ONNX time is CPU, Python, one call per view on one thread, timed on a fixed sample of up to "
+                  f"{LATENCY_SAMPLE} views (the masks come from one batched call checked against it); it is reported, not "
+                  "added to the GPU time.",
                   "- Holes are reported as raw data, not a caveat (owner round 45).",
                   f"- Quick runs use idea 96's quick pair, one seed and {CFG['quick_repeats']} timed rounds, and are never a verdict.",
                   ""]
@@ -673,7 +833,7 @@ PARAMS = Params(
                seeds=list(CFG["quick_seeds"]), max_steps=int(CFG["quick_max_steps"]), repeats=int(CFG["quick_repeats"])),
 )
 
-STAGES = [source_stage(), tool_stage(), tree_stage(), labels_stage(), train_stage(), masks_stage(), draw_stage(), score_stage(), summary_stage()]
+STAGES = [source_stage(), tool_stage(), tree_stage(), labels_stage(), train_stage(), masks_stage(), early_guards_stage(), draw_stage(), score_stage(), summary_stage()]
 
 PIPE = Pipeline(IDEA, gate=GATE, params=PARAMS, stages=STAGES, gate_spec=GATE_SPEC)
 

@@ -312,3 +312,106 @@ def test_log_has_start_end_and_waits(repo, tmp_path):
     for want in ("START B 90_l tests", "END B 90_l tests exit=0", "WAIT cooldown_s=", "WAIT quiet_s=120 (quiet)",
                  "WINDOW START 90_l full", "END A 90_l full exit=0 seconds=100", "WINDOW END 90_l full", "DONE"):
         assert want in log
+
+
+# ------------------------------------------------------------------------------------------------ lane-B heat (2026-11-16)
+
+def test_lane_b_runs_below_normal_priority():
+    cfg = lanes.Config()
+    b, a = lanes.Box("B", "x", "build"), lanes.Box("A", "x", "full")
+    assert lanes.popen_flags(b, cfg, "nt") == lanes.BELOW_NORMAL_PRIORITY_CLASS == 0x4000
+    assert lanes.popen_flags(a, cfg, "nt") == 0 and lanes.popen_flags(b, cfg, "posix") == 0
+    assert lanes.popen_flags(b, lanes.Config(below_normal=False), "nt") == 0
+
+
+def test_builds_are_capped_only_while_lane_a_cools(repo, tmp_path, monkeypatch):
+    monkeypatch.delenv(lanes.BUILD_JOBS_ENV, raising=False)
+    make_idea(repo, "100_a", cpp=True, pin="")
+    make_idea(repo, "101_b", cpp=True, pin="")
+    fake = FakeSystem(temp=lambda t: 60.0 if t < 2000 else 40.0)
+    lz = lanes.Lanes(lanes.parse_queue("100_a --no-quick\n101_b --no-quick"), config(repo, tmp_path), fake)
+    lz.run()
+    env = {(r[1], r[2]): r[5] for r in fake.ran}
+    # 100_a's build runs before any cooldown (lane A is not cooling yet): no cap; 101_b's during 100_a's cooldown
+    assert lanes.BUILD_JOBS_ENV not in env[("100_a", "build")]
+    assert env[("101_b", "build")][lanes.BUILD_JOBS_ENV] == "2"
+    assert any("START B 101_b build" in ln and "CMAKE_BUILD_PARALLEL_LEVEL=2 (lane A cooling)" in ln
+               for ln in lz.lines)
+    lz2 = lanes.Lanes(lanes.parse_queue("100_a --no-quick\n101_b --no-quick"),
+                      config(repo, tmp_path / "2", cooling_build_jobs=0), FakeSystem(temp=lambda t: 60.0 if t < 2000 else 40.0))
+    lz2.run()
+    assert all(lanes.BUILD_JOBS_ENV not in r[5] for r in lz2.sys.ran)
+
+
+def test_heavy_lane_b_goes_first_right_after_a_lane_a_run(repo, tmp_path):
+    make_idea(repo, "110_a")
+    make_idea(repo, "111_b")
+    make_idea(repo, "112_c")                       # light: pins, tests
+    make_idea(repo, "113_d", cpp=True, pin="")     # heavy: build first
+    # cool until 110_a's window has ended (t = 1720), then hot for a while
+    fake = FakeSystem(temp=lambda t: 60.0 if 1720 <= t < 4000 else 40.0, durations={"full": 1500})
+    q = lanes.parse_queue("110_a --no-quick\n111_b --no-quick\n112_c --no-quick\n113_d --no-quick")
+    lz = lanes.Lanes(q, config(repo, tmp_path), fake)
+    assert lz.run() == 0
+    order = [(r[1], r[2]) for r in fake.ran if r[0] == "B"]
+    assert order.index(("113_d", "build")) < order.index(("112_c", "tests"))
+    start = next(e for e in lz.events if e["kind"] == "start" and e.get("idea") == "113_d" and e["box"] == "build")
+    assert start["heavy_slot"] and start["build_jobs"] == "2"
+    for _, idea, name, s, e, _ in [r for r in fake.ran if r[0] == "B"]:
+        for ws, we, _ in windows(lz):
+            assert e <= ws or s >= we, f"lane B {idea} {name} overlaps a window"
+
+
+def test_prefer_heavy_keeps_each_ideas_own_order(repo, tmp_path):
+    make_idea(repo, "120_a", cpp=True, pin="")
+    lz = lanes.Lanes(lanes.parse_queue("120_a --untimed=source"), config(repo, tmp_path), FakeSystem())
+    lz.lane_b["120_a"][0].done = True              # build done: next is pins (light), untimed comes after tests
+    assert lz.pending_b(prefer_heavy=True).kind == "pins"
+
+
+def test_temp_slope():
+    flat = [(t, 49.0) for t in range(0, 301, 60)]
+    assert lanes.temp_slope(flat, 300, 300) == pytest.approx(0.0)
+    falling = [(t, 55.0 - t / 60 * 0.5) for t in range(0, 301, 60)]
+    assert lanes.temp_slope(falling, 300, 300) == pytest.approx(-0.5)
+    assert lanes.temp_slope(flat[:3], 120, 300) is None     # does not span the window yet
+
+
+def test_stable_start_is_off_by_default(repo, tmp_path):
+    make_idea(repo, "130_s")
+    fake = FakeSystem(temp=lambda t: 49.0)
+    lz = lanes.Lanes(lanes.parse_queue("130_s --no-quick --no-tests"), config(repo, tmp_path, cooldown_max_s=900), fake)
+    lz.run()
+    cool = next(e for e in lz.events if e["kind"] == "cool_end")
+    assert cool["seconds"] == pytest.approx(900) and cool["ended_by"] == "max_time"
+    assert not any("STABLE" in ln for ln in lz.lines)
+
+
+def test_stable_start_ends_a_flat_cooldown_and_is_logged(repo, tmp_path):
+    make_idea(repo, "131_s")
+    fake = FakeSystem(temp=lambda t: 49.0)
+    cfg = config(repo, tmp_path, cooldown_max_s=3000, stable_start=True)
+    lz = lanes.Lanes(lanes.parse_queue("131_s --no-quick --no-tests"), cfg, fake)
+    lz.run()
+    cool = next(e for e in lz.events if e["kind"] == "cool_end")
+    assert cool["ended_by"] == "stable" and cool["seconds"] == pytest.approx(300)
+    log = cfg.log.read_text(encoding="utf-8")
+    assert "stable-temperature start ON (opt-in)" in log and "STABLE START (opt-in --stable-start)" in log
+
+
+def test_stable_start_waits_while_the_gpu_still_falls(repo, tmp_path):
+    make_idea(repo, "132_s")
+    fake = FakeSystem(temp=lambda t: 55.0 - t / 60 * 0.5)
+    lz = lanes.Lanes(lanes.parse_queue("132_s --no-quick --no-tests"),
+                     config(repo, tmp_path, cooldown_max_s=3000, stable_start=True), fake)
+    lz.run()
+    cool = next(e for e in lz.events if e["kind"] == "cool_end")
+    assert cool["ended_by"] == "temp_limit" and cool["seconds"] == pytest.approx(1020)   # 55 - 17 * 0.5 < 47
+
+
+def test_lane_b_log_says_below_normal(repo, tmp_path):
+    make_idea(repo, "140_l")
+    lz = lanes.Lanes(lanes.parse_queue("140_l --no-quick"), config(repo, tmp_path), FakeSystem())
+    lz.run()
+    line = next(ln for ln in lz.lines if "START B 140_l tests" in ln)
+    assert ("below-normal priority" in line) == (__import__("os").name == "nt")

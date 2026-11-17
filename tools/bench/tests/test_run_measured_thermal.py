@@ -115,6 +115,7 @@ def stub_probes(monkeypatch):
     monkeypatch.setattr(preflight, "LoadMonitor", _FixedMonitor)
     monkeypatch.setattr(preflight, "check_after_run", lambda *a: ("P6 thermal (after run)", "OK", "stub"))
     monkeypatch.setattr(thermal, "read_gpu", lambda *a, **k: pytest.fail("no GPU call in tests"))
+    monkeypatch.setattr(run_measured, "load_nvml", lambda *a, **k: pytest.fail("no NVML call in tests"))
     monkeypatch.setenv("NOSP_WAIT_COOLDOWN_S", "120")
     monkeypatch.delenv("NOSP_WAIT_QUIET_S", raising=False)
 

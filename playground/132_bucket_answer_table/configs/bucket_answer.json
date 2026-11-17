@@ -31,7 +31,7 @@
   "playground/_output/106_tiled_light_lists/full/state.json": "ead5b1029e1aee3fc547f0dd1fff04ed672541978de80d0e761d9f3976d5b7ad"
  },
  "tool_pins": {
-  "build-variants/x100/bin/nosp_x100_node_pruning.exe": "a6e3e141a5aa5e29a00aab243c904f8c1409c0c3f3f7ff339c1c58bdc3f21e9d",
+  "build-variants/x100/bin/nosp_x100_node_pruning.exe": "17e1be1ab6bf6e92005a1bce7e62dbd5478ff913cca83a589f9bdb6fb83d00ae",
   "build-variants/x106/bin/nosp_x106_tiled_light_lists.exe": "1278308c79cfe48ca167418551af82b5e13136fbc3f95be478437cefd0e475b7",
   "build-variants/x132/bin/nosp_x132_bucket_lookup.exe": "d76b6927d55987f52ec885fd2fc004aa4a26989d258397b01293a6d7d72e71bc"
  },
