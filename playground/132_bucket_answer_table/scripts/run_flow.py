@@ -33,7 +33,7 @@ import math
 import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Mapping, Sequence
 
 import numpy as np
 
@@ -45,6 +45,7 @@ for _p in (_playground / "_shared", _scripts):
         sys.path.insert(0, str(_p))
 
 import bucket_answer_core as Q  # noqa: E402  (this idea's tables, keys, fill, scoring, bootstrap, reductions)
+import serve_core as SC  # noqa: E402  (the per-frame path: served rule, calibration, tool files; rework 2026-11-16)
 import flow_common as fc  # type: ignore # noqa: E402
 from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
 from pipeline import Context, Incomplete, Params, Pipeline, Stage  # type: ignore # noqa: E402
@@ -213,7 +214,7 @@ def tables_stage() -> Stage:
                         raise ValueError(f"{path.name}: kind {Q.table_kind(table)}, configured {spec['kind']}")
                     unit = f"{net}/{mesh}/seed{seed}"
                     out = ctx.stage_dir / f"{net}__{mesh}__seed{seed}.npz"
-                    np.savez(out, **table)
+                    np.savez_compressed(out, **table)
                     units[unit] = {"table": _rel(ctx, out), "kind": Q.table_kind(table),
                                    "source_sha256": fc.sha256_file(path), "views": int(table["view"].shape[0]),
                                    "train_views": int(np.count_nonzero(table["split"] == "train")),
@@ -259,10 +260,18 @@ def fill_stage() -> Stage:
                 np.savez(path, answers=answers, source=source, constant=np.int64(const))
                 distinct = int(np.unique(answers).size)
             else:
-                raw, filled = Q.fill_masks(keys, table["split"], table["keep"], count)
+                # Rework 2026-11-16: idea 100 tables carry warm-up samples (the network's build-time answers inside every
+                # cell at the host's distances); they fill the buckets with the training views (any-view-keeps).
+                warm_keys = None
+                if "warm_keep" in table:
+                    warm_keys = Q.view_keys({"direction": table["warm_direction"], "shell": table["warm_shell"]},
+                                            ctx.p["key_mode"])
+                raw, filled = Q.fill_masks(keys, table["split"], table["keep"], count, warm_keys,
+                                           table.get("warm_keep"))
                 const = Q.constant_mask(table["split"], table["keep"])
                 answers, source = Q.fill_masks_full(raw, filled, const, ctx.p["key_mode"])
-                np.savez(path, answers=answers, source=source, constant=const)
+                extra = {} if warm_keys is None else {"warm_keys": warm_keys}
+                np.savez(path, answers=answers, source=source, constant=const, **extra)
                 distinct = int(np.unique(answers, axis=0).shape[0])
             out[unit] = {"answers": _rel(ctx, path),
                          "filled_from_training": int(np.count_nonzero(source == 0)),
@@ -286,80 +295,61 @@ def guard_stage() -> Stage:
     return Stage("guard", guarded(fn), "a degenerate table is reported (the constant arm is the table), not a FAIL")
 
 
-def _mask_timed_views(unit: str, table: Dict[str, Any], keys: np.ndarray, answers: np.ndarray, folder: Path) -> tuple:
-    """Per held-out view (bucket median_ns, every-frame network median_ns) of a mask unit, from the host tool: idea 100's
-    viewmask arm (draw step) or idea 106's learned arm (time mode). The bucket's keep rows of the held-out views go to the
-    host's file format first. (2026-11-16: per-view arrays, so the ratio and its direction bootstrap are taken in measure.)"""
-    import export_masks as EM
+def _unit_parts(unit: str) -> tuple:
     net, mesh, seed_txt = unit.split("/")
-    seed = int(seed_txt.replace("seed", ""))
+    return net, mesh, int(seed_txt.replace("seed", ""))
+
+
+def _mask_timed_views(unit: str, table: Dict[str, Any], keys: np.ndarray, answers: np.ndarray, folder: Path,
+                      served_keep: Any = None) -> Dict[str, Any]:
+    """Per held-out view draw (idea 100: viewmask arm) or build (idea 106: learned arm) median_ns of the bucket arm and of
+    the every-frame network, from the host tool: {"bucket", "net"} and, for idea 100, "backface" and the bucket arm's
+    upload. The bucket's rows of the held-out views go to the host's file format first. Rework 2026-11-16: an idea 100
+    unit draws the SERVED masks (the per-frame path's answer on every frame: table, cache, miss or fallback)."""
+    import export_masks as EM
+    net, mesh, seed = _unit_parts(unit)
     c = CFG["cfg_masks"]
     tool_key = "idea100_tool" if net == "idea100" else "idea106_tool"
     _require([c[tool_key]], f"{unit}: host tool")
     h = np.flatnonzero(table["split"] == "heldout")
-    keep_ho = answers[keys[h]]
+    keep_ho = answers[keys[h]] if served_keep is None else np.asarray(served_keep, np.uint8)
     folder.mkdir(parents=True, exist_ok=True)
     if net == "idea100":
         path = EM.bucket_viewmask_file(keep_ho, folder / "bucket_viewmask.bin")
         return EM.timed_views_100(c, mesh, seed, path, folder / "timed")
     path = EM.bucket_probs_file(keep_ho, folder / "bucket_probs.bin")
-    return EM.timed_views_106(c, mesh, seed, path, 0.5, folder / "timed")
-
-
-def measure_stage() -> Stage:
-    """Held-out views only. Column: the counted cost and the bootstrap over whole held-out directions. Mask: holes (counted),
-    and the timed ratio from the host tool with its bootstrap CI over whole held-out directions (the same bootstrap as the
-    column rows; added 2026-11-16, so a mask unit's ci_upper is measured, not missing)."""
-    def fn(ctx: Context):
-        measured: Dict[str, Any] = {}
-        for unit in ctx.out["order"]:
-            table = _load_table(ctx, unit)
-            keys = np.load(ctx.root / ctx.out["keys"][unit]["keys"])["keys"]
-            data = np.load(ctx.root / ctx.out["fill"][unit]["answers"])
-            resamples, seed = int(ctx.p["bootstrap_resamples"]), int(ctx.p["bootstrap_seed"])
-            m = Q.measure_table(table, keys, data["answers"], data["constant"], resamples, seed)
-            m["degenerate"] = bool(Q.degenerate(data["answers"]))
-            if Q.table_kind(table) == "mask":
-                folder = ctx.stage_dir / unit.replace("/", "__") / "host_tool"
-                bucket_ns, net_ns = _mask_timed_views(unit, table, keys, data["answers"], folder)
-                bucket_ns = np.asarray(bucket_ns, np.float64)
-                net_ns = np.asarray(net_ns, np.float64)
-                h = np.flatnonzero(table["split"] == "heldout")
-                point, lo, hi = Q.split_bootstrap_ci(bucket_ns, net_ns, table["direction_id"][h], resamples, seed)
-                m.update({"ratio_vs_network": point, "ci_lower": lo, "ci_upper": hi})
-                np.savez(folder / "timed_views.npz", bucket_ns=bucket_ns, net_ns=net_ns, direction_id=table["direction_id"][h])
-            measured[unit] = m
-        path = ctx.stage_dir / "measure.json"
-        path.write_text(json.dumps(measured, indent=2), encoding="utf-8")
-        csv_path = ctx.stage_dir / "measure.csv"
-        cols = ["unit", *next(iter(measured.values())).keys()] if measured else ["unit"]
-        with open(csv_path, "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=cols)
-            w.writeheader()
-            for unit, m in measured.items():
-                w.writerow({"unit": unit, **m})
-        return {"measure": _rel(ctx, path), "measure_csv": _rel(ctx, csv_path), "units": sorted(measured)}
-    return Stage("measure", guarded(fn), "held-out views: counted cost (column) or holes plus the host tool's timed ratio and CI (mask)")
+    bucket_ns, net_ns = EM.timed_views_106(c, mesh, seed, path, 0.5, folder / "timed")
+    return {"bucket": bucket_ns, "net": net_ns}
 
 
 def timing_stage() -> Stage:
-    """Per unit: the lookup tool times the bucket arm against the every-frame network (and its A/A twin) on the held-out
-    views. Column units: the table arm (a column answer). Mask units (2026-11-16): the masktable arm (a row number, with the
-    bucket's keep rows in --mask-rows). The inputs (the every-frame network's features and ONNX file) come from the export
-    stage's timing json; a unit without them is INCOMPLETE with the reason."""
+    """Per unit, on the held-out views, with the lookup tool (cpp/, native ONNX Runtime; rework 2026-11-16):
+      1. thread sweep: the every-frame network at 1, 4 and 8 intra-op threads (and INT8 when its held-out check passed);
+         the fastest median is picked and logged (sweep_summary.csv, timing.json);
+      2. idea 100 units (native features + walk): the miss cost = the picked arm's features + infer + walk + pack phase
+         medians + the host's measured upload of one mask; each bucket's state (sure / unsure) from its slack on the
+         warm-up and far training samples (serve_core.bucket_states); the per-frame path is the served arm;
+      3. the gated run: net (picked spec), net_b (its A/A twin), bucket (served for idea 100, else the pure table), and for
+         idea 100 the pure table as `table`. decision_fraction = bucket / net, the A/A = net_b / net. For idea 100 the
+         tool's per-frame paths must equal the Python rule's (serve_core.serve_policy); the served masks are saved for
+         the measure stage's host draw.
+    A unit without its timing json is INCOMPLETE with the reason."""
     def fn(ctx: Context):
+        import export_masks as EM
         t = CFG["timing"]
+        sv = CFG["serve"]
         tool = fc.REPO / t["tool"]
         if not tool.is_file():
             raise Incomplete(f"the lookup tool {t['tool']} is not built (build it with cpp/build_tool.bat)")
         decision: Dict[str, float] = {}
         aa: Dict[str, float] = {}
+        detail: Dict[str, Any] = {}
         count = Q.n_keys(ctx.p["key_mode"])
         for unit in ctx.out["order"]:
             table = _load_table(ctx, unit)
             kind = Q.table_kind(table)
-            net, mesh, seed_txt = unit.split("/")
-            meta_path = ctx.root / ctx.out["exports"][net] / Q.timing_meta_name(mesh, int(seed_txt.replace("seed", "")))
+            net, mesh, seed = _unit_parts(unit)
+            meta_path = ctx.root / ctx.out["exports"][net] / Q.timing_meta_name(mesh, seed)
             if not meta_path.is_file():
                 raise Incomplete(f"{unit}: timing inputs not exported ({meta_path.name}: the every-frame network's features "
                                  f"and ONNX file for the held-out views); the export stage did not write them")
@@ -371,11 +361,33 @@ def timing_stage() -> Stage:
             features = meta_path.parent / meta["features"]
             if not onnx.is_file() or not features.is_file():
                 raise Incomplete(f"{unit}: timing inputs name a missing file ({onnx} or {features})")
+            native = None
+            if meta.get("tree") and meta.get("cameras"):
+                native = {"cameras": meta_path.parent / meta["cameras"], "rig": meta["rig"],
+                          "unit_radius": meta["unit_radius"], "tree": meta_path.parent / meta["tree"], "tau": meta["tau"]}
+            onnx_q = meta.get("onnx_q") if native else None
             fill = np.load(ctx.root / ctx.out["fill"][unit]["answers"])
+            keys = np.load(ctx.root / ctx.out["keys"][unit]["keys"])["keys"]
             folder = ctx.stage_dir / unit.replace("/", "__") / "timing"
             folder.mkdir(parents=True, exist_ok=True)
+            h = np.flatnonzero(table["split"] == "heldout")
+            poses = folder / "poses.f64"
+            np.ascontiguousarray(np.column_stack([table["direction"][h], table["shell"][h]]), np.float64).tofile(poses)
+
+            # 1. the thread (and INT8) sweep of the every-frame network, logged
+            sweep_arms = SC.network_arms([int(x) for x in t["threads"]], onnx_q is not None)
+            cmd = Q.timing_command(tool, meta=meta, onnx=onnx, features=features, keys_file=None, poses=poses,
+                                   prefix=folder / "sweep", timing=t, kind=kind, arms=sweep_arms, onnx_q=onnx_q,
+                                   native=native)
+            fc.run(cmd, log=folder / "sweep.log")
+            pick = SC.pick_network(SC.read_summary(str(folder / "sweep") + "_summary.csv"), sweep_arms)
+            sweep_phases = SC.read_phases(str(folder / "sweep") + "_phases.csv")
+            print(f"  {unit}: network sweep {pick['all']} -> {pick['arm']} ({pick['threads']} threads, {pick['quant']})")
+
+            # 2. the tables, and for idea 100 the served rule's states
             keys_file = folder / "keys_table.bin"
             mask_rows = mask_width = None
+            rows = entries = states = None
             if kind == "column":
                 Q.write_key_table(keys_file, Q.column_entries(fill["answers"], int(fill["constant"])), count)
             else:
@@ -384,19 +396,182 @@ def timing_stage() -> Stage:
                 mask_rows = folder / "mask_rows.bin"
                 rows.tofile(mask_rows)
                 mask_width = int(rows.shape[1])
-            h = np.flatnonzero(table["split"] == "heldout")
-            poses = folder / "poses.f64"
-            np.ascontiguousarray(np.column_stack([table["direction"][h], table["shell"][h]]), np.float64).tofile(poses)
+            served = None
+            serve_info: Dict[str, Any] = {}
+            if kind == "mask" and native is not None:
+                if "warm_keys" not in fill.files or "group_triangles" not in table:
+                    raise fc.StepFailed(f"{unit}: an idea 100 table needs its warm-up samples and group triangles")
+                facts = EM.host_draw_facts(CFG["cfg_masks"], mesh)
+                miss = SC.miss_cost_ns(sweep_phases[pick["arm"]], facts["upload_ns_per_entry"])
+                tr = np.flatnonzero(table["split"] == "train")
+                sample_keys = np.concatenate([fill["warm_keys"], keys[tr]])
+                sample_keep = np.vstack([table["warm_keep"], table["keep"][tr]])
+                slack, samples = SC.bucket_slack(fill["answers"], sample_keys, sample_keep, table["group_triangles"])
+                states = SC.bucket_states(slack, facts["ns_per_triangle"], miss, float(sv["reuse_frames"]))
+                state_file = SC.write_int32_entries(folder / "state.bin", SC.state_entries(states), count)
+                served = {"state": state_file, "fine_per_side": int(sv["fine_per_side"]), "miss_cost_ns": miss,
+                          "budget_ns": float(sv["miss_budget_ns"]), "cache_rows": int(sv["cache_rows"])}
+                serve_info = {"miss_cost_ns": miss, "facts": facts, "unsure_buckets": int(np.count_nonzero(states)),
+                              "slack_threshold_triangles": SC.slack_threshold(facts["ns_per_triangle"], miss,
+                                                                              float(sv["reuse_frames"])),
+                              "buckets_without_samples": int(np.count_nonzero(samples == 0)),
+                              "miss_net_phases": sweep_phases[pick["arm"]]}
+
+            # 3. the gated run
             prefix = folder / "lookup"
             cmd = Q.timing_command(tool, meta=meta, onnx=onnx, features=features, keys_file=keys_file, poses=poses,
-                                   prefix=prefix, timing=t, kind=kind, mask_rows=mask_rows, mask_width=mask_width)
+                                   prefix=prefix, timing=t, kind=kind, mask_rows=mask_rows, mask_width=mask_width,
+                                   net_spec=pick["spec"], onnx_q=onnx_q if pick["quant"] == "int8" else None,
+                                   native=native, served=served)
             fc.run(cmd, log=folder / "timing.log")
-            with open(str(prefix) + "_summary.csv", newline="", encoding="utf-8") as f:
-                med = {row["arm"]: float(row["median_ns"]) for row in csv.DictReader(f)}
-            decision[unit] = med["bucket"] / med["net"]
-            aa[unit] = med["net_b"] / med["net"]
-        return {"decision_fraction": decision, "aa": aa}
-    return Stage("timing", guarded(fn), "per unit: the lookup tool's bucket arm vs the every-frame network, and its A/A twin")
+            summ = SC.read_summary(str(prefix) + "_summary.csv")
+            phases = SC.read_phases(str(prefix) + "_phases.csv")
+            decision[unit] = summ["bucket"]["median_ns"] / summ["net"]["median_ns"]
+            aa[unit] = summ["net_b"]["median_ns"] / summ["net"]["median_ns"]
+            d: Dict[str, Any] = {"pick": pick, "net_ns": summ["net"]["median_ns"], "bucket_ns": summ["bucket"]["median_ns"],
+                                 "phases": phases, "served": served is not None, **serve_info}
+            if served is not None:
+                tool_paths = SC.read_paths(str(prefix) + "_paths.csv").get("bucket")
+                fine = SC.fine_keys(table["direction"][h], table["shell"][h], int(sv["fine_per_side"]))
+                miss_masks = table["keep"][h]
+                if pick["quant"] == "int8":
+                    miss_masks = np.load(meta_path.parent / meta["keep_q"])
+                served_keep, paths = SC.serve_policy(keys[h], fine, entries, SC.state_entries(states), rows, miss_masks,
+                                                     served["miss_cost_ns"], served["budget_ns"], served["cache_rows"])
+                if tool_paths != paths:
+                    raise fc.StepFailed(f"{unit}: the tool's per-frame paths differ from serve_policy's")
+                served_path = folder / "served.npz"
+                np.savez(served_path, served_keep=served_keep, paths=np.asarray(paths))
+                d.update({"served_masks": _rel(ctx, served_path), "shares": SC.path_shares(paths),
+                          "hit_ns": summ["table"]["median_ns"]})
+            else:
+                d.update({"shares": {"table": 1.0, "cache": 0.0, "miss": 0.0, "fallback": 0.0},
+                          "hit_ns": summ["bucket"]["median_ns"]})
+            detail[unit] = d
+        path = ctx.stage_dir / "timing.json"
+        path.write_text(json.dumps(detail, indent=2, default=float), encoding="utf-8")
+        return {"decision_fraction": decision, "aa": aa, "timing_detail": _rel(ctx, path)}
+    return Stage("timing", guarded(fn), "per unit: the network thread / INT8 sweep, the served rule's states, then the lookup "
+                                        "tool's bucket arm vs the every-frame network and its A/A twin")
+
+
+def counted_rows(timed: Mapping[str, Any], paths: Sequence[str], hit_ns: float, miss_cost: float, net_ns: float,
+                 shares: Mapping[str, float], direction_id: np.ndarray, resamples: int, seed: int) -> Dict[str, Any]:
+    """Reported beside the gate (idea 100 units): lookup + miss inference + draw per frame against back-face, the
+    every-frame network's features + inference + walk + draw against back-face, the bucket draw alone against back-face
+    (each with its whole-direction bootstrap CI), and the path shares. Pure (a test checks it on synthetic arrays)."""
+    decision = SC.decision_ns_per_view(paths, hit_ns, miss_cost)
+    draw = np.asarray(timed["bucket"], np.float64)
+    bucket = decision + draw
+    netc = float(net_ns) + np.asarray(timed["net"], np.float64)
+    base = np.asarray(timed["backface"], np.float64)
+    out: Dict[str, Any] = {}
+    for name, num in (("counted_bucket_vs_backface", bucket), ("counted_network_vs_backface", netc),
+                      ("draw_bucket_vs_backface", draw)):
+        point, lo, hi = Q.split_bootstrap_ci(num, base, direction_id, resamples, seed)
+        out.update({name: point, f"{name}_ci_lower": lo, f"{name}_ci_upper": hi})
+    out.update({"decision_ns_per_frame": float(decision.mean()), "draw_bucket_ns_per_frame": float(draw.mean()),
+                "backface_ns_per_frame": float(base.mean()), "network_decision_ns_per_frame": float(net_ns),
+                "bucket_upload_ns_resident": float(timed.get("bucket_upload_ns", float("nan"))),
+                "bucket_entries": int(timed.get("bucket_entries", 0))})
+    out.update({f"share_{p}": float(shares[p]) for p in SC.PATHS})
+    return out
+
+
+def measure_stage() -> Stage:
+    """Held-out views only. Column: the counted cost and the bootstrap over whole held-out directions. Mask: holes (counted),
+    and the timed ratio from the host tool with its bootstrap CI over whole held-out directions. Rework 2026-11-16 (runs
+    after timing): an idea 100 unit draws the served masks (the per-frame path) and reports, beside the gate, lookup + miss
+    inference + draw per frame against back-face, the network's inference + draw against back-face, and the path shares."""
+    def fn(ctx: Context):
+        measured: Dict[str, Any] = {}
+        details = json.loads((ctx.root / ctx.out["timing_detail"]).read_text(encoding="utf-8"))
+        for unit in ctx.out["order"]:
+            table = _load_table(ctx, unit)
+            keys = np.load(ctx.root / ctx.out["keys"][unit]["keys"])["keys"]
+            data = np.load(ctx.root / ctx.out["fill"][unit]["answers"])
+            resamples, seed = int(ctx.p["bootstrap_resamples"]), int(ctx.p["bootstrap_seed"])
+            m = Q.measure_table(table, keys, data["answers"], data["constant"], resamples, seed)
+            m["degenerate"] = bool(Q.degenerate(data["answers"]))
+            det = details.get(unit, {})
+            if Q.table_kind(table) == "mask":
+                folder = ctx.stage_dir / unit.replace("/", "__") / "host_tool"
+                h = np.flatnonzero(table["split"] == "heldout")
+                served_keep = None
+                paths: List[str] = []
+                if det.get("served"):
+                    with np.load(ctx.root / det["served_masks"]) as z:
+                        served_keep = np.asarray(z["served_keep"], np.uint8)
+                        paths = [str(p) for p in z["paths"]]
+                    vis = table["visible"][h].astype(bool)
+                    m["holes_per_view_served"] = float(np.mean((vis & ~served_keep.astype(bool)).sum(axis=1)))
+                timed = _mask_timed_views(unit, table, keys, data["answers"], folder, served_keep)
+                bucket_ns = np.asarray(timed["bucket"], np.float64)
+                net_ns = np.asarray(timed["net"], np.float64)
+                point, lo, hi = Q.split_bootstrap_ci(bucket_ns, net_ns, table["direction_id"][h], resamples, seed)
+                m.update({"ratio_vs_network": point, "ci_lower": lo, "ci_upper": hi})
+                arrays = {k: np.asarray(v, np.float64) for k, v in timed.items() if isinstance(v, np.ndarray)}
+                np.savez(folder / "timed_views.npz", direction_id=table["direction_id"][h], **arrays)
+                if det.get("served"):
+                    m.update(counted_rows(timed, paths, float(det["hit_ns"]), float(det["miss_cost_ns"]),
+                                          float(det["net_ns"]), det["shares"], table["direction_id"][h], resamples, seed))
+            measured[unit] = m
+        path = ctx.stage_dir / "measure.json"
+        path.write_text(json.dumps(measured, indent=2), encoding="utf-8")
+        csv_path = ctx.stage_dir / "measure.csv"
+        cols: List[str] = ["unit"]
+        for m in measured.values():
+            cols += [k for k in m if k not in cols]
+        with open(csv_path, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=cols)
+            w.writeheader()
+            for unit, m in measured.items():
+                w.writerow({"unit": unit, **m})
+        return {"measure": _rel(ctx, path), "measure_csv": _rel(ctx, csv_path), "units": sorted(measured)}
+    return Stage("measure", guarded(fn), "held-out views: counted cost (column) or holes plus the host tool's timed ratio and "
+                                         "CI (mask); idea 100: the served masks and the counted line vs back-face")
+
+
+def counted_lines(measured: Mapping[str, Mapping[str, Any]], details: Mapping[str, Mapping[str, Any]]) -> List[str]:
+    """The summary's counted section (reported beside the gate, never gated; rework 2026-11-16): per unit the picked
+    network (threads, fp32 / INT8), its per-frame decision time, the lookup, the miss cost, the path shares, and
+    lookup + miss inference + draw per frame / back-face against the network's inference + draw / back-face; per tier the
+    worst seed per mesh, then the median over the tier's meshes (idea 136's reading)."""
+    def f(v: Any) -> str:
+        return f"{float(v):.4f}" if isinstance(v, (int, float)) and math.isfinite(float(v)) else "n/a"
+
+    def ns(v: Any) -> str:
+        return f"{float(v):.0f}" if isinstance(v, (int, float)) and math.isfinite(float(v)) else "n/a"
+
+    out = ["", "## Per frame, counted (reported beside the gate, never gated)", "",
+           "Bucket = lookup + miss inference + draw per frame; network = features + inference + walk + draw per frame; both "
+           "over exact back-face culling's draw on the same held-out views (95 % CI over whole directions).", "",
+           "| unit | network pick | network ns / frame | lookup ns / frame | miss cost ns | table / cache / miss / fallback | "
+           "bucket counted / back-face (CI upper) | network counted / back-face (CI upper) |",
+           "|---|---|---:|---:|---:|---|---:|---:|"]
+    counted: Dict[str, Dict[str, float]] = {}
+    for unit, d in details.items():
+        m = measured.get(unit, {})
+        pick = d.get("pick", {})
+        sh = d.get("shares", {})
+        out.append(f"| {unit} | {pick.get('arm', 'n/a')} ({pick.get('threads', '?')} threads, {pick.get('quant', '?')}) | "
+                   f"{ns(d.get('net_ns'))} | {ns(d.get('hit_ns'))} | {ns(d.get('miss_cost_ns', float('nan')))} | "
+                   f"{f(sh.get('table'))} / {f(sh.get('cache'))} / {f(sh.get('miss'))} / {f(sh.get('fallback'))} | "
+                   f"{f(m.get('counted_bucket_vs_backface'))} ({f(m.get('counted_bucket_vs_backface_ci_upper'))}) | "
+                   f"{f(m.get('counted_network_vs_backface'))} ({f(m.get('counted_network_vs_backface_ci_upper'))}) |")
+        if "counted_bucket_vs_backface" in m:
+            counted[unit] = {k: float(m[k]) for k in ("counted_bucket_vs_backface", "counted_network_vs_backface",
+                                                      "draw_bucket_vs_backface")}
+    if counted:
+        tiers = {k: SC.reduce_tiers(counted, k) for k in ("counted_bucket_vs_backface", "counted_network_vs_backface",
+                                                          "draw_bucket_vs_backface")}
+        out += ["", "Per tier (worst seed per mesh, median over the meshes):", "",
+                "| tier | bucket counted / back-face | bucket draw only / back-face | network counted / back-face |",
+                "|---|---:|---:|---:|"]
+        for tier in tiers["counted_bucket_vs_backface"]:
+            out.append(f"| {tier} | {f(tiers['counted_bucket_vs_backface'][tier])} | "
+                       f"{f(tiers['draw_bucket_vs_backface'][tier])} | {f(tiers['counted_network_vs_backface'][tier])} |")
+    return out
 
 
 def summary_stage() -> Stage:
@@ -470,6 +645,7 @@ def summary_stage() -> Stage:
                   "|---|---|---|---:|---:|"]
         for unit, m in measured.items():
             lines.append(f"| {unit} | {m['kind']} | {m['degenerate']} | {m['heldout_directions']} | {f(m['ci_upper'])} |")
+        lines += counted_lines(measured, json.loads((ctx.root / ctx.out["timing_detail"]).read_text(encoding="utf-8")))
         lines += ["", "## A/A control and memory", "",
                   "- A/A control (every_b / every, per unit): " + ("; ".join(f"{u}: {float(v):.5f}" for u, v in aa.items())
                                                                   if aa else "not measured") + ".",
@@ -480,7 +656,11 @@ def summary_stage() -> Stage:
                   "- Ideas 100 and 106: the timed ratio and its CI come from the host tool's per-view medians on the held-out views, "
                   "resampled over whole directions (the same bootstrap as the column rows).",
                   "- A bucket answer chosen by mean cost (or any-view-keeps) can be wrong for single views inside the bucket.",
-                  "- The held-out views are unseen directions (y > 0.7), so they are served by the nearest-bucket fill.",
+                  "- The held-out views are unseen directions (y > 0.7): ideas 56 and 106 serve them from the nearest-bucket fill; "
+                  "idea 100's buckets there are filled by warm-up samples (the network's build-time answers inside each cell).",
+                  "- Idea 100's bucket arm is the per-frame path (table, view cache, miss inference, fallback); its decision "
+                  "time is the served arm's (lookup plus any miss), its draw the served masks'. The counted section is "
+                  "reported only; the gate is unchanged.",
                   "- Quick runs use one table and are never a verdict.", ""]
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
@@ -497,8 +677,9 @@ PARAMS = Params(
     quick=dict(cost_tables=CFG["quick_cost_tables"], expected_units=len(CFG["quick_cost_tables"])),
 )
 
-STAGES = [source_stage(), export_stage(), tables_stage(), keys_stage(), fill_stage(), guard_stage(), measure_stage(),
-          timing_stage(), summary_stage()]
+# Rework 2026-11-16: timing runs before measure (the served masks of idea 100 come from the timing stage's rule).
+STAGES = [source_stage(), export_stage(), tables_stage(), keys_stage(), fill_stage(), guard_stage(), timing_stage(),
+          measure_stage(), summary_stage()]
 
 PIPE = Pipeline(IDEA, gate=GATE, params=PARAMS, stages=STAGES, gate_spec=GATE_SPEC)
 

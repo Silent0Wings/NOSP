@@ -48,3 +48,22 @@ mask units. (3) Mask CI: the host tools' per-view medians (timed_views_100 / tim
 as the column rows (split_bootstrap_ci, 10000 resamples, seed 20261109). Host fields checked read-only on nine meshes (idea 56
 names and files, idea 100 fovy 45.0, idea 106 train views 1024 and held-out 108): none wrong. The gate is unchanged. Pure tests:
 52 pass (folder tests). Pins of changed files: empty, the main session re-pins after the builds.
+2026-11-16 (owner request, rework: fast, honest and robust inference; code only, unbuilt, unrun). (1) The idea 100 unit reads
+idea 136's networks (`playground/_output/136_occlusion_node_pruning_cap_usable/full`, idea 100's layout), so the degenerate
+seed-1337 network is gone; idea 136's recorded train_seed (T100k_1 seed 1337: 1340) is kept per table and timing json, and no
+split is recomputed from a seed. Training views fill the table on the far shells only; warm-up samples (the network's
+build-time answers on a 4 x 4 grid inside every cube cell at the host's distances, batched) fill the buckets the held-out
+directions fall in. (2) The bucket arm of idea 100 units is the per-frame path: an O(1) key lookup serves the bucket's resident
+row when the bucket is sure; an unsure bucket uses a 64 x 64-per-face view cache, else a miss (native features, inference,
+walk) when the measured miss cost fits the 5 us budget, else its row (fallback). Sure / unsure is calibrated on build-time
+samples only: slack triangles x the host's ns per triangle against the measured miss cost. The summary reports, beside the
+gate, lookup + miss inference + draw per frame against back-face (and the network's inference + draw against back-face), per
+unit and per tier, with the table / cache / miss / fallback shares. Timing now runs before measure (the host draws the served
+masks). (3) x132: ONNX Runtime C++ with explicit intra-op threads swept over 1, 4, 8 (picked by measurement, logged), INT8
+dynamic quantisation used only when its held-out holes are no worse than fp32's, ORT_ENABLE_ALL, fixed batch-1 shapes,
+pre-allocated I/O, warm sessions; native features and walk; per-phase times (features, key, lookup, infer, walk, pack) and
+per-frame paths in CSVs; `--self-check` covers the new paths. The gate is unchanged (thresholds, arms, seeds, A/A).
+Owner note (not a gate change, for confirmation): the gate names "idea 100's network"; the rework reads idea 136's retrained
+networks of the same architecture, at the main session's request. Proposal for the owner, not applied: a finer keying (8 x 8
+cells per face) would shrink the any-view masks' slack against the every-frame network; the keying stays fixed as declared.
+Pure tests: 81 pass. Pins of changed files: empty (idea 136's state.json, the x132 tool).
