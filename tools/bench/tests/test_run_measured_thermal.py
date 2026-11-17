@@ -300,3 +300,19 @@ def test_rerun_runs_from_the_first_timed_stage(tmp_path, stub_probes, monkeypatc
     data = json.loads((rec_dir / "hardware_run.json").read_text(encoding="utf-8"))
     assert data["status"] == "VALID" and data["rerun_of"]["status"].startswith("INVALID")
     assert data["rerun_of"]["from_stage"] == "draw"
+
+
+def test_launch_pinned_keeps_pinning_when_the_priority_limit_needs_a_privilege():
+    class NoPrivApi(FakeApi):
+        def make_job(self, mask, prio):
+            self.calls.append(("job", mask, prio))
+            if prio is not None:
+                raise OSError("SetInformationJobObject failed: [WinError 1314] A required privilege is not held")
+            return "JOB"
+
+    api = NoPrivApi()
+    rc, rec = run_measured.launch_pinned(["x"], 0x30, popen=lambda cmd, **kw: FakeProc(cmd, **kw), api=api)
+    jobs = [c for c in api.calls if c[0] == "job"]
+    assert jobs[-1] == ("job", 0x30, None)
+    assert rec["child_affinity_mask"] == "0x30"
+    assert "1314" in rec["child_priority"]
