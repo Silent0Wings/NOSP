@@ -1,0 +1,97 @@
+# 143_structure_table_more_meshes
+
+**Status: CODED, NOT RUN.** Written 2026-11-16 (owner request). No build, no flow run, no result. A run ends INCOMPLETE
+(exit 3) until idea 141's tool `nosp_x141_decision_timing` is built. The gate's mesh list and the headroom-aware reading
+are PROPOSED: the owner confirms them before any run.
+
+- **Plan:** [`.ignore/implementation/plan_structure_table_more_meshes.md`](../../.ignore/implementation/plan_structure_table_more_meshes.md)
+- **Lineage:** a variant of idea 65 (structure bucket table). It reads idea 72's recorded panel, and it calls idea 141's
+  `scripts/decision_timing.py` and C++ tool by path. Idea 65's folder and verdict are not touched.
+- **Rules:** [`../PLAYGROUND_RULES.md`](../PLAYGROUND_RULES.md)
+
+## Why (owner finding, 2026-11-16)
+
+Idea 65 ended FAIL 2/6: the direction table is 5 % and 14 % cheaper than the best single structure on the bunny and ties
+on the two dragons, with only 3 meshes. The table had a fixed size (96 cells), no check of whether a mesh had anything to
+win, an untimed lookup, and empty cells filled from a neighbour.
+
+## Idea
+
+A table picks one prebuilt structure per view from the camera's direction cell and distance band. This rework:
+
+1. **More meshes.** The 9 meshes idea 72 measured (240 directions x 6 shells, 8 structures counted per view). Its recorded
+   costs are read; nothing is measured again. `rungholt` was skipped by idea 72 and is listed as not measured.
+2. **Headroom first.** Before any table, per mesh and split: the per-view ceiling (the cheapest structure on every view)
+   over the best single structure. The value on the **training** views marks a unit `no_headroom` when it is above 0.97
+   (the gate's 3 %); the held-out value is reported. No-headroom units get their own table in the summary.
+3. **A table sized by the data.** Candidates: 1, 2, 3, 4, 6 or 8 cells per cube face side, times 1, 2, 3 or 6 distance
+   bands. The rule reads training-view positions only, never a cost: take the candidate with the most keys whose 10th
+   percentile of training views per non-empty key is at least 12 and whose share of keys with no training view is at
+   most 25 %. A tie keeps fewer bands.
+4. **A defined fallback.** A key with fewer than 12 training views (empty keys included) has no answer; its views take the
+   best single structure. The share of views served by each path (table, best single) is reported per unit.
+5. **An O(1) lookup, timed and counted.** The table is written in idea 141's file format and timed by its tool (arms
+   `table` and `single`, native, median ns per view). The tool's answers must equal the Python lookup on the same
+   float32 poses. On the bunny the summary gives the counted ratio: (walk + lookup) / (best single's walk + constant),
+   each view's counted cost priced at idea 55's recorded time per unit.
+
+Reported, not gated: the same table with idea 65's nearest-cell fill, and idea 65's fixed 96-cell table.
+
+## Gate (PROPOSED; idea 65's criterion kept)
+
+Declared in `configs/table.json` and as `GATE` / `GATE_SPEC` in `scripts/run_flow.py`:
+
+> for every mesh (the 9 measured meshes of idea 72's panel) and every split (interleaved, cap_holdout): pooled table cost / pooled best-single-structure cost on the held-out views <= 0.97
+
+- `GateSpec`: every mesh x split, 18 units, `ratio_vs_best_single <= 0.97`. Baseline: the best single structure of the
+  same training views. The 95 % bootstrap CI over whole directions is reported, as in idea 65.
+- This is idea 65's gate with the mesh list changed from 3 to 9. **That change is a proposal.**
+- **Under this gate a correct fallback fails.** Where a held-out view has no training view nearby (all of `cap_holdout`'s
+  cap), the table answers with the best single structure, so the ratio is exactly 1.0, which is not `<= 0.97`.
+
+**Proposal for the owner** (`gate_proposal` in the config; printed in the summary as "proposed-gate reading, not the
+verdict", with its own pass count):
+
+> a unit with headroom on seen directions (interleaved, training ceiling <= 0.97) must reach table / best single <= 0.97; a unit with no headroom, and every cap_holdout unit, must do no harm (<= 1.0); no-headroom units are reported
+
+The verdict is always the declared gate's. If the owner confirms the proposal, the main session changes `GATE` and
+`GATE_SPEC`; nothing else moves.
+
+## Stages (`scripts/run_flow.py`)
+
+| Stage | What |
+|---|---|
+| `inputs` | idea 72's pose lists and `costs.npz` per mesh, counts and shell order checked, mesh sha256, pins |
+| `headroom` | per mesh x split: ceiling / best single on training and held-out views; `no_headroom` marks |
+| `score` | per mesh x split: size the table, fit on training views, score held-out views, CI; writes the table and pose files |
+| `timing` | idea 141's tool on every unit: lookup ns, parity check, counted ratio on the bunny |
+| `summary` | `gate_summary.md`: the gate, the proposed reading, headroom, sizes, path shares, reported arms, lookup time |
+
+## What it does not say
+
+- Costs are counted, from idea 72's record. A structure rejected on a view is charged that view's default SAH cost; the
+  count of such entries is reported per mesh.
+- Idea 72 has 240 directions per mesh, idea 65 had 1000. The table is smaller where the data is thinner; that is the rule
+  working, not a like-for-like repeat of idea 65.
+- Time per unit exists for the bunny only (idea 55). The default SAH has no record and is priced as `flatbvh-sah`;
+  `lbvh` has none, so a unit that picks it reports the counted ratio as not available. Other meshes report the lookup
+  time only.
+- The structures' memory and one-time builds are not counted.
+
+## Before a run (main session)
+
+1. Owner: confirm the 9-mesh gate or the proposal.
+2. Build idea 141's tool: `playground\141_selection_calibrated_fallback\cpp\build_tool.bat`, then its `--self-check`.
+3. Fill the three pins in `configs/table.json` (idea 72's `03_score/scores.json`, idea 141's `decision_timing.py`, the
+   built exe). They are empty now.
+4. `run_all.bat --quick` (3 meshes, wiring only), then `run_all.bat`.
+
+## Tests
+
+`PYTHONDONTWRITEBYTECODE=1 tools/training/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider playground/143_structure_table_more_meshes/tests`
+(40 tests, pass, 2026-11-16).
+
+## Log
+
+- 2026-11-16, owner request: folder created as a rework of idea 65 (more meshes, headroom first, data-sized table,
+  best-single fallback, timed and counted lookup). Code and tests only; nothing built or run.
