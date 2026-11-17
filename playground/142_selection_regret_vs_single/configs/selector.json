@@ -1,0 +1,62 @@
+{
+ "_comment": "Idea 142, a variant of idea 46 (owner request, 2026-11-16). The selector, its two losses, its training settings, the folds and the seeds are idea 46's, read from its own config and code by path; nothing of them is repeated here. This file holds only what idea 142 adds. Fixed before any run; do not change after the first full run.",
+ "gate_status": "DECLARED = idea 46's gate, unchanged. gate_proposal is a PROPOSAL for the owner to confirm; it decides nothing.",
+ "gate_max_ratio_vs_global_best": 0.985,
+ "gate_max_ratio_vs_ce": 1.0,
+ "gate_proposal": {
+  "_comment": "PROPOSAL (owner to confirm before any run): gate against the best single structure chosen on the training views; regret vs CE becomes a reported line. Printed in the summary as a reading, never the verdict.",
+  "max_ratio_vs_best_single": {
+   "interleaved": 0.985,
+   "cap_holdout": 1.0
+  },
+  "regret_vs_ce": "reported"
+ },
+ "host": {
+  "idea": "46_per_view_selection_regret_loss",
+  "config": "playground/46_per_view_selection_regret_loss/configs/selector.json"
+ },
+ "shipped_net_arm": "regret",
+ "shipped_policy": "abstain_local_single",
+ "_policy_comment": "network_only: idea 46's selector as it was. abstain_best_single: a view far from every training direction takes the best single structure of all training views. abstain_local_single: it takes the best single structure of the training views nearest to it, same shell. The other two are reported beside the shipped one.",
+ "abstain": {
+  "angle_factor": 3.0,
+  "_angle_comment": "threshold = angle_factor x the median nearest-neighbour angle between the distinct training directions. Training views only; no held-out cost is read.",
+  "local_directions": 32
+ },
+ "baked_table": {
+  "cells_per_side": 8,
+  "bands": 6
+ },
+ "precheck_min_view_dependence": 0.05,
+ "timing": {
+  "threads": [
+   1,
+   4,
+   8
+  ],
+  "warmup": 5,
+  "repeats": 20,
+  "inner": 64,
+  "order_seed": 20261116,
+  "quick_repeats": 3,
+  "prices": {
+   "idea": "55_speed_quality_pareto_policy",
+   "verdict": "full/verdict.json",
+   "key_format": "ms_per_composite_unit_{entrant}"
+  }
+ },
+ "run_options": {
+  "_comment": "More direction coverage is a run option, not a default: the full run keeps idea 46's 1000 directions so the two results compare. A second run with more directions needs the owner's word.",
+  "views_full": 1000,
+  "views_quick": 30
+ },
+ "pins": {
+  "playground/46_per_view_selection_regret_loss/scripts/selector_core.py": "bc07c09aa1c724d2f489397cc33a105febe79c06139361b1302cf61ac87bf547",
+  "playground/46_per_view_selection_regret_loss/scripts/train_selector.py": "39b07e21812f3b1ac6d492356163883479dd81d9c1268921dd96b4f371931e65",
+  "playground/46_per_view_selection_regret_loss/scripts/run_flow.py": "78ed61f094dc441b4558b9e0df5f8b6ed5e770c347775e16d2c235cfc920499c",
+  "playground/46_per_view_selection_regret_loss/configs/selector.json": "8138002d55d008bafd6b6a7c27ce87fa55b596ef50462962eb69aa7f4da3c02e",
+  "playground/141_selection_calibrated_fallback/scripts/decision_timing.py": "209d9b757595859411501d058885ed134da68576916edacc22514d51f4acbd49",
+  "build-variants/x141/bin/nosp_x141_decision_timing.exe": "fdda5dd985575fe3f6c96dca0c991e9084f8ca08480ba530085e70fa4cc9fc5c"
+ },
+ "_pins_comment": "Filled by the main session. Each pin is empty (not yet fixed) or 64 lowercase hex; a filled pin must match the file."
+}

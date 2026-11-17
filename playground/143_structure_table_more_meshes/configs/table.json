@@ -1,0 +1,130 @@
+{
+ "_comment": "Idea 143 (rework of idea 65, owner request 2026-11-16). CODED, NOT RUN. The gate below is idea 65's criterion over idea 72's 9 measured meshes; the mesh list and gate_proposal are PROPOSED and await the owner. Do not change after the first full run.",
+ "gate_status": "PROPOSED 2026-11-16: idea 65's declared criterion (<= 0.97, every mesh x split) kept; the 9-mesh list and gate_proposal await owner confirmation before any run",
+ "gate": "for every mesh (the 9 measured meshes of idea 72's panel) and every split (interleaved, cap_holdout): pooled table cost / pooled best-single-structure cost on the held-out views <= 0.97",
+ "gate_max_ratio": 0.97,
+ "gate_proposal": {
+  "_comment": "PROPOSAL for the owner, reported in the summary as 'proposed-gate reading, not the verdict'. Not used for the decision.",
+  "text": "for every mesh of idea 72's panel and every split: a unit with headroom on seen directions (interleaved, training ceiling <= 0.97) must reach table / best single <= 0.97; a unit with no headroom, and every cap_holdout unit (no training view in the held-out cap, so the best-single fallback serves it), must do no harm: table / best single <= 1.0; no-headroom units are reported",
+  "gain_max_ratio": 0.97,
+  "harm_max_ratio": 1.0,
+  "do_no_harm_splits": [
+   "cap_holdout"
+  ]
+ },
+ "upstream": {
+  "idea": "72_baseline_panel",
+  "run": "full",
+  "stage_dir": "02_measure",
+  "poses": "{mesh}/poses.csv",
+  "costs": "{mesh}/costs.npz",
+  "scores": "03_score/scores.json"
+ },
+ "meshes": {
+  "high_depth_complexity": {
+   "path": "assets/models/high_depth_complexity.obj.txt",
+   "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+  },
+  "elongated_diagonal": {
+   "path": "assets/models/elongated_diagonal.obj.txt",
+   "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+  },
+  "ellipsoid_cluster": {
+   "path": "assets/models/ellipsoid_cluster.obj.txt",
+   "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+  },
+  "curved_torus": {
+   "path": "assets/models/curved_torus.obj.txt",
+   "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+  },
+  "suzane_lvl_1": {
+   "path": "assets/canonical/suzane_lvl_1.obj",
+   "sha256": "07449af5bf9dd0712e545fac4f7fa52f68b89a6f71b92a0b29d17dcfabb68d49"
+  },
+  "bunny": null,
+  "dragon_res4": {
+   "path": "external/3d/dragon_res4.obj.txt",
+   "sha256": "11a9ab798e58bed0fca93b9f64968fde9fc98961293a8c33762cc8f026456313"
+  },
+  "dragon_res3": {
+   "path": "external/3d/dragon_res3.obj.txt",
+   "sha256": "125311bc4a43e5c7c0ff1693e692727283674d8d06af5a72c11d54507baf9eed"
+  },
+  "crytek_sponza": {
+   "path": "external/downloads/crytek_sponza/unpacked/sponza.obj",
+   "sha256": "dc9d77fa783772e92f47e67ddef8344858fa14e224711b5dd7d39f7db7042493"
+  }
+ },
+ "not_measured": {
+  "rungholt": "skipped by idea 72: projected 117178 s exceeds its 7200 s limit, so it has no recorded costs"
+ },
+ "quick_meshes": 3,
+ "members": [
+  "default-sah",
+  "flatbvh-sah",
+  "tinybvh",
+  "bvh-index",
+  "uniform-grid",
+  "rtree",
+  "pca-oriented",
+  "lbvh"
+ ],
+ "_members_comment": "Columns of the cost table, idea 72's table_members; column 0 is the default SAH. costs.npz holds config B for all but flatbvh-sah (config A).",
+ "splits": [
+  "interleaved",
+  "cap_holdout"
+ ],
+ "shells": "0.4,0.6,1,2,4,8",
+ "directions_per_shell": 240,
+ "min_headroom": 0.03,
+ "_min_headroom_comment": "The gate's 3 %: a mesh x split whose per-view ceiling on the TRAINING views is above 0.97 of the best single is marked no_headroom and reported in its own table.",
+ "sizing": {
+  "_comment": "Density rule, training views only, no cost read: the candidate with the most keys whose 10th percentile of training views per non-empty key >= min_views_per_key and whose share of keys with no training view <= max_empty_share. A key with fewer than min_views_per_key training views has no answer and takes the best single structure.",
+  "per_sides": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   8
+  ],
+  "band_counts": [
+   1,
+   2,
+   3,
+   6
+  ],
+  "min_views_per_key": 12,
+  "max_empty_share": 0.25
+ },
+ "fixed_per_side": 4,
+ "_fixed_comment": "Idea 65's table (4 per side = 96 cells, one band, nearest-cell fill): a reported arm.",
+ "bootstrap_resamples": 10000,
+ "bootstrap_seed": 20261108,
+ "ci_level": 0.95,
+ "quick_bootstrap_resamples": 200,
+ "timing": {
+  "_comment": "The O(1) lookup, timed by idea 141's tool nosp_x141_decision_timing (arms table and single). The counted ratio prices each view's counted cost at idea 55's recorded ms per composite unit (measured on the bunny only). default-sah has no record of its own and is priced as flatbvh-sah (alias); lbvh has none, so a unit that picks lbvh reports the counted ratio as not available.",
+  "prices": {
+   "idea": "55_speed_quality_pareto_policy",
+   "verdict": "full/verdict.json",
+   "key_format": "ms_per_composite_unit_{entrant}",
+   "alias": {
+    "default-sah": "flatbvh-sah"
+   }
+  },
+  "priced_meshes": [
+   "bunny"
+  ],
+  "warmup": 5,
+  "repeats": 20,
+  "inner": 64,
+  "order_seed": 1
+ },
+ "pins": {
+  "panel_scores_sha256": "2db41aa291a9b7036face9295e55a1aeed8d716f36cb116ace707face46f13e0",
+  "decision_timing_sha256": "209d9b757595859411501d058885ed134da68576916edacc22514d51f4acbd49",
+  "tool_sha256": "fdda5dd985575fe3f6c96dca0c991e9084f8ca08480ba530085e70fa4cc9fc5c"
+ },
+ "_pins_comment": "Each pin is empty (not yet filled) or 64 lowercase hex. Filled by the main session: idea 72's 03_score/scores.json, idea 141's scripts/decision_timing.py, and the built nosp_x141_decision_timing.exe. A filled pin must match."
+}
