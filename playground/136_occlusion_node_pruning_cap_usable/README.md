@@ -4,7 +4,7 @@
 
 **Abstract:** Ideas 134 and 135 tested each network on its validation views and on the training split's far views; both passed T100k_1 seed 1337, which keeps every node on the held-out far cap views and blocked ideas 114, 115, 121 and 122. By the owner's decision 56 this idea adds the same degenerate test on the held-out far cap views (idea 96's cap_far_rows); a seed is kept only when all three tests pass, else it is retrained with the next seed of its fixed list (at most 3, logged). A held-out view now helps choose a network. Idea 100's gate and output layout are unchanged, so the family re-runs can read it.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (3/3 units, full run 2026-11-17).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: exact back-face culling at the camera position alone (idea 92's tool, arm backface_point), drawn in the same rounds on the same cap views.
 
-Note: Idea 100's gate, unchanged (owner_decisions items 55 and 56, 2026-11-16); coded by a haiku worker, pinned and tested (27 pure tests); an offline check on idea 135's networks flags only T100k_1 seed 1337 (keeps everything on the cap views).
+Note: Idea 100's gate, unchanged (owner_decisions items 55 and 56, 2026-11-16); PASS 2026-11-16 (full run, hardware record INVALID on load samples during training, before the timing), 3/3: 0.9691 (CI upper 0.9725) at T100k, 0.9009 (0.9037) at T250k, 0.8193 (0.8302) at T500k vs back-face; A/A 0.9996-1.0003. T100k_1 seed 1337 retrained: kept train seed 1340 after 3 retries (owner_decisions item 57).
 
 - **Folder:** [`playground/136_occlusion_node_pruning_cap_usable/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
