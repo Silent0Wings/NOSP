@@ -17,12 +17,18 @@ Stages (plan section 3):
     reference  the host's every-frame answers and features along the held-out paths (untimed); feats_*.f32, ref_*.npz
     guard      the degenerate-layer guard on the calibration paths, every job collected before any timing
     timing     the tool per job: arms every, every_b (A/A), anchors, anchors_iso, nearest, fixed8; its recompute flags are
-               checked against the Python replay and its answer hashes against the reference
+               checked against the Python replay and its answer hashes against the reference. First, per network, the tool's
+               ONNX Runtime thread count is picked by measurement (thread_candidates, every-frame arm only; logged)
     score      per network (its own seeds): the pooled ratio, its path-bootstrap CI, fidelity, A/A, unearned marks
     summary    the gate (GateSpec, one row per network), gate_summary.md with the failure breakdown (the only decider)
 
 Not yet verified by a run: every stage here is written against the hosts' state keys named in the config notes; the main
 session confirms them on the first run.
+
+2026-11-16 (owner request, performance rework): idea 100's network is read from idea 136's run (idea 100's layout; the ONNX
+file each seed recorded, e.g. T100k_1 seed 1337 kept train seed 1340); the per-frame lookup uses build-time constants (no log,
+division, acos or atan2 per frame); the untimed stages run batched with build_threads ONNX Runtime threads; the tool's thread
+count is measured; the summary reports "lookup + miss inference per frame" and the hit / miss shares beside the gate.
 """
 from __future__ import annotations
 
@@ -56,7 +62,9 @@ ONION, EVERY, EVERY_B = "anchors", "every", "every_b"
 ARMS = (EVERY, EVERY_B, ONION, "anchors_iso", "nearest", "fixed8")
 BUCKET, FIXED = "nearest", "fixed8"
 FIXED_K = 8
-FRAME_HEADER = ("network", "mesh", "seed", "path", "frame", "arm", "ns", "match")
+FRAME_HEADER = ("network", "mesh", "seed", "path", "frame", "arm", "ns", "match", "check_ns", "infer_ns", "recompute")
+BUILD_THREADS = int(CFG["build_threads"])          # untimed stages (anchors, envelopes, reference, guard); recorded
+COST_ARMS = (ONION, "anchors_iso", BUCKET, FIXED)  # the arms whose lookup + miss inference line is reported beside the gate
 
 
 def _rel(ctx: Context, path: Any) -> str:
@@ -121,7 +129,7 @@ def _open(ctx: Context, job: Dict[str, Any]) -> OH.Host:
         onnx = ctx.root / ctx.out["exports"][job["key"]]
     else:
         onnx = fc.REPO / job["onnx"]
-    return OH.open_host(job["net"], job["mesh"], int(job["seed"]), onnx, job["info"])
+    return OH.open_host(job["net"], job["mesh"], int(job["seed"]), onnx, job["info"], threads=BUILD_THREADS)
 
 
 def _job_dir(ctx: Context, job: Dict[str, Any]) -> Path:
@@ -163,10 +171,15 @@ def source_stage() -> Stage:
                         job["onnx"] = nc["onnx_pattern"].format(seed=seed)
                         job["info"] = {"norm_stats": nc["norm_stats"], "in_dim": 10}
                     elif net == "occlusion_100":
+                        # Idea 136's run (idea 100's layout): the ONNX file and tau each seed recorded; train_seed is the
+                        # seed the kept network was trained with (a retry may differ from the gate seed, e.g. 1337 -> 1340).
                         geo = st["source"]["outputs"]["meshes"][mesh]
                         job["rig"], job["r0"] = [float(v) for v in geo["rig_centre"]], float(geo["unit_radius"])
-                        job["onnx"] = nc["onnx_pattern"].format(mesh=mesh, seed=seed)
-                        tau = float(st["train"]["outputs"]["trained"][mesh][str(seed)]["tau"])
+                        trained = st["train"]["outputs"]["trained"][mesh][str(seed)]
+                        job["onnx"] = (f"{nc['run_root']}/{trained['onnx']}" if trained.get("onnx")
+                                       else nc["onnx_pattern"].format(mesh=mesh, seed=seed))
+                        job["train_seed"] = int(trained.get("train_seed", seed))
+                        tau = float(trained["tau"])
                         tree_rel = nc["tree_pattern"].format(mesh=mesh)
                         # The keep_prob width is the tree's node count (the walk reads one value per node), not its groups.
                         job["out_dim"] = int(np.load(fc.REPO / tree_rel)["left"].shape[0])
@@ -232,7 +245,7 @@ def anchors_stage() -> Stage:
                      centre=lat["centre"], r0=np.float64(job["r0"]))
             out[job["key"]] = _rel(ctx, path)
             print(f"  {job['key']}: {answers.shape[0]} anchors, answers {answers.shape[1]} bytes")
-        return {"anchors": out}
+        return {"anchors": out, "build_threads": BUILD_THREADS}
     return Stage("anchors", guarded(fn), "the host's answer at each anchor (untimed)")
 
 
@@ -259,19 +272,28 @@ def envelopes_stage() -> Stage:
             env_b = np.zeros((n_anchor, Q.BINS))
             env_c = np.zeros((n_anchor, Q.BINS), bool)
             hashes = [Q.fnv1a64(ans[a]) for a in range(n_anchor)]
-            for a in range(n_anchor):
-                pp = Q.probe_poses(z["pos"][a], z["view"][a], float(job["r0"]), rays, steps,
-                                   float(CFG["probe_max_dist_r0"]), float(CFG["probe_max_angle_deg"]))
-                n_rays = rays["dirs"].shape[0]
-                ref_r = np.broadcast_to(ans[a], (n_rays * steps, ans.shape[1]))
-                ans_r = host.answers(pp["radius_pos"].reshape(-1, 3), pp["radius_view"].reshape(-1, 3))
-                ok_r = (Q.mismatch_share(ans_r, ref_r) <= tol).reshape(n_rays, steps)
-                ans_a = host.answers(pp["angle_pos"].reshape(-1, 3), pp["angle_view"].reshape(-1, 3))
-                ok_a = (Q.mismatch_share(ans_a, ref_r) <= tol).reshape(n_rays, steps)
-                r_samp = Q.ray_first_fail(ok_r, pp["step_dist_r0"])
-                a_samp = Q.ray_first_fail(ok_a, pp["step_angle_deg"])
-                e = Q.envelope_from_ray_samples(bins, r_samp, a_samp, alpha)
-                env_r[a], env_b[a], env_c[a] = e["r"], e["beta"], e["calibrated"]
+            n_rays = rays["dirs"].shape[0]
+            per_anchor = 2 * n_rays * steps                     # radius march + view march poses of one anchor
+            block = max(1, int(CFG["probe_batch_poses"]) // per_anchor)
+            for lo in range(0, n_anchor, block):
+                # One host call over a block of anchors (both marches of every anchor in it): batched, not per anchor.
+                group = list(range(lo, min(n_anchor, lo + block)))
+                pps = [Q.probe_poses(z["pos"][a], z["view"][a], float(job["r0"]), rays, steps,
+                                     float(CFG["probe_max_dist_r0"]), float(CFG["probe_max_angle_deg"])) for a in group]
+                pos = np.concatenate([np.concatenate([pp["radius_pos"].reshape(-1, 3), pp["angle_pos"].reshape(-1, 3)])
+                                      for pp in pps])
+                view = np.concatenate([np.concatenate([pp["radius_view"].reshape(-1, 3), pp["angle_view"].reshape(-1, 3)])
+                                       for pp in pps])
+                got = host.answers(pos, view).reshape(len(group), 2, n_rays * steps, -1)
+                for j, a in enumerate(group):
+                    pp = pps[j]
+                    ref_r = np.broadcast_to(ans[a], (n_rays * steps, ans.shape[1]))
+                    ok_r = (Q.mismatch_share(got[j, 0], ref_r) <= tol).reshape(n_rays, steps)
+                    ok_a = (Q.mismatch_share(got[j, 1], ref_r) <= tol).reshape(n_rays, steps)
+                    r_samp = Q.ray_first_fail(ok_r, pp["step_dist_r0"])
+                    a_samp = Q.ray_first_fail(ok_a, pp["step_angle_deg"])
+                    e = Q.envelope_from_ray_samples(bins, r_samp, a_samp, alpha)
+                    env_r[a], env_b[a], env_c[a] = e["r"], e["beta"], e["calibrated"]
             env = {"r": env_r, "beta": env_b, "calibrated": env_c}
             iso = Q.isotropic_envelope(env)
             folder = _job_dir(ctx, job)
@@ -289,7 +311,7 @@ def envelopes_stage() -> Stage:
                                "radius_median_by_shell": [float(np.median(env_r[s * Q.DIRECTIONS:(s + 1) * Q.DIRECTIONS]))
                                                           for s in range(len(job["shells"]))]}
             print(f"  {job['key']}: calibrated bins {100.0 * env_c.mean():.1f} %")
-        return {"envelopes": out}
+        return {"envelopes": out, "build_threads": BUILD_THREADS, "probe_batch_poses": int(CFG["probe_batch_poses"])}
     return Stage("envelopes", guarded(fn), "per anchor: probe rays, first-failure radii, conformal bounds per bin (env_*.bin)")
 
 
@@ -327,7 +349,7 @@ def reference_stage() -> Stage:
             pos = z["held_pos"].reshape(-1, 3)
             view = z["held_view"].reshape(-1, 3)
             feats = host.featurise(pos, view).astype(np.float32)          # (frames, rows, in_dim)
-            answers = Q.decode_answers(host.decode, host.network_outputs(feats), tau=host.tau, tree=host.tree)
+            answers = host.answers(pos, view)                             # batched blocks, the same features and decode
             hashes = np.asarray([Q.fnv1a64(a) for a in answers], np.uint64)
             folder = _job_dir(ctx, job)
             poses = np.concatenate([pos, view], axis=1).astype("<f8")
@@ -336,7 +358,7 @@ def reference_stage() -> Stage:
             np.savez(folder / "ref_held.npz", answers=answers, hashes=hashes)
             out[job["key"]] = {"poses": _rel(ctx, folder / "poses_held.f64"), "feats": _rel(ctx, folder / "feats_held.f32"),
                                "ref": _rel(ctx, folder / "ref_held.npz"), "frames": int(pos.shape[0])}
-        return {"reference": out}
+        return {"reference": out, "build_threads": BUILD_THREADS}
     return Stage("reference", guarded(fn), "the host's features and every-frame answers along the held-out paths (untimed)")
 
 
@@ -369,6 +391,15 @@ def guard_stage() -> Stage:
     return Stage("guard", guarded(fn), "degenerate-layer guard on the calibration paths, every job before any timing")
 
 
+def _phase_infer_sum(path: Path, arm: str) -> float:
+    """The arm's summed per-frame inference time from the tool's phases.csv (the thread pick reads it)."""
+    with path.open(newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(ln for ln in fh if not ln.startswith("#")):
+            if r["arm"] == arm:
+                return float(r["infer_ns_sum"])
+    raise fc.StepFailed(f"{path.name} has no row for arm {arm}")
+
+
 def _write_tree_file(ctx: Context, job: Dict[str, Any]) -> Path:
     """Idea 100's tree (left, right, group, removable) packed for the tool."""
     z = np.load(fc.REPO / job["info"]["tree"])
@@ -385,6 +416,8 @@ def timing_stage() -> Stage:
             raise Incomplete("the guard stage has not run")
         rows_out: List[Dict[str, Any]] = []
         phases: Dict[str, str] = {}
+        threads_by_net: Dict[str, int] = {}
+        thread_log: Dict[str, Dict[str, float]] = {}
         repeats = int(ctx.p["repeats"])
         inner = int(CFG["inner"]) if ctx.mode == "full" else int(CFG["quick_inner"])
         frames = int(ctx.p["frames"])
@@ -417,15 +450,30 @@ def timing_stage() -> Stage:
             onnx = (ctx.root / ctx.out["exports"][k]) if job["net"] == "tiled_106" else (fc.REPO / job["onnx"])
             log = folder / "tool.log"
             prefix = folder / "timing"
+            base_cmd = [TOOL, "--onnx", onnx, "--features", ctx.root / ctx.out["reference"][k]["feats"],
+                        "--poses", ctx.root / ctx.out["reference"][k]["poses"], "--rows", str(job["rows"]),
+                        "--in-dim", str(job["in_dim"]), "--out-dim", str(job["out_dim"] or ref.shape[1] // job["rows"]),
+                        "--path-frames", str(frames), "--order-seed", str(CFG["order_seed"]), "--decode", decode] + tree_args
+            if job["net"] not in threads_by_net:
+                # The tool's ONNX Runtime thread count, picked by measurement on the network's first job (every-frame arm
+                # only, a short run); the same count then serves every arm of every job of the network (A/A included).
+                measured: Dict[int, float] = {}
+                for th in CFG["thread_candidates"]:
+                    pick_prefix = folder / f"threads{int(th)}"
+                    fc.run(base_cmd + ["--threads", str(int(th)), "--warmup", str(int(CFG["warmup"])),
+                                       "--repeats", str(int(CFG["thread_pick_repeats"])), "--inner", "1",
+                                       "--out", str(pick_prefix), "--arm", f"{EVERY}=every"],
+                           log=folder / f"threads{int(th)}.log")
+                    measured[int(th)] = _phase_infer_sum(Path(f"{pick_prefix}_phases.csv"), EVERY)
+                threads_by_net[job["net"]] = Q.pick_threads(measured)
+                thread_log[job["net"]] = {str(t): v for t, v in measured.items()}
+                print(f"  {job['net']}: tool threads {threads_by_net[job['net']]} (every-frame inference ns: {measured})")
             specs = {EVERY: "every", EVERY_B: "every", ONION: f"anchors:{ctx.root / ctx.out['envelopes'][k]['env']}",
                      "anchors_iso": f"anchors:{ctx.root / ctx.out['envelopes'][k]['env_iso']}",
                      BUCKET: f"nearest:{ctx.root / ctx.out['envelopes'][k]['env']}", FIXED: f"fixed:{FIXED_K}"}
-            cmd = [TOOL, "--onnx", onnx, "--features", ctx.root / ctx.out["reference"][k]["feats"],
-                   "--poses", ctx.root / ctx.out["reference"][k]["poses"], "--rows", str(job["rows"]),
-                   "--in-dim", str(job["in_dim"]), "--out-dim", str(job["out_dim"] or ref.shape[1] // job["rows"]),
-                   "--path-frames", str(frames), "--warmup", str(int(ctx.p.get("warmup", CFG["warmup"]))),
-                   "--repeats", str(repeats), "--inner", str(inner), "--order-seed", str(CFG["order_seed"]),
-                   "--decode", decode, "--out", str(prefix)] + tree_args
+            cmd = base_cmd + ["--threads", str(threads_by_net[job["net"]]),
+                              "--warmup", str(int(ctx.p.get("warmup", CFG["warmup"]))), "--repeats", str(repeats),
+                              "--inner", str(inner), "--out", str(prefix)]
             for name, spec in specs.items():
                 cmd += ["--arm", f"{name}={spec}"]
             fc.run(cmd, log=log)
@@ -497,15 +545,21 @@ def timing_stage() -> Stage:
                             served = anc["answers"][anchors_of[i]]
                             match = int(Q.mismatch_share(served[None, :], ref[i][None, :])[0] <= tol)
                     rows_out.append({"network": job["net"], "mesh": job["mesh"], "seed": job["seed"],
-                                     "path": int(r["path"]), "frame": int(r["frame"]), "arm": name, "ns": ns, "match": match})
+                                     "path": int(r["path"]), "frame": int(r["frame"]), "arm": name, "ns": ns, "match": match,
+                                     "check_ns": float(r["check_ns"]), "infer_ns": float(r["infer_ns"]),
+                                     "recompute": int(r["recompute"])})
             print(f"  {k}: {n} frames, {len(specs)} arms, checks OK")
         frames_path = ctx.stage_dir / "frames.csv"
         with frames_path.open("w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
             w.writerow(FRAME_HEADER)
             for r in rows_out:
-                w.writerow([r["network"], r["mesh"], r["seed"], r["path"], r["frame"], r["arm"], f"{r['ns']:.17g}", r["match"]])
-        return {"frames": _rel(ctx, frames_path), "phases": phases}
+                w.writerow([r["network"], r["mesh"], r["seed"], r["path"], r["frame"], r["arm"], f"{r['ns']:.17g}", r["match"],
+                            f"{r['check_ns']:.17g}", f"{r['infer_ns']:.17g}", r["recompute"]])
+        pick = ctx.stage_dir / "thread_pick.json"
+        pick.write_text(json.dumps({"picked": threads_by_net, "every_infer_ns_sum": thread_log}, indent=2), encoding="utf-8")
+        return {"frames": _rel(ctx, frames_path), "phases": phases, "tool_threads": threads_by_net,
+                "thread_pick": _rel(ctx, pick)}
     return Stage("timing", guarded(fn), "the tool per job (every, every_b, anchors, anchors_iso, nearest, fixed8) with the checks")
 
 
@@ -518,7 +572,8 @@ def _read_frames(path: Path) -> List[Dict[str, Any]]:
             raise fc.StepFailed(f"{path.name} lacks the columns {missing}")
         for r in reader:
             rows.append({"network": r["network"], "mesh": r["mesh"], "seed": int(r["seed"]), "path": int(r["path"]),
-                         "arm": r["arm"], "ns": float(r["ns"]), "match": int(r["match"])})
+                         "arm": r["arm"], "ns": float(r["ns"]), "match": int(r["match"]), "check_ns": float(r["check_ns"]),
+                         "infer_ns": float(r["infer_ns"]), "recompute": int(r["recompute"])})
     return rows
 
 
@@ -552,7 +607,8 @@ def score_stage() -> Stage:
                 unearned[net] = "; ".join(reasons)
             onion_rows = [r for r in net_rows if r["arm"] == ONION]
             breakdown[net] = {"fidelity_share": row["fidelity_share"],
-                              "mean_match": float(np.mean([r["match"] for r in onion_rows])) if onion_rows else None}
+                              "mean_match": float(np.mean([r["match"] for r in onion_rows])) if onion_rows else None,
+                              "cost": {arm: Q.cost_breakdown(net_rows, arm, every=EVERY) for arm in COST_ARMS}}
         scores = {"units": units, "aa": aa, "unearned": unearned, "breakdown": breakdown}
         path = ctx.stage_dir / "scores.json"
         path.write_text(json.dumps(scores, indent=2), encoding="utf-8")
@@ -604,6 +660,16 @@ def summary_stage() -> Stage:
                          f"{'ok' if u['ci_upper_vs_every'] < 0.5 else 'FAIL'} | "
                          f"{'ok' if u['fidelity_share'] >= Q.FIDELITY_MIN else 'FAIL'} | "
                          f"{'ok' if aa[net]['ok'] else 'FAIL'} | {', '.join(g_status)} |")
+        lines += ["", "## Lookup + miss inference per frame (reported beside the gate)", "",
+                  f"Tool ONNX Runtime threads (measured pick): {ctx.out.get('tool_threads', {})}; untimed stages: "
+                  f"{BUILD_THREADS} threads, batched.", "",
+                  "| network | arm | lookup ns / frame | miss inference ns / frame | total ns / frame | every-frame ns | "
+                  "total / every | hit share | miss share (network ran) |", "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
+        for net, b in ctx.out.get("breakdown", {}).items():
+            for arm, c in b.get("cost", {}).items():
+                lines.append(f"| {net} | {arm} | {c['lookup_ns_per_frame']:.1f} | {c['miss_inference_ns_per_frame']:.1f} | "
+                             f"{c['total_ns_per_frame']:.1f} | {c['every_ns_per_frame']:.1f} | {f(c['ratio_vs_every'])} | "
+                             f"{f(c['hit_share'])} | {f(c['miss_share'])} |")
         lines += ["", "## Reported, never gated", ""]
         for net, b in ctx.out.get("breakdown", {}).items():
             lines.append(f"- {net}: mean match of the anchors arm {f(b['mean_match'])}, lowest mesh x seed fidelity {f(b['fidelity_share'])}.")

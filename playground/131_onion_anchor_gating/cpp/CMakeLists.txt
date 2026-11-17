@@ -38,7 +38,9 @@ add_executable(nosp_x131_onion_anchor
     src/nosp_x131_onion_anchor.cpp
     "${ENGINE_CONFORMAL_SRC}")
 
-target_compile_options(nosp_x131_onion_anchor PRIVATE /EHsc /O2 /Ob2 /DNDEBUG /W4 /permissive- /external:W0)
+# /fp:precise and no /arch:AVX2: no fused multiply-add is emitted, so the per-frame lookup's products and sums round exactly
+# as the Python replay's (scripts/onion_anchor_core.py locate_fast / serves_fast), and the recompute flags compare equal.
+target_compile_options(nosp_x131_onion_anchor PRIVATE /EHsc /O2 /Ob2 /DNDEBUG /W4 /permissive- /external:W0 /fp:precise)
 
 target_include_directories(nosp_x131_onion_anchor PRIVATE "${NOSP_ROOT}/include")
 target_include_directories(nosp_x131_onion_anchor SYSTEM PRIVATE "${NOSP_ROOT}/external/onnxruntime/include")

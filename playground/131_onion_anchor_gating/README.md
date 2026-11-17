@@ -40,8 +40,24 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 **Status:** CODED and revised 2026-11-15 (fix round), not built, not run. The gate is PROPOSED [ambigious] [need revision]; the owner confirms it before any run.
 **Plan:** `.ignore/implementation/plan_onion_anchor_gating.md` (sections 1 to 4).
 **Parent:** idea 32 (`playground/32_onion_knn_prototype_solver/`), the onion family. Sibling of ideas 127 and 132.
-**Hosts:** ideas 56 (bunny, seeds 1337, 7, 42), 100 (9 meshes, seeds 1337, 2024, 7) and 106 (9 meshes, seeds 1337, 2024, 7).
-Only the hosts' files are read (by path); their code is called, never edited.
+**Hosts:** ideas 56 (bunny, seeds 1337, 7, 42), 100 (9 meshes, seeds 1337, 2024, 7; the network of idea 136's run, see
+below) and 106 (9 meshes, seeds 1337, 2024, 7). Only the hosts' files are read (by path); their code is called, never edited.
+
+**Rework 2026-11-16 (owner request: performance-grade implementation; coded, not built, not run).**
+- Idea 100's network is read from idea 136's full run (`playground/_output/136_occlusion_node_pruning_cap_usable/full`, idea
+  100's layout): the ONNX file and tau each seed recorded (T100k_1 seed 1337 kept train seed 1340, recorded as `train_seed`).
+  The gate's seed labels stay; held-out paths keep that seed (they are not a training split).
+- The per-frame lookup is cheap and exact: build-time constants in the envelope file (`X131ENV2`: squared shell cuts, unit
+  anchor views, squared radii, cos(beta), sector edges), so a frame does no log, division, acos or atan2 (one sqrt). The
+  Python replay runs the same operations (tested equal to the original rule); `--self-check` checks both and prints their cost.
+- The tool times locate, locate + test, feature copy, run and decode apart, counts hits, misses and no-anchor frames, and
+  runs `--threads` ONNX Runtime threads, picked per network by measurement over 1, 4, 8 (`thread_pick.json`).
+- The untimed stages (anchors, envelopes, reference, guard) use 8 recorded threads and batched calls (blocks of anchors per
+  call, outputs streamed in bounded blocks, the tree decode vectorised).
+- The summary reports "lookup + miss inference per frame" against the every-frame inference, with the hit and miss shares,
+  beside the gate. The gate is unchanged; owner proposals are in the plan.
+- Fix: the tree answer is now idea 100's drawn mask (`kept or not removable`); it was `kept and not removable`, which compared
+  only groups that are never removed.
 
 ## Idea
 
@@ -88,7 +104,7 @@ marked unearned (verdict kept). INCOMPLETE only when the answers vary and the la
 - `scripts/onion_host_answers.py`: host loading by path, the three feature functions, decode, the 106 ONNX export.
 - `scripts/run_flow.py`: the pipeline declaration.
 - `cpp/src/nosp_x131_onion_anchor.cpp`, `cpp/CMakeLists.txt`, `cpp/build_tool.bat`: the replay tool (CPU, one ORT session,
-  one thread; output `build-variants/x131/bin/nosp_x131_onion_anchor.exe`).
+  `--threads` measured; output `build-variants/x131/bin/nosp_x131_onion_anchor.exe`).
 - `configs/onion_anchor.json`: parameters. Host pins are empty strings until the main session fills them; idea scripts are
   not pinned.
 - `tests/test_onion_anchor.py`: pure tests (no tool, no GPU, no ONNX, no training).

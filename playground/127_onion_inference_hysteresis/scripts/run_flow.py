@@ -24,6 +24,12 @@ Idea 106 has no ONNX: its torch state dict is exported here (scripts/onion_expor
 
   run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list] [--describe-gate]
 
+2026-11-16 (owner request, performance rework): idea 100's network is read from idea 136's run (idea 100's layout; the ONNX
+file each seed recorded, e.g. T100k_1 seed 1337 kept train seed 1340); the per-frame check is O(1) on constants the last
+recompute cached (the network runs only on a miss); the tool times check, feature copy, run, decode and idea 100's walk apart,
+with a measured ONNX Runtime thread count and the reason of every recompute; the reference runs batched with build_threads
+threads; the summary reports "lookup + miss inference (+ walk) per frame" and the fallback shares beside the gate.
+
 Reference contract: ctx.out["ref_files"] maps "<net>|<mesh>|<seed>|<kind>|<speed>" to an npz with `answers` (paths, frames, K)
 uint8. ctx.out["feat_files"] maps the held-out gate-speed key to the raw poses (.poses.f64) and features (.feats.f32) of the tool.
 """
@@ -58,6 +64,7 @@ GATE_SPEC = Q.GATE_SPEC
 TOOL = fc.REPO / CFG["tool"]
 GATE_SPEED = CFG["paths"]["gate_speed"]
 TRAIN_OFFSET = int(CFG["paths"]["train_seed_offset"])
+BUILD_THREADS = int(CFG["timing"]["build_threads"])   # untimed reference sessions (recorded in the stage outputs)
 
 
 def _rel(ctx: Context, path: Any) -> str:
@@ -84,6 +91,23 @@ def _dig(obj: Any, dotted: str) -> Any:
 def _state_rel(net: str, mode: str) -> str:
     c = NETS[net]
     return c["state"] if mode == "full" or "state_quick" not in c else c["state_quick"]
+
+
+def _mode_key(c: Dict[str, Any], key: str, mode: str) -> str:
+    """c[key], or c[key + '_quick'] in quick mode when the network has one."""
+    return c[f"{key}_quick"] if mode == "quick" and f"{key}_quick" in c else c[key]
+
+
+def _node_model(c: Dict[str, Any], state: Any, m: str, seed: Any, mode: str) -> Path:
+    """Idea 136's network of one mesh and seed: the ONNX file the seed recorded (relative to its run root); the model
+    pattern is the fallback for a state without the key."""
+    try:
+        rel = _dig(state, _subst(c["onnx_key"], m, seed))
+    except (KeyError, TypeError):
+        rel = ""
+    if rel:
+        return fc.REPO / f"{_mode_key(c, 'run_root', mode)}/{rel}"
+    return fc.REPO / _subst(_mode_key(c, "model", mode), m, seed)
 
 
 def _net_pins(ctx: Context) -> Dict[str, str]:
@@ -270,8 +294,9 @@ def reference_stage() -> Stage:
                         model = fc.REPO / _subst(c["model"], m, seed)
                         ctx_mesh = {"stats_path": fc.REPO / c["stats"]}
                     elif net == "node_100":
-                        model = fc.REPO / _subst(c["model"], m, seed)
-                        tree, removable = R.tree_from_npz(fc.REPO / _subst(c["tree"], m, seed))
+                        model = _node_model(c, state, m, seed, ctx.mode)
+                        tree_npz = fc.REPO / _subst(_mode_key(c, "tree", ctx.mode), m, seed)
+                        tree, removable = R.tree_from_npz(tree_npz)
                         ctx_mesh = {"rig_centre": rig["rig_centre"], "unit_radius": rig["unit_radius"],
                                     "tau": float(_dig(state, _subst(c["tau_path"], m, seed))), "tree": tree,
                                     "removable": removable}
@@ -299,9 +324,17 @@ def reference_stage() -> Stage:
                         onnx_path = out_dir / net / m / f"net_seed{seed}.onnx"
                         info = export_tile_net(torch, ort, pt, onnx_path, hidden, sample, outputs=int(c["lights"]),
                                                inputs=int(c["input_dim"]))
+                        batch_path = out_dir / net / m / f"net_seed{seed}_batch.onnx"
+                        export_tile_net(torch, ort, pt, batch_path, hidden, sample, outputs=int(c["lights"]),
+                                        inputs=int(c["input_dim"]), dynamic_rows=True)
                         model = onnx_path
-                        print(f"  exported {m} seed {seed}: max diff {info['max_abs_diff']:.2e}")
-                    session = ort.InferenceSession(str(model), providers=["CPUExecutionProvider"])
+                        print(f"  exported {m} seed {seed}: max diff {info['max_abs_diff']:.2e} (fixed for the tool, "
+                              f"dynamic rows for the batched reference)")
+                    else:
+                        batch_path = model
+                    # The untimed reference: batched, BUILD_THREADS threads (recorded); the tool reads `model` (fixed shape).
+                    session = R.build_session(ort, batch_path, BUILD_THREADS)
+                    tool_session = session if batch_path == model else R.build_session(ort, model, 1)
                     out_dim = int(c.get("output_dim", 0)) or (int(c["lights"]) if net == "tiles_106" else
                                                               int(len(ctx_mesh["tree"].left)))
                     for kind, speed in kind_speed:
@@ -315,15 +348,22 @@ def reference_stage() -> Stage:
                         if kind == "held" and speed == GATE_SPEED:
                             bins = R.write_binaries(out_dir / net / m / f"tool_{seed}", poses, feats)
                             decode = "argmax" if net == "classifier_56" else f"threshold:{float(ctx_mesh['tau'])!r}"
+                            tree_bin = ""
+                            if net == "node_100":
+                                # idea 100's tree for the tool's walk (timed apart; its answer is the reference's)
+                                tb = out_dir / net / m / f"tree_{seed}.bin"
+                                tb.write_bytes(Q.pack_tree(ctx_mesh["tree"].left, ctx_mesh["tree"].right,
+                                                           ctx_mesh["tree"].group, ctx_mesh["removable"]))
+                                tree_bin = _rel(ctx, tb)
                             feat_files[key] = {
                                 "poses": _rel(ctx, bins["poses"]), "features": _rel(ctx, bins["features"]),
-                                "model": str(model), "input": session.get_inputs()[0].name,
-                                "output": session.get_outputs()[0].name, "rows": int(feats.shape[2]),
+                                "model": str(model), "input": tool_session.get_inputs()[0].name,
+                                "output": tool_session.get_outputs()[0].name, "rows": int(feats.shape[2]),
                                 "in_dim": int(feats.shape[3]), "out_dim": out_dim, "decode": decode,
-                                "tolerance": float(c["tolerance"]),
+                                "tolerance": float(c["tolerance"]), "tree": tree_bin,
                             }
                         print(f"  {net} {m} seed {seed} {kind} {speed}: K={answers.shape[-1]}")
-        return {"ref_files": ref_files, "feat_files": feat_files}
+        return {"ref_files": ref_files, "feat_files": feat_files, "build_threads": BUILD_THREADS}
     return Stage("reference", guarded(fn), "per network, mesh, seed and path: the host's every-frame answers (the reference)")
 
 
@@ -406,6 +446,8 @@ def timing_stage() -> Stage:
         drift_k = int(CFG["drift"]["k_frames"])
         rows_all: List[Dict[str, Any]] = []
         phases_all: List[Dict[str, Any]] = []
+        threads_by_net: Dict[str, int] = {}
+        thread_log: Dict[str, Dict[str, float]] = {}
         for net in ctx.p["networks"]:
             tol = float(NETS[net]["tolerance"])
             for m in ctx.out["net_meshes"][net]:
@@ -416,16 +458,37 @@ def timing_stage() -> Stage:
                     hyst_txt = (ctx.root / ctx.out["envelope_txt"][_key(net, m, seed, "hyst")]).as_posix()
                     iso_txt = (ctx.root / ctx.out["envelope_txt"][_key(net, m, seed, "iso")]).as_posix()
                     fixed_k = int(ctx.out["fixed_k"][k])
-                    args = [TOOL, "--onnx", fe["model"], "--input-name", fe["input"], "--output-name", fe["output"],
+                    base = [TOOL, "--onnx", fe["model"], "--input-name", fe["input"], "--output-name", fe["output"],
                             "--poses", ctx.root / fe["poses"], "--features", ctx.root / fe["features"],
                             "--paths", int(ctx.p["paths_per_mesh"]), "--frames", int(ctx.p["frames"]),
                             "--rows", fe["rows"], "--in-dim", fe["in_dim"], "--out-dim", fe["out_dim"],
-                            "--decode", fe["decode"],
+                            "--decode", fe["decode"], "--order-seed", int(t["order_seed"]), "--note", str(t["note"])]
+                    if fe.get("tree"):
+                        base += ["--tree", ctx.root / fe["tree"]]
+                    if net not in threads_by_net:
+                        # The tool's ONNX Runtime thread count, picked by measurement on the network's first mesh and seed
+                        # (every-frame arm only, a short run); it then serves every arm of every mesh and seed (A/A too).
+                        measured: Dict[int, float] = {}
+                        for th in t["thread_candidates"]:
+                            pick = stem.parent / f"{stem.name}_threads{int(th)}"
+                            fc.run([str(a) for a in base + ["--threads", int(th), "--warmup", int(t["warmup"]),
+                                                            "--repeats", int(t["thread_pick_repeats"]), "--inner", 1,
+                                                            "--arm", "every_frame=every", "--out", pick]],
+                                   log=pick.with_suffix(".log"))
+                            ph = [r for r in _read_tool_csv(pick.parent / (pick.name + "_phases.csv"))
+                                  if r["arm"] == "every_frame"]
+                            if not ph:
+                                raise fc.StepFailed(f"{k}: thread pick {th} wrote no every_frame phase row")
+                            measured[int(th)] = float(ph[0]["run_ns"]) + float(ph[0]["decode_ns"])
+                        threads_by_net[net] = Q.pick_threads(measured)
+                        thread_log[net] = {str(a): b for a, b in measured.items()}
+                        print(f"  {net}: tool threads {threads_by_net[net]} (every-frame run + decode ns: {measured})")
+                    args = base + ["--threads", threads_by_net[net],
                             "--arm", "every_frame=every", "--arm", "every_frame_b=every_b",
                             "--arm", f"hysteresis=envelope:{hyst_txt}", "--arm", f"hysteresis_iso=envelope:{iso_txt}",
                             "--arm", f"fixed_interval=fixed:{fixed_k}", "--arm", f"drift_budget=drift:{hyst_txt}:{drift_k}",
                             "--warmup", int(t["warmup"]), "--repeats", int(t["repeats"]), "--inner", int(t["inner"]),
-                            "--order-seed", int(t["order_seed"]), "--note", str(t["note"]), "--out", stem]
+                            "--out", stem]
                     fc.run([str(a) for a in args], log=stem.with_suffix(".log"))
                     frames = _read_tool_csv(stem.parent / (stem.name + "_frames.csv"))
                     phases = _read_tool_csv(stem.parent / (stem.name + "_phases.csv"))
@@ -436,14 +499,18 @@ def timing_stage() -> Stage:
                     env_i = _envelope(ctx, net, m, seed, "iso")
                     poses = _paths_npz(ctx, net, m, seed, "held", GATE_SPEED)
                     answers = _ref_npz(ctx, net, m, seed, "held", GATE_SPEED)
+                    every_reason = np.full(poses.shape[1], Q.REASON_EVERY, np.int64)
                     expected = {
-                        Q.ARM_EVERY: lambda p: (np.ones(poses.shape[1], bool), np.arange(poses.shape[1])),
-                        Q.ARM_EVERY_B: lambda p: (np.ones(poses.shape[1], bool), np.arange(poses.shape[1])),
-                        Q.ARM_HYST: lambda p: Q.replay(p, env_h),
-                        Q.ARM_ISO: lambda p: Q.replay(p, env_i),
-                        Q.ARM_FIXED: lambda p: Q.replay(p, fixed_k=fixed_k),
-                        Q.ARM_DRIFT: lambda p: Q.replay(p, env_h, drift_k=drift_k),
+                        Q.ARM_EVERY: lambda p: (np.ones(poses.shape[1], bool), np.arange(poses.shape[1]), every_reason),
+                        Q.ARM_EVERY_B: lambda p: (np.ones(poses.shape[1], bool), np.arange(poses.shape[1]), every_reason),
+                        Q.ARM_HYST: lambda p: Q.replay_reasons(p, env_h),
+                        Q.ARM_ISO: lambda p: Q.replay_reasons(p, env_i),
+                        Q.ARM_FIXED: lambda p: Q.replay_reasons(p, fixed_k=fixed_k),
+                        Q.ARM_DRIFT: lambda p: Q.replay_reasons(p, env_h, drift_k=drift_k),
                     }
+                    # The tool's served answer hash per frame against the reference answer the frame served (its anchor's):
+                    # a check of the native decode (and walk), counted and reported, not a gate.
+                    ref_hash = np.stack([Q.fnv1a64_rows(answers[p]) for p in range(poses.shape[0])])
                     by_arm: Dict[str, Dict[tuple, Dict[str, str]]] = defaultdict(dict)
                     for r in frames:
                         by_arm[r["arm"]][(int(r["path"]), int(r["frame"]))] = r
@@ -452,19 +519,25 @@ def timing_stage() -> Stage:
                         if cells is None or len(cells) != poses.shape[0] * poses.shape[1]:
                             raise fc.StepFailed(f"{k}: the tool's frames for arm {arm} are incomplete")
                         for p in range(poses.shape[0]):
-                            rec_want, anc_want = fn_expected(poses[p])
+                            rec_want, anc_want, why_want = fn_expected(poses[p])
                             anc_got = np.array([int(cells[(p, f)]["anchor"]) for f in range(poses.shape[1])])
                             rec_got = np.array([int(cells[(p, f)]["recompute"]) for f in range(poses.shape[1])], bool)
+                            why_got = np.array([int(cells[(p, f)]["reason"]) for f in range(poses.shape[1])], np.int64)
                             if not (np.array_equal(rec_got, rec_want) and np.array_equal(anc_got, anc_want)):
                                 raise fc.StepFailed(f"{k} {arm} path {p}: the tool's recompute flags differ from the replay")
+                            if not np.array_equal(why_got, why_want):
+                                raise fc.StepFailed(f"{k} {arm} path {p}: the tool's recompute reasons differ from the replay")
                             ok, mism = Q.frame_fidelity(answers[p], anc_got, tol)
                             for f in range(poses.shape[1]):
                                 r = cells[(p, f)]
+                                hash_ok = int(int(r["out_hash"], 16) == int(ref_hash[p, anc_got[f]]))
                                 rows_all.append({"network": net, "mesh": m, "seed": seed, "speed": GATE_SPEED, "path": p,
                                                  "frame": f, "arm": arm, "recompute": int(rec_got[f]),
                                                  "anchor": int(anc_got[f]), "check_ns": float(r["check_ns"]),
                                                  "infer_ns": float(r["infer_ns"]), "frame_ok": int(ok[f]),
-                                                 "mismatch": float(mism[f])})
+                                                 "mismatch": float(mism[f]), "feat_ns": float(r["feat_ns"]),
+                                                 "walk_ns": float(r["walk_ns"]), "reason": int(why_got[f]),
+                                                 "hash_ok": hash_ok})
                     print(f"  timed {k}: {len(frames)} frame rows")
         frames_csv = Q.write_frames(out_dir / "frames.csv", rows_all)
         phase_path = out_dir / "phases.csv"
@@ -473,7 +546,11 @@ def timing_stage() -> Stage:
                 w = csv.DictWriter(fh, fieldnames=list(phases_all[0].keys()))
                 w.writeheader()
                 w.writerows(phases_all)
-        return {"frames_csv": _rel(ctx, frames_csv), "phases_csv": _rel(ctx, phase_path)}
+        pick_path = out_dir / "thread_pick.json"
+        pick_path.write_text(json.dumps({"picked": threads_by_net, "every_run_decode_ns_sum": thread_log}, indent=1),
+                             encoding="utf-8")
+        return {"frames_csv": _rel(ctx, frames_csv), "phases_csv": _rel(ctx, phase_path), "tool_threads": threads_by_net,
+                "thread_pick": _rel(ctx, pick_path)}
     return Stage("timing", guarded(fn), "per network, mesh and seed at the gate speed: the C++ tool's arms, checked against the replay")
 
 
@@ -524,7 +601,13 @@ def score_stage() -> Stage:
                                 fixed_time_ratio=fixed_point, fixed_fidelity_frac=min(fid_f), aa_ok=aa["ok"],
                                 guard_status=guard, skip_rate_mean=1.0 - float(np.mean(rec_h)),
                                 stale_streak_max=int(streak), meshes=len(meshes), seeds=len(seeds))
-            row.update({"time_ci_lower": lo, "aa": aa, "paths": len(paths)})
+            # Reported beside the gate (never gated): lookup + miss inference (+ walk) per frame, the fallback shares
+            # (why each frame recomputed) and the native hash check.
+            cost = {arm: Q.cost_breakdown(rnet, arm) for arm in Q.REUSE_ARMS}
+            fallback = {arm: Q.reason_shares([int(r["reason"]) for r in rnet if r["arm"] == arm]) for arm in Q.REUSE_ARMS}
+            hash_share = float(np.mean([int(r["hash_ok"]) for r in rnet]))
+            row.update({"time_ci_lower": lo, "aa": aa, "paths": len(paths), "cost": cost, "fallback_shares": fallback,
+                        "hash_match_share": hash_share})
             out_rows.append(row)
         report = ctx.stage_dir / "scores.json"
         report.write_text(json.dumps(out_rows, indent=1), encoding="utf-8")
@@ -549,6 +632,23 @@ def summary_stage() -> Stage:
             lines.append(f"| {r['unit']} | {r['time_ratio_median']:.3f} | {r['time_ci_upper']:.3f} | "
                          f"{r['fidelity_frac']:.4f} | {r['skip_rate_mean']:.3f} | {r['stale_streak_max']} | "
                          f"{r['fixed_time_ratio']:.3f} | {'yes' if r['unearned'] else 'no'} |")
+        lines += ["", "## Lookup + miss inference per frame (reported beside the gate, never gated)", "",
+                  f"Tool ONNX Runtime threads (measured pick): {ctx.out.get('tool_threads', {})}; reference: "
+                  f"{BUILD_THREADS} threads, batched. The gated number is lookup + miss inference (run + decode); the walk "
+                  "of idea 100 and the feature copy are timed apart and added in the last ratio.", "",
+                  "| network | arm | lookup ns / frame | miss inference ns / frame | walk ns / frame | gated ns / frame | "
+                  "every-frame ns | gated ratio | with walk + copy ratio | reuse share | native hash match |",
+                  "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        for r in rows:
+            for arm, c in r.get("cost", {}).items():
+                lines.append(f"| {r['unit']} | {arm} | {c['lookup_ns_per_frame']:.1f} | {c['miss_inference_ns_per_frame']:.1f} | "
+                             f"{c['miss_walk_ns_per_frame']:.1f} | {c['gated_ns_per_frame']:.1f} | "
+                             f"{c['every_gated_ns_per_frame']:.1f} | {c['gated_ratio']:.4f} | {c['with_walk_ratio']:.4f} | "
+                             f"{c['reuse_share']:.3f} | {r.get('hash_match_share', float('nan')):.4f} |")
+        lines += ["", "Fallback shares (why each frame ran the network; reuse = the cached answer was served):", ""]
+        for r in rows:
+            for arm, sh in r.get("fallback_shares", {}).items():
+                lines.append(f"- {r['unit']} {arm}: " + ", ".join(f"{name} {v:.3f}" for name, v in sh.items() if v > 0))
         lines += ["", f"Verdict: {result.verdict} ({result.passed}/{result.total}). {result.detail}", "",
                   "## Failure breakdown", ""]
         lines += [f"- {u} fails the gate" for u in result.failing_units] or ["- none"]
@@ -557,7 +657,7 @@ def summary_stage() -> Stage:
         lines += ["", "## What this does not say", "",
                   "- The reference is the network's own every-frame answer, not the true optimum.",
                   "- Synthetic orbit paths; abrupt real camera motion lowers the skip rate.",
-                  "- The tree walk of idea 100 is outside both timed arms (its answer is still the reference).",
+                  "- The tree walk of idea 100 is outside the gated number; it is timed apart and reported above.",
                   "- The frame-time effect depends on the downstream work after a recompute: reported only.",
                   "- The gate is PROPOSED and [ambigious] [need revision]; the owner confirms it before any run.", ""]
         report = ctx.stage_dir / "gate_summary.md"

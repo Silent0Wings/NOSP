@@ -122,6 +122,26 @@ class TestConfigAndPins(unittest.TestCase):
         self.assertEqual(CFG["bins"], 16)
         self.assertEqual(CFG["shell_factors"], [0.4, 0.6, 1.0, 2.0, 4.0, 8.0])
 
+    def test_occlusion_network_is_idea_136s(self):
+        nc = CFG["networks"]["occlusion_100"]
+        self.assertEqual(nc["idea"], "136_occlusion_node_pruning_cap_usable")
+        for block in (nc, nc["quick"]):
+            self.assertIn("136_occlusion_node_pruning_cap_usable", block["state"])
+            self.assertIn("136_occlusion_node_pruning_cap_usable", block["tree_pattern"])
+            self.assertTrue(block["state"].startswith(block["run_root"]))
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertIn('trained.get("onnx")', text)
+        self.assertIn('job["train_seed"]', text)
+
+    def test_build_threads_and_thread_candidates(self):
+        self.assertEqual(CFG["build_threads"], 8)
+        self.assertEqual(CFG["thread_candidates"], [1, 4, 8])
+        self.assertGreaterEqual(CFG["probe_batch_poses"], 10240)
+
+    def test_rework_is_logged(self):
+        self.assertIn("2026-11-16", (IDEA / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("2026-11-16", PLAN.read_text(encoding="utf-8"))
+
     def test_seeds_are_per_network(self):
         self.assertEqual(CFG["networks"]["classifier_56"]["seeds"], [1337, 7, 42])
         self.assertEqual(CFG["networks"]["classifier_56"]["meshes"], ["bunny"])
@@ -286,14 +306,43 @@ class TestAnswers(unittest.TestCase):
         out = np.array([[0.5, 0.49, 0.9]], np.float32)
         np.testing.assert_array_equal(Q.decode_answers("threshold", out, tau=0.5), [[1, 0, 1]])
 
-    def test_tree_walk_drops_subtrees_and_removable_groups(self):
-        # node 0 root -> left 1 (leaf, group 0), right 2 (leaf, group 1); group 1 is removable
+    def test_tree_walk_gives_the_drawn_mask(self):
+        # node 0 root -> left 1 (leaf, group 0, removable), right 2 (leaf, group 1, not removable). The answer is the drawn
+        # mask of idea 100's draw: a group is drawn when the walk keeps it or it is not removable (fixed 2026-11-16).
         tree = {"left": np.array([1, -1, -1]), "right": np.array([2, -1, -1]), "group": np.array([-1, 0, 1]),
-                "removable": np.array([False, True])}
-        out = np.array([[0.9, 0.9, 0.9]], np.float32)
-        np.testing.assert_array_equal(Q.decode_answers("tree", out, tau=0.5, tree=tree), [[1, 0]])
-        out_low = np.array([[0.9, 0.1, 0.9]], np.float32)            # left subtree dropped
-        np.testing.assert_array_equal(Q.decode_answers("tree", out_low, tau=0.5, tree=tree), [[0, 0]])
+                "removable": np.array([True, False])}
+        out = np.array([[0.9, 0.9, 0.1]], np.float32)
+        np.testing.assert_array_equal(Q.decode_answers("tree", out, tau=0.5, tree=tree), [[1, 1]])
+        out_low = np.array([[0.9, 0.1, 0.1]], np.float32)            # the removable leaf is dropped
+        np.testing.assert_array_equal(Q.decode_answers("tree", out_low, tau=0.5, tree=tree), [[0, 1]])
+        out_root = np.array([[0.1, 0.9, 0.9]], np.float32)           # the root drops everything removable
+        np.testing.assert_array_equal(Q.decode_answers("tree", out_root, tau=0.5, tree=tree), [[0, 1]])
+
+    def test_batched_tree_decode_equals_the_stack_walk(self):
+        rng = np.random.default_rng(5)
+        for trial in range(5):
+            # a random breadth-first binary tree: each inner node gets two children with larger ids
+            left, right, group = [-1], [-1], [-1]
+            frontier, g = [0], 0
+            while frontier and len(left) < 61:
+                node = frontier.pop(0)
+                if rng.uniform() < 0.8 or node == 0:
+                    a, b = len(left), len(left) + 1
+                    left[node], right[node] = a, b
+                    left += [-1, -1]
+                    right += [-1, -1]
+                    group += [-1, -1]
+                    frontier += [a, b]
+            for n in range(len(left)):
+                if left[n] < 0:
+                    group[n] = g
+                    g += 1
+            tree = {"left": np.array(left), "right": np.array(right), "group": np.array(group),
+                    "removable": rng.uniform(size=g) < 0.7}
+            out = rng.uniform(size=(200, len(left))).astype(np.float32)
+            tau = float(np.float32(0.3 + 0.1 * trial))
+            np.testing.assert_array_equal(Q.decode_answers("tree", out, tau=tau, tree=tree),
+                                          Q.decode_tree_walk_reference(out, tau, tree))
 
     def test_fnv1a_matches_the_known_value(self):
         self.assertEqual(Q.fnv1a64(np.frombuffer(b"a", np.uint8)), 0xAF63DC4C8601EC8C)
@@ -315,11 +364,15 @@ class TestFilesForTheTool(unittest.TestCase):
         env = {"r": np.ones((a, 16)), "beta": np.ones((a, 16)), "calibrated": np.ones((a, 16), bool)}
         blob = Q.pack_envelope([0, 0, 0], 2.0, shells, dirs, apos, aview, env, list(range(a)))
         self.assertEqual(blob[:8], Q.ENVELOPE_MAGIC)
+        self.assertEqual(Q.ENVELOPE_MAGIC, b"X131ENV2")
         self.assertEqual(struct.unpack_from("<4I", blob, 8), (a, s, 32, 16))
         centre_r0 = struct.unpack_from("<4d", blob, 24)
         self.assertEqual(centre_r0, (0.0, 0.0, 0.0, 2.0))
-        expected = 8 + 16 + 32 + 8 * s + 8 * 32 * 3 + 8 * a * 3 * 2 + 8 * a * 16 * 2 + a * 16 + 8 * a
-        self.assertEqual(len(blob), expected)
+        v1 = 8 + 16 + 32 + 8 * s + 8 * 32 * 3 + 8 * a * 3 * 2 + 8 * a * 16 * 2 + a * 16 + 8 * a
+        lookup = 8 * (s - 1) + 8 * a * 3 + 8 * a * 16 * 2 + 8 * 8 * 2
+        self.assertEqual(len(blob), v1 + lookup)
+        # the first lookup constant is the squared shell cut: (1 x 2) x 2 x 2 = 8
+        self.assertEqual(struct.unpack_from("<d", blob, v1)[0], 8.0)
 
     def test_tree_file_layout(self):
         blob = Q.pack_tree([1, -1, -1], [2, -1, -1], [-1, 0, 1], [False, True])
@@ -336,6 +389,108 @@ class TestFilesForTheTool(unittest.TestCase):
         anchor, hit = Q.replay_decisions(env, poses)
         np.testing.assert_array_equal(anchor, [0, 1, 2])
         self.assertTrue(hit.all())
+
+
+def _random_env(seed, shells=(0.4, 0.6, 1.0, 2.0, 4.0, 8.0), centre=(0.3, -1.0, 2.0), r0=1.7):
+    rng = np.random.default_rng(seed)
+    lat = Q.anchor_lattice(centre, r0, shells=shells)
+    a = lat["pos"].shape[0]
+    return {"centre": np.asarray(centre, float), "r0": r0, "shells": np.asarray(shells, float), "dirs": lat["dirs"],
+            "apos": lat["pos"], "aview": lat["view"], "r": rng.uniform(0.0, 0.6, (a, 16)),
+            "beta": rng.uniform(0.0, 25.0, (a, 16)), "calibrated": rng.uniform(size=(a, 16)) < 0.8}
+
+
+def _random_poses(env, n, seed):
+    """Half near an anchor (offset up to 0.4 R0 per axis, view jittered), half anywhere between 0.2 and 12 R0."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros((n, 6))
+    for i in range(n):
+        if i % 2 == 0:
+            a = int(rng.integers(0, env["apos"].shape[0]))
+            out[i, :3] = env["apos"][a] + 0.4 * env["r0"] * rng.uniform(-1, 1, 3)
+            out[i, 3:] = env["aview"][a] + 0.2 * rng.uniform(-1, 1, 3)
+        else:
+            d = rng.normal(size=3)
+            d /= np.linalg.norm(d)
+            out[i, :3] = env["centre"] + math.exp(rng.uniform(math.log(0.2), math.log(12.0))) * env["r0"] * d
+            out[i, 3:] = rng.uniform(-1, 1, 3)
+    return out
+
+
+class TestFastLookup(unittest.TestCase):
+    """2026-11-16 (owner request): the per-frame lookup with build-time constants equals the original rule."""
+
+    def test_fast_lookup_equals_the_reference_rule(self):
+        env = _random_env(3)
+        poses = _random_poses(env, 4000, 4)
+        a_fast, h_fast = Q.replay_decisions(env, poses)
+        a_ref, h_ref = Q.replay_decisions_reference(env, poses)
+        np.testing.assert_array_equal(a_fast, a_ref)
+        np.testing.assert_array_equal(h_fast, h_ref)
+        self.assertGreater(h_fast.mean(), 0.02)          # the envelope test is exercised, not trivially false
+        self.assertLess(h_fast.mean(), 0.98)
+
+    def test_fast_lookup_on_the_three_shell_lattice(self):
+        env = _random_env(8, shells=(2.0, 4.0, 8.0))
+        poses = _random_poses(env, 1000, 9)
+        np.testing.assert_array_equal(Q.replay_decisions(env, poses)[0], Q.replay_decisions_reference(env, poses)[0])
+
+    def test_fast_azimuth_bin_equals_atan2(self):
+        edges = Q.lookup_tables([0, 0, 0], 1.0, [1.0], np.array([[0.0, 0.0, 1.0]] * 32),
+                                {"r": np.ones((32, 16)), "beta": np.ones((32, 16))})["edges"]
+        rng = np.random.default_rng(11)
+        for x, z in rng.normal(size=(5000, 2)):
+            self.assertEqual(Q.azimuth_bin_fast(float(x), float(z), edges), int(Q.azimuth_bin(np.array([x, 0.0, z]))))
+        for x, z in ((1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0), (0.0, 0.0), (-1.0, -0.0)):
+            self.assertEqual(Q.azimuth_bin_fast(x, z, edges), int(Q.azimuth_bin(np.array([x, 0.0, z]))), (x, z))
+
+    def test_anchor_itself_is_located_and_the_centre_is_not(self):
+        env = _random_env(1)
+        t = Q.lookup_tables(env["centre"], env["r0"], env["shells"], env["aview"], env)
+        for i in range(env["apos"].shape[0]):
+            self.assertEqual(Q.locate_fast(env["apos"][i], env["centre"], env["dirs"], t["cut2"]), i)
+        self.assertEqual(Q.locate_fast(env["centre"], env["centre"], env["dirs"], t["cut2"]), -1)
+
+    def test_shell_cut_is_the_log_midpoint(self):
+        t = Q.lookup_tables([0, 0, 0], 2.0, [1.0, 4.0], np.array([[0.0, 0.0, 1.0]] * 64),
+                            {"r": np.ones((64, 16)), "beta": np.ones((64, 16))})
+        self.assertEqual(t["cut2"].tolist(), [16.0])      # sqrt(1 x 4) x 2 = 4, squared
+        np.testing.assert_allclose(t["cosb"], math.cos(math.radians(1.0)))
+        np.testing.assert_allclose(t["r2"], 4.0)
+
+    def test_shells_must_increase(self):
+        with self.assertRaises(ValueError):
+            Q.lookup_tables([0, 0, 0], 1.0, [2.0, 1.0], np.ones((64, 3)), {"r": np.ones((64, 16)), "beta": np.ones((64, 16))})
+
+
+class TestThreadsAndCost(unittest.TestCase):
+    def test_pick_threads_takes_the_fastest_and_ties_keep_fewer(self):
+        self.assertEqual(Q.pick_threads({1: 300.0, 4: 120.0, 8: 150.0}), 4)
+        self.assertEqual(Q.pick_threads({1: 100.0, 8: 100.0}), 1)
+        with self.assertRaises(ValueError):
+            Q.pick_threads({1: float("nan")})
+
+    def test_cost_breakdown_counts_lookup_and_miss_inference(self):
+        rows = []
+        for f in range(10):
+            rows.append({"arm": "every", "check_ns": 0.0, "infer_ns": 1000.0, "recompute": 1})
+            miss = f < 2
+            rows.append({"arm": "anchors", "check_ns": 20.0, "infer_ns": 1000.0 if miss else 0.0, "recompute": int(miss)})
+        c = Q.cost_breakdown(rows, "anchors")
+        self.assertAlmostEqual(c["lookup_ns_per_frame"], 20.0)
+        self.assertAlmostEqual(c["miss_inference_ns_per_frame"], 200.0)
+        self.assertAlmostEqual(c["total_ns_per_frame"], 220.0)
+        self.assertAlmostEqual(c["ratio_vs_every"], 0.22)
+        self.assertAlmostEqual(c["hit_share"], 0.8)
+        self.assertAlmostEqual(c["miss_share"], 0.2)
+        self.assertAlmostEqual(c["lookup_share_of_every"], 0.02)
+
+    def test_build_blocks_bound_the_outputs(self):
+        import onion_host_answers as OH
+        self.assertEqual(OH.block_poses(1, 153), 65536)
+        self.assertEqual(OH.block_poses(1, 2927), (16 * 1024 * 1024) // 2927)
+        self.assertEqual(OH.block_poses(256, 128), 256)
+        self.assertEqual(OH.block_poses(1, 10 ** 9), 1)
 
 
 class TestPathsAndBootstrap(unittest.TestCase):
@@ -481,10 +636,22 @@ class TestFlowAndLint(unittest.TestCase):
 class TestCppTool(unittest.TestCase):
     def test_tool_reads_the_same_magics_and_rules(self):
         text = CPP.read_text(encoding="utf-8")
-        self.assertIn('"X131ENV1"', text)
+        self.assertIn('"X131ENV2"', text)
         self.assertIn('"X131TRE1"', text)
         self.assertIn("ConformalLowerBound", text)
-        self.assertIn("SetIntraOpNumThreads(1)", text)
+        self.assertIn("SetIntraOpNumThreads(threads)", text)
+        self.assertIn("ORT_ENABLE_ALL", text)
+
+    def test_tool_per_frame_path_has_no_log_acos_atan2(self):
+        text = CPP.read_text(encoding="utf-8")
+        for fn in ("LocateFast", "ServesFast", "AzimuthBinFast"):
+            start = text.index(f"inline {'int' if fn != 'ServesFast' else 'bool'} {fn}(")
+            body = text[start:text.index("\n}\n", start)]
+            for banned in ("std::log", "std::acos", "std::atan2", " / "):
+                self.assertNotIn(banned, body, f"{fn} uses {banned}")
+        self.assertIn("locate_ns,feat_ns,run_ns,decode_ns", text)
+        self.assertIn("hits,misses,no_anchor,hit_share,miss_share,threads", text)
+        self.assertIn("const double* volatile pv", text)
         self.assertIn("std::shuffle", text)
         self.assertIn("--self-check", text)
 

@@ -18,6 +18,9 @@ happen only in functions named split_* (rule 9).
     envelope_from_ray_samples         the 16-bin (r*, beta*) of one anchor, uncalibrated bins always inferred
     serves, decide, guard_verdict     the serve test, the runtime decision and the degenerate-layer guard
     decode_answers, fnv1a64           the answer decode the tool also applies (argmax, threshold, tree), and its hash
+    lookup_tables, locate_fast,       the build-time constants of the per-frame lookup and the fast lookup / test the tool
+      serves_fast, azimuth_bin_fast   runs (no log, division, acos or atan2 per frame; 2026-11-16)
+    pick_threads, cost_breakdown      the measured ONNX Runtime thread pick; the per-frame lookup + miss inference line
     split_camera_paths                held-out and calibration paths (orbit and rotation walk, pitch varying along the path)
     split_bootstrap_indices           path resamples for the joint bootstrap
     network_gate, aa_control          per network: the worst-seed pooled ratio, its CI, fidelity share, A/A
@@ -306,11 +309,12 @@ def prefetch_anchor(anchor_id: int, motion: Sequence[float], dirs: Optional[np.n
 
 # -- answers: the decode the tool applies, and its hash ----------------------------------------------------------------------
 
-def decode_answers(mode: str, out: np.ndarray, tau: Optional[float] = None, tree: Optional[Mapping[str, np.ndarray]] = None
-                   ) -> np.ndarray:
+def decode_answers(mode: str, out: np.ndarray, tau: Optional[float] = None, tree: Optional[Mapping[str, np.ndarray]] = None,
+                   levels: Optional[Mapping[str, Any]] = None) -> np.ndarray:
     """(N, W) uint8 answers from the network outputs (N, D). Modes: 'argmax' (W = 1, the class index), 'threshold:<tau>'
     (W = D, out >= tau), 'tree' (W = G groups: walk the tree from the root, a node with output < tau drops its subtree, a
-    leaf with output >= tau keeps its group; the answer is kept and not removable). The tool applies the same rule in C++."""
+    leaf with output >= tau keeps its group; the answer is the drawn mask, kept or not removable; batched level by level,
+    levels = tree_levels(tree) may be passed to reuse it). The tool applies the same rule in C++."""
     o = np.asarray(out, np.float32)
     if o.ndim != 2:
         raise ValueError("network outputs must be (N, D)")
@@ -323,25 +327,76 @@ def decode_answers(mode: str, out: np.ndarray, tau: Optional[float] = None, tree
     if mode == "tree":
         if tree is None or tau is None:
             raise ValueError("tree needs tau and the tree")
-        left, right, group = tree["left"], tree["right"], tree["group"]
-        removable = np.asarray(tree["removable"], bool)
-        g = removable.shape[0]
-        rows = np.zeros((o.shape[0], g), np.uint8)
-        t32 = np.float32(tau)
-        for i in range(o.shape[0]):
-            stack = [0]
-            while stack:
-                node = stack.pop()
-                if o[i, node] < t32:
-                    continue
-                if left[node] < 0:
-                    rows[i, int(group[node])] = 1
-                else:
-                    stack.append(int(left[node]))
-                    stack.append(int(right[node]))
-        rows &= (~removable).astype(np.uint8)[None, :]
-        return rows
+        return decode_tree_drawn(o, float(np.float32(tau)), tree, levels)
     raise ValueError(f"unknown decode mode {mode!r}")
+
+
+def tree_levels(tree: Mapping[str, np.ndarray]) -> Dict[str, Any]:
+    """The tree's nodes by depth from the root (node 0), with each node's parent, and the leaves with their groups. Nodes not
+    reachable from the root are left out (the walk never reads them). Built once per tree; the batched decode reads it."""
+    left = np.asarray(tree["left"], np.int64)
+    right = np.asarray(tree["right"], np.int64)
+    group = np.asarray(tree["group"], np.int64)
+    n = left.shape[0]
+    parent = np.full(n, -1, np.int64)
+    levels: List[np.ndarray] = [np.array([0], np.int64)]
+    seen = np.zeros(n, bool)
+    seen[0] = True
+    while True:
+        cur = levels[-1]
+        inner = cur[left[cur] >= 0]
+        if inner.size == 0:
+            break
+        kids = np.concatenate([left[inner], right[inner]])
+        par = np.concatenate([inner, inner])
+        if seen[kids].any():
+            raise ValueError("the tree file is not a tree (a node is reached twice)")
+        seen[kids] = True
+        parent[kids] = par
+        levels.append(kids)
+    reach = np.flatnonzero(seen)
+    leaves = reach[left[reach] < 0]
+    return {"levels": levels, "parent": parent, "leaves": leaves, "leaf_group": group[leaves]}
+
+
+def decode_tree_drawn(out: np.ndarray, tau: float, tree: Mapping[str, np.ndarray],
+                      levels: Optional[Mapping[str, Any]] = None) -> np.ndarray:
+    """The tree decode for many poses at once (the walk of idea 100's node_core.walk_batch, level by level): a node is alive
+    when it and every ancestor has output >= tau; a live leaf keeps its group. The answer is the DRAWN mask of idea 100's draw
+    (viewmask_rows removes a group only when it is not kept AND removable): drawn = kept | not removable, (N, G) uint8.
+    2026-11-16: the earlier answer was kept & not removable, which compared only the groups that are never removed; fixed."""
+    o = np.asarray(out, np.float32)
+    lv = tree_levels(tree) if levels is None else levels
+    removable = np.asarray(tree["removable"], bool)
+    t32 = np.float32(tau)
+    alive = np.zeros(o.shape, bool)
+    alive[:, 0] = o[:, 0] >= t32
+    for nodes in lv["levels"][1:]:
+        alive[:, nodes] = alive[:, lv["parent"][nodes]] & (o[:, nodes] >= t32)
+    kept = np.zeros((o.shape[0], removable.shape[0]), bool)
+    np.logical_or.at(kept.T, lv["leaf_group"], alive[:, lv["leaves"]].T)
+    return (kept | ~removable[None, :]).astype(np.uint8)
+
+
+def decode_tree_walk_reference(out: np.ndarray, tau: float, tree: Mapping[str, np.ndarray]) -> np.ndarray:
+    """The one-pose stack walk (the tool's DecodeInto), row by row: the reference the batched decode is tested against."""
+    o = np.asarray(out, np.float32)
+    left, right, group = tree["left"], tree["right"], tree["group"]
+    removable = np.asarray(tree["removable"], bool)
+    rows = np.zeros((o.shape[0], removable.shape[0]), np.uint8)
+    t32 = np.float32(tau)
+    for i in range(o.shape[0]):
+        stack = [0]
+        while stack:
+            node = stack.pop()
+            if o[i, node] < t32:
+                continue
+            if left[node] < 0:
+                rows[i, int(group[node])] = 1
+            else:
+                stack.append(int(left[node]))
+                stack.append(int(right[node]))
+    return rows | (~removable).astype(np.uint8)[None, :]
 
 
 def fnv1a64(row: np.ndarray) -> int:
@@ -490,7 +545,7 @@ def gate_rows_to_decision_input(rows: Sequence[Mapping[str, Any]]) -> List[Dict[
 
 # -- files the C++ tool reads, and the Python replay of its decision -----------------------------------------------------------
 
-ENVELOPE_MAGIC = b"X131ENV1"   # layout: cpp/src/nosp_x131_onion_anchor.cpp, ReadEnvelope
+ENVELOPE_MAGIC = b"X131ENV2"   # layout (v2 2026-11-16: lookup constants appended): cpp/src/nosp_x131_onion_anchor.cpp, ReadEnvelope
 TREE_MAGIC = b"X131TRE1"       # layout: cpp/src/nosp_x131_onion_anchor.cpp, ReadTree
 
 
@@ -511,14 +566,110 @@ def isotropic_envelope(env: Mapping[str, np.ndarray]) -> Dict[str, np.ndarray]:
             "calibrated": np.broadcast_to(any_cal[:, None], shape).copy()}
 
 
+def lookup_tables(centre: Sequence[float], r0: float, shells: Sequence[float], aview: np.ndarray,
+                  env: Mapping[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    """The build-time constants of the per-frame lookup (2026-11-16, owner request: the lookup must cost far less than the
+    inference it skips). Written into the envelope file, so the tool and the Python replay use the SAME numbers and the
+    per-frame path needs only +, *, one sqrt and comparisons (no log, no division, no acos, no atan2):
+      cut2[S-1]   squared world distance of the boundary between shells s and s+1 (the geometric mean of the two radii, the
+                  tie point of "nearest in log distance"): (f_s * f_{s+1}) * r0 * r0; the shells must be increasing
+      aunit[A,3]  the anchor views, unit length
+      r2[A,16]    (r* x R0)^2, compared with the squared displacement
+      cosb[A,16]  cos(beta*), compared with the cosine of the view angle (angle <= beta <=> cos >= cos beta on [0, 180])
+      edges[8,2]  unit vectors at k x 22.5 degrees (k = 0..7) for the azimuth sector test (see azimuth_bin_fast)."""
+    f = np.asarray(shells, np.float64).reshape(-1)
+    if f.size == 0 or np.any(f <= 0.0) or np.any(np.diff(f) <= 0.0):
+        raise ValueError(f"the shells must be positive and increasing, got {f.tolist()}")
+    r0f = float(r0)
+    cut2 = np.array([(float(f[s]) * float(f[s + 1])) * r0f * r0f for s in range(f.size - 1)], np.float64)
+    av = np.asarray(aview, np.float64).reshape(-1, 3)
+    norms = np.sqrt(av[:, 0] * av[:, 0] + av[:, 1] * av[:, 1] + av[:, 2] * av[:, 2])
+    if np.any(norms <= 0.0):
+        raise ValueError("an anchor view has zero length")
+    aunit = av / norms[:, None]
+    r = np.asarray(env["r"], np.float64)
+    rw = r * r0f
+    r2 = rw * rw
+    cosb = np.cos(np.radians(np.asarray(env["beta"], np.float64)))
+    k = np.arange(8, dtype=np.float64) * (2.0 * math.pi / BINS)
+    edges = np.stack([np.cos(k), np.sin(k)], axis=1)
+    edges[0] = (1.0, 0.0)
+    return {"cut2": cut2, "aunit": aunit, "r2": r2, "cosb": cosb, "edges": edges}
+
+
+def azimuth_bin_fast(x: float, z: float, edges: np.ndarray) -> int:
+    """azimuth_bin without atan2: the sector of phi = angle of (-x, -z) in [0, 2 pi) (= atan2(z, x) + pi), counted against
+    the sector edges with cross products. The same up to rounding on a sector edge; (0, 0) gives sector 8 as atan2(0, 0) = 0
+    does. The tool's AzimuthBinFast does the same operations in the same order."""
+    wx, wz = -x, -z
+    if wx == 0.0 and wz == 0.0:
+        return BINS // 2
+    base = 0
+    if not (wz > 0.0 or (wz == 0.0 and wx > 0.0)):
+        wx, wz = -wx, -wz
+        base = BINS // 2
+    count = 0
+    for k in range(1, BINS // 2):
+        if float(edges[k, 0]) * wz - float(edges[k, 1]) * wx >= 0.0:
+            count += 1
+    return base + count
+
+
+def locate_fast(p: Sequence[float], centre: Sequence[float], dirs: np.ndarray, cut2: np.ndarray) -> int:
+    """The anchor of a pose with the build-time cuts: the first shell whose squared cut is >= the squared distance (else the
+    outer one), then the direction of largest dot product (no division by the distance: the argmax does not change; first on
+    ties). -1 at the centre. The tool's LocateFast, same operations, same order."""
+    v0 = float(p[0]) - float(centre[0])
+    v1 = float(p[1]) - float(centre[1])
+    v2 = float(p[2]) - float(centre[2])
+    d2 = v0 * v0 + v1 * v1 + v2 * v2
+    if not d2 > 0.0:
+        return -1
+    shell = cut2.shape[0]
+    for s in range(cut2.shape[0]):
+        if d2 <= float(cut2[s]):
+            shell = s
+            break
+    cell = 0
+    best = -math.inf
+    for k in range(DIRECTIONS):
+        dot = v0 * float(dirs[k, 0]) + v1 * float(dirs[k, 1]) + v2 * float(dirs[k, 2])
+        if dot > best:
+            best = dot
+            cell = k
+    return shell * DIRECTIONS + cell
+
+
+def serves_fast(a: int, p: Sequence[float], v: Sequence[float], apos: np.ndarray, tables: Mapping[str, np.ndarray],
+                calibrated: np.ndarray) -> bool:
+    """The envelope test with the build-time constants: calibrated bin, squared displacement <= r2, and the view cosine
+    against cos(beta) (one sqrt for the view length). The tool's ServesFast, same operations, same order."""
+    d0 = float(p[0]) - float(apos[a, 0])
+    d1 = float(p[1]) - float(apos[a, 1])
+    d2 = float(p[2]) - float(apos[a, 2])
+    dist2 = d0 * d0 + d1 * d1 + d2 * d2
+    b = azimuth_bin_fast(d0, d2, tables["edges"])
+    if not calibrated[a, b] or not dist2 <= float(tables["r2"][a, b]):
+        return False
+    u = tables["aunit"]
+    dot = float(v[0]) * float(u[a, 0]) + float(v[1]) * float(u[a, 1]) + float(v[2]) * float(u[a, 2])
+    nv = math.sqrt(float(v[0]) * float(v[0]) + float(v[1]) * float(v[1]) + float(v[2]) * float(v[2]))
+    cb = float(tables["cosb"][a, b])
+    if not nv > 0.0:
+        return cb <= 0.0
+    return dot >= cb * nv
+
+
 def pack_envelope(centre: Sequence[float], r0: float, shells: Sequence[float], dirs: np.ndarray, apos: np.ndarray,
                   aview: np.ndarray, env: Mapping[str, np.ndarray], hashes: Sequence[int]) -> bytes:
-    """The envelope file the tool reads: magic, u32 A, S, 32, 16; f64 centre[3], r0; f64 shells[S]; f64 dirs[32][3];
-    f64 apos[A][3]; f64 aview[A][3]; f64 r[A][16]; f64 beta[A][16]; u8 cal[A][16]; u64 hash[A]."""
+    """The envelope file the tool reads: magic "X131ENV2", u32 A, S, 32, 16; f64 centre[3], r0; f64 shells[S]; f64 dirs[32][3];
+    f64 apos[A][3]; f64 aview[A][3]; f64 r[A][16]; f64 beta[A][16]; u8 cal[A][16]; u64 hash[A]; then the lookup constants
+    (lookup_tables): f64 cut2[S-1]; f64 aunit[A][3]; f64 r2[A][16]; f64 cosb[A][16]; f64 edges[8][2]."""
     shells_a = np.asarray(shells, "<f8").reshape(-1)
     a = int(apos.shape[0])
     if a != shells_a.shape[0] * DIRECTIONS:
         raise ValueError("the anchor count must be shells x 32")
+    t = lookup_tables(centre, r0, shells_a, aview, env)
     head = ENVELOPE_MAGIC + np.array([a, shells_a.shape[0], DIRECTIONS, BINS], "<u4").tobytes()
     body = b"".join([
         np.concatenate([np.asarray(centre, "<f8").reshape(3), np.array([float(r0)], "<f8")]).tobytes(),
@@ -530,6 +681,11 @@ def pack_envelope(centre: Sequence[float], r0: float, shells: Sequence[float], d
         np.asarray(env["beta"], "<f8").reshape(a, BINS).tobytes(),
         np.asarray(env["calibrated"], np.uint8).reshape(a, BINS).tobytes(),
         np.asarray(hashes, "<u8").reshape(a).tobytes(),
+        np.asarray(t["cut2"], "<f8").tobytes(),
+        np.asarray(t["aunit"], "<f8").reshape(a, 3).tobytes(),
+        np.asarray(t["r2"], "<f8").reshape(a, BINS).tobytes(),
+        np.asarray(t["cosb"], "<f8").reshape(a, BINS).tobytes(),
+        np.asarray(t["edges"], "<f8").reshape(8, 2).tobytes(),
     ])
     return head + body
 
@@ -547,7 +703,28 @@ def pack_tree(left: Sequence[int], right: Sequence[int], group: Sequence[int], r
 
 def replay_decisions(env: Mapping[str, Any], poses: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
     """The Python replay of the tool's lookup and test, for a (N, 6) array of position and view. env holds centre, r0, shells,
-    dirs, apos, aview, r, beta, calibrated. Returns (anchor (N,) int, hit (N,) bool); anchor is -1 at the centre."""
+    dirs, apos, aview, r, beta, calibrated. Returns (anchor (N,) int, hit (N,) bool); anchor is -1 at the centre.
+    It uses the build-time lookup (lookup_tables, locate_fast, serves_fast), the rule the tool runs; replay_decisions_reference
+    keeps the original log / acos / atan2 rule, which agrees except on a bin, shell or angle edge (tested)."""
+    p = np.asarray(poses, np.float64)
+    tables = lookup_tables(env["centre"], float(env["r0"]), env["shells"], env["aview"], env)
+    dirs = np.asarray(env["dirs"], np.float64)
+    apos = np.asarray(env["apos"], np.float64)
+    cal = np.asarray(env["calibrated"], bool)
+    centre = np.asarray(env["centre"], np.float64).reshape(3)
+    anchor = np.full(p.shape[0], -1, np.int64)
+    hit = np.zeros(p.shape[0], bool)
+    for i in range(p.shape[0]):
+        a = locate_fast(p[i, :3], centre, dirs, tables["cut2"])
+        if a < 0:
+            continue
+        anchor[i] = a
+        hit[i] = serves_fast(a, p[i, :3], p[i, 3:], apos, tables, cal)
+    return anchor, hit
+
+
+def replay_decisions_reference(env: Mapping[str, Any], poses: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """The original rule (nearest shell in log distance, angle by acos, bin by atan2): the reference of the fast lookup."""
     p = np.asarray(poses, np.float64)
     anchor = np.full(p.shape[0], -1, np.int64)
     hit = np.zeros(p.shape[0], bool)
@@ -561,3 +738,35 @@ def replay_decisions(env: Mapping[str, Any], poses: np.ndarray) -> Tuple[np.ndar
                          env["apos"][a], env["aview"][a], float(env["r0"]))
         hit[i] = h
     return anchor, hit
+
+
+# -- thread pick, fallback shares and the reported per-frame cost (2026-11-16, owner request) ----------------------------------
+
+def pick_threads(median_ns_by_threads: Mapping[int, float]) -> int:
+    """The ONNX Runtime intra-op thread count with the lowest measured every-frame inference time; a tie keeps the fewer
+    threads. The flow measures the candidates (configs: thread_candidates) on each network's first job and logs them."""
+    items = [(float(v), int(k)) for k, v in median_ns_by_threads.items() if math.isfinite(float(v))]
+    if not items:
+        raise ValueError("no finite thread timing to pick from")
+    return min(items)[1]
+
+
+def cost_breakdown(rows: Sequence[Mapping[str, Any]], arm: str, every: str = "every") -> Dict[str, Any]:
+    """The line reported beside the gate: per frame, the lookup (anchor and envelope test) plus the inference on miss frames,
+    against the every-frame inference; and the fallback shares (hit = served the anchor's answer, miss = the network ran).
+    rows carry arm, check_ns, infer_ns and recompute (the timing stage's frames.csv)."""
+    a = [r for r in rows if r["arm"] == arm]
+    e = [r for r in rows if r["arm"] == every]
+    if not a or not e:
+        raise ValueError(f"no frames for arm {arm!r} or {every!r}")
+    n = float(len(a))
+    lookup = sum(float(r["check_ns"]) for r in a) / n
+    miss_infer = sum(float(r["infer_ns"]) for r in a) / n
+    every_ns = sum(float(r["infer_ns"]) + float(r["check_ns"]) for r in e) / float(len(e))
+    misses = sum(int(r["recompute"]) for r in a)
+    total = lookup + miss_infer
+    return {"arm": arm, "frames": int(n), "lookup_ns_per_frame": lookup, "miss_inference_ns_per_frame": miss_infer,
+            "total_ns_per_frame": total, "every_ns_per_frame": every_ns,
+            "ratio_vs_every": total / every_ns if every_ns > 0 else float("nan"),
+            "lookup_share_of_every": lookup / every_ns if every_ns > 0 else float("nan"),
+            "hit_share": 1.0 - misses / n, "miss_share": misses / n}
