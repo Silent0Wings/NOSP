@@ -22,6 +22,7 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 120 frustum early stop | FAIL 1/3 | vs exact early stop 0.92 / 1.01 / 0.98; inference makes it ~5 x slower | VALID | the gain is the early stop, not the network | 50 |
 | 134 node pruning usable (100b) | PASS 3/3 | 0.97 / 0.90 / 0.82 vs back-face (as idea 100) | VALID | the retry rule never fired: its test uses the network's own validation views, not the far cap views where seed 1337 keeps everything | 51 |
 | 135 node pruning far usable (134b) | PASS 3/3 | 0.97 / 0.90 / 0.82 vs back-face | INVALID (one early sample, before timing) | the far-training-view test did not fire either: T100k_1 seed 1337 kept (tau 2.59e-06) | 55 |
+| 136 node pruning cap usable (135b) | PASS 3/3 | 0.97 / 0.90 / 0.82 vs back-face | INVALID (load during training, before timing) | T100k_1 seed 1337 retrained: train seed 1340 kept after 3 retries; the family re-runs now point at 136 | 57 |
 | 121 cell mask one mesh | BLOCKED | | VALID | idea 100's seed-1337 network | earlier |
 | 122 pooled masks async | BLOCKED | | INVALID end sample | same network | earlier |
 

@@ -29,3 +29,5 @@ The owner stopped the runs for the night ("for the run we stop here ... restart 
 ## Update 2026-11-16 (main session)
 
 Idea 135's full run: PASS 3/3 (node pruning / back-face 0.9688 (CI upper 0.9722) at T100k, 0.9007 (0.9035) at T250k, 0.8196 (0.8305) at T500k, i.e. 3-18 % faster; pooled A/A 0.9997-0.9999, half-width 0.046-0.050 %), record INVALID on one early load sample. T100k_1 seed 1337 was NOT retrained, so the family re-runs wait on the owner's answer (owner_decisions item 55).
+
+Idea 136's full run (2026-11-16): PASS 3/3 (node pruning / back-face 0.9691 (CI upper 0.9725) at T100k, 0.9009 (0.9037) at T250k, 0.8193 (0.8302) at T500k, i.e. 3-18 % faster; pooled A/A 0.9996-1.0003, half-width 0.049-0.071 %); T100k_1 seed 1337 retrained (train seed 1340 kept after 3 retries). Next: the family re-runs on idea 136's networks (owner_decisions item 57).

@@ -74,3 +74,4 @@ About the same as idea 135 (about 70 min, the full run's stage times), plus one 
 
 ## 8. Execution log
 
+- 2026-11-16 (main session): quick run INCOMPLETE as expected (one mesh), every stage ran, record VALID. Full run PASS 3/3: node pruning / back-face 0.9691 (CI upper 0.9725) at T100k, 0.9009 (0.9037) at T250k, 0.8193 (0.8302) at T500k, i.e. 3-18 % faster; pooled A/A 0.9996-1.0003, half-width 0.049-0.071 %. T100k_1 seed 1337: train seeds 1337, 1338, 1339 degenerate on the held-out far cap views, 1340 kept (3 retries). Hardware record INVALID (load during the train stage only). owner_decisions item 57.
