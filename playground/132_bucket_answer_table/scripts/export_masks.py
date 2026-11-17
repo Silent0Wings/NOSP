@@ -23,6 +23,13 @@ list. No breakpoints of idea 73 are used (its shell ids are this index when the 
 distance in units of the mesh's unit radius (idea 95's prepare stage), nearest of 2, 4 and 8 -> bands 0, 1, 2 (owner
 decision: fixed mapping, the three distances map to bands 0, 1, 2 respectively).
 
+Timing inputs (added 2026-11-16). Per (mesh, seed): `<mesh>__seed<S>__timing.json` and its float32 features file, for the lookup
+tool on the held-out views: idea 100 camera_features with the host ONNX (out_dim = its outputs, decode prob:<tau>); idea 106
+tile_features (offset 0) with the MLP exported to `<mesh>__seed<S>__mlp.onnx` (out_dim = tiles x 128, decode prob:<tau>).
+Timed views (added 2026-11-16): timed_views_100 / timed_views_106 return the per-held-out-view medians of the bucket arm and
+of the every-frame network arm, so the gate's ratio and its whole-direction bootstrap CI are computed the same way as the
+counted rows (ideas 100 and 106 used to return one number; their CI was missing).
+
 Visible. Idea 100: the host's labels stage (visible_train, visible_cap). Idea 106: the host's labels stage for the training
 views; the host has no labels for the held-out views, so the tool's --mode labels is run here on them into out_dir.
 
@@ -61,6 +68,8 @@ from types import ModuleType
 from typing import Any, Dict, List, Mapping, Sequence, Tuple
 
 import numpy as np
+
+import bucket_answer_core as BC  # the timing-input writer (pure; no host code)
 
 REPO = Path(__file__).resolve().parents[3]
 NODE_CORE = "playground/100_occlusion_node_pruning/scripts/node_core.py"
@@ -291,6 +300,32 @@ def _mlp(torch: Any, inputs: int, outputs: int, hidden: Sequence[int]) -> Any:
     return torch.nn.Sequential(*layers)
 
 
+def _export_mlp_onnx(torch: Any, net: Any, tiles: int, path: Path) -> Path:
+    """The idea 106 MLP as an ONNX file for the lookup tool's every-frame arm: input (1, tiles x 7) features, output
+    (1, tiles x L) probabilities (sigmoid of the logits, as keep = sigmoid(logit) >= tau). CPU export, the legacy exporter
+    (dynamo=False), opset 17. Written in the export folder; nothing of the host is edited."""
+    feats = int(net[0].in_features)
+
+    class _Batch1(torch.nn.Module):
+        def __init__(self, inner: Any):
+            super().__init__()
+            self.inner = inner
+
+        def forward(self, x: Any) -> Any:
+            z = self.inner(x.reshape(-1, feats))  # (tiles, L) logits
+            return torch.sigmoid(z).reshape(1, -1)
+
+    module = _Batch1(net).eval()
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with torch.no_grad():
+        torch.onnx.export(module, torch.zeros(1, tiles * feats), str(path), input_names=["features"],
+                          output_names=["keep_prob"], opset_version=17, dynamo=False)
+    if not path.is_file():
+        raise ValueError(f"the ONNX export wrote no file: {path}")
+    return path
+
+
 # -- idea 100 -------------------------------------------------------------------------------------------------------
 
 def export_idea100(cfg: dict, out_dir: Path, mesh: str, seed: int) -> Path:
@@ -357,6 +392,11 @@ def export_idea100(cfg: dict, out_dir: Path, mesh: str, seed: int) -> Path:
         return (kept | ~removable[None, :]).astype(np.uint8)
 
     keep = np.vstack([keep_decision(cam_tr), keep_decision(cam_ho)])
+    # Timing inputs (2026-11-16): the held-out cameras' features and the ONNX file; out_dim = the network's outputs (nodes).
+    feats_ho = np.asarray(Q.camera_features(cam_ho, rig, unit_radius), np.float32)
+    out_dim = int(np.asarray(sess.run(["keep_prob"], {"camera": feats_ho[:1]})[0]).reshape(1, -1).shape[1])
+    BC.write_timing_inputs(out_dir, mesh, seed, "mask", onnx=onnx_path.resolve(), features=feats_ho, out_dim=out_dim,
+                           decode=f"prob:{tau!r}")
     visible = np.vstack([vis_tr, vis_ho])
     cams = np.vstack([cam_tr, cam_ho])
     dirs, dist = _unit(cams - rig)
@@ -393,8 +433,11 @@ def bucket_viewmask_file(keep_per_view: np.ndarray, path: Path) -> Path:
     return out
 
 
-def timed_ratio_100(cfg: dict, mesh: str, seed: int, bucket_viewmask: Path, out_dir: Path) -> float:
-    """Bucket draw time / every-frame network draw time of idea 100, on the held-out views of the mesh.
+def timed_views_100(cfg: dict, mesh: str, seed: int, bucket_viewmask: Path, out_dir: Path) -> Tuple[np.ndarray, np.ndarray]:
+    """Per held-out view (idea 96's cap_far_rows order): (bucket draw median_ns, every-frame network draw median_ns) of idea
+    100, for the mesh. The caller sums them (the ratio) and bootstraps over whole directions (added 2026-11-16).
+
+    Runs idea 100's tool in draw mode with the host's draw arms (the host's tool_arguments form).
 
     Runs idea 100's tool in draw mode with the host's draw arms: backface=backface_point, net_seed<S>=viewmask:<host file> for
     every host seed, and bucket_seed<S>=viewmask:<bucket_viewmask>, with the host's arguments (idea 92's tool_arguments form,
@@ -446,7 +489,7 @@ def timed_ratio_100(cfg: dict, mesh: str, seed: int, bucket_viewmask: Path, out_
         raise ValueError(f"{mesh}: the run was not on AC power")
     bucket_draw = _series(rows, f"bucket_seed{seed}", cap)
     net_draw = _series(rows, f"net_seed{seed}", cap)
-    return float(bucket_draw.sum() / net_draw.sum())
+    return bucket_draw, net_draw
 
 
 # -- idea 106 -------------------------------------------------------------------------------------------------------
@@ -499,6 +542,10 @@ def export_idea106(cfg: dict, out_dir: Path, mesh: str, seed: int) -> Path:
     p_ho = _read_f32(root / probs["probs"][f"net_seed{seed}"], n_ho * tiles * L).reshape(n_ho, tiles * L)
     keep_ho = (p_ho >= tau).astype(np.uint8)
 
+    # Timing inputs (2026-11-16): the held-out cameras' tile features (offset 0, as the training answers), and the MLP as an
+    # ONNX file taking one row of tiles x 7 features and giving the tiles x L probabilities (the tool's batch 1).
+    feats_ho = Q.tile_features(cam_ho, rects, W, H, rig, region).reshape(n_ho, tiles * 7).astype(np.float32)
+
     # visible: training from the host's labels; held-out from the tool's labels mode
     if int(lab["train"]["views"]) != n_tr:
         raise ValueError(f"{mesh}: the host's train labels cover {lab['train']['views']} views, the cameras {n_tr}")
@@ -512,6 +559,9 @@ def export_idea106(cfg: dict, out_dir: Path, mesh: str, seed: int) -> Path:
     if _run(args, out, "held_out_labels.log") != 0:
         raise ValueError(f"{mesh}: the tool's labels mode failed for the held-out views (see held_out_labels.log)")
     vis_ho = _read_u8(Path(f"{prefix}_labels.bin"), n_ho, tiles * L)
+    onnx_path = _export_mlp_onnx(torch, net, tiles, out / f"{mesh}__seed{seed}__mlp.onnx")
+    BC.write_timing_inputs(out, mesh, seed, "mask", onnx=onnx_path.resolve(), features=feats_ho, out_dim=tiles * L,
+                           decode=f"prob:{tau!r}")
 
     dirs, _ = _unit(np.vstack([cam_tr[:, :3], cam_ho[:, :3]]) - rig)
     dist = np.linalg.norm(np.vstack([cam_tr[:, :3], cam_ho[:, :3]]) - rig, axis=1)
@@ -552,8 +602,10 @@ def bucket_probs_file(keep_per_view: np.ndarray, path: Path) -> Path:
     return out
 
 
-def timed_ratio_106(cfg: dict, mesh: str, seed: int, bucket_probs: Path, tau: float, out_dir: Path) -> float:
-    """Bucket build time / every-frame network build time of idea 106, on the held-out views of the mesh.
+def timed_views_106(cfg: dict, mesh: str, seed: int, bucket_probs: Path, tau: float,
+                    out_dir: Path) -> Tuple[np.ndarray, np.ndarray]:
+    """Per held-out view: (bucket build median_ns, every-frame network build median_ns) of idea 106 (added 2026-11-16; the
+    caller sums them and bootstraps over whole directions).
 
     Runs idea 106's tool in --mode time with the host's learned arms (every net_seed<S> of the host, const and dist, each
     with its calibrated tau, copied from the host's probs and calibrate outputs) plus bucket=learned:<bucket_probs>:<tau>,
@@ -604,6 +656,6 @@ def timed_ratio_106(cfg: dict, mesh: str, seed: int, bucket_probs: Path, tau: fl
                                  allow_battery=bool(t["allow_battery"]))
     if problems:
         raise ValueError(f"{mesh}: lights.csv header: " + "; ".join(problems))
-    bucket_ns = Q.arm_stats(rows, "bucket", V)["median"]
-    net_ns = Q.arm_stats(rows, f"net_seed{seed}", V)["median"]
-    return float(bucket_ns.sum() / net_ns.sum())
+    bucket_ns = np.asarray(Q.arm_stats(rows, "bucket", V)["median"], np.float64)
+    net_ns = np.asarray(Q.arm_stats(rows, f"net_seed{seed}", V)["median"], np.float64)
+    return bucket_ns, net_ns

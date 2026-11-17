@@ -286,9 +286,10 @@ def guard_stage() -> Stage:
     return Stage("guard", guarded(fn), "a degenerate table is reported (the constant arm is the table), not a FAIL")
 
 
-def _mask_timed_ratio(unit: str, table: Dict[str, Any], keys: np.ndarray, answers: np.ndarray, folder: Path) -> float:
-    """Bucket / every-frame network for a mask unit, from the host tool: idea 100's viewmask arm (draw step) or idea 106's
-    learned arm (time mode). The bucket's keep rows of the held-out views go to the host's file format first."""
+def _mask_timed_views(unit: str, table: Dict[str, Any], keys: np.ndarray, answers: np.ndarray, folder: Path) -> tuple:
+    """Per held-out view (bucket median_ns, every-frame network median_ns) of a mask unit, from the host tool: idea 100's
+    viewmask arm (draw step) or idea 106's learned arm (time mode). The bucket's keep rows of the held-out views go to the
+    host's file format first. (2026-11-16: per-view arrays, so the ratio and its direction bootstrap are taken in measure.)"""
     import export_masks as EM
     net, mesh, seed_txt = unit.split("/")
     seed = int(seed_txt.replace("seed", ""))
@@ -300,26 +301,33 @@ def _mask_timed_ratio(unit: str, table: Dict[str, Any], keys: np.ndarray, answer
     folder.mkdir(parents=True, exist_ok=True)
     if net == "idea100":
         path = EM.bucket_viewmask_file(keep_ho, folder / "bucket_viewmask.bin")
-        return float(EM.timed_ratio_100(c, mesh, seed, path, folder / "timed"))
+        return EM.timed_views_100(c, mesh, seed, path, folder / "timed")
     path = EM.bucket_probs_file(keep_ho, folder / "bucket_probs.bin")
-    return float(EM.timed_ratio_106(c, mesh, seed, path, 0.5, folder / "timed"))
+    return EM.timed_views_106(c, mesh, seed, path, 0.5, folder / "timed")
 
 
 def measure_stage() -> Stage:
-    """Held-out views only. Column: the counted cost and the bootstrap over whole held-out directions. Mask: holes (counted)
-    and the timed ratio from the host tool; its CI is not computed here, so ci_upper stays NaN and the summary is INCOMPLETE."""
+    """Held-out views only. Column: the counted cost and the bootstrap over whole held-out directions. Mask: holes (counted),
+    and the timed ratio from the host tool with its bootstrap CI over whole held-out directions (the same bootstrap as the
+    column rows; added 2026-11-16, so a mask unit's ci_upper is measured, not missing)."""
     def fn(ctx: Context):
         measured: Dict[str, Any] = {}
         for unit in ctx.out["order"]:
             table = _load_table(ctx, unit)
             keys = np.load(ctx.root / ctx.out["keys"][unit]["keys"])["keys"]
             data = np.load(ctx.root / ctx.out["fill"][unit]["answers"])
-            m = Q.measure_table(table, keys, data["answers"], data["constant"],
-                                int(ctx.p["bootstrap_resamples"]), int(ctx.p["bootstrap_seed"]))
+            resamples, seed = int(ctx.p["bootstrap_resamples"]), int(ctx.p["bootstrap_seed"])
+            m = Q.measure_table(table, keys, data["answers"], data["constant"], resamples, seed)
             m["degenerate"] = bool(Q.degenerate(data["answers"]))
             if Q.table_kind(table) == "mask":
                 folder = ctx.stage_dir / unit.replace("/", "__") / "host_tool"
-                m["ratio_vs_network"] = _mask_timed_ratio(unit, table, keys, data["answers"], folder)
+                bucket_ns, net_ns = _mask_timed_views(unit, table, keys, data["answers"], folder)
+                bucket_ns = np.asarray(bucket_ns, np.float64)
+                net_ns = np.asarray(net_ns, np.float64)
+                h = np.flatnonzero(table["split"] == "heldout")
+                point, lo, hi = Q.split_bootstrap_ci(bucket_ns, net_ns, table["direction_id"][h], resamples, seed)
+                m.update({"ratio_vs_network": point, "ci_lower": lo, "ci_upper": hi})
+                np.savez(folder / "timed_views.npz", bucket_ns=bucket_ns, net_ns=net_ns, direction_id=table["direction_id"][h])
             measured[unit] = m
         path = ctx.stage_dir / "measure.json"
         path.write_text(json.dumps(measured, indent=2), encoding="utf-8")
@@ -331,23 +339,14 @@ def measure_stage() -> Stage:
             for unit, m in measured.items():
                 w.writerow({"unit": unit, **m})
         return {"measure": _rel(ctx, path), "measure_csv": _rel(ctx, csv_path), "units": sorted(measured)}
-    return Stage("measure", guarded(fn), "held-out views: counted cost (column) or holes plus the host tool's timed ratio (mask)")
-
-
-def _timing_command(tool: Path, inputs: Dict[str, Any], folder: Path, keys_file: Path, poses: Path, prefix: Path) -> List[str]:
-    t = CFG["timing"]
-    return [str(tool), "--onnx", str(inputs["onnx"]), "--input", str(inputs["features"]), "--features", str(inputs["features"]),
-            "--poses", str(poses), "--rows", str(int(inputs["rows"])), "--in-dim", str(int(inputs["in_dim"])),
-            "--out-dim", str(int(inputs["out_dim"])), "--decode", t["decode"],
-            "--arm", "net=every", "--arm", "net_b=every_b", "--arm", f"bucket=table:{keys_file}",
-            "--warmup", str(t["warmup"]), "--repeats", str(t["repeats"]), "--inner", str(t["inner"]),
-            "--order-seed", str(t["order_seed"]), "--out", str(prefix)]
+    return Stage("measure", guarded(fn), "held-out views: counted cost (column) or holes plus the host tool's timed ratio and CI (mask)")
 
 
 def timing_stage() -> Stage:
-    """Per column unit: the lookup tool times the bucket arm against the every-frame network (and its A/A twin). The tool
-    needs the network's input features and ONNX file per unit (timing inputs), which no export writes yet: a unit without
-    them is INCOMPLETE with the reason."""
+    """Per unit: the lookup tool times the bucket arm against the every-frame network (and its A/A twin) on the held-out
+    views. Column units: the table arm (a column answer). Mask units (2026-11-16): the masktable arm (a row number, with the
+    bucket's keep rows in --mask-rows). The inputs (the every-frame network's features and ONNX file) come from the export
+    stage's timing json; a unit without them is INCOMPLETE with the reason."""
     def fn(ctx: Context):
         t = CFG["timing"]
         tool = fc.REPO / t["tool"]
@@ -355,35 +354,49 @@ def timing_stage() -> Stage:
             raise Incomplete(f"the lookup tool {t['tool']} is not built (build it with cpp/build_tool.bat)")
         decision: Dict[str, float] = {}
         aa: Dict[str, float] = {}
+        count = Q.n_keys(ctx.p["key_mode"])
         for unit in ctx.out["order"]:
             table = _load_table(ctx, unit)
-            if Q.table_kind(table) != "column":
-                raise Incomplete(f"{unit}: the lookup tool serves column answers only; the mask lookup is not in the tool yet")
+            kind = Q.table_kind(table)
             net, mesh, seed_txt = unit.split("/")
-            inputs_path = ctx.root / ctx.out["exports"][net] / f"{mesh}__{seed_txt}__timing.json"
-            if not inputs_path.is_file():
-                raise Incomplete(f"{unit}: timing inputs not exported ({inputs_path.name}: the every-frame network's features "
-                                 f"and ONNX file for the held-out views); no export writes them yet")
-            inputs = json.loads(inputs_path.read_text(encoding="utf-8"))
+            meta_path = ctx.root / ctx.out["exports"][net] / Q.timing_meta_name(mesh, int(seed_txt.replace("seed", "")))
+            if not meta_path.is_file():
+                raise Incomplete(f"{unit}: timing inputs not exported ({meta_path.name}: the every-frame network's features "
+                                 f"and ONNX file for the held-out views); the export stage did not write them")
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            if meta["kind"] != kind:
+                raise fc.StepFailed(f"{unit}: timing inputs are {meta['kind']}, the table is {kind}")
+            onnx = Path(meta["onnx"])
+            onnx = onnx if onnx.is_absolute() else meta_path.parent / onnx
+            features = meta_path.parent / meta["features"]
+            if not onnx.is_file() or not features.is_file():
+                raise Incomplete(f"{unit}: timing inputs name a missing file ({onnx} or {features})")
+            fill = np.load(ctx.root / ctx.out["fill"][unit]["answers"])
             folder = ctx.stage_dir / unit.replace("/", "__") / "timing"
             folder.mkdir(parents=True, exist_ok=True)
-            fill = np.load(ctx.root / ctx.out["fill"][unit]["answers"])
             keys_file = folder / "keys_table.bin"
-            count = Q.n_keys(ctx.p["key_mode"])
-            # header: K entries, in_key_count; the entries are one column per key, then the constant fallback (the last)
-            np.array([count + 1, count, *fill["answers"].astype(np.int64).tolist(), int(fill["constant"])],
-                     np.int32).tofile(keys_file)
+            mask_rows = mask_width = None
+            if kind == "column":
+                Q.write_key_table(keys_file, Q.column_entries(fill["answers"], int(fill["constant"])), count)
+            else:
+                rows, entries = Q.mask_rows_for_tool(fill["answers"], fill["constant"])
+                Q.write_key_table(keys_file, entries, count)
+                mask_rows = folder / "mask_rows.bin"
+                rows.tofile(mask_rows)
+                mask_width = int(rows.shape[1])
             h = np.flatnonzero(table["split"] == "heldout")
             poses = folder / "poses.f64"
             np.ascontiguousarray(np.column_stack([table["direction"][h], table["shell"][h]]), np.float64).tofile(poses)
             prefix = folder / "lookup"
-            fc.run(_timing_command(tool, inputs, folder, keys_file, poses, prefix), log=folder / "timing.log")
+            cmd = Q.timing_command(tool, meta=meta, onnx=onnx, features=features, keys_file=keys_file, poses=poses,
+                                   prefix=prefix, timing=t, kind=kind, mask_rows=mask_rows, mask_width=mask_width)
+            fc.run(cmd, log=folder / "timing.log")
             with open(str(prefix) + "_summary.csv", newline="", encoding="utf-8") as f:
                 med = {row["arm"]: float(row["median_ns"]) for row in csv.DictReader(f)}
             decision[unit] = med["bucket"] / med["net"]
             aa[unit] = med["net_b"] / med["net"]
         return {"decision_fraction": decision, "aa": aa}
-    return Stage("timing", guarded(fn), "per column unit: the lookup tool's bucket arm vs the every-frame network, and its A/A twin")
+    return Stage("timing", guarded(fn), "per unit: the lookup tool's bucket arm vs the every-frame network, and its A/A twin")
 
 
 def summary_stage() -> Stage:
@@ -464,7 +477,8 @@ def summary_stage() -> Stage:
                   "(column: 4 bytes per bucket; mask: G bits per bucket; the keying is not counted).", "",
                   "## What this does not say", "",
                   "- The gate is PROPOSED and [ambigious] [need revision]; the owner confirms it before any run.",
-                  "- Ideas 100 and 106: the timed ratio is one number per unit from the host tool; its bootstrap CI is not computed.",
+                  "- Ideas 100 and 106: the timed ratio and its CI come from the host tool's per-view medians on the held-out views, "
+                  "resampled over whole directions (the same bootstrap as the column rows).",
                   "- A bucket answer chosen by mean cost (or any-view-keeps) can be wrong for single views inside the bucket.",
                   "- The held-out views are unseen directions (y > 0.7), so they are served by the nearest-bucket fill.",
                   "- Quick runs use one table and are never a verdict.", ""]

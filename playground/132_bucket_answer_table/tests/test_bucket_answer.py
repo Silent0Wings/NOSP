@@ -106,8 +106,8 @@ def test_export_modules_and_cpp_files_exist():
     import export_idea56 as E56  # noqa: E402
     import export_masks as EM  # noqa: E402
     assert callable(E56.export_idea56)
-    for name in ("export_idea100", "export_idea106", "bucket_viewmask_file", "bucket_probs_file", "timed_ratio_100",
-                 "timed_ratio_106"):
+    for name in ("export_idea100", "export_idea106", "bucket_viewmask_file", "bucket_probs_file", "timed_views_100",
+                 "timed_views_106", "_export_mlp_onnx"):
         assert callable(getattr(EM, name)), name
     for rel in ("cpp/CMakeLists.txt", "cpp/build_tool.bat", "cpp/src/nosp_x132_bucket_lookup.cpp"):
         assert (IDEA / rel).is_file(), rel
@@ -365,3 +365,130 @@ def _random_calls_outside_split_or_train(path: Path):
 def test_random_draws_only_inside_split_or_train_functions():
     for path in sorted(SCRIPTS.glob("*.py")):
         assert _random_calls_outside_split_or_train(path) == [], path.name
+
+
+# -- timing inputs, the lookup tool's files and the mask timing (added 2026-11-16; pure, no tool, no host file) -----------
+
+TIMING = CFG["timing"]
+
+
+def test_timing_inputs_write_float32_features_and_a_json_naming_them(tmp_path):
+    feats = np.arange(15, dtype=np.float64).reshape(5, 3)
+    meta_path = Q.write_timing_inputs(tmp_path, "bunny", 1337, "column", onnx=tmp_path / "m.onnx", features=feats,
+                                      out_dim=4, decode="argmax")
+    assert meta_path.name == Q.timing_meta_name("bunny", 1337) == "bunny__seed1337__timing.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    assert meta["rows"] == 5 and meta["in_dim"] == 3 and meta["out_dim"] == 4 and meta["decode"] == "argmax"
+    assert meta["features"] == "bunny__seed1337__timing_features.f32"
+    raw = np.fromfile(tmp_path / meta["features"], np.float32)
+    assert raw.size == 5 * 3 and np.array_equal(raw.reshape(5, 3), feats.astype(np.float32))
+
+
+@pytest.mark.parametrize("kind,decode,features", [
+    ("column", "prob:0.5", np.ones((2, 2))),       # prob decode goes with mask units only
+    ("mask", "argmax", np.ones((2, 2))),           # argmax goes with column units only
+    ("column", "argmax", np.array([[np.nan, 0.0]])),
+    ("column", "argmax", np.ones(3)),              # not 2-D
+    ("bogus", "argmax", np.ones((2, 2))),
+    ("mask", "prob:nan", np.ones((2, 2))),
+])
+def test_timing_inputs_reject_bad_declarations(tmp_path, kind, decode, features):
+    with pytest.raises(ValueError):
+        Q.write_timing_inputs(tmp_path, "m", 1, kind, onnx="x.onnx", features=features, out_dim=2, decode=decode)
+
+
+def test_key_table_layout_is_the_tool_layout_and_round_trips(tmp_path):
+    n = Q.n_keys()
+    entries = np.arange(n + 1) % 7
+    entries[3] = -1                                 # a key the table did not fill: the lookup falls back to the last entry
+    path = Q.write_key_table(tmp_path / "keys.bin", entries, n)
+    raw = np.fromfile(path, np.int32)
+    assert raw[0] == n + 1 and raw[1] == n and raw.size == 2 + n + 1
+    back_n, back = Q.read_key_table(path)
+    assert back_n == n and np.array_equal(back, entries)
+    with pytest.raises(ValueError):
+        Q.write_key_table(tmp_path / "bad.bin", entries[:-1], n)          # K must be in_key_count + 1
+    with pytest.raises(ValueError):
+        Q.write_key_table(tmp_path / "bad2.bin", np.r_[entries[:-1], -1], n)   # the constant fallback must be >= 0
+
+
+def test_column_entries_put_the_constant_last():
+    e = Q.column_entries(np.array([2, 0, 1]), 3)
+    assert e.tolist() == [2, 0, 1, 3]
+    with pytest.raises(ValueError):
+        Q.column_entries(np.array([-1, 0]), 0)
+
+
+def test_mask_rows_for_tool_are_bucket_rows_then_the_constant_with_row_numbers():
+    masks = np.array([[1, 0, 1], [0, 0, 1]], np.uint8)
+    constant = np.array([1, 1, 0], np.uint8)
+    rows, entries = Q.mask_rows_for_tool(masks, constant)
+    assert rows.dtype == np.uint8 and rows.shape == (3, 3)
+    assert np.array_equal(rows[:2], masks) and np.array_equal(rows[2], constant)
+    assert entries.tolist() == [0, 1, 2]           # bucket k -> row k; the constant's row is last
+    with pytest.raises(ValueError):
+        Q.mask_rows_for_tool(masks, np.array([1, 2, 0]))          # not binary
+    with pytest.raises(ValueError):
+        Q.mask_rows_for_tool(masks, np.array([1, 0]))             # width mismatch
+
+
+def test_mask_keys_file_points_each_bucket_at_its_row(tmp_path):
+    masks = np.array([[1, 0], [0, 1], [1, 1]], np.uint8)
+    rows, entries = Q.mask_rows_for_tool(masks, np.array([0, 1], np.uint8))
+    keys = Q.write_key_table(tmp_path / "k.bin", entries, 3)   # three buckets, the constant row is entry 3
+    _, back = Q.read_key_table(keys)
+    rows.tofile(tmp_path / "r.bin")
+    stored = np.fromfile(tmp_path / "r.bin", np.uint8).reshape(-1, 2)
+    assert stored.shape == (4, 2)
+    for bucket in range(3):
+        assert np.array_equal(stored[back[bucket]], masks[bucket])
+    assert np.array_equal(stored[back[-1]], np.array([0, 1]))   # the constant mask
+
+
+def _meta(kind: str, decode: str):
+    return {"kind": kind, "onnx": "m.onnx", "features": "f.f32", "rows": 4, "in_dim": 7, "out_dim": 9, "decode": decode}
+
+
+def test_timing_command_column_uses_the_table_arm_and_no_mask_flags(tmp_path):
+    cmd = Q.timing_command("tool.exe", meta=_meta("column", "argmax"), onnx="m.onnx", features="f.f32",
+                           keys_file="k.bin", poses="p.f64", prefix="out/lookup", timing=TIMING, kind="column")
+    assert "bucket=table:k.bin" in cmd and "--mask-rows" not in cmd and "--mask-width" not in cmd
+    assert cmd[cmd.index("--decode") + 1] == "argmax"
+    assert cmd[cmd.index("--rows") + 1] == "4" and cmd[cmd.index("--out-dim") + 1] == "9"
+    assert cmd[cmd.index("--order-seed") + 1] == str(TIMING["order_seed"])
+
+
+def test_timing_command_mask_uses_the_masktable_arm_with_its_rows(tmp_path):
+    cmd = Q.timing_command("tool.exe", meta=_meta("mask", "prob:0.25"), onnx="m.onnx", features="f.f32", keys_file="k.bin",
+                           poses="p.f64", prefix="out/lookup", timing=TIMING, kind="mask", mask_rows="r.bin", mask_width=6)
+    assert "bucket=masktable:k.bin" in cmd and "bucket=table:k.bin" not in cmd
+    assert cmd[cmd.index("--mask-rows") + 1] == "r.bin" and cmd[cmd.index("--mask-width") + 1] == "6"
+    assert cmd[cmd.index("--decode") + 1] == "prob:0.25"
+    with pytest.raises(ValueError):
+        Q.timing_command("tool.exe", meta=_meta("mask", "prob:0.25"), onnx="m.onnx", features="f.f32", keys_file="k.bin",
+                         poses="p.f64", prefix="o", timing=TIMING, kind="mask")          # no rows file
+
+
+def test_cpp_tool_declares_the_mask_arm_the_prob_decode_and_the_rows_flags():
+    src = (IDEA / "cpp" / "src" / "nosp_x132_bucket_lookup.cpp").read_text(encoding="utf-8")
+    for token in ("masktable:", "--mask-rows", "--mask-width", "prob:", "DecodeProb", "Decode::kProb"):
+        assert token in src, token
+
+
+def test_timed_mask_bootstrap_is_the_same_whole_direction_bootstrap_as_the_columns():
+    rng = np.random.default_rng(5)
+    dirs = np.repeat(np.arange(6), 4)              # 6 held-out directions, 4 views each
+    net = rng.uniform(100.0, 200.0, size=dirs.size)
+    bucket = net * rng.uniform(0.98, 1.02, size=dirs.size)
+    point, lo, hi = Q.split_bootstrap_ci(bucket, net, dirs, 2000, 20261109)
+    assert point == pytest.approx(bucket.sum() / net.sum())
+    assert lo <= point <= hi
+    again = Q.split_bootstrap_ci(bucket, net, dirs, 2000, 20261109)
+    assert again == (point, lo, hi)                # seeded: the same interval every time
+
+
+def test_mask_timing_declares_the_mask_units_and_the_gate_is_unchanged():
+    import run_flow as R  # noqa: E402  (declaration only)
+    assert R.CRITERIA_FOR_BREAKDOWN["ci_upper"][1] == CFG["criteria"]["ci_upper_max"] == 1.005
+    assert R.CFG["gate"] == CFG["gate"]
+    assert callable(R.timing_stage) and callable(R._mask_timed_views)

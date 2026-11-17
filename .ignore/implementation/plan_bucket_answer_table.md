@@ -40,3 +40,11 @@ If 127, 131 or 132 passes, the backlog entry `onion-adoption-candidates` becomes
 ## 7. Execution log
 
 2026-11-15: planned at the owner's request (bucket solution); not coded.
+2026-11-16: the three gaps of the 2026-11-15 record closed in code, unbuilt and unrun (the main session builds and runs). (1) Timing
+inputs: the exports write `<mesh>__seed<S>__timing.json` and the held-out features (idea 56 encoded features with its ONNX; idea
+100 camera features with its ONNX; idea 106 tile features with its MLP exported to ONNX, `_export_mlp_onnx`). (2) Mask lookup:
+the lookup tool has a masktable arm (row numbers, --mask-rows, --mask-width) and a prob:<tau> decode; timing_stage uses it for
+mask units. (3) Mask CI: the host tools' per-view medians (timed_views_100 / timed_views_106) feed the same whole-direction bootstrap
+as the column rows (split_bootstrap_ci, 10000 resamples, seed 20261109). Host fields checked read-only on nine meshes (idea 56
+names and files, idea 100 fovy 45.0, idea 106 train views 1024 and held-out 108): none wrong. The gate is unchanged. Pure tests:
+52 pass (folder tests). Pins of changed files: empty, the main session re-pins after the builds.

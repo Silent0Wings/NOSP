@@ -33,6 +33,7 @@ Random draws: only inside functions named split_* (the bootstrap). The rule-9 li
 from __future__ import annotations
 
 import importlib.util
+import json
 import math
 import sys
 from pathlib import Path
@@ -423,3 +424,116 @@ def gate_row(unit: str, reduced: Mapping[str, float]) -> Dict[str, Any]:
     """The row GateSpec reads: ratio_vs_network, ci_upper, decision_fraction."""
     return {"unit": unit, "ratio_vs_network": float(reduced["ratio_vs_network"]),
             "ci_upper": float(reduced["ci_upper"]), "decision_fraction": float(reduced.get("decision_fraction", float("nan")))}
+
+
+# -- timing inputs and the lookup tool's files (added 2026-11-16; pure, no tool, no host file) ----------------------------
+
+KEY_HEADER_BYTES = 8  # int32 K, int32 in_key_count
+
+
+def timing_meta_name(mesh: str, seed: int) -> str:
+    """The timing json of one unit, in the export folder: the name timing_stage reads (`<mesh>__seed<S>__timing.json`)."""
+    return f"{mesh}__seed{int(seed)}__timing.json"
+
+
+def write_timing_inputs(folder: Any, mesh: str, seed: int, kind: str, onnx: Any, features: Any, out_dim: int,
+                        decode: str) -> Path:
+    """The lookup tool's inputs of one unit's every-frame network on its HELD-OUT views: the features as a float32 binary
+    (rows x in_dim, row-major, rows in the order of the table's held-out views), and the json that names the ONNX file, the
+    features file and the decode. Writes `<mesh>__seed<S>__timing_features.f32` and `<mesh>__seed<S>__timing.json`.
+    kind: "column" or "mask". decode: "argmax" (columns) or "prob:<tau>" (outputs already probabilities; a timing sink).
+    ValueError on a non-2-D or non-finite feature array, a bad kind or decode, or out_dim < 1."""
+    if kind not in KINDS:
+        raise ValueError(f"kind {kind!r} is not one of {KINDS}")
+    feats = np.ascontiguousarray(np.asarray(features), np.float32)
+    if feats.ndim != 2 or feats.shape[0] < 1 or feats.shape[1] < 1:
+        raise ValueError(f"timing features must be (rows, in_dim) with rows and in_dim >= 1, got {feats.shape}")
+    if not np.isfinite(feats).all():
+        raise ValueError("timing features must be finite")
+    if int(out_dim) < 1:
+        raise ValueError(f"out_dim must be >= 1, got {out_dim}")
+    if decode != "argmax" and not (decode.startswith("prob:") and math.isfinite(float(decode[5:]))):
+        raise ValueError(f"decode {decode!r} must be argmax or prob:<tau>")
+    if (decode == "argmax") != (kind == "column"):
+        raise ValueError("argmax decode goes with column units; prob decode with mask units")
+    out = Path(folder)
+    out.mkdir(parents=True, exist_ok=True)
+    feat_name = f"{mesh}__seed{int(seed)}__timing_features.f32"
+    feats.tofile(out / feat_name)
+    meta = {"kind": kind, "onnx": str(onnx), "features": feat_name, "rows": int(feats.shape[0]),
+            "in_dim": int(feats.shape[1]), "out_dim": int(out_dim), "decode": decode}
+    path = out / timing_meta_name(mesh, seed)
+    path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    return path
+
+
+def write_key_table(path: Any, entries: Any, in_key_count: int) -> Path:
+    """The lookup tool's keys file: int32 K, int32 in_key_count, then K int32 entries. K must be in_key_count + 1: the last
+    entry is the constant fallback. Entries are column numbers (column units) or row numbers (mask units, masktable)."""
+    e = np.asarray(entries, np.int64).reshape(-1)
+    if e.size != int(in_key_count) + 1:
+        raise ValueError(f"keys file needs in_key_count + 1 = {int(in_key_count) + 1} entries, got {e.size}")
+    if e.min() < -1:
+        raise ValueError("keys file entries must be >= -1 (-1 = use the constant fallback)")
+    if e[-1] < 0:
+        raise ValueError("the constant fallback (last entry) must be >= 0")
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    np.concatenate([np.array([e.size, int(in_key_count)], np.int32), e.astype(np.int32)]).tofile(out)
+    return out
+
+
+def read_key_table(path: Any) -> Tuple[int, np.ndarray]:
+    """Reads a keys file the way the lookup tool does (the same checks on the header). Returns (in_key_count, entries)."""
+    raw = np.fromfile(path, np.int32)
+    if raw.size < 2:
+        raise ValueError("keys file is shorter than its header")
+    k, n = int(raw[0]), int(raw[1])
+    if k != n + 1 or raw.size != 2 + k:
+        raise ValueError(f"keys file: K {k}, in_key_count {n}, {raw.size - 2} entries do not agree")
+    return n, raw[2:].astype(np.int64)
+
+
+def column_entries(answers: Any, constant: int) -> np.ndarray:
+    """Keys-file entries of a column table: the bucket's column, then the constant column last."""
+    a = np.asarray(answers, np.int64).reshape(-1)
+    if a.size and a.min() < 0:
+        raise ValueError("filled column answers must be >= 0")
+    return np.concatenate([a, [int(constant)]])
+
+
+def mask_rows_for_tool(answers: Any, constant: Any) -> Tuple[np.ndarray, np.ndarray]:
+    """A mask table as the lookup tool reads it: rows = the bucket masks then the constant mask (uint8, K rows x G bytes,
+    K = buckets + 1), and entries = the row number of each bucket (0..buckets-1) with the constant's row last.
+    ValueError on a non-binary mask or a width mismatch."""
+    m = np.asarray(answers)
+    c = np.asarray(constant).reshape(-1)
+    if m.ndim != 2 or c.shape[0] != m.shape[1]:
+        raise ValueError(f"bucket masks {m.shape} and the constant {c.shape} must agree on the groups")
+    if not np.isin(m, (0, 1)).all() or not np.isin(c, (0, 1)).all():
+        raise ValueError("masks must hold only 0 and 1")
+    rows = np.vstack([m.astype(np.uint8), c.astype(np.uint8)[None, :]])
+    entries = np.concatenate([np.arange(m.shape[0], dtype=np.int64), [m.shape[0]]])
+    return np.ascontiguousarray(rows), entries
+
+
+def timing_command(tool: Any, *, meta: Mapping[str, Any], onnx: Any, features: Any, keys_file: Any, poses: Any,
+                   prefix: Any, timing: Mapping[str, Any], kind: str, mask_rows: Any = None,
+                   mask_width: Optional[int] = None) -> List[str]:
+    """The lookup tool's command line for one unit (column: table arm; mask: masktable arm with its rows file).
+    meta: the unit's timing json (rows, in_dim, out_dim, decode). timing: CFG['timing'] (warmup, repeats, inner, order_seed)."""
+    cmd = [str(tool), "--onnx", str(onnx), "--input", str(features), "--features", str(features),
+           "--poses", str(poses), "--rows", str(int(meta["rows"])), "--in-dim", str(int(meta["in_dim"])),
+           "--out-dim", str(int(meta["out_dim"])), "--decode", str(meta["decode"]),
+           "--arm", "net=every", "--arm", "net_b=every_b"]
+    if kind == "column":
+        cmd += ["--arm", f"bucket=table:{keys_file}"]
+    elif kind == "mask":
+        if mask_rows is None or mask_width is None or int(mask_width) < 1:
+            raise ValueError("a mask timing command needs mask_rows and mask_width")
+        cmd += ["--arm", f"bucket=masktable:{keys_file}", "--mask-rows", str(mask_rows), "--mask-width", str(int(mask_width))]
+    else:
+        raise ValueError(f"kind {kind!r} is not one of {KINDS}")
+    cmd += ["--warmup", str(timing["warmup"]), "--repeats", str(timing["repeats"]), "--inner", str(timing["inner"]),
+            "--order-seed", str(timing["order_seed"]), "--out", str(prefix)]
+    return cmd

@@ -2,7 +2,8 @@
 // every-frame ONNX network (onnxruntime, CPU, batch 1). Plan: .ignore/implementation/plan_bucket_answer_table.md; flags and
 // file contracts: playground/132_bucket_answer_table/README.md (section "Idea" and the "timed tool" note).
 //
-// STATUS: UNBUILT. Written in the code-only round (no compile, no run, no test). The main session must verify when building:
+// STATUS: UNBUILT. Written in the code-only round (no compile, no run, no test); the masktable arm, the prob decode and the
+// mask/CI timing inputs were added in the 2026-11-16 round (also unbuilt). The main session must verify when building:
 //   - it compiles as C++17 with MSVC /W4 (the onnxruntime API used is ORT_API_VERSION 30 in external/onnxruntime/include:
 //     Ort::Env, Ort::Session, Ort::SessionOptions, Ort::MemoryInfo::CreateCpu, Ort::Value::CreateTensor<float>,
 //     Session::GetInputNameAllocated, Session::Run; the same calls as playground/126_free_view_predictive_masks/cpp/src/x126_net.cpp);
@@ -11,9 +12,13 @@
 //
 // CONTRACT (flags as the README gives them):
 //   --onnx <file>  --input <file>  [--output <file>]  --rows N  --in-dim D  --out-dim O  [--features <file>]
-//   --poses <file>  [--decode argmax|threshold:<tau>]  --arm name=every|name=every_b|name=table:<keys file>  (repeatable)
+//   --poses <file>  [--decode argmax|threshold:<tau>|prob:<tau>]
+//   --arm name=every|name=every_b|name=table:<keys file>|name=masktable:<keys file>  (repeatable)
+//   [--mask-rows <file> --mask-width G]  (required by a masktable arm: one row of G bytes per table entry)
 //   [--warmup N=5] [--repeats N=20] [--inner N=64] [--order-seed S=1] --out <prefix>      or      --self-check
 //   Exit codes: 0 success, 1 error (file, ONNX or self-check failure), 2 usage.
+//   Added 2026-11-16 (unbuilt): the masktable arm (mask units of ideas 100 and 106) and the prob:<tau> decode (keep count of
+//   outputs >= tau, for networks whose outputs are already probabilities). Both are timing-only; see the notes below.
 //
 // Files:
 //   --input     float32 binary, rows x in_dim, row-major: the every-frame network's features.
@@ -44,6 +49,12 @@
 // --warmup N is N untimed sweeps per arm. --decode threshold:<tau> keeps column i when sigmoid(out[i]) >= tau; the decode
 // result is the count of kept columns, which only feeds the timing sink (no mask file is written by this tool).
 // The table arm's answer is a column index, so it has no decode phase.
+//
+// MASK ARMS (masktable:<keys>). The keys file has the same layout as a column table, but its entries are ROW numbers of a
+// mask table: --mask-rows is a uint8 file of K rows x G bytes (K = the keys file's K, the constant row last; G = --mask-width),
+// row r = the keep (1) / remove (0) row of bucket r. The frame's decision is the row number: the key lookup, then one read of
+// the row's first byte as a residency touch (the renderer would read the row itself; that read is not timed here, the same
+// way the column arm does not time the consumer of its column index). A mask arm has no decode phase.
 
 #include <onnxruntime_cxx_api.h>
 
@@ -142,6 +153,15 @@ int DecodeThreshold(const float* out, int dim, double tau) {
     return kept;
 }
 
+// Count of outputs that are already probabilities and are >= tau (no sigmoid). Timing sink only, as DecodeThreshold.
+int DecodeProb(const float* out, int dim, double tau) {
+    int kept = 0;
+    for (int i = 0; i < dim; ++i) {
+        if (static_cast<double>(out[i]) >= tau) ++kept;
+    }
+    return kept;
+}
+
 struct KeyTable {
     int in_key_count = 0;
     std::vector<std::int32_t> entries; // size in_key_count + 1; the last entry is the constant fallback
@@ -172,7 +192,7 @@ std::vector<T> ReadBinary(const std::string& path, std::size_t count, const char
     return v;
 }
 
-KeyTable ReadKeyTable(const std::string& path, int out_dim) {
+KeyTable ReadKeyTable(const std::string& path, int out_dim) { // out_dim < 0: no upper bound (mask tables check their rows)
     std::ifstream f(path, std::ios::binary);
     if (!f) throw std::runtime_error("cannot open keys file " + path);
     std::int32_t k = 0;
@@ -196,7 +216,7 @@ KeyTable ReadKeyTable(const std::string& path, int out_dim) {
     f.peek();
     if (!f.eof()) throw std::runtime_error("keys file " + path + " has trailing bytes");
     for (const std::int32_t e : t.entries) {
-        if (e < -1 || e >= out_dim) {
+        if (e < -1 || (out_dim >= 0 && e >= out_dim)) {
             throw std::runtime_error("keys file " + path + ": entry " + std::to_string(e) + " is outside -1.." +
                                      std::to_string(out_dim - 1));
         }
@@ -212,6 +232,7 @@ KeyTable ReadKeyTable(const std::string& path, int out_dim) {
 struct ArmSpec {
     std::string name;
     bool is_table = false;
+    bool is_mask = false;
     std::string keys_path;
 };
 
@@ -225,10 +246,12 @@ struct Options {
     std::string poses;
     std::string out_prefix;
     std::string decode = "argmax";
+    std::string mask_rows;
     std::vector<std::string> arm_args;
     long long rows = -1;
     long long in_dim = -1;
     long long out_dim = -1;
+    long long mask_width = -1;
     int warmup = kDefaultWarmup;
     int repeats = kDefaultRepeats;
     int inner = kDefaultInner;
@@ -238,8 +261,9 @@ struct Options {
 void PrintUsage(std::FILE* to) {
     std::fprintf(to,
                  "usage: nosp_x132_bucket_lookup.exe --onnx <file> --input <file> [--output <file>] --rows N --in-dim D\n"
-                 "         --out-dim O [--features <file>] --poses <file> [--decode argmax|threshold:<tau>]\n"
-                 "         --arm name=every|name=every_b|name=table:<keys file> [--arm ...] [--warmup N] [--repeats N]\n"
+                 "         --out-dim O [--features <file>] --poses <file> [--decode argmax|threshold:<tau>|prob:<tau>]\n"
+                 "         --arm name=every|name=every_b|name=table:<keys file>|name=masktable:<keys file> [--arm ...]\n"
+                 "         [--mask-rows <file> --mask-width G] [--warmup N] [--repeats N]\n"
                  "         [--inner N] [--order-seed S] --out <prefix>\n"
                  "       nosp_x132_bucket_lookup.exe --self-check\n");
 }
@@ -286,6 +310,10 @@ Options ParseArgs(int argc, char** argv) {
             o.in_dim = to_ll(next(i, "--in-dim"), "--in-dim");
         } else if (a == "--out-dim") {
             o.out_dim = to_ll(next(i, "--out-dim"), "--out-dim");
+        } else if (a == "--mask-rows") {
+            o.mask_rows = next(i, "--mask-rows");
+        } else if (a == "--mask-width") {
+            o.mask_width = to_ll(next(i, "--mask-width"), "--mask-width");
         } else if (a == "--warmup") {
             o.warmup = static_cast<int>(to_ll(next(i, "--warmup"), "--warmup"));
         } else if (a == "--repeats") {
@@ -314,8 +342,12 @@ ArmSpec ParseArm(const std::string& s) {
     } else if (rhs.rfind("table:", 0) == 0 && rhs.size() > 6) {
         spec.is_table = true;
         spec.keys_path = rhs.substr(6);
+    } else if (rhs.rfind("masktable:", 0) == 0 && rhs.size() > 10) {
+        spec.is_table = true;
+        spec.is_mask = true;
+        spec.keys_path = rhs.substr(10);
     } else {
-        throw UsageError("bad --arm " + s + " (want name=every|name=every_b|name=table:<keys file>)");
+        throw UsageError("bad --arm " + s + " (want name=every|name=every_b|name=table:<keys>|name=masktable:<keys>)");
     }
     return spec;
 }
@@ -324,12 +356,16 @@ ArmSpec ParseArm(const std::string& s) {
 // Arms, data and the per-frame step.
 // ---------------------------------------------------------------------------------------------------------------------
 
+enum class Decode { kArgmax, kThreshold, kProb };
+
 struct Data {
     int rows = 0;
     int in_dim = 0;
     int out_dim = 0;
-    bool threshold = false;
+    Decode decode = Decode::kArgmax;
     double tau = 0.5;
+    int mask_width = 0;                  // masktable arms: bytes per row
+    std::vector<std::uint8_t> masks;     // masktable arms: K rows x mask_width bytes
     std::vector<float> input;                 // rows x in_dim
     std::vector<std::array<double, 4>> poses; // rows x (dx, dy, dz, shell)
 };
@@ -337,6 +373,7 @@ struct Data {
 struct Arm {
     std::string name;
     bool is_table = false;
+    bool is_mask = false;                  // masktable arms: the lookup returns a row number
     std::unique_ptr<Ort::Session> session; // every arms only
     std::string input_name;
     std::string output_name;
@@ -386,6 +423,12 @@ std::uint64_t Step(Arm& a, Ort::MemoryInfo& mem, Data& d, int frame, Phases& ph)
             t0 = t1;
         }
         const int col = LookupKey(a.table, key);
+        if (a.is_mask) {
+            // The row number is the answer; touching the row's first byte checks that the row is resident (see the header).
+            const std::uint8_t touched = d.masks[static_cast<std::size_t>(col) * static_cast<std::size_t>(d.mask_width)];
+            if constexpr (P) ph.lookup += NowNs() - t0;
+            return static_cast<std::uint64_t>(col) + touched;
+        }
         if constexpr (P) ph.lookup += NowNs() - t0;
         return static_cast<std::uint64_t>(col);
     }
@@ -405,8 +448,12 @@ std::uint64_t Step(Arm& a, Ort::MemoryInfo& mem, Data& d, int frame, Phases& ph)
         ph.infer += t1 - t0;
         t0 = t1;
     }
-    const int answer = d.threshold ? DecodeThreshold(a.out.data(), d.out_dim, d.tau)
-                                   : DecodeArgmax(a.out.data(), d.out_dim);
+    int answer = 0;
+    switch (d.decode) {
+        case Decode::kThreshold: answer = DecodeThreshold(a.out.data(), d.out_dim, d.tau); break;
+        case Decode::kProb: answer = DecodeProb(a.out.data(), d.out_dim, d.tau); break;
+        case Decode::kArgmax: answer = DecodeArgmax(a.out.data(), d.out_dim); break;
+    }
     if constexpr (P) ph.decode += NowNs() - t0;
     return static_cast<std::uint64_t>(answer);
 }
@@ -473,6 +520,9 @@ bool SelfCheck(std::string& why) {
     const float below_tau[1] = { -1.0f };
     if (DecodeThreshold(below_tau, 1, 0.5) != 0) { why = "threshold keeps a value below tau"; return false; }
 
+    const float prob_in[2] = { 0.2f, 0.9f };
+    if (DecodeProb(prob_in, 2, 0.5) != 1) { why = "prob decode must count the outputs >= tau (no sigmoid)"; return false; }
+
     KeyTable t;
     t.in_key_count = kKeyCount;
     t.entries.resize(static_cast<std::size_t>(kKeyCount) + 1);
@@ -520,17 +570,17 @@ int RunTool(const Options& o) {
     d.in_dim = static_cast<int>(o.in_dim);
     d.out_dim = static_cast<int>(o.out_dim);
     if (o.decode == "argmax") {
-        d.threshold = false;
-    } else if (o.decode.rfind("threshold:", 0) == 0) {
-        d.threshold = true;
+        d.decode = Decode::kArgmax;
+    } else if (o.decode.rfind("threshold:", 0) == 0 || o.decode.rfind("prob:", 0) == 0) {
+        d.decode = o.decode[0] == 't' ? Decode::kThreshold : Decode::kProb;
         try {
-            d.tau = std::stod(o.decode.substr(10));
+            d.tau = std::stod(o.decode.substr(o.decode[0] == 't' ? 10 : 5));
         } catch (const std::exception&) {
             throw UsageError("bad --decode " + o.decode);
         }
         if (!std::isfinite(d.tau)) throw UsageError("bad --decode " + o.decode);
     } else {
-        throw UsageError("bad --decode " + o.decode + " (want argmax or threshold:<tau>)");
+        throw UsageError("bad --decode " + o.decode + " (want argmax, threshold:<tau> or prob:<tau>)");
     }
 
     const std::size_t rows = static_cast<std::size_t>(d.rows);
@@ -560,6 +610,34 @@ int RunTool(const Options& o) {
     }
     if (has_every && o.onnx.empty()) throw UsageError("--onnx is required for an every arm");
     if (!o.output.empty() && !has_every) throw UsageError("--output needs an every arm");
+    bool has_mask = false;
+    for (const ArmSpec& spec : specs) {
+        if (spec.is_mask) has_mask = true;
+    }
+    if (has_mask && (o.mask_rows.empty() || o.mask_width < 1)) {
+        throw UsageError("a masktable arm needs --mask-rows <file> and --mask-width G (G >= 1)");
+    }
+    if (!has_mask && (!o.mask_rows.empty() || o.mask_width >= 0)) {
+        throw UsageError("--mask-rows and --mask-width need a masktable arm");
+    }
+
+    // Mask rows: one file for all masktable arms (they must share K, the keys file's entry count).
+    if (has_mask) {
+        d.mask_width = static_cast<int>(o.mask_width);
+        std::size_t rows_k = 0;
+        for (const ArmSpec& spec : specs) {
+            if (!spec.is_mask) continue;
+            const KeyTable kt = ReadKeyTable(spec.keys_path, -1);
+            const std::size_t k = kt.entries.size();
+            if (rows_k != 0 && k != rows_k) throw UsageError("masktable arms disagree on the number of rows");
+            for (const std::int32_t e : kt.entries) {
+                if (e >= static_cast<std::int32_t>(k)) throw UsageError("masktable " + spec.keys_path + ": entry past its rows");
+            }
+            rows_k = k;
+        }
+        const std::size_t width = static_cast<std::size_t>(d.mask_width);
+        d.masks = ReadBinary<std::uint8_t>(o.mask_rows, rows_k * width, "mask rows");
+    }
 
     Ort::Env env(ORT_LOGGING_LEVEL_WARNING, "nosp_x132_bucket_lookup");
     Ort::MemoryInfo mem = Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault);
@@ -570,8 +648,9 @@ int RunTool(const Options& o) {
         Arm a;
         a.name = spec.name;
         a.is_table = spec.is_table;
+        a.is_mask = spec.is_mask;
         if (spec.is_table) {
-            a.table = ReadKeyTable(spec.keys_path, d.out_dim);
+            a.table = ReadKeyTable(spec.keys_path, spec.is_mask ? -1 : d.out_dim);
         } else {
             OpenSession(a, env, o.onnx, d.out_dim);
         }

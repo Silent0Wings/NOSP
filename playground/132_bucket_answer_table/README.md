@@ -35,7 +35,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: CODED, NOT RUN.** Counted part built; the timed part is not built, so a run ends INCOMPLETE (exit 3).
+**Status: CODED, NOT RUN.** Counted part built; the timed part built 2026-11-16 (code only, unbuilt, unrun), so a run ends INCOMPLETE (exit 3) until the main session builds the tool and runs the flow.
 Gate: PROPOSED [ambigious] [need revision]; the owner confirms it by multiple choice before any run.
 
 - **Plan:** [`.ignore/implementation/plan_bucket_answer_table.md`](../../.ignore/implementation/plan_bucket_answer_table.md)
@@ -89,8 +89,8 @@ Owner decisions carried in the config (`gate_note`):
 | `keys` | idea 73's cell x band key of every view | built |
 | `fill` | per bucket: answer from training views only (column: lowest mean cost; mask: any view keeps); empty buckets filled | built |
 | `guard` | a degenerate table (one answer in every bucket) is reported, not FAIL | built |
-| `measure` | held-out views: counted cost (column) or holes plus the host tool's timed ratio (mask); bootstrap over whole held-out directions | built, unrun |
-| `timing` | the lookup tool against the every-frame network, and its A/A twin | built, unrun; INCOMPLETE on missing timing inputs |
+| `measure` | held-out views: counted cost (column) or holes plus the host tool's timed ratio and its CI (mask); bootstrap over whole held-out directions | built, unrun |
+| `timing` | the lookup tool against the every-frame network, and its A/A twin; column units use the table arm, mask units the masktable arm | built, unrun; INCOMPLETE only when a unit's timing json is missing |
 | `summary` | worst seed per mesh, worst mesh per network, GateSpec decision, unearned marks, failure breakdown, A/A and memory | built; INCOMPLETE until timing exists |
 
 Random draws: only in `split_bootstrap_ci` (name starts with `split_`), seeded with 20261109.
@@ -115,26 +115,49 @@ Seeds: ideas 100 and 106 use 1337, 2024, 7 (their configs); idea 56 uses 1337, 7
 Shell rule for idea 106: its three distances 2, 4, 8 x the mesh's unit radius map to distance bands 0, 1, 2 of the table (nearest
 of the three). Idea 100 uses the nearest of the six shell distances of idea 96's inputs. Idea 56 uses its classifier's shell ids.
 
-Still missing (each ends the run INCOMPLETE with its reason):
+Closed 2026-11-16 (code only, unbuilt, unrun; see the dated log lines at the end):
 
-- **Timing inputs.** The lookup tool needs, per unit, the every-frame network's input features and ONNX file for the held-out
-  views (`<mesh>__seedS__timing.json` in the export folder). No export writes them yet (idea 56: `encode_pose_direction_logdist_rot6d`
-  on the held-out views; idea 100: `camera_features`; idea 106: `tile_features`). Until then the timing stage is INCOMPLETE.
-- **Mask lookup in the tool.** The C++ tool serves column answers only. The mask lookup (a keep row per bucket) is not in it, so
-  the timing stage refuses mask units.
-- **The timed ratio's CI.** For ideas 100 and 106 the measure stage takes one timed ratio per unit from the host tool; its
-  bootstrap CI is not computed, so the summary is INCOMPLETE on it.
-- **Not built or run:** the C++ tool (compile, `--self-check`, ORT names), the host tools (`nosp_x100_node_pruning.exe`,
-  `nosp_x106_tiled_light_lists.exe`), and the export functions against the real host files. Their tool hashes are in `tool_pins`,
-  empty; the main session fills them after the builds.
+- **Timing inputs.** Each export now writes, per unit and seed, `<mesh>__seed<S>__timing.json` and
+  `<mesh>__seed<S>__timing_features.f32` (float32 rows x in_dim, the held-out views in the table's order): idea 56 the
+  `encode_pose_direction_logdist_rot6d` features with the seed's ONNX (argmax decode); idea 100 `camera_features` with the host's
+  ONNX (decode `prob:<tau>`, out_dim = the network's outputs); idea 106 `tile_features` (offset 0) with the MLP exported to
+  `<mesh>__seed<S>__mlp.onnx` by `_export_mlp_onnx` (one batch-1 row of tiles x 7 in, tiles x 128 probabilities out; decode
+  `prob:<tau>`). Written by `write_timing_inputs` (core) from `export_idea56` and `export_idea100` / `export_idea106`.
+- **Mask lookup in the tool.** `nosp_x132_bucket_lookup` has a `masktable:<keys>` arm (its keys entries are row numbers),
+  `--mask-rows <file> --mask-width G` (K rows x G bytes; K = the keys file's entry count, the constant row last), and a
+  `--decode prob:<tau>` mode. The frame's decision is the key lookup and the row number, with one residency touch of the row
+  (the same timing method as the column arm; the row's consumer is not timed). `run_flow.timing_stage` builds the keys file and
+  the rows file with `mask_rows_for_tool` / `write_key_table` and the command with `timing_command`.
+- **The timed ratio's CI.** The mask timed views are now per-view medians: `timed_views_100` (idea 100's draw arms) and
+  `timed_views_106` (idea 106's learned arms in time mode). `measure_stage` takes the ratio as the sum over held-out views
+  and the 95 % bootstrap CI with `split_bootstrap_ci` (10000 resamples, seed 20261109, whole held-out directions), the same
+  function as the column rows. The per-view arrays are saved as `host_tool/timed_views.npz`.
+
+Still open (each ends the run INCOMPLETE with its reason, or is a build step for the main session):
+
+- **Not compiled or run:** the C++ tool (`cpp/build_tool.bat`, `--self-check`, the ORT names, the new masktable path), the host
+  tools (`nosp_x100_node_pruning.exe`, `nosp_x106_tiled_light_lists.exe`), the export functions against the real host files
+  (including the torch ONNX export of idea 106's MLP, legacy exporter, opset 17), and the timing against the GPU-free CPU run.
+  Their tool hashes are in `tool_pins`, empty; the main session fills them after the builds.
 - **Quick run.** One table (idea 56, bunny, seed 1337), wiring only, never a verdict.
 
-Tool contract of `nosp_x132_bucket_lookup`: `--onnx --input --features --poses --rows --in-dim --out-dim --decode argmax
---arm net=every --arm net_b=every_b --arm bucket=table:<keys file> --warmup 5 --repeats 20 --inner 64 --order-seed S --out <prefix>`
-(`--self-check` for a unit check). It writes `<prefix>_frames.csv`, `<prefix>_summary.csv` (median ns per arm) and `<prefix>_phases.csv`.
-The keys file is int32: K, in_key_count (288), then K entries (288 buckets and the constant fallback last).
+Tool contract of `nosp_x132_bucket_lookup` (2026-11-16 additions in brackets): `--onnx --input --features --poses --rows --in-dim
+--out-dim --decode argmax|threshold:<tau>[|prob:<tau>] --arm net=every --arm net_b=every_b --arm bucket=table:<keys file>
+[--arm bucket=masktable:<keys file> --mask-rows <file> --mask-width G] --warmup 5 --repeats 20 --inner 64 --order-seed S --out
+<prefix>` (`--self-check` for a unit check). It writes `<prefix>_frames.csv`, `<prefix>_summary.csv` (median ns per arm) and
+`<prefix>_phases.csv`. The keys file is int32: K, in_key_count (288), then K entries (288 buckets and the constant fallback last).
+
+Dated fixes (2026-11-16, the three gaps of the 2026-11-15 run record and the host-field checks):
+
+- Host fields checked against the real outputs (read-only, nine meshes): idea 56's dataset name (`bunny`) and its provenance and
+  normalisation files exist; idea 100's `fovy` (45.0 on all nine meshes) is the value the host passes to its draw tool; idea 106's
+  labels carry the training view count (1024) that its scene lists, and its held-out cameras (108) are the views its probs cover.
+  No host field was wrong, so none was changed.
+- The owner's gate (items 39 and 40) is unchanged: `GATE`, the criteria, the bootstrap seed and the A/A limits are the same.
+- Tests: `python -m pytest -q` on this folder (run from the repo root) passes 52 tests (the README's old "36" was stale).
 
 ## Run
 
 `run_all.bat` (full), `run_all.bat --quick` (smoke), `run_all.bat --list`. Not run. The check made is the pure test suite:
-`python -m pytest -q playground/132_bucket_answer_table/tests` (36 tests).
+`PYTHONDONTWRITEBYTECODE=1 tools/training/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider playground/132_bucket_answer_table/tests`
+(52 tests, pass).
