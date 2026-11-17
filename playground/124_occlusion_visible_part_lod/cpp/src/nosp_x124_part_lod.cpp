@@ -1292,8 +1292,8 @@ int RunToolSelfCheck() {
     allRemoved.name = "gone";
     allRemoved.levels = { 3, 3, 3, 3 };
     expect(!CheckSomeGroupDrawn(allRemoved, 2, 2, err), "a row with every group at 3 is refused");
-    allRemoved.levels = { 3, 3, 3, 2 };
-    expect(CheckSomeGroupDrawn(allRemoved, 2, 2, err), "a row with one group drawn is accepted");
+    allRemoved.levels = { 3, 0, 3, 2 };
+    expect(CheckSomeGroupDrawn(allRemoved, 2, 2, err), "rows with one group drawn each are accepted");
 
     // The order rule over many rounds, for distinct and repeated keys: each round is a permutation, no two draws of one
     // mesh are adjacent, including across rounds, and the first draw of a round never repeats the last of the previous.
