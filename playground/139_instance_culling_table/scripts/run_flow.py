@@ -131,8 +131,13 @@ def source_stage() -> Stage:
         state111 = f"{run['idea111_root']}/state.json"
         pins = {**CFG["pins"], state111: run["idea111_state_sha256"]}
         problems = _pin_problems(pins)
-        # Idea 111's own pin chain (idea 96, 95, 100, 93 code), as idea 111 checked it before its run.
-        problems += _pin_problems(dict(CFG111["pins"]))
+        # Idea 111's own pin chain (idea 96, 95, 100, 93 code) is a REPORTED reading (owner, 2026-11-17): the pinned
+        # 111 state.json above proves the outputs are the ones idea 111 made; code that changed after 111 ran (the
+        # GPU-training fix of idea 100's trainer) must not block reading those finished outputs.
+        chain_changed = _pin_problems(dict(CFG111["pins"]))
+        if chain_changed:
+            print("  reported: idea 111's code pins differ from the files now (outputs still read via the pinned "
+                  "state.json): " + "; ".join(chain_changed[:3]))
         if problems:
             raise Incomplete("; ".join(problems))
         st = json.loads((fc.REPO / state111).read_text(encoding="utf-8"))["stages"]
