@@ -5,13 +5,13 @@
  "plan": ".ignore/implementation/plan_view_param_grid_classifier.md",
  "parent_plan": ".ignore/implementation/plan_view_conditioned_parameter_predictor.md",
  "tool": "build/bin/nosp_pred_eval.exe",
- "tool_sha256": "",
+ "tool_sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
  "oriented_bunny": "playground/16_view_conditioned_parameter_predictor/scripts/oriented_bunny.py",
  "reference": {
   "regress_snap_verdict": "playground/_output/16_view_conditioned_parameter_predictor/full/verdict.json"
  },
  "pins": {
-  "playground/16_view_conditioned_parameter_predictor/scripts/oriented_bunny.py": ""
+  "playground/16_view_conditioned_parameter_predictor/scripts/oriented_bunny.py": "053ab7dcfad1baec4954e1f637993d8958a4affdc35d6d55ec01ef6f1b73c460"
  },
  "common": {
   "shells": "0.4,0.6,1,2,4,8",
@@ -21,13 +21,17 @@
  "full": {
   "views": 1000,
   "rays": 64,
-  "seeds": [1337],
+  "seeds": [
+   1337
+  ],
   "epochs": 100
  },
  "quick": {
   "views": 40,
   "rays": 16,
-  "seeds": [1337],
+  "seeds": [
+   1337
+  ],
   "epochs": 3
  },
  "network": {

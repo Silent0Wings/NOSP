@@ -961,7 +961,7 @@ int Run(const Args& a, std::span<const Triangle> tris, const TreeData& tree, con
 
     // The one shared mesh: welded once in idea 79's group order. vboA and fullA are the shared buffers of every arm; vboB and
     // fullB are the A/A control's own upload (full_b).
-    IndexedMesh full;
+    nosp::x125::IndexedMesh full; // idea 125's copy of idea 121's IndexedMesh (x125_layout.hpp)
     full.positions.reserve(9 * triCount);
     full.indices.reserve(3 * triCount);
     nosp::x125::WeldTriangles(tris, layout.order, full);
@@ -1306,7 +1306,7 @@ int RunToolSelfCheck() {
     cache.Store(cache.Victim(), 10.0, 0.0, 0.0, 1.0, 1, 3);
     expect(cache.Find(0.5, 0.0, 0.0) == 0 && cache.Find(10.0, 0.5, 0.0) == 1, "a point inside a stored ball hits its slot");
     expect(cache.Find(5.0, 0.0, 0.0) == -1, "a point outside every ball misses");
-    cache.Find(0.0, 0.0, 0.0); // touches slot 0, so slot 1 is now the least recently used
+    static_cast<void>(cache.Find(0.0, 0.0, 0.0)); // touches slot 0, so slot 1 is now the least recently used
     expect(cache.Victim() == 1, "the least recently used slot is the victim");
     cache.Clear();
     expect(cache.Used() == 0 && cache.Find(0.0, 0.0, 0.0) == -1, "Clear empties the cache");
@@ -1346,6 +1346,28 @@ int RunToolSelfCheck() {
     return failures == 0 ? 0 : 2;
 }
 
+// The run after the self-check. It lives inside the anonymous namespace so that ArmSpec here is idea 125's own struct: from the
+// global scope, main() would find nosp::x79::ArmSpec (the using-directive above) instead and the specs would not match BuildSpecs
+// and Run.
+int RunFromArgs(const Args& args) {
+    std::vector<ArmSpec> specs;
+    if (!BuildSpecs(args, specs)) return 2;
+    TreeData tree;
+    std::string err;
+    if (!ReadTree(args.treePath, tree, err)) {
+        std::fprintf(stderr, "%s %s\n", kTag, err.c_str());
+        return 2;
+    }
+    std::vector<std::uint8_t> removable;
+    if (!ReadBytes(args.removablePath, removable, err)) {
+        std::fprintf(stderr, "%s %s\n", kTag, err.c_str());
+        return 2;
+    }
+    nosp::render::MeshLoadResult mesh;
+    if (!LoadMesh(args.meshPath, mesh)) return 2;
+    return Run(args, std::span<const Triangle>{ mesh.mesh.triangles }, tree, removable, specs);
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -1356,22 +1378,7 @@ int main(int argc, char** argv) {
     }
     try {
         if (args.selfCheck) return RunToolSelfCheck();
-        std::vector<ArmSpec> specs;
-        if (!BuildSpecs(args, specs)) return 2;
-        TreeData tree;
-        std::string err;
-        if (!ReadTree(args.treePath, tree, err)) {
-            std::fprintf(stderr, "%s %s\n", kTag, err.c_str());
-            return 2;
-        }
-        std::vector<std::uint8_t> removable;
-        if (!ReadBytes(args.removablePath, removable, err)) {
-            std::fprintf(stderr, "%s %s\n", kTag, err.c_str());
-            return 2;
-        }
-        nosp::render::MeshLoadResult mesh;
-        if (!LoadMesh(args.meshPath, mesh)) return 2;
-        return Run(args, std::span<const Triangle>{ mesh.mesh.triangles }, tree, removable, specs);
+        return RunFromArgs(args);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "%s %s\n", kTag, e.what());
         return 2;
