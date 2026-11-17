@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSP · idea 56 · classifier vs SAH</title>
+<script>
+(function () {
+  var t = 'dark';
+  try {
+    var s = window.localStorage.getItem('nosp-theme');
+    if (s === 'light' || s === 'dark') t = s;
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) t = 'light';
+  } catch (e) {}
+  document.documentElement.dataset.theme = t;
+})();
+</script>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+  <div class="b3d-panel-wrap">
+    <div class="b3d-topbar">
+      <button type="button" class="b3d-btn" id="themeBtn">Light</button>
+      <button type="button" class="b3d-btn b3d-btn-ghost" id="resetBtn">Reset view</button>
+    </div>
+    <div id="panelHost"></div>
+  </div>
+  <div class="b3d-stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+    <div class="b3d-overlay-btns">
+      <button type="button" class="b3d-btn" id="cellsBtn" aria-pressed="false">Show cells</button>
+    </div>
+  </div>
+  <div id="statusHost"></div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script src="../common/nav.js" defer></script>
+</body>
+</html>
