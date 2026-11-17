@@ -67,3 +67,4 @@ Owner note (not a gate change, for confirmation): the gate names "idea 100's net
 networks of the same architecture, at the main session's request. Proposal for the owner, not applied: a finer keying (8 x 8
 cells per face) would shrink the any-view masks' slack against the every-frame network; the keying stays fixed as declared.
 Pure tests: 81 pass. Pins of changed files: empty (idea 136's state.json, the x132 tool).
+- 2026-11-17 (tools/runq/record_verdict.py): full run INCOMPLETE (timed metrics missing or out of limits: idea100/T100k_1/seed1337: A/A ratio 0.98833 outside 1 +- 0.0025): numbers unknown. Hardware record VALID. owner_decisions item 85.

@@ -12,8 +12,7 @@ This index covers all 136 ideas. Project overview: [root README](../../README.md
 |---|---|
 | PASS | 33 |
 | FAIL | 73 |
-| INCOMPLETE | 18 |
-| ERROR | 1 |
+| INCOMPLETE | 19 |
 | NOT RUN | 11 |
 
 **0 of the 125 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
@@ -131,7 +130,7 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 90 | [root_split_wide_tree](../../playground/90_root_split_wide_tree/README.md) | Idea 75's per-view root split with a tinybvh BVH8_CPU under each side, timed against one plain BVH8_CPU. | **INCOMPLETE** | not checked | [folder](../../playground/90_root_split_wide_tree/) | [plan](../../.ignore/implementation/plan_root_split_wide_tree.md) |
 | 92 | [gpu_draw_batched](../../playground/92_gpu_draw_batched/README.md) | Idea 87's GPU draw-time question with 512 draws per timer query, so the A/A control can hold. | **INCOMPLETE** | not checked | [folder](../../playground/92_gpu_draw_batched/) | [plan](../../.ignore/implementation/plan_gpu_draw_batched.md) |
 | 12 | [_direction_keyed_structure_swap](../../playground/128_direction_keyed_structure_swap/README.md) | Idea 71 with idea 65's direction-cell keying instead of k-means on camera position. | Not run | not checked | [folder](../../playground/128_direction_keyed_structure_swap/) | [plan](../../.ignore/implementation/plan_direction_keyed_structure_swap.md) |
-| 13 | [_bucket_answer_table](../../playground/132_bucket_answer_table/README.md) | Idea 73's direction-distance table used as an answer cache in front of the networks, no inference at frame time. | **ERROR** | not checked | [folder](../../playground/132_bucket_answer_table/) | [plan](../../.ignore/implementation/plan_bucket_answer_table.md) |
+| 13 | [_bucket_answer_table](../../playground/132_bucket_answer_table/README.md) | Idea 73's direction-distance table used as an answer cache in front of the networks, no inference at frame time. | **INCOMPLETE** | not checked | [folder](../../playground/132_bucket_answer_table/) | [plan](../../.ignore/implementation/plan_bucket_answer_table.md) |
 
 ## kNN and the onion
 

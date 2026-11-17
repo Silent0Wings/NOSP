@@ -4,7 +4,7 @@
 
 **Abstract:** Direction x distance-band buckets each store one answer chosen on training views from the network of ideas 56, 100 or 106; at frame time a constant-time lookup serves it. Gated on the task metric within 0.5 % of the every-frame network, with the lookup at most 10 % of the inference time.
 
-**Current status:** **ERROR** (full run 2026-11-17).
+**Current status:** **INCOMPLETE** (full run 2026-11-17).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `network`, minimum 1 unit(s).
 
 Baseline: the every-frame network's own answer on the same held-out views.
 
-Note: Declared 2026-11-15 (owner_decisions items 39 and 40: any-view-keeps buckets for masks, CI over whole directions, no camera-path part); coded and audited, not built or run; three gaps end it INCOMPLETE (timing inputs, mask timing, mask CI).
+Note: Declared 2026-11-15 (owner_decisions items 39 and 40: any-view-keeps buckets for masks, CI over whole directions, no camera-path part); coded and audited, not built or run; three gaps end it INCOMPLETE (timing inputs, mask timing, mask CI); INCOMPLETE 2026-11-17 (full run, hardware record VALID): numbers unknown (owner_decisions item 85); audit (item 86): with the A/A set aside FAIL 1/3 (idea 100 2.1 % slower, idea 106 1.2 % slower than the network); DROP, no re-run.
 
 - **Folder:** [`playground/132_bucket_answer_table/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

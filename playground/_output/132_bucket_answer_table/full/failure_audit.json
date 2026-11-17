@@ -1,0 +1,72 @@
+{
+ "idea": "132_bucket_answer_table",
+ "mode": "full",
+ "verdict": "INCOMPLETE",
+ "passed": null,
+ "total": null,
+ "detail": "timed metrics missing or out of limits: idea100/T100k_1/seed1337: A/A ratio 0.98833 outside 1 +- 0.0025; idea100/T100k_1/seed2024: A/A ratio 1.00288 outside 1 +- 0.0025; idea100/T100k_2/seed2024: A/A ratio 1.00525 outside 1 +- 0.0025; idea100/T100k_2/seed7: A/A ratio 1.00580 outside 1 +- 0.0025; idea100/T100k_3/seed1337: A/A ratio 1.00488 outside 1 +- 0.0025; idea100/T100k_3/seed7: A/A ratio 0.99454 outside 1 +- 0.0025; idea100/T250k_1/seed1337: A/A ratio 0.99378 outside 1 +- 0.0025; idea100/T250k_2/seed1337: A/A ratio 1.11498 outside 1 +- 0.0025; idea100/T250k_2/seed2024: A/A ratio 0.99532 outside 1 +- 0.0025; idea100/T250k_2/seed7: A/A ratio 1.09717 outside 1 +- 0.0025; idea100/T250k_3/seed1337: A/A ratio 0.99459 outside 1 +- 0.0025; idea100/T250k_3/seed2024: A/A ratio 0.99527 outside 1 +- 0.0025; idea100/T500k_1/seed1337: A/A ratio 0.97023 outside 1 +- 0.0025; idea100/T500k_2/seed1337: A/A ratio 0.99674 outside 1 +- 0.0025; idea100/T500k_2/seed2024: A/A ratio 0.99365 outside 1 +- 0.0025; idea100/T500k_3/seed1337: A/A ratio 1.00683 outside 1 +- 0.0025; idea100/T500k_3/seed2024: A/A ratio 0.98382 outside 1 +- 0.0025; idea106/T100k_1/seed7: A/A ratio 1.00570 outside 1 +- 0.0025; idea106/T100k_2/seed2024: A/A ratio 0.99643 outside 1 +- 0.0025; idea106/T250k_1/seed2024: A/A ratio 1.01047 outside 1 +- 0.0025; idea106/T250k_2/seed1337: A/A ratio 0.99746 outside 1 +- 0.0025; idea106/T250k_2/seed2024: A/A ratio 0.99632 outside 1 +- 0.0025; idea106/T250k_2/seed7: A/A ratio 0.99274 outside 1 +- 0.0025; idea106/T500k_1/seed1337: A/A ratio 0.98913 outside 1 +- 0.0025; idea106/T500k_1/seed2024: A/A ratio 1.00353 outside 1 +- 0.0025; idea106/T500k_1/seed7: A/A ratio 1.00411 outside 1 +- 0.0025; idea106/T500k_2/seed2024: A/A ratio 1.00477 outside 1 +- 0.0025; idea106/T500k_3/seed1337: A/A ratio 0.99602 outside 1 +- 0.0025; idea106/T500k_3/seed7: A/A ratio 0.99615 outside 1 +- 0.0025; idea56/bunny/seed1337: A/A ratio 0.99465 outside 1 +- 0.0025; idea56/bunny/seed42: A/A ratio 1.01108 outside 1 +- 0.0025; idea56/bunny/seed7: A/A ratio 0.98344 outside 1 +- 0.0025",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "export",
+   "seconds": 260.8,
+   "category": "other"
+  },
+  {
+   "stage": "tables",
+   "seconds": 224.2,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "keys",
+   "seconds": 106.8,
+   "category": "other"
+  },
+  {
+   "stage": "fill",
+   "seconds": 150.8,
+   "category": "other"
+  },
+  {
+   "stage": "guard",
+   "seconds": 41.2,
+   "category": "other"
+  },
+  {
+   "stage": "timing",
+   "seconds": 2074.5,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "measure",
+   "seconds": 10682.1,
+   "category": "timed work (draw / traversal / decision)"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.0,
+  "other": 559.6000000000001,
+  "build / structure / search": 224.2,
+  "timed work (draw / traversal / decision)": 12756.6
+ },
+ "seconds_total": 13540.400000000001,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}
