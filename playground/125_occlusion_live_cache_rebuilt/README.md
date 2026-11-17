@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 99 failed because a cache miss rebuilt the whole mesh inside the frame (97 % of the frame cost, audit 2026-11-14_052023). Here a miss runs idea 100's 5-feature camera network once and writes idea 121's per-cell keep mask into a multi-draw list on one shared mesh, so nothing is rebuilt or re-uploaded but the draw list; a hit is any camera inside a stored ball; each miss phase is timed apart, the camera speed is a config value, and the timed loop allocates nothing. Gated per size tier on (CPU cache work + inference + upload + GPU draw) / the full mesh's GPU draw.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (3/3 units, full run 2026-11-17).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the full mesh's GPU draw time of the same frames (the full arm, drawn in the same run), with no cache or CPU time added.
 
-Note: Declared 2026-11-15 (owner_decisions item 40a: the gate speed only, the two reported speeds off; estimate about 2.2 h); coded by a haiku worker from ideas 99 and 121, not built or run; runs on idea 134's networks.
+Note: Declared 2026-11-15 (owner_decisions item 40a: the gate speed only, the two reported speeds off; estimate about 2.2 h); coded by a haiku worker from ideas 99 and 121, not built or run; runs on idea 134's networks; PASS 2026-11-17 (full run, hardware record VALID), 3/3: median_ratio_vs_full 0.8431 at T100k, 0.8708 at T250k, 0.7471 at T500k; ci_upper_vs_full 0.8588 at T100k, 0.8843 at T250k, 0.7580 at T500k; pooled A/A ratio 1.0000-1.0002, half-width 1.911e-05-0.0001273 (owner_decisions item 101).
 
 - **Folder:** [`playground/125_occlusion_live_cache_rebuilt/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

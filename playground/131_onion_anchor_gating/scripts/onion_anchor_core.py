@@ -16,7 +16,7 @@ happen only in functions named split_* (rule 9).
     probe_poses                       the radius march and the view march of each ray (deterministic given the draws)
     conformal_lower_bound             the engine's bound: the (n-k+1)-th smallest sample, k = ceil((n+1)(1-alpha))
     envelope_from_ray_samples         the 16-bin (r*, beta*) of one anchor, uncalibrated bins always inferred
-    serves, decide, guard_verdict     the serve test, the runtime decision and the degenerate-layer guard
+    serves, reuse_decision, guard_verdict     the serve test, the runtime decision and the degenerate-layer guard
     decode_answers, fnv1a64           the answer decode the tool also applies (argmax, threshold, tree), and its hash
     lookup_tables, locate_fast,       the build-time constants of the per-frame lookup and the fast lookup / test the tool
       serves_fast, azimuth_bin_fast   runs (no log, division, acos or atan2 per frame; 2026-11-16)
@@ -268,7 +268,7 @@ def serves(env: Mapping[str, np.ndarray], dist_r0: float, angle_deg: float, bin_
     return bool(env["calibrated"][b] and dist_r0 <= env["r"][b] and angle_deg <= env["beta"][b])
 
 
-def decide(env: Mapping[str, np.ndarray], pos: Sequence[float], view: Sequence[float], anchor_pos: Sequence[float],
+def reuse_decision(env: Mapping[str, np.ndarray], pos: Sequence[float], view: Sequence[float], anchor_pos: Sequence[float],
            anchor_view: Sequence[float], r0: float) -> Tuple[bool, float, float]:
     """The runtime test for one pose against its anchor: (hit, distance in R0, view angle in degrees)."""
     disp = np.asarray(pos, np.float64) - np.asarray(anchor_pos, np.float64)
@@ -734,7 +734,7 @@ def replay_decisions_reference(env: Mapping[str, Any], poses: np.ndarray) -> Tup
         except ValueError:
             continue
         anchor[i] = a
-        h, _, _ = decide({"r": env["r"][a], "beta": env["beta"][a], "calibrated": env["calibrated"][a]}, p[i, :3], p[i, 3:],
+        h, _, _ = reuse_decision({"r": env["r"][a], "beta": env["beta"][a], "calibrated": env["calibrated"][a]}, p[i, :3], p[i, 3:],
                          env["apos"][a], env["aview"][a], float(env["r0"]))
         hit[i] = h
     return anchor, hit
