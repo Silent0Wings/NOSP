@@ -6,12 +6,14 @@ Run: python -m unittest discover playground/123_occlusion_gpu_driven_culling/tes
 """
 from __future__ import annotations
 
+import ast
 import json
 import re
 import sys
 import unittest
 from collections import namedtuple
 from pathlib import Path
+from typing import Any, Dict, Mapping
 
 import numpy as np
 
@@ -291,7 +293,23 @@ class TestConfig(unittest.TestCase):
             self.assertTrue(run["root"].endswith(f"/{mode}"))
             self.assertIn("96_occlusion_size_tiers_all_meshes", run["root"])
             self.assertIn("95_occlusion_mesh_size_tiers", run["idea95_root"])
-            self.assertIn("100_occlusion_node_pruning", run["idea100_root"])
+            self.assertIn("136_occlusion_node_pruning_cap_usable", run["idea100_root"])
+            self.assertNotIn("100_occlusion_node_pruning", run["idea100_root"])
+            self.assertTrue(run["idea100_state_sha256"] == "" or len(run["idea100_state_sha256"]) == 64)  # empty until pinned, then a sha256 (main session 2026-11-16)
+            self.assertTrue(all(v == "" or len(v) == 64 for v in run["idea100_pins"].values()))  # empty until pinned (main session 2026-11-16)
+
+    def test_train_seed_lookup_follows_the_recorded_train_seed(self):
+        """idea 136 kept T100k_1's network of seed 1337 trained on seed 1340; every other (mesh, seed) trains on its own seed."""
+        src = RUN_FLOW.read_text(encoding="utf-8")
+        fn = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "train_seed_of")
+        ns: Dict[str, Any] = {"Any": Any, "Mapping": Mapping}
+        exec(compile(ast.Module(body=[fn], type_ignores=[]), "train_seed_of", "exec"), ns)
+        seed_of = ns["train_seed_of"]
+        self.assertEqual(seed_of({"onnx": "x", "tau": 1.0, "train_seed": 1340}, 1337), 1340)
+        self.assertEqual(seed_of({"onnx": "x", "tau": 1.0}, 2024), 2024)
+        self.assertEqual(seed_of({"onnx": "x", "tau": 1.0, "train_seed": 7}, 7), 7)
+        self.assertIn("train_seed_of(rec[\"seeds\"][str(s)], s)", src)
+        self.assertNotIn("TN.split_holdout(rows.size, int(s)", src)
 
 
 class TestToolContract(unittest.TestCase):

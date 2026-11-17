@@ -73,11 +73,11 @@
  },
  "pruning_runs": {
   "full": {
-   "root": "playground/_output/100_occlusion_node_pruning/full",
+   "root": "playground/_output/136_occlusion_node_pruning_cap_usable/full",
    "state_sha256": ""
   },
   "quick": {
-   "root": "playground/_output/100_occlusion_node_pruning/quick",
+   "root": "playground/_output/136_occlusion_node_pruning_cap_usable/quick",
    "state_sha256": ""
   }
  },

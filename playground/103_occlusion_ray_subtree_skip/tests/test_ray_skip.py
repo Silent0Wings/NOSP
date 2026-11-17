@@ -256,6 +256,39 @@ class TestConfig(unittest.TestCase):
         self.assertTrue((REPO / CFG["train_nodes"]).is_file())
 
 
+class TestIdea136Networks(unittest.TestCase):
+    """Idea 103 reads idea 136's networks (idea 100's networks with the usable-network rule), not idea 100's output."""
+    STATE_136 = REPO / "playground" / "_output" / "136_occlusion_node_pruning_cap_usable" / "full" / "state.json"
+
+    def test_full_and_quick_point_at_idea_136(self):
+        for name, run in CFG["source_runs"].items():
+            with self.subTest(mode=name):
+                self.assertIn("136_occlusion_node_pruning_cap_usable", run["idea100_root"])
+                self.assertNotIn("100_occlusion_node_pruning", run["idea100_root"])
+                self.assertTrue(run["idea100_state_sha256"] == "" or len(run["idea100_state_sha256"]) == 64)  # empty until pinned, then a sha256 (main session 2026-11-16)
+                self.assertTrue(run["idea100_pins"])
+                for rel in run["idea100_pins"]:
+                    self.assertTrue(rel.startswith(run["idea100_root"] + "/"), rel)
+                    self.assertNotIn("100_occlusion_node_pruning", rel)
+
+    def test_train_seed_lookup_on_synthetic_records(self):
+        self.assertEqual(Q.train_seed_of({"train_seed": 1340}, 1337), 1340)
+        self.assertEqual(Q.train_seed_of({"tau": 1.0}, 2024), 2024)
+        self.assertEqual(Q.train_seed_of({"train_seed": 7}, np.int64(7)), 7)
+
+    def test_train_seed_lookup_on_idea_136_state(self):
+        if not self.STATE_136.is_file():
+            self.skipTest("idea 136's full state.json is not present")
+        trained = json.loads(self.STATE_136.read_text(encoding="utf-8"))["stages"]["train"]["outputs"]["trained"]
+        self.assertEqual(Q.train_seed_of(trained["T100k_1"]["1337"], 1337), 1340)
+        for mesh, per_seed in trained.items():
+            for s, rec in per_seed.items():
+                if (mesh, s) == ("T100k_1", "1337"):
+                    continue
+                with self.subTest(mesh=mesh, seed=s):
+                    self.assertEqual(Q.train_seed_of(rec, int(s)), int(s))
+
+
 class TestText(unittest.TestCase):
     def test_stage_list(self):
         text = RUN_FLOW.read_text(encoding="utf-8")

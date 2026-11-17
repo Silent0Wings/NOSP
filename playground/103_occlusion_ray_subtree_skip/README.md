@@ -38,6 +38,8 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 **Plan:** `.ignore/implementation/plan_occlusion_ray_subtree_skip.md` (planned 2026-11-13, "no running, just coding"). Backlog: `occlusion-ray-subtree-skip`.
 
+2026-11-16 (owner goal, owner_decisions items 56-57): now reads idea 136's networks (idea 100's networks with the usable-network rule; T100k_1 seed 1337 is train seed 1340); gate unchanged.
+
 ## What it asks
 
 A primary ray walks a fixed BVH from its root. From one camera region many subtrees are never hit. Idea 100's network reads the camera position and gives a keep probability per idea 79 group. The idea switches off the BVH8 nodes whose groups all fall below idea 100's tau, with no rebuild, and asks whether the walk over the kept tree is faster than the same walk with no node skipped, per size tier, on idea 96's 9 merged meshes.

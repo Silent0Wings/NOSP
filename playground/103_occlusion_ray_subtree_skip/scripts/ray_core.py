@@ -8,6 +8,7 @@ Plan: .ignore/implementation/plan_occlusion_ray_subtree_skip.md sections 2 and 3
     GATE, DECLARED, GATE_SPEC      the gate sentence (plan section 2, verbatim, declared by the owner in round 50), its
                                    note and its GateSpec
     arm_names, skip_arm            the arms of one view: full, full_b and skip_seed<S> (one per seed)
+    train_seed_of                  the seed a network record was trained with (idea 136's train_seed, else the key)
     group_probs                    per view, each idea 79 group's keep probability: that of the tree leaf holding it
     disabled_nodes                 reference rule of the tool's per-node bit (plan section 3): every group under the node
                                    has keep probability below tau
@@ -70,6 +71,13 @@ _POSITIVE_VALUES = ("ns_median", "ns_min")  # times: finite and above zero; the 
 
 def skip_arm(seed: Any) -> str:
     return f"skip_seed{int(seed)}"
+
+
+def train_seed_of(rec: Mapping[str, Any], seed: Any) -> int:
+    """The seed idea 136 trained a network record with. Idea 136 keeps the original seed as the key (paths, seeds list)
+    and records a retrained network's seed as train_seed (T100k_1, seed 1337: train seed 1340); a record without
+    train_seed was trained with its key seed. Any split or tau recomputed from the seed must use this value."""
+    return int(rec.get("train_seed", int(seed)))
 
 
 def arm_names(seeds: Sequence[Any]) -> List[str]:

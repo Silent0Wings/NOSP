@@ -300,6 +300,13 @@ def pruned_levels(drawn: Any, levels: Any) -> np.ndarray:
     return np.ascontiguousarray(np.where(d, lv, DROPPED).astype(np.uint8))
 
 
+def train_seed_of(record: Dict[str, Any], seed: int) -> int:
+    """The seed idea 100's (idea 136's) network at original seed `seed` was trained with: the record's train_seed when it
+    has one, else `seed`. Only T100k_1 at seed 1337 differs (train seed 1340). Use it for any split or tau recomputed from
+    the seed; the paths and the seed key stay the original `seed`."""
+    return int(record.get("train_seed", seed))
+
+
 def arm_names(seeds: Sequence[int]) -> List[str]:
     """The arms drawn by the tool's --mode draw, besides the two fixed arms full and full_b: the distance rule, the learned
     arm per seed and the constant map. The pruning arms are not drawn (owner, 2026-11-14, second cut: every shell doubles

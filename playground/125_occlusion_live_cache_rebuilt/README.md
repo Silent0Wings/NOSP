@@ -56,6 +56,8 @@ Each miss is timed by phase (features, inference, walk and mask, upload), so the
 `full`, `full_b` (A/A control), `net_seed1337`, `net_seed2024`, `net_seed7` (the live arms), and two reported ablations:
 `constant` (one fixed mask from the training labels, no cache) and `all_cells` (every cell through the same multi-draw).
 
+2026-11-16 (owner goal, owner_decisions items 56-57): now reads idea 136's networks (idea 100's networks with the usable-network rule; T100k_1 seed 1337 is train seed 1340); gate unchanged.
+
 ## Layout
 
 - `run_all.bat`: the entry point (`--quick`, `--list`, `--describe-gate` as the other ideas)

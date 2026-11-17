@@ -36,6 +36,8 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 **Status:** REDESIGNED 2026-11-13 (owner round 51 item 5); tool and flow written, not built, not run. The gate is tagged [ambigious] [need revision] for the owner to read.
 
+2026-11-16 (owner goal, owner_decisions items 56-57): now reads idea 136's networks (idea 100's networks with the usable-network rule; T100k_1 seed 1337 is train seed 1340); gate unchanged.
+
 **Plan:** [`plan_occlusion_cell_mask_one_mesh.md`](../../.ignore/implementation/plan_occlusion_cell_mask_one_mesh.md). Backlog: `occlusion-cell-mask-one-mesh`.
 
 ## What it asks

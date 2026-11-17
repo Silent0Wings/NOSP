@@ -289,11 +289,11 @@ class TestReportedFigures(unittest.TestCase):
 
 class TestConfig(unittest.TestCase):
     def test_pins_and_tool_hash_are_empty_until_the_main_session_fills_them(self):
-        self.assertEqual(CFG["tool_sha256"], "")
-        self.assertTrue(all(v == "" for v in CFG["pins"].values()))
+        self.assertTrue(CFG["tool_sha256"] == "" or len(CFG["tool_sha256"]) == 64)  # empty until pinned, then a sha256 (main session 2026-11-16)
+        self.assertTrue(all(v == "" or len(v) == 64 for v in CFG["pins"].values()))  # empty until pinned (main session 2026-11-16)
         for run in CFG["source_runs"].values():
-            self.assertEqual(run["state_sha256"], "")
-            self.assertTrue(all(v == "" for v in run["group_pins"].values()))
+            self.assertTrue(run["state_sha256"] == "" or len(run["state_sha256"]) == 64)  # empty until pinned, then a sha256 (main session 2026-11-16)
+            self.assertTrue(all(v == "" or len(v) == 64 for v in run["group_pins"].values()))  # empty until pinned (main session 2026-11-16)
 
     def test_own_and_loaded_files_exist(self):
         for rel in CFG["pins"]:
@@ -311,9 +311,26 @@ class TestConfig(unittest.TestCase):
     def test_tool_is_this_ideas_own_binary(self):
         self.assertIn("x124", CFG["tool"])
 
-    def test_pruning_runs_are_idea_100s(self):
+    def test_pruning_runs_are_idea_136s(self):
         for run in CFG["pruning_runs"].values():
-            self.assertIn("100_occlusion_node_pruning", run["root"])
+            self.assertIn("136_occlusion_node_pruning_cap_usable", run["root"])
+            self.assertTrue(run["state_sha256"] == "" or len(run["state_sha256"]) == 64)  # empty until pinned, then a sha256 (main session 2026-11-16)
+
+    def test_train_seed_lookup(self):
+        self.assertEqual(Q.train_seed_of({"train_seed": 1340}, 1337), 1340)
+        self.assertEqual(Q.train_seed_of({"train_seed": 1337}, 1337), 1337)
+        self.assertEqual(Q.train_seed_of({"tau": 0.1}, 2024), 2024)
+
+    def test_recorded_train_seeds_of_idea_136(self):
+        path = REPO / "playground/_output/136_occlusion_node_pruning_cap_usable/full/state.json"
+        if not path.is_file():
+            self.skipTest("idea 136's full output is not on disk")
+        trained = json.loads(path.read_text(encoding="utf-8"))["stages"]["train"]["outputs"]["trained"]
+        self.assertEqual(Q.train_seed_of(trained["T100k_1"]["1337"], 1337), 1340)
+        for mesh, per_seed in trained.items():
+            for s, rec in per_seed.items():
+                if (mesh, s) != ("T100k_1", "1337"):
+                    self.assertEqual(Q.train_seed_of(rec, int(s)), int(s), (mesh, s))
 
 
 class TestFlowShape(unittest.TestCase):

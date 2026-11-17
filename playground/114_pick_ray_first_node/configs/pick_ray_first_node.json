@@ -46,160 +46,160 @@
  "models": {
   "T100k_1": {
    "1337": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_1/seed1337/node_net_seed1337.onnx",
-    "sha256": "2270bdc30007dee02526e86f2b26a98a702d2e39542dae6e28a64be413567379",
-    "tau": 2.592802047729492e-06
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_1/seed1337/node_net_seed1337.onnx",
+    "sha256": "1220a688b9373a44ee0bb93f7796fe608465685441dd465bfa12ba7ffe6ee9fc",
+    "tau": 1.564621925354004e-05
    },
    "2024": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_1/seed2024/node_net_seed2024.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_1/seed2024/node_net_seed2024.onnx",
     "sha256": "9756426e0847ff98af841364b7c5c58a817ac99a06c702ef239117905a87a57e",
     "tau": 2.104043960571289e-05
    },
    "7": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_1/seed7/node_net_seed7.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_1/seed7/node_net_seed7.onnx",
     "sha256": "7c70ba752c8d8a403bfae4132ccb47276d7959488ff02ef90bc39f34387d4c8e",
     "tau": 9.804964065551758e-05
    }
   },
   "T100k_2": {
    "1337": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_2/seed1337/node_net_seed1337.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_2/seed1337/node_net_seed1337.onnx",
     "sha256": "c5bfaf53b542f2132f84a38bde2d7b8b39337a5516e6866a8751ba321024d5cf",
     "tau": 0.008554279804229736
    },
    "2024": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_2/seed2024/node_net_seed2024.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_2/seed2024/node_net_seed2024.onnx",
     "sha256": "7a350277fe2f301185e6df5bc38c4b0928f4ea55cf8115c45c12af4d07caa1c6",
     "tau": 0.006426632404327393
    },
    "7": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_2/seed7/node_net_seed7.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_2/seed7/node_net_seed7.onnx",
     "sha256": "c452b60514aa5365f8b036e3dc897a335923beb11b5d1012bad5cde5c0055f8a",
     "tau": 0.00393223762512207
    }
   },
   "T100k_3": {
    "1337": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_3/seed1337/node_net_seed1337.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_3/seed1337/node_net_seed1337.onnx",
     "sha256": "5f094c7c619aec1e910b0dfaddbbeab5939618d531f819de97d1bd976f18aee3",
     "tau": 0.0022661983966827393
    },
    "2024": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_3/seed2024/node_net_seed2024.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_3/seed2024/node_net_seed2024.onnx",
     "sha256": "b453a971e909cc4ff41eae74755ac66ecf10e5e34e569947bcc794e38927714a",
     "tau": 0.002994328737258911
    },
    "7": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_3/seed7/node_net_seed7.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_3/seed7/node_net_seed7.onnx",
     "sha256": "ba7f090461470f666077f0d172018343c5e4b680acc5826d7a5964f90cd9d910",
     "tau": 0.0001977682113647461
    }
   },
   "T250k_1": {
    "1337": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_1/seed1337/node_net_seed1337.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_1/seed1337/node_net_seed1337.onnx",
     "sha256": "5e3812bb7cbf86ed0a4501aaa2512da66d25c597cef194ca2a00fd2167ae3622",
     "tau": 0.007939070463180542
    },
    "2024": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_1/seed2024/node_net_seed2024.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_1/seed2024/node_net_seed2024.onnx",
     "sha256": "59790f33026643a6fa5c26f91ad1d640fe71f47b5dc41b67704cc8a4068e78e6",
     "tau": 0.008501827716827393
    },
    "7": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_1/seed7/node_net_seed7.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_1/seed7/node_net_seed7.onnx",
     "sha256": "773e392d1ac8e38007ab3b64e4281d95e161f43adb8964c0230eca0c39c1a9ee",
     "tau": 0.005791991949081421
    }
   },
   "T250k_2": {
    "1337": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_2/seed1337/node_net_seed1337.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_2/seed1337/node_net_seed1337.onnx",
     "sha256": "23a430a063b3467ab7d6b3bfc8faa1cfaee2c75517c0fb164b572963a97b2ef2",
     "tau": 0.005285471677780151
    },
    "2024": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_2/seed2024/node_net_seed2024.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_2/seed2024/node_net_seed2024.onnx",
     "sha256": "85d0f0164bdf7c8b198a8bd7cd850b5f7047ac544236dec8444dc9ecd18eb4df",
     "tau": 0.0023972392082214355
    },
    "7": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_2/seed7/node_net_seed7.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_2/seed7/node_net_seed7.onnx",
     "sha256": "c1c3290700bc077d0f55f4ce779ecb72d7087a0fc0673cfca82096ef591f795f",
     "tau": 0.00735887885093689
    }
   },
   "T250k_3": {
    "1337": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_3/seed1337/node_net_seed1337.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_3/seed1337/node_net_seed1337.onnx",
     "sha256": "081f0d5e89eccfda8e70ad87e31d75996464c5adfc8aa12793e6e8de3f13b95b",
     "tau": 0.0030353665351867676
    },
    "2024": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_3/seed2024/node_net_seed2024.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_3/seed2024/node_net_seed2024.onnx",
     "sha256": "c32cf7f59ade9a779feb6fba5a52ceb769d5cb34cd77ef968f48855e3f06fe69",
     "tau": 0.004088640213012695
    },
    "7": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_3/seed7/node_net_seed7.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_3/seed7/node_net_seed7.onnx",
     "sha256": "0184257a8006b73433ae59d6fc4ad186f378dd9813b7b75f90bd063dddd61feb",
     "tau": 0.002373993396759033
    }
   },
   "T500k_1": {
    "1337": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_1/seed1337/node_net_seed1337.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_1/seed1337/node_net_seed1337.onnx",
     "sha256": "927683ee2933b3d4531d30feb655bae487dd72cfa5187729fdddd82949712fbb",
     "tau": 0.0020250678062438965
    },
    "2024": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_1/seed2024/node_net_seed2024.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_1/seed2024/node_net_seed2024.onnx",
     "sha256": "3be15cb2722076f624f0b0162061caea9fe0e6bfccba200a5caebd8c559767a7",
     "tau": 0.0021860897541046143
    },
    "7": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_1/seed7/node_net_seed7.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_1/seed7/node_net_seed7.onnx",
     "sha256": "c1da7cc565d4acdaf80ef8c5e3e37a053bbbe3fb051879eba272f6775aed15c0",
     "tau": 0.0026874840259552
    }
   },
   "T500k_2": {
    "1337": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_2/seed1337/node_net_seed1337.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_2/seed1337/node_net_seed1337.onnx",
     "sha256": "12737fcdd508edad420eb7490bb1f0fe1b8730878c5f382fc021259f9f4bf0be",
     "tau": 0.002525806427001953
    },
    "2024": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_2/seed2024/node_net_seed2024.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_2/seed2024/node_net_seed2024.onnx",
     "sha256": "fe35600729b8bbb6660dd099f85f5765a3d1e77cf55d0bf6c7d8012cc2a9a54b",
     "tau": 0.004179716110229492
    },
    "7": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_2/seed7/node_net_seed7.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_2/seed7/node_net_seed7.onnx",
     "sha256": "d83e4143eeb88c592f1f1b6915610469a1333d4fb9ecfddb6042184414b5094f",
     "tau": 0.003323197364807129
    }
   },
   "T500k_3": {
    "1337": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_3/seed1337/node_net_seed1337.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_3/seed1337/node_net_seed1337.onnx",
     "sha256": "4073e46a3f69e8277e7140d02139054d8ebe26acb2c26ececa898e188b9dcf59",
     "tau": 0.007510483264923096
    },
    "2024": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_3/seed2024/node_net_seed2024.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_3/seed2024/node_net_seed2024.onnx",
     "sha256": "c8481c29248b7b6cc67a8c04912555ff46f118585bc6d0951f8ecfbb892d2f22",
     "tau": 0.0045472681522369385
    },
    "7": {
-    "path": "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_3/seed7/node_net_seed7.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_3/seed7/node_net_seed7.onnx",
     "sha256": "31b066b502aed9597b57cc4901d64021e36823f232742bc87ad8b3205efa0096",
     "tau": 0.007127612829208374
    }
   },
   "quick_pair": {
    "1337": {
-    "path": "playground/_output/100_occlusion_node_pruning/quick/05_train/quick_pair/seed1337/node_net_seed1337.onnx",
+    "path": "playground/_output/136_occlusion_node_pruning_cap_usable/quick/05_train/quick_pair/seed1337/node_net_seed1337.onnx",
     "sha256": "f075c9c3905dc3d0c4f4ce52bc418ea2f0091b36c60e097f3fc84c079ce791d1",
     "tau": 4.470348358154297e-07
    }

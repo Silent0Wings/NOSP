@@ -136,6 +136,12 @@ def read_rows(path: Path) -> np.ndarray:
     return np.asarray([int(v) for v in Path(path).read_text(encoding="utf-8").split()], np.int64).reshape(-1)
 
 
+def train_seed_of(entry: Mapping[str, Any], s: int) -> int:
+    """The seed idea 136's network was trained with, for the held-out split and tau: the recorded train_seed when present.
+    It is S for every network except T100k_1 seed 1337 (train seed 1340, idea 136's usable-network rule). S stays the key."""
+    return int(entry.get("train_seed", s))
+
+
 def read_bits(path: Path, rows: int, groups: int) -> np.ndarray:
     """(rows, groups) bool of a uint8 visibility file written row-major; a size mismatch is a failed step."""
     data = np.fromfile(path, np.uint8)
@@ -283,7 +289,8 @@ def source_stage() -> Stage:
                 if str(s) not in trained100[m]:
                     raise Incomplete(f"idea 100's {ctx.mode} run has no network for {m} seed {s}")
                 seeds[str(s)] = {"onnx": _repo_rel(source100_root(ctx) / trained100[m][str(s)]["onnx"]),
-                                 "tau": float(trained100[m][str(s)]["tau"])}
+                                 "tau": float(trained100[m][str(s)]["tau"]),
+                                 "train_seed": train_seed_of(trained100[m][str(s)], int(s))}
             idea100[m] = {"rows_train": _repo_rel(source100_root(ctx) / rec["rows_train"]),
                           "visible_train": _repo_rel(source100_root(ctx) / rec["visible_train"]),
                           "rows_cap": _repo_rel(source100_root(ctx) / rec["rows_cap"]),
@@ -393,7 +400,7 @@ def mask_stage() -> Stage:
             stats: Dict[int, Dict[str, Any]] = {}
             for s in ctx.p["seeds"]:
                 onnx = fc.REPO / rec["seeds"][str(s)]["onnx"]
-                _, held = TN.split_holdout(rows.size, int(s), val)
+                _, held = TN.split_holdout(rows.size, train_seed_of(rec["seeds"][str(s)], int(s)), val)
                 far = np.isin(shell_id[rows[held]], far_shells)
                 if far.any():
                     held = held[far]

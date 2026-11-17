@@ -80,3 +80,4 @@ memory figure, the full mesh, and the distance rule (marked UNEARNED where it is
 - Fill the pins for idea 96, 95 and 100 after those runs are final.
 - Owner confirms or changes the gate sentence before any run.
 - Add the idea to `doc/ideas/catalog.json` when the folder is final, then run the docs generator.
+- 2026-11-16 (owner goal, owner_decisions items 56-57): now reads idea 136's networks (idea 100's networks with the usable-network rule; T100k_1 seed 1337 is train seed 1340); gate unchanged.

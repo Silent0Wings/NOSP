@@ -129,6 +129,12 @@ def source100_root(ctx: Context) -> Path:
     return fc.REPO / CFG["source_runs"][ctx.mode]["idea100_root"]
 
 
+def train_seed_of(entry: Mapping[str, Any], s: int) -> int:
+    """The seed a network was trained with: its recorded train_seed (idea 136 kept T100k_1's network of seed 1337, trained on
+    seed 1340), else the seed itself. The held-out split and the tau follow it; the original seed stays the key."""
+    return int(entry.get("train_seed", s))
+
+
 def bind(ctx: Context) -> None:
     """Points idea 95's mesh source at idea 95's output root of this mode and its costs-stage records (the dataset and the
     poses of each merged mesh). Run first in every stage that loads a mesh, so a resumed run binds as a fresh one does."""
@@ -324,8 +330,11 @@ def source_stage() -> Stage:
             for s in ctx.p["seeds"]:
                 if str(s) not in trained100[m]:
                     raise Incomplete(f"idea 100's {ctx.mode} run has no network for {m} seed {s}")
+                # idea 136 kept a network trained on another seed for some (mesh, seed): its held-out split and tau follow that
+                # train seed (absent in idea 100's own records, then the seed itself).
                 seeds[str(s)] = {"onnx": _repo_rel(source100_root(ctx) / trained100[m][str(s)]["onnx"]),
-                                 "tau100": float(trained100[m][str(s)]["tau"])}
+                                 "tau100": float(trained100[m][str(s)]["tau"]),
+                                 "train_seed": train_seed_of(trained100[m][str(s)], s)}
             idea100[m] = {"rows_train": _repo_rel(source100_root(ctx) / rec["rows_train"]),
                           "visible_train": _repo_rel(source100_root(ctx) / rec["visible_train"]),
                           "rows_cap": _repo_rel(source100_root(ctx) / rec["rows_cap"]),
@@ -451,7 +460,7 @@ def masks_stage() -> Stage:
                       "hole_budget": budget, "seeds": {}}
             for s in ctx.p["seeds"]:
                 onnx = fc.REPO / rec["seeds"][str(s)]["onnx"]
-                _, held = TN.split_holdout(rows.size, int(s), val)
+                _, held = TN.split_holdout(rows.size, train_seed_of(rec["seeds"][str(s)], s), val)
                 far = np.isin(shell_id[rows[held]], far_shells)
                 if far.any():
                     held = held[far]
