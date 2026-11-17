@@ -703,7 +703,7 @@ def summary_stage() -> Stage:
                   "- The shadow pass is timed hot: one light, the same mesh bound, no other GL state between passes.",
                   "- The labels are the texels of a 1024 x 1024 shadow map (a depth prepass and sample queries), not a ray grid.",
                   "- The holes (light-visible groups dropped by the network) are reported; holes never stop the run.",
-                  f"- Quick runs use idea 96's quick pair, one seed and {CFG['quick_repeats']} timed rounds, and are never "
+                  f"- Quick runs use idea 96's quick pair, one seed and {DRAW['quick_repeats']} timed rounds, and are never "
                   "a verdict.", ""]
         unearned: List[str] = []
         for unit, u in units.items():
