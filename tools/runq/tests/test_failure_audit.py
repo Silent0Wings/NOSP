@@ -61,3 +61,8 @@ def test_plain_fail_needs_the_agent_audit(tmp_path):
     write_run(tmp_path, "d_x", "FAIL", {"ratio": 1.01})
     res = FA.audit("d_x", repo=tmp_path)
     assert res["needs_agent_audit"] and res["cause_first_guess"] == ["other"]
+
+
+def test_error_needs_the_agent_audit(tmp_path):
+    write_run(tmp_path, "e_x", "ERROR", {}, detail="ValueError: the tool reports no AC power")
+    assert FA.audit("e_x", repo=tmp_path)["needs_agent_audit"]  # 132's ERROR of 2026-11-17 did not pause
