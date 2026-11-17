@@ -5,7 +5,10 @@
 //                   (1), and 1.0 (bias). Five floats, no per-group work.
 //   CameraNet       idea 100's exported graph (input "camera" (batch, 5), output "keep_prob" (batch, N), sigmoid, one keep
 //                   probability per TREE NODE) in onnxruntime: one session, the input and output tensors bound once to
-//                   fixed buffers, so a call holds no allocation of ours. The session is opened before the timed loop.
+//                   fixed buffers (fixed shape (1, 5) -> (1, N)), so a call holds no allocation of ours. The session is opened
+//                   before the timed loop. Rework 2026-11-16 (owner request): the intra-op thread count is EXPLICIT (the flow
+//                   measures 1, 4 and 8 in its infer stage and passes the pick), inter-op 1, sequential execution, graph
+//                   optimisation ORT_ENABLE_ALL.
 //   WalkTree        node_core.walk_batch for one pose: a tested node with keep_prob >= tau tests its children (an inner node) or
 //                   keeps its group (a leaf); a node below tau drops its subtree. Groups are written as 0/1 per group.
 // Plan: .ignore/implementation/plan_occlusion_live_cache_rebuilt.md, section 3. Idea 100's rule, not a port of its tool.
@@ -74,14 +77,22 @@ inline std::size_t WalkTree(const float* kp, std::size_t nodes, double tau, cons
 /// One opened network: its session and the bound tensors. Owns the feature and probability buffers; Run() writes Probs().
 class CameraNet {
 public:
-    /// Opens \p onnxPath (one intra and one inter thread), checks the names and the output width against \p nodes, binds the
-    /// tensors and runs once (untimed warm-up). False with \p err on any failure.
+    /// Opens \p onnxPath with \p intraThreads intra-op threads (one inter-op thread, sequential, ORT_ENABLE_ALL), checks the
+    /// names and the output width against \p nodes, binds the tensors and runs once (untimed warm-up). False with \p err on any
+    /// failure.
     [[nodiscard]] bool Open(Ort::Env& env, const Ort::MemoryInfo& mem, const std::string& onnxPath, std::size_t nodes,
-                            std::string& err) {
+                            int intraThreads, std::string& err) {
         try {
+            if (intraThreads < 1) {
+                err = "the onnxruntime intra-op thread count must be at least 1";
+                return false;
+            }
+            threads_ = intraThreads;
             Ort::SessionOptions options;
-            options.SetIntraOpNumThreads(1);
+            options.SetIntraOpNumThreads(intraThreads);
             options.SetInterOpNumThreads(1);
+            options.SetExecutionMode(ExecutionMode::ORT_SEQUENTIAL);
+            options.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_ALL);
             session_ = std::make_unique<Ort::Session>(env, std::filesystem::path(onnxPath).c_str(), options);
             if (session_->GetInputCount() != 1 || session_->GetOutputCount() != 1) {
                 err = "model " + onnxPath + " must have one input and one output";
@@ -118,6 +129,8 @@ public:
     [[nodiscard]] float* Features() noexcept { return in_.data(); }
     /// The keep probabilities of the last Run() (one per tree node).
     [[nodiscard]] const float* Probs() const noexcept { return out_.data(); }
+    /// The intra-op thread count the session was opened with.
+    [[nodiscard]] int Threads() const noexcept { return threads_; }
 
     /// One inference on the bound tensors. Allocates nothing of ours.
     void Run() {
@@ -132,6 +145,7 @@ private:
     std::vector<float> out_;
     Ort::Value input_{ nullptr };
     Ort::Value output_{ nullptr };
+    int threads_ = 1;
 };
 
 } // namespace nosp::x125

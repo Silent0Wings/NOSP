@@ -58,6 +58,16 @@ Each miss is timed by phase (features, inference, walk and mask, upload), so the
 
 2026-11-16 (owner goal, owner_decisions items 56-57): now reads idea 136's networks (idea 100's networks with the usable-network rule; T100k_1 seed 1337 is train seed 1340); gate unchanged.
 
+2026-11-16 (owner request, inference rework: "no optimisation, no speed-up, no fallback behaviours"): the miss path is rebuilt for speed; the gate is unchanged.
+
+- Per-phase timing in the tool, written per frame: lookup, features, inference, walk and mask, ranges (the index work), upload, plus the draw's CPU submit time (reported, not added) and the GPU draw.
+- Inference is counted and picked by measurement: a new `infer` stage runs the tool's `--bench-infer` on held-out camera paths (its own seed), timing onnxruntime at 1, 4 and 8 threads (graph optimisation ENABLE_ALL, fixed shapes, bound I/O) and a native AVX2 network (float32 hidden layers; output layer float32, float16 or int8), each call cold. The fastest engine that keeps the reference's cells is picked per mesh and logged.
+- The native network evaluates only the output units of the nodes the walk tests. Its reduced-precision output layers use a safe margin: an unsure node is kept, never dropped.
+- Idea 99's lesson is kept: no per-triangle mask and no index rebuild. A miss writes host draw ranges over fixed per-group ranges (glMultiDrawElements), and the GPU wait after a miss is gone (nothing is written to the GPU).
+- The lookup tests the arm's last ball first, so a typical hit costs one test.
+- Fallback: a per-frame time budget (0.25 of the full draw, capped at 32 frames). A miss with no credit left draws the previous mask, and its share is reported beside the gate.
+- The summary reports, per arm, (cache work + inference + live draw) / full draw, the network time per frame, and the hit, run and fallback shares.
+
 ## Layout
 
 - `run_all.bat`: the entry point (`--quick`, `--list`, `--describe-gate` as the other ideas)
@@ -66,11 +76,15 @@ Each miss is timed by phase (features, inference, walk and mask, upload), so the
   `reported_speeds_enabled`: false, owner_decisions item 40a) and the pins
 - `cpp/`: the tool (`nosp_x125_live_rebuilt`), built by `cpp/build_tool.bat` into `build-variants/x125`
 - `tests/test_live_rebuilt.py`: pure unit tests and text checks (no GPU, no built tool)
+- `tests/test_rework_inference.py` (2026-11-16): the rework's pure tests (weight file, margin, lazy walk, budget, engine pick,
+  shares, counted ratio) and text checks of the tool
+- `cpp/src/x125_native_mlp.hpp` (2026-11-16): the native AVX2 network with the lazy f32 / f16 / int8 output layer
 
 ## Before a run
 
 1. The gate is declared (owner_decisions item 40); only the gate speed is timed.
-2. Main session: fill every empty pin in `configs/live_cache_rebuilt.json`, build with `cpp/build_tool.bat`, pin `tool_sha256`.
+2. Main session: fill every empty pin in `configs/live_cache_rebuilt.json`, build with `cpp/build_tool.bat`, pin `tool_sha256`
+   (emptied by the 2026-11-16 rework: the tool and this idea's scripts changed), then run `--self-check`.
 3. The full run is estimated at about 2.2 hours for the one timed speed, from idea 99's measured live stage, inside the
    6-hour limit; the flow still ends INCOMPLETE, BLOCKED, if the estimate goes over it.
 4. Idea 121's full result must exist and beat the full draw in every tier, or the run ends INCOMPLETE.

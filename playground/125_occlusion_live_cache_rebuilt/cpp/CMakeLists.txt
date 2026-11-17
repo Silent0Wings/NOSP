@@ -78,6 +78,11 @@ target_compile_definitions(nosp_x125_live_rebuilt PRIVATE
 
 target_compile_options(nosp_x125_live_rebuilt PRIVATE /EHsc /O2 /Ob2 /DNDEBUG /W4 /permissive- /external:W0)
 
+# Rework 2026-11-16 (owner request): the native network of the miss path (src/x125_native_mlp.hpp) has an AVX2 / FMA / F16C
+# matrix-vector path. /arch:AVX2 is set on THIS idea's source only, so idea 79's and idea 121's sources compile as they do in
+# their own tools (no change to their floating-point code). The tool checks the CPU at run time before it uses the native engine.
+set_source_files_properties(src/nosp_x125_live_rebuilt.cpp PROPERTIES COMPILE_OPTIONS "/arch:AVX2")
+
 target_include_directories(nosp_x125_live_rebuilt PRIVATE "${NOSP_ROOT}/include" "${NOSP_ROOT}/src/tools")
 target_include_directories(nosp_x125_live_rebuilt SYSTEM PRIVATE
     "${X79_SRC}"
