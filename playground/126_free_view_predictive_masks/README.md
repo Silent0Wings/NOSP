@@ -4,7 +4,7 @@
 
 **Abstract:** Ideas 121-123 and 125 decide a cell mask for a camera that always looks at the rig centre. Here a network trained on free-view poses (position and rotation) predicts which cells of one shared mesh to draw; 64 view buckets keep precomputed range lists on the GPU so the nearest bucket can always be drawn at once, and the camera's velocity predicts its pose a few frames ahead so a worker computes and uploads the exact mask before it is needed. The frame never waits for inference. Gated per size tier on the frame cost against back-face culling with the baseline's own cull and upload timed, with an oracle arm, a per-phase breakdown and the network guard before timing.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 

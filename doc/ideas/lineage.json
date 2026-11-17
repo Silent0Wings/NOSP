@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 135,
+  "ideas": 143,
   "roots": 51,
-  "variant_edges": 92,
-  "builds_on_edges": 76
+  "variant_edges": 101,
+  "builds_on_edges": 93
  },
  "roots": [
   "01_axis_split_model1",
@@ -892,7 +892,9 @@
    "backlog": [
     "per-view-selection-with-knn-fallback"
    ],
-   "children": []
+   "children": [
+    "141_selection_calibrated_fallback"
+   ]
   },
   {
    "id": "41_recursive_node_wise_with_memory",
@@ -1020,7 +1022,9 @@
    "backlog": [
     "per-view-selection-regret-loss"
    ],
-   "children": []
+   "children": [
+    "142_selection_regret_vs_single"
+   ]
   },
   {
    "id": "47_hybrid_global_local_split",
@@ -1431,7 +1435,8 @@
     "structure-bucket-table-idea"
    ],
    "children": [
-    "128_direction_keyed_structure_swap"
+    "128_direction_keyed_structure_swap",
+    "143_structure_table_more_meshes"
    ]
   },
   {
@@ -1554,7 +1559,8 @@
    ],
    "children": [
     "128_direction_keyed_structure_swap",
-    "133_structure_bucket_onion"
+    "133_structure_bucket_onion",
+    "144_structure_kmeans_density"
    ]
   },
   {
@@ -2226,7 +2232,8 @@
     "108_adaptive_froxels",
     "123_occlusion_gpu_driven_culling",
     "134_occlusion_node_pruning_usable",
-    "135_occlusion_node_pruning_far_usable"
+    "135_occlusion_node_pruning_far_usable",
+    "136_occlusion_node_pruning_cap_usable"
    ]
   },
   {
@@ -2343,7 +2350,9 @@
    "backlog": [
     "tiled-light-lists"
    ],
-   "children": []
+   "children": [
+    "140_tiled_light_lists_counted"
+   ]
   },
   {
    "id": "107_clustered_depth_slices",
@@ -2439,7 +2448,9 @@
    "backlog": [
     "instance-culling"
    ],
-   "children": []
+   "children": [
+    "139_instance_culling_table"
+   ]
   },
   {
    "id": "112_state_sort_order",
@@ -2620,7 +2631,7 @@
     "79_view_culled_imposter_buckets",
     "100_occlusion_node_pruning"
    ],
-   "status": "BLOCKED",
+   "status": "FAIL",
    "plans": [
     "plan_occlusion_cell_mask_one_mesh.md"
    ],
@@ -2709,7 +2720,7 @@
     "100_occlusion_node_pruning",
     "121_occlusion_cell_mask_one_mesh"
    ],
-   "status": "not run",
+   "status": "PASS (unearned)",
    "plans": [
     "plan_occlusion_live_cache_rebuilt.md"
    ],
@@ -2756,7 +2767,7 @@
     "100_occlusion_node_pruning",
     "106_tiled_light_lists"
    ],
-   "status": "not run",
+   "status": "INCOMPLETE",
    "plans": [
     "plan_onion_inference_hysteresis.md"
    ],
@@ -2820,7 +2831,7 @@
     "16_view_conditioned_parameter_predictor"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "FAIL",
    "plans": [
     "plan_view_param_grid_classifier.md"
    ],
@@ -2867,14 +2878,16 @@
     "56_classifier_vs_sah",
     "100_occlusion_node_pruning"
    ],
-   "status": "not run",
+   "status": "INCOMPLETE",
    "plans": [
     "plan_bucket_answer_table.md"
    ],
    "backlog": [
     "bucket-answer-table"
    ],
-   "children": []
+   "children": [
+    "145_table_vs_live_occlusion"
+   ]
   },
   {
    "id": "133_structure_bucket_onion",
@@ -2948,12 +2961,198 @@
     "122_occlusion_pooled_masks_async",
     "125_occlusion_live_cache_rebuilt"
    ],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_occlusion_node_pruning_far_usable.md"
    ],
    "backlog": [
     "occlusion-node-pruning-far-usable"
+   ],
+   "children": [
+    "136_occlusion_node_pruning_cap_usable"
+   ]
+  },
+  {
+   "id": "136_occlusion_node_pruning_cap_usable",
+   "number": 136,
+   "family": "culling",
+   "summary": "Idea 135 with the usable-network test also on the held-out far cap views, where idea 100's seed-1337 network on T100k_1 keeps every node. Ideas 134 and 135 tested each network on its validation views and on the training split's far views; both passed T100k_1 seed 1337, which keeps every node on the held-out far cap views and blocked ideas 114, 115, 121 and 122.",
+   "parent": "135_occlusion_node_pruning_far_usable",
+   "parent_source": "one_line",
+   "parents": [
+    "135_occlusion_node_pruning_far_usable",
+    "100_occlusion_node_pruning"
+   ],
+   "builds_on": [
+    "134_occlusion_node_pruning_usable",
+    "114_pick_ray_first_node",
+    "115_gameplay_ray_skip",
+    "121_occlusion_cell_mask_one_mesh",
+    "122_occlusion_pooled_masks_async",
+    "96_occlusion_size_tiers_all_meshes"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_occlusion_node_pruning_cap_usable.md"
+   ],
+   "backlog": [
+    "occlusion-node-pruning-cap-usable"
+   ],
+   "children": []
+  },
+  {
+   "id": "139_instance_culling_table",
+   "number": 139,
+   "family": "culling",
+   "summary": "Idea 111's instance culling with the network replaced by a camera-cell keep table, lookup inside the timed pass. Idea 111's per-instance culling network saved cull time only while its inference was left out.",
+   "parent": "111_instance_culling",
+   "parent_source": "one_line",
+   "parents": [
+    "111_instance_culling"
+   ],
+   "builds_on": [],
+   "status": "PASS (unearned)",
+   "plans": [
+    "plan_instance_culling_table.md"
+   ],
+   "backlog": [
+    "new-139-instance-culling-table"
+   ],
+   "children": []
+  },
+  {
+   "id": "140_tiled_light_lists_counted",
+   "number": 140,
+   "family": "culling",
+   "summary": "Idea 106's learned tiled light lists with the network's inference counted. Idea 106's learned light list build was 59-62 % faster than the exact per-tile test while its inference was left out.",
+   "parent": "106_tiled_light_lists",
+   "parent_source": "one_line",
+   "parents": [
+    "106_tiled_light_lists"
+   ],
+   "builds_on": [],
+   "status": "PASS",
+   "plans": [
+    "plan_tiled_light_lists_counted.md"
+   ],
+   "backlog": [
+    "new-140-tiled-lights-counted"
+   ],
+   "children": []
+  },
+  {
+   "id": "141_selection_calibrated_fallback",
+   "number": 141,
+   "family": "gradient",
+   "summary": "Idea 40's per-view structure selection with a calibrated fallback chain and the decision time counted. Idea 40 picked an acceleration structure per view with a kNN fallback; its selector alone reached 0.944 of the global best.",
+   "parent": "40_per_view_selection_with_knn_fallback",
+   "parent_source": "one_line",
+   "parents": [
+    "40_per_view_selection_with_knn_fallback"
+   ],
+   "builds_on": [
+    "46_per_view_selection_regret_loss",
+    "65_structure_bucket_table",
+    "55_speed_quality_pareto_policy"
+   ],
+   "status": "FAIL",
+   "plans": [
+    "plan_selection_calibrated_fallback.md"
+   ],
+   "backlog": [
+    "new-141-144-selection-reworks"
+   ],
+   "children": []
+  },
+  {
+   "id": "142_selection_regret_vs_single",
+   "number": 142,
+   "family": "gradient",
+   "summary": "Idea 46's regret-loss selector gated against the best single structure, with counted native inference, a table and a fallback. Idea 46 trained a per-view structure selector with a regret loss.",
+   "parent": "46_per_view_selection_regret_loss",
+   "parent_source": "one_line",
+   "parents": [
+    "46_per_view_selection_regret_loss"
+   ],
+   "builds_on": [
+    "141_selection_calibrated_fallback"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_selection_regret_vs_single.md"
+   ],
+   "backlog": [
+    "new-141-144-selection-reworks"
+   ],
+   "children": []
+  },
+  {
+   "id": "143_structure_table_more_meshes",
+   "number": 143,
+   "family": "gradient",
+   "summary": "Idea 65's structure bucket table on more meshes, with a table sized by density and a headroom-aware gate. Idea 65 chose an acceleration structure from a table over view-direction cells on few meshes.",
+   "parent": "65_structure_bucket_table",
+   "parent_source": "one_line",
+   "parents": [
+    "65_structure_bucket_table"
+   ],
+   "builds_on": [
+    "72_baseline_panel",
+    "141_selection_calibrated_fallback"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_structure_table_more_meshes.md"
+   ],
+   "backlog": [
+    "new-141-144-selection-reworks"
+   ],
+   "children": []
+  },
+  {
+   "id": "144_structure_kmeans_density",
+   "number": 144,
+   "family": "gradient",
+   "summary": "Idea 71's k-means structure table with clusters sized by density and an abstain rule. Idea 71 swapped idea 65's fixed cells for k-means clusters.",
+   "parent": "71_structure_kmeans_swap",
+   "parent_source": "one_line",
+   "parents": [
+    "71_structure_kmeans_swap"
+   ],
+   "builds_on": [
+    "65_structure_bucket_table",
+    "56_classifier_vs_sah",
+    "141_selection_calibrated_fallback"
+   ],
+   "status": "FAIL",
+   "plans": [
+    "plan_structure_kmeans_density.md"
+   ],
+   "backlog": [
+    "new-141-144-selection-reworks"
+   ],
+   "children": []
+  },
+  {
+   "id": "145_table_vs_live_occlusion",
+   "number": 145,
+   "family": "culling",
+   "summary": "Idea 132's bucket table of hidden groups, read each frame, against live GPU occlusion culling; whole frame, hardware back-face culling on both sides. Idea 132 compared its table with the every-frame network, never with live occlusion culling, which was the owner's goal.",
+   "parent": "132_bucket_answer_table",
+   "parent_source": "one_line",
+   "parents": [
+    "132_bucket_answer_table"
+   ],
+   "builds_on": [
+    "96_occlusion_size_tiers_all_meshes",
+    "100_occlusion_node_pruning"
+   ],
+   "status": "PASS",
+   "plans": [
+    "plan_table_vs_live_occlusion.md"
+   ],
+   "backlog": [
+    "table-vs-live-occlusion"
    ],
    "children": []
   }
@@ -3797,6 +3996,136 @@
   {
    "from": "125_occlusion_live_cache_rebuilt",
    "to": "135_occlusion_node_pruning_far_usable",
+   "kind": "builds_on"
+  },
+  {
+   "from": "135_occlusion_node_pruning_far_usable",
+   "to": "136_occlusion_node_pruning_cap_usable",
+   "kind": "variant"
+  },
+  {
+   "from": "100_occlusion_node_pruning",
+   "to": "136_occlusion_node_pruning_cap_usable",
+   "kind": "variant"
+  },
+  {
+   "from": "134_occlusion_node_pruning_usable",
+   "to": "136_occlusion_node_pruning_cap_usable",
+   "kind": "builds_on"
+  },
+  {
+   "from": "114_pick_ray_first_node",
+   "to": "136_occlusion_node_pruning_cap_usable",
+   "kind": "builds_on"
+  },
+  {
+   "from": "115_gameplay_ray_skip",
+   "to": "136_occlusion_node_pruning_cap_usable",
+   "kind": "builds_on"
+  },
+  {
+   "from": "121_occlusion_cell_mask_one_mesh",
+   "to": "136_occlusion_node_pruning_cap_usable",
+   "kind": "builds_on"
+  },
+  {
+   "from": "122_occlusion_pooled_masks_async",
+   "to": "136_occlusion_node_pruning_cap_usable",
+   "kind": "builds_on"
+  },
+  {
+   "from": "96_occlusion_size_tiers_all_meshes",
+   "to": "136_occlusion_node_pruning_cap_usable",
+   "kind": "builds_on"
+  },
+  {
+   "from": "111_instance_culling",
+   "to": "139_instance_culling_table",
+   "kind": "variant"
+  },
+  {
+   "from": "106_tiled_light_lists",
+   "to": "140_tiled_light_lists_counted",
+   "kind": "variant"
+  },
+  {
+   "from": "40_per_view_selection_with_knn_fallback",
+   "to": "141_selection_calibrated_fallback",
+   "kind": "variant"
+  },
+  {
+   "from": "46_per_view_selection_regret_loss",
+   "to": "141_selection_calibrated_fallback",
+   "kind": "builds_on"
+  },
+  {
+   "from": "65_structure_bucket_table",
+   "to": "141_selection_calibrated_fallback",
+   "kind": "builds_on"
+  },
+  {
+   "from": "55_speed_quality_pareto_policy",
+   "to": "141_selection_calibrated_fallback",
+   "kind": "builds_on"
+  },
+  {
+   "from": "46_per_view_selection_regret_loss",
+   "to": "142_selection_regret_vs_single",
+   "kind": "variant"
+  },
+  {
+   "from": "141_selection_calibrated_fallback",
+   "to": "142_selection_regret_vs_single",
+   "kind": "builds_on"
+  },
+  {
+   "from": "65_structure_bucket_table",
+   "to": "143_structure_table_more_meshes",
+   "kind": "variant"
+  },
+  {
+   "from": "72_baseline_panel",
+   "to": "143_structure_table_more_meshes",
+   "kind": "builds_on"
+  },
+  {
+   "from": "141_selection_calibrated_fallback",
+   "to": "143_structure_table_more_meshes",
+   "kind": "builds_on"
+  },
+  {
+   "from": "71_structure_kmeans_swap",
+   "to": "144_structure_kmeans_density",
+   "kind": "variant"
+  },
+  {
+   "from": "65_structure_bucket_table",
+   "to": "144_structure_kmeans_density",
+   "kind": "builds_on"
+  },
+  {
+   "from": "56_classifier_vs_sah",
+   "to": "144_structure_kmeans_density",
+   "kind": "builds_on"
+  },
+  {
+   "from": "141_selection_calibrated_fallback",
+   "to": "144_structure_kmeans_density",
+   "kind": "builds_on"
+  },
+  {
+   "from": "132_bucket_answer_table",
+   "to": "145_table_vs_live_occlusion",
+   "kind": "variant"
+  },
+  {
+   "from": "96_occlusion_size_tiers_all_meshes",
+   "to": "145_table_vs_live_occlusion",
+   "kind": "builds_on"
+  },
+  {
+   "from": "100_occlusion_node_pruning",
+   "to": "145_table_vs_live_occlusion",
    "kind": "builds_on"
   }
  ]

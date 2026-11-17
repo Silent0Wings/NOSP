@@ -84,7 +84,9 @@ PHASE_COLUMNS: Tuple[str, ...] = ("mesh", "seed", "arm", "event", "n_events", "l
 PHASE_NS_COLUMNS: Tuple[str, ...] = ("lookup_ns", "traverse_ns", "features_ns", "infer_ns", "decide_ns", "upload_ns", "sync_ns",
                                      "gpu_draw_ns", "gpu_compute_ns", "cpu_total_ns", "gpu_total_ns")
 PHASE_SUM_COLUMNS: Tuple[str, ...] = ("lookup_ns", "traverse_ns", "features_ns", "infer_ns", "decide_ns", "upload_ns", "sync_ns")
-PHASE_INT_COLUMNS: Tuple[str, ...] = ("n_events", "n_infer_calls", "n_draw_calls", "bytes_uploaded", "alloc_count")
+PHASE_INT_COLUMNS: Tuple[str, ...] = ("n_events", "alloc_count")
+# per-frame means written by the tool as decimals (0.642 draw calls per frame): floats, not counts (fixed 2026-11-17)
+PHASE_MEAN_COLUMNS: Tuple[str, ...] = ("n_infer_calls", "n_draw_calls", "bytes_uploaded")
 PHASE_EVENTS: Tuple[str, ...] = ("all", "hit", "fallback")
 HEADER_KEYS: Tuple[str, ...] = ("tool", "mode", "renderer", "power_start", "power_end", "order_seed", "warmup", "repeats",
                                 "draws", "horizon", "tol_pos", "tol_deg", "triangles", "cells", "seconds")
@@ -536,11 +538,13 @@ def ranges_in_order(mask: Any, order: Any) -> List[Tuple[int, int]]:
 
 
 def bucket_range_bytes(masks: Any, order: Any) -> bytes:
-    """The bucket_ranges.bin file: for each bucket in order, one little-endian uint32 count n, then n pairs of uint32
-    (start, count) in tree-order positions."""
-    parts: List[bytes] = []
-    for row in np.asarray(masks, np.uint8):
-        rs = ranges_in_order(row, order)
+    """The bucket_ranges.bin file as the tool's ReadSpanTable reads it (x126_core.cpp): one little-endian uint32 bucket
+    count K, then for each bucket in order one uint32 count n and n pairs of uint32 (begin, end): spans [begin, end) of
+    tree-order positions. (Until 2026-11-17 this wrote no K and (start, count) pairs, which the tool refused.)"""
+    rows = np.asarray(masks, np.uint8)
+    parts: List[bytes] = [np.asarray([rows.shape[0]], "<u4").tobytes()]
+    for row in rows:
+        rs = [(s, s + n) for s, n in ranges_in_order(row, order)]
         parts.append(np.asarray([len(rs)], "<u4").tobytes())
         if rs:
             parts.append(np.asarray(rs, "<u4").reshape(-1).tobytes())
@@ -548,10 +552,13 @@ def bucket_range_bytes(masks: Any, order: Any) -> bytes:
 
 
 def read_bucket_ranges(data: bytes, buckets: int) -> List[List[Tuple[int, int]]]:
-    """Reads bucket_ranges.bin back (tests and checks). ValueError when the bytes do not hold exactly `buckets` lists."""
+    """Reads bucket_ranges.bin back as [(begin, end), ...] per bucket (tests and checks). ValueError when the leading
+    count is not `buckets` or the bytes do not hold exactly that many lists."""
     words = np.frombuffer(data, "<u4")
+    if words.size < 1 or int(words[0]) != int(buckets):
+        raise ValueError("bucket_ranges.bin does not start with the bucket count")
     out: List[List[Tuple[int, int]]] = []
-    pos = 0
+    pos = 1
     for _ in range(int(buckets)):
         if pos >= words.size:
             raise ValueError("bucket_ranges.bin ends inside a bucket")
@@ -781,7 +788,9 @@ def frame_problems(rows: Sequence[Mapping[str, Any]], paths: int, frames: int, a
         if fam == "predictive" and int(r["pred_hit"]) not in (0, 1):
             problems.append(f"row {key}: pred_hit {r['pred_hit']} is not 0 or 1")
         cpu, gmed, gmin = float(r["cpu_frame_ns"]), float(r["gpu_ns_median"]), float(r["gpu_ns_min"])
-        if not (np.isfinite(cpu) and cpu >= 0.0 and np.isfinite(gmed) and gmed > 0.0 and np.isfinite(gmin) and 0.0 < gmin <= gmed):
+        # a frame that draws nothing (the camera looks away on a free-view path) may time 0 ns on the GPU (fixed 2026-11-17)
+        floor_ok = (gmed >= 0.0 and gmin >= 0.0) if int(r["triangles_drawn"]) == 0 else (gmed > 0.0 and gmin > 0.0)
+        if not (np.isfinite(cpu) and cpu >= 0.0 and np.isfinite(gmed) and np.isfinite(gmin) and floor_ok and gmin <= gmed):
             problems.append(f"row {key}: times are not finite or not positive (cpu {cpu}, gpu median {gmed}, gpu min {gmin})")
         if int(r["holes_cells"]) < 0 or int(r["resident_bytes"]) < 0:
             problems.append(f"row {key}: holes or resident bytes are negative")
@@ -1020,7 +1029,7 @@ def read_phases(path: Any) -> Tuple[Dict[str, str], List[Dict[str, Any]]]:
             row: Dict[str, Any] = {"mesh": r["mesh"], "seed": r["seed"], "arm": r["arm"], "event": r["event"]}
             for c in PHASE_INT_COLUMNS:
                 row[c] = int(r[c])
-            for c in PHASE_NS_COLUMNS:
+            for c in PHASE_NS_COLUMNS + PHASE_MEAN_COLUMNS:
                 row[c] = float(r[c])
         except (TypeError, ValueError) as exc:
             raise ValueError(f"{path} arm {r.get('arm')!r}: a field is not a number") from exc
