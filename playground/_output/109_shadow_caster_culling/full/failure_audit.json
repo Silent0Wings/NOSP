@@ -1,0 +1,85 @@
+{
+ "idea": "109_shadow_caster_culling",
+ "mode": "full",
+ "verdict": "INCOMPLETE",
+ "passed": null,
+ "total": null,
+ "detail": "BLOCKED: T100k_3, shell 1.75: the light-frustum culling keeps 94.5 % of the groups, above 90 % (it does no work at these light poses)",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 0.1,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "tree",
+   "seconds": 5.0,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "poses",
+   "seconds": 0.1,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "labels",
+   "seconds": 147.7,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "train",
+   "seconds": 56.3,
+   "category": "training"
+  },
+  {
+   "stage": "masks",
+   "seconds": 25.6,
+   "category": "inference (untimed)"
+  },
+  {
+   "stage": "draw",
+   "seconds": 550.2,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "guard",
+   "seconds": 0.6,
+   "category": "other"
+  },
+  {
+   "stage": "score",
+   "seconds": 0.1,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 147.79999999999998,
+  "build / structure / search": 5.1,
+  "training": 56.3,
+  "inference (untimed)": 25.6,
+  "timed work (draw / traversal / decision)": 550.2,
+  "other": 0.6,
+  "scoring / report": 0.1
+ },
+ "seconds_total": 785.7,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

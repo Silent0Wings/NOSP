@@ -8,6 +8,7 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 104 learned draw order | FAIL | 0.01-0.03 % slower than front-to-back | VALID | | earlier |
 | 106 tiled light lists | PASS, earned | 0.38-0.41 (59-62 % faster) | VALID | the only earned PASS of the round | 30 |
 | 108 adaptive froxels | PASS, unearned | 0.80 (20 % faster); constant and distance rules 3 % faster still | VALID | | 31 |
+| 109 shadow caster culling | FAIL 0/3 | 1.3346 / 0.9884 / 1.1852 | VALID | median_ratio_vs_lightfrustum at T100k / T250k / T500k | 108 |
 | 109 shadow caster culling | BLOCKED (re-run set up) | baseline keeps 94.5 % at light shell 1.75 | VALID | guard loosened to 95 % at shell 1.75, fresh seeds 4242/9001/31337 (item 40e); RE-RUN NOT DONE | 33, 40 |
 | 110 learned node batching | BLOCKED before any run | | - | owner | earlier |
 | 111 instance culling | PASS, unearned as a saving | cull 61 % faster; inference about 14 x the saving | VALID | | 34 |
