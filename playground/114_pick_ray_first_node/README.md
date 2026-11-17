@@ -4,7 +4,7 @@
 
 **Abstract:** A mouse pick casts one ray from the camera through the pixel under the cursor and finds the closest triangle it hits. The usual engine technique walks a bounding-volume tree from the root, visits the nearer child first and prunes any box beyond the closest hit found so far. The first hit is found late when the ray enters a large subtree before the true hit node. A network that reads the camera position can say which tree leaves the view is most likely to hit; the pick tests those leaves first, so the closest-hit distance bounds the walk early and more boxes are pruned. The result stays exact: 
 
-**Current status:** **INCOMPLETE** (full run 2026-11-15).
+**Current status:** **INCOMPLETE** (full run 2026-11-17).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the standard near-first tree walk (no network, idea 114's tool, arm baseline=bvh), timed on the same views and rays.
 
-Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13). BLOCKED 2026-11-15 (full run, hardware record VALID; stopped at the hints stage before any timing): the network-must-decide guard: idea 100's seed-1337 network keeps or drops every node on every view on T100k_1 (tau 2.5928e-06), the same network that blocked ideas 121 and 122. Re-run on idea 134's networks (the usable-network rule), as for 121, 122 and 125.
+Note: PROPOSED 2026-11-13, not declared; coded by haiku workers, not built or run (owner's request of 2026-11-13). BLOCKED 2026-11-15 (full run, hardware record VALID; stopped at the hints stage before any timing): the network-must-decide guard: idea 100's seed-1337 network keeps or drops every node on every view on T100k_1 (tau 2.5928e-06), the same network that blocked ideas 121 and 122. Re-run on idea 134's networks (the usable-network rule), as for 121, 122 and 125; INCOMPLETE 2026-11-16 (full run, hardware record VALID): median_ratio_vs_baseline 1.0490 at T100k, 1.0230 at T250k, 1.0105 at T500k; ci_upper_vs_baseline 1.0741 at T100k, 1.0352 at T250k, 1.0190 at T500k; pooled A/A ratio 0.9993-1.0015, half-width 0.0025-0.0053 (owner_decisions item 63).
 
 - **Folder:** [`playground/114_pick_ray_first_node/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

@@ -1,0 +1,314 @@
+"""lanes.py with a fake system: queue parsing, the skip rules on hashes, lane ordering. No subprocess, no GPU."""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+import lanes
+
+
+# ------------------------------------------------------------------------------------------------ fixtures
+
+def make_idea(repo: Path, name: str, cpp: bool = False, tool_bytes: bytes = b"tool", pin: str = "auto") -> Path:
+    d = repo / "playground" / name
+    (d / "scripts").mkdir(parents=True)
+    (d / "scripts" / "run_flow.py").write_text("print('flow')\n", encoding="utf-8")
+    (d / "tests").mkdir()
+    (d / "tests" / "test_x.py").write_text("def test_x():\n    pass\n", encoding="utf-8")
+    (d / "configs").mkdir()
+    (d / "run_all.bat").write_text("@echo off\n", encoding="utf-8")
+    cfg = {"x": 1}
+    if cpp:
+        (d / "cpp").mkdir()
+        (d / "cpp" / "build_tool.bat").write_text("@echo off\n", encoding="utf-8")
+        (d / "cpp" / "main.cpp").write_text("int main(){}\n", encoding="utf-8")
+        tool = repo / "build-variants" / name / "tool.exe"
+        tool.parent.mkdir(parents=True)
+        tool.write_bytes(tool_bytes)
+        cfg["tool"] = f"build-variants/{name}/tool.exe"
+        cfg["tool_sha256"] = hashlib.sha256(tool_bytes).hexdigest() if pin == "auto" else pin
+    (d / "configs" / "c.json").write_text(json.dumps(cfg), encoding="utf-8")
+    return d
+
+
+@pytest.fixture
+def repo(tmp_path):
+    r = tmp_path / "repo"
+    (r / "playground" / "_shared").mkdir(parents=True)
+    (r / "playground" / "_shared" / "pipeline.py").write_text("# shared\n", encoding="utf-8")
+    return r
+
+
+@pytest.fixture(autouse=True)
+def no_pin_tool(monkeypatch):
+    monkeypatch.setattr(lanes, "pin_problems", lambda cfg_path, pin_tool=None: [])
+
+
+def config(repo: Path, tmp_path: Path, **kw) -> lanes.Config:
+    base = dict(repo=repo, state=tmp_path / "state" / "hashes.json", log=tmp_path / "state" / "lanes.log",
+                poll_s=60.0, cooldown_max_s=3000.0, heartbeat_s=1e9, stall_s=1e9, python=Path("py.exe"))
+    base.update(kw)
+    return lanes.Config(**base)
+
+
+class FakeSystem(lanes.System):
+    """A clock that moves only when a box runs or the scheduler sleeps; temperatures from a function of time."""
+
+    def __init__(self, temp=lambda t: 40.0, durations=None, exits=None, quiet=True):
+        self.t = 1_700_000_000.0
+        self.t0 = self.t
+        self.temp = temp
+        self.durations = durations or {}
+        self.exits = exits or {}
+        self.quiet_ok = quiet
+        self.ran = []          # (lane, idea, box, start, end, env)
+        self.captured = []
+
+    def now(self):
+        return self.t
+
+    def sleep(self, s):
+        self.t += max(0.0, s)
+
+    def gpu_temp(self):
+        return self.temp(self.t - self.t0)
+
+    def quiet_wait(self, log):
+        self.t += 120
+        return self.quiet_ok
+
+    def run(self, box, env, out_path, cfg, log):
+        start = self.t
+        self.t += self.durations.get(box.kind, 100.0)
+        self.ran.append((box.lane, box.idea, box.name, start, self.t, env))
+        return self.exits.get((box.idea, box.name), 0)
+
+    def capture(self, cmd, cfg):
+        self.captured.append(cmd)
+        return 0, "draft"
+
+
+def windows(lz: lanes.Lanes):
+    starts = [e for e in lz.events if e["kind"] == "window_start"]
+    ends = [e for e in lz.events if e["kind"] == "window_end"]
+    return [(s["t"], e["t"], s["idea"]) for s, e in zip(starts, ends)]
+
+
+# ------------------------------------------------------------------------------------------------ queue
+
+def test_parse_queue_flags_and_comments():
+    q = lanes.parse_queue("""
+# the queue
+136_a                      # plain
+playground\\137_b --no-quick --untimed=source,tool,tree
+138_c --quick-only --no-build --no-tests
+139_d --untimed labels,train --force-quick
+""")
+    assert [i.idea for i in q] == ["136_a", "137_b", "138_c", "139_d"]
+    assert (q[0].quick, q[0].full, q[0].untimed) == (True, True, [])
+    assert (q[1].quick, q[1].untimed) == (False, ["source", "tool", "tree"])
+    assert (q[2].quick, q[2].full, q[2].build, q[2].tests) == (True, False, False, False)
+    assert q[3].untimed == ["labels", "train"] and q[3].force_quick
+    assert q[1].line == 4
+
+
+@pytest.mark.parametrize("text,msg", [
+    ("136_a --bogus", "unknown flag"),
+    ("136_a\n136_a", "queued twice"),
+    ("136_a --untimed=source,draw", "look timed"),
+    ("136_a --untimed", "needs a stage list"),
+    ("--no-quick", "idea folder comes first"),
+])
+def test_parse_queue_errors(text, msg):
+    with pytest.raises(ValueError, match=msg):
+        lanes.parse_queue(text)
+
+
+# ------------------------------------------------------------------------------------------------ skip rules
+
+def test_build_skip_rule(repo):
+    d = make_idea(repo, "1_pinned", cpp=True)
+    assert lanes.build_skip_reason(d, repo) == "tool sha256 equals the pinned tool_sha256"
+    d2 = make_idea(repo, "2_stale", cpp=True, pin="0" * 64)
+    assert lanes.build_skip_reason(d2, repo) is None
+    d3 = make_idea(repo, "3_empty", cpp=True, pin="")
+    assert lanes.build_skip_reason(d3, repo) is None
+    (repo / "build-variants" / "1_pinned" / "tool.exe").unlink()
+    assert lanes.build_skip_reason(d, repo) is None
+    d4 = make_idea(repo, "4_nocpp")
+    assert lanes.build_skip_reason(d4, repo) == "no cpp/build_tool.bat"
+
+
+def test_tests_hash_rule(repo, tmp_path):
+    d = make_idea(repo, "5_t")
+    lz = lanes.Lanes(lanes.parse_queue("5_t"), config(repo, tmp_path), FakeSystem())
+    box = next(b for b in lz.lane_b["5_t"] if b.kind == "tests")
+    assert lz.skip_reason(box) is None
+    lz.state.put("tests", "5_t", lanes.tests_hash(d))
+    assert "equals the last passing pass" in lz.skip_reason(box)
+    (d / "configs" / "c.json").write_text('{"x": 2}', encoding="utf-8")
+    assert lz.skip_reason(box) is None
+    lz.state.put("tests", "5_t", lanes.tests_hash(d))
+    (d / "tests" / "__pycache__").mkdir()
+    (d / "tests" / "__pycache__" / "x.pyc").write_bytes(b"junk")      # caches do not count
+    assert lz.skip_reason(box) is not None
+
+
+def test_quick_hash_rule_and_tool_binary(repo, tmp_path):
+    d = make_idea(repo, "6_q", cpp=True)
+    lz = lanes.Lanes(lanes.parse_queue("6_q"), config(repo, tmp_path), FakeSystem())
+    quick = lz.lane_a["6_q"][0]
+    assert quick.kind == "quick" and lz.skip_reason(quick) is None
+    lz.state.put("quick", "6_q", lanes.code_hash(d, repo))
+    assert lz.skip_reason(quick) == "code hash equals the last quick run's"
+    (repo / "build-variants" / "6_q" / "tool.exe").write_bytes(b"rebuilt")
+    assert lz.skip_reason(quick) is None
+    lz.state.put("quick", "6_q", lanes.code_hash(d, repo))
+    (repo / "playground" / "_shared" / "pipeline.py").write_text("# changed\n", encoding="utf-8")
+    assert lz.skip_reason(quick) is None
+    lz.item("6_q").force_quick = True
+    lz.state.put("quick", "6_q", lanes.code_hash(d, repo))
+    assert lz.skip_reason(quick) is None
+
+
+def test_state_file_survives_reload(tmp_path):
+    s = lanes.State(tmp_path / "s" / "h.json")
+    s.put("tests", "a", "abc")
+    assert lanes.State(tmp_path / "s" / "h.json").get("tests", "a") == "abc"
+
+
+# ------------------------------------------------------------------------------------------------ scheduling
+
+def test_lane_b_never_overlaps_a_window_and_uses_the_cooldown(repo, tmp_path):
+    for n in ("10_a", "11_b", "12_c"):
+        make_idea(repo, n, cpp=(n == "11_b"), pin="")
+    q = lanes.parse_queue("10_a\n11_b --untimed=source,tool\n12_c --no-quick")
+    # hot for the first 2000 s of each lane-A gap, never cool below 47 C before that
+    fake = FakeSystem(temp=lambda t: 60.0 if t < 6000 else 40.0, durations={"full": 1500, "quick": 300})
+    lz = lanes.Lanes(q, config(repo, tmp_path), fake)
+    assert lz.run() == 0
+    wins = windows(lz)
+    assert [w[2] for w in wins] == ["10_a", "10_a", "11_b", "11_b", "12_c"]
+    lane_b = [r for r in fake.ran if r[0] == "B"]
+    for _, idea, name, s, e, _ in lane_b:
+        for ws, we, _ in wins:
+            assert e <= ws or s >= we, f"lane B {idea} {name} overlaps a window"
+    # every idea's lane B ended before its first window
+    for ws, _, idea in wins:
+        assert all(e <= ws for _, i, _, _, e, _ in lane_b if i == idea)
+    # the later ideas' lane B ran during 10_a's first cooldown (before 10_a's first window)
+    first_win = wins[0][0]
+    assert {i for _, i, _, _, e, _ in lane_b if e <= first_win} == {"10_a", "11_b", "12_c"}
+
+
+def test_env_of_the_children(repo, tmp_path, monkeypatch):
+    make_idea(repo, "20_e")
+    monkeypatch.setenv("NOSP_ORT_THREADS", "8")
+    fake = FakeSystem(temp=lambda t: 50.0 if t < 1000 else 40.0)
+    lz = lanes.Lanes(lanes.parse_queue("20_e --untimed=source"), config(repo, tmp_path), fake)
+    lz.run()
+    by = {(r[0], r[2]): r[5] for r in fake.ran}
+    assert by[("B", "untimed:source")]["NOSP_ORT_THREADS"] == "3"
+    for kind in ("quick", "full"):
+        env = by[("A", kind)]
+        assert "NOSP_ORT_THREADS" not in env
+        assert env["NOSP_WAIT_COOLDOWN_S"].isdigit() and env["NOSP_WAIT_QUIET_S"] == "120"
+    assert int(by[("A", "quick")]["NOSP_WAIT_COOLDOWN_S"]) > 0
+    a_cmd = next(b for b in lz.lane_a["20_e"] if b.kind == "full").cmd
+    assert a_cmd[-2:] == [str(repo / "playground" / "run_measured.bat"), "20_e"] and "git" not in " ".join(a_cmd)
+
+
+def test_record_draft_after_each_full_verdict(repo, tmp_path):
+    make_idea(repo, "30_r")
+    out = repo / "playground" / "_output" / "30_r" / "full"
+    out.mkdir(parents=True)
+    (out / "verdict.json").write_text("{}", encoding="utf-8")
+    fake = FakeSystem()
+    lz = lanes.Lanes(lanes.parse_queue("30_r --no-quick"), config(repo, tmp_path), fake)
+    lz.run()
+    assert len(fake.captured) == 1 and fake.captured[0][-2:] == ["30_r", "--dry-run"]
+    assert (tmp_path / "state" / "records" / "30_r.txt").read_text(encoding="utf-8") == "draft"
+    rec = next(e for e in lz.events if e["kind"] == "record")
+    assert rec["t"] >= windows(lz)[-1][1]
+
+
+def test_quick_skipped_on_second_pass_and_tests_cached(repo, tmp_path):
+    make_idea(repo, "40_s")
+    cfg = config(repo, tmp_path)
+    lanes.Lanes(lanes.parse_queue("40_s"), cfg, FakeSystem()).run()
+    fake = FakeSystem()
+    lz = lanes.Lanes(lanes.parse_queue("40_s"), cfg, fake)
+    lz.run()
+    assert [(r[0], r[2]) for r in fake.ran] == [("A", "full")]
+    skipped = {e["box"] for e in lz.events if e["kind"] == "skip"}
+    assert {"tests", "quick"} <= skipped
+
+
+def test_failed_tests_block_lane_a(repo, tmp_path):
+    make_idea(repo, "50_f")
+    make_idea(repo, "51_ok")
+    fake = FakeSystem(exits={("50_f", "tests"): 1})
+    lz = lanes.Lanes(lanes.parse_queue("50_f\n51_ok"), config(repo, tmp_path), fake)
+    assert lz.run() == 1
+    assert not [r for r in fake.ran if r[0] == "A" and r[1] == "50_f"]
+    assert [r[2] for r in fake.ran if r[0] == "A" and r[1] == "51_ok"] == ["quick", "full"]
+    assert lz.state.get("tests", "50_f") is None
+
+
+def test_failed_quick_skips_full_and_untimed_failure_drops_later_stages(repo, tmp_path):
+    make_idea(repo, "60_q")
+    fake = FakeSystem(exits={("60_q", "quick"): 1, ("60_q", "untimed:source"): 1})
+    lz = lanes.Lanes(lanes.parse_queue("60_q --untimed=source,tool"), config(repo, tmp_path), fake)
+    lz.run()
+    names = [r[2] for r in fake.ran]
+    assert "untimed:tool" not in names and "full" not in names and "quick" in names
+    assert lz.state.get("quick", "60_q") is None
+
+
+def test_cooldown_ends_at_the_max_when_always_hot(repo, tmp_path):
+    make_idea(repo, "70_h")
+    fake = FakeSystem(temp=lambda t: 80.0)
+    lz = lanes.Lanes(lanes.parse_queue("70_h --no-quick --no-tests"), config(repo, tmp_path, cooldown_max_s=600), fake)
+    lz.run()
+    cool = next(e for e in lz.events if e["kind"] == "cool_end")
+    assert cool["seconds"] == pytest.approx(600)
+    assert any("WAIT cooldown_s=600 (max time)" in ln for ln in lz.lines)
+
+
+def test_cooldown_ends_early_when_cool(repo, tmp_path):
+    make_idea(repo, "71_c")
+    fake = FakeSystem(temp=lambda t: 50.0 if t < 130 else 46.0)
+    lz = lanes.Lanes(lanes.parse_queue("71_c --no-quick --no-tests"), config(repo, tmp_path), fake)
+    lz.run()
+    cool = next(e for e in lz.events if e["kind"] == "cool_end")
+    assert cool["seconds"] == pytest.approx(180)        # temperature read every 60 s: 0, 60, 120 hot, 180 cool
+
+
+def test_plan_mode_runs_nothing(repo, tmp_path):
+    make_idea(repo, "80_p", cpp=True, pin="")
+    fake = FakeSystem()
+    cfg = config(repo, tmp_path)
+    lz = lanes.Lanes(lanes.parse_queue("80_p --untimed=source"), cfg, fake, plan=True)
+    lz.run()
+    assert fake.ran == [] and fake.captured == []
+    text = "\n".join(lz.lines)
+    for want in ("WOULD RUN B 80_p build", "WOULD RUN B 80_p tests", "WOULD RUN B 80_p untimed:source",
+                 "WOULD WAIT cooldown", "WOULD WAIT quiet", "WOULD RUN (measured window) A 80_p quick",
+                 "WOULD RUN (measured window) A 80_p full",
+                 "WOULD RUN R 80_p record"):
+        assert want in text
+    assert not cfg.log.exists() and not cfg.state.exists()
+    assert "WINDOW START" not in text
+
+
+def test_log_has_start_end_and_waits(repo, tmp_path):
+    make_idea(repo, "90_l")
+    cfg = config(repo, tmp_path)
+    lanes.Lanes(lanes.parse_queue("90_l --no-quick"), cfg, FakeSystem()).run()
+    log = cfg.log.read_text(encoding="utf-8")
+    for want in ("START B 90_l tests", "END B 90_l tests exit=0", "WAIT cooldown_s=", "WAIT quiet_s=120 (quiet)",
+                 "WINDOW START 90_l full", "END A 90_l full exit=0 seconds=100", "WINDOW END 90_l full", "DONE"):
+        assert want in log

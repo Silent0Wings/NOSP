@@ -1,5 +1,5 @@
 {
-  "fingerprint": "a32704ddaddb2596",
+  "fingerprint": "4527dae979b89d54",
   "stages": {
     "source": {
       "outputs": {
@@ -2237,8 +2237,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
-      "finished_utc": "2026-11-17T00:37:12+00:00",
+      "code_sha256": "da486af7338fe125efbcd65db46db4a39574b77c4b276c1bb06c5306f5f84e66",
+      "finished_utc": "2026-11-17T01:34:21+00:00",
       "binaries": []
     },
     "tool": {
@@ -2248,8 +2248,8 @@
       },
       "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
-      "finished_utc": "2026-11-17T00:37:12+00:00",
+      "code_sha256": "da486af7338fe125efbcd65db46db4a39574b77c4b276c1bb06c5306f5f84e66",
+      "finished_utc": "2026-11-17T01:34:21+00:00",
       "binaries": [
         {
           "path": "build-variants/x114/bin/nosp_x114_pick_ray_first_node.exe",
@@ -2272,10 +2272,10 @@
           "T500k_2": "03_tree/T500k_2/tree.bin"
         }
       },
-      "seconds": 0.8,
+      "seconds": 0.9,
       "metrics": {},
-      "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
-      "finished_utc": "2026-11-17T00:37:13+00:00",
+      "code_sha256": "da486af7338fe125efbcd65db46db4a39574b77c4b276c1bb06c5306f5f84e66",
+      "finished_utc": "2026-11-17T01:34:22+00:00",
       "binaries": []
     },
     "hints": {
@@ -2329,57 +2329,326 @@
         },
         "inference_s": {
           "T100k_3": {
-            "1337": 0.0008065999999999907,
-            "2024": 0.0008709999999998441,
-            "7": 0.0011734999999999385
+            "1337": 0.0008112000000000119,
+            "2024": 0.0008510000000001572,
+            "7": 0.001240299999999861
           },
           "T100k_1": {
-            "1337": 0.0009428000000000214,
-            "2024": 0.0011094000000000381,
-            "7": 0.001145900000000033
+            "1337": 0.0010034000000000987,
+            "2024": 0.0011893000000000598,
+            "7": 0.0011670999999999765
           },
           "T100k_2": {
-            "1337": 0.0015283999999999853,
-            "2024": 0.001458999999999877,
-            "7": 0.0015334999999998544
+            "1337": 0.0014062999999999715,
+            "2024": 0.001127499999999948,
+            "7": 0.0010573000000000388
           },
           "T250k_3": {
-            "1337": 0.002166500000000182,
-            "2024": 0.002056300000000011,
-            "7": 0.0022959000000000174
+            "1337": 0.0017631000000000174,
+            "2024": 0.0017945999999999795,
+            "7": 0.0016119999999999468
           },
           "T250k_2": {
-            "1337": 0.0022936000000000067,
-            "2024": 0.0022884999999999156,
-            "7": 0.0021712000000000398
+            "1337": 0.002121400000000051,
+            "2024": 0.0023442000000000185,
+            "7": 0.002220600000000017
           },
           "T250k_1": {
-            "1337": 0.003016099999999966,
-            "2024": 0.00193500000000002,
-            "7": 0.0018863999999998438
+            "1337": 0.0026165000000000216,
+            "2024": 0.0024380999999999986,
+            "7": 0.0023812999999999196
           },
           "T500k_3": {
-            "1337": 0.005136699999999994,
-            "2024": 0.00413869999999994,
-            "7": 0.004811600000000027
+            "1337": 0.004264100000000104,
+            "2024": 0.0054275000000001405,
+            "7": 0.004740200000000083
           },
           "T500k_1": {
-            "1337": 0.0041176000000000545,
-            "2024": 0.004758599999999946,
-            "7": 0.004875700000000371
+            "1337": 0.005646299999999993,
+            "2024": 0.005291699999999899,
+            "7": 0.004672199999999904
           },
           "T500k_2": {
-            "1337": 0.005063599999999724,
-            "2024": 0.005199899999999591,
-            "7": 0.005056900000000031
+            "1337": 0.007342700000000146,
+            "2024": 0.006749199999999789,
+            "7": 0.00663120000000017
           }
         }
       },
       "seconds": 0.8,
       "metrics": {},
-      "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
-      "finished_utc": "2026-11-17T00:37:14+00:00",
+      "code_sha256": "da486af7338fe125efbcd65db46db4a39574b77c4b276c1bb06c5306f5f84e66",
+      "finished_utc": "2026-11-17T01:34:23+00:00",
       "binaries": []
+    },
+    "pick": {
+      "outputs": {
+        "picked": {
+          "T100k_3": {
+            "dir": "05_pick/T100k_3",
+            "pick": "05_pick/T100k_3/run_pick.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261314",
+              "adjacent_same_arm": "0",
+              "warmup": "5",
+              "repeats": "20",
+              "rays": "512",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "max_group": "64",
+              "triangles": "86431",
+              "groups": "1372",
+              "views": "108",
+              "arms": "8",
+              "seconds": "11.315",
+              "sink": "59541"
+            }
+          },
+          "T100k_1": {
+            "dir": "05_pick/T100k_1",
+            "pick": "05_pick/T100k_1/run_pick.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261314",
+              "adjacent_same_arm": "0",
+              "warmup": "5",
+              "repeats": "20",
+              "rays": "512",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "max_group": "64",
+              "triangles": "92507",
+              "groups": "1464",
+              "views": "108",
+              "arms": "8",
+              "seconds": "7.801",
+              "sink": "-86932"
+            }
+          },
+          "T100k_2": {
+            "dir": "05_pick/T100k_2",
+            "pick": "05_pick/T100k_2/run_pick.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261314",
+              "adjacent_same_arm": "0",
+              "warmup": "5",
+              "repeats": "20",
+              "rays": "512",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "max_group": "64",
+              "triangles": "120414",
+              "groups": "1902",
+              "views": "108",
+              "arms": "8",
+              "seconds": "6.707",
+              "sink": "-119254"
+            }
+          },
+          "T250k_3": {
+            "dir": "05_pick/T250k_3",
+            "pick": "05_pick/T250k_3/run_pick.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261314",
+              "adjacent_same_arm": "0",
+              "warmup": "5",
+              "repeats": "20",
+              "rays": "512",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "max_group": "64",
+              "triangles": "202027",
+              "groups": "3177",
+              "views": "108",
+              "arms": "8",
+              "seconds": "14.827",
+              "sink": "199534"
+            }
+          },
+          "T250k_2": {
+            "dir": "05_pick/T250k_2",
+            "pick": "05_pick/T250k_2/run_pick.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261314",
+              "adjacent_same_arm": "0",
+              "warmup": "5",
+              "repeats": "20",
+              "rays": "512",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "max_group": "64",
+              "triangles": "208739",
+              "groups": "3284",
+              "views": "108",
+              "arms": "8",
+              "seconds": "24.285",
+              "sink": "-58779"
+            }
+          },
+          "T250k_1": {
+            "dir": "05_pick/T250k_1",
+            "pick": "05_pick/T250k_1/run_pick.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261314",
+              "adjacent_same_arm": "0",
+              "warmup": "5",
+              "repeats": "20",
+              "rays": "512",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "max_group": "64",
+              "triangles": "210815",
+              "groups": "3315",
+              "views": "108",
+              "arms": "8",
+              "seconds": "10.952",
+              "sink": "-106477"
+            }
+          },
+          "T500k_3": {
+            "dir": "05_pick/T500k_3",
+            "pick": "05_pick/T500k_3/run_pick.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261314",
+              "adjacent_same_arm": "0",
+              "warmup": "5",
+              "repeats": "20",
+              "rays": "512",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "max_group": "64",
+              "triangles": "402375",
+              "groups": "6308",
+              "views": "108",
+              "arms": "8",
+              "seconds": "21.447",
+              "sink": "433676"
+            }
+          },
+          "T500k_1": {
+            "dir": "05_pick/T500k_1",
+            "pick": "05_pick/T500k_1/run_pick.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261314",
+              "adjacent_same_arm": "0",
+              "warmup": "5",
+              "repeats": "20",
+              "rays": "512",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "max_group": "64",
+              "triangles": "403068",
+              "groups": "6318",
+              "views": "108",
+              "arms": "8",
+              "seconds": "26.013",
+              "sink": "-233659"
+            }
+          },
+          "T500k_2": {
+            "dir": "05_pick/T500k_2",
+            "pick": "05_pick/T500k_2/run_pick.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "discrete_requested": "1",
+              "discrete_exports_compiled": "1",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261314",
+              "adjacent_same_arm": "0",
+              "warmup": "5",
+              "repeats": "20",
+              "rays": "512",
+              "width": "1024",
+              "height": "1024",
+              "fovy": "45",
+              "max_group": "64",
+              "triangles": "439678",
+              "groups": "6889",
+              "views": "108",
+              "arms": "8",
+              "seconds": "33.295",
+              "sink": "11157"
+            }
+          }
+        }
+      },
+      "seconds": 175.8,
+      "metrics": {},
+      "code_sha256": "da486af7338fe125efbcd65db46db4a39574b77c4b276c1bb06c5306f5f84e66",
+      "finished_utc": "2026-11-17T01:37:18+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x114/bin/nosp_x114_pick_ray_first_node.exe",
+          "sha256": "8e2e25a8987d562f572c68939c627f8a6f059a7c7f00a1a0e690cfe599f74c58",
+          "stage": "pick"
+        }
+      ]
     }
   }
 }
