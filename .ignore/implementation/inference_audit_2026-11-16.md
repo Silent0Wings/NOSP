@@ -44,3 +44,10 @@ Measured costs that set the scale: idea 100-family network 0.2-1 ms per call in 
 ## Proposed fix track (owner to choose)
 
 A shared, tested fast-inference kit used by every idea: C++ ONNX Runtime with thread and INT8/FP16 options; a fused GPU compute-shader MLP; a direction x shell lookup table with a view cache; a fallback rule (late or unsure -> table or baseline); and the rule that every speed gate reports learned + inference. Then re-run the candidates above with inference counted.
+
+## Cross-check over the records (agent 15)
+
+- Faster inference alone flips none of the recorded FAIL / BLOCKED verdicts: each fails without inference too, or is blocked by a guard or the A/A control (99, 120, 116, 122, 105, 118, 110, 112, 58, 102, 104).
+- Inference decides two recorded PASSes, and probably a third: 100 / 134-136 (inference 15-35x the saving, about 5x the whole back-face draw; needs a lookup under about 5 us), 111 (about 14x the saving), and 106 (never measured; estimate 5-13x the exact build).
+- Top re-test candidates, in order: (1) idea 136's networks behind a table (132) or onion hysteresis (127 / 131), reporting learned + lookup + miss inference; (2) 111 with batching, C++ or a camera-cell table; (3) 125 with per-phase timing first, then threads and INT8; (4) 106 with inference measured and counted (GPU / FP16, or a much smaller model); (5) 120, only for its reported 'saving' mark at T100k.
+- Not worth a faster-inference re-test: 99 (the rebuild dominates), 122 (inference already async), 116, 112, 105, 110, 58, 102, 104.
