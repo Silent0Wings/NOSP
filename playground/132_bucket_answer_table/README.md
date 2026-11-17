@@ -35,7 +35,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: CODED, NOT RUN.** Counted part built; the timed part built 2026-11-16 (code only, unbuilt, unrun), so a run ends INCOMPLETE (exit 3) until the main session builds the tool and runs the flow.
+**Status: CODED, NOT RUN.** Counted part built; the timed part built 2026-11-16 (code only, unbuilt, unrun), so a run ends INCOMPLETE (exit 3) until the main session builds the tool and runs the flow. Reworked 2026-11-16 (owner request): idea 136's networks, the per-frame path with misses and fallback, native inference and phase timing (see "Rework 2026-11-16").
 Gate: PROPOSED [ambigious] [need revision]; the owner confirms it by multiple choice before any run.
 
 - **Plan:** [`.ignore/implementation/plan_bucket_answer_table.md`](../../.ignore/implementation/plan_bucket_answer_table.md)
@@ -156,8 +156,51 @@ Dated fixes (2026-11-16, the three gaps of the 2026-11-15 run record and the hos
 - The owner's gate (items 39 and 40) is unchanged: `GATE`, the criteria, the bootstrap seed and the A/A limits are the same.
 - Tests: `python -m pytest -q` on this folder (run from the repo root) passes 52 tests (the README's old "36" was stale).
 
+## Rework 2026-11-16 (owner request: fast, honest and robust inference)
+
+2026-11-16, owner request ("no optimisation, no speed-up, no fallback behaviours"; the inference audit ranks this idea first:
+idea 136's PASS, a 3-18 % faster draw, only holds if the per-frame cost stays under about 5 us). Code only: unbuilt, unrun.
+
+- **Host: idea 136's networks.** The idea 100 unit reads `playground/_output/136_occlusion_node_pruning_cap_usable/full`
+  (idea 100's layout and network, with the usable-network retries), so idea 100's degenerate seed-1337 network on T100k_1 is
+  gone (idea 136 trained it with `train_seed` 1340; `export_masks.host_train_seed` records it per table and timing json; this
+  export recomputes no split from a seed). Pin of the new state: empty until the main session fills it.
+- **Training fill on the far shells only.** Idea 100's training split holds every shell (0.4 ... 8 x the unit radius) while the
+  held-out views are the far ones (2, 4, 8); near views no longer widen band 0's any-view mask (`far_rows_mask`).
+- **Warm-up fill.** The buckets the held-out directions fall in (y > 0.7) had no training view and took a neighbour's mask.
+  Now the network answers, at build time and batched, a 4 x 4 grid of directions inside every cube cell at the host's three
+  distances (4608 views per mesh and seed, `serve_core.warmup_cameras`); any-view-keeps over those and the far training views
+  fills every bucket. No held-out view enters the fill.
+- **The per-frame path (the bucket arm of idea 100 units).** O(1): key (cell x band) -> sure bucket: its resident row
+  ("table"); unsure bucket: the view cache (64 x 64 cells per face x band, "cache"), else a miss (native features, inference,
+  walk, pack, stored in the cache) when the measured miss cost fits the 5 us budget, else the bucket's row ("fallback").
+  A bucket is unsure when its mean slack on its build-time samples (triangles kept beyond each sample's own mask) times the
+  host's measured ns per triangle exceeds the measured miss cost (a calibrated threshold, never fitted on held-out views).
+  The C++ served arm and `serve_core.serve_policy` run the same rule; the flow checks the tool's per-frame paths against it
+  and the host draws exactly the served masks.
+- **Native inference in the tool.** ONNX Runtime C++ API, one session per network arm, intra-op threads swept over 1, 4, 8
+  (and the INT8 dynamic-quantised model when its held-out holes are no worse than fp32's), the fastest picked and logged;
+  ORT_ENABLE_ALL, sequential, inter-op 1, fixed batch-1 shapes checked at load, input and output tensors created once
+  (pre-allocated I/O), warm sessions. The every-frame arm is now features + inference + walk + pack, all native.
+- **Phase timing.** `<prefix>_phases.csv`: features, key, lookup, infer, decode / walk, pack per arm (steady_clock, block
+  timing so the 10-30 ns phases are resolved); `<prefix>_paths.csv`: the served arm's path per frame; upload and draw come
+  from the host tool (idea 100's draw and upload csv).
+- **Batching.** Build-time inference (training, held-out, warm-up and INT8-check views) is one ORT call per 512-view chunk,
+  8 threads, ENABLE_ALL; never a loop of single rows.
+- **Reported beside the gate** (summary "Per frame, counted"): lookup + miss inference + draw per frame / back-face, the
+  network's features + inference + walk + draw / back-face, the bucket draw alone / back-face (95 % CI over whole
+  directions), per unit and per tier, with the table / cache / miss / fallback shares and the picked thread count.
+- **Gate unchanged** (thresholds, arms, seeds, the A/A control). The bucket arm's decision time is the served arm's (lookup
+  plus any miss) and its draw the served masks'. When no bucket is unsure, the served arm is the pure table.
+- Expected: the measured miss cost is about 0.1-0.5 ms of inference plus about 3-4 ms of upload (idea 136's upload csv), far
+  over the 5 us budget, so misses should not happen: unsure buckets fall back to their row and the per-frame decision is
+  the lookup alone (tens of ns). The counted line then equals the bucket draw / back-face plus well under 0.1 %.
+- Tests: 81 pure tests pass (52 old, 29 new in `tests/test_serve.py`).
+
 ## Run
 
-`run_all.bat` (full), `run_all.bat --quick` (smoke), `run_all.bat --list`. Not run. The check made is the pure test suite:
+`run_all.bat` (full), `run_all.bat --quick` (smoke), `run_all.bat --list`. Not run. Before a run the main session builds the
+tool (`cpp/build_tool.bat`), runs `--self-check`, and fills the empty pins (idea 136's state.json, the x132 tool). The check
+made is the pure test suite:
 `PYTHONDONTWRITEBYTECODE=1 tools/training/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider playground/132_bucket_answer_table/tests`
-(52 tests, pass).
+(81 tests, pass).

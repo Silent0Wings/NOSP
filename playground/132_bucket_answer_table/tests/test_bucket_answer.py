@@ -325,7 +325,8 @@ def test_flow_declares_the_gate_units_and_ordered_stages():
     assert R.GATE_SPEC.quantifier == "every"
     assert len(R.GATE_SPEC.criteria) == 3
     assert R.GATE_SPEC.quantifier_phrase in R.GATE
-    assert [s.name for s in R.STAGES] == ["source", "export", "tables", "keys", "fill", "guard", "measure", "timing", "summary"]
+    # rework 2026-11-16: timing runs before measure (idea 100's served masks come from the timing stage)
+    assert [s.name for s in R.STAGES] == ["source", "export", "tables", "keys", "fill", "guard", "timing", "measure", "summary"]
     assert R.PARAMS.resolve(quick=False)["expected_units"] == 3
     assert R.PARAMS.resolve(quick=True)["expected_units"] == 1
 

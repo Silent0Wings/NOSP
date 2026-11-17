@@ -65,7 +65,7 @@ import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, List, Mapping, Sequence, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -285,7 +285,7 @@ def _save(out_dir: Any, mesh: str, seed: int, arrays: Dict[str, Any]) -> Path:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"{mesh}__seed{int(seed)}.npz"
-    np.savez(path, kind=np.asarray("mask"), **arrays)
+    np.savez_compressed(path, kind=np.asarray("mask"), **arrays)  # compressed: the warm-up masks are large and sparse-ish
     return path
 
 
@@ -328,16 +328,78 @@ def _export_mlp_onnx(torch: Any, net: Any, tiles: int, path: Path) -> Path:
 
 # -- idea 100 -------------------------------------------------------------------------------------------------------
 
+def host_train_seed(rec: Mapping[str, Any], seed: int) -> int:
+    """The training seed of a host network record. Idea 136 keys its networks by the ORIGINAL seed S and records the seed
+    the kept network was trained with (T100k_1 seed 1337: train_seed 1340, after 3 retries); idea 100's records have no
+    train_seed (it is S). Any split recomputed from the seed (e.g. train_nodes.split_holdout) must use this value. This
+    export recomputes no split: its training and held-out rows are the host's recorded labels-stage rows."""
+    ts = rec.get("train_seed", seed)
+    if isinstance(ts, bool) or not isinstance(ts, (int, np.integer)):
+        raise ValueError(f"train_seed {ts!r} is not an integer")
+    return int(ts)
+
+
+def far_rows_mask(dist: np.ndarray, distances: Sequence[float], rel_tol: float = 1e-3) -> np.ndarray:
+    """(V,) bool: the view sits on one of the host's (far) distances, within rel_tol. Idea 100's training split holds every
+    shell of idea 96 (0.4, 0.6, 1, 2, 4, 8 x the unit radius) while the host draws and holds out only the far ones (2, 4,
+    8); the nearest-distance band rule would put the near views into band 0 and widen its any-view mask for nothing (no
+    held-out view is near). Rework 2026-11-16: only training views on a host distance fill the table."""
+    d = np.asarray(dist, np.float64).reshape(-1)
+    c = np.asarray(distances, np.float64).reshape(-1)
+    return np.any(np.abs(d[:, None] - c[None, :]) <= rel_tol * c[None, :], axis=1)
+
+
+def _ort_session(ort: Any, path: Path, threads: int) -> Any:
+    """A batch session for build-time inference (untimed): explicit thread count, every graph optimisation."""
+    opts = ort.SessionOptions()
+    opts.intra_op_num_threads = int(threads)
+    opts.inter_op_num_threads = 1
+    opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+    return ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"])
+
+
+def _quantize_int8(src: Path, dst: Path) -> Optional[str]:
+    """INT8 dynamic quantisation of the weights (the 256 x N output layer dominates the multiply-adds). Returns None on
+    success, else the reason (no quantisation tool): the run then times fp32 only and says so."""
+    try:
+        from onnxruntime.quantization import QuantType, quantize_dynamic
+    except Exception as exc:  # noqa: BLE001  (an optional build-time step; the reason is recorded)
+        return f"onnxruntime.quantization unavailable: {exc}"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    quantize_dynamic(str(src), str(dst), weight_type=QuantType.QInt8)
+    return None if dst.is_file() else "quantize_dynamic wrote no file"
+
+
+def int8_check(vis: np.ndarray, keep_fp32: np.ndarray, keep_int8: np.ndarray) -> Dict[str, Any]:
+    """The INT8 model's quality on the held-out views against the fp32 model's (reported; the gate is unchanged): holes
+    (visible & not drawn), drawn groups, mask agreement. usable = it makes no more holes than fp32 (the miss path may
+    then use it if it is faster)."""
+    v = np.asarray(vis, bool)
+    a = np.asarray(keep_fp32, bool)
+    b = np.asarray(keep_int8, bool)
+    if not (v.shape == a.shape == b.shape):
+        raise ValueError("visible and both keep masks must have one shape")
+    holes_a, holes_b = int((v & ~a).sum()), int((v & ~b).sum())
+    return {"holes_fp32": holes_a, "holes_int8": holes_b, "drawn_fp32": int(a.sum()), "drawn_int8": int(b.sum()),
+            "same_mask_share": float(np.mean(np.all(a == b, axis=1))), "usable": bool(holes_b <= holes_a)}
+
+
 def export_idea100(cfg: dict, out_dir: Path, mesh: str, seed: int) -> Path:
-    """Training and held-out answers of idea 100's network for one mesh and seed.
+    """Training and held-out answers of the node-pruning network for one mesh and seed. Since 2026-11-16 (owner request)
+    the host run is idea 136's (cfg idea100_state): idea 100's network and layout, with the usable-network retries, so the
+    degenerate seed-1337 network of idea 100 on T100k_1 is replaced (idea 136 kept train seed 1340 there).
 
-    Training views: the host's training rows (labels stage), camera_features -> ONNX (CPU, one thread) -> walk_batch at the
-    host's tau -> keep = kept | ~removable. Held-out views: the host's cap_far_rows, the same way. visible: the host's
-    labels stage (visible_train, visible_cap). shell: the nearest of the mesh's distances (see the module docstring).
-    Reads cfg: idea100_state, idea100_source96_state. ValueError on missing files or shape mismatches.
+    Training views: the host's training rows on its far distances (far_rows_mask), camera_features -> ONNX (one batch call,
+    explicit threads, ENABLE_ALL) -> walk_batch at the host's tau -> keep = kept | ~removable. Held-out views: the host's
+    cap_far_rows, the same way. Warm-up samples: a 4 x 4 grid inside every cube cell at every host distance (build-time,
+    batched; serve_core.warmup_cameras). visible: the host's labels stage. shell: the nearest of the host's distances.
+    Native timing inputs: the held-out cameras (float64), the tree (serve_core.write_tree_file), the fp32 ONNX and its INT8
+    quantisation with its held-out quality check (int8_check). Reads cfg: idea100_state, idea100_source96_state,
+    ort_batch_threads, batch_rows, idea100_train_far_only, warmup_samples, int8. ValueError on missing files or shape mismatches.
     """
-    import onnxruntime as ort  # CPU provider, one thread, as idea 100's train_nodes.predict_keep
+    import onnxruntime as ort  # CPU provider; build-time batch calls only (the timed path is the C++ tool)
 
+    import serve_core as SC
     Q = _host("bucket_host_node_core", NODE_CORE)
     seed = int(seed)
     root, stages = _stages(cfg, "idea100_state")
@@ -346,8 +408,9 @@ def export_idea100(cfg: dict, out_dir: Path, mesh: str, seed: int) -> Path:
     lab = _out(stages, "labels", "idea 100", "labels", mesh)
     trained = _out(stages, "train", "idea 100", "trained", mesh)
     if str(seed) not in trained:
-        raise ValueError(f"idea 100 has no network for seed {seed} on {mesh}")
+        raise ValueError(f"the host has no network for seed {seed} on {mesh}")
     rec = trained[str(seed)]
+    train_seed = host_train_seed(rec, seed)
     _, stages96 = _stages(cfg, "idea100_source96_state")
     poses_rel = _out(stages96, "inputs", "idea 96", "meshes", mesh, "poses")
 
@@ -379,24 +442,62 @@ def export_idea100(cfg: dict, out_dir: Path, mesh: str, seed: int) -> Path:
     if max(int(rows_tr.max()), int(rows_ho.max())) >= poses.shape[0]:
         raise ValueError(f"{mesh}: a row is past the end of its poses.csv")
     cam_tr, cam_ho = poses[rows_tr], poses[rows_ho]
+    if bool(cfg.get("idea100_train_far_only", True)):
+        far = far_rows_mask(np.linalg.norm(cam_tr - rig, axis=1), dists)
+        if not far.any():
+            raise ValueError(f"{mesh}: no training view sits on a host distance")
+        rows_tr, cam_tr, vis_tr = rows_tr[far], cam_tr[far], vis_tr[far]
 
-    opts = ort.SessionOptions()
-    opts.intra_op_num_threads = 1
-    opts.inter_op_num_threads = 1
-    sess = ort.InferenceSession(str(onnx_path), opts, providers=["CPUExecutionProvider"])
+    threads = int(cfg.get("ort_batch_threads", 8))
+    sess = _ort_session(ort, onnx_path, threads)
 
-    def keep_decision(cams: np.ndarray) -> np.ndarray:
+    chunk = int(cfg.get("batch_rows", 512))
+
+    def keep_decision(session: Any, cams: np.ndarray) -> np.ndarray:
+        """Batched: one ORT call per chunk of `chunk` views (never a loop of single rows); the chunk bounds the memory of
+        the (views, nodes) probabilities (T500k: 13777 nodes)."""
         feats = Q.camera_features(cams, rig, unit_radius)
-        prob = np.asarray(sess.run(["keep_prob"], {"camera": feats})[0], np.float32).reshape(feats.shape[0], -1)
-        kept, _ = Q.walk_batch(prob, tau, tree)  # ValueError when the node count does not match the tree
-        return (kept | ~removable[None, :]).astype(np.uint8)
+        out = []
+        for a in range(0, feats.shape[0], chunk):
+            f = feats[a:a + chunk]
+            prob = np.asarray(session.run(["keep_prob"], {"camera": f})[0], np.float32).reshape(f.shape[0], -1)
+            kept, _ = Q.walk_batch(prob, tau, tree)  # ValueError when the node count does not match the tree
+            out.append((kept | ~removable[None, :]).astype(np.uint8))
+        return np.vstack(out)
 
-    keep = np.vstack([keep_decision(cam_tr), keep_decision(cam_ho)])
-    # Timing inputs (2026-11-16): the held-out cameras' features and the ONNX file; out_dim = the network's outputs (nodes).
+    keep_tr, keep_ho = keep_decision(sess, cam_tr), keep_decision(sess, cam_ho)
+    keep = np.vstack([keep_tr, keep_ho])
+    # Warm-up samples: the network's answers on a grid inside every cube cell at the host's distances (build time).
+    samples = int(cfg.get("warmup_samples", 4))
+    warm_cams, warm_dirs, warm_shell = SC.warmup_cameras(rig, dists, per_side=SC.PER_SIDE, samples=samples)
+    warm_keep = keep_decision(sess, warm_cams)
+
+    # Timing inputs: the held-out features and cameras, the tree, the fp32 ONNX and (if usable) its INT8 twin.
+    out = Path(out_dir)
     feats_ho = np.asarray(Q.camera_features(cam_ho, rig, unit_radius), np.float32)
     out_dim = int(np.asarray(sess.run(["keep_prob"], {"camera": feats_ho[:1]})[0]).reshape(1, -1).shape[1])
+    cams_name = f"{mesh}__seed{seed}__timing_cameras.f64"
+    out.mkdir(parents=True, exist_ok=True)
+    np.ascontiguousarray(cam_ho, np.float64).tofile(out / cams_name)
+    tree_name = f"{mesh}__seed{seed}__tree.bin"
+    SC.write_tree_file(out / tree_name, tree.left, tree.right, tree.group, removable)
+    extra: Dict[str, Any] = {"cameras": cams_name, "rig": [float(v) for v in rig], "unit_radius": unit_radius,
+                             "tree": tree_name, "tau": tau, "train_seed": train_seed, "host_state": str(cfg["idea100_state"]),
+                             "batch_threads": threads, "onnx_q": None, "int8_check": None, "int8_note": "not requested"}
+    if bool(cfg.get("int8", True)):
+        q_path = out / f"{mesh}__seed{seed}__node_net_int8.onnx"
+        reason = _quantize_int8(onnx_path, q_path)
+        if reason is None:
+            keep_q = keep_decision(_ort_session(ort, q_path, threads), cam_ho)
+            check = int8_check(vis_ho, keep_ho, keep_q)
+            np.save(out / f"{mesh}__seed{seed}__keep_int8_heldout.npy", keep_q)
+            extra.update({"onnx_q": str(q_path.resolve()) if check["usable"] else None, "int8_check": check,
+                          "int8_note": "usable" if check["usable"] else "more holes than fp32: not used",
+                          "keep_q": f"{mesh}__seed{seed}__keep_int8_heldout.npy"})
+        else:
+            extra["int8_note"] = reason
     BC.write_timing_inputs(out_dir, mesh, seed, "mask", onnx=onnx_path.resolve(), features=feats_ho, out_dim=out_dim,
-                           decode=f"prob:{tau!r}")
+                           decode=f"prob:{tau!r}", extra=extra)
     visible = np.vstack([vis_tr, vis_ho])
     cams = np.vstack([cam_tr, cam_ho])
     dirs, dist = _unit(cams - rig)
@@ -411,10 +512,45 @@ def export_idea100(cfg: dict, out_dir: Path, mesh: str, seed: int) -> Path:
         "keep": keep,
         "visible": visible,
         "pose_row": np.concatenate([rows_tr, rows_ho]).astype(np.int64),
+        "warm_direction": warm_dirs,
+        "warm_shell": warm_shell,
+        "warm_keep": warm_keep,
+        "group_triangles": SC.group_triangles(tree.left, tree.group, tree.triangles),
         "tau": np.float64(tau),
         "seed": np.int64(seed),
+        "train_seed": np.int64(train_seed),
     }
     return _save(out_dir, mesh, seed, arrays)
+
+
+def host_draw_facts(cfg: Mapping[str, Any], mesh: str) -> Dict[str, float]:
+    """Hardware facts of the mesh from the host's recorded draw (idea 136's draw stage, read, not re-run), for the miss
+    rule only: ns per triangle of the full-mesh draw (median over the held-out views of the `full` arm / triangles) and
+    the median upload of one kept-mesh entry of the host's network arms (a miss needs its mask uploaded)."""
+    import serve_core as SC
+    root, stages = _stages(cfg, "idea100_state")
+    drawn = _out(stages, "draw", "idea 100", "drawn", mesh)
+    header, rows = _draw_rows(root / drawn["draw"])
+    triangles = int(header.get("triangles", drawn.get("header", {}).get("triangles", 0)))
+    full = [r["median_ns"] for r in rows if r["arm"] == "full"]
+    upload = _upload_rows(root / drawn["upload"])
+    net_up = [u for arm, u in upload if arm.startswith("net_seed")]
+    if not net_up:
+        raise ValueError(f"{mesh}: the host's upload csv has no network entry")
+    return {"ns_per_triangle": SC.ns_per_triangle(full, triangles), "upload_ns_per_entry": float(np.median(net_up)),
+            "triangles": float(triangles)}
+
+
+def _upload_rows(path: Path) -> List[Tuple[str, float]]:
+    """PREFIX_upload.csv of idea 100's tool: (arm, upload_ns) per entry ('#' lines skipped)."""
+    if not path.is_file():
+        raise ValueError(f"{path} is missing")
+    with open(path, encoding="utf-8", newline="") as f:
+        body = [line for line in f if not line.startswith("#") and line.strip()]
+    reader = csv.DictReader(body)
+    if not {"arm", "upload_ns"}.issubset(set(reader.fieldnames or ())):
+        raise ValueError(f"{path}: columns {reader.fieldnames} lack arm and upload_ns")
+    return [(r["arm"], float(r["upload_ns"])) for r in reader]
 
 
 def bucket_viewmask_file(keep_per_view: np.ndarray, path: Path) -> Path:
@@ -433,9 +569,11 @@ def bucket_viewmask_file(keep_per_view: np.ndarray, path: Path) -> Path:
     return out
 
 
-def timed_views_100(cfg: dict, mesh: str, seed: int, bucket_viewmask: Path, out_dir: Path) -> Tuple[np.ndarray, np.ndarray]:
-    """Per held-out view (idea 96's cap_far_rows order): (bucket draw median_ns, every-frame network draw median_ns) of idea
-    100, for the mesh. The caller sums them (the ratio) and bootstraps over whole directions (added 2026-11-16).
+def timed_views_100(cfg: dict, mesh: str, seed: int, bucket_viewmask: Path, out_dir: Path) -> Dict[str, Any]:
+    """Per held-out view (idea 96's cap_far_rows order): {"bucket", "net", "backface"} draw median_ns arrays of the host
+    tool, plus "bucket_upload_ns" (the bucket arm's entries' summed upload: the build-time cost of keeping every served
+    mask resident) and "bucket_entries". The caller sums them (the ratio) and bootstraps over whole directions. Rework
+    2026-11-16: the backface series is returned for the counted line (lookup + miss inference + draw vs back-face).
 
     Runs idea 100's tool in draw mode with the host's draw arms (the host's tool_arguments form).
 
@@ -489,7 +627,11 @@ def timed_views_100(cfg: dict, mesh: str, seed: int, bucket_viewmask: Path, out_
         raise ValueError(f"{mesh}: the run was not on AC power")
     bucket_draw = _series(rows, f"bucket_seed{seed}", cap)
     net_draw = _series(rows, f"net_seed{seed}", cap)
-    return bucket_draw, net_draw
+    backface = _series(rows, "backface", cap)
+    upload_path = out / "run_upload.csv"
+    ups = [u for arm, u in _upload_rows(upload_path) if arm == f"bucket_seed{seed}"] if upload_path.is_file() else []
+    return {"bucket": bucket_draw, "net": net_draw, "backface": backface,
+            "bucket_upload_ns": float(sum(ups)) if ups else float("nan"), "bucket_entries": len(ups)}
 
 
 # -- idea 106 -------------------------------------------------------------------------------------------------------

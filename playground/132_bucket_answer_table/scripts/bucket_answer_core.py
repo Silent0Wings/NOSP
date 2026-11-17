@@ -126,6 +126,36 @@ def check_table(table: Mapping[str, np.ndarray], name: str = "table") -> Dict[st
         if not (set(np.unique(keep)).issubset({0, 1}) and set(np.unique(visible)).issubset({0, 1})):
             raise ValueError(f"{name}: keep and visible must be 0/1")
         out.update({"keep": keep, "visible": visible})
+        out.update(_check_warmup(table, keep.shape[1], name))
+    for scalar in ("tau", "seed", "train_seed"):
+        if scalar in table:
+            out[scalar] = np.asarray(table[scalar]).reshape(())
+    return out
+
+
+def _check_warmup(table: Mapping[str, np.ndarray], groups: int, name: str) -> Dict[str, Any]:
+    """Optional mask arrays of the 2026-11-16 rework (idea 100 units): the warm-up samples (build-time network answers on
+    a grid inside every cube cell at the host's distances: warm_direction (W,3), warm_shell (W,), warm_keep (W,G)) and
+    group_triangles (G,). They are passed through checked; a table without them is still valid."""
+    out: Dict[str, Any] = {}
+    present = [k for k in ("warm_direction", "warm_shell", "warm_keep") if k in table]
+    if present and len(present) != 3:
+        raise ValueError(f"{name}: warm-up arrays come together, got only {present}")
+    if present:
+        wd = np.asarray(table["warm_direction"], np.float64)
+        ws = np.asarray(table["warm_shell"], np.int64)
+        wk = np.asarray(table["warm_keep"], np.uint8)
+        w = wd.shape[0]
+        if wd.shape != (w, 3) or ws.shape != (w,) or wk.shape != (w, groups) or w < 1:
+            raise ValueError(f"{name}: warm-up arrays must be (W,3), (W,), (W,{groups}) with W >= 1")
+        if ws.min() < 0 or ws.max() > 5 or not set(np.unique(wk)).issubset({0, 1}):
+            raise ValueError(f"{name}: warm_shell must be 0..5 and warm_keep 0/1")
+        out.update({"warm_direction": wd, "warm_shell": ws, "warm_keep": wk})
+    if "group_triangles" in table:
+        gt = np.asarray(table["group_triangles"], np.int64)
+        if gt.shape != (groups,) or gt.min() < 0:
+            raise ValueError(f"{name}: group_triangles must be ({groups},) and >= 0")
+        out["group_triangles"] = gt
     return out
 
 
@@ -170,9 +200,12 @@ def fill_columns(keys: np.ndarray, split: np.ndarray, network_answer: np.ndarray
     return answers
 
 
-def fill_masks(keys: np.ndarray, split: np.ndarray, keep: np.ndarray, count: int) -> Tuple[np.ndarray, np.ndarray]:
-    """Any-view-keeps: a bucket keeps group g if ANY of its TRAINING views keeps it. Returns (masks (count, G) uint8, filled
-    (count,) bool); an empty bucket is not filled."""
+def fill_masks(keys: np.ndarray, split: np.ndarray, keep: np.ndarray, count: int,
+               warm_keys: Optional[np.ndarray] = None, warm_keep: Optional[np.ndarray] = None) -> Tuple[np.ndarray, np.ndarray]:
+    """Any-view-keeps: a bucket keeps group g if ANY of its TRAINING views keeps it, or (2026-11-16 rework, idea 100 units)
+    any of its warm-up samples (the network's build-time answers on a grid inside the bucket's cell at the host's
+    distances; never a held-out view). Returns (masks (count, G) uint8, filled (count,) bool); an empty bucket is not
+    filled."""
     train = split == "train"
     masks = np.zeros((count, keep.shape[1]), np.uint8)
     filled = np.zeros(count, bool)
@@ -182,6 +215,14 @@ def fill_masks(keys: np.ndarray, split: np.ndarray, keep: np.ndarray, count: int
             continue
         masks[k] = keep[rows].max(axis=0)
         filled[k] = True
+    if warm_keys is not None and warm_keep is not None:
+        wk = np.asarray(warm_keys, np.int64).reshape(-1)
+        wm = np.asarray(warm_keep, np.uint8)
+        if wm.shape != (wk.size, keep.shape[1]):
+            raise ValueError(f"warm_keep {wm.shape} must be ({wk.size}, {keep.shape[1]})")
+        for k in np.unique(wk):
+            masks[k] = np.maximum(masks[k], wm[wk == k].max(axis=0))
+            filled[k] = True
     return masks, filled
 
 
@@ -437,12 +478,13 @@ def timing_meta_name(mesh: str, seed: int) -> str:
 
 
 def write_timing_inputs(folder: Any, mesh: str, seed: int, kind: str, onnx: Any, features: Any, out_dim: int,
-                        decode: str) -> Path:
+                        decode: str, extra: Optional[Mapping[str, Any]] = None) -> Path:
     """The lookup tool's inputs of one unit's every-frame network on its HELD-OUT views: the features as a float32 binary
     (rows x in_dim, row-major, rows in the order of the table's held-out views), and the json that names the ONNX file, the
     features file and the decode. Writes `<mesh>__seed<S>__timing_features.f32` and `<mesh>__seed<S>__timing.json`.
     kind: "column" or "mask". decode: "argmax" (columns) or "prob:<tau>" (outputs already probabilities; a timing sink).
-    ValueError on a non-2-D or non-finite feature array, a bad kind or decode, or out_dim < 1."""
+    extra (2026-11-16 rework): more json fields (idea 100: the native inputs, the INT8 model and its check, train_seed);
+    they may not overwrite the base fields. ValueError on a non-2-D or non-finite feature array, a bad kind or decode, or out_dim < 1."""
     if kind not in KINDS:
         raise ValueError(f"kind {kind!r} is not one of {KINDS}")
     feats = np.ascontiguousarray(np.asarray(features), np.float32)
@@ -462,6 +504,10 @@ def write_timing_inputs(folder: Any, mesh: str, seed: int, kind: str, onnx: Any,
     feats.tofile(out / feat_name)
     meta = {"kind": kind, "onnx": str(onnx), "features": feat_name, "rows": int(feats.shape[0]),
             "in_dim": int(feats.shape[1]), "out_dim": int(out_dim), "decode": decode}
+    for key, value in dict(extra or {}).items():
+        if key in meta:
+            raise ValueError(f"extra field {key!r} would overwrite a base field")
+        meta[key] = value
     path = out / timing_meta_name(mesh, seed)
     path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return path
@@ -519,21 +565,69 @@ def mask_rows_for_tool(answers: Any, constant: Any) -> Tuple[np.ndarray, np.ndar
 
 def timing_command(tool: Any, *, meta: Mapping[str, Any], onnx: Any, features: Any, keys_file: Any, poses: Any,
                    prefix: Any, timing: Mapping[str, Any], kind: str, mask_rows: Any = None,
-                   mask_width: Optional[int] = None) -> List[str]:
+                   mask_width: Optional[int] = None, net_spec: str = "every@1", arms: Optional[Sequence[Tuple[str, str]]] = None,
+                   onnx_q: Any = None, native: Optional[Mapping[str, Any]] = None,
+                   served: Optional[Mapping[str, Any]] = None) -> List[str]:
     """The lookup tool's command line for one unit (column: table arm; mask: masktable arm with its rows file).
-    meta: the unit's timing json (rows, in_dim, out_dim, decode). timing: CFG['timing'] (warmup, repeats, inner, order_seed)."""
+    meta: the unit's timing json (rows, in_dim, out_dim, decode). timing: CFG['timing'] (warmup, repeats, inner, order_seed).
+
+    2026-11-16 rework (all optional, so the column and idea 106 units keep their command):
+      net_spec   the every-frame network's arm spec, every@T (fp32, T intra-op threads) or every_q@T (INT8); the A/A twin
+                 net_b gets the same settings (every_b@T / every_qb@T).
+      arms       replaces the arm list (the thread sweep passes only network arms; then keys_file is not used).
+      onnx_q     the INT8 model (--onnx-q), needed by every_q arms.
+      native     {"cameras", "rig", "unit_radius", "tree", "tau"}: features computed in the tool from the camera position
+                 (idea 100's camera_features) and the walk decode on the tree (--decode walk:<tau>), so the network arm's
+                 per-frame cost is features + inference + walk, all native.
+      served     {"state", "fine_per_side", "miss_cost_ns", "budget_ns", "cache_rows"}: adds the served arm
+                 (bucket=served:<keys file>, the per-frame path) and keeps the pure table as table=masktable:<keys file>."""
+    decode = str(meta["decode"])
+    if native:
+        decode = f"walk:{float(native['tau'])!r}"
     cmd = [str(tool), "--onnx", str(onnx), "--input", str(features), "--features", str(features),
            "--poses", str(poses), "--rows", str(int(meta["rows"])), "--in-dim", str(int(meta["in_dim"])),
-           "--out-dim", str(int(meta["out_dim"])), "--decode", str(meta["decode"]),
-           "--arm", "net=every", "--arm", "net_b=every_b"]
-    if kind == "column":
-        cmd += ["--arm", f"bucket=table:{keys_file}"]
-    elif kind == "mask":
-        if mask_rows is None or mask_width is None or int(mask_width) < 1:
-            raise ValueError("a mask timing command needs mask_rows and mask_width")
-        cmd += ["--arm", f"bucket=masktable:{keys_file}", "--mask-rows", str(mask_rows), "--mask-width", str(int(mask_width))]
+           "--out-dim", str(int(meta["out_dim"])), "--decode", decode]
+    if onnx_q is not None:
+        cmd += ["--onnx-q", str(onnx_q)]
+    if native:
+        rig = ",".join(f"{float(v):.17g}" for v in native["rig"])
+        cmd += ["--cameras", str(native["cameras"]), "--camera-features", f"{rig},{float(native['unit_radius']):.17g}",
+                "--tree", str(native["tree"])]
+    if arms is not None:
+        for name, spec in arms:
+            cmd += ["--arm", f"{name}={spec}"]
+        if any(spec.startswith(("table:", "masktable:", "served:")) for _, spec in arms):
+            raise ValueError("an explicit arm list is for network arms only (the sweep)")
     else:
-        raise ValueError(f"kind {kind!r} is not one of {KINDS}")
+        base, threads = (net_spec.split("@") + ["1"])[:2]
+        if base not in ("every", "every_q"):
+            raise ValueError(f"net_spec {net_spec!r} must be every@T or every_q@T")
+        twin = {"every": "every_b", "every_q": "every_qb"}[base]
+        cmd += ["--arm", f"net={base}@{int(threads)}", "--arm", f"net_b={twin}@{int(threads)}"]
+        if kind == "column":
+            cmd += ["--arm", f"bucket=table:{keys_file}"]
+        elif kind == "mask":
+            if mask_rows is None or mask_width is None or int(mask_width) < 1:
+                raise ValueError("a mask timing command needs mask_rows and mask_width")
+            if served:
+                if not native:
+                    raise ValueError("the served arm needs the native features and walk (its misses run the network)")
+                cmd += ["--arm", f"bucket=served:{keys_file}", "--arm", f"table=masktable:{keys_file}",
+                        "--state", str(served["state"]), "--fine-per-side", str(int(served["fine_per_side"])),
+                        "--miss-cost-ns", f"{float(served['miss_cost_ns']):.17g}",
+                        "--miss-budget-ns", f"{float(served['budget_ns']):.17g}",
+                        "--cache-rows", str(int(served["cache_rows"])), "--served-net", f"{base}@{int(threads)}"]
+            else:
+                cmd += ["--arm", f"bucket=masktable:{keys_file}"]
+            cmd += ["--mask-rows", str(mask_rows), "--mask-width", str(int(mask_width))]
+        else:
+            raise ValueError(f"kind {kind!r} is not one of {KINDS}")
+    if base_needs_q(cmd) and onnx_q is None:
+        raise ValueError("an every_q arm needs onnx_q")
     cmd += ["--warmup", str(timing["warmup"]), "--repeats", str(timing["repeats"]), "--inner", str(timing["inner"]),
             "--order-seed", str(timing["order_seed"]), "--out", str(prefix)]
     return cmd
+
+
+def base_needs_q(cmd: Sequence[str]) -> bool:
+    return any(c.split("=", 1)[-1].startswith("every_q") for c in cmd if "=" in c)
