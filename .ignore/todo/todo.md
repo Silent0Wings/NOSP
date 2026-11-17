@@ -84,6 +84,12 @@ un_measured.bat 97_occlusion_pick_cost`). DONE 2026-11-13: PASS, with the CPU pi
   - [ ] `fix-before-run-125`: INT8/FP16 output layer, native matrix-vector code, evaluate only the walked nodes (miss inference is 55-100 % of the budget).
   - [ ] `fix-before-run-131`: cheaper per-frame Locate (precomputed logs, no division, or a direction -> cell table); 8 threads for its untimed probe stages.
   - [ ] `report-inference-beside-gate`: 100-family re-runs (114, 103, 115, 121, 122, 124, 126) and 109 report draw + inference per frame beside the gate.
+  - [ ] 🔥 `rework-132-fast` (owner 2026-11-16, Opus worker): idea 132 on idea 136's networks, bucket table as the per-frame path, network on miss only, lookup + miss inference + draw reported; then build, pin, quick, full (audit candidate 1).
+  - [ ] 🔥 `rework-131-127-fast` (Opus worker): ideas 131 and 127 on idea 136's networks, cheap per-frame Locate / hysteresis, threads + batching for untimed stages, envelope + miss inference reported; then build, pin, quick, full.
+  - [ ] 🔥 `rework-125-fast` (Opus worker): idea 125 per-phase timing, threads / FP16-INT8 / walked-nodes-only inference, group-range draw instead of rebuild, fallback share; then build, pin, quick, full.
+  - [ ] 🆕 🔥 `new-139-instance-culling-table` (Opus worker): idea 111 reworked: camera-cell keep table or C++ logistic, counted, fallback; gate copied from 111 for the owner to confirm; then build, pin, quick, full.
+  - [ ] 🆕 🔥 `new-140-tiled-lights-counted` (Opus worker): idea 106 reworked: ONNX in C++ timed, keep-mask table, smaller net, inference counted; gate copied from 106 for the owner to confirm; then build, pin, quick, full.
+  - [ ] 🆕 `new-141-144-selection-reworks` (Fable 5.2 worker, medium): new variants of 40 (calibrated fallback), 46 (regret vs best single), 65 (more meshes, density-sized table), 71 (k-means sized by density, abstain rule); gates proposed for the owner; then build, pin, quick, full.
   - [ ] `retest-with-inference-counted`: 75/77/80/81/83/84 with a build-time root table; 100/134-136 with a view cache; 106 and 111 with a keep-mask table; 69 with C++ ORT. Re-run with inference counted.
   - [ ] `redesign-99`: fixed group index ranges (no rebuild), group back-face cones, a cheap model (GPU compute or a small tree), then re-time.
   - [ ] `latency-09-59`: one ORT run per tree or a hand-written C++ MLP to meet the 200 us p99.

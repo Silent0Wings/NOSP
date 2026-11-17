@@ -18,3 +18,16 @@ One heavy job at a time; each idea: pre-build checklist (file 07) -> `chain_quic
    - 131: about 2 million host calls per job; estimate the time before the full run (6 h rule).
 9. **Backlog items added today**: `build-nosp-eval-train-constant` (compile nosp_eval after the HeadroomEvaluator change and check with and without --train-views); `onion-adoption-candidates` stays CONDITIONAL (only if 127, 131 or 132 passes, then ask the owner by MCQ).
 10. **Closing checks** (end of goal): build_ideas_docs.py --check, build_idea_lineage.py --check, test_ideas_docs, test_idea_lineage, test_todo_tick_consistency, test_winning_ideas, critical-path --check; then the plain-language report.
+
+## Rework queue (owner 2026-11-16, after the inference audit)
+
+Owner: the ideas are good, the implementations are not (no optimisation, no speed-up, no fallback). Findings: `.ignore/implementation/inference_audit_2026-11-16.md`. Each item: workers code (optimised, inference counted, fallback), main session builds, pins, quick, full.
+
+1. 132 on idea 136's networks behind its bucket table (audit candidate 1).
+2. 131 and 127 on idea 136's networks (cheap Locate / hysteresis).
+3. 125 (per-phase timing, faster miss inference, group-range draw).
+4. New 139: idea 111 with a camera-cell keep table.
+5. New 140: idea 106 with inference counted (C++ ONNX, table, smaller net).
+6. New 141-144: reworks of 40, 46, 65, 71 (calibration, gate vs single, more meshes, density-sized k-means).
+7. New 137, 138: model for warm-up, then table (items 60).
+8. Family re-runs on idea 136 (114 re-run first), 126, 109, variants 128-133, as before.

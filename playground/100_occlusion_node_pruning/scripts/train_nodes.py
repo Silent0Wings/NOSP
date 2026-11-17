@@ -14,6 +14,8 @@ import copy
 from pathlib import Path
 from typing import Any, Dict, Tuple
 
+import os
+
 import numpy as np
 
 N_FEATURES = 5
@@ -144,7 +146,10 @@ def _session(onnx_path: Any) -> Any:
         import onnxruntime as ort
 
         options = ort.SessionOptions()
-        options.intra_op_num_threads = 1
+        # Owner 2026-11-16 (runs must be faster): the intra-op thread count is NOSP_ORT_THREADS (default 1, the
+        # recorded runs' setting). The main session sets it for untimed stages; a timed per-view call keeps 1 unless
+        # the run's record says otherwise. Logged in owner_decisions item 61.
+        options.intra_op_num_threads = max(1, int(os.environ.get("NOSP_ORT_THREADS", "1") or "1"))
         options.inter_op_num_threads = 1
         _SESSIONS[key] = ort.InferenceSession(key, options, providers=["CPUExecutionProvider"])
     return _SESSIONS[key]
