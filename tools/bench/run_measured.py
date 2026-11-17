@@ -385,9 +385,12 @@ class _WinApi:
         if not job:
             self._fail("CreateJobObjectW")
         info = self.BASIC()
-        info.LimitFlags = JOB_OBJECT_LIMIT_AFFINITY | JOB_OBJECT_LIMIT_PRIORITY_CLASS
+        info.LimitFlags = JOB_OBJECT_LIMIT_AFFINITY
         info.Affinity = mask
-        info.PriorityClass = priority_class
+        if priority_class is not None:
+            # A priority limit above NORMAL needs SeIncreaseBasePriorityPrivilege (WinError 1314 without it).
+            info.LimitFlags |= JOB_OBJECT_LIMIT_PRIORITY_CLASS
+            info.PriorityClass = priority_class
         if not self.k.SetInformationJobObject(job, JOB_OBJECT_BASIC_LIMIT_INFORMATION, self.ctypes.byref(info),
                                               self.ctypes.sizeof(info)):
             self.k.CloseHandle(job)
@@ -421,8 +424,16 @@ def launch_pinned(command, pin_mask, env=None, popen=subprocess.Popen, api=None)
     api.set_own_affinity(rest)
     proc = popen(command, env=env, creationflags=CREATE_SUSPENDED | HIGH_PRIORITY_CLASS)
     job = None
+    priority = "HIGH (job object)"
     try:
-        job = api.make_job(pin_mask, HIGH_PRIORITY_CLASS)
+        try:
+            job = api.make_job(pin_mask, HIGH_PRIORITY_CLASS)
+        except OSError as e:
+            if "1314" not in str(e):
+                raise
+            # No privilege for a HIGH job limit: keep the core pinning; only the launched process itself is HIGH.
+            job = api.make_job(pin_mask, None)
+            priority = "HIGH on the launched process only (job priority limit refused: WinError 1314, no privilege)"
         api.assign(job, proc._handle)
         api.resume(proc._handle)
     except OSError:
@@ -435,7 +446,7 @@ def launch_pinned(command, pin_mask, env=None, popen=subprocess.Popen, api=None)
         rc = proc.wait()
     finally:
         api.close(job)
-    return rc, {"child_affinity_mask": hex(pin_mask), "child_priority": "HIGH (job object)",
+    return rc, {"child_affinity_mask": hex(pin_mask), "child_priority": priority,
                 "wrapper_affinity_mask": hex(rest), "wrapper_affinity_before": hex(before)}
 
 
