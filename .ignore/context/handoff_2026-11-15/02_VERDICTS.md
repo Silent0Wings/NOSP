@@ -25,6 +25,8 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 134 node pruning usable (100b) | PASS 3/3 | 0.97 / 0.90 / 0.82 vs back-face (as idea 100) | VALID | the retry rule never fired: its test uses the network's own validation views, not the far cap views where seed 1337 keeps everything | 51 |
 | 135 node pruning far usable (134b) | PASS 3/3 | 0.97 / 0.90 / 0.82 vs back-face | INVALID (one early sample, before timing) | the far-training-view test did not fire either: T100k_1 seed 1337 kept (tau 2.59e-06) | 55 |
 | 136 node pruning cap usable (135b) | PASS 3/3 | 0.97 / 0.90 / 0.82 vs back-face | INVALID (load during training, before timing) | T100k_1 seed 1337 retrained: train seed 1340 kept after 3 retries; the family re-runs now point at 136 | 57 |
+| 139 instance culling table | PASS 3/3 | numbers unknown | VALID |  | 94 |
+| 140 tiled light lists counted | PASS 3/3 | 0.3860 / 0.3986 / 0.4026 | VALID | median_ratio_vs_full at T100k / T250k / T500k | 95 |
 | 141 selection calibrated fallback | FAIL 4/6 | pins_filled 5.0000, poses 6000, view_dependence_index 0.3955, oracle_gain_pct 5.6930, ratio_vs_global_best_interleaved_seed1337 0.9435, ratio_vs_selector_interleaved_seed1337 0.9999 | PREFLIGHT FAIL (P3 power), ran anyway |  | 78 |
 | 144 structure kmeans density | FAIL 1/3 | eye_gap_bunny 4.994e-09, eye_gap_dragon_res4 4.998e-09, eye_gap_dragon_res3 4.999e-09, views_per_mesh 6000, ceiling_vs_single_train_bunny_interleaved 0.9418, ceiling_vs_single_heldout_bunny_interleaved 0.9416 | VALID |  | 79 |
 | 145 table vs live occlusion | PASS 3/3 | 0.0105 / 0.0102 / 0.0097 | VALID | median_ratio_vs_live at T100k / T250k / T500k | 90 |

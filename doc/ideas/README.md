@@ -4,18 +4,18 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 137 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 139 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
-| PASS | 34 |
+| PASS | 36 |
 | FAIL | 73 |
 | INCOMPLETE | 20 |
 | NOT RUN | 10 |
 
-**0 of the 127 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 129 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -210,6 +210,8 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 13 | [_occlusion_node_pruning_far_usable](../../playground/135_occlusion_node_pruning_far_usable/README.md) | Idea 134 rebuilt so the usable-network test also runs on far training views, where idea 100's seed-1337 network keeps every node. | **PASS** (3/3 units) | not checked | [folder](../../playground/135_occlusion_node_pruning_far_usable/) | [plan](../../.ignore/implementation/plan_occlusion_node_pruning_far_usable.md) |
 | 13 | [_occlusion_node_pruning_cap_usable](../../playground/136_occlusion_node_pruning_cap_usable/README.md) | Idea 135 with the usable-network test also on the held-out far cap views, where idea 100's seed-1337 network on T100k_1 keeps every node. | **PASS** (3/3 units) | not checked | [folder](../../playground/136_occlusion_node_pruning_cap_usable/) | [plan](../../.ignore/implementation/plan_occlusion_node_pruning_cap_usable.md) |
 | 14 | [_table_vs_live_occlusion](../../playground/145_table_vs_live_occlusion/README.md) | Idea 132's bucket table of hidden groups, read each frame, against live GPU occlusion culling; whole frame, hardware back-face culling on both sides. | **PASS** (3/3 units) | not checked | [folder](../../playground/145_table_vs_live_occlusion/) | [plan](../../.ignore/implementation/plan_table_vs_live_occlusion.md) |
+| 13 | [_instance_culling_table](../../playground/139_instance_culling_table/README.md) | Idea 111's instance culling with the network replaced by a camera-cell keep table, lookup inside the timed pass. | **PASS** (3/3 units) | not checked | [folder](../../playground/139_instance_culling_table/) | [plan](../../.ignore/implementation/plan_instance_culling_table.md) |
+| 14 | [_tiled_light_lists_counted](../../playground/140_tiled_light_lists_counted/README.md) | Idea 106's learned tiled light lists with the network's inference counted. | **PASS** (3/3 units) | not checked | [folder](../../playground/140_tiled_light_lists_counted/) | [plan](../../.ignore/implementation/plan_tiled_light_lists_counted.md) |
 
 ## Keeping this current
 

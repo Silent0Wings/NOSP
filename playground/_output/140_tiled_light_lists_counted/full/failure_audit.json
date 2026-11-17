@@ -1,0 +1,176 @@
+{
+ "idea": "140_tiled_light_lists_counted",
+ "mode": "full",
+ "verdict": "PASS",
+ "passed": 3,
+ "total": 3,
+ "detail": "every tier must satisfy median_ratio_vs_full < 1 and ci_upper_vs_full < 1: 3/3 pass; COPIED from idea 106 2026-11-16 (owner request: does 106's gate survive with inference counted); the owner's to confirm; the counted line (inference or lookup + learned build vs exact build) is reported beside it, never gated (plan_tiled_light_lists_counted.md section 2)",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.4,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 0.1,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "train",
+   "seconds": 203.0,
+   "category": "training"
+  },
+  {
+   "stage": "export",
+   "seconds": 2.6,
+   "category": "other"
+  },
+  {
+   "stage": "calibrate",
+   "seconds": 102.3,
+   "category": "training"
+  },
+  {
+   "stage": "table",
+   "seconds": 158.2,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "threads",
+   "seconds": 12.6,
+   "category": "other"
+  },
+  {
+   "stage": "time",
+   "seconds": 973.9,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "verify",
+   "seconds": 2.5,
+   "category": "other"
+  },
+  {
+   "stage": "score",
+   "seconds": 0.4,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.4,
+  "build / structure / search": 158.29999999999998,
+  "training": 305.3,
+  "other": 17.7,
+  "timed work (draw / traversal / decision)": 973.9,
+  "scoring / report": 0.4
+ },
+ "seconds_total": 1456.0,
+ "flags": [
+  {
+   "kind": "counted_loss",
+   "key": "counted_ratio_fp32_T100k",
+   "cause": "inference",
+   "text": "`counted_ratio_fp32_T100k` = 3.3741 (> 1: slower than the baseline once the decision / inference cost is counted)",
+   "count": "1"
+  },
+  {
+   "kind": "counted_loss",
+   "key": "counted_ratio_fp16_T100k",
+   "cause": "inference",
+   "text": "`counted_ratio_fp16_T100k` = 3.4468 (> 1: slower than the baseline once the decision / inference cost is counted)",
+   "count": "1"
+  },
+  {
+   "kind": "counted_loss",
+   "key": "counted_ratio_int8_T100k",
+   "cause": "inference",
+   "text": "`counted_ratio_int8_T100k` = 2.4499 (> 1: slower than the baseline once the decision / inference cost is counted)",
+   "count": "1"
+  },
+  {
+   "kind": "counted_loss",
+   "key": "counted_ratio_small_T100k",
+   "cause": "inference",
+   "text": "`counted_ratio_small_T100k` = 1.0309 (> 1: slower than the baseline once the decision / inference cost is counted)",
+   "count": "1"
+  },
+  {
+   "kind": "counted_loss",
+   "key": "counted_ratio_fp32_T250k",
+   "cause": "inference",
+   "text": "`counted_ratio_fp32_T250k` = 3.4127 (> 1: slower than the baseline once the decision / inference cost is counted)",
+   "count": "1"
+  },
+  {
+   "kind": "counted_loss",
+   "key": "counted_ratio_fp16_T250k",
+   "cause": "inference",
+   "text": "`counted_ratio_fp16_T250k` = 3.4769 (> 1: slower than the baseline once the decision / inference cost is counted)",
+   "count": "1"
+  },
+  {
+   "kind": "counted_loss",
+   "key": "counted_ratio_int8_T250k",
+   "cause": "inference",
+   "text": "`counted_ratio_int8_T250k` = 2.4674 (> 1: slower than the baseline once the decision / inference cost is counted)",
+   "count": "1"
+  },
+  {
+   "kind": "counted_loss",
+   "key": "counted_ratio_small_T250k",
+   "cause": "inference",
+   "text": "`counted_ratio_small_T250k` = 1.0491 (> 1: slower than the baseline once the decision / inference cost is counted)",
+   "count": "1"
+  },
+  {
+   "kind": "counted_loss",
+   "key": "counted_ratio_fp32_T500k",
+   "cause": "inference",
+   "text": "`counted_ratio_fp32_T500k` = 3.3541 (> 1: slower than the baseline once the decision / inference cost is counted)",
+   "count": "1"
+  },
+  {
+   "kind": "counted_loss",
+   "key": "counted_ratio_fp16_T500k",
+   "cause": "inference",
+   "text": "`counted_ratio_fp16_T500k` = 3.4307 (> 1: slower than the baseline once the decision / inference cost is counted)",
+   "count": "1"
+  },
+  {
+   "kind": "counted_loss",
+   "key": "counted_ratio_int8_T500k",
+   "cause": "inference",
+   "text": "`counted_ratio_int8_T500k` = 2.4452 (> 1: slower than the baseline once the decision / inference cost is counted)",
+   "count": "1"
+  },
+  {
+   "kind": "counted_loss",
+   "key": "counted_ratio_small_T500k",
+   "cause": "inference",
+   "text": "`counted_ratio_small_T500k` = 1.0542 (> 1: slower than the baseline once the decision / inference cost is counted)",
+   "count": "1"
+  }
+ ],
+ "cause_first_guess": [
+  "inference"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}
