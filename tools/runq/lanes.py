@@ -286,6 +286,12 @@ class Config:
     stable_max_c: float = 50.0
     stable_slope_c_per_min: float = 0.1
     stable_window_s: float = 5 * 60.0
+    # owner item 76 (2026-11-17): after a full run (or a quick run that blocks the idea), failure_audit.py writes its
+    # report; a FAIL / INCOMPLETE / flagged result pauses lane A until the main session's read-only agent audit is
+    # done and it deletes the pending file. Never during a timed run: the pause sits between runs.
+    audit_pause: bool = True
+    audit_pending: Path = HERE / "state" / "AUDIT_PENDING.json"
+    audit_beat_s: float = 600.0
 
 
 def boxes_for(item: QueueItem, cfg: Config) -> Tuple[List[Box], List[Box]]:
@@ -336,6 +342,14 @@ def temp_slope(history: List[Tuple[float, float]], now: float, window_s: float) 
     if var <= 0:
         return None
     return sum((t - mt) * (c - mc) for t, c in pts) / var * 60.0
+
+
+def _failure_audit():
+    """tools/runq/failure_audit.py, loaded by path (lanes.py runs as a script)."""
+    spec = importlib.util.spec_from_file_location("failure_audit", HERE / "failure_audit.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    return mod
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -668,6 +682,36 @@ class Lanes:
         self.log(f"RECORD {idea}: record_verdict.py --dry-run exit {rc}, draft in {path} (the main session applies "
                  "it without --dry-run and commits)")
 
+    def audit_gate(self, idea: str, mode: str = "full") -> None:
+        """failure_audit.py's report of the run just finished; pause lane A while an agent audit is pending."""
+        if self.plan:
+            self.log(f"WOULD AUDIT {idea} {mode}")
+            return
+        try:
+            res = _failure_audit().write_audit(idea, mode, self.cfg.repo)
+        except (OSError, ValueError) as e:
+            self.log(f"AUDIT {idea} {mode}: no report ({e})")
+            return
+        self.log(f"AUDIT {idea} {mode}: {res['verdict']}, {len(res['flags'])} flag(s), first guess "
+                 f"{','.join(res['cause_first_guess']) or '-'}, needs_agent_audit={res['needs_agent_audit']}")
+        self.event("audit", None, idea=idea, mode=mode, needs=res["needs_agent_audit"])
+        if not (res["needs_agent_audit"] and self.cfg.audit_pause):
+            return
+        pending = self.cfg.audit_pending
+        pending.parent.mkdir(parents=True, exist_ok=True)
+        pending.write_text(json.dumps({"idea": idea, "mode": mode, "verdict": res["verdict"],
+                                       "flags": len(res["flags"]), "since": dt.datetime.now().isoformat()}),
+                           encoding="utf-8")
+        self.log(f"AUDIT PAUSE {idea} {mode}: lane A waits for the agent audit; delete {pending} to resume")
+        t0 = last = self.sys.now()
+        while pending.exists():
+            self.sys.sleep(min(self.cfg.poll_s, 30.0))
+            if self.sys.now() - last >= self.cfg.audit_beat_s:
+                last = self.sys.now()
+                self.log(f"AUDIT WAIT {idea}: {last - t0:.0f} s")
+        self.log(f"AUDIT RESUME {idea} after {self.sys.now() - t0:.0f} s")
+        self.cool_clock = self.sys.now()
+
     # main loop ------------------------------------------------------------------------------------------------
     def run(self) -> int:
         self.log(f"{'PLAN' if self.plan else 'RUN'} {len(self.items)} idea(s): {', '.join(i.idea for i in self.items)}")
@@ -709,6 +753,9 @@ class Lanes:
                 self.cool_clock = self.last_heavy_end     # lane A cools from here; heavy lane B goes first
                 if a.kind == "full":
                     self.record(it.idea)
+                    self.audit_gate(it.idea, "full")
+                elif a.kind == "quick" and it.idea in self.blocked:
+                    self.audit_gate(it.idea, "quick")
         self.cool_clock = None                           # no lane-A run waits any more: nothing is capped
         left = [b for bs in self.lane_b.values() for b in bs if not b.done and b.idea not in self.blocked]
         for b in left:
@@ -743,6 +790,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--stable-max-c", type=float, default=50.0)
     ap.add_argument("--stable-slope", type=float, default=0.1, help="C per minute, either sign")
     ap.add_argument("--stable-window-min", type=float, default=5.0)
+    ap.add_argument("--no-audit-pause", action="store_true",
+                    help="write the failure audit report but never pause for the agent audit")
     a = ap.parse_args(argv)
     try:
         items = parse_queue(a.queue.read_text(encoding="utf-8"))
@@ -754,7 +803,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                  ort_threads=a.ort_threads, fill_pins=a.fill_pins, measured_args=tuple(a.measured_args.split()),
                  below_normal=not a.normal_priority, cooling_build_jobs=a.cooling_build_jobs,
                  heavy_slot_s=a.heavy_slot_min * 60, stable_start=a.stable_start, stable_max_c=a.stable_max_c,
-                 stable_slope_c_per_min=a.stable_slope, stable_window_s=a.stable_window_min * 60)
+                 stable_slope_c_per_min=a.stable_slope, stable_window_s=a.stable_window_min * 60,
+                 audit_pause=not a.no_audit_pause, audit_pending=a.log.parent / "AUDIT_PENDING.json")
     return Lanes(items, cfg, plan=a.plan).run()
 
 

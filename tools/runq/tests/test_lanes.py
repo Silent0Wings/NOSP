@@ -49,7 +49,8 @@ def no_pin_tool(monkeypatch):
 
 def config(repo: Path, tmp_path: Path, **kw) -> lanes.Config:
     base = dict(repo=repo, state=tmp_path / "state" / "hashes.json", log=tmp_path / "state" / "lanes.log",
-                poll_s=60.0, cooldown_max_s=3000.0, heartbeat_s=1e9, stall_s=1e9, python=Path("py.exe"))
+                poll_s=60.0, cooldown_max_s=3000.0, heartbeat_s=1e9, stall_s=1e9, python=Path("py.exe"),
+                audit_pause=False, audit_pending=tmp_path / "state" / "AUDIT_PENDING.json")
     base.update(kw)
     return lanes.Config(**base)
 
@@ -415,3 +416,50 @@ def test_lane_b_log_says_below_normal(repo, tmp_path):
     lz.run()
     line = next(ln for ln in lz.lines if "START B 140_l tests" in ln)
     assert ("below-normal priority" in line) == (__import__("os").name == "nt")
+
+
+# ------------------------------------------------------------------------------------------------ audit pause
+
+def _verdict(repo: Path, idea: str, verdict: str) -> None:
+    run = repo / "playground" / "_output" / idea / "full"
+    run.mkdir(parents=True, exist_ok=True)
+    (run / "verdict.json").write_text(json.dumps({"verdict": verdict, "key_metrics": {}}), encoding="utf-8")
+    (run / "state.json").write_text(json.dumps({"stages": {"draw": {"seconds": 5.0}}}), encoding="utf-8")
+
+
+def test_fail_pauses_lane_a_until_the_pending_file_is_deleted(repo, tmp_path):
+    for name in ("140_a", "141_b"):
+        make_idea(repo, name)
+    _verdict(repo, "140_a", "FAIL")
+    _verdict(repo, "141_b", "PASS")
+    pending = tmp_path / "state" / "AUDIT_PENDING.json"
+    cfg = config(repo, tmp_path, audit_pending=pending, audit_beat_s=60.0, audit_pause=True)
+
+    class Sys(FakeSystem):
+        def sleep(self, s):
+            super().sleep(s)
+            self.slept = getattr(self, "slept", 0.0) + s
+            if pending.exists() and self.slept >= 300:
+                pending.unlink()                          # the main session finished the agent audit
+
+    fs = Sys()
+    lz = lanes.Lanes(lanes.parse_queue("140_a --no-quick\n141_b --no-quick"), cfg, system=fs)
+    lz.run()
+    log = cfg.log.read_text(encoding="utf-8")
+    assert "AUDIT PAUSE 140_a full" in log and "AUDIT RESUME 140_a" in log
+    assert "AUDIT PAUSE 141_b" not in log                  # a clean PASS does not pause
+    start_141 = [r for r in fs.ran if r[1] == "141_b" and r[2] == "full"][0][3]
+    end_140 = [r for r in fs.ran if r[1] == "140_a" and r[2] == "full"][0][4]
+    assert start_141 - end_140 >= 300                      # lane A waited for the audit
+    assert not pending.exists()
+    assert (repo / "playground/_output/140_a/full/failure_audit.md").is_file()
+
+
+def test_no_audit_pause_only_writes_the_report(repo, tmp_path):
+    make_idea(repo, "140_a")
+    _verdict(repo, "140_a", "FAIL")
+    pending = tmp_path / "state" / "AUDIT_PENDING.json"
+    cfg = config(repo, tmp_path, audit_pending=pending, audit_pause=False)
+    lanes.Lanes(lanes.parse_queue("140_a --no-quick"), cfg, system=FakeSystem()).run()
+    log = cfg.log.read_text(encoding="utf-8")
+    assert "AUDIT 140_a full: FAIL" in log and "AUDIT PAUSE" not in log and not pending.exists()
