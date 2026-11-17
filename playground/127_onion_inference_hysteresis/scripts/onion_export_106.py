@@ -30,8 +30,10 @@ def build_mlp(torch: Any, inputs: int, hidden: Sequence[int], outputs: int) -> A
 
 
 def export_tile_net(torch: Any, ort: Any, pt_path: Path, onnx_path: Path, hidden: Sequence[int], features: np.ndarray,
-                    outputs: int = 128, inputs: int = 7) -> Dict[str, Any]:
-    """Writes onnx_path and returns {'max_abs_diff', 'rows', 'outputs'}. `features` (rows, inputs) float32 are held-out rows."""
+                    outputs: int = 128, inputs: int = 7, dynamic_rows: bool = False) -> Dict[str, Any]:
+    """Writes onnx_path and returns {'max_abs_diff', 'rows', 'outputs'}. `features` (rows, inputs) float32 are held-out rows.
+    dynamic_rows=False: the fixed (rows, 7) shape the timing tool binds. dynamic_rows=True (2026-11-16): a row axis of any
+    length, for the batched untimed reference (all views' tiles in a few large calls)."""
     feats = np.asarray(features, np.float32).reshape(-1, inputs)
     net = build_mlp(torch, inputs, hidden, outputs)
     state = torch.load(str(pt_path), map_location="cpu")
@@ -39,8 +41,9 @@ def export_tile_net(torch: Any, ort: Any, pt_path: Path, onnx_path: Path, hidden
     model = torch.nn.Sequential(net, torch.nn.Sigmoid()).eval()
     onnx_path.parent.mkdir(parents=True, exist_ok=True)
     dummy = torch.zeros((feats.shape[0], inputs), dtype=torch.float32)
+    axes = {"tile": {0: "rows"}, "keep_prob": {0: "rows"}} if dynamic_rows else None
     torch.onnx.export(model, dummy, str(onnx_path), input_names=["tile"], output_names=["keep_prob"],
-                      opset_version=17, dynamo=False)
+                      dynamic_axes=axes, opset_version=17, dynamo=False)
     with torch.no_grad():
         want = model(torch.from_numpy(feats)).numpy()
     session = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])

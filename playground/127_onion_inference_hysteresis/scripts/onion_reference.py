@@ -11,7 +11,11 @@ Per network (the answer is what the layer would serve when it recomputes):
                  region radius (7 values per tile, 256 tiles); the ONNX keep_prob (256 x 128, sigmoid inside); answer =
                  keep_prob >= tau (K = 256 * 128 = 32768).
 
-The tree walk of idea 100 is part of the ANSWER, not of the timed arm (the tool times the network and the threshold only).
+The tree walk of idea 100 is part of the ANSWER; the tool times it apart (walk_ns, with --tree), outside the gated number.
+
+2026-11-16 (owner request): the reference runs batched (one ONNX Runtime call per block of rows, never one view per call;
+idea 106's tiles go through a dynamic-row copy of its export) on a session with an explicit, recorded thread count
+(build_session; configs timing.build_threads), every graph optimisation.
 
 Only functions below are called by run_flow.py. Host modules are loaded under private names by file path (the same pattern
 as idea 126's run_flow.py); a missing host file raises FileNotFoundError, which the flow reports as ERROR.
@@ -34,6 +38,25 @@ if str(_scripts) not in sys.path:
 import onion_hysteresis_core as Q  # noqa: E402
 
 _LOADED: Dict[str, Any] = {}
+CHUNK_ROWS = 65536   # feature rows per ONNX Runtime call of the (untimed) reference
+
+
+def build_session(ort: Any, model: Path, threads: int) -> Any:
+    """A CPU session of the untimed reference: intra-op `threads` (recorded by the flow), inter-op 1, ENABLE_ALL."""
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = int(threads)
+    options.inter_op_num_threads = 1
+    options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+    return ort.InferenceSession(str(model), options, providers=["CPUExecutionProvider"])
+
+
+def run_rows(session: Any, rows: np.ndarray, chunk_rows: int = CHUNK_ROWS) -> np.ndarray:
+    """(N, D) float32 -> the session's first output for all rows, chunk_rows rows per call (batched, never row by row)."""
+    x = np.ascontiguousarray(rows, np.float32)
+    name_in = session.get_inputs()[0].name
+    name_out = session.get_outputs()[0].name
+    parts = [session.run([name_out], {name_in: x[lo:lo + chunk_rows]})[0] for lo in range(0, x.shape[0], int(chunk_rows))]
+    return np.concatenate(parts, axis=0)
 
 
 def load_host(name: str, rel: str) -> Any:
@@ -134,23 +157,20 @@ def reference_answers(net: str, poses: np.ndarray, *, session: Any, mesh_ctx: Di
     network (classifier, node or tile model); `mesh_ctx` holds the mesh's host values (see run_flow.py)."""
     paths, frames = poses.shape[0], poses.shape[1]
     positions, directions = flatten_cameras(poses)
-    input_name = session.get_inputs()[0].name
-    output_name = session.get_outputs()[0].name
     if net == "classifier_56":
         feats = features_56(positions, directions, mesh_ctx["stats_path"])               # (V, 10)
-        out = session.run([output_name], {input_name: feats})[0]                          # (V, 153)
+        out = run_rows(session, feats)                                                    # (V, 153), batched
         answers = answers_56(out)                                                         # (V, 1)
         feats = feats.reshape(paths, frames, 1, feats.shape[1])
     elif net == "node_100":
         feats = features_100(positions, mesh_ctx["rig_centre"], mesh_ctx["unit_radius"])  # (V, 5)
-        keep = session.run([output_name], {input_name: feats})[0]                         # (V, N)
+        keep = run_rows(session, feats)                                                   # (V, N), batched
         answers, _ = answers_100(keep, mesh_ctx["tau"], mesh_ctx["tree"], mesh_ctx["removable"])
         feats = feats.reshape(paths, frames, 1, feats.shape[1])
     elif net == "tiles_106":
+        # `session` must take a dynamic row count here (the export's batch copy): all V x 256 tile rows in large calls.
         tile = features_106(positions, directions, mesh_ctx["centre"], mesh_ctx["region_radius"])  # (V, 256, 7)
-        keep = np.empty((tile.shape[0], tile.shape[1], mesh_ctx["lights"]), np.float32)
-        for v in range(tile.shape[0]):
-            keep[v] = session.run([output_name], {input_name: tile[v]})[0]
+        keep = run_rows(session, tile.reshape(-1, tile.shape[2])).reshape(tile.shape[0], tile.shape[1], -1)
         answers = answers_106(keep, mesh_ctx["tau"])                                      # (V, 32768)
         feats = tile.reshape(paths, frames, tile.shape[1], tile.shape[2])
     else:

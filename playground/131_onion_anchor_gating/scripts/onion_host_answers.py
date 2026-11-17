@@ -9,7 +9,8 @@ width, then Linear to 128) from the .pt state dict, adds the sigmoid inside, exp
 (rows, 128) with a dynamic row axis (dynamo=False), and checks it against torch (max abs difference < 1e-5).
 
     load_by_path, quaternion_from_view    loading and the camera rotation convention (forward = -z, [ambigious] for 56 and 106)
-    Host, open_host                       one host (net, mesh, seed): featurise, run (ONNX Runtime), decode
+    Host, open_host                       one host (net, mesh, seed): featurise, run (ONNX Runtime, explicit threads),
+                                          decode; streamed in blocks of poses (block_poses), never one row per call
     export_tiled_onnx                     idea 106's .pt -> ONNX, with the torch check
 """
 from __future__ import annotations
@@ -30,7 +31,11 @@ if str(_scripts) not in sys.path:
 
 import onion_anchor_core as Q  # noqa: E402
 
-_CHUNK = 4096   # rows per ONNX Runtime call (the untimed reference and the replay; the tool runs one pose at a time)
+# Build-time (untimed) inference: anchors, envelope probes, reference and guard. 2026-11-16 (owner request): one ONNX Runtime
+# call per block of poses (never a Python loop of single rows), an explicit, recorded thread count (configs: build_threads,
+# about 8; the timed tool keeps its own measured pick), and the poses streamed in blocks so the output array stays bounded.
+CHUNK_ROWS = 65536                  # feature rows per ONNX Runtime call
+OUT_FLOATS_MAX = 16 * 1024 * 1024   # network outputs held at once (64 MB of float32): bounds a block for wide outputs
 
 
 def load_by_path(name: str, rel: str) -> ModuleType:
@@ -77,37 +82,60 @@ class Host:
     tree: Optional[Dict[str, np.ndarray]] = None
     out_dim: int = 0
     info: Dict[str, Any] = field(default_factory=dict)
+    threads: int = 1
+    levels: Optional[Dict[str, Any]] = None       # tree_levels of the tree, built once (the batched tree decode)
 
     def network_outputs(self, feats: np.ndarray) -> np.ndarray:
-        """(N, rows, in_dim) -> (N, rows * out_dim) float32, in chunks of _CHUNK rows."""
+        """(N, rows, in_dim) -> (N, rows * out_dim) float32, CHUNK_ROWS feature rows per ONNX Runtime call."""
         n = feats.shape[0]
         flat = np.ascontiguousarray(feats.reshape(n * self.rows, self.in_dim), np.float32)
         out = np.zeros((n * self.rows, self.out_dim), np.float32)
-        for lo in range(0, flat.shape[0], _CHUNK):
-            hi = min(flat.shape[0], lo + _CHUNK)
+        for lo in range(0, flat.shape[0], CHUNK_ROWS):
+            hi = min(flat.shape[0], lo + CHUNK_ROWS)
             out[lo:hi] = self.session.run([self.out_name], {self.in_name: flat[lo:hi]})[0]
         return out.reshape(n, self.rows * self.out_dim)
 
     def answers(self, pos: np.ndarray, view: np.ndarray) -> np.ndarray:
-        """The decoded answers (N, W) uint8 of the network at each pose."""
-        feats = self.featurise(np.asarray(pos, np.float64), np.asarray(view, np.float64))
-        outs = self.network_outputs(feats)           # (N, rows * out_dim); argmax and tree use rows == 1
-        return Q.decode_answers(self.decode, outs, tau=self.tau, tree=self.tree)
+        """The decoded answers (N, W) uint8 of the network at each pose, streamed in blocks of block_poses poses (one
+        featurise, a few large ONNX Runtime calls and one batched decode per block)."""
+        pos = np.asarray(pos, np.float64).reshape(-1, 3)
+        view = np.asarray(view, np.float64).reshape(-1, 3)
+        if self.decode == "tree" and self.levels is None and self.tree is not None:
+            self.levels = Q.tree_levels(self.tree)
+        step = block_poses(self.rows, self.out_dim)
+        parts = []
+        for lo in range(0, pos.shape[0], step):
+            hi = min(pos.shape[0], lo + step)
+            outs = self.network_outputs(self.featurise(pos[lo:hi], view[lo:hi]))
+            parts.append(Q.decode_answers(self.decode, outs, tau=self.tau, tree=self.tree, levels=self.levels))
+        if not parts:
+            raise ValueError("no poses to answer")
+        return np.concatenate(parts, axis=0)
 
 
-def _session(onnx: Path):
+def block_poses(rows: int, out_dim: int, chunk_rows: int = CHUNK_ROWS, out_floats_max: int = OUT_FLOATS_MAX) -> int:
+    """Poses per build-time block (at least one): chunk_rows feature rows, and at most out_floats_max output floats."""
+    by_rows = max(1, int(chunk_rows) // max(1, int(rows)))
+    by_out = max(1, int(out_floats_max) // max(1, int(rows) * max(1, int(out_dim))))
+    return int(min(by_rows, by_out))
+
+
+def _session(onnx: Path, threads: int = 1):
+    """A CPU session with an explicit intra-op thread count (recorded by the caller) and every graph optimisation."""
     import onnxruntime as ort  # a missing runtime ends the stage as an error in the caller
 
     options = ort.SessionOptions()
-    options.intra_op_num_threads = 1
+    options.intra_op_num_threads = int(threads)
     options.inter_op_num_threads = 1
+    options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
     return ort.InferenceSession(str(onnx), options, providers=["CPUExecutionProvider"])
 
 
-def open_host(net: str, mesh: str, seed: int, onnx: Path, info: Dict[str, Any]) -> Host:
+def open_host(net: str, mesh: str, seed: int, onnx: Path, info: Dict[str, Any], threads: int = 1) -> Host:
     """Open one host. info carries what the host needs and the state files give: decode, tau, tree (npz), rig centre, radius,
-    rows, in_dim and, for 56, the norm stats file; for 106, the tile layout (width, height, tile)."""
-    session = _session(onnx)
+    rows, in_dim and, for 56, the norm stats file; for 106, the tile layout (width, height, tile). threads: the build-time
+    ONNX Runtime thread count of the untimed stages (the flow records it)."""
+    session = _session(onnx, threads)
     in_name = session.get_inputs()[0].name
     out_name = session.get_outputs()[0].name
     out_dim = int(session.get_outputs()[0].shape[-1])
@@ -125,8 +153,10 @@ def open_host(net: str, mesh: str, seed: int, onnx: Path, info: Dict[str, Any]) 
             records["pose"]["rotY"], records["pose"]["rotZ"] = q[:, 2], q[:, 3]
             return pre.encode_pose_direction_logdist_rot6d(records, stats).astype(np.float32).reshape(n, 1, -1)
         return Host(net, mesh, seed, session, in_name, out_name, in_dim=int(info["in_dim"]), rows=1, decode="argmax",
-                    featurise=featurise, out_dim=out_dim, info=info)
+                    featurise=featurise, out_dim=out_dim, info=info, threads=int(threads))
     if net == "occlusion_100":
+        # The network and tree come from idea 136's run (idea 100's layout, its usable-network retrain; 2026-11-16). The
+        # feature function is idea 100's node_core, which idea 136 also uses.
         core = load_by_path("host100_node_core", "playground/100_occlusion_node_pruning/scripts/node_core.py")
         centre, radius = np.asarray(info["rig_centre"], np.float64), float(info["unit_radius"])
 
@@ -138,7 +168,7 @@ def open_host(net: str, mesh: str, seed: int, onnx: Path, info: Dict[str, Any]) 
                 raise ValueError(f"100's tree file lacks '{key}' (found {tree_npz.files})")
         tree = {k: np.asarray(tree_npz[k]) for k in ("left", "right", "group", "removable")}
         return Host(net, mesh, seed, session, in_name, out_name, in_dim=5, rows=1, decode="tree", featurise=featurise,
-                    tau=float(info["tau"]), tree=tree, out_dim=out_dim, info=info)
+                    tau=float(info["tau"]), tree=tree, out_dim=out_dim, info=info, threads=int(threads))
     if net == "tiled_106":
         core = load_by_path("host106_tiled_core", "playground/106_tiled_light_lists/scripts/tiled_light_lists_core.py")
         width, height, tile = int(info["width"]), int(info["height"]), int(info["tile"])
@@ -151,7 +181,7 @@ def open_host(net: str, mesh: str, seed: int, onnx: Path, info: Dict[str, Any]) 
             cen = np.broadcast_to(centre, (pos.shape[0], 3))                    # offset 0 (owner decision)
             return core.tile_features(cams, rects, width, height, cen, radius).astype(np.float32)
         return Host(net, mesh, seed, session, in_name, out_name, in_dim=7, rows=rows, decode="threshold",
-                    featurise=featurise, tau=float(info["tau"]), out_dim=out_dim, info=info)
+                    featurise=featurise, tau=float(info["tau"]), out_dim=out_dim, info=info, threads=int(threads))
     raise ValueError(f"unknown host {net!r}")
 
 

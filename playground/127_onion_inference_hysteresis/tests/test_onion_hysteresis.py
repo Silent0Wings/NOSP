@@ -241,7 +241,7 @@ class TestEnvelope(unittest.TestCase):
         lines = env.to_text().strip().splitlines()
         self.assertEqual(lines[0], f"bins {Q.BINS}")
         self.assertEqual(len(lines), Q.BINS + 1)
-        self.assertEqual([float(x) for x in lines[1].split()], [0.5, 0.25])
+        self.assertEqual([float(x) for x in lines[1].split()], [0.5, 0.25, 0.25, float(np.cos(0.25))])
 
     def test_reuses_is_true_for_the_anchor_itself(self):
         env = Q.Envelope(r=np.full(Q.BINS, 0.5), beta=np.full(Q.BINS, 0.3), n_pairs=np.ones(Q.BINS, int))
@@ -302,6 +302,128 @@ class TestReplay(unittest.TestCase):
         self.assertEqual(Q.guard_decision([1.0, 1.0], False), "DEGENERATE_ALWAYS_REUSES")
         self.assertEqual(Q.guard_decision([1.0, 1.0], True), Q.GUARD_CONSTANT)
         self.assertEqual(Q.guard_decision([0.0, 0.0], True), Q.GUARD_CONSTANT)
+
+
+def _unit(v):
+    v = np.asarray(v, float)
+    return v / np.linalg.norm(v)
+
+
+class TestFastCheck(unittest.TestCase):
+    """2026-11-16 (owner request): the O(1) per-frame check on the anchor's cached constants equals the original rule."""
+
+    def _env(self, seed):
+        rng = np.random.default_rng(seed)
+        return Q.Envelope(r=rng.uniform(0.0, 1.0, Q.BINS), beta=rng.uniform(0.0, 0.6, Q.BINS),
+                          n_pairs=np.ones(Q.BINS, int))
+
+    def test_fast_test_equals_the_reference_on_random_pairs(self):
+        env = self._env(1)
+        rng = np.random.default_rng(2)
+        r2, cosb = env.constants()
+        agree, reused = 0, 0
+        n = 5000
+        for _ in range(n):
+            a = np.concatenate([rng.uniform(-3, 3, 3), _unit(rng.normal(size=3))])
+            pose = np.concatenate([a[:3] + rng.uniform(-0.6, 0.6, 3), _unit(a[3:] + rng.uniform(-0.4, 0.4, 3))])
+            fast = Q.reuses_fast(Q.anchor_constants(env, a, r2, cosb), pose)
+            agree += int(fast == Q.reuses(env, a, pose))
+            reused += int(fast)
+        self.assertEqual(agree, n)
+        self.assertGreater(reused, n // 100)
+        self.assertLess(reused, n - n // 100)
+
+    def test_fast_replay_equals_the_reference_replay_on_paths(self):
+        env = self._env(3)
+        paths = Q.split_hysteresis_paths([0, 0, 0], 2.0, 5, 4, 120, 0.03, 0.02)
+        for drift in (None, 7):
+            for p in paths:
+                rec, anc = Q.replay(p, env, drift_k=drift)
+                rec_ref, anc_ref = Q.replay_reference(p, env, drift_k=drift)
+                np.testing.assert_array_equal(rec, rec_ref)
+                np.testing.assert_array_equal(anc, anc_ref)
+
+    def test_reasons_name_every_recompute(self):
+        env = Q.Envelope(r=np.full(Q.BINS, 1e9), beta=np.full(Q.BINS, np.pi), n_pairs=np.ones(Q.BINS, int))
+        poses = Q.split_hysteresis_paths([0, 0, 0], 2.0, 1, 1, 10, 0.02, 0.0)[0]
+        rec, _, why = Q.replay_reasons(poses, env, drift_k=4)
+        self.assertEqual(why.tolist(), [Q.REASON_FIRST, 0, 0, 0, Q.REASON_DRIFT, 0, 0, 0, Q.REASON_DRIFT, 0])
+        self.assertTrue(np.array_equal(rec, why != Q.REASON_REUSE))
+        _, _, why_f = Q.replay_reasons(poses, fixed_k=3)
+        self.assertEqual(np.flatnonzero(why_f == Q.REASON_FIXED).tolist(), [3, 6, 9])
+        never = Q.Envelope(r=np.zeros(Q.BINS), beta=np.zeros(Q.BINS), n_pairs=np.zeros(Q.BINS, int))
+        _, _, why_n = Q.replay_reasons(poses, never)
+        self.assertTrue(np.all(why_n[1:] == Q.REASON_MISS))
+        shares = Q.reason_shares(why)
+        self.assertAlmostEqual(shares["reuse"], 0.7)
+        self.assertAlmostEqual(shares["drift_budget"], 0.2)
+        self.assertAlmostEqual(shares["first_frame"], 0.1)
+
+    def test_cost_breakdown_counts_lookup_miss_inference_and_walk(self):
+        rows = []
+        for f in range(10):
+            rows.append({"arm": "every_frame", "check_ns": "0", "infer_ns": "1000", "walk_ns": "100", "feat_ns": "10",
+                         "recompute": "1"})
+            miss = f < 2
+            rows.append({"arm": "hysteresis", "check_ns": "5", "infer_ns": "1000" if miss else "0",
+                         "walk_ns": "100" if miss else "0", "feat_ns": "10" if miss else "0", "recompute": str(int(miss))})
+        c = Q.cost_breakdown(rows, "hysteresis")
+        self.assertAlmostEqual(c["lookup_ns_per_frame"], 5.0)
+        self.assertAlmostEqual(c["miss_inference_ns_per_frame"], 200.0)
+        self.assertAlmostEqual(c["miss_walk_ns_per_frame"], 20.0)
+        self.assertAlmostEqual(c["gated_ns_per_frame"], 205.0)
+        self.assertAlmostEqual(c["gated_ratio"], 0.205)
+        self.assertAlmostEqual(c["with_walk_ratio"], (205.0 + 20.0 + 2.0) / 1110.0)
+        self.assertAlmostEqual(c["reuse_share"], 0.8)
+
+    def test_pick_threads(self):
+        self.assertEqual(Q.pick_threads({1: 900.0, 4: 400.0, 8: 410.0}), 4)
+        self.assertEqual(Q.pick_threads({1: 5.0, 8: 5.0}), 1)
+        with self.assertRaises(ValueError):
+            Q.pick_threads({})
+
+    def test_fnv_rows_equals_the_scalar_hash(self):
+        rows = np.random.default_rng(4).integers(0, 2, size=(7, 300)).astype(np.uint8)
+        self.assertEqual(Q.fnv1a64_rows(rows).tolist(), [Q.fnv1a64(r) for r in rows])
+        self.assertEqual(Q.fnv1a64(np.frombuffer(b"a", np.uint8)), 0xAF63DC4C8601EC8C)
+
+    def test_tree_file_layout(self):
+        import struct
+        blob = Q.pack_tree([1, -1, -1], [2, -1, -1], [-1, 0, 1], [True, False])
+        self.assertEqual(blob[:8], b"X127TRE1")
+        self.assertEqual(struct.unpack_from("<2I", blob, 8), (3, 2))
+        self.assertEqual(len(blob), 16 + 3 * 4 * 3 + 2)
+
+    def test_tool_check_is_o1_and_times_phases(self):
+        cpp = MAIN_CPP.read_text(encoding="utf-8")
+        start = cpp.index("inline bool reuses_fast(")
+        body = cpp[start:cpp.index("\n}\n", start)]
+        for banned in ("std::sqrt", "std::acos", "std::atan2", "yaw_bin"):
+            self.assertNotIn(banned, body)
+        self.assertIn("feat_ns,run_ns,decode_ns,walk_ns,reason", cpp)
+        self.assertIn("const double* volatile pv", cpp)
+        self.assertIn('"X127TRE1"', cpp)
+
+    def test_node_network_is_idea_136s(self):
+        c = CFG["networks"]["node_100"]
+        self.assertEqual(c["idea"], "136_occlusion_node_pruning_cap_usable")
+        for key in ("state", "state_quick", "tree", "tree_quick", "run_root", "run_root_quick", "model"):
+            self.assertIn("136_occlusion_node_pruning_cap_usable", c[key])
+        self.assertTrue(c["onnx_key"].endswith(".onnx"))
+        self.assertNotIn("playground/_output/100_occlusion_node_pruning/full/state.json", CFG["pins"])
+        self.assertEqual(CFG["timing"]["build_threads"], 8)
+        self.assertEqual(CFG["timing"]["thread_candidates"], [1, 4, 8])
+
+    def test_reference_is_batched_with_recorded_threads(self):
+        text = REFERENCE.read_text(encoding="utf-8")
+        self.assertIn("def run_rows(", text)
+        self.assertNotIn("for v in range(tile.shape[0])", text)
+        self.assertIn("intra_op_num_threads = int(threads)", text)
+        self.assertIn("dynamic_rows", EXPORT.read_text(encoding="utf-8"))
+
+    def test_rework_is_logged(self):
+        self.assertIn("2026-11-16", (IDEA / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("2026-11-16", PLAN.read_text(encoding="utf-8"))
 
 
 class TestTimingAndGate(unittest.TestCase):
@@ -393,7 +515,8 @@ class TestTimingAndGate(unittest.TestCase):
 
     def test_frames_csv_round_trip(self):
         rows = [{"network": "n", "mesh": "m", "seed": "1", "speed": "middle", "path": "0", "frame": "0", "arm": "every_frame",
-                 "recompute": "1", "anchor": "0", "check_ns": "0.0", "infer_ns": "10.0", "frame_ok": "1", "mismatch": "0.0"}]
+                 "recompute": "1", "anchor": "0", "check_ns": "0.0", "infer_ns": "10.0", "frame_ok": "1", "mismatch": "0.0",
+                 "feat_ns": "1.0", "walk_ns": "2.0", "reason": "5", "hash_ok": "1"}]
         with tempfile.TemporaryDirectory() as tmp:
             back = Q.read_frames(Q.write_frames(Path(tmp) / "frames.csv", rows))
         self.assertEqual(back[0]["arm"], "every_frame")
@@ -530,8 +653,9 @@ class TestCppToolAndExport(unittest.TestCase):
 
     def test_tool_times_inside_one_session_without_threads_or_gpu(self):
         cpp = MAIN_CPP.read_text(encoding="utf-8")
-        self.assertIn("SetIntraOpNumThreads(1)", cpp)
+        self.assertIn("SetIntraOpNumThreads(o.threads)", cpp)
         self.assertIn("SetInterOpNumThreads(1)", cpp)
+        self.assertIn("ORT_ENABLE_ALL", cpp)
         self.assertNotIn("raylib", cpp)
         self.assertNotIn("CUDA", cpp)
         self.assertIn("mt19937", cpp)

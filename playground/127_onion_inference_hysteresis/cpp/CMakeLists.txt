@@ -22,7 +22,9 @@ endif()
 
 add_executable(nosp_x127_onion_hysteresis src/main.cpp)
 
-target_compile_options(nosp_x127_onion_hysteresis PRIVATE /EHsc /O2 /Ob2 /DNDEBUG /W4 /permissive- /external:W0)
+# /fp:precise and no /arch:AVX2: no fused multiply-add, so the O(1) reuse test rounds exactly as the Python replay
+# (scripts/onion_hysteresis_core.py reuses_fast) and the recompute flags compare equal.
+target_compile_options(nosp_x127_onion_hysteresis PRIVATE /EHsc /O2 /Ob2 /DNDEBUG /W4 /permissive- /external:W0 /fp:precise)
 target_include_directories(nosp_x127_onion_hysteresis SYSTEM PRIVATE "${NOSP_ORT_ROOT}/include")
 target_link_libraries(nosp_x127_onion_hysteresis PRIVATE "${NOSP_ORT_LIB}")
 target_link_options(nosp_x127_onion_hysteresis PRIVATE /INCREMENTAL:NO /SUBSYSTEM:CONSOLE)

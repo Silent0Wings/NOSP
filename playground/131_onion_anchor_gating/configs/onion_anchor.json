@@ -3,7 +3,7 @@
  "gate": "for each of the three networks (idea 56's classifier on its three meshes, idea 100's network on idea 96's 9 merged meshes, idea 106's network on its 9 meshes), on held-out camera paths (8 per mesh, idea 99's orbit paths with idea 126's rotation walk, 240 frames; one camera speed, gated), taking each mesh's worst of the network's seeds: (a) the median over meshes of the pooled per-frame decision time of the onion arm (anchor lookup and envelope test on every frame, plus the network's inference on miss frames, in C++ with a reused ONNX session) over that of running the network on every frame, < 0.5, with the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109) < 0.5; and (b) fidelity: on at least 97 % of frames the served answer equals the every-frame answer (for idea 56: the same split picked on >= 97 % of frames; for masks and lists: at most 0.1 % of cells or pairs differ). A pooled A/A control (two every-frame arms) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE. A PASS where idea 132's bucket arm (no envelope, always served) or the fixed-interval arm is at least as fast at equal fidelity is recorded unearned with the verdict kept. The hit rate (the report's 82 % claim), envelope sizes per shell, fidelity to the oracle and the end-to-end frame effect are reported only.",
  "declared": "PROPOSED 2026-11-15 from plan_onion_anchor_gating.md section 2 by a coding worker, with the owner's rewording (one camera speed; idea 56 picks the same split); [ambigious] [need revision]; the owner confirms before any run",
  "tool": "build-variants/x131/bin/nosp_x131_onion_anchor.exe",
- "tool_sha256": "b29fc200e60c707110a4b31cae5a03ffea7ee4c71cf78e37daa51148e51e9a6b",
+ "tool_sha256": "340357dda8cbcba5c6f640ab20de4fe86601b2c1d00307dbf9f1e08277159560",
  "cpu_required": "AMD Ryzen 9 5900HS",
  "allow_battery": false,
  "min_free_gb": 5,
@@ -46,6 +46,15 @@
  "quick_repeats": 3,
  "inner": 64,
  "quick_inner": 16,
+ "rework_2026_11_16": "owner request: performance rework. Idea 100's network is read from idea 136's run (idea 100's layout; each seed's recorded ONNX file and train_seed). The tool's lookup uses build-time constants (envelope file X131ENV2); the tool's ONNX Runtime thread count is picked by measurement over thread_candidates on each network's first job (every-frame arm, thread_pick_repeats timed rounds) and logged; the untimed stages use build_threads threads and batched calls (probe_batch_poses poses per envelope call). The gate is unchanged. Pins of the changed host state files are empty until the main session fills them.",
+ "build_threads": 8,
+ "thread_candidates": [
+  1,
+  4,
+  8
+ ],
+ "thread_pick_repeats": 5,
+ "probe_batch_poses": 65536,
  "order_seed": 20261126,
  "bootstrap_resamples": 10000,
  "bootstrap_seed": 20261109,
@@ -95,11 +104,14 @@
    }
   },
   "occlusion_100": {
-   "idea": "100_occlusion_node_pruning",
-   "state": "playground/_output/100_occlusion_node_pruning/full/state.json",
-   "state_sha256": "c471d45d8af90d97b8c62fc7184d296d2a41cd1afe859f5f2402828d365f4b4b",
-   "onnx_pattern": "playground/_output/100_occlusion_node_pruning/full/05_train/{mesh}/seed{seed}/node_net_seed{seed}.onnx",
-   "tree_pattern": "playground/_output/100_occlusion_node_pruning/full/03_tree/{mesh}/tree.npz",
+   "idea": "136_occlusion_node_pruning_cap_usable",
+   "layout_of": "100_occlusion_node_pruning",
+   "source_note": "2026-11-16: the network of idea 136's full run (idea 100's layout, its usable-network retrain; T100k_1 seed 1337 kept train_seed 1340). The ONNX file is the one each seed recorded in stages.train.outputs.trained.<mesh>.<seed>.onnx (relative to run_root); onnx_pattern is the fallback. The gate's seeds (1337, 2024, 7) are the labels the state is keyed by; held-out paths keep that seed.",
+   "state": "playground/_output/136_occlusion_node_pruning_cap_usable/full/state.json",
+   "state_sha256": "3013d083e1322434af7e1ff1787b1e7a359741d213173f1437d7e841026e3ef7",
+   "run_root": "playground/_output/136_occlusion_node_pruning_cap_usable/full",
+   "onnx_pattern": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/{mesh}/seed{seed}/node_net_seed{seed}.onnx",
+   "tree_pattern": "playground/_output/136_occlusion_node_pruning_cap_usable/full/03_tree/{mesh}/tree.npz",
    "meshes": [
     "T100k_1",
     "T100k_2",
@@ -128,10 +140,11 @@
    "rows": 1,
    "in_dim": 5,
    "quick": {
-    "state": "playground/_output/100_occlusion_node_pruning/quick/state.json",
-    "state_sha256": "22d6d6280560a18c197ecba1045f6ea7eaa45af82ca90120b630dac46c36c025",
-    "onnx_pattern": "playground/_output/100_occlusion_node_pruning/quick/05_train/{mesh}/seed{seed}/node_net_seed{seed}.onnx",
-    "tree_pattern": "playground/_output/100_occlusion_node_pruning/quick/03_tree/{mesh}/tree.npz",
+    "state": "playground/_output/136_occlusion_node_pruning_cap_usable/quick/state.json",
+    "state_sha256": "ed0597a59eb3323c6acc77a1b31ffef8b68917ae26b141243749ecb4d70e69c1",
+    "run_root": "playground/_output/136_occlusion_node_pruning_cap_usable/quick",
+    "onnx_pattern": "playground/_output/136_occlusion_node_pruning_cap_usable/quick/05_train/{mesh}/seed{seed}/node_net_seed{seed}.onnx",
+    "tree_pattern": "playground/_output/136_occlusion_node_pruning_cap_usable/quick/03_tree/{mesh}/tree.npz",
     "meshes": [
      "quick_pair"
     ],

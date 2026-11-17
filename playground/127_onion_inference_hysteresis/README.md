@@ -37,6 +37,20 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 **Status:** code written, nothing built or run. The gate is PROPOSED [ambigious] [need revision]; the owner confirms it by multiple choice before any run. Plan: `.ignore/implementation/plan_onion_inference_hysteresis.md`. Lineage: a variant of idea 32 (the onion cache family); it builds on ideas 56, 100 and 106 (their trained networks, read by path, never edited) and idea 96 (meshes and rigs).
 
+**Rework 2026-11-16 (owner request: performance-grade implementation; coded, not built, not run).**
+- `node_100` is idea 136's network (`playground/_output/136_occlusion_node_pruning_cap_usable`, idea 100's layout and feature
+  code): the ONNX file each seed recorded (T100k_1 seed 1337 kept train seed 1340). The path seeds keep the gate seed.
+- The per-frame check is O(1): a recompute caches the anchor's bin, r^2 and cos(beta) (envelope lines `r beta r2 cosb`); a
+  frame costs 3 differences, 6 products and two compares, and the network runs only on a miss. The replay does the same
+  (tested equal to the original rule); `--self-check` checks both and prints their cost.
+- The tool times check, feature copy, run, decode and idea 100's tree walk (`--tree`) apart, records why each frame
+  recomputed (first frame, envelope miss, drift budget, fixed schedule, every frame) and runs a measured ONNX Runtime thread
+  count (1, 4, 8 on each network's first mesh and seed; `thread_pick.json`). Its served-answer hashes are compared with the
+  reference per frame (reported).
+- The reference runs batched (65536 rows per call; idea 106 through a dynamic-row copy of its export) on 8 recorded threads.
+- The summary reports "lookup + miss inference per frame" (the gated number), the same with the walk and copy, the reuse and
+  fallback shares beside the gate. The gate is unchanged; owner proposals are in the plan.
+
 **Idea.** Idea 32's onion was meant as an inference hysteresis layer. This idea keeps the network's last answer and reuses it while the camera stays inside a validity envelope around the pose where it was computed; the network runs again only when the camera leaves the envelope. The envelope is a 16-bin map of (radius, angle) per view-yaw sector, fitted on training paths only so that the reused answer stays faithful there. The question is inference removed at kept fidelity, not whether the network is good: the reference is the network's own every-frame answer.
 
 **Gate (PROPOSED [ambigious] [need revision]; plan section 2, verbatim):**
@@ -65,7 +79,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 | `score` | per network: the joint path bootstrap (per resample, the worst seed of each mesh, then the median over meshes), fidelity, the pooled A/A control, the fixed-interval comparison, the stale streak |
 | `summary` | the gate (GateSpec, one row per network) and `gate_summary.md` with the failure breakdown |
 
-Idea 100's tree walk is part of the reference answer; it is outside both timed arms (the tool times the network and the threshold only).
+Idea 100's tree walk is part of the reference answer; the tool times it apart (walk_ns) and it is reported, outside the gated number.
 
 ## Files
 
@@ -74,7 +88,7 @@ Idea 100's tree walk is part of the reference answer; it is outside both timed a
 - `scripts/onion_hysteresis_core.py` - gate, paths, envelope fit, replay, fidelity, guard, joint bootstrap, A/A control, gate rows.
 - `scripts/onion_reference.py` - the host feature builders and decode rules, loaded by file path (nothing copied).
 - `scripts/onion_export_106.py` - the tile network's torch state dict to ONNX, checked against torch.
-- `cpp/` - `src/main.cpp` (the timing tool: ONNX Runtime, one thread, one reused session, preallocated buffers, arms interleaved in a seeded order, per-frame median over repeats), `CMakeLists.txt`, `build_tool.bat` (builds `build-variants/x127/bin/nosp_x127_onion_hysteresis.exe`; links only onnxruntime).
+- `cpp/` - `src/main.cpp` (the timing tool: ONNX Runtime, measured thread count, one reused session, O(1) check, preallocated buffers, arms interleaved in a seeded order, per-frame median over repeats), `CMakeLists.txt`, `build_tool.bat` (builds `build-variants/x127/bin/nosp_x127_onion_hysteresis.exe`; links only onnxruntime).
 - `configs/hysteresis.json` - settings and pins (all empty until the main session fills them).
 - `tests/test_onion_hysteresis.py` - pure unit tests (no tool, no ONNX, no torch, no training).
 

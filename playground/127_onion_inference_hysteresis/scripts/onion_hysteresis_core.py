@@ -13,6 +13,12 @@ Units. Poses: float arrays (..., 6) = position (x, y, z) then unit view directio
 
 The direction bin is the VIEW YAW about the vertical axis (16 equal sectors of atan2(dz, dx)); it is not the engine's OctBin.
 
+2026-11-16 (owner request, performance rework): the per-frame test is O(1) with constants cached at the anchor (computed once
+per recompute, i.e. only on a miss): the anchor's bin, r^2 and cos(beta), so a frame costs 3 differences, 6 products and two
+comparisons (no sqrt, acos or atan2). The envelope file carries r^2 and cos(beta) so the tool and the replay use the same
+numbers (reuses_fast, AnchorConstants). Also here: the thread pick, the fallback shares (why each frame recomputed), FNV-1a of
+an answer (the tool's out_hash) and the reported "lookup + miss inference + walk per frame" line (cost_breakdown).
+
 Plan: .ignore/implementation/plan_onion_inference_hysteresis.md (sections 1 to 4).
 """
 from __future__ import annotations
@@ -216,9 +222,16 @@ class Envelope:
         return {"r": [float(x) for x in self.r], "beta": [float(x) for x in self.beta],
                 "n_pairs": [int(x) for x in self.n_pairs], "isotropic": bool(self.isotropic)}
 
+    def constants(self) -> Tuple[np.ndarray, np.ndarray]:
+        """(r2, cosb) per bin: r^2 and cos(beta), the build-time constants of the O(1) per-frame test (reuses_fast)."""
+        r = np.asarray(self.r, np.float64)
+        return r * r, np.cos(np.asarray(self.beta, np.float64))
+
     def to_text(self) -> str:
-        """The format the C++ tool reads: 'bins 16', then one 'r beta' line per bin (%.17g)."""
-        lines = [f"bins {BINS}"] + [f"{float(a):.17g} {float(b):.17g}" for a, b in zip(self.r, self.beta)]
+        """The format the C++ tool reads: 'bins 16', then one 'r beta r2 cosb' line per bin (%.17g, exact round trip)."""
+        r2, cosb = self.constants()
+        lines = [f"bins {BINS}"] + [f"{float(a):.17g} {float(b):.17g} {float(c):.17g} {float(d):.17g}"
+                                    for a, b, c, d in zip(self.r, self.beta, r2, cosb)]
         return "\n".join(lines) + "\n"
 
 
@@ -264,8 +277,41 @@ def calibrate_envelope(pairs: Dict[str, np.ndarray], *, eps: float = ENVELOPE_EP
     return Envelope(r=r, beta=beta, n_pairs=n_acc, isotropic=isotropic)
 
 
+@dataclass(frozen=True)
+class AnchorConstants:
+    """What a recompute caches for the frames that follow: the anchor pose and its bin's r^2 and cos(beta)."""
+    pose: Tuple[float, float, float, float, float, float]
+    r2: float
+    cosb: float
+
+
+def anchor_constants(env: Envelope, anchor: np.ndarray, r2: Optional[np.ndarray] = None,
+                     cosb: Optional[np.ndarray] = None) -> AnchorConstants:
+    """The anchor's cached constants (computed once per recompute). r2 / cosb may be passed to reuse env.constants()."""
+    if r2 is None or cosb is None:
+        r2, cosb = env.constants()
+    a = np.asarray(anchor, np.float64).reshape(6)
+    k = int(direction_bin(a[3:]))
+    return AnchorConstants(tuple(float(x) for x in a), float(r2[k]), float(cosb[k]))
+
+
+def reuses_fast(c: AnchorConstants, pose: Sequence[float]) -> bool:
+    """The O(1) hysteresis test: squared distance <= r^2 and the clamped view cosine >= cos(beta) (views are unit vectors).
+    The tool's reuses_fast, same operations, same order."""
+    a = c.pose
+    dx = float(pose[0]) - a[0]
+    dy = float(pose[1]) - a[1]
+    dz = float(pose[2]) - a[2]
+    if not dx * dx + dy * dy + dz * dz <= c.r2:
+        return False
+    dot = a[3] * float(pose[3]) + a[4] * float(pose[4]) + a[5] * float(pose[5])
+    dot = max(-1.0, min(1.0, dot))
+    return dot >= c.cosb
+
+
 def reuses(env: Envelope, anchor: np.ndarray, pose: np.ndarray) -> bool:
-    """The hysteresis test for one frame: may the answer computed at `anchor` be reused at `pose`?"""
+    """The hysteresis test for one frame: may the answer computed at `anchor` be reused at `pose`? The original rule (norm,
+    acos); the replay and the tool use reuses_fast, which agrees except on an envelope edge (tested)."""
     anchor = np.asarray(anchor, dtype=np.float64)
     pose = np.asarray(pose, dtype=np.float64)
     k = int(direction_bin(anchor[3:]))
@@ -276,24 +322,66 @@ def reuses(env: Envelope, anchor: np.ndarray, pose: np.ndarray) -> bool:
 
 # -- the replay of the decision along one path -------------------------------------------------------------------------
 
-def replay(poses: np.ndarray, env: Optional[Envelope] = None, *, fixed_k: Optional[int] = None,
-           drift_k: Optional[int] = None) -> Tuple[np.ndarray, np.ndarray]:
-    """One path's decisions: (recompute, anchor) of length frames. Frame 0 always recomputes. The hysteresis arm recomputes when
-    the envelope is left; fixed_k recomputes every K frames instead; drift_k also recomputes once the anchor is drift_k frames
-    old (the drift budget, measured as frames since the anchor)."""
+REASON_REUSE, REASON_FIRST, REASON_MISS, REASON_DRIFT, REASON_FIXED, REASON_EVERY = 0, 1, 2, 3, 4, 5
+REASON_NAMES = {REASON_REUSE: "reuse", REASON_FIRST: "first_frame", REASON_MISS: "envelope_miss",
+                REASON_DRIFT: "drift_budget", REASON_FIXED: "fixed_schedule", REASON_EVERY: "every_frame"}
+
+
+def replay_reasons(poses: np.ndarray, env: Optional[Envelope] = None, *, fixed_k: Optional[int] = None,
+                   drift_k: Optional[int] = None) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """replay, with why each frame recomputed (REASON_*: the fallback shares). The test is reuses_fast on the constants the
+    last recompute cached, so a frame is O(1)."""
     poses = np.asarray(poses, dtype=np.float64)
     frames = poses.shape[0]
     if fixed_k is None and env is None:
         raise ValueError("replay needs an envelope or a fixed interval")
     recompute = np.zeros(frames, dtype=bool)
     anchor = np.zeros(frames, dtype=np.int64)
+    reason = np.zeros(frames, dtype=np.int64)
+    recompute[0] = True
+    reason[0] = REASON_FIRST
+    cur = 0
+    r2, cosb = env.constants() if env is not None else (None, None)
+    cached = anchor_constants(env, poses[0], r2, cosb) if env is not None else None
+    for t in range(1, frames):
+        why = REASON_REUSE
+        if fixed_k is not None:
+            if t % int(fixed_k) == 0:
+                why = REASON_FIXED
+        elif not reuses_fast(cached, poses[t]):
+            why = REASON_MISS
+        if drift_k is not None and t - cur >= int(drift_k):
+            why = REASON_DRIFT
+        if why != REASON_REUSE:
+            recompute[t] = True
+            reason[t] = why
+            cur = t
+            if env is not None:
+                cached = anchor_constants(env, poses[t], r2, cosb)
+        anchor[t] = cur
+    return recompute, anchor, reason
+
+
+def replay(poses: np.ndarray, env: Optional[Envelope] = None, *, fixed_k: Optional[int] = None,
+           drift_k: Optional[int] = None) -> Tuple[np.ndarray, np.ndarray]:
+    """One path's decisions: (recompute, anchor) of length frames. Frame 0 always recomputes. The hysteresis arm recomputes when
+    the envelope is left; fixed_k recomputes every K frames instead; drift_k also recomputes once the anchor is drift_k frames
+    old (the drift budget, measured as frames since the anchor). O(1) per frame (reuses_fast on the anchor's cached
+    constants)."""
+    recompute, anchor, _ = replay_reasons(poses, env, fixed_k=fixed_k, drift_k=drift_k)
+    return recompute, anchor
+
+
+def replay_reference(poses: np.ndarray, env: Envelope, *, drift_k: Optional[int] = None) -> Tuple[np.ndarray, np.ndarray]:
+    """The original replay (reuses: norm and acos, the bin recomputed every frame): the reference of the fast replay."""
+    poses = np.asarray(poses, dtype=np.float64)
+    frames = poses.shape[0]
+    recompute = np.zeros(frames, dtype=bool)
+    anchor = np.zeros(frames, dtype=np.int64)
     recompute[0] = True
     cur = 0
     for t in range(1, frames):
-        if fixed_k is not None:
-            need = t % int(fixed_k) == 0
-        else:
-            need = not reuses(env, poses[cur], poses[t])
+        need = not reuses(env, poses[cur], poses[t])
         if drift_k is not None and t - cur >= int(drift_k):
             need = True
         if need:
@@ -447,10 +535,90 @@ def network_row(name: str, *, time_ratio: float, time_ci_upper: float, fidelity_
     return row
 
 
+# -- thread pick, hashes, fallback shares and the reported per-frame cost (2026-11-16, owner request) ----------------------
+
+FNV_OFFSET = 0xCBF29CE484222325
+FNV_PRIME = 0x100000001B3
+FNV_MASK = (1 << 64) - 1
+
+
+def fnv1a64(row: np.ndarray) -> int:
+    """FNV-1a over the bytes of one answer row (the tool's out_hash)."""
+    h = FNV_OFFSET
+    for byte in np.asarray(row, np.uint8).tobytes():
+        h = ((h ^ byte) * FNV_PRIME) & FNV_MASK
+    return h
+
+
+def fnv1a64_rows(rows: np.ndarray) -> np.ndarray:
+    """fnv1a64 of every row at once (N, W) -> (N,) uint64: the byte loop runs over the columns, vectorised over the rows
+    (uint64 products wrap modulo 2^64, as FNV needs)."""
+    a = np.asarray(rows, np.uint8)
+    a = a.reshape(a.shape[0], -1)
+    h = np.full(a.shape[0], FNV_OFFSET, np.uint64)
+    prime = np.uint64(FNV_PRIME)
+    with np.errstate(over="ignore"):
+        for j in range(a.shape[1]):
+            h ^= a[:, j].astype(np.uint64)
+            h *= prime
+    return h
+
+
+def pick_threads(median_ns_by_threads: Dict[int, float]) -> int:
+    """The ONNX Runtime intra-op thread count with the lowest measured every-frame inference time; a tie keeps the fewer
+    threads. The flow measures the candidates (timing.thread_candidates) on each network's first mesh and seed, and logs them."""
+    items = [(float(v), int(k)) for k, v in median_ns_by_threads.items() if math.isfinite(float(v))]
+    if not items:
+        raise ValueError("no finite thread timing to pick from")
+    return min(items)[1]
+
+
+def reason_shares(reasons: Sequence[int]) -> Dict[str, float]:
+    """The share of frames per REASON_* (reuse = served the cached answer; the others ran the network, and why)."""
+    r = np.asarray(reasons, np.int64)
+    n = max(1, r.size)
+    return {name: float(np.sum(r == code)) / n for code, name in REASON_NAMES.items()}
+
+
+def cost_breakdown(rows: Sequence[Dict[str, Any]], arm: str, every: str = ARM_EVERY) -> Dict[str, Any]:
+    """The line reported beside the gate: per frame, the envelope check plus the inference on recomputed frames (the gated
+    number), plus the tree walk and the feature copy on recomputed frames (reported, outside the gate), against the
+    every-frame arm; and the reuse / recompute shares."""
+    a = [r for r in rows if r["arm"] == arm]
+    e = [r for r in rows if r["arm"] == every]
+    if not a or not e:
+        raise ValueError(f"no frames for arm {arm!r} or {every!r}")
+
+    def per_frame(rs: Sequence[Dict[str, Any]], field: str, on_recompute: bool = True) -> float:
+        tot = 0.0
+        for r in rs:
+            tot += float(r[field]) * (float(r["recompute"]) if on_recompute else 1.0)
+        return tot / float(len(rs))
+
+    lookup = per_frame(a, "check_ns", on_recompute=False)
+    infer = per_frame(a, "infer_ns")
+    walk = per_frame(a, "walk_ns")
+    feat = per_frame(a, "feat_ns")
+    every_infer = per_frame(e, "infer_ns")
+    every_walk = per_frame(e, "walk_ns")
+    every_feat = per_frame(e, "feat_ns")
+    rec = sum(int(r["recompute"]) for r in a) / float(len(a))
+    gated = lookup + infer
+    full = gated + walk + feat
+    every_full = every_infer + every_walk + every_feat
+    return {"arm": arm, "frames": len(a), "lookup_ns_per_frame": lookup, "miss_inference_ns_per_frame": infer,
+            "miss_walk_ns_per_frame": walk, "miss_feature_copy_ns_per_frame": feat,
+            "gated_ns_per_frame": gated, "every_gated_ns_per_frame": every_infer,
+            "gated_ratio": gated / every_infer if every_infer > 0 else float("nan"),
+            "with_walk_ns_per_frame": full, "every_with_walk_ns_per_frame": every_full,
+            "with_walk_ratio": full / every_full if every_full > 0 else float("nan"),
+            "reuse_share": 1.0 - rec, "recompute_share": rec}
+
+
 # -- CSV contract of the timing stage ----------------------------------------------------------------------------------
 
 FRAME_FIELDS = ("network", "mesh", "seed", "speed", "path", "frame", "arm", "recompute", "anchor", "check_ns",
-                "infer_ns", "frame_ok", "mismatch")
+                "infer_ns", "frame_ok", "mismatch", "feat_ns", "walk_ns", "reason", "hash_ok")
 
 
 def write_frames(path: Path, rows: Sequence[Dict[str, Any]]) -> Path:
@@ -470,3 +638,17 @@ def read_frames(path: Path) -> List[Dict[str, str]]:
     if missing:
         raise ValueError(f"{path.name} lacks the columns {missing}")
     return rows
+
+
+TREE_MAGIC = b"X127TRE1"   # layout: cpp/src/main.cpp read_tree
+
+
+def pack_tree(left: Sequence[int], right: Sequence[int], group: Sequence[int], removable: Sequence[bool]) -> bytes:
+    """Idea 100's tree for the tool's walk (--tree): magic, u32 N (nodes), u32 G (groups); i32 left[N]; i32 right[N];
+    i32 group[N]; u8 removable[G]. The tool's walk answer is the drawn mask (kept, or not removable), the reference's."""
+    n = len(left)
+    if not (len(right) == n and len(group) == n):
+        raise ValueError("left, right and group must share one length")
+    return (TREE_MAGIC + np.array([n, len(removable)], "<u4").tobytes() + np.asarray(left, "<i4").tobytes()
+            + np.asarray(right, "<i4").tobytes() + np.asarray(group, "<i4").tobytes()
+            + np.asarray(removable, np.uint8).tobytes())
