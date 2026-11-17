@@ -55,6 +55,8 @@ Notes:
 - "snapped to the 21 normals" is the argmax class here.
 - "view-smoothness regularized" is a training term (see Method), reported in the verdict note, not a measured criterion.
 
+**Rework 2026-11-16 (owner request): GPU training and a native latency path.** Training runs on CUDA (the whole dataset on the GPU once, minibatches indexed there; FP32 with TF32 off; seeded, deterministic algorithms; a BF16 trial exists but is off and is kept only if it keeps the validation quality). No CPU fallback: without `torch.cuda.is_available()` the run ends ERROR. Device, torch build and precision are recorded in `state.json`, the baselines report and the verdict note. The gated `inference_latency_us` (< 100 us, unchanged) is now the native per-view call measured by `cpp/nosp_x130_infer` (stage `latency`): ONNX Runtime C++ at 1 / 2 / 4 intra-op threads (inter-op 1, ORT_ENABLE_ALL, batch fixed to 1, IoBinding over pre-allocated buffers, spinning off) and a hand-written float32 AVX2 MLP, each checked against ORT on every held-out row; the fastest eligible by p50 is logged, re-timed twice (A/A), and its mean is gated, with p50 / p95 / p99, threads, provider and precision reported. The Python onnxruntime figure is reported beside it. Batched scoring (guard, predict) stays one batched call. The gate is unchanged. The tool must be built (`cpp/build_tool.bat`, into `build-variants/x130`) and pinned (`latency.tool_sha256`), and `tool_sha256` re-pinned, before a run; until then the run ends INCOMPLETE.
+
 ## Method
 
 - **Inputs:** idea 16's 30-d view features (`vpp.encode_features` through its `oriented_bunny.py`).
@@ -70,9 +72,12 @@ Notes:
 run_all.bat                 A-to-Z entry point (integrity check, then the flow)
 configs/grid_classifier.json  parameters, the gate text (PROPOSED), pins (empty until filled)
 scripts/run_flow.py         the flow: source -> dataset -> pca_dataset -> split -> geometry_features -> train_grid
-                            -> export_onnx -> guard -> predict -> eval -> eval_baselines -> verdict
+                            -> export_onnx -> guard -> latency -> predict -> eval -> eval_baselines -> verdict
 scripts/grid_classifier_core.py  pure pieces: gate, costs, weights, decoders, guard, cost summaries, the network
+scripts/native_latency.py   pure pieces of the native latency path (weights file, statistics, variant choice, CUDA check)
+cpp/                        nosp_x130_infer (ORT C++ and AVX2 MLP per-view timing, --self-check); build_tool.bat -> build-variants/x130
 tests/test_grid_classifier.py    pure unit tests (no torch, no tool, no GPU)
+tests/test_native_latency.py     pure unit tests of native_latency.py and text checks of the tool, config and flow
 (outputs)                   playground/_output/130_view_param_grid_classifier/<mode>/ (not in the code folder)
 ```
 

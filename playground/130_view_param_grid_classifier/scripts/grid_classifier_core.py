@@ -277,8 +277,17 @@ def train_grid_net(arm: str, features: np.ndarray, cls_target: np.ndarray, t_tar
                    regret: np.ndarray, weight: np.ndarray, train_idx: Sequence[int],
                    val_idx: Sequence[int], pair_of: np.ndarray, *, offset_count: int, seed: int, epochs: int,
                    hidden: int = 128, batch: int = 64, lr: float = 1e-3,
-                   lambda_cost: float = 1.0, lambda_offset: float = 1.0, lambda_smooth: float = 0.2) -> Any:
-    """Cost-aware training on the measured labels of train_idx.
+                   lambda_cost: float = 1.0, lambda_offset: float = 1.0, lambda_smooth: float = 0.2,
+                   device: str = "cuda", precision: str = "fp32") -> Any:
+    """Cost-aware training on the measured labels of train_idx, on the GPU (rework 2026-11-16, owner request).
+
+    Device: `device` must be CUDA and visible (native_latency.check_cuda); there is no CPU fallback. The data is
+    small, so every tensor is put on the GPU once and the minibatches are index slices there (no DataLoader).
+    Precision: "fp32" (TF32 off, so the matmuls are true FP32) or "bf16" (autocast; the flow keeps it only when
+    native_latency.keep_bf16 says the validation quality is kept). The weights stay FP32 either way.
+    Determinism: torch / CUDA seeds, CUBLAS_WORKSPACE_CONFIG=:4096:8, deterministic algorithms (warn_only), and
+    the offset head's pick is a one-hot product (gather's CUDA backward uses atomics). The minibatch order is a
+    seeded numpy permutation. Residual non-determinism: none known for these ops; any op torch flags is warned.
 
     loss = mean_v[ weight_v * CE(logits_v, best class_v) ]          (weight = SAH share)
          + lambda_cost * mean_v[ sum_c softmax(logits_v)_c * regret_vc ]   (expected regret, SAH units)
@@ -289,76 +298,120 @@ def train_grid_net(arm: str, features: np.ndarray, cls_target: np.ndarray, t_tar
     regret is the measured per-class cost above the view's cheapest class (regret_matrix).
     pair_of[v] is the neighbour of view v (only the entries of train views are read).
     Keeps the weights with the best validation loss. Returns (model, summary dict)."""
+    import contextlib
+    import os
+    import time
+
     import torch
     import torch.nn.functional as F
 
+    from native_latency import check_cuda, torch_build_label  # this idea's scripts folder (on sys.path)
+
+    if precision not in ("fp32", "bf16"):
+        raise ValueError(f"precision must be fp32 or bf16, got {precision!r}")
+    check_cuda(torch.cuda.is_available(), torch.__version__, device)
+    # Determinism, set before the first cuBLAS call of the process (CUDA allows nothing stricter for these ops).
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    torch.use_deterministic_algorithms(True, warn_only=True)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
     torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
     gen = np.random.default_rng(seed)  # minibatch order only
-    x = torch.from_numpy(np.asarray(features, dtype=np.float32))
-    y = torch.from_numpy(np.asarray(cls_target, dtype=np.int64))
-    tt = torch.from_numpy(np.asarray(t_target, dtype=np.float32).reshape(-1, 1))
-    rg = torch.from_numpy(np.asarray(regret, dtype=np.float32))
-    wt = torch.from_numpy(np.asarray(weight, dtype=np.float32))
-    pair = torch.from_numpy(np.asarray(pair_of, dtype=np.int64))
+    dev = torch.device(device)
+
+    # The whole (small) dataset goes to the GPU once; minibatches are index slices on the device.
+    def on_gpu(a, dtype):
+        return torch.from_numpy(np.ascontiguousarray(a, dtype=dtype)).to(dev)
+
+    x = on_gpu(features, np.float32)
+    y = on_gpu(cls_target, np.int64)
+    tt = on_gpu(np.asarray(t_target).reshape(-1, 1), np.float32)
+    rg = on_gpu(regret, np.float32)
+    wt = on_gpu(weight, np.float32)
+    pair = on_gpu(pair_of, np.int64)
+    # Views outside the split may carry no class (e.g. -1); they are never indexed, the clamp only keeps one_hot valid.
+    onehot = F.one_hot(y.clamp(0, NORMALS - 1), NORMALS).to(torch.float32) if arm == ARM_GRID else None
     tr = np.asarray(train_idx, dtype=np.int64)
     va = np.asarray(val_idx, dtype=np.int64)
+    va_dev = on_gpu(va, np.int64)
 
-    model = build_grid_net(arm, in_dim=int(x.shape[1]), hidden=hidden, offset_count=offset_count)
+    model = build_grid_net(arm, in_dim=int(x.shape[1]), hidden=hidden, offset_count=offset_count).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs))
 
+    def autocast():
+        if precision == "bf16":
+            return torch.autocast(device_type="cuda", dtype=torch.bfloat16)
+        return contextlib.nullcontext()
+
+    zero = torch.zeros((), device=dev)
+
     def loss_of(ids, with_smooth):
-        out = model(x[ids])
-        logits = out[0]
-        ce = F.cross_entropy(logits, y[ids], reduction="none")
-        p = torch.softmax(logits, dim=1)
-        total = torch.mean(wt[ids] * ce) + lambda_cost * torch.mean(torch.sum(p * rg[ids], dim=1))
-        off = torch.zeros(())
-        if arm == ARM_GRID:
-            picked = out[1].gather(1, y[ids].view(-1, 1))
-            off = F.smooth_l1_loss(picked, tt[ids])
-            total = total + lambda_offset * off
-        smooth = torch.zeros(())
-        if with_smooth:
-            q = torch.softmax(model(x[pair[ids]])[0], dim=1)
-            smooth = torch.mean(torch.sum((p - q) ** 2, dim=1))
-            total = total + lambda_smooth * smooth
+        with autocast():
+            out = model(x[ids])
+            logits = out[0].float()
+            ce = F.cross_entropy(logits, y[ids], reduction="none")
+            p = torch.softmax(logits, dim=1)
+            total = torch.mean(wt[ids] * ce) + lambda_cost * torch.mean(torch.sum(p * rg[ids], dim=1))
+            off = zero
+            if arm == ARM_GRID:
+                # One-hot product, not gather: same value, deterministic backward on CUDA.
+                picked = torch.sum(out[1].float() * onehot[ids], dim=1, keepdim=True)
+                off = F.smooth_l1_loss(picked, tt[ids])
+                total = total + lambda_offset * off
+            smooth = zero
+            if with_smooth:
+                q = torch.softmax(model(x[pair[ids]])[0].float(), dim=1)
+                smooth = torch.mean(torch.sum((p - q) ** 2, dim=1))
+                total = total + lambda_smooth * smooth
         return total, off, smooth
 
     best, best_state, history = float("inf"), None, []
+    t0 = time.perf_counter()
     for epoch in range(epochs):
         model.train()
-        order = tr[gen.permutation(len(tr))]
-        run = 0.0
-        for b in range(0, len(order), batch):
-            ids = torch.from_numpy(order[b:b + batch])
+        order = on_gpu(tr[gen.permutation(len(tr))], np.int64)   # one host-to-device copy per epoch
+        run = torch.zeros((), device=dev)                          # summed on the GPU: no sync per batch
+        for b in range(0, len(tr), batch):
+            ids = order[b:b + batch]
             loss, _, _ = loss_of(ids, lambda_smooth > 0.0)
-            opt.zero_grad()
+            opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
-            run += float(loss.item()) * len(ids)
+            run += loss.detach() * len(ids)
         sched.step()
         model.eval()
-        row: Dict[str, Any] = {"epoch": epoch + 1, "train_loss": run / max(1, len(tr))}
+        row: Dict[str, Any] = {"epoch": epoch + 1, "train_loss": float(run) / max(1, len(tr))}
         if len(va):
             with torch.no_grad():
-                vl, _, _ = loss_of(torch.from_numpy(va), False)
+                vl, _, _ = loss_of(va_dev, False)
             row["val_loss"] = float(vl)
             if row["val_loss"] < best:
                 best = row["val_loss"]
-                best_state = {k: v.clone() for k, v in model.state_dict().items()}
+                best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
         history.append(row)
+    torch.cuda.synchronize(dev)
+    train_seconds = time.perf_counter() - t0
     if best_state is not None:
         model.load_state_dict(best_state)
     model.eval()
     val_top1 = None
     if len(va):
-        with torch.no_grad():
-            pred = torch.argmax(model(x[torch.from_numpy(va)])[0], dim=1).numpy()
+        with torch.no_grad(), autocast():
+            pred = torch.argmax(model(x[va_dev])[0].float(), dim=1).cpu().numpy()
         val_top1 = float(np.mean(pred == np.asarray(cls_target, dtype=np.int64)[va]))
+    model = model.to("cpu")   # the checkpoint and the ONNX export are made from FP32 CPU weights
     summary = {"arm": arm, "epochs": epochs, "seed": seed, "lambda_smooth": lambda_smooth,
                "train_views": int(len(tr)),
                "val_views": int(len(va)), "final_train_loss": history[-1]["train_loss"] if history else None,
                "best_val_loss": None if best == float("inf") else best, "val_top1": val_top1,
-               "history": history}
+               "device": str(dev), "device_name": torch.cuda.get_device_name(dev),
+               "torch_build": torch_build_label(torch.__version__, torch.version.cuda),
+               "cudnn": torch.backends.cudnn.version(),
+               "precision": "fp32 (TF32 off)" if precision == "fp32" else "bf16 autocast (FP32 weights)",
+               "deterministic": "seeded; CUBLAS_WORKSPACE_CONFIG :4096:8; deterministic algorithms (warn_only)",
+               "train_seconds": round(train_seconds, 3), "history": history}
     return model, summary

@@ -46,5 +46,32 @@
  "required_eta": 0.85,
  "guard_share_max": 0.9,
  "latency_iters": 2000,
- "latency_warmup": 200
+ "latency_warmup": 200,
+ "train": {
+  "_comment": "Rework 2026-11-16 (owner request): training on the GPU. device must be cuda and visible, else the run ends ERROR (no CPU fallback). precision fp32 = TF32 off. bf16_trial true also trains a BF16-autocast copy per arm and keeps it only when its validation top-1 drops at most bf16_max_top1_drop and its best val loss rises at most bf16_max_val_loss_rise (native_latency.keep_bf16); off by default: the network is launch-bound (30-wide input), so BF16 has no expected gain.",
+  "device": "cuda",
+  "precision": "fp32",
+  "bf16_trial": false,
+  "bf16_max_top1_drop": 0.0,
+  "bf16_max_val_loss_rise": 0.0
+ },
+ "latency": {
+  "_comment": "Rework 2026-11-16 (owner request): the gate's inference_latency_us (< 100 us, unchanged) is the native per-view call of the grid_classifier, batch 1, CPU: nosp_x130_infer (cpp/, built by cpp/build_tool.bat into build-variants/x130). Selection pass over variants (ORT threads 1/2/4, AVX2 MLP), each checked against a reference ORT session on every held-out row (tolerance check_tol); the fastest eligible by p50 is re-timed twice (A/A) in a confirmation pass with confirm_seed, and the first run's mean is the gated value (the same statistic as before; p50/p95/p99 reported). tool_sha256 is empty until the main session builds and pins the tool. The Python onnxruntime figure (latency_iters / latency_warmup above) is reported beside it.",
+  "tool": "build-variants/x130/bin/nosp_x130_infer.exe",
+  "tool_sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+  "variants": [
+   "ort:1",
+   "ort:2",
+   "ort:4",
+   "avx2:1"
+  ],
+  "iters": 2000,
+  "warmup": 200,
+  "rounds": 10,
+  "seed": 1301,
+  "confirm_seed": 1302,
+  "check_tol": 0.0001,
+  "pin_core": -1
+ },
+ "rework_2026_11_16": "owner request: performance rework. Training on CUDA (fail loudly without it; device, torch build and precision recorded in state and verdict). The gated latency is the native C++ per-view call (ONNX Runtime C++ with measured threads, or the hand-written AVX2 MLP when faster and equal to ORT), picked by measurement in stage latency and logged. The gate is unchanged. tool_sha256 (nosp_pred_eval) and latency.tool_sha256 are empty until the main session re-pins them."
 }
