@@ -1,0 +1,88 @@
+{
+ "idea": "125_occlusion_live_cache_rebuilt",
+ "mode": "full",
+ "verdict": "PASS",
+ "passed": 3,
+ "total": 3,
+ "detail": "every tier must satisfy median_ratio_vs_full < 1 and ci_upper_vs_full < 1: 3/3 pass; declared 2026-11-15, owner_decisions item 40; UNEARNED (verdict kept): T100k: the constant mask (0.2473 of the full draw) is at least as fast as the live arm (0.8431); T250k: the constant mask (0.1005 of the full draw) is at least as fast as the live arm (0.8708); T500k: the constant mask (0.1959 of the full draw) is at least as fast as the live arm (0.7471)",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.2,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "early",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "tool",
+   "seconds": 0.1,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "estimate",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "tree",
+   "seconds": 1.0,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "weights",
+   "seconds": 4.0,
+   "category": "other"
+  },
+  {
+   "stage": "paths",
+   "seconds": 0.3,
+   "category": "other"
+  },
+  {
+   "stage": "infer",
+   "seconds": 727.0,
+   "category": "inference (untimed)"
+  },
+  {
+   "stage": "live",
+   "seconds": 5194.9,
+   "category": "other"
+  },
+  {
+   "stage": "score",
+   "seconds": 1.4,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.2,
+  "other": 5199.2,
+  "build / structure / search": 1.1,
+  "inference (untimed)": 727.0,
+  "scoring / report": 1.4
+ },
+ "seconds_total": 5928.9,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": false,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

@@ -261,7 +261,7 @@ class TestEnvelope(unittest.TestCase):
     def test_anchor_itself_is_a_hit_when_calibrated(self):
         lat = Q.anchor_lattice([0.0, 0.0, 0.0], 1.0)
         env = {"r": np.full(Q.BINS, 0.1), "beta": np.full(Q.BINS, 1.0), "calibrated": np.ones(Q.BINS, bool)}
-        hit, dist, angle = Q.decide(env, lat["pos"][0], lat["view"][0], lat["pos"][0], lat["view"][0], 1.0)
+        hit, dist, angle = Q.reuse_decision(env, lat["pos"][0], lat["view"][0], lat["pos"][0], lat["view"][0], 1.0)
         self.assertEqual((dist, angle), (0.0, 0.0))
         self.assertTrue(hit)
 

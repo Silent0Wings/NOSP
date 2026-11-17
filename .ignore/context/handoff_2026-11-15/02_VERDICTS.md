@@ -33,6 +33,7 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 145 table vs live occlusion | PASS 3/3 | 0.0105 / 0.0102 / 0.0097 | VALID | median_ratio_vs_live at T100k / T250k / T500k | 90 |
 | 121 cell mask one mesh | BLOCKED | | VALID | idea 100's seed-1337 network | earlier |
 | 122 pooled masks async | BLOCKED | | INVALID end sample | same network | earlier |
+| 125 occlusion live cache rebuilt | PASS 3/3 | 0.8431 / 0.8708 / 0.7471 | VALID | median_ratio_vs_full at T100k / T250k / T500k | 101 |
 | 127 onion inference hysteresis | INCOMPLETE | numbers unknown | VALID | degenerate envelopes, timing not run: node_100|T100k_3|1337 DEGENERATE_NEVER_REUSES | 92 |
 | 130 view param grid classifier | FAIL 0/1 | pca_lambda_max 0.0024, val_top1_grid_classifier 0.6867, train_seconds_grid_classifier 31.9, val_top1_grid_21x25 0.3533, train_seconds_grid_21x25 26.87, onnx_size_bytes_grid_classifier 105575 | VALID |  | 83 |
 | 132 bucket answer table | INCOMPLETE | numbers unknown | VALID | timed metrics missing or out of limits: idea100/T100k_1/seed1337: A/A ratio 0.98833 outside 1 +- 0.0025 | 85 |

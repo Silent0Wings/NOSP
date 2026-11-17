@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 102 tied the distance rule because on far views both chose one level for the whole mesh. Here a network reading the camera position picks a level per idea 79 group (full, about 50 %, about 20 %, or dropped), so hidden parts go coarse or vanish while visible parts keep detail; gated on GPU draw time against the per-group distance rule on held-out views at every distance, with a 40 dB image floor and a guard that the network must decide something.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: ERROR (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 

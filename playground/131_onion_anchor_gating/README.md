@@ -4,7 +4,7 @@
 
 **Abstract:** The report's onion solution: anchors on six concentric shells store the network's answer with a 16-bin anisotropic validity envelope each; a pose inside an envelope is served with no inference, a miss runs the network and prefetches the next anchor. In front of ideas 56, 100 and 106; the governed test of the report's unverified skip rate.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: ERROR (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
