@@ -1,13 +1,35 @@
 {
- "_comment": "Fixed before any run (declared 2026-11-15, owner_decisions item 40). Plan: .ignore/implementation/plan_occlusion_live_cache_rebuilt.md sections 2 and 3. Idea 96's finished runs (state.json, inputs), idea 95's (state.json: prepare, the ONNX models of idea 100's train, not idea 95's), idea 136's (idea 100's networks with the usable-network rule; state.json: labels, train), idea 99's (state.json: the live stage time, for the cost estimate) and idea 121's (verdict.json, the early stop) are read, never re-run. Every pin below is an EMPTY string until the main session fills it (sha256 of the file as it stands). An empty pin ends the run INCOMPLETE. The tool's pin is filled after its build. Speeds: direction_steps_rad[gate_speed_index] is the GATE (0.03, idea 99's step, for comparison). The other speeds (0.015, 0.0075) are reported only (audit INFER-02) and are OFF in this run: reported_speeds_enabled false makes the flow time the gate speed alone (owner_decisions item 40a, 2026-11-15); set it true for the later reported-only runs. The cost estimate is one speed: about 2.2 h (idea 99's live stage 6679 s x 7 units / 6 units per mesh, one speed), inside the 6 h limit. Idea 99's 8 camera paths and seed (20261299) are kept. Gate numbers: 10000 bootstrap resamples, seed 20261109, A/A half-width 0.5 %, A/A ratio within 0.25 %, 3 meshes per tier (as ideas 99 and 121). Cache: 512 ball slots per net arm, as idea 99's cache_slots, LRU eviction; the hit rule is 'camera inside a stored ball' (audit CODE-01). Warm-up 5 rounds, 20 timed rounds, 64 draws per query (as idea 99; idea 121 used 512 draws for its own timing).",
+ "_comment": "Fixed before any run (declared 2026-11-15, owner_decisions item 40). Plan: .ignore/implementation/plan_occlusion_live_cache_rebuilt.md sections 2 and 3. Idea 96's finished runs (state.json, inputs), idea 95's (state.json: prepare, the ONNX models of idea 100's train, not idea 95's), idea 136's (idea 100's networks with the usable-network rule; state.json: labels, train), idea 99's (state.json: the live stage time, for the cost estimate) and idea 121's (verdict.json, the early stop) are read, never re-run. Every pin below is an EMPTY string until the main session fills it (sha256 of the file as it stands). An empty pin ends the run INCOMPLETE. The tool's pin is filled after its build. Speeds: direction_steps_rad[gate_speed_index] is the GATE (0.03, idea 99's step, for comparison). The other speeds (0.015, 0.0075) are reported only (audit INFER-02) and are OFF in this run: reported_speeds_enabled false makes the flow time the gate speed alone (owner_decisions item 40a, 2026-11-15); set it true for the later reported-only runs. The cost estimate is one speed: about 2.2 h (idea 99's live stage 6679 s x 7 units / 6 units per mesh, one speed), inside the 6 h limit. Idea 99's 8 camera paths and seed (20261299) are kept. Gate numbers: 10000 bootstrap resamples, seed 20261109, A/A half-width 0.5 %, A/A ratio within 0.25 %, 3 meshes per tier (as ideas 99 and 121). Cache: 512 ball slots per net arm, as idea 99's cache_slots, LRU eviction; the hit rule is 'camera inside a stored ball' (audit CODE-01). Warm-up 5 rounds, 20 timed rounds, 64 draws per query (as idea 99; idea 121 used 512 draws for its own timing). Rework 2026-11-16 (owner request): engine_pick drives the infer stage (the tool's --bench-infer: onnxruntime at 1, 4 and 8 intra-op threads and the native float32 / float16 / int8 output layer, each timed cold on held-out camera paths of bench_path_seed and checked against onnxruntime at 1 thread; the fastest within the extra-drop and extra-keep limits is picked and logged per mesh). miss_budget sets the fallback: share_of_full_draw x the full mesh's GPU draw time of credit per frame, capped at cap_frames frames; a miss without credit draws the previous ranges. Neither changes the gate. tool_sha256 and the pins of this idea's changed scripts are emptied until the main session rebuilds and re-pins.",
  "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
  "idea100_node_core": "playground/100_occlusion_node_pruning/scripts/node_core.py",
  "idea100_train_nodes": "playground/100_occlusion_node_pruning/scripts/train_nodes.py",
  "idea100_config": "playground/100_occlusion_node_pruning/configs/node_pruning.json",
  "tool": "build-variants/x125/bin/nosp_x125_live_rebuilt.exe",
- "tool_sha256": "7abf0c8816fb6e330f282b11688821896578af6b8a4535920614914de1a9260b",
+ "tool_sha256": "ca897d66008af39f736df37803b15ec4cd7617a4cd4e2106f0fd85dd59e0b724",
  "live_radius_scale": 1.0,
  "cache_slots": 512,
+ "engine_pick": {
+  "bench_threads": [
+   1,
+   4,
+   8
+  ],
+  "weight_kinds": [
+   "f32",
+   "f16",
+   "i8"
+  ],
+  "bench_paths": 2,
+  "bench_frames_per_path": 120,
+  "bench_path_seed": 20261325,
+  "bench_flush_mb": 64,
+  "max_extra_drop_share": 0.0005,
+  "max_extra_keep_share": 0.02
+ },
+ "miss_budget": {
+  "share_of_full_draw": 0.25,
+  "cap_frames": 32
+ },
  "direction_steps_rad": [
   0.03,
   0.015,
@@ -142,14 +164,14 @@
   }
  },
  "pins": {
-  "playground/125_occlusion_live_cache_rebuilt/scripts/live_rebuilt_core.py": "6be4f161d16a07eb1f5230c6cae9446454dac9c389890b1409bae1ecd587d34c",
-  "playground/125_occlusion_live_cache_rebuilt/scripts/run_flow.py": "3b4daf26012f9cb1444cc63b6db1b16bbe98f180a725a53a457991ef58c2d718",
+  "playground/125_occlusion_live_cache_rebuilt/scripts/live_rebuilt_core.py": "70ea3de7d19e78eceb498761d4be8b7f5b4b5fd2c937fbb3a439203ccee5d9ef",
+  "playground/125_occlusion_live_cache_rebuilt/scripts/run_flow.py": "7ea2ede0eaf07ac90ecb707f4a28f9d437b80f7e3ee2d2fd5ebd0249b1b0e0f2",
   "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "6eee140e151f7d07b474452150593123df0e4101c31434c8c004dab0842ff96b",
   "playground/96_occlusion_size_tiers_all_meshes/scripts/tiers_core.py": "21180bda9b682a402bb5ef7f65379d434ba65006de42154537005c61695e614d",
   "playground/96_occlusion_size_tiers_all_meshes/configs/all_meshes.json": "370bb07cdfe6ef6314439a52968b6031cf4b989d5a56e9a07f56977bc8e0da12",
   "playground/93_pooled_gpu_draw/scripts/pooled_core.py": "9a7cd466bdb498e73ccd6c833a2298d33baee53a923df3eef44435dbf9373288",
   "playground/100_occlusion_node_pruning/scripts/node_core.py": "3d4302f454f872363e9b6228b53ac12cf174216667e7b59b40b6e6099a417e34",
-  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": "9fe3e1d4cbdb8bd064a74ca50e57c38866c2356b68b23a33d98d3a57df461656",
+  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": "01e62ad6474bfa40f9f89d5cc0af209b5b8599fed944e0abc4696ceea59c700e",
   "playground/100_occlusion_node_pruning/configs/node_pruning.json": "2cc352b5ae244ae8e13b6df9873edd9cfacb75a583f5e8e3e30bce840e5e8080",
   "playground/121_occlusion_cell_mask_one_mesh/cpp/src/x121_gl.hpp": "d76de255abcb3653613f79700424e8d197f34b7c778bf35efd503dd0e551cc67",
   "playground/121_occlusion_cell_mask_one_mesh/cpp/src/x121_gl.cpp": "67f37696f760fa29f307ff3e75a5f7f5e5ae0e28816c5db4a5c3e643604d96d8"

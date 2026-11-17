@@ -18,6 +18,18 @@ Plan: .ignore/implementation/plan_occlusion_live_cache_rebuilt.md (sections 2 an
     hit_in_ball, ball_radius      the cache's hit rule and ball radius (the tool's C++ rule, for the tests)
     unearned_reason               a PASS where the constant ablation is at least as fast as the live arm
     walk_one, camera_features     idea 100's walk and camera features for one pose (the tool's C++ rule, for the tests)
+
+  Rework 2026-11-16 (owner request: "no optimisation, no speed-up, no fallback behaviours"):
+    mlp_layers_from_graph         idea 100's exported graph (Gemm / MatMul+Add, ReLU, Sigmoid) as float32 layers
+    quantize_rows, mlp_bytes, parse_mlp_bytes   the native weight file of the tool (f32, f16 or int8 output layer, per-row
+                                  weight error for the conservative margin)
+    logit_threshold, native_logits, lazy_walk   the tool's native rule in numpy (logit vs logit(tau), lazy output units,
+                                  unsure -> keep), for the tests
+    budget_decisions              the fallback budget (credit per frame, cap, a miss runs at credit >= 0)
+    read_bench, pick_engine, engine_flags       the --bench-infer table, the measured engine pick (ort at 1 / 4 / 8 threads
+                                  or native f32 / f16 / i8, the fastest that keeps the reference's cells) and its tool flags
+    path_shares, phase_summary, counted_ratio   the reported shares (hit / miss / fallback), the per-phase miss cost and the
+                                  counted (cache work + inference + draw) / full draw ratio
 """
 from __future__ import annotations
 
@@ -169,8 +181,12 @@ def composite(gpu: Mapping[str, np.ndarray], cpu: Mapping[str, np.ndarray], arms
 CONSTANT_ARM = "constant"
 ALL_CELLS_ARM = "all_cells"
 FIXED_ARMS: Tuple[str, ...] = (CONSTANT_ARM, ALL_CELLS_ARM)
-FRAME_COLUMNS: Tuple[str, ...] = ("frame", "path", "arm", "hit", "kept_ranges", "kept_triangles", "features_ns", "infer_ns",
-                                  "walk_mask_ns", "upload_ns", "lookup_ns", "cpu_ns", "gpu_ns_median", "gpu_ns_min")
+FRAME_COLUMNS: Tuple[str, ...] = ("frame", "path", "arm", "hit", "fallback", "kept_ranges", "kept_triangles", "units_evaluated",
+                                  "unsure_units", "lookup_ns", "features_ns", "infer_ns", "walk_mask_ns", "ranges_ns", "upload_ns",
+                                  "cpu_ns", "draw_submit_ns", "gpu_ns_median", "gpu_ns_min")
+# The cache phases whose sum is cpu_ns (the tool's rule); draw_submit_ns is reported beside them, never added.
+CPU_PHASES: Tuple[str, ...] = ("lookup_ns", "features_ns", "infer_ns", "walk_mask_ns", "ranges_ns", "upload_ns")
+MISS_PHASES: Tuple[str, ...] = ("features_ns", "infer_ns", "walk_mask_ns", "ranges_ns", "upload_ns")
 PATH_COLUMNS: Tuple[str, ...] = ("frame", "path", "x", "y", "z")
 
 
@@ -346,3 +362,376 @@ def unearned_reason(constant_ratio: float, live_ratio: float) -> str:
         return (f"the constant mask ({float(constant_ratio):.4f} of the full draw) is at least as fast as the live arm "
                 f"({float(live_ratio):.4f})")
     return ""
+
+
+# -- rework 2026-11-16 (owner request): the native network, the engine pick, the fallback budget, the reported shares -----
+
+WEIGHT_KINDS: Tuple[str, ...] = ("f32", "f16", "i8")
+_TYPE_CODE = {"f32": 0, "f16": 1, "i8": 2}
+_ACT_CODE = {"none": 0, "relu": 1, "sigmoid": 2}
+MLP_MAGIC = b"X125MLP1"
+MLP_VERSION = 1
+SUM_ORDER_SLACK = 1e-5  # the tool's kSumOrderSlack: a relative slack on every margin (float32 summation order)
+REFERENCE_ENGINE = "ort_t1"  # the bench's reference: onnxruntime at one thread, idea 100's graph as exported
+
+
+def mlp_layers_from_graph(nodes: Sequence[Mapping[str, Any]], initializers: Mapping[str, Any],
+                          input_name: str = "camera", output_name: str = "keep_prob") -> List[Dict[str, Any]]:
+    """Idea 100's exported graph as float32 layers [{"w": (out, in), "b": (out,), "act": "relu" | "sigmoid"}]. `nodes` are
+    {"op", "inputs", "outputs", "attrs"} in graph order, `initializers` name -> array. Accepted: a chain from `input_name` of
+    Gemm (alpha = beta = 1; transB 1 means W is stored (out, in)) or MatMul + Add, each followed by Relu, the last by Sigmoid
+    ending at `output_name`. Anything else is a ValueError (the native engine must compute exactly the exported network)."""
+    layers: List[Dict[str, Any]] = []
+    cur = input_name
+    i = 0
+    nodes = list(nodes)
+    while i < len(nodes):
+        n = nodes[i]
+        op, ins, outs, attrs = n["op"], list(n["inputs"]), list(n["outputs"]), dict(n.get("attrs") or {})
+        if not ins or ins[0] != cur:
+            raise ValueError(f"node {i} ({op}) does not continue the chain from {cur!r}")
+        if op == "Gemm":
+            if float(attrs.get("alpha", 1.0)) != 1.0 or float(attrs.get("beta", 1.0)) != 1.0 or int(attrs.get("transA", 0)) != 0:
+                raise ValueError(f"Gemm node {i} has alpha, beta or transA other than 1, 1, 0")
+            w = np.asarray(initializers[ins[1]], np.float32)
+            w = w if int(attrs.get("transB", 0)) == 1 else w.T
+            b = np.asarray(initializers[ins[2]], np.float32).reshape(-1) if len(ins) > 2 else np.zeros(w.shape[0], np.float32)
+            out = outs[0]
+            i += 1
+        elif op == "MatMul":
+            w = np.asarray(initializers[ins[1]], np.float32).T
+            if i + 1 >= len(nodes) or nodes[i + 1]["op"] != "Add" or outs[0] not in nodes[i + 1]["inputs"]:
+                raise ValueError(f"MatMul node {i} is not followed by its bias Add")
+            add = nodes[i + 1]
+            bias_name = [x for x in add["inputs"] if x != outs[0]][0]
+            b = np.asarray(initializers[bias_name], np.float32).reshape(-1)
+            out = add["outputs"][0]
+            i += 2
+        else:
+            raise ValueError(f"node {i}: {op} where a Gemm or MatMul was expected")
+        if w.ndim != 2 or b.shape != (w.shape[0],):
+            raise ValueError(f"layer {len(layers)}: weights {w.shape} and bias {b.shape} do not match")
+        if layers and layers[-1]["w"].shape[0] != w.shape[1]:
+            raise ValueError(f"layer {len(layers)} takes {w.shape[1]} inputs, the previous layer gives {layers[-1]['w'].shape[0]}")
+        if i >= len(nodes) or nodes[i]["op"] not in ("Relu", "Sigmoid") or list(nodes[i]["inputs"])[:1] != [out]:
+            raise ValueError(f"layer {len(layers)} is not followed by Relu or Sigmoid")
+        act = "relu" if nodes[i]["op"] == "Relu" else "sigmoid"
+        cur = list(nodes[i]["outputs"])[0]
+        i += 1
+        layers.append({"w": np.ascontiguousarray(w), "b": np.ascontiguousarray(b), "act": act})
+        if act == "sigmoid":
+            if i != len(nodes) or cur != output_name:
+                raise ValueError("the Sigmoid must be the last node and give the output")
+            break
+    if len(layers) < 2 or layers[-1]["act"] != "sigmoid" or any(L["act"] != "relu" for L in layers[:-1]):
+        raise ValueError("the graph must be ReLU hidden layers and one sigmoid output layer")
+    return layers
+
+
+def _round_up_f32(x: np.ndarray) -> np.ndarray:
+    """float64 -> float32, never below the input (a margin rounded down could stop being a bound)."""
+    x = np.asarray(x, np.float64)
+    f = x.astype(np.float32)
+    low = f.astype(np.float64) < x
+    f[low] = np.nextafter(f[low], np.float32(np.inf))
+    return f
+
+
+def quantize_rows(w: Any, kind: str) -> Dict[str, np.ndarray]:
+    """One layer's weights (out, in) stored as `kind`: {"payload": the stored array, "scale": (out,) float32 (int8 step; 1
+    otherwise), "err": (out,) float32, the largest |W - stored| of each row, rounded up}. f16 rounds to nearest; int8 is
+    symmetric per row (step = max |row| / 127). ValueError for a non-finite weight, an f16 overflow or an unknown kind."""
+    w = np.asarray(w, np.float32)
+    if w.ndim != 2 or not np.isfinite(w).all():
+        raise ValueError("weights must be a finite (out, in) array")
+    if kind == "f32":
+        return {"payload": w.copy(), "scale": np.ones(w.shape[0], np.float32), "err": np.zeros(w.shape[0], np.float32)}
+    if kind == "f16":
+        with np.errstate(over="ignore"):
+            h = w.astype(np.float16)
+        if not np.isfinite(h).all():
+            raise ValueError("a weight overflows float16")
+        err = np.abs(w.astype(np.float64) - h.astype(np.float64)).max(axis=1)
+        return {"payload": h, "scale": np.ones(w.shape[0], np.float32), "err": _round_up_f32(err)}
+    if kind == "i8":
+        mx = np.abs(w).max(axis=1).astype(np.float32)
+        step = np.where(mx > 0.0, mx / np.float32(127.0), np.float32(1.0)).astype(np.float32)
+        q = np.clip(np.rint(w / step[:, None]), -127, 127).astype(np.int8)
+        recon = q.astype(np.float64) * step.astype(np.float64)[:, None]
+        err = np.abs(w.astype(np.float64) - recon).max(axis=1)
+        return {"payload": q, "scale": step, "err": _round_up_f32(err)}
+    raise ValueError(f"unknown weight kind {kind!r}")
+
+
+def mlp_bytes(layers: Sequence[Mapping[str, Any]], output_kind: str) -> bytes:
+    """The tool's weight file (x125_native_mlp.hpp): hidden layers float32 with ReLU, the output layer as `output_kind`."""
+    if output_kind not in WEIGHT_KINDS:
+        raise ValueError(f"unknown weight kind {output_kind!r}")
+    out = bytearray(MLP_MAGIC)
+    out += np.asarray([MLP_VERSION, len(layers)], "<u4").tobytes()
+    for li, L in enumerate(layers):
+        last = li + 1 == len(layers)
+        kind = output_kind if last else "f32"
+        q = quantize_rows(L["w"], kind)
+        w = np.asarray(L["w"])
+        out += np.asarray([w.shape[1], w.shape[0], _TYPE_CODE[kind], _ACT_CODE[L["act"]]], "<u4").tobytes()
+        dtype = {"f32": "<f4", "f16": "<f2", "i8": "i1"}[kind]
+        out += np.ascontiguousarray(q["payload"], dtype).tobytes()
+        out += np.asarray(L["b"], "<f4").tobytes()
+        if kind == "i8":
+            out += np.asarray(q["scale"], "<f4").tobytes()
+        out += np.asarray(q["err"], "<f4").tobytes()
+    return bytes(out)
+
+
+def parse_mlp_bytes(data: bytes) -> List[Dict[str, Any]]:
+    """The layers of a weight file, as the tool reads them: [{"w": the dequantised float32 (out, in), "type", "act", "b",
+    "scale", "err"}]. ValueError on a bad magic, version, size or trailing bytes."""
+    if data[:8] != MLP_MAGIC:
+        raise ValueError("not an X125MLP1 weight file")
+    version, count = np.frombuffer(data, "<u4", 2, 8)
+    if int(version) != MLP_VERSION:
+        raise ValueError(f"version {version}")
+    at = 16
+    layers: List[Dict[str, Any]] = []
+    codes = {v: k for k, v in _TYPE_CODE.items()}
+    acts = {v: k for k, v in _ACT_CODE.items()}
+    for _ in range(int(count)):
+        n_in, n_out, t, a = (int(v) for v in np.frombuffer(data, "<u4", 4, at))
+        at += 16
+        kind = codes[t]
+        dtype = {"f32": "<f4", "f16": "<f2", "i8": "i1"}[kind]
+        size = np.dtype(dtype).itemsize * n_in * n_out
+        if at + size > len(data):
+            raise ValueError("truncated weights")
+        payload = np.frombuffer(data, dtype, n_in * n_out, at).reshape(n_out, n_in)
+        at += size
+        b = np.frombuffer(data, "<f4", n_out, at)
+        at += 4 * n_out
+        scale = np.ones(n_out, np.float32)
+        if kind == "i8":
+            scale = np.frombuffer(data, "<f4", n_out, at).copy()
+            at += 4 * n_out
+        err = np.frombuffer(data, "<f4", n_out, at)
+        at += 4 * n_out
+        w = payload.astype(np.float32) * (scale[:, None] if kind == "i8" else np.float32(1.0))
+        layers.append({"w": w, "type": kind, "act": acts[a], "b": b.copy(), "scale": scale, "err": err.copy()})
+    if at != len(data):
+        raise ValueError("trailing bytes after the last layer")
+    return layers
+
+
+def logit_threshold(tau: float) -> float:
+    """logit(tau): sigmoid(z) >= tau <=> z >= logit(tau); -inf for tau <= 0, +inf for tau >= 1 (the tool's LogitThreshold)."""
+    t = float(tau)
+    if not t > 0.0:
+        return -math.inf
+    if not t < 1.0:
+        return math.inf
+    return math.log(t) - math.log1p(-t)
+
+
+def native_logits(layers: Sequence[Mapping[str, Any]], x: Any) -> Tuple[np.ndarray, np.ndarray]:
+    """(logits (N,), margins (N,)) of the native rule for one feature row: float32 ReLU hidden layers, the stored output layer,
+    margin_k = err_k x ||h||_1 + slack x (|logit_k| + 1)."""
+    h = np.asarray(x, np.float32).reshape(-1)
+    for L in layers[:-1]:
+        h = np.maximum(np.asarray(L["w"], np.float32) @ h + np.asarray(L["b"], np.float32), 0.0).astype(np.float32)
+    last = layers[-1]
+    z = (np.asarray(last["w"], np.float32) @ h + np.asarray(last["b"], np.float32)).astype(np.float64)
+    m = np.asarray(last["err"], np.float64) * float(np.abs(h).sum()) + SUM_ORDER_SLACK * (np.abs(z) + 1.0)
+    return z, m
+
+
+def lazy_walk(logits: Any, margins: Any, thr: float, left: Sequence[int], right: Sequence[int], group: Sequence[int],
+              groups: int) -> Tuple[np.ndarray, int, int]:
+    """The tool's LazyWalk: (kept (groups,) bool, units evaluated, unsure units). A tested node is kept when logit + margin >=
+    thr; only tested nodes count as evaluated; a kept node within the margin is unsure."""
+    z = np.asarray(logits, np.float64).reshape(-1)
+    m = np.asarray(margins, np.float64).reshape(-1)
+    tested = np.zeros(z.size, bool)
+    tested[0] = True
+    kept = np.zeros(int(groups), bool)
+    visited = unsure = 0
+    for k in range(z.size):
+        if not tested[k]:
+            continue
+        visited += 1
+        ok = z[k] + m[k] >= thr
+        if ok and z[k] - m[k] < thr:
+            unsure += 1
+        if int(left[k]) < 0:
+            if ok:
+                kept[int(group[k])] = True
+        elif ok:
+            tested[int(left[k])] = True
+            tested[int(right[k])] = True
+    return kept, visited, unsure
+
+
+def budget_decisions(misses: Sequence[bool], costs: Sequence[float], per_frame: float, cap: float) -> List[str]:
+    """The tool's fallback budget over one arm's frames: per frame 'hit', 'run' (the network ran; its cost is paid) or
+    'fallback' (a miss with negative credit: the previous ranges are drawn). Credit starts at 0, each frame adds per_frame (capped
+    at cap) before the decision, a miss runs at credit >= 0. per_frame <= 0 means no budget: every miss runs."""
+    if len(misses) != len(costs):
+        raise ValueError("one cost per frame")
+    out: List[str] = []
+    credit = 0.0
+    on = float(per_frame) > 0.0
+    for miss, cost in zip(misses, costs):
+        if on:
+            credit = min(float(cap), credit + float(per_frame))
+        if not miss:
+            out.append("hit")
+        elif on and credit < 0.0:
+            out.append("fallback")
+        else:
+            out.append("run")
+            if on:
+                credit -= float(cost)
+    return out
+
+
+BENCH_COLUMNS: Tuple[str, ...] = ("net", "engine", "threads", "frames", "median_ns", "p90_ns", "mean_ns", "units_mean",
+                                  "unsure_mean", "nodes", "ref_kept_total", "frames_mask_differs", "extra_drop", "extra_keep",
+                                  "output_bytes")
+
+
+def read_bench(lines: Sequence[str]) -> Tuple[Dict[str, str], List[Dict[str, Any]]]:
+    """PREFIX_infer_bench.csv lines -> (header, typed rows). '# key=value' words are the header; the columns must be
+    BENCH_COLUMNS."""
+    header: Dict[str, str] = {}
+    body: List[str] = []
+    for line in lines:
+        if line.startswith("#"):
+            for word in line[1:].split():
+                if "=" in word:
+                    k, v = word.split("=", 1)
+                    header[k] = v
+        elif line.strip():
+            body.append(line.strip())
+    if not body or tuple(body[0].split(",")) != BENCH_COLUMNS:
+        raise ValueError(f"the bench table must start with the columns {','.join(BENCH_COLUMNS)}")
+    rows: List[Dict[str, Any]] = []
+    for line in body[1:]:
+        cols = line.split(",")
+        if len(cols) != len(BENCH_COLUMNS):
+            raise ValueError(f"bench row with {len(cols)} columns: {line}")
+        r: Dict[str, Any] = dict(zip(BENCH_COLUMNS, cols))
+        for k in ("threads", "frames", "nodes", "ref_kept_total", "frames_mask_differs", "extra_drop", "extra_keep",
+                  "output_bytes"):
+            r[k] = int(r[k])
+        for k in ("median_ns", "p90_ns", "mean_ns", "units_mean", "unsure_mean"):
+            r[k] = float(r[k])
+        rows.append(r)
+    return header, rows
+
+
+def pick_engine(rows: Sequence[Mapping[str, Any]], max_extra_drop_share: float,
+                max_extra_keep_share: float) -> Dict[str, Any]:
+    """The engine of one mesh's live run, by measurement: among the engines benched for EVERY net arm, those whose kept groups
+    stay within the limits against the reference (extra_drop / ref_kept_total <= max_extra_drop_share: possible new holes;
+    extra_keep / ref_kept_total <= max_extra_keep_share: extra drawn cells) on every arm; of those the smallest summed median
+    (features + network + walk, cold). Ties go to the reference. {"engine", "threads", "score_ns", "reason", "table"}.
+    The reference (ort_t1) is always eligible, so a pick always exists when it was benched; ValueError otherwise."""
+    nets = sorted({r["net"] for r in rows})
+    by_engine: Dict[str, List[Mapping[str, Any]]] = {}
+    for r in rows:
+        by_engine.setdefault(r["engine"], []).append(r)
+    if REFERENCE_ENGINE not in by_engine:
+        raise ValueError(f"the bench has no {REFERENCE_ENGINE} rows (the reference)")
+    table: List[Dict[str, Any]] = []
+    for engine, rs in by_engine.items():
+        if sorted(r["net"] for r in rs) != nets:
+            table.append({"engine": engine, "eligible": False, "why": "not benched for every net arm"})
+            continue
+        drop = max(r["extra_drop"] / max(1, r["ref_kept_total"]) for r in rs)
+        keep = max(r["extra_keep"] / max(1, r["ref_kept_total"]) for r in rs)
+        why = ""
+        if engine != REFERENCE_ENGINE and drop > float(max_extra_drop_share):
+            why = f"extra drop share {drop:.6f} > {max_extra_drop_share}"
+        elif engine != REFERENCE_ENGINE and keep > float(max_extra_keep_share):
+            why = f"extra keep share {keep:.6f} > {max_extra_keep_share}"
+        table.append({"engine": engine, "threads": int(rs[0]["threads"]), "eligible": not why, "why": why,
+                      "score_ns": float(sum(r["median_ns"] for r in rs)), "extra_drop_share": drop, "extra_keep_share": keep,
+                      "units_mean": float(np.mean([r["units_mean"] for r in rs])),
+                      "nodes": int(rs[0]["nodes"])})
+    ok = [t for t in table if t["eligible"]]
+    best = min(ok, key=lambda t: (t["score_ns"], t["engine"] != REFERENCE_ENGINE, t["engine"]))
+    ref = next(t for t in table if t["engine"] == REFERENCE_ENGINE)
+    reason = (f"{best['engine']}: {best['score_ns'] / 1000.0:.1f} us summed median over {len(nets)} net arm(s), "
+              f"reference {REFERENCE_ENGINE} {ref['score_ns'] / 1000.0:.1f} us")
+    return {"engine": best["engine"], "threads": best["threads"], "score_ns": best["score_ns"], "reason": reason,
+            "table": sorted(table, key=lambda t: t["engine"])}
+
+
+def engine_flags(engine: str, weight_paths: Mapping[str, Mapping[str, Any]]) -> List[str]:
+    """The live run's flags for a picked engine: ort_t<T> -> --engine ort --ort-threads T; native_<kind> -> --engine native
+    and one --net-weights NAME=PATH per net arm (weight_paths: arm name -> kind -> path)."""
+    if engine.startswith("ort_t"):
+        t = int(engine[len("ort_t"):])
+        if t < 1:
+            raise ValueError(f"bad engine {engine!r}")
+        return ["--engine", "ort", "--ort-threads", str(t)]
+    if engine.startswith("native_"):
+        kind = engine[len("native_"):]
+        if kind not in WEIGHT_KINDS:
+            raise ValueError(f"bad engine {engine!r}")
+        out = ["--engine", "native"]
+        for arm in sorted(weight_paths):
+            out += ["--net-weights", f"{arm}={weight_paths[arm][kind]}"]
+        return out
+    raise ValueError(f"bad engine {engine!r}")
+
+
+def path_shares(rows: Sequence[Mapping[str, Any]]) -> Dict[str, float]:
+    """Over a net arm's frame rows: the share of frames that hit, that missed and ran the network, and that fell back (a miss
+    with no budget left), plus the fallback share of the misses. Shares of an empty set are nan."""
+    n = len(rows)
+    if n == 0:
+        return {"hit": float("nan"), "run": float("nan"), "fallback": float("nan"), "fallback_of_misses": float("nan")}
+    hits = sum(1 for r in rows if int(r["hit"]) == 1)
+    falls = sum(1 for r in rows if int(r["fallback"]) == 1)
+    runs = n - hits - falls
+    misses = runs + falls
+    return {"hit": hits / n, "run": runs / n, "fallback": falls / n,
+            "fallback_of_misses": (falls / misses) if misses else float("nan")}
+
+
+def phase_summary(rows: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
+    """Over a net arm's frame rows: the mean of each miss phase over the misses that ran the network, each phase's share of
+    their total, the mean lookup and draw submit over every frame, the mean output units evaluated, and the per-frame means
+    of the cache work and of the network alone (infer + walk, what the engine pick changes)."""
+    runs = [r for r in rows if int(r["hit"]) == 0 and int(r["fallback"]) == 0]
+    out: Dict[str, Any] = {"misses_ran": len(runs), "frames": len(rows)}
+    total = 0.0
+    for k in MISS_PHASES:
+        v = float(np.mean([float(r[k]) for r in runs])) if runs else float("nan")
+        out[f"miss_mean_{k}"] = v
+        total += v if runs else 0.0
+    for k in MISS_PHASES:
+        out[f"miss_share_{k}"] = (out[f"miss_mean_{k}"] / total) if runs and total > 0.0 else float("nan")
+    out["miss_mean_total_ns"] = total if runs else float("nan")
+    out["units_evaluated_mean"] = float(np.mean([float(r["units_evaluated"]) for r in runs])) if runs else float("nan")
+    out["lookup_mean_ns"] = float(np.mean([float(r["lookup_ns"]) for r in rows])) if rows else float("nan")
+    out["draw_submit_mean_ns"] = float(np.mean([float(r["draw_submit_ns"]) for r in rows])) if rows else float("nan")
+    out["cpu_per_frame_ns"] = float(np.mean([float(r["cpu_ns"]) for r in rows])) if rows else float("nan")
+    out["network_per_frame_ns"] = (float(np.mean([float(r["infer_ns"]) + float(r["walk_mask_ns"]) for r in rows]))
+                                   if rows else float("nan"))
+    return out
+
+
+def counted_ratio(cpu_ns: Sequence[float], live_gpu_ns: Sequence[float], full_gpu_ns: Sequence[float]) -> Dict[str, float]:
+    """The counted ratio of one arm over the same frames: (cache work + inference + live draw) / full draw, and its parts
+    (cpu / full, of which the network's share, and live GPU / full). Inputs are per-frame values; ValueError on unequal lengths
+    or a non-positive full draw."""
+    c = np.asarray(cpu_ns, np.float64)
+    g = np.asarray(live_gpu_ns, np.float64)
+    f = np.asarray(full_gpu_ns, np.float64)
+    if not (c.shape == g.shape == f.shape) or c.size == 0:
+        raise ValueError("cpu, live GPU and full GPU need one value per frame")
+    full = float(f.sum())
+    if not full > 0.0:
+        raise ValueError("the full draw time must be positive")
+    return {"counted_ratio": float((c.sum() + g.sum()) / full), "cpu_over_full": float(c.sum() / full),
+            "live_gpu_over_full": float(g.sum() / full)}

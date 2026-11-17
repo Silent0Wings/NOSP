@@ -230,7 +230,8 @@ class TestFlowText(unittest.TestCase):
 
     def test_stage_order(self):
         names = re.findall(r"Stage\(\"(\w+)\"", self.FLOW)
-        self.assertEqual(names, ["source", "early", "tool", "estimate", "tree", "paths", "live", "score", "summary"])
+        self.assertEqual(names, ["source", "early", "tool", "estimate", "tree", "weights", "paths", "infer", "live", "score",
+                                 "summary"])
 
     def test_early_stop_reads_idea_121(self):
         self.assertIn("idea121_verdict", self.FLOW)

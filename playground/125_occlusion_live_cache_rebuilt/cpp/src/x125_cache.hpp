@@ -44,8 +44,18 @@ public:
           counts_(slots * groups, 0),
           offsets_(slots * groups, nullptr) {}
 
-    /// The first used slot whose ball holds the point (touched, so it is the most recent), or -1 for a miss.
-    [[nodiscard]] int Find(double x, double y, double z) noexcept {
+    /// A used slot whose ball holds the point (touched, so it is the most recent), or -1 for a miss. \p hint (the slot the arm
+    /// drew last, or -1) is tested FIRST (rework 2026-11-16): a camera that moves smoothly is nearly always still inside the ball
+    /// it was in, so the typical hit costs one ball test instead of a scan of every slot. Without a hit there, the first used
+    /// slot whose ball holds the point wins, as before.
+    [[nodiscard]] int Find(double x, double y, double z, int hint = -1) noexcept {
+        if (hint >= 0 && static_cast<std::size_t>(hint) < slots_) {
+            const auto h = static_cast<std::size_t>(hint);
+            if (used_[h] != 0 && BallHolds(cx_[h], cy_[h], cz_[h], radius_[h], x, y, z)) {
+                lastUse_[h] = ++tick_;
+                return hint;
+            }
+        }
         for (std::size_t s = 0; s < slots_; ++s) {
             if (used_[s] != 0 && BallHolds(cx_[s], cy_[s], cz_[s], radius_[s], x, y, z)) {
                 lastUse_[s] = ++tick_;

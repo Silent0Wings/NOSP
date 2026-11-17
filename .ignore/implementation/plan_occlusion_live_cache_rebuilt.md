@@ -68,7 +68,9 @@ Stages (`scripts/run_flow.py`, a Pipeline):
 | tool | the tool at its pin, then `--self-check` | not built or not pinned |
 | estimate | full mode: idea 99's live stage time, scaled (section 2) | over 6 h ("estimated N h") |
 | tree | idea 100's tree (node_core.build_tree over idea 79's group centroids), removable flags, constant mask | no |
+| weights | (2026-11-16) per mesh and seed: the pinned ONNX as the tool's native weight files (f32 hidden; f32 / f16 / int8 output layer) | the graph is not ReLU layers + one sigmoid layer, or its width is not the tree's node count |
 | paths | idea 99's camera paths at each step (`split_camera_paths`, the only random draws) | no |
+| infer | (2026-11-16) per mesh: `--bench-infer` on held-out bench paths; ort at 1 / 4 / 8 threads and native f32 / f16 / int8, timed cold, checked against ort at 1 thread; the engine picked and logged | no (ort at 1 thread is always eligible) |
 | live | the tool per speed and mesh; header, frame rows and guards checked | renderer not RTX 3080, power, a guard fails at the gate speed |
 | score | per speed and tier: pooled A/A, pooled worst-seed medians with joint CIs | a control fails, a tier has under 3 meshes |
 | summary | GateSpec over the tiers at the gate speed; unearned note; gate_summary.md | no |
@@ -77,6 +79,70 @@ Exit codes follow `playground/PLAYGROUND_RULES.md`: 0 PASS, 4 FAIL, 3 INCOMPLETE
 
 GPU memory: one mesh (9 floats and 3 indices per triangle, 48 bytes per triangle) plus the host range tables (per net arm,
 slots x groups x 12 bytes). The header reports both; the flow checks the mesh against the 6 GB limit.
+
+## 3b. Inference rework (2026-11-16, owner request)
+
+Owner verdict: "the ideas look very good, the implementation is bad: no optimisation, no speed-up, no fallback behaviours". The
+audit (`inference_audit_2026-11-16.md`) put miss inference at 55-100 % of the time budget. The rework changes only how the miss is
+computed and reported. The gate, its arms, seeds, thresholds and the A/A control are unchanged.
+
+What changed (tool `cpp/src/nosp_x125_live_rebuilt.cpp`, new `cpp/src/x125_native_mlp.hpp`, flow, core, config):
+
+1. **Per-phase timing, per frame.** Columns lookup_ns, features_ns, infer_ns, walk_mask_ns, ranges_ns (the index work: FillRanges
+   written straight into the slot), upload_ns (the slot record), cpu_ns (their sum, as before), draw_submit_ns (the CPU time of
+   issuing the draw; reported, NOT in cpu_ns), gpu_ns. Also hit / fallback flags, units_evaluated and unsure_units.
+2. **Inference cut.**
+   - onnxruntime: explicit intra-op threads (`--ort-threads`), inter-op 1, sequential, ORT_ENABLE_ALL, fixed (1, 5) -> (1, N)
+     bound tensors, a warm session.
+   - Native engine (`--engine native`): float32 AVX2/FMA hidden layers (5 -> 256 -> 256 -> 256, about 132 k multiply-adds) and a LAZY
+     output layer. Only the rows of the nodes the walk tests are read (idea 136's walks test 42-100 % of the nodes, median about
+     88 %). The row is float32, float16 (F16C) or int8 (per-row step).
+   - Conservative margin. The weights stage stores each row's largest weight error e_k. With exact float32 hidden values h,
+     |logit error| <= e_k ||h||_1, so a node is kept when logit + margin >= logit(tau). The native walk therefore never drops
+     a node the float32 network keeps; unsure nodes cost extra drawn cells, never holes.
+   - The engine is picked by measurement in the infer stage. Held-out bench paths (seed 20261325, 2 x 120 frames, never the
+     timed paths) are run with the caches flushed (64 MB) before every call, because a live miss finds the weights cold. The pick
+     is the fastest engine whose extra dropped cells are at most 0.05 % and extra kept cells at most 2 % of the reference's kept
+     cells (ort at 1 thread). The table and the pick are logged per mesh.
+3. **Idea 99's lesson kept.** There is no per-triangle mask and no index rebuild. A miss writes host count / offset arrays over
+   the fixed per-group index ranges of the one shared mesh, drawn by glMultiDrawElements. The glFinish that closed idea 99's miss
+   is removed: nothing on the GPU is written, so nothing needs a wait. The tests check that the miss path and the timed loop
+   hold no upload, index rebuild, wait or allocation.
+4. **Fallback with its share reported.** Each frame adds 0.25 x the full mesh's GPU draw time of credit (measured before the loop,
+   9 queries, median), capped at 32 frames. A miss runs the network only when the credit is not negative, then pays its measured
+   cost (debt allowed). Otherwise it is a FALLBACK: the arm draws its previous ranges (the previous mask; the full mesh before the
+   first miss) and tries again next frame. Fallbacks are counted per arm (header `fallbacks_<arm>`, column `fallback`). The summary
+   reports the hit / ran / fallback shares and the fallback share of the misses.
+5. **Lookup.** The arm's last slot is tested first (`Find(..., hint)`), so the usual hit costs one ball test instead of a scan of
+   512 slots.
+6. **Counted ratio beside the gate.** For each mesh and arm, the summary reports (cache work + inference + live draw) / full draw,
+   with its CPU and GPU parts and the network time per frame (infer + walk).
+
+Expected effect on the counted ratio (estimate, not measured):
+
+- Idea 136's networks have 2.7 k-13.8 k output units x 256 inputs. The output layer is 3-14 MB in float32, which is the
+  whole cost of a cold miss.
+- Python onnxruntime took 61-306 us per call, with the weights hot.
+- Native float16 lazy halves the bytes and skips the untested rows, about 10-15 % more. Expected cold miss cost: about 25-50 us
+  (T100k), 60-110 us (T250k), 120-250 us (T500k). Int8 quarters the bytes, if its margin keeps fewer than 2 % extra cells.
+- At about 6 % misses this is about 1.5-3 / 4-7 / 7-15 us per frame against full draws of 21 / 50 / 93 us. The CPU share
+  falls from 0.5-1.0 of the full draw (the audit's 55-100 %) to about 0.08-0.16.
+- The lookup hint takes 0.5-1 us per frame (512-slot scans) down to about 20 ns. That alone is 2-5 % of the T100k full draw.
+- The budget caps the average network spend at 0.25 of the full draw per frame; the fallback share says what it cost.
+- Whether the gate passes still depends on idea 121's multi-draw GPU gain (the early stage) and on the multi-draw's per-range
+  submit cost, now reported as draw_submit_ns.
+
+Proposals for the owner (the gate is NOT changed here; [ambigious] [need revision]):
+
+- **P1, count the submit.** Count draw_submit_ns in the gated cost. glMultiDrawElements with hundreds of ranges costs CPU that
+  the full arm's single draw does not pay; today the gate leaves it out for every arm.
+- **P2, check holes on fallback frames.** A fallback frame draws a mask outside its ball. Holes are reported only and not
+  measured, so the owner may want a hole check on fallback frames, or the fallback set to the full mesh (no holes, slower)
+  instead of the previous mask.
+- **P3, the budget value.** 0.25 x full draw per frame, capped at 32 frames, is a design value, not tuned. A larger share means
+  fewer fallbacks and more CPU.
+- **P4, the time estimate.** The cost estimate does not include the infer stage, about 30 s per mesh (240 frames x up to 6
+  engines x 3 seeds, with a 64 MB flush each).
 
 ## 4. Work split and files
 
@@ -87,7 +153,8 @@ Folder `playground/125_occlusion_live_cache_rebuilt/`:
 - `scripts/run_flow.py` (Pipeline), `scripts/live_rebuilt_core.py` (pure functions)
 - `tests/test_live_rebuilt.py` (pure tests and text checks; no GPU, no built tool)
 - `cpp/CMakeLists.txt`, `cpp/build_tool.bat` (target `build-variants/x125`)
-- `cpp/src/nosp_x125_live_rebuilt.cpp` (tool), `cpp/src/x125_layout.hpp`, `cpp/src/x125_cache.hpp`, `cpp/src/x125_camera_net.hpp`
+- `cpp/src/nosp_x125_live_rebuilt.cpp` (tool), `cpp/src/x125_layout.hpp`, `cpp/src/x125_cache.hpp`, `cpp/src/x125_camera_net.hpp`, `cpp/src/x125_native_mlp.hpp` (2026-11-16: the native network)
+- `tests/test_rework_inference.py` (2026-11-16: the rework's pure tests and text checks)
 
 Reused, never edited: idea 96's flow and its tiers and pooled core (imported by path); idea 100's `node_core.py` (imported by
 path); idea 121's `x121_gl.hpp` and `x121_gl.cpp` (compiled by path into this tool); idea 79's topology, groups, removal and
@@ -114,3 +181,5 @@ the owner confirms the gate (section 2).
 
 - 2026-11-14: coded by a haiku worker from ideas 99 and 121; nothing built or run.
 - 2026-11-16 (owner goal, owner_decisions items 56-57): now reads idea 136's networks (idea 100's networks with the usable-network rule; T100k_1 seed 1337 is train seed 1340); gate unchanged.
+- 2026-11-16 (owner request, inference rework): per-phase timing per frame; explicit onnxruntime threads (1 / 4 / 8 measured in the new infer stage, pick logged) with ENABLE_ALL; a native AVX2 network with a lazy f32 / f16 / int8 output layer and a conservative margin; no GPU wait on a miss; last-slot-first lookup; a per-frame budget with a previous-mask fallback and its share reported; the counted ratio reported beside the gate (section 3b). Gate unchanged. Not built, not run; tool_sha256 and this idea's script pins emptied for the main session.
+- 2026-11-16 (owner request, inference rework, self-check fix): the built tool's --self-check failed "LazyWalk with a float32 output layer is idea 100's walk". Cause: NativeMlp::LoadFromBytes was not transactional, and the self-check ran its negative loads (wrong width, truncated) on the network under test, leaving only its hidden layer, so Logit() read the hidden layer as the output layer. Fix: the load parses into a local list and commits only on success; the negative loads use their own object. The walk rule itself was correct.

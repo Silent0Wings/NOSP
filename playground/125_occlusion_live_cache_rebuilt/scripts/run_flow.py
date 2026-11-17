@@ -18,8 +18,14 @@ idea 56's bootstrap draws (K), idea 73's CI constants (BAR), and idea 95's size 
     estimate    full mode only: idea 99's measured live stage, scaled to this idea's timed units and speeds; over 6 h is INCOMPLETE
     tree        per mesh: idea 100's tree over idea 79's group centroids (node_core.build_tree), its removable flags, and the
                 constant mask (cells seen on at least half of idea 100's training poses, non-removable cells on)
+    weights     per mesh and seed: the pinned ONNX network as the tool's native weight files (float32 hidden layers; the
+                output layer in float32, float16 and int8 with the per-row weight error of the conservative margin)
     paths       per mesh and speed: idea 99's random camera paths (split_camera_paths) at each step of the config
-    live        per speed and mesh: the tool with --path; header, guards and frame rows checked
+    infer       per mesh: the tool's --bench-infer on held-out bench paths (their own seed): onnxruntime at 1, 4 and 8
+                threads and the native engines, timed cold and checked against onnxruntime at 1 thread; the engine of the
+                live run is picked by measurement and logged (rework 2026-11-16, owner request)
+    live        per speed and mesh: the tool with --path, the picked engine and the fallback budget; header, guards and frame
+                rows checked
     score       per tier and speed: the pooled A/A control, the pooled worst-seed medians with joint CIs (the gate at the gate speed)
     summary     the gate (GateSpec, one row per tier) and gate_summary.md
 
@@ -192,9 +198,12 @@ def write_tree(path: Path, tree: Any) -> Path:
     return path
 
 
+INT_FRAME_COLUMNS = ("frame", "path", "hit", "fallback", "kept_ranges", "kept_triangles", "units_evaluated", "unsure_units")
+
+
 def read_frames(path: Path) -> Tuple[Dict[str, str], List[Dict[str, Any]]]:
     """PREFIX_frames.csv: (header, rows). '# key=value' lines are the header (idea 87's split_header); the columns must be
-    FRAME_COLUMNS. Each row is typed."""
+    FRAME_COLUMNS (per-phase times since the rework of 2026-11-16). Each row is typed."""
     with open(path, newline="", encoding="utf-8") as f:
         header, body = G.split_header(f.read().splitlines())
     reader = csv.DictReader(body)
@@ -204,12 +213,8 @@ def read_frames(path: Path) -> Tuple[Dict[str, str], List[Dict[str, Any]]]:
     for r in reader:
         where = f"{path} frame {r.get('frame')!r} path {r.get('path')!r} arm {r.get('arm')!r}"
         try:
-            rows.append({"frame": int(r["frame"]), "path": int(r["path"]), "arm": r["arm"], "hit": int(r["hit"]),
-                         "kept_ranges": int(r["kept_ranges"]), "kept_triangles": int(r["kept_triangles"]),
-                         "features_ns": float(r["features_ns"]), "infer_ns": float(r["infer_ns"]),
-                         "walk_mask_ns": float(r["walk_mask_ns"]), "upload_ns": float(r["upload_ns"]),
-                         "lookup_ns": float(r["lookup_ns"]), "cpu_ns": float(r["cpu_ns"]),
-                         "gpu_ns_median": float(r["gpu_ns_median"]), "gpu_ns_min": float(r["gpu_ns_min"])})
+            rows.append({k: (r[k] if k == "arm" else int(r[k]) if k in INT_FRAME_COLUMNS else float(r[k]))
+                         for k in FRAME_COLUMNS})
         except (TypeError, ValueError) as exc:
             raise fc.StepFailed(f"{where}: a field is not a number") from exc
     return header, rows
@@ -226,12 +231,16 @@ def check_frames(rows: List[Dict[str, Any]], paths: int, frames: int, arms: List
             raise fc.StepFailed(f"repeated frame row {key}")
         if key not in want:
             raise fc.StepFailed(f"a frame row {key} that was not asked for")
-        if int(r["hit"]) not in (0, 1):
-            raise fc.StepFailed(f"frame row {key}: hit {r['hit']} is not 0 or 1")
+        if int(r["hit"]) not in (0, 1) or int(r["fallback"]) not in (0, 1) or (r["hit"] and r["fallback"]):
+            raise fc.StepFailed(f"frame row {key}: hit {r['hit']} and fallback {r['fallback']} are not one 0/1 outcome")
         if not (np.isfinite(r["cpu_ns"]) and np.isfinite(r["gpu_ns_median"]) and r["gpu_ns_median"] > 0.0):
             raise fc.StepFailed(f"frame row {key}: a time is not finite (gpu must be positive)")
-        if not r["arm"].startswith("net_") and (r["hit"] != 0 or r["cpu_ns"] != 0.0):
+        if abs(sum(float(r[k]) for k in Q.CPU_PHASES) - float(r["cpu_ns"])) > 0.5:
+            raise fc.StepFailed(f"frame row {key}: cpu_ns is not the sum of its phases")
+        if not r["arm"].startswith("net_") and (r["hit"] != 0 or r["fallback"] != 0 or r["cpu_ns"] != 0.0):
             raise fc.StepFailed(f"frame row {key}: an arm without a cache did cache work")
+        if (r["hit"] or r["fallback"]) and any(float(r[k]) != 0.0 for k in Q.MISS_PHASES):
+            raise fc.StepFailed(f"frame row {key}: a hit or a fallback ran miss phases")
         seen.add(key)
     missing = sorted(want - seen)
     if missing:
@@ -383,6 +392,50 @@ def tree_stage() -> Stage:
     return Stage("tree", guarded(fn), "per mesh: idea 100's tree, the removable flags and the constant mask (training share >= 0.5)")
 
 
+def load_onnx_layers(onnx_path: Path) -> List[Dict[str, Any]]:
+    """The float32 layers of an exported network (the onnx package of the training venv reads the graph; the chain rule is
+    Q.mlp_layers_from_graph)."""
+    import onnx  # type: ignore  # the training venv's onnx; only this stage needs it
+    from onnx import numpy_helper  # type: ignore
+
+    model = onnx.load(str(onnx_path))
+    inits = {i.name: numpy_helper.to_array(i) for i in model.graph.initializer}
+    nodes = [{"op": n.op_type, "inputs": list(n.input), "outputs": list(n.output),
+              "attrs": {a.name: onnx.helper.get_attribute_value(a) for a in n.attribute}} for n in model.graph.node]
+    return Q.mlp_layers_from_graph(nodes, inits)
+
+
+def weights_stage() -> Stage:
+    """Per mesh and seed: the pinned ONNX network (idea 136's, checked in the source stage) written as the tool's native weight
+    files, one per kind of output layer (float32, float16, int8). The weights are read from the graph, not re-trained; the
+    output width must be the mesh's tree node count. Rework 2026-11-16 (owner request)."""
+    def fn(ctx: Context):
+        kinds = list(CFG["engine_pick"]["weight_kinds"])
+        out: Dict[str, Any] = {}
+        for m in ctx.out["order"]:
+            nodes = int(ctx.out["trees"][m]["nodes"])
+            out[m] = {}
+            for s in ctx.p["seeds"]:
+                layers = load_onnx_layers(fc.REPO / ctx.out["idea100"][m]["nets"][str(s)]["onnx"])
+                if layers[0]["w"].shape[1] != 5 or layers[-1]["w"].shape[0] != nodes:
+                    raise fc.StepFailed(f"{m} seed {s}: the network maps {layers[0]['w'].shape[1]} features to "
+                                        f"{layers[-1]['w'].shape[0]} units; the tool needs 5 to {nodes}")
+                folder = ctx.stage_dir / m / f"seed{int(s)}"
+                folder.mkdir(parents=True, exist_ok=True)
+                rec: Dict[str, Any] = {}
+                for kind in kinds:
+                    path = folder / f"weights_{kind}.bin"
+                    data = Q.mlp_bytes(layers, kind)
+                    path.write_bytes(data)
+                    err = Q.quantize_rows(layers[-1]["w"], kind)["err"]
+                    rec[kind] = {"path": _rel(ctx, path), "bytes": len(data), "output_err_max": float(err.max())}
+                out[m][str(s)] = rec
+            print(f"  {m}: weight files for {len(ctx.p['seeds'])} seed(s) x {kinds} (output layer {nodes} units)")
+        return {"weights": out}
+    return Stage("weights", guarded(fn), "per mesh and seed: the pinned network as the tool's native weight files (f32, f16, i8 "
+                                         "output layer)")
+
+
 def paths_stage() -> Stage:
     """Per mesh and speed: idea 99's camera paths from idea 96's rig centre and far shell distances and idea 95's cap lowest y, with
     the direction step of the config (the gate speed is index 0, 0.03 rad per frame). Written as the tool's --path."""
@@ -404,12 +457,58 @@ def paths_stage() -> Stage:
     return Stage("paths", guarded(fn), "per mesh and speed, the camera paths inside the far shells and the cap (seed from the config)")
 
 
+def infer_stage() -> Stage:
+    """Per mesh: the tool's --bench-infer over held-out bench camera paths (seed engine_pick.bench_path_seed, the gate step; never
+    the timed paths): onnxruntime at each bench thread count and the native engines, each call timed cold (caches flushed) on
+    features + network + walk, and its kept groups compared with onnxruntime at 1 thread. The live run's engine is the fastest
+    within the extra-drop and extra-keep limits (Q.pick_engine); the pick and the whole table are logged."""
+    def fn(ctx: Context):
+        ep = CFG["engine_pick"]
+        seeds = [int(s) for s in ctx.p["seeds"]]
+        step = float(CFG["direction_steps_rad"][Q.GATE_SPEED_INDEX])
+        out: Dict[str, Any] = {}
+        for m in ctx.out["order"]:
+            info, prep, tree_rec = ctx.out["meshes"][m], ctx.out["prep"][m], ctx.out["trees"][m]
+            folder = ctx.stage_dir / m
+            folder.mkdir(parents=True, exist_ok=True)
+            rows = Q.split_camera_paths(info["rig_centre"], info["distances"], prep["cap_min_y"], int(ep["bench_path_seed"]),
+                                        step, paths=int(ep["bench_paths"]), frames=int(ep["bench_frames_per_path"]))
+            bench_paths = write_paths(folder / "bench_paths.csv", rows)
+            nets = ctx.out["idea100"][m]["nets"]
+            args = [str(TOOL), "--bench-infer", "--tree", str(ctx.root / tree_rec["tree"]), "--path", str(bench_paths),
+                    "--target", ",".join(_num(v) for v in info["rig_centre"]), "--unit-radius", _num(prep["unit_radius"]),
+                    "--out", str(folder / "run"), "--bench-threads", ",".join(str(int(t)) for t in ep["bench_threads"]),
+                    "--bench-frames", str(int(rows.shape[0])), "--bench-flush-mb", str(int(ep["bench_flush_mb"]))]
+            for s in seeds:
+                args += ["--net-arm", f"{Q.net_arm(s)}={fc.REPO / nets[str(s)]['onnx']}:{float(nets[str(s)]['tau'])!r}"]
+                for kind in ep["weight_kinds"]:
+                    args += ["--net-weights", f"{Q.net_arm(s)}={ctx.root / ctx.out['weights'][m][str(s)][kind]['path']}"]
+            fc.run(args, log=folder / "bench.log")
+            bench_path = folder / "run_infer_bench.csv"
+            if not bench_path.is_file():
+                raise fc.StepFailed(f"{m}: the tool wrote no {bench_path.name}")
+            header, bench = Q.read_bench(bench_path.read_text(encoding="utf-8").splitlines())
+            pick = Q.pick_engine(bench, float(ep["max_extra_drop_share"]), float(ep["max_extra_keep_share"]))
+            out[m] = {"bench": _rel(ctx, bench_path), "header": header, "pick": pick}
+            line = ", ".join(f"{t['engine']} {t['score_ns'] / 1000.0:.1f} us" + ("" if t["eligible"] else f" (out: {t['why']})")
+                             for t in pick["table"] if "score_ns" in t)
+            print(f"  {m}: measured {line}; PICK {pick['reason']}")
+        return {"engine_picks": out}
+    return Stage("infer", guarded(fn), "per mesh: the inference engines timed cold on held-out bench paths (ort 1 / 4 / 8 threads, "
+                                       "native f32 / f16 / i8) and checked against ort at 1 thread; the live engine picked and logged")
+
+
 def live_args(root: Path, info: Dict[str, Any], prep: Dict[str, Any], nets: Dict[str, Any], tree_rec: Dict[str, Any],
-              paths_csv: Path, prefix: Path, repeats: int, seeds: List[int], constant_path: Path) -> List[str]:
+              paths_csv: Path, prefix: Path, repeats: int, seeds: List[int], constant_path: Path,
+              engine: str = Q.REFERENCE_ENGINE, weights: Any = None) -> List[str]:
     """The tool's arguments for one mesh and speed: the geometry of idea 96's recipe, idea 95's radii, idea 100's tree and networks
-    (tree and removable files under the run folder `root`), the constant mask, the camera paths and the timing. Plan section 3."""
+    (tree and removable files under the run folder `root`), the constant mask, the camera paths and the timing, the engine the
+    infer stage picked (weights: seed -> kind -> {"path"} of the weights stage) and the fallback budget. Plan section 3."""
     net_tokens = Q.arm_tokens(seeds, {int(s): fc.REPO / nets[str(s)]["onnx"] for s in seeds},
                               {int(s): nets[str(s)]["tau"] for s in seeds}, constant_path)
+    weight_paths = {Q.net_arm(s): {k: str(root / v["path"]) for k, v in (weights or {}).get(str(s), {}).items()} for s in seeds}
+    engine_tokens = Q.engine_flags(engine, weight_paths)
+    budget = CFG["miss_budget"]
     return [str(TOOL), *[str(a) for a in info["mesh_args"]],
             "--max-group", str(int(CFG95["max_group"])),
             "--target", ",".join(_num(v) for v in info["rig_centre"]),
@@ -420,7 +519,8 @@ def live_args(root: Path, info: Dict[str, Any], prep: Dict[str, Any], nets: Dict
             "--path", str(paths_csv), "--out", str(prefix),
             "--width", str(int(CFG95["width"])), "--height", str(int(CFG95["height"])), "--fovy", _num(info["fovy"]),
             "--warmup", str(int(CFG["warmup"])), "--repeats", str(int(repeats)), "--draws", str(int(CFG["draws"])),
-            "--order-seed", str(int(CFG["order_seed"])), *net_tokens]
+            "--order-seed", str(int(CFG["order_seed"])), *net_tokens, *engine_tokens,
+            "--miss-budget-share", _num(budget["share_of_full_draw"]), "--miss-budget-cap-frames", str(int(budget["cap_frames"]))]
 
 
 def live_stage() -> Stage:
@@ -441,8 +541,9 @@ def live_stage() -> Stage:
                 tree_rec = ctx.out["trees"][mesh]
                 constant_path = ctx.root / tree_rec["constant"]
                 paths_csv = ctx.root / ctx.out["camera_paths"][str(idx)][mesh]["paths"]
+                pick = ctx.out["engine_picks"][mesh]["pick"]
                 args = live_args(ctx.root, info, prep, ctx.out["idea100"][mesh]["nets"], tree_rec, paths_csv, prefix,
-                                 int(ctx.p["repeats"]), seeds, constant_path)
+                                 int(ctx.p["repeats"]), seeds, constant_path, pick["engine"], ctx.out["weights"][mesh])
                 proc = fc.run(args, log=folder / "tool.log", ok_codes=(0, 3))
                 if proc.returncode == 3:
                     raise Incomplete(f"{mesh}: the tool reports no AC power; plug in and re-run")
@@ -465,6 +566,18 @@ def live_stage() -> Stage:
                             problems.append(f"{key} {header[key]!r}, expected {want}")
                     except (KeyError, ValueError):
                         problems.append(f"{key} is missing or not a number in the header")
+                want_engine = "ort" if pick["engine"].startswith("ort_") else "native"
+                if header.get("engine") != want_engine:
+                    problems.append(f"engine {header.get('engine')!r}, the infer stage picked {pick['engine']}")
+                if want_engine == "ort" and header.get("ort_threads") != str(int(pick["threads"])):
+                    problems.append(f"ort_threads {header.get('ort_threads')!r}, picked {pick['threads']}")
+                if want_engine == "native" and header.get("output_type") != pick["engine"][len("native_"):]:
+                    problems.append(f"output_type {header.get('output_type')!r}, picked {pick['engine']}")
+                try:
+                    if float(header["miss_budget_share"]) != float(CFG["miss_budget"]["share_of_full_draw"]):
+                        problems.append(f"miss_budget_share {header['miss_budget_share']!r}")
+                except (KeyError, ValueError):
+                    problems.append("miss_budget_share is missing or not a number in the header")
                 if problems:
                     raise fc.StepFailed(f"{mesh}: frames.csv header: " + "; ".join(problems))
                 check_frames(rows, int(CFG["paths"]), int(CFG["frames"]), arms)
@@ -480,8 +593,9 @@ def live_stage() -> Stage:
                                        "guards": guards}
                 if guards and idx == Q.GATE_SPEED_INDEX:
                     raise Incomplete(f"BLOCKED: {mesh}: " + "; ".join(f"{k}: {v}" for k, v in guards.items()))
-                print(f"  speed {idx} {mesh}: {len(rows)} frame rows, misses per net arm "
-                      + ", ".join(f"{Q.net_arm(s)} {_count(header, f'misses_{Q.net_arm(s)}')}" for s in seeds))
+                print(f"  speed {idx} {mesh}: {len(rows)} frame rows, engine {pick['engine']}, misses (network ran) / fallbacks "
+                      "per net arm " + ", ".join(f"{Q.net_arm(s)} {_count(header, f'misses_{Q.net_arm(s)}')} / "
+                                                 f"{_count(header, f'fallbacks_{Q.net_arm(s)}')}" for s in seeds))
         return {"live": out}
     return Stage("live", guarded(fn), "per speed and mesh, the tool with --path: the net arms behind the ball cache and the fixed "
                                       "arms; header, guards and frame rows checked")
@@ -523,11 +637,23 @@ def score_stage() -> Stage:
                 both[m] = Q.composite(gpu[m], cpu[m], arms)
                 net_rows = [r for r in rows if r["arm"] in nets]
                 miss_rows = [r for r in net_rows if r["hit"] == 0]
+                full_rows = sorted((r for r in rows if r["arm"] == "full"), key=lambda r: (r["path"], r["frame"]))
+                per_arm: Dict[str, Any] = {}
+                for a in nets:
+                    a_rows = sorted((r for r in rows if r["arm"] == a), key=lambda r: (r["path"], r["frame"]))
+                    per_arm[a] = {"shares": Q.path_shares(a_rows), "phases": Q.phase_summary(a_rows),
+                                  "counted": Q.counted_ratio([r["cpu_ns"] for r in a_rows], [r["gpu_ns_median"] for r in a_rows],
+                                                             [r["gpu_ns_median"] for r in full_rows])}
                 per_mesh[m] = {
                     "tier": ctx.out["meshes"][m]["tier"], "triangles": ctx.out["meshes"][m]["triangles"],
+                    "engine": ctx.out["engine_picks"][m]["pick"]["engine"],
                     "hit_rate": float(np.mean([r["hit"] for r in net_rows])),
-                    "miss_phase_ns_mean": {k: (float(np.mean([r[k] for r in miss_rows])) if miss_rows else float("nan"))
-                                           for k in ("features_ns", "infer_ns", "walk_mask_ns", "upload_ns")},
+                    "shares": Q.path_shares(net_rows),
+                    "phases": Q.phase_summary(net_rows),
+                    "per_arm": per_arm,
+                    "miss_phase_ns_mean": {k: (float(np.mean([r[k] for r in miss_rows if not r["fallback"]]))
+                                               if any(not r["fallback"] for r in miss_rows) else float("nan"))
+                                           for k in Q.MISS_PHASES},
                     "lookup_ns_mean": float(np.mean([r["lookup_ns"] for r in net_rows])),
                     "kept_ranges_mean": {a: float(np.mean([r["kept_ranges"] for r in rows if r["arm"] == a])) for a in arms},
                     "full_gpu_ns_mean": float(np.mean(gpu[m]["full"]))}
@@ -559,6 +685,9 @@ def score_stage() -> Stage:
                     ctx.metrics[f"aa_pooled_ratio_{unit}"] = round(float(control["median"]), 9)
                     ctx.metrics[f"aa_pooled_half_width_{unit}"] = round(float(control["half_width"]), 9)
                     ctx.metrics[f"constant_ratio_vs_full_{unit}"] = round(float(units[unit]["reported"]["constant"]["median"]), 9)
+                    ctx.metrics[f"cpu_share_of_full_{unit}"] = round(float(units[unit]["reported"]["cpu_share_of_full"]["median"]), 9)
+                    fb = [per_mesh[m]["shares"]["fallback"] for m in meshes]
+                    ctx.metrics[f"fallback_share_{unit}"] = round(float(np.mean(fb)), 9)
                 print(f"  speed {idx} ({step} rad): {unit}: {len(meshes)} meshes, live / full {_f(units[unit]['gate']['median'])} "
                       f"(CI upper {_f(units[unit]['gate']['ci_upper'])}), constant {_f(units[unit]['reported']['constant']['median'])}, "
                       f"all cells {_f(units[unit]['reported']['all_cells']['median'])}, A/A {_f(control['median'])}")
@@ -622,13 +751,34 @@ def summary_stage() -> Stage:
                              f"{_f(r['all_cells']['median'])} | {_f(r['cpu_share_of_full']['median'])} | "
                              f"{_f(u['control']['median'])} |")
         lines += ["", "## Per mesh at the gate speed (reported)", "",
-                  "| mesh | tier | triangles | hit rate | lookup ns (mean) | features ns | infer ns | walk and mask ns | upload ns "
-                  "(miss means) | full GPU ns (mean) |", "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+                  "| mesh | tier | triangles | engine | hit / ran / fallback share | lookup ns (mean) | features ns | infer ns | "
+                  "walk and mask ns | ranges ns | upload ns (means over the misses that ran) | units evaluated | network ns per "
+                  "frame | draw submit ns | full GPU ns (mean) |",
+                  "|---|---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
         for m, s in scores["speeds"][gate_speed]["per_mesh"].items():
-            mp = s["miss_phase_ns_mean"]
-            lines.append(f"| {m} | {s['tier']} | {s['triangles']} | {_f(s['hit_rate'])} | {_f(s['lookup_ns_mean'])} | "
-                         f"{_f(mp['features_ns'])} | {_f(mp['infer_ns'])} | {_f(mp['walk_mask_ns'])} | {_f(mp['upload_ns'])} | "
+            mp, sh, ph = s["miss_phase_ns_mean"], s["shares"], s["phases"]
+            lines.append(f"| {m} | {s['tier']} | {s['triangles']} | {s['engine']} | {_f(sh['hit'])} / {_f(sh['run'])} / "
+                         f"{_f(sh['fallback'])} | {_f(s['lookup_ns_mean'])} | {_f(mp['features_ns'])} | {_f(mp['infer_ns'])} | "
+                         f"{_f(mp['walk_mask_ns'])} | {_f(mp['ranges_ns'])} | {_f(mp['upload_ns'])} | "
+                         f"{_f(ph['units_evaluated_mean'])} | {_f(ph['network_per_frame_ns'])} | {_f(ph['draw_submit_mean_ns'])} | "
                          f"{_f(s['full_gpu_ns_mean'])} |")
+        lines += ["", "## Counted per net arm (reported beside the gate): (cache work + inference + live draw) / full draw", "",
+                  "| mesh | arm | counted ratio | CPU / full | live GPU / full | network ns per frame | fallback share of misses |",
+                  "|---|---|---:|---:|---:|---:|---:|"]
+        for m, s in scores["speeds"][gate_speed]["per_mesh"].items():
+            for a, pa in s["per_arm"].items():
+                cr = pa["counted"]
+                lines.append(f"| {m} | {a} | {_f(cr['counted_ratio'])} | {_f(cr['cpu_over_full'])} | "
+                             f"{_f(cr['live_gpu_over_full'])} | {_f(pa['phases']['network_per_frame_ns'])} | "
+                             f"{_f(pa['shares']['fallback_of_misses'])} |")
+        picks = ctx.out.get("engine_picks", {})
+        if picks:
+            lines += ["", "## Inference engine, picked by measurement (infer stage, held-out bench paths, cold calls)", "",
+                      "| mesh | pick | measured (summed median over the net arms) |", "|---|---|---|"]
+            for m, rec in picks.items():
+                table = "; ".join(f"{t['engine']} {t['score_ns'] / 1000.0:.1f} us" + ("" if t["eligible"] else " (out)")
+                                  for t in rec["pick"]["table"] if "score_ns" in t)
+                lines.append(f"| {m} | {rec['pick']['engine']} | {table} |")
         lines += ["", f"CI: 95 % percentile bootstrap, the {CFG['paths']} camera path ids resampled jointly across the tier's meshes "
                   f"({CFG['bootstrap_resamples']} resamples, seed {CFG['bootstrap_seed']}). Paths: seed {CFG['path_seed']}, "
                   f"{CFG['frames']} frames each; order seed {CFG['order_seed']}; draws per query {CFG['draws']}.", "",
@@ -640,7 +790,10 @@ def summary_stage() -> Stage:
                   "- The paths are synthetic, and the bootstrap resamples only 8 of them, so the CI is wide by construction.",
                   "- The constant mask uses idea 100's training labels, so it is the best fixed answer the training data gives, not a "
                   "random one.",
-                  "- Holes are not measured in this version; the network-decides guard is the only check on the mask's content.",
+                  "- Holes are not measured in this version; the network-decides guard is the only check on the mask's content. A "
+                  "fallback frame draws the previous mask outside its ball, so its share is reported beside the gate.",
+                  "- draw_submit_ns (the CPU time of issuing glMultiDrawElements) is reported, not counted: the gate's sum is as "
+                  "declared (a proposal to count it is in the plan).",
                   f"- Quick runs use idea 96's quick pair, one seed and {CFG['quick_repeats']} timed rounds, and are never a verdict.", ""]
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
@@ -660,8 +813,8 @@ PARAMS = Params(
                seeds=list(CFG95["quick_seeds"]), repeats=int(CFG["quick_repeats"])),
 )
 
-STAGES = [source_stage(), early_stage(), tool_stage(), estimate_stage(), tree_stage(), paths_stage(), live_stage(),
-          score_stage(), summary_stage()]
+STAGES = [source_stage(), early_stage(), tool_stage(), estimate_stage(), tree_stage(), weights_stage(), paths_stage(),
+          infer_stage(), live_stage(), score_stage(), summary_stage()]
 
 PIPE = Pipeline(IDEA, gate=GATE, params=PARAMS, stages=STAGES, gate_spec=GATE_SPEC)
 
