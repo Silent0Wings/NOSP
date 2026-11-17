@@ -17,6 +17,14 @@ box that is running when the cooldown ends finishes before the quiet check start
              the hash of the last passing pass (state file)
     untimed  run_flow.py --only <stage> at NOSP_ORT_THREADS=3 for the stages named with --untimed= (these must not
              use the GPU; stage names that look timed are refused)
+Lane-B heat (owner request 2026-11-16): every lane-B box runs at BELOW_NORMAL priority (Windows; the processes it
+starts inherit it); a build started while lane A is cooling gets CMAKE_BUILD_PARALLEL_LEVEL=--cooling-build-jobs
+(default 2; cmake --build passes it to Ninja as -j); in the first --heavy-slot-min minutes after a lane-A run ends
+(the GPU is hot anyway, so the cooldown cannot end yet) the heavy lane-B boxes (build, untimed) of any idea go
+first. A build lane A is waiting on (after the cooldown) is never capped.
+Optional stable-temperature start, OFF by default (the owner's rule, below --temp-limit 47 C, stays the default):
+--stable-start also ends the cooldown when the GPU is below --stable-max-c (50 C) and its least-squares slope over
+the last --stable-window-min (5) minutes is within +-0.1 C/min (--stable-slope); logged when it ends a cooldown.
 A quick run is skipped when the idea's code hash (scripts, configs, cpp, run_all.bat, playground/_shared/*.py,
 the configs' tool binaries) equals the one of its last quick run.
 
@@ -48,6 +56,10 @@ QUIET_TOOL = REPO / ".ignore" / "context" / "tools" / "watch_quiet_gpu.ps1"
 
 # stage names that time something or draw on the GPU are never run in lane B
 TIMED_WORDS = ("draw", "tim", "score", "summary", "render", "gpu", "bench", "pick")
+# lane-B boxes that heat the machine: first in line right after a lane-A run ends (owner request 2026-11-16)
+HEAVY_KINDS = ("build", "untimed")
+BELOW_NORMAL_PRIORITY_CLASS = 0x00004000
+BUILD_JOBS_ENV = "CMAKE_BUILD_PARALLEL_LEVEL"
 OK_QUICK_EXITS = (0, 3, 4)       # PASS / INCOMPLETE / FAIL: the wiring ran; 1 ERROR and 2 env missing do not count
 SKIP_DIRS = {"__pycache__", ".pytest_cache", "build", "out"}
 
@@ -222,8 +234,11 @@ def pin_problems(cfg_path: Path, pin_tool: Path = PIN_TOOL) -> List[str]:
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     out: list = []
     mod.walk(cfg, cfg, out)
+    # "no rule": a pin key pin_config cannot map to a file (e.g. pins.tool_sha256 with the tool path elsewhere). The
+    # idea's own flow verifies those pins at its source stage, so they are logged as warnings, never blocking
+    # (main session 2026-11-16; they wrongly blocked ideas 128, 129, 133, 143, 144).
     return [f"{o[0]}: {o[3] if o[3] != 'ok' else 'pin is ' + ('empty' if not o[1] else 'stale')}"
-            for o in out if o[3] != "ok" or o[1] != o[2]]
+            for o in out if o[3] != "no rule" and (o[3] != "ok" or o[1] != o[2])]
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -262,6 +277,15 @@ class Config:
     python: Path = VENV_PY
     # owner item 64 (2026-11-16): flags for every measured run, e.g. --thermal-guard --pin-cores 4,5
     measured_args: Tuple[str, ...] = ()
+    # lane-B heat (owner request 2026-11-16)
+    below_normal: bool = True          # lane-B boxes at BELOW_NORMAL priority (Windows)
+    cooling_build_jobs: int = 2        # CMAKE_BUILD_PARALLEL_LEVEL of a build started while lane A cools; 0 = no cap
+    heavy_slot_s: float = 10 * 60.0    # after a lane-A run ends: heavy lane-B boxes first for this long
+    # optional stable-temperature start (OFF: the owner's below-temp_limit rule alone ends a cooldown)
+    stable_start: bool = False
+    stable_max_c: float = 50.0
+    stable_slope_c_per_min: float = 0.1
+    stable_window_s: float = 5 * 60.0
 
 
 def boxes_for(item: QueueItem, cfg: Config) -> Tuple[List[Box], List[Box]]:
@@ -288,6 +312,30 @@ def boxes_for(item: QueueItem, cfg: Config) -> Tuple[List[Box], List[Box]]:
     if item.full:
         a.append(Box("A", item.idea, "full", list(measured), dict(menv)))
     return b, a
+
+
+def popen_flags(box: Box, cfg: Config, os_name: str = os.name) -> int:
+    """Process creation flags of a box: BELOW_NORMAL_PRIORITY_CLASS for lane B on Windows (the children a
+    BELOW_NORMAL process starts inherit the class: cmd, cmake, ninja, cl, python), else 0 (lane A keeps its own:
+    run_measured's --pin-cores sets HIGH in a job object)."""
+    if box.lane == "B" and cfg.below_normal and os_name == "nt":
+        return BELOW_NORMAL_PRIORITY_CLASS
+    return 0
+
+
+def temp_slope(history: List[Tuple[float, float]], now: float, window_s: float) -> Optional[float]:
+    """Least-squares slope in C per minute of the readings in the last window_s seconds, or None while the readings
+    do not yet span the window (the first one must be at least window_s old, within 5 %) or are fewer than 3."""
+    pts = [(t, c) for t, c in history if t >= now - window_s * 1.05]
+    if len(pts) < 3 or pts[-1][0] - pts[0][0] < window_s * 0.95:
+        return None
+    n = len(pts)
+    mt = sum(t for t, _ in pts) / n
+    mc = sum(c for _, c in pts) / n
+    var = sum((t - mt) ** 2 for t, _ in pts)
+    if var <= 0:
+        return None
+    return sum((t - mt) * (c - mc) for t, c in pts) / var * 60.0
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -327,7 +375,8 @@ class System:
         for cfg.stall_s. Ctrl+C stops the whole child tree."""
         out_path.parent.mkdir(parents=True, exist_ok=True)
         with open(out_path, "ab") as out:
-            p = subprocess.Popen(box.cmd, cwd=cfg.repo, env=env, stdout=out, stderr=subprocess.STDOUT)
+            p = subprocess.Popen(box.cmd, cwd=cfg.repo, env=env, stdout=out, stderr=subprocess.STDOUT,
+                                 creationflags=popen_flags(box, cfg))
             t0 = last_beat = last_grow = time.time()
             size = 0
             try:
@@ -367,6 +416,9 @@ class Lanes:
         self.blocked: Dict[str, str] = {}
         self.events: List[dict] = []     # (kind, lane, idea, box, t) for the tests and the log
         self.last_heavy_end: Optional[float] = None
+        # start of the current lane-A cooling period (a window's end, or the first cooldown's start); None while lane
+        # A is not cooling (before the first cooldown, while it waits on its own idea's lane B, after the last run)
+        self.cool_clock: Optional[float] = None
         self.lines: List[str] = []
 
     # logging --------------------------------------------------------------------------------------------------
@@ -415,8 +467,24 @@ class Lanes:
             if waits is not None:
                 env["NOSP_WAIT_COOLDOWN_S"] = f"{waits[0]:.0f}"
                 env["NOSP_WAIT_QUIET_S"] = f"{waits[1]:.0f}"
+        if box.kind == "build" and self.cool_clock is not None and self.cfg.cooling_build_jobs > 0:
+            env[BUILD_JOBS_ENV] = str(self.cfg.cooling_build_jobs)   # lane A is cooling: a gentler build
         env.update(box.env)
         return env
+
+    def in_heavy_slot(self) -> bool:
+        """Lane A is cooling and its cooling started less than heavy_slot_s ago: heavy lane-B work goes first."""
+        return self.cool_clock is not None and self.sys.now() - self.cool_clock < self.cfg.heavy_slot_s
+
+    def run_note(self, box: Box, env: Dict[str, str]) -> str:
+        notes = []
+        if popen_flags(box, self.cfg) == BELOW_NORMAL_PRIORITY_CLASS:
+            notes.append("below-normal priority")
+        if box.kind == "build" and self.cool_clock is not None and self.cfg.cooling_build_jobs > 0:
+            notes.append(f"{BUILD_JOBS_ENV}={env[BUILD_JOBS_ENV]} (lane A cooling)")
+        if box.lane == "B" and box.kind in HEAVY_KINDS and self.in_heavy_slot():
+            notes.append("heavy, right after a lane-A run")
+        return f" ({', '.join(notes)})" if notes else ""
 
     def out_path(self, box: Box) -> Path:
         return self.cfg.log.parent / "boxes" / f"{box.idea}__{box.name.replace(':', '_')}.txt"
@@ -435,13 +503,15 @@ class Lanes:
             self.log(f"{what} {box.lane} {box.idea} {box.name}: {' '.join(box.cmd) or '(in-process check)'}{extra}")
             self.event("plan", box)
             return 0
-        self.log(f"START {box.lane} {box.idea} {box.name}")
-        self.event("start", box)
+        env = self.env_for(box, waits) if box.kind != "pins" else {}
+        self.log(f"START {box.lane} {box.idea} {box.name}{self.run_note(box, env) if box.kind != 'pins' else ''}")
+        self.event("start", box, heavy_slot=self.in_heavy_slot(), build_jobs=env.get(BUILD_JOBS_ENV)
+                   if box.kind == "build" else None)
         t0 = self.sys.now()
         if box.kind == "pins":
             rc = self.check_pins(box)
         else:
-            rc = self.sys.run(box, self.env_for(box, waits), self.out_path(box), self.cfg, self.log)
+            rc = self.sys.run(box, env, self.out_path(box), self.cfg, self.log)
         box.done, box.exit = True, rc
         self.event("end", box, exit=rc)
         self.log(f"END {box.lane} {box.idea} {box.name} exit={rc} seconds={self.sys.now() - t0:.0f}")
@@ -486,16 +556,22 @@ class Lanes:
                 self.log(f"BLOCKED {box.idea}: quick run exit {rc}; its full run is skipped")
 
     # lane B ---------------------------------------------------------------------------------------------------
-    def pending_b(self, first: Optional[str] = None) -> Optional[Box]:
-        """The next lane-B box: the given idea's first, then the queue order."""
+    def pending_b(self, first: Optional[str] = None, prefer_heavy: bool = False) -> Optional[Box]:
+        """The next lane-B box: the given idea's first, then the queue order. With prefer_heavy, the first idea whose
+        next box is heavy (build, untimed) goes first; an idea's own boxes always keep their order."""
         order = ([first] if first else []) + [i.idea for i in self.items if i.idea != first]
+        nexts = []
         for idea in order:
             if idea in self.blocked:
                 continue
-            for b in self.lane_b[idea]:
-                if not b.done:
-                    return b
-        return None
+            b = next((b for b in self.lane_b[idea] if not b.done), None)
+            if b is not None:
+                nexts.append(b)
+        if prefer_heavy:
+            heavy = next((b for b in nexts if b.kind in HEAVY_KINDS), None)
+            if heavy is not None:
+                return heavy
+        return nexts[0] if nexts else None
 
     def drain_b(self, idea: str) -> None:
         for b in self.lane_b[idea]:
@@ -509,6 +585,7 @@ class Lanes:
         t0 = self.sys.now()
         if self.last_heavy_end is None and not self.cfg.first_cooldown:
             self.log("WAIT cooldown skipped (first run, --no-first-cooldown)")
+            self.cool_clock = None
             return 0.0
         deadline = (self.last_heavy_end if self.last_heavy_end is not None else t0) + self.cfg.cooldown_max_s
         if self.plan:
@@ -517,24 +594,45 @@ class Lanes:
             while (b := self.pending_b()) is not None:
                 self.run_box(b)
             return 0.0
+        if self.cool_clock is None:
+            self.cool_clock = t0                         # the first cooldown: lane A starts cooling now
         self.event("cool_start")
-        reason = "max time"
+        cfg = self.cfg
+        if cfg.stable_start:
+            self.log(f"cooldown: stable-temperature start ON (opt-in): also ends below {cfg.stable_max_c:g} C with a "
+                     f"slope within +-{cfg.stable_slope_c_per_min:g} C/min over {cfg.stable_window_s / 60:g} min")
+        reason, how = "max time", "max_time"
+        history: List[Tuple[float, float]] = []
         while True:
             temp = self.sys.gpu_temp()
+            now = self.sys.now()
+            slope = None
+            if temp is not None:
+                history.append((now, float(temp)))
+                if cfg.stable_start:
+                    slope = temp_slope(history, now, cfg.stable_window_s)
             self.log(f"cooldown check: GPU {temp if temp is not None else '?'} C, "
-                     f"{max(0.0, deadline - self.sys.now()) / 60:.1f} min left")
-            if temp is not None and temp < self.cfg.temp_limit:
-                reason = f"GPU {temp:g} C below {self.cfg.temp_limit:g} C"
+                     f"{max(0.0, deadline - now) / 60:.1f} min left"
+                     + (f", slope {slope:+.3f} C/min" if slope is not None else ""))
+            if temp is not None and temp < cfg.temp_limit:
+                reason, how = f"GPU {temp:g} C below {cfg.temp_limit:g} C", "temp_limit"
                 break
-            if self.sys.now() >= deadline:
+            if (cfg.stable_start and temp is not None and slope is not None and temp < cfg.stable_max_c
+                    and abs(slope) <= cfg.stable_slope_c_per_min):
+                reason, how = (f"STABLE START (opt-in --stable-start): GPU {temp:g} C below {cfg.stable_max_c:g} C, "
+                               f"slope {slope:+.3f} C/min over {cfg.stable_window_s / 60:g} min; the default rule "
+                               f"(below {cfg.temp_limit:g} C) was not met"), "stable"
                 break
-            b = self.pending_b()
+            if now >= deadline:
+                break
+            b = self.pending_b(prefer_heavy=self.in_heavy_slot())
             if b is not None:
                 self.run_box(b)             # lane B uses the cooldown; the temperature is read again after it
                 continue
-            self.sys.sleep(min(self.cfg.poll_s, max(0.0, deadline - self.sys.now())))
+            self.sys.sleep(min(cfg.poll_s, max(0.0, deadline - self.sys.now())))
         waited = self.sys.now() - t0
-        self.event("cool_end", seconds=waited)
+        self.cool_clock = None                           # lane A now waits on its own lane B / the quiet check
+        self.event("cool_end", seconds=waited, ended_by=how)
         self.log(f"WAIT cooldown_s={waited:.0f} ({reason})")
         return waited
 
@@ -601,14 +699,17 @@ class Lanes:
                     if a.kind == "full":
                         self.record(it.idea)
                     continue
+                self.cool_clock = None
                 self.event("window_start", a)
                 self.log(f"WINDOW START {it.idea} {a.name} (NOSP_WAIT_COOLDOWN_S={cool:.0f} NOSP_WAIT_QUIET_S={quiet:.0f})")
                 self.run_box(a, waits=(cool, quiet))
                 self.event("window_end", a)
                 self.log(f"WINDOW END {it.idea} {a.name}")
                 self.last_heavy_end = self.sys.now()
+                self.cool_clock = self.last_heavy_end     # lane A cools from here; heavy lane B goes first
                 if a.kind == "full":
                     self.record(it.idea)
+        self.cool_clock = None                           # no lane-A run waits any more: nothing is capped
         left = [b for bs in self.lane_b.values() for b in bs if not b.done and b.idea not in self.blocked]
         for b in left:
             self.run_box(b)
@@ -632,6 +733,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--fill-pins", action="store_true", help="fill the pins (pin_config.py, writes configs)")
     ap.add_argument("--measured-args", default="", help="extra run_measured flags for every measured run, space-separated "
                     "(owner item 64: '--thermal-guard --pin-cores 4,5')")
+    ap.add_argument("--normal-priority", action="store_true", help="lane-B boxes at normal priority (default: below)")
+    ap.add_argument("--cooling-build-jobs", type=int, default=2,
+                    help="CMAKE_BUILD_PARALLEL_LEVEL of a build started while lane A cools (0: no cap)")
+    ap.add_argument("--heavy-slot-min", type=float, default=10.0,
+                    help="minutes after a lane-A run in which heavy lane-B boxes (build, untimed) go first")
+    ap.add_argument("--stable-start", action="store_true",
+                    help="opt-in: also end a cooldown when the GPU is below --stable-max-c with a flat slope")
+    ap.add_argument("--stable-max-c", type=float, default=50.0)
+    ap.add_argument("--stable-slope", type=float, default=0.1, help="C per minute, either sign")
+    ap.add_argument("--stable-window-min", type=float, default=5.0)
     a = ap.parse_args(argv)
     try:
         items = parse_queue(a.queue.read_text(encoding="utf-8"))
@@ -640,7 +751,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 2
     cfg = Config(state=a.state, log=a.log, temp_limit=a.temp_limit, poll_s=a.poll_s,
                  cooldown_max_s=a.cooldown_max_min * 60, first_cooldown=not a.no_first_cooldown,
-                 ort_threads=a.ort_threads, fill_pins=a.fill_pins, measured_args=tuple(a.measured_args.split()))
+                 ort_threads=a.ort_threads, fill_pins=a.fill_pins, measured_args=tuple(a.measured_args.split()),
+                 below_normal=not a.normal_priority, cooling_build_jobs=a.cooling_build_jobs,
+                 heavy_slot_s=a.heavy_slot_min * 60, stable_start=a.stable_start, stable_max_c=a.stable_max_c,
+                 stable_slope_c_per_min=a.stable_slope, stable_window_s=a.stable_window_min * 60)
     return Lanes(items, cfg, plan=a.plan).run()
 
 

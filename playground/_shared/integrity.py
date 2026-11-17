@@ -30,6 +30,13 @@ Checks (each OK / BROKEN / REVIEW / N/A, with file:line evidence):
                             NO such record (written before it existed) is REVIEW, not
                             BROKEN. Resumed stages are not re-hashed against imports
                             (only flow/shared code is in the stage code_sha256).
+                            Resumed stages (pipeline.py, owner item 70): OK when the
+                            stage's code_sha256 is today's flow + all-shared hash; OK
+                            ("scoped resume" note) when it is a resume_basis "scoped"
+                            stage whose resume_sha256 equals today's flow + imported-
+                            shared hash (pipeline.code_hashes); REVIEW naming the reason
+                            for a resume_basis "cosmetic" stage (NOSP_COSMETIC_CHANGE,
+                            the owner decides); anything else BROKEN.
   C6 verdict-is-not-trivial REVIEW (never BROKEN) when the baseline is undeclared or
                             nested in the model's choices, or the sample is small
   C7 stage-dirs-match-flow  REVIEW (never BROKEN) when _output/<idea>/<mode>/ holds a
@@ -351,11 +358,16 @@ def check_verdict_is_legitimate(idea: Path) -> CheckResult:
             return CheckResult("verdict-is-legitimate", "BROKEN",
                                f"imported tools module(s) differ from the verdict's record "
                                f"(changed after the run, or a different import set): {changed}", ev)
-    combined = hashlib.sha256((now["flow_sha256"] + now["shared_sha256"]).encode()).hexdigest()
-    stale = [s["name"] for s in prov.get("stages", []) if s.get("code_sha256") != combined]
+    stale, scoped, cosmetic = classify_stages(prov.get("stages", []), now, prov)
     if stale:
         return CheckResult("verdict-is-legitimate", "BROKEN",
                            f"stage(s) {stale} resumed from older code", ev)
+    if cosmetic:
+        import_notes.append("stage(s) resumed across a code change under NOSP_COSMETIC_CHANGE "
+                            "(owner decides whether it may pass): "
+                            + "; ".join(f"{n}: {r!r}" for n, r in cosmetic))
+    ok_notes = [f"scoped resume: stage(s) {scoped} (only shared modules this flow does not import "
+                f"changed since they ran)"] if scoped else []
     unverified: List[str] = []  # datasets whose generator stamp is missing (REVIEW)
     for b in prov.get("binaries", []):
         if b.get("kind") == "dataset":
@@ -379,7 +391,8 @@ def check_verdict_is_legitimate(idea: Path) -> CheckResult:
     # FAIL. That verdict has no gate rows and no model by construction, so the
     # rows / model checks below do not apply to it; everything above still does.
     if v.get("verdict") == "FAIL" and not v.get("total") and str(v.get("detail", "")).startswith("stopped early"):
-        return _legit_ok(unverified, ev, "early FAIL from a pre-check (rule 4)", import_notes)
+        return _legit_ok(unverified, ev, "; ".join(["early FAIL from a pre-check (rule 4)"] + ok_notes),
+                         import_notes)
     total = v.get("total") or 0
     for one in specs:
         if total < int(one.get("min_units", 1)):
@@ -391,7 +404,38 @@ def check_verdict_is_legitimate(idea: Path) -> CheckResult:
                 return CheckResult("verdict-is-legitimate", "BROKEN",
                                    "model-scored gate, but no predictions with a model_sha256 "
                                    "were recorded (was the trained model actually evaluated?)", ev)
-    return _legit_ok(unverified, ev, "", import_notes)
+    return _legit_ok(unverified, ev, "; ".join(ok_notes), import_notes)
+
+
+def classify_stages(stages: Sequence[Dict[str, Any]], now: Dict[str, Any],
+                    prov: Optional[Dict[str, Any]] = None):
+    """(stale, scoped, cosmetic) for a verdict's provenance stages against today's code_hashes `now`.
+
+    A stage is accepted when its code_sha256 is today's flow + every-shared hash (ran with today's code, or
+    resumed from identical code). A resume_basis "scoped" stage is accepted ("scoped") when its resume_sha256
+    equals today's flow + imported-shared hash (pipeline.code_hashes: the same resolver the resume used).
+    A resume_basis "cosmetic" stage (NOSP_COSMETIC_CHANGE) is listed with its reason for REVIEW, never OK.
+    Everything else is stale (BROKEN). State written before scoping has neither field: unchanged behaviour."""
+    combined = hashlib.sha256((now["flow_sha256"] + now["shared_sha256"]).encode()).hexdigest()
+    scoped_now = (hashlib.sha256((now["flow_sha256"] + now["shared_scoped_sha256"]).encode()).hexdigest()
+                  if now.get("shared_scoped_sha256") else None)
+    override = (prov or {}).get("cosmetic_override") or {}
+    stale: List[str] = []
+    scoped: List[str] = []
+    cosmetic: List[tuple] = []
+    for st in stages:
+        name = st.get("name")
+        basis = st.get("resume_basis")
+        if st.get("code_sha256") == combined:
+            continue
+        if (basis == "scoped" and scoped_now is not None
+                and st.get("resume_sha256") is not None and st.get("resume_sha256") == scoped_now):
+            scoped.append(name)
+        elif basis == "cosmetic":
+            cosmetic.append((name, st.get("cosmetic_reason") or override.get("reason") or "no reason recorded"))
+        else:
+            stale.append(name)
+    return stale, scoped, cosmetic
 
 
 def _dataset_problem(b: Dict[str, Any]) -> Optional[str]:

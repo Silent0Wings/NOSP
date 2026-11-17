@@ -245,7 +245,7 @@ class TestText(unittest.TestCase):
     def test_stage_list(self):
         text = RUN_FLOW.read_text(encoding="utf-8")
         self.assertIn("STAGES = [source_stage(), tool_stage(), tree_stage(), labels_stage(), train_stage(), "
-                      "masks_stage(), draw_stage(), score_stage(), summary_stage()]", text)
+                      "masks_stage(), early_guards_stage(), draw_stage(), score_stage(), summary_stage()]", text)
         self.assertIn("ctx.decide_gate(", text)
 
     def test_draw_arms(self):

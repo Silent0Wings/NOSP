@@ -6,7 +6,7 @@
  "tool": "build-variants/x103/bin/nosp_x103_ray_skip.exe",
  "tool_sha256": "c6dffee3ab42a089d61eb9f27c3ae38e1dc24de89275c4313d1abe7a0163b372",
  "tool100": "build-variants/x100/bin/nosp_x100_node_pruning.exe",
- "tool100_sha256": "a6e3e141a5aa5e29a00aab243c904f8c1409c0c3f3f7ff339c1c58bdc3f21e9d",
+ "tool100_sha256": "17e1be1ab6bf6e92005a1bce7e62dbd5478ff913cca83a589f9bdb6fb83d00ae",
  "rays_side": 64,
  "label_rays": 128,
  "hidden": [
@@ -144,6 +144,6 @@
  },
  "pins": {
   "playground/100_occlusion_node_pruning/scripts/node_core.py": "3d4302f454f872363e9b6228b53ac12cf174216667e7b59b40b6e6099a417e34",
-  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": "01e62ad6474bfa40f9f89d5cc0af209b5b8599fed944e0abc4696ceea59c700e"
+  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": "281fbd23296d26a91c4e09df0fb32c8477d5899ddadf49a74422f5e84ac865cb"
  }
 }

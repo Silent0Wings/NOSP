@@ -2,7 +2,7 @@
  "_comment": "Fixed before any run: .ignore/implementation/plan_occlusion_node_pruning.md sections 2, 3 and 4 (declared by the owner, round 50). Idea 96's and idea 95's finished runs (state.json, the groups.csv files of idea 95's prepare stage) are read, never re-run; their state.json files and groups.csv files are pinned below, as are idea 96's and idea 95's code and configs. Empty pins end the run INCOMPLETE: the pins are filled after the files are final, by the main session. The draw geometry (directions, max_group, margin, width, height) is idea 95's configs/size_tiers.json, read through idea 96's flow. The draw recipe is idea 92's: 512 draws, 5 warm-up and 20 timed rounds, order seed 20261300, A/A limits as idea 97. Training uses 8 CPU threads (the output layer has one unit per tree node, about 2 x the group count, so one thread would take hours per mesh).",
  "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
  "tool": "build-variants/x100/bin/nosp_x100_node_pruning.exe",
- "tool_sha256": "a6e3e141a5aa5e29a00aab243c904f8c1409c0c3f3f7ff339c1c58bdc3f21e9d",
+ "tool_sha256": "17e1be1ab6bf6e92005a1bce7e62dbd5478ff913cca83a589f9bdb6fb83d00ae",
  "rays": 128,
  "hidden": [
   256,
@@ -71,8 +71,8 @@
  },
  "pins": {
   "playground/100_occlusion_node_pruning/scripts/node_core.py": "3d4302f454f872363e9b6228b53ac12cf174216667e7b59b40b6e6099a417e34",
-  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": "01e62ad6474bfa40f9f89d5cc0af209b5b8599fed944e0abc4696ceea59c700e",
-  "playground/100_occlusion_node_pruning/scripts/run_flow.py": "c64f9db7c89f6b257b2500fac6fe2211a4a4d862ff5aa930e2274617f61fe9b4",
-  "playground/100_occlusion_node_pruning/scripts/adaptive_core.py": "e052e968d017f30ab344b0fcaa1de18ac0f98ad17c93658c090cd3a279461bb2"
+  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": "281fbd23296d26a91c4e09df0fb32c8477d5899ddadf49a74422f5e84ac865cb",
+  "playground/100_occlusion_node_pruning/scripts/run_flow.py": "3d554f7f794fd627f7f47e37860ad5b98a7988355f34f8f63f494227f83d81b1",
+  "playground/100_occlusion_node_pruning/scripts/adaptive_core.py": "5708d9ee9a345f80aac73c536b49afcf664e799b4c900c6a20e8446cb68767af"
  }
 }

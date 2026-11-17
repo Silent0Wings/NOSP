@@ -44,8 +44,10 @@ to verdict.json. Nothing under playground/_shared/ or the idea's code changes,
 so shared_sha256 / flow_sha256 and every recorded verdict stay valid.
 
 Owner decision 61 (2026-11-16); every addition below is off or record-only by default:
-- GPU per load sample: each load sample also carries one nvidia-smi reading (temperature, throttle reasons, SM clock;
-  playground/_shared/thermal.py). A sample under thermal slowdown (bits 0x20 / 0x40) marks the run in the record
+- GPU per load sample: each load sample also carries one GPU reading (temperature, throttle reasons, SM clock), read
+  in-process through NVML (ctypes on the driver's nvml.dll, no pip package; 2026-11-16) and, when NVML is
+  unavailable, through nvidia-smi (playground/_shared/thermal.py); each reading says its "source" and the record's
+  "gpu_readings" says which source was used. A sample under thermal slowdown (bits 0x20 / 0x40) marks the run in the record
   ("THERMAL SLOWDOWN seen"); it does not make the run INVALID and does not change the exit code. --no-gpu-samples
   turns the readings off.
 - --thermal-guard [--thermal-limit C] [--thermal-resume C] [--thermal-poll S]: sets NOSP_THERMAL_GUARD and friends for
@@ -177,6 +179,123 @@ def thermal_env(args, log_path, environ=os.environ):
                 thermal.ENV_RESUME: f"{args.thermal_resume:g}", thermal.ENV_POLL: f"{args.thermal_poll:g}",
                 thermal.ENV_LOG: str(log_path)})
     return env
+
+
+# -- GPU readings per load sample: NVML in-process, nvidia-smi as the fallback ----------------------------------------
+
+NVML_PATHS = (r"C:\Windows\System32\nvml.dll", r"C:\Program Files\NVIDIA Corporation\NVSMI\nvml.dll", "nvml.dll",
+              "libnvidia-ml.so.1")
+NVML_TEMPERATURE_GPU = 0
+NVML_CLOCK_SM = 1
+
+
+class Nvml:
+    """The four NVML calls a load sample needs (temperature, SM clock, throttle / event reasons), through ctypes on the
+    driver's own nvml.dll: no pip package, no process per reading (nvidia-smi costs a process start and ~0.1-0.3 s of a
+    core each time; NVML takes well under a millisecond). The first GPU (index 0), as nvidia-smi's first line.
+    OSError when the library cannot be loaded or initialised."""
+
+    def __init__(self, lib):
+        import ctypes
+        self.ctypes, self.lib = ctypes, lib
+        self._check(lib.nvmlInit_v2(), "nvmlInit_v2")
+        handle = ctypes.c_void_p()
+        self._check(lib.nvmlDeviceGetHandleByIndex_v2(ctypes.c_uint(0), ctypes.byref(handle)),
+                    "nvmlDeviceGetHandleByIndex_v2")
+        self.handle = handle
+        # renamed in newer drivers (clocks event reasons); same bits
+        self._reasons = getattr(lib, "nvmlDeviceGetCurrentClocksEventReasons", None) or \
+            getattr(lib, "nvmlDeviceGetCurrentClocksThrottleReasons", None)
+
+    def _check(self, rc, what):
+        if rc != 0:
+            raise OSError(f"{what} returned NVML error {rc}")
+
+    def read(self):
+        c = self.ctypes
+        temp, sm, bits = c.c_uint(), c.c_uint(), c.c_ulonglong()
+        t_ok = self.lib.nvmlDeviceGetTemperature(self.handle, c.c_int(NVML_TEMPERATURE_GPU), c.byref(temp)) == 0
+        s_ok = self.lib.nvmlDeviceGetClockInfo(self.handle, c.c_int(NVML_CLOCK_SM), c.byref(sm)) == 0
+        b_ok = self._reasons is not None and self._reasons(self.handle, c.byref(bits)) == 0
+        if not (t_ok or s_ok or b_ok):
+            raise OSError("every NVML reading failed")
+        reason_bits = bits.value if b_ok else None
+        th = [] if reason_bits is None else [v for k, v in thermal.THERMAL_BITS.items() if reason_bits & k]
+        other = [] if reason_bits is None else [v for k, v in thermal.OTHER_BITS.items() if reason_bits & k]
+        return {"temp_c": float(temp.value) if t_ok else None,
+                "reasons": f"0x{reason_bits:016x}" if reason_bits is not None else "[N/A]",
+                "reason_bits": reason_bits, "sm_mhz": float(sm.value) if s_ok else None,
+                "thermal_slowdown": bool(th), "thermal_reasons": th, "other_reasons": other,
+                "utc": thermal.utc_now(), "fields": "nvml", "source": "nvml"}
+
+    def close(self):
+        try:
+            self.lib.nvmlShutdown()
+        except Exception:  # noqa: BLE001 -- shutting down must never fail a run
+            pass
+
+
+def load_nvml(paths=NVML_PATHS):
+    """An initialised Nvml from the first library that loads, else OSError with every attempt's error."""
+    import ctypes
+    errors = []
+    for p in paths:
+        if os.path.isabs(p) and not os.path.isfile(p):
+            errors.append(f"{p}: not found")
+            continue
+        try:
+            return Nvml(ctypes.CDLL(p))
+        except (OSError, AttributeError) as e:
+            errors.append(f"{p}: {e}")
+    raise OSError("; ".join(errors) or "no NVML library path")
+
+
+class GpuReader:
+    """One GPU reading per call: NVML when it loads (tried once, on the first call, so a run that never samples the
+    GPU never touches the driver), else nvidia-smi (thermal.read_gpu). A failed NVML reading falls back for that call
+    and every later one. describe() says which source the record's readings came from."""
+
+    def __init__(self, loader=None, fallback=None):
+        self.loader, self.fallback = loader, fallback
+        self.nvml, self.tried, self.nvml_error = None, False, None
+        self.counts = {"nvml": 0, "nvidia-smi": 0, "none": 0}
+
+    def __call__(self):
+        if not self.tried:
+            self.tried = True
+            try:
+                self.nvml = (self.loader or load_nvml)()
+            except Exception as e:  # noqa: BLE001 -- no NVML: nvidia-smi as before
+                self.nvml_error = str(e)
+        if self.nvml is not None:
+            try:
+                r = self.nvml.read()
+                self.counts["nvml"] += 1
+                return r
+            except Exception as e:  # noqa: BLE001
+                self.nvml_error = f"reading failed: {e}"
+                self.nvml.close()
+                self.nvml = None
+        r = (self.fallback or thermal.read_gpu)()
+        if r is not None:
+            r = dict(r, source="nvidia-smi")
+            self.counts["nvidia-smi"] += 1
+        else:
+            self.counts["none"] += 1
+        return r
+
+    def describe(self):
+        used = [k for k in ("nvml", "nvidia-smi") if self.counts[k]]
+        out = {"source": "+".join(used) if used else ("none" if self.tried else "not read"),
+               "readings": dict(self.counts)}
+        if self.nvml_error:
+            out["nvml_error"] = self.nvml_error
+        return out
+
+    def close(self):
+        if self.nvml is not None:
+            self.nvml.close()
+            self.nvml = None
 
 
 # -- --pin-cores: the timed command on its own cores, in a job object (Windows) -------------------------------------
@@ -412,6 +531,10 @@ def write_record(path_md, path_json, data):
             lines.append(row)
         if data.get("sample_errors"):
             lines.append(f"\nSampling errors: {'; '.join(data['sample_errors'])}")
+        gr = data.get("gpu_readings")
+        if gr:
+            lines.append(f"\nGPU readings from: {gr.get('source')} ({gr.get('readings')})"
+                         + (f"; NVML unavailable: {gr['nvml_error']}" if gr.get("nvml_error") else ""))
     nv_a = data.get("nvidia_after")
     if nv_a:
         lines += ["", f"NVIDIA after the run: {nv_a['pstate']} {nv_a['temp_c']} C {nv_a['clock_mhz']} of "
@@ -592,7 +715,8 @@ def main(argv=None):
         monitor = load_sampler.LoadMonitor([os.getpid()], args.sample_interval, sampler)
     else:
         monitor = preflight.LoadMonitor([os.getpid()], args.sample_interval)
-    instrument_monitor(monitor, None if args.no_gpu_samples else thermal.read_gpu)
+    gpu_reader = None if args.no_gpu_samples else GpuReader()
+    instrument_monitor(monitor, gpu_reader)
     env = thermal_env(args, thermal_log) if args.thermal_guard else None  # None: the caller's environment, as before
     launch_error, pin = None, None
     if pin_mask is not None:
@@ -619,7 +743,10 @@ def main(argv=None):
     # (monitor.stop() takes ~2.5 s more); the GPU may already be idle by then.
     nv_after = preflight.nvidia_state()
     samples = monitor.stop()
-    pauses = thermal.read_log(thermal_log) if args.thermal_guard else []
+    if gpu_reader is not None:
+        data["gpu_readings"] = gpu_reader.describe()
+        gpu_reader.close()
+    pauses =thermal.read_log(thermal_log) if args.thermal_guard else []
     counted, hot = mark_samples(samples, pauses, end_time=time.time())
     during = preflight.check_during(counted, limit)
     data.update(ended_utc=_utc(), duration_s=monitor.duration_s, command_exit=None if launch_error else rc,

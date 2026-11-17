@@ -2,14 +2,30 @@
 //
 // The draw keeps N draws per timer query and the maximum of timed rounds (--repeats). With --adaptive the views are
 // timed in passes: the first pass gives every view --adaptive-min-rounds timed rounds, each later pass adds
-// --adaptive-step more, up to --repeats. After each pass (never before the minimum) the mesh stops early when BOTH
-//   (a) its A/A control (full_b / full) has a bootstrap CI half-width at most --adaptive-aa-half-width, and
-//   (b) the worst-of-the-numerator-arms ratio over the denominator arm has a CI entirely below 1 - margin or entirely
-//       above 1 + margin.
-// The statistic is the score stage's (idea 93's pooled_core on one mesh): per-view median ns per draw summed into
-// the shared direction ids, ratio of sums, percentile CI (numpy's linear rule) over the resamples the flow wrote with
-// the score stage's own draws (idea 56's split_bootstrap_draws, 10000, seed 20261109). Mirrored in Python by
-// scripts/adaptive_core.py, which the tests drive on synthetic rounds.
+// --adaptive-step more, up to --repeats. After each pass (never before the minimum) the mesh stops early when its A/A
+// control (full_b / full) has a bootstrap CI half-width at most --adaptive-aa-half-width AND one of
+//   (b) clear:  the worst-of-the-numerator-arms ratio over the denominator arm has a CI entirely below 1 - margin or
+//               entirely above 1 + margin;
+//   (c) futile: that CI lies entirely inside [1 - margin, 1 + margin] and its half-width is at most
+//               --adaptive-futile-half-width (owner request 2026-11-16: the idea is a no-op on this mesh; more rounds
+//               only shrink the per-view median noise, not the spread between directions the bootstrap resamples, so
+//               they will not move the CI out of the band). 0 switches the futility stop off.
+// (b) and (c) cannot both hold. The statistic is the score stage's (idea 93's pooled_core on one mesh): per-view median
+// ns per draw summed into the shared direction ids, ratio of sums, percentile CI (numpy's linear rule) over the
+// resamples the flow wrote with the score stage's own draws (idea 56's split_bootstrap_draws, 10000, seed 20261109).
+// Mirrored in Python by scripts/adaptive_core.py, which the tests drive on synthetic rounds.
+//
+// Pass costs (owner request 2026-11-16, the timed draw was 45 % of all run time):
+//   residency  a view's meshes are uploaded once, on its first visit, into the view's own buffers, and kept for every
+//              later pass, while the running total of resident bytes (kept triangles x kBytesPerKeptTriangle) stays
+//              within the budget: min(--adaptive-resident-mb, free video memory at the start - kVidmemReserveMb) when
+//              the driver reports free memory (GL_NVX_gpu_memory_info), else --adaptive-resident-mb. Views are taken
+//              greedily in view order; a view that does not fit keeps the old policy (fresh uploads on every pass,
+//              freed after the visit: only the current view's buffers live).
+//   warm-up    a later pass skips the --warmup rounds of a view unless the view's buffers were uploaded again (not
+//              resident) or more than --adaptive-rewarm-gap-ms passed since the last round finished on the GPU (a
+//              stall: the flow's thermal guard pauses only between meshes, so inside one tool run a thermal pause or a
+//              suspended process shows up as such a gap). The first pass always warms up every view.
 
 #pragma once
 
@@ -24,6 +40,12 @@
 #include <vector>
 
 namespace nosp::x100 {
+
+inline constexpr double kDefaultFutileHalfWidth = 0.003;   ///< --adaptive-futile-half-width when not given
+inline constexpr std::uint32_t kDefaultRewarmGapMs = 1000; ///< --adaptive-rewarm-gap-ms when not given
+inline constexpr std::uint32_t kDefaultResidentMb = 6144;  ///< --adaptive-resident-mb when not given (config vram_limit_gb)
+inline constexpr std::uint32_t kVidmemReserveMb = 1024;    ///< free video memory left to the driver and the other path
+inline constexpr std::uint64_t kBytesPerKeptTriangle = 84; ///< 3 vertices x (position 12 + normal 12 + colour 4) bytes
 
 /// The cumulative timed-round targets of the passes: min(minRounds, maxRounds), then + step each pass, the last one
 /// exactly maxRounds. step 0 is read as 1. Empty only when maxRounds is 0.
@@ -125,23 +147,52 @@ struct AdaptiveDecision {
     bool stop = false;
     bool aaOk = false;
     bool ratioClear = false;
+    bool futile = false;   ///< the ratio CI inside [1 - margin, 1 + margin] with a half-width at most the futile limit
     RatioCi aa;
     RatioCi ratio;
+    /// "clear", "futile", or "none" (no stop).
+    [[nodiscard]] const char* Reason() const noexcept { return !stop ? "none" : ratioClear ? "clear" : "futile"; }
 };
 
-/// The stopping rule after a pass with `rounds` timed rounds per view. Never stops below minRounds.
+/// The stopping rule after a pass with `rounds` timed rounds per view. Never stops below minRounds; never stops with a
+/// wide A/A. futileHalfWidthMax <= 0 switches the futility stop off.
 inline AdaptiveDecision AdaptiveDecide(const std::vector<double>& full, const std::vector<double>& fullB,
                                        const std::vector<std::vector<double>>& num, const std::vector<double>& den,
                                        const std::vector<std::int32_t>& dirPos, const BootDraws& draws, double level,
                                        double aaHalfWidthMax, double margin, std::uint32_t rounds,
-                                       std::uint32_t minRounds) {
+                                       std::uint32_t minRounds, double futileHalfWidthMax = kDefaultFutileHalfWidth) {
     AdaptiveDecision out;
     out.aa = WorstRatioCi({ fullB }, full, dirPos, draws, level);
     out.ratio = WorstRatioCi(num, den, dirPos, draws, level);
     out.aaOk = out.aa.finite && out.aa.halfWidth <= aaHalfWidthMax;
     out.ratioClear = out.ratio.finite && (out.ratio.upper < 1.0 - margin || out.ratio.lower > 1.0 + margin);
-    out.stop = rounds >= minRounds && out.aaOk && out.ratioClear;
+    out.futile = futileHalfWidthMax > 0.0 && out.ratio.finite && out.ratio.lower >= 1.0 - margin &&
+                 out.ratio.upper <= 1.0 + margin && out.ratio.halfWidth <= futileHalfWidthMax;
+    out.stop = rounds >= minRounds && out.aaOk && (out.ratioClear || out.futile);
     return out;
+}
+
+/// The warm-up rule of one visit: always on a view's first visit and whenever its buffers were uploaded again (not
+/// resident); on a later visit of a resident view only when more than gapLimitMs passed since the last GPU round.
+inline bool NeedsWarmup(bool firstVisit, bool resident, double gapMs, double gapLimitMs) noexcept {
+    return firstVisit || !resident || !(gapMs <= gapLimitMs);
+}
+
+/// The residency budget in bytes: min(flagMb, freeMb - kVidmemReserveMb) when freeMb is known (> 0), else flagMb.
+inline std::uint64_t ResidentBudgetBytes(std::uint32_t flagMb, std::int64_t freeMb) noexcept {
+    std::uint64_t mb = flagMb;
+    if (freeMb > 0) {
+        const std::int64_t avail = freeMb - static_cast<std::int64_t>(kVidmemReserveMb);
+        mb = std::min<std::uint64_t>(mb, avail > 0 ? static_cast<std::uint64_t>(avail) : 0);
+    }
+    return mb * 1024ull * 1024ull;
+}
+
+/// Greedy residency in view order: true when the view's bytes fit in what the budget has left (and then counts them).
+inline bool TakeResident(std::uint64_t viewBytes, std::uint64_t budgetBytes, std::uint64_t& usedBytes) noexcept {
+    if (viewBytes > budgetBytes || usedBytes > budgetBytes - viewBytes) return false;
+    usedBytes += viewBytes;
+    return true;
 }
 
 /// --adaptive-boot FILE: little-endian int32 resamples, int32 directions, then resamples x directions int32 positions
