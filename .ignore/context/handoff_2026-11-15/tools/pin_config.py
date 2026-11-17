@@ -33,13 +33,19 @@ def walk(node, cfg, out, path=""):
         if not isinstance(val, str) or not (val == "" or HEX.match(val)):
             continue
         target = None
-        if key == "tool_sha256" and isinstance(cfg.get("tool"), str):
+        if key == "tool_sha256" and isinstance(node.get("tool"), str):
+            target = REPO / node["tool"]  # the SIBLING tool first (a nested section's own tool; bug fixed 2026-11-17)
+        elif key == "tool_sha256" and isinstance(cfg.get("tool"), str):
             target = REPO / cfg["tool"]
         elif key.endswith("state_sha256"):
             prefix = key[: -len("state_sha256")]  # "" or "idea95_"
             root = node.get(prefix + "root")
             if isinstance(root, str):
                 target = REPO / root / "state.json"
+            elif isinstance(node.get(key[: -len("_sha256")]), str):  # "<x>_state": a state.json path
+                target = REPO / node[key[: -len("_sha256")]]
+        elif key.endswith("_sha256") and isinstance(node.get(key[: -len("_sha256")]), str) and (REPO / node[key[: -len("_sha256")]]).is_file():
+            target = REPO / node[key[: -len("_sha256")]]  # "<x>_sha256" next to "<x>": <repo file>, e.g. tool100
         elif key == "sha256" and [v for k2, v in node.items() if k2 != key and isinstance(v, str) and (REPO / v).is_file()]:
             # a {"path"|"obj"|"file"|...: <repo file>, "sha256": ...} entry: the one sibling that names an existing file
             files = [v for k2, v in node.items() if k2 != key and isinstance(v, str) and (REPO / v).is_file()]
