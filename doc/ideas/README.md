@@ -11,11 +11,12 @@ This index covers all 136 ideas. Project overview: [root README](../../README.md
 | Status | Ideas |
 |---|---|
 | PASS | 33 |
-| FAIL | 72 |
+| FAIL | 73 |
 | INCOMPLETE | 18 |
-| NOT RUN | 13 |
+| ERROR | 1 |
+| NOT RUN | 11 |
 
-**0 of the 123 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 125 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -71,7 +72,7 @@ Models that map a camera pose to partition parameters, from depth budgets to who
 | 61 | [hybrid_root_confirm](../../playground/61_hybrid_root_confirm/README.md) | Idea 47 re-run with 256 held-out views and a 120-epoch control, the same gate. | **PASS** (3/3 units), [graduated](../../winning_ideas/61_hybrid_root_confirm/GRADUATION.md) | OK | [folder](../../playground/61_hybrid_root_confirm/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
 | 67 | [model_tree_bucket_table](../../playground/67_model_tree_bucket_table/README.md) | Store idea 09's model-built trees in a table of view directions, removing per-view inference. | **FAIL** (1/3 units) | OK | [folder](../../playground/67_model_tree_bucket_table/) | [plan](../../.ignore/implementation/plan_merge_ideas_66_70.md) |
 | 68 | [model_tree_onion_cache](../../playground/68_model_tree_onion_cache/README.md) | A nearest-neighbour cache in front of idea 09's model reuses a stored tree on a confident hit. | **FAIL** (0/3 units) | REVIEW | [folder](../../playground/68_model_tree_onion_cache/) | [plan](../../.ignore/implementation/plan_merge_ideas_66_70.md) |
-| 13 | [_view_param_grid_classifier](../../playground/130_view_param_grid_classifier/README.md) | Idea 16's view-conditioned predictor recast as a 21-way normal classifier. | Not run | not checked | [folder](../../playground/130_view_param_grid_classifier/) | [plan](../../.ignore/implementation/plan_view_param_grid_classifier.md) |
+| 13 | [_view_param_grid_classifier](../../playground/130_view_param_grid_classifier/README.md) | Idea 16's view-conditioned predictor recast as a 21-way normal classifier. | **FAIL** (0/1 units) | not checked | [folder](../../playground/130_view_param_grid_classifier/) | [plan](../../.ignore/implementation/plan_view_param_grid_classifier.md) |
 
 ## Model 1 on the high-depth-complexity mesh
 
@@ -130,7 +131,7 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 90 | [root_split_wide_tree](../../playground/90_root_split_wide_tree/README.md) | Idea 75's per-view root split with a tinybvh BVH8_CPU under each side, timed against one plain BVH8_CPU. | **INCOMPLETE** | not checked | [folder](../../playground/90_root_split_wide_tree/) | [plan](../../.ignore/implementation/plan_root_split_wide_tree.md) |
 | 92 | [gpu_draw_batched](../../playground/92_gpu_draw_batched/README.md) | Idea 87's GPU draw-time question with 512 draws per timer query, so the A/A control can hold. | **INCOMPLETE** | not checked | [folder](../../playground/92_gpu_draw_batched/) | [plan](../../.ignore/implementation/plan_gpu_draw_batched.md) |
 | 12 | [_direction_keyed_structure_swap](../../playground/128_direction_keyed_structure_swap/README.md) | Idea 71 with idea 65's direction-cell keying instead of k-means on camera position. | Not run | not checked | [folder](../../playground/128_direction_keyed_structure_swap/) | [plan](../../.ignore/implementation/plan_direction_keyed_structure_swap.md) |
-| 13 | [_bucket_answer_table](../../playground/132_bucket_answer_table/README.md) | Idea 73's direction-distance table used as an answer cache in front of the networks, no inference at frame time. | Not run | not checked | [folder](../../playground/132_bucket_answer_table/) | [plan](../../.ignore/implementation/plan_bucket_answer_table.md) |
+| 13 | [_bucket_answer_table](../../playground/132_bucket_answer_table/README.md) | Idea 73's direction-distance table used as an answer cache in front of the networks, no inference at frame time. | **ERROR** | not checked | [folder](../../playground/132_bucket_answer_table/) | [plan](../../.ignore/implementation/plan_bucket_answer_table.md) |
 
 ## kNN and the onion
 
@@ -145,7 +146,7 @@ Non-neural use of measured neighbours: as a planner, a validity signal, a labell
 | 31 | [knn_cross_mesh_transfer](../../playground/31_knn_cross_mesh_transfer/README.md) | kNN variant E: borrow winning planes from similar meshes. | **FAIL** (0/5 units) | REVIEW | [folder](../../playground/31_knn_cross_mesh_transfer/) | [plan](../../.ignore/implementation/plan_knn_cross_mesh_transfer.md) |
 | 32 | [onion_knn_prototype_solver](../../playground/32_onion_knn_prototype_solver/README.md) | kNN variant A: a lossless prototype cache in front of ONNX. | **FAIL** (0/6 units) | OK | [folder](../../playground/32_onion_knn_prototype_solver/) | [plan](../../.ignore/implementation/plan_onion_knn_prototype_solver.md) |
 | 36 | [onion_kmedoids_prototype_solver](../../playground/36_onion_kmedoids_prototype_solver/README.md) | Variant of idea 32: prototypes from k-medoids on measured cost vectors. | **FAIL** (0/6 units) | OK | [folder](../../playground/36_onion_kmedoids_prototype_solver/) | [plan](../../.ignore/implementation/plan_onion_kmedoids_prototype_solver.md) |
-| 12 | [_onion_inference_hysteresis](../../playground/127_onion_inference_hysteresis/README.md) | Idea 32's onion rebuilt as inference hysteresis: the last network answer is reused while the camera stays inside a validity envelope. | Not run | not checked | [folder](../../playground/127_onion_inference_hysteresis/) | [plan](../../.ignore/implementation/plan_onion_inference_hysteresis.md) |
+| 12 | [_onion_inference_hysteresis](../../playground/127_onion_inference_hysteresis/README.md) | Idea 32's onion rebuilt as inference hysteresis: the last network answer is reused while the camera stays inside a validity envelope. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/127_onion_inference_hysteresis/) | [plan](../../.ignore/implementation/plan_onion_inference_hysteresis.md) |
 | 13 | [_onion_anchor_gating](../../playground/131_onion_anchor_gating/README.md) | Idea 32's onion as the report's anchored validity gate: 192 anchors on six shells serve stored answers inside measured envelopes. | Not run | not checked | [folder](../../playground/131_onion_anchor_gating/) | [plan](../../.ignore/implementation/plan_onion_anchor_gating.md) |
 
 ## Paths and scene-start buckets

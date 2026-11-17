@@ -4,7 +4,7 @@
 
 **Abstract:** Instead of regressing an oriented split normal and snapping it, a classifier picks one of 21 grid normals per view with a cost-aware loss; the most-common-class ablation is reported, and idea 16's gate is kept.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **FAIL** (0/1 units, full run 2026-11-17).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `run`, minimum 1 unit(s).
 
 Baseline: AA-SAH (the tool's SAH cost) and the PCA family (3 principal axes x 25 offsets, best offset per view) on the same held-out views.
 
-Note: Declared 2026-11-15 (owner_decisions items 36 and 39: idea 16's gate, the guard reported only, a PASS the most-common class matches is unearned); coded and audited, not built or run.
+Note: Declared 2026-11-15 (owner_decisions items 36 and 39: idea 16's gate, the guard reported only, a PASS the most-common class matches is unearned); coded and audited, not built or run; FAIL 2026-11-17 (full run, hardware record VALID), 0/1: pca_lambda_max 0.0024, val_top1_grid_classifier 0.6867, train_seconds_grid_classifier 31.9, val_top1_grid_21x25 0.3533, train_seconds_grid_21x25 26.87, onnx_size_bytes_grid_classifier 105575 (owner_decisions item 83).
 
 - **Folder:** [`playground/130_view_param_grid_classifier/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

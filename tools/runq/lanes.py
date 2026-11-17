@@ -423,7 +423,11 @@ class System:
             return p.returncode
 
     def capture(self, cmd: List[str], cfg: Config) -> Tuple[int, str]:
-        r = subprocess.run(cmd, cwd=cfg.repo, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        # PYTHONIOENCODING: the child prints emoji (todo entries); the Windows console default cp1252 crashed
+        # record_verdict.py --dry-run (idea 130, 2026-11-17).
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+        r = subprocess.run(cmd, cwd=cfg.repo, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           env=env)
         return r.returncode, (r.stdout or "") + (r.stderr or "")
 
 
