@@ -1,6 +1,6 @@
 # Plan: idea 65's structure table on more meshes, sized by the data, lookup counted (idea 143)
 
-**Plan Status:** CODED, NOT RUN, 2026-11-16 (owner request). Gate PROPOSED: idea 65's criterion kept, the mesh list changed from 3 to 9, and a headroom-aware reading offered; the owner confirms before any run. Folder: `playground/143_structure_table_more_meshes/`.
+**Plan Status:** CODED, NOT RUN, 2026-11-16 (owner request). Gate: owner proposal accepted, item 64 (owner_decisions, 2026-11-16): the headroom-aware gate over 9 meshes decides; idea 65's criterion is a reported original gate reading. Folder: `playground/143_structure_table_more_meshes/`.
 
 ## 1. Goal
 
@@ -12,23 +12,27 @@ A variant of idea 65. It is not a root. It reads idea 72's recorded panel (poses
 
 ## 3. Gate
 
-Declared (in `configs/table.json`, `GATE` and `GATE_SPEC`):
+Gate: owner proposal accepted, item 64 (owner_decisions, 2026-11-16). In `configs/table.json`, `GATE` and `GATE_SPEC`:
+
+> for every mesh (the 9 measured meshes of idea 72's panel) and every split (interleaved, cap_holdout): pooled table cost / pooled best-single-structure cost on the held-out views <= 0.97 where the unit has headroom on seen directions (interleaved, per-view ceiling on the training views <= 0.97), and <= 1.0 (do no harm) for a unit with no headroom and for every cap_holdout unit
+
+`GateSpec`: every mesh x split, 18 units, one criterion `excess_vs_limit <= 0`. `excess_vs_limit` is the unit's table / best single minus the unit's own limit; a NaN ratio stays NaN and fails. Baseline: the best single structure of the same training views; 95 % bootstrap CI over whole directions reported (10000 resamples, seed 20261108, as idea 65).
+
+Per-unit limit (`table_sizing_core.gate_reading`, limits in the config under `gate_proposal`):
+
+| Unit | Kind | Limit |
+|---|---|---:|
+| interleaved, per-view ceiling on the training views <= 0.97 | `gain` | 0.97 |
+| interleaved, marked `no_headroom` | `do_no_harm` | 1.0 |
+| every cap_holdout unit | `do_no_harm` | 1.0 |
+
+The headroom mark reads training views only, so no held-out cost picks a unit's limit. A key with no training view answers with the best single structure, so the cap_holdout ratio is exactly 1.0 when the fallback is correct, and that now passes.
+
+**Original gate reading (reported, not the verdict).** Idea 65's declared criterion (owner_decisions round 10) over the same 18 units, kept in the config as `original_gate`:
 
 > for every mesh (the 9 measured meshes of idea 72's panel) and every split (interleaved, cap_holdout): pooled table cost / pooled best-single-structure cost on the held-out views <= 0.97
 
-`GateSpec`: every mesh x split, 18 units, `ratio_vs_best_single <= 0.97`; baseline: the best single structure of the same training views; 95 % bootstrap CI over whole directions reported (10000 resamples, seed 20261108, as idea 65).
-
-This is idea 65's declared gate (owner_decisions round 10) with one change: the mesh list. **The change is a proposal.**
-
-Known consequence: a key with no training view answers with the best single structure, so its ratio is exactly 1.0. All of `cap_holdout`'s held-out cap has no training view by design, so under the declared gate those 9 units fail even when the fallback is correct.
-
-**PROPOSAL for the owner (not used for the decision; `gate_proposal` in the config):**
-
-> for every mesh of idea 72's panel and every split: a unit with headroom on seen directions (interleaved, training ceiling <= 0.97) must reach table / best single <= 0.97; a unit with no headroom, and every cap_holdout unit, must do no harm: table / best single <= 1.0; no-headroom units are reported
-
-The summary prints this as "proposed-gate reading, not the verdict" with its own pass count. If the owner confirms it, the main session edits `GATE` and `GATE_SPEC` before the first full run.
-
-Open choices for the owner (multiple choice suggested): (a) declared gate as is; (b) the proposal; (c) the proposal with `cap_holdout` reported only.
+The summary prints it as "original gate reading (idea 65's criterion, not the verdict)" with its would-be pass count. It never decides.
 
 ## 4. Design
 
@@ -40,7 +44,7 @@ Open choices for the owner (multiple choice suggested): (a) declared gate as is;
 | Fallback | a key with fewer than 12 training views has no answer (`-1`); its views take the best single structure. Shares of views per path (table, best single) reported per unit. |
 | O(1) lookup, timed and counted | table written in idea 141's format; idea 141's tool times arms `table` and `single` (native, steady clock, median ns per view); parity check against the Python lookup on the same float32 poses; counted ratio (walk + lookup) / (best single's walk + constant) on the bunny from idea 55's recorded ms per composite unit. |
 | Batch | every score is one vectorised numpy call over all views; no per-view Python loop. |
-| Gate unchanged | idea 65's criterion and quantifier form; changes are proposals (section 3). |
+| Gate | owner proposal accepted, item 64: per-unit limits (section 3); idea 65's criterion printed as the original gate reading. |
 
 Reported arms: the same size with idea 65's nearest-cell fill; idea 65's fixed 96-cell table.
 
@@ -60,12 +64,13 @@ The lookup is two divisions, two floors and one array read, so tens of nanosecon
 
 ## 7. Main session to-do before a run
 
-1. Owner confirms the gate (section 3).
+1. Gate: done (owner proposal accepted, item 64, 2026-11-16).
 2. Build idea 141's tool (`playground/141_selection_calibrated_fallback/cpp/build_tool.bat`) and run its `--self-check`.
-3. Fill the pins in `configs/table.json`: `panel_scores_sha256`, `decision_timing_sha256`, `tool_sha256` (all empty now).
+3. Fill the pins in `configs/table.json`: `panel_scores_sha256`, `decision_timing_sha256`, `tool_sha256` (filled by the main session, 2026-11-16; re-pin if a pinned file changes).
 4. Catalog entry (one-line description starting "Idea 65's ..."), lineage graph, todo, owner_decisions.
 5. `run_all.bat --quick`, then the full run (minutes: recorded costs only, plus 18 short tool calls).
 
 ## 8. Execution log
 
 - 2026-11-16, owner request: planned and coded in one round. Files: README, `configs/table.json`, `scripts/table_sizing_core.py`, `scripts/run_flow.py`, `tests/test_table_sizing.py`, `run_all.bat`. 40 pure tests pass. Nothing built, nothing run, pins empty.
+- 2026-11-16, owner decision (owner_decisions item 64): gate: owner proposal accepted, item 64. `GATE`, `GATE_SPEC` (criterion `excess_vs_limit <= 0`) and the decision rows now use the proposal's per-unit limits; idea 65's criterion moved to `original_gate` and is printed as the original gate reading. Files changed: `configs/table.json` (pins untouched), `scripts/table_sizing_core.py`, `scripts/run_flow.py`, `tests/test_table_sizing.py`, `README.md`, `run_all.bat`, this plan. 45 pure tests pass. Nothing built, nothing run.

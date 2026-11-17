@@ -1,14 +1,17 @@
 {
- "_comment": "Idea 144 (rework of idea 71, owner request 2026-11-16). CODED, NOT RUN. The declared gate is idea 71's, unchanged; gate_proposal is a PROPOSAL for the owner and decides nothing. Do not change after the first full run.",
- "gate_status": "idea 71's gate, unchanged, with the table pick; the owner confirms it or the proposal before any run",
- "gate": "for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: on the held-out unseen directions (cap_holdout), pooled table-pick cost / pooled best-single-structure cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1",
+ "_comment": "Idea 144 (rework of idea 71, owner request 2026-11-16). CODED, NOT RUN. gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16): the deciding gate is the former proposal; idea 71's gate is kept as original_gate and printed as a reported reading. Do not change after the first full run.",
+ "gate_status": "gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16)",
+ "gate": "for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: a mesh with headroom (per-view ceiling at least 0.5 % under the best single on its interleaved training views) must have, on the seen directions (interleaved), pooled table-pick cost / pooled best-single-structure cost < 1 with the upper bound of its 95 % bootstrap CI < 1, and on the unseen directions (cap_holdout) a ratio <= 1.0 (do no harm); a mesh without headroom must have both ratios <= 1.0 and is reported as 'no headroom'",
  "gate_bound": 1.0,
- "gate_proposal": {
-  "_comment": "PROPOSED, not in force. Reported in the summary as 'proposed-gate reading, not the verdict'.",
-  "text": "for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: a mesh with headroom (per-view ceiling at least 0.5 % under the best single on its interleaved training views) must have, on the seen directions (interleaved), pooled table-pick cost / pooled best-single-structure cost < 1 with the upper bound of its 95 % bootstrap CI < 1, and on the unseen directions (cap_holdout) a ratio <= 1.0 (do no harm); a mesh without headroom must have both ratios <= 1.0 and is reported as 'no headroom'",
+ "gate_rule": {
+  "_comment": "The accepted gate's parameters (the former gate_proposal; owner_decisions item 64). The headroom mark is min_headroom on the seen split's training views.",
   "seen_split": "interleaved",
   "unseen_split": "cap_holdout",
   "harm_bound": 1.0
+ },
+ "original_gate": {
+  "_comment": "Idea 71's gate with the table pick. No longer deciding (item 64): printed in the summary as 'original gate reading (idea 71's, not the verdict)'. gated_split and gate_bound are its parameters.",
+  "text": "for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: on the held-out unseen directions (cap_holdout), pooled table-pick cost / pooled best-single-structure cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1"
  },
  "upstream": {
   "idea": "65_structure_bucket_table",

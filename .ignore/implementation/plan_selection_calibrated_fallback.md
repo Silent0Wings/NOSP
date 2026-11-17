@@ -1,6 +1,6 @@
 # Plan: idea 40's selector with a calibrated confidence and a feasible fallback chain (idea 141)
 
-**Plan Status:** CODED, NOT RUN, 2026-11-16 (owner request: rework of idea 40 after the owner's finding 1). Gate: idea 40's, unchanged in code; a replacement is PROPOSED in section 2 and the owner confirms one of them before any run. Folder: `playground/141_selection_calibrated_fallback/`. Idea 40's folder and outputs are not edited.
+**Plan Status:** CODED, NOT RUN, 2026-11-16 (owner request: rework of idea 40 after the owner's finding 1). Gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16); idea 40's gate is a reported original gate reading. Folder: `playground/141_selection_calibrated_fallback/`. Idea 40's folder and outputs are not edited.
 
 ## 1. Goal and lineage
 
@@ -21,24 +21,22 @@ Builds on, by path and read-only: idea 40's `run_flow.py` (stages `poses`, `sele
 
 ## 2. Gate
 
-### Declared (in code: `GATE`, `GATE_SPEC`): idea 40's, unchanged
+gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16, multiple choice).
+
+### Deciding gate (in code: `GATE`, `GATE_SPEC`; limits in the config under `gate_rule`)
+
+> for every seed x split: a unit with headroom (per-view oracle cost / global-best cost on its held-out views <= 0.985) needs pooled policy cost / pooled global-best cost <= 0.985 and pooled policy cost / pooled selector-only cost <= 1.002; a unit without headroom needs pooled policy cost / pooled global-best cost <= 1.005 and pooled policy cost / pooled selector-only cost <= 1.0 (do no harm)
+
+- Every seed x split, min 6 units, seeds 1337, 7, 42, splits interleaved and cap_holdout.
+- A unit has headroom when per-view oracle / global best on its held-out views is at most 0.985. The mark only picks the limits; the policy never reads it.
+- `GateSpec` criteria: `excess_vs_global_best_limit <= 0` and `excess_vs_selector_limit <= 0`, each the unit's ratio minus its own limit. A NaN ratio stays NaN and fails.
+- Why: it asks for the gain where there is room, and for no harm where there is none.
+
+### Original gate reading (idea 40's; reported, never the verdict)
 
 > for every seed x split: pooled policy cost / pooled global-best cost on the held-out views <= 0.985, and pooled policy cost / pooled selector-only cost <= 1.0
 
-Criteria `ratio_vs_global_best <= 0.985` and `ratio_vs_selector <= 1.0`, every seed x split, min 6 units, seeds 1337, 7, 42, splits interleaved and cap_holdout: all idea 40's. A test asserts the text and the criteria equal idea 40's.
-
-**Known consequence.** The cap_holdout oracle is 0.99997 of the global best, so no policy reaches 0.985 there: 3 of 6 units fail the declared gate by construction. On interleaved the second criterion asks the chain never to cost more than the network alone, which sits within 0.1 % of the oracle.
-
-### PROPOSAL (not in force; owner to confirm)
-
-> for every seed x split: a unit with headroom (per-view oracle / global best on its held-out views <= 0.985) needs policy / global best <= 0.985 and policy / selector-only <= 1.002; a unit without headroom needs policy / global best <= 1.005 and policy / selector-only <= 1.0
-
-Why: it asks for the gain where there is room, and for no harm where there is none. In `configs/calibrated_fallback.json` (`gate_proposal`); the summary prints it as "proposed-gate reading, not the verdict" with its would-be pass count.
-
-Owner questions (multiple choice, for the main session to ask):
-
-- Gate: (a) keep idea 40's gate as declared; (b) the proposal above [recommended]; (c) the proposal with the headroom mark taken from the training views instead of the held-out views.
-- Baseline of the do-no-harm limit: (a) the global best over the whole sidecar [as coded]; (b) the best single structure of the training and calibration views.
+In the config under `original_gate`; the summary prints its would-be pass count. The cap_holdout oracle is 0.99997 of the global best, so no policy reaches 0.985 there: 3 of 6 units cannot pass the original gate. A test asserts the sentence and the thresholds equal idea 40's.
 
 ## 3. Design
 
@@ -57,7 +55,7 @@ Owner questions (multiple choice, for the main session to ask):
 
 **Batch.** One network call over all views per unit; one kNN batch; table keys by one vectorised call. No Python loop over views.
 
-**Table on the per-view path.** The whole chain is evaluated once per key centre of a 6 x 8 x 8 x 6 = 2304-key table at build time (one batched network call). A view is then served by one lookup. Scored on the held-out views as the reported arm `baked`, with its agreement with the exact chain. The exact chain stays the gated policy, so the declared gate keeps its meaning.
+**Table on the per-view path.** The whole chain is evaluated once per key centre of a 6 x 8 x 8 x 6 = 2304-key table at build time (one batched network call). A view is then served by one lookup. Scored on the held-out views as the reported arm `baked`, with its agreement with the exact chain. The exact chain stays the gated policy.
 
 **Native timing.** `nosp_x141_decision_timing` (own target, `cpp/`): ONNX Runtime C++ API, sessions built once, graph optimisation ENABLE_ALL, the batch dimension fixed, buffers allocated once, warm-up runs. Arms: network per view and batched at 1, 4 and 8 threads, kNN scan, table, baked table, constant. The thread count is picked by the measured median and logged. Phases (features, lookup, inference, decide) go to a CSV from a separate pass. The flow checks the tool's table, baked and kNN answers against Python on the same float32 values (a mismatch fails the step) and reports how many network answers differ.
 
@@ -82,14 +80,14 @@ Owner questions (multiple choice, for the main session to ask):
 
 ## 5. Expected effect (reasoning, not a measurement)
 
-- **Counted cost, interleaved:** the network alone is 0.944. The chain should land between 0.944 and 0.95: the fit trusts the network wherever it pays on the calibration fold. The declared second criterion (`<= 1.0` against the network) may still fail by a small amount.
-- **Counted cost, cap_holdout:** idea 40 fell to 1.164 because the default structure is wrong in the unseen cap. The calibration band sits next to the cap, so the fit should learn to trust the network or the table there. Expected near 1.00 to 1.01. It cannot pass 0.985.
+- **Counted cost, interleaved:** the network alone is 0.944. The chain should land between 0.944 and 0.95: the fit trusts the network wherever it pays on the calibration fold. The limit against the network is 1.002 there; the original gate's 1.0 may still be missed by a small amount.
+- **Counted cost, cap_holdout:** idea 40 fell to 1.164 because the default structure is wrong in the unseen cap. The calibration band sits next to the cap, so the fit should learn to trust the network or the table there. Expected near 1.00 to 1.01. It has no headroom, so its limits are 1.005 and 1.0 (do no harm).
 - **Counted ratio:** the walk is about 600 us per view on the bunny (about 54000 units x 1.2e-5 ms). Idea 46 measured 19 us per pick from Python (about 3 %). Natively the network should cost about 1 to 5 us and the kNN scan a few us, so the exact chain adds about 1 %. The baked lookup adds a few ns (under 0.01 %).
 - **Time-priced caveat:** uniform-grid costs 1.8e-5 ms per unit against 1.15e-5 for tinybvh. A pick that is cheaper in counted cost can be dearer in time, so the walk ratio may differ from the gate ratio. It is reported.
 
 ## 6. Main session, before a run
 
-1. Owner decision on the gate (section 2).
+1. Gate: decided (owner proposal accepted, item 64).
 2. Build `cpp/build_tool.bat`; run `--self-check`; check MSVC /W4 is clean.
 3. Fill the five pins in the config.
 4. Catalog entry ("Idea 40's ..."), lineage graph, todo, static integrity check.
@@ -105,3 +103,4 @@ Owner questions (multiple choice, for the main session to ask):
 ## 8. Execution log
 
 - 2026-11-16, owner request: plan written; folder created; `calibrated_policy.py`, `decision_timing.py`, `run_flow.py`, the tool source, the config and 57 pure tests written; tests pass. Not built, not run, pins empty.
+- 2026-11-16, owner decision (owner_decisions item 64): the proposal became the deciding gate (`GATE`, `GATE_SPEC`, config `gate` and `gate_rule`); idea 40's gate is printed as the original gate reading (config `original_gate`). Tests updated and passing. Not built here, not run.

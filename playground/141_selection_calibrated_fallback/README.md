@@ -2,7 +2,7 @@
 
 **Status: CODED, NOT RUN.** Written 2026-11-16 (owner request: rework of idea 40). Nothing is built, trained or run. The C++ tool is unbuilt, so a run ends INCOMPLETE (exit 3) at the `timing` stage until the main session builds it.
 
-**Gate: idea 40's, unchanged in code.** A replacement is PROPOSED below; the owner confirms one of them before any run.
+**Gate: owner proposal accepted, item 64** (owner_decisions item 64, 2026-11-16). The proposal decides; idea 40's gate is printed beside it as a reported "original gate reading".
 
 - **Plan:** [`.ignore/implementation/plan_selection_calibrated_fallback.md`](../../.ignore/implementation/plan_selection_calibrated_fallback.md)
 - **Lineage:** a variant of idea 40 (`40_per_view_selection_with_knn_fallback`). It reuses idea 40's flow stages and folds, idea 46's selector, idea 65's direction cells and idea 55's recorded times, all by path. Idea 40's folder is not edited.
@@ -37,23 +37,22 @@ The three thresholds are fitted one tier at a time, bottom first. A tie keeps th
 
 ## Gate
 
-### Declared (in code: `GATE`, `GATE_SPEC`): idea 40's, unchanged
+gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16).
+
+### Deciding gate (in code: `GATE`, `GATE_SPEC`; limits in the config under `gate_rule`)
+
+> for every seed x split: a unit with headroom (per-view oracle cost / global-best cost on its held-out views <= 0.985) needs pooled policy cost / pooled global-best cost <= 0.985 and pooled policy cost / pooled selector-only cost <= 1.002; a unit without headroom needs pooled policy cost / pooled global-best cost <= 1.005 and pooled policy cost / pooled selector-only cost <= 1.0 (do no harm)
+
+- Every seed x split, 6 units (seeds 1337, 7, 42; splits interleaved, cap_holdout). The policy is the exact chain.
+- A unit has headroom when per-view oracle / global best on its held-out views is at most 0.985.
+- The limits differ per unit, so `GateSpec` tests each ratio minus its own limit: `excess_vs_global_best_limit <= 0` and `excess_vs_selector_limit <= 0`. A NaN ratio stays NaN and fails.
+- The headroom mark reads held-out costs. It only picks which limits a unit gets, never a choice of the policy.
+
+### Original gate reading (idea 40's, reported, not the verdict)
 
 > for every seed x split: pooled policy cost / pooled global-best cost on the held-out views <= 0.985, and pooled policy cost / pooled selector-only cost <= 1.0
 
-Every seed x split, 6 units (seeds 1337, 7, 42; splits interleaved, cap_holdout). The policy is the exact chain.
-
-**Known consequence.** Idea 40 recorded a per-view oracle of 0.99997 of the global best on cap_holdout. No policy can reach 0.985 there, so the three cap_holdout units fail the declared gate whatever the chain does. On interleaved the network is within 0.1 % of the oracle, so `policy / selector <= 1.0` asks the fallback never to cost anything.
-
-### PROPOSAL (not in force; owner to confirm)
-
-Stored in `configs/calibrated_fallback.json` (`gate_proposal`) and printed in the summary as "proposed-gate reading, not the verdict".
-
-- A unit has headroom when per-view oracle / global best on its held-out views is at most 0.985.
-- Headroom units: `policy / global best <= 0.985` (unchanged) and `policy / selector <= 1.002` (the chain may cost 0.2 % against the network alone).
-- No-headroom units: do no harm, `policy / global best <= 1.005` and `policy / selector <= 1.0`.
-
-The headroom mark reads held-out costs. It only picks which limit a unit gets, never a choice of the policy. The owner may prefer the mark from the training views.
+Kept in the config under `original_gate`. The summary prints how many units would pass it. Idea 40 recorded a per-view oracle of 0.99997 of the global best on cap_holdout, so no policy can reach 0.985 there: the three cap_holdout units cannot pass the original gate.
 
 ## Stages (`scripts/run_flow.py`, on the pipeline engine)
 
@@ -66,7 +65,7 @@ The headroom mark reads held-out costs. It only picks which limit a unit gets, n
 | `calibrate` | temperature, regret matrix, kNN index, table tier, the three thresholds, all on the calibration fold | built, unrun |
 | `score` | the chain on held-out views (one batched network call), path shares, the baked table arm, the tool's input files | built, unrun |
 | `timing` | the tool on each unit's held-out views; its answers checked against Python; the counted ratio | built, unrun; INCOMPLETE until the tool is built |
-| `summary` | `gate_summary.md`, the GateSpec decision, the proposed-gate reading | built, unrun |
+| `summary` | `gate_summary.md`, the GateSpec decision, the original gate reading | built, unrun |
 
 ## Inference counted
 
@@ -98,11 +97,11 @@ File formats and the Python side of the contract: `scripts/decision_timing.py`.
 - The counted ratio uses times recorded on the bunny by idea 55. It is not a new timed walk.
 - The chain's accept tests (a few comparisons per view) are not timed.
 - Thresholds are picked on the calibration fold from small grids. They can still overfit a small fold; the held-out result is the test.
-- The baseline of the declared gate (the global best over the whole sidecar) is one of the policy's own choices, as in idea 40.
+- The gate's baseline (the global best over the whole sidecar) is one of the policy's own choices, as in idea 40.
 
 ## Before a run (main session)
 
-1. Owner: keep the declared gate or take the proposal.
+1. Gate: decided (owner proposal accepted, item 64). Nothing to ask.
 2. Build the tool: `playground\141_selection_calibrated_fallback\cpp\build_tool.bat`, then run it with `--self-check`.
 3. Fill the five pins in `configs/calibrated_fallback.json`.
 4. Add the catalog entry (first words: "Idea 40's ..."), rebuild the lineage graph, run the static integrity check.
@@ -121,3 +120,4 @@ Tests (pure, 57 pass): `PYTHONDONTWRITEBYTECODE=1 tools/training/.venv/Scripts/p
 ## Log
 
 - 2026-11-16, owner request: folder created as a rework of idea 40. Core, flow, tool source, config and tests written. Not built, not run.
+- 2026-11-16, owner decision (owner_decisions item 64): the proposal is now the deciding gate; idea 40's gate became the reported original gate reading. Config, core, flow and tests updated. Not built here, not run.

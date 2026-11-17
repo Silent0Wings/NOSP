@@ -5,7 +5,7 @@ rem   run_all.bat               full run (9 meshes x 2 splits, recorded costs of
 rem   run_all.bat --quick       smoke run: wiring only, never a verdict
 rem   run_all.bat --list        list the stages
 rem Needs idea 72's full outputs and build-variants\x141\bin\nosp_x141_decision_timing.exe (idea 141's tool);
-rem INCOMPLETE (exit 3) without them. The gate's mesh list and the headroom-aware reading are PROPOSED (owner to confirm).
+rem INCOMPLETE (exit 3) without them. Gate: owner proposal accepted, item 64.
 setlocal
 call "%~dp0..\_shared\env.bat"
 if errorlevel 1 exit /b %errorlevel%

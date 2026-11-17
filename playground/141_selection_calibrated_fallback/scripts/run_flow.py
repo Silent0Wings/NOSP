@@ -15,10 +15,11 @@ network -> kNN -> table -> best single, and the share of every path is reported.
     calibrate    temperature, regret matrix, kNN index, table tier and the three thresholds, on the calibration fold
     score        the chain on held-out views (one batched network call), the path shares, the baked table arm
     timing       nosp_x141_decision_timing: network (1, 4, 8 threads; per view and batched), kNN, table, baked table
-    summary      gate_summary.md: the gate, the counted ratio beside it, the proposed-gate reading; decides (GateSpec)
+    summary      gate_summary.md: the gate, the counted ratio beside it, the original gate reading; decides (GateSpec)
 
-Every cost is measured (rule 9): a choice is scored by looking up what nosp_structsel measured for it. The gate is
-idea 40's, unchanged. Nothing here draws a random number.
+Every cost is measured (rule 9): a choice is scored by looking up what nosp_structsel measured for it. Gate: owner
+proposal accepted, item 64 (2026-11-16); idea 40's gate is printed beside it as the original gate reading. Nothing here
+draws a random number.
 
   run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list]
 """
@@ -65,24 +66,31 @@ TIMING = CFG["timing"]
 THREADS: Tuple[int, ...] = tuple(int(t) for t in TIMING["threads"])
 PRICES = fc.OUTPUT / TIMING["prices"]["idea"] / TIMING["prices"]["verdict"]
 
-GATE = ("for every seed x split: pooled policy cost / pooled global-best cost on the held-out views <= 0.985, "
-        "and pooled policy cost / pooled selector-only cost <= 1.0")
+GATE = ("for every seed x split: a unit with headroom (per-view oracle cost / global-best cost on its held-out views <= 0.985) "
+        "needs pooled policy cost / pooled global-best cost <= 0.985 and pooled policy cost / pooled selector-only cost <= 1.002; "
+        "a unit without headroom needs pooled policy cost / pooled global-best cost <= 1.005 and pooled policy cost / pooled "
+        "selector-only cost <= 1.0 (do no harm)")
+
+RULE = CFG["gate_rule"]          # the deciding limits (owner proposal accepted, item 64)
+ORIGINAL = CFG["original_gate"]  # idea 40's gate: a reported reading, never the verdict
 
 GATE_SPEC = GateSpec(
     quantifier="every", unit="seed x split",
-    criteria=(Criterion("ratio_vs_global_best", "<=", CFG["gate_max_ratio_vs_global_best"]),
-              Criterion("ratio_vs_selector", "<=", CFG["gate_max_ratio_vs_selector"]),),
+    # The limits differ per unit (headroom or not), so each criterion is on the unit's ratio minus its own limit.
+    criteria=(Criterion("excess_vs_global_best_limit", "<=", 0.0),
+              Criterion("excess_vs_selector_limit", "<=", 0.0),),
     quantifier_phrase="for every seed x split:",
     min_units=6, model_scored=True, min_seeds_full=3,
     baseline_nested=True,  # the global best is one of the entrants the policy can choose on every view
     baseline="global best entrant: idea 14's definition, Ok on every view with the lowest mean composite over the "
-             "whole sidecar (idea 40's baseline)",
-    notes="idea 40's gate, unchanged; the policy is the calibrated chain network -> kNN -> table -> best single; "
-          "pooled measured sidecar cost of its choices over the held-out views; a gate change is only a PROPOSAL "
-          "(config gate_proposal), printed beside the verdict")
+             "whole sidecar (idea 40's baseline), and the selector alone",
+    notes="gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16); the policy is the calibrated "
+          "chain network -> kNN -> table -> best single; pooled measured sidecar cost of its choices over the held-out "
+          "views; excess = ratio minus the unit's limit (config gate_rule); idea 40's original gate is printed beside "
+          "the verdict as a reported reading")
 
-DECLARED = ("idea 40's gate, unchanged (2026-11-16, owner request); the proposed gate in the config is a reading for "
-            "the owner and decides nothing")
+DECLARED = ("gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16); idea 40's original gate is a "
+            "reported reading and decides nothing")
 
 
 # -- helpers ----------------------------------------------------------------------------
@@ -428,7 +436,8 @@ def timing_stage() -> Stage:
 
 
 def summary_lines(ctx_mode: str, idea: str, results: Mapping[str, Any], fitted: Mapping[str, Any], timing: Mapping[str, Any],
-                  seeds: Sequence[Any], verdict_text: str, proposal: Mapping[str, Any], pins: Mapping[str, str]) -> List[str]:
+                  seeds: Sequence[Any], verdict_text: str, rows: Sequence[Mapping[str, Any]], original: Mapping[str, Any],
+                  pins: Mapping[str, str]) -> List[str]:
     """gate_summary.md. Pure: every number comes from the three stage files."""
     gate, calib, baked, shells, timed, counted = [], [], [], [], [], []
     for split in SPLITS:
@@ -477,7 +486,7 @@ def summary_lines(ctx_mode: str, idea: str, results: Mapping[str, Any], fitted: 
              "| split | seed | policy / global best | policy / selector | selector / global best | oracle / global best | "
              "policy / best single | " + " | ".join(f"share {n}" for n in CP.SOURCES) + " | unmeasured choices |",
              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|", *gate, "",
-             "Only the first two ratios decide. The four shares are the paths of the chain on the held-out views and sum "
+             "The first two ratios decide, each against its unit's own limit (next table but two). The four shares are the paths of the chain on the held-out views and sum "
              "to 1. A choice with no measured cost makes its pooled cost NaN, and that unit fails.", "",
              "## Inference counted (reported beside the gate, not gated)", "",
              "(walk + decision) / (best single's walk + the constant's decision), in time. Each view's counted cost is "
@@ -494,13 +503,21 @@ def summary_lines(ctx_mode: str, idea: str, results: Mapping[str, Any], fitted: 
              *(timed or ["| - | - | not measured |"]), "",
              "The thread count is picked by the measured median, per unit. Sessions are built once, shapes are fixed, the "
              "input and output buffers are allocated once, graph optimisation is ENABLE_ALL.", "",
-             "## Proposed-gate reading (not the verdict)", "",
-             f"PROPOSAL for the owner: {proposal['passed']}/{proposal['total']} units would pass. A unit has headroom "
-             f"when oracle / global best <= {CFG['gate_proposal']['headroom_max_oracle']}.", "",
-             "| unit | headroom | policy / global best must be <= | policy / selector must be <= | would pass |",
-             "|---|---|---:|---:|---|",
-             *[f"| {r['unit']} | {'yes' if r['headroom'] else 'no'} | {r['max_ratio_vs_global_best']:g} | "
-               f"{r['max_ratio_vs_selector']:g} | {'yes' if r['passes'] else 'no'} |" for r in proposal["rows"]], "",
+             "## The deciding limits per unit", "",
+             f"A unit has headroom when oracle / global best <= {RULE['headroom_max_oracle']} on its held-out views.", "",
+             "| unit | headroom | policy / global best | must be <= | policy / selector | must be <= | unit passes |",
+             "|---|---|---:|---:|---:|---:|---|",
+             *[f"| {r['unit']} | {'yes' if r['headroom'] else 'no'} | {_fmt(r['ratio_vs_global_best'])} | "
+               f"{r['max_ratio_vs_global_best']:g} | {_fmt(r['ratio_vs_selector'])} | {r['max_ratio_vs_selector']:g} | "
+               f"{'yes' if GATE_SPEC.unit_passes(dict(r)) else 'no'} |" for r in rows], "",
+             "## Original gate reading (idea 40's, not the verdict)", "",
+             f"> {ORIGINAL['sentence']}", "",
+             f"{original['passed']}/{original['total']} units would pass idea 40's gate (policy / global best <= "
+             f"{original['max_ratio_vs_global_best']:g} and policy / selector <= {original['max_ratio_vs_selector']:g} for "
+             "every unit). Reported only.", "",
+             "| unit | policy / global best | policy / selector | would pass |", "|---|---:|---:|---|",
+             *[f"| {r['unit']} | {_fmt(r['ratio_vs_global_best'])} | {_fmt(r['ratio_vs_selector'])} | "
+               f"{'yes' if r['passes'] else 'no'} |" for r in original["rows"]], "",
              "## Calibration and thresholds", "",
              "One temperature per unit, fitted on the calibration fold. Each tier's threshold is the grid value with the "
              "lowest pooled measured cost on the calibration fold; 'never' is always a candidate, so every tier has a "
@@ -532,9 +549,9 @@ def summary_stage() -> Stage:
         fitted = json.loads(Path(ctx.out["calibration"]).read_text(encoding="utf-8"))
         timing = json.loads(Path(ctx.out["timing"]).read_text(encoding="utf-8"))
         seeds = list(ctx.p["seeds"])
-        rows = CP.gate_rows(results, SPLITS, seeds)
+        rows = CP.gate_rows(results, SPLITS, seeds, RULE)
         result = GATE_SPEC.evaluate(rows, expected=len(SPLITS) * len(seeds))
-        proposal = CP.proposed_reading(results, SPLITS, seeds, CFG["gate_proposal"])
+        original = CP.original_reading(results, SPLITS, seeds, ORIGINAL)
         for split in SPLITS:
             for seed in seeds:
                 u, tag = results[split][str(seed)], f"{split}_seed{seed}"
@@ -548,9 +565,9 @@ def summary_stage() -> Stage:
                     value = counted.get(name, {}).get("counted_ratio") if counted.get("available") else None
                     if _finite(value):
                         ctx.metrics[f"counted_ratio_{name}_{tag}"] = round(float(value), 5)
-        ctx.metrics["proposed_gate_units_passing"] = float(proposal["passed"])
+        ctx.metrics["original_gate_units_passing"] = float(original["passed"])
         verdict_text = f"**Verdict: {result.verdict} - {result.passed}/{result.total} seed x split units pass**"
-        lines = summary_lines(ctx.mode, ctx.idea.name, results, fitted, timing, seeds, verdict_text, proposal,
+        lines = summary_lines(ctx.mode, ctx.idea.name, results, fitted, timing, seeds, verdict_text, rows, original,
                               ctx.p["pinned_sha256"])
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")

@@ -329,32 +329,72 @@ def test_score_unmeasured_choice_is_nan_and_fails_the_gate():
     costs = np.array([[1.0, np.inf], [1.0, 2.0]])
     s = CP.score(np.array([1, 0]), np.array([0, 0]), costs, costs[:, 0], np.array([0, 0]), 0, np.array([0, 0]))
     assert s["unmeasured_choices"] == 1 and math.isnan(s["ratio_vs_global_best"])
-    rows = CP.gate_rows({"interleaved": {"7": s}}, ["interleaved"], [7])
-    assert not F.GATE_SPEC.unit_passes(rows[0])
+    rows = CP.gate_rows({"interleaved": {"7": s}}, ["interleaved"], [7], CFG["gate_rule"])
+    assert math.isnan(rows[0]["excess_vs_global_best_limit"])     # NaN stays NaN ...
+    assert not F.GATE_SPEC.unit_passes(rows[0])                   # ... and fails
 
 
-def test_gate_rows_and_gate_spec():
-    results = {"interleaved": {"1": {"ratio_vs_global_best": 0.95, "ratio_vs_selector": 1.0}},
-               "cap_holdout": {"1": {"ratio_vs_global_best": 0.99, "ratio_vs_selector": 0.99}}}
-    rows = CP.gate_rows(results, ["interleaved", "cap_holdout"], [1])
-    assert [r["unit"] for r in rows] == ["interleaved/1", "cap_holdout/1"]
-    assert F.GATE_SPEC.unit_passes(rows[0]) and not F.GATE_SPEC.unit_passes(rows[1])
-    assert F.GATE_SPEC.evaluate(rows, expected=2).verdict == "FAIL"   # fewer than 6 units can never pass, too
+def _gate_fixture():
+    return {"interleaved": {"1": {"ratio_vs_global_best": 0.95, "ratio_vs_selector": 1.001, "oracle_vs_global_best": 0.943},
+                            "2": {"ratio_vs_global_best": 0.95, "ratio_vs_selector": 1.003, "oracle_vs_global_best": 0.943},
+                            "3": {"ratio_vs_global_best": 0.99, "ratio_vs_selector": 1.0, "oracle_vs_global_best": 0.943}},
+            "cap_holdout": {"1": {"ratio_vs_global_best": 1.003, "ratio_vs_selector": 0.999, "oracle_vs_global_best": 0.99997},
+                            "2": {"ratio_vs_global_best": 1.01, "ratio_vs_selector": 0.999, "oracle_vs_global_best": 0.99997},
+                            "3": {"ratio_vs_global_best": 1.0, "ratio_vs_selector": 1.0005, "oracle_vs_global_best": 0.99997}}}
 
 
-def test_proposed_reading_uses_headroom():
-    results = {"interleaved": {"1": {"ratio_vs_global_best": 0.95, "ratio_vs_selector": 1.001, "oracle_vs_global_best": 0.943}},
-               "cap_holdout": {"1": {"ratio_vs_global_best": 1.003, "ratio_vs_selector": 0.999, "oracle_vs_global_best": 0.99997},
-                               "2": {"ratio_vs_global_best": 1.01, "ratio_vs_selector": 0.999, "oracle_vs_global_best": 0.99997}}}
-    reading = CP.proposed_reading({"interleaved": results["interleaved"], "cap_holdout": results["cap_holdout"]},
-                                  ["interleaved"], [1], CFG["gate_proposal"])
-    assert reading["rows"][0]["headroom"] and reading["rows"][0]["passes"]     # 1.001 <= 1.002 under the proposal
-    assert not F.GATE_SPEC.unit_passes({"ratio_vs_global_best": 0.95, "ratio_vs_selector": 1.001})  # declared: 1.0
-    cap = CP.proposed_reading(results, ["cap_holdout"], [1, 2], CFG["gate_proposal"])
-    assert [r["headroom"] for r in cap["rows"]] == [False, False]
-    assert [r["passes"] for r in cap["rows"]] == [True, False] and cap["passed"] == 1 and cap["total"] == 2
+def test_gate_rows_use_each_units_own_limits():
+    rows = CP.gate_rows(_gate_fixture(), ["interleaved", "cap_holdout"], [1, 2, 3], CFG["gate_rule"])
+    assert [r["unit"] for r in rows] == ["interleaved/1", "interleaved/2", "interleaved/3",
+                                         "cap_holdout/1", "cap_holdout/2", "cap_holdout/3"]
+    assert [r["headroom"] for r in rows] == [True, True, True, False, False, False]
+    assert [(r["max_ratio_vs_global_best"], r["max_ratio_vs_selector"]) for r in rows] == [(0.985, 1.002)] * 3 + [(1.005, 1.0)] * 3
+    assert rows[0]["excess_vs_global_best_limit"] == pytest.approx(0.95 - 0.985)
+    assert rows[0]["excess_vs_selector_limit"] == pytest.approx(1.001 - 1.002)
+    assert rows[4]["excess_vs_global_best_limit"] == pytest.approx(1.01 - 1.005)
+    # headroom: 1.001 passes the 1.002 limit, 1.003 does not, 0.99 misses 0.985.
+    # no headroom: 1.003 passes 1.005, 1.01 does not, and 1.0005 against the selector misses 1.0.
+    assert [F.GATE_SPEC.unit_passes(r) for r in rows] == [True, False, False, True, False, False]
+    result = F.GATE_SPEC.evaluate(rows, expected=6)
+    assert result.verdict == "FAIL" and result.passed == 2 and result.total == 6
+
+
+def test_gate_passes_when_every_unit_meets_its_own_limit():
+    results = {"interleaved": {str(s): {"ratio_vs_global_best": 0.95, "ratio_vs_selector": 1.002, "oracle_vs_global_best": 0.943}
+                               for s in (1, 2, 3)},
+               "cap_holdout": {str(s): {"ratio_vs_global_best": 1.005, "ratio_vs_selector": 1.0, "oracle_vs_global_best": 0.99997}
+                               for s in (1, 2, 3)}}
+    rows = CP.gate_rows(results, ["interleaved", "cap_holdout"], [1, 2, 3], CFG["gate_rule"])
+    assert F.GATE_SPEC.evaluate(rows, expected=6).verdict == "PASS"   # a ratio equal to its limit passes (<=)
+    assert F.GATE_SPEC.evaluate(rows[:4]).verdict == "FAIL"   # fewer rows than the full run's 6 units cannot pass
+    original = CP.original_reading(results, ["interleaved", "cap_holdout"], [1, 2, 3], CFG["original_gate"])
+    assert original["passed"] == 0 and original["total"] == 6          # idea 40's gate would fail every unit here
+
+
+def test_unit_limits_headroom_mark():
+    rule = CFG["gate_rule"]
+    assert CP.unit_limits({"oracle_vs_global_best": 0.985}, rule) == (True, 0.985, 1.002)     # on the mark: headroom
+    assert CP.unit_limits({"oracle_vs_global_best": 0.9851}, rule) == (False, 1.005, 1.0)
+    assert CP.unit_limits({"oracle_vs_global_best": math.nan}, rule) == (False, 1.005, 1.0)   # unknown: do no harm
+
+
+def test_a_nan_ratio_fails_the_gate():
     nan = {"cap_holdout": {"1": {"ratio_vs_global_best": math.nan, "ratio_vs_selector": 1.0, "oracle_vs_global_best": math.nan}}}
-    assert CP.proposed_reading(nan, ["cap_holdout"], [1], CFG["gate_proposal"])["passed"] == 0
+    rows = CP.gate_rows(nan, ["cap_holdout"], [1], CFG["gate_rule"])
+    assert math.isnan(rows[0]["excess_vs_global_best_limit"]) and not F.GATE_SPEC.unit_passes(rows[0])
+    assert CP.original_reading(nan, ["cap_holdout"], [1], CFG["original_gate"])["passed"] == 0
+
+
+def test_original_reading_is_idea_40s_gate():
+    reading = CP.original_reading(_gate_fixture(), ["interleaved", "cap_holdout"], [1, 2, 3], CFG["original_gate"])
+    assert reading["total"] == 6 and reading["passed"] == 0     # 1.001 > 1.0, and no cap unit reaches 0.985
+    assert reading["max_ratio_vs_global_best"] == 0.985 and reading["max_ratio_vs_selector"] == 1.0
+    ok = {"interleaved": {"1": {"ratio_vs_global_best": 0.95, "ratio_vs_selector": 1.0, "oracle_vs_global_best": 0.943}}}
+    one = CP.original_reading(ok, ["interleaved"], [1], CFG["original_gate"])
+    assert one["passed"] == 1 and one["rows"][0]["passes"]
+    # The same unit under idea 40's own GateSpec: the reading and the host's criteria agree.
+    assert F.H.GATE_SPEC.unit_passes({"ratio_vs_global_best": 0.95, "ratio_vs_selector": 1.0})
+    assert not F.H.GATE_SPEC.unit_passes({"ratio_vs_global_best": 0.95, "ratio_vs_selector": 1.001})
 
 
 # -- the grid table and the tool's files (decision_timing) ---------------------------------
@@ -591,14 +631,35 @@ def test_path_shares():
 
 # -- the flow, the gate and the config -----------------------------------------------------
 
-def test_gate_is_idea_40s_unchanged():
-    assert F.GATE == F.H.GATE
-    assert F.GATE_SPEC.quantifier == F.H.GATE_SPEC.quantifier == "every"
-    assert F.GATE_SPEC.unit == F.H.GATE_SPEC.unit and F.GATE_SPEC.min_units == F.H.GATE_SPEC.min_units == 6
-    assert F.GATE_SPEC.criteria == F.H.GATE_SPEC.criteria
+def test_gate_is_the_accepted_proposal_and_the_original_is_idea_40s():
+    assert F.GATE == CFG["gate"]
+    assert "item 64" in CFG["gate_status"] and "owner proposal accepted" in CFG["gate_status"]
+    assert "owner proposal accepted, item 64" in F.DECLARED and "owner proposal accepted, item 64" in F.GATE_SPEC.notes
+    assert F.GATE_SPEC.quantifier == "every" and F.GATE_SPEC.unit == "seed x split" and F.GATE_SPEC.min_units == 6
     assert F.GATE_SPEC.quantifier_phrase in F.GATE
-    assert CFG["gate_max_ratio_vs_global_best"] == HOST_CFG["gate_max_ratio_vs_global_best"] == 0.985
-    assert CFG["gate_max_ratio_vs_selector"] == HOST_CFG["gate_max_ratio_vs_selector"] == 1.0
+    assert [(c.metric, c.op, c.threshold) for c in F.GATE_SPEC.criteria] == [
+        ("excess_vs_global_best_limit", "<=", 0.0), ("excess_vs_selector_limit", "<=", 0.0)]
+    rule = CFG["gate_rule"]
+    for number in (rule["headroom_max_oracle"], rule["headroom"]["max_ratio_vs_global_best"],
+                   rule["headroom"]["max_ratio_vs_selector"], rule["no_headroom"]["max_ratio_vs_global_best"],
+                   rule["no_headroom"]["max_ratio_vs_selector"]):
+        assert f"<= {number:g}" in F.GATE or f"<= {number}" in F.GATE, number   # the sentence names every limit
+    # The original gate, kept as a reading: idea 40's sentence and thresholds.
+    original = CFG["original_gate"]
+    assert original["sentence"] == F.H.GATE
+    assert original["max_ratio_vs_global_best"] == HOST_CFG["gate_max_ratio_vs_global_best"] == 0.985
+    assert original["max_ratio_vs_selector"] == HOST_CFG["gate_max_ratio_vs_selector"] == 1.0
+    assert [(c.metric, c.threshold) for c in F.H.GATE_SPEC.criteria] == [("ratio_vs_global_best", 0.985), ("ratio_vs_selector", 1.0)]
+    assert "gate_proposal" not in CFG and "gate_max_ratio_vs_global_best" not in CFG
+
+
+def test_readme_and_plan_say_the_proposal_is_the_gate():
+    readme = (IDEA / "README.md").read_text(encoding="utf-8")
+    plan = (PLAYGROUND.parent / ".ignore" / "implementation" / "plan_selection_calibrated_fallback.md").read_text(encoding="utf-8")
+    for text in (readme, plan):
+        assert "owner proposal accepted, item 64" in text
+        assert "2026-11-16" in text
+        assert "owner to confirm" not in text.lower()
 
 
 def test_stages_seeds_and_folds_are_idea_40s():
@@ -627,8 +688,8 @@ def test_config_grids_and_tables():
     assert math.inf in g["knn_max_dist"] and -1.0 in g["net_min_gain"] and 0.0 in g["net_min_gain"]
     assert all(v >= 1 for v in g["table_min_views"]) and all(0.0 < v <= 1.0 for v in g["knn_min_margin"])
     assert CFG["table"]["bands"] <= 6 and CFG["baked_table"]["bands"] <= 6
-    p = CFG["gate_proposal"]
-    assert p["headroom"]["max_ratio_vs_global_best"] == CFG["gate_max_ratio_vs_global_best"]
+    p = CFG["gate_rule"]
+    assert p["headroom"]["max_ratio_vs_global_best"] == CFG["original_gate"]["max_ratio_vs_global_best"]
     assert p["no_headroom"]["max_ratio_vs_selector"] <= 1.0
 
 
@@ -713,10 +774,12 @@ def test_summary_lines_render_without_timing_and_with_it():
                    "cost_chain": 50.0, "cost_best_single": 100.0}}
     results = {s: {"7": keep} for s in F.SPLITS}
     fitted = {s: {"7": fit} for s in F.SPLITS}
-    proposal = CP.proposed_reading(results, F.SPLITS, [7], CFG["gate_proposal"])
-    lines = F.summary_lines("quick", "141_x", results, fitted, {}, [7], "**Verdict: FAIL**", proposal, {"f": "abc"})
+    rows = CP.gate_rows(results, F.SPLITS, [7], CFG["gate_rule"])
+    original = CP.original_reading(results, F.SPLITS, [7], CFG["original_gate"])
+    lines = F.summary_lines("quick", "141_x", results, fitted, {}, [7], "**Verdict: FAIL**", rows, original, {"f": "abc"})
     text = "\n".join(lines)
-    assert "not measured: the timing stage has no result" in text and "Proposed-gate reading (not the verdict)" in text
+    assert "not measured: the timing stage has no result" in text and "Original gate reading (idea 40's, not the verdict)" in text
+    assert "The deciding limits per unit" in text and "owner proposal accepted, item 64" in text
     ns = {f"net_t{t}": 900.0 * t for t in F.THREADS}
     ns.update({f"netbatch_t{t}": 50.0 * t for t in F.THREADS})
     ns.update({"knn": 3000.0, "table": 5.0, "single": 1.0})
@@ -726,7 +789,7 @@ def test_summary_lines_render_without_timing_and_with_it():
     timing = {f"{s}_seed7": {"ns_per_view": ns, "baked_ns_per_view": 4.0, "threads_picked_per_view": 1,
                              "threads_picked_batched": 1, "chain_decision_ns": 3905.0,
                              "net_answers_differing_from_python": {"net_t1": 0}, "counted": counted} for s in F.SPLITS}
-    text = "\n".join(F.summary_lines("full", "141_x", results, fitted, timing, [7], "**Verdict: FAIL**", proposal, {}))
+    text = "\n".join(F.summary_lines("full", "141_x", results, fitted, timing, [7], "**Verdict: FAIL**", rows, original, {}))
     assert "| chain |" in text and "not available: a choice has no measured cost" in text
     for line in text.splitlines():   # every table row has as many cells as its header
         if line.startswith("| interleaved | 7 | chain"):

@@ -365,28 +365,34 @@ def worst_of(values: Sequence[float]) -> float:
     return max(vals)
 
 
-def gate_row(mesh: str, per_seed: Sequence[Mapping[str, float]]) -> Dict[str, Any]:
-    """Idea 71's gated row: the worst seed, for the ratio and for the upper bound of its CI."""
+def original_row(mesh: str, per_seed: Sequence[Mapping[str, float]]) -> Dict[str, Any]:
+    """Idea 71's row (the original gate, reported only since owner_decisions item 64): the worst seed, for the ratio
+    and for the upper bound of its CI."""
     return {"unit": mesh, "ratio_vs_best_single": worst_of([s["ratio"] for s in per_seed]),
             "ratio_vs_best_single_ci_upper": worst_of([s["ci_high"] for s in per_seed])}
 
 
-def proposed_reading(mesh: str, seen: Mapping[str, float], unseen: Mapping[str, float], no_headroom: bool,
-                     harm_bound: float = 1.0) -> Dict[str, Any]:
-    """The PROPOSED gate's reading of one mesh (never the verdict). `seen` and `unseen` are worst-seed rows (ratio,
-    ci_high) on the seen split (interleaved) and the unseen one (cap_holdout).
+def gate_reading(mesh: str, seen: Mapping[str, float], unseen: Mapping[str, float], no_headroom: bool,
+                 harm_bound: float = 1.0) -> Dict[str, Any]:
+    """The deciding gate's row of one mesh (the owner's accepted proposal, owner_decisions item 64). `seen` and
+    `unseen` are worst-seed rows (ratio, ci_high) on the seen split (interleaved) and the unseen one (cap_holdout).
 
         with headroom     seen ratio < 1 and its CI upper < 1, and unseen ratio <= harm_bound (do no harm)
-        without headroom  seen ratio <= harm_bound and unseen ratio <= harm_bound (do no harm; nothing to win)"""
+        without headroom  seen ratio <= harm_bound and unseen ratio <= harm_bound (do no harm; nothing to win)
+
+    The limits differ per mesh, so the row carries three 0/1 metrics the GateSpec reads with fixed thresholds:
+    `seen_ok`, `seen_ci_ok` (1 on a no-headroom mesh, where no CI is asked) and `unseen_ok`. A NaN is never ok."""
     def ok(value: float, strict: bool) -> bool:
         return bool(np.isfinite(value) and (value < 1.0 if strict else value <= harm_bound))
-    harmless = ok(float(unseen["ratio"]), False)
+    unseen_ok = ok(float(unseen["ratio"]), False)
     if no_headroom:
-        passed = ok(float(seen["ratio"]), False) and harmless
+        seen_ok, seen_ci_ok = ok(float(seen["ratio"]), False), True
         rule = "do no harm (no headroom)"
     else:
-        passed = ok(float(seen["ratio"]), True) and ok(float(seen["ci_high"]), True) and harmless
+        seen_ok, seen_ci_ok = ok(float(seen["ratio"]), True), ok(float(seen["ci_high"]), True)
         rule = "win on seen directions, do no harm on unseen"
+    passed = seen_ok and seen_ci_ok and unseen_ok
     return {"unit": mesh, "rule": rule, "no_headroom": bool(no_headroom), "passes": bool(passed),
+            "seen_ok": bool(seen_ok), "seen_ci_ok": bool(seen_ci_ok), "unseen_ok": bool(unseen_ok),
             "seen_ratio": float(seen["ratio"]), "seen_ci_high": float(seen["ci_high"]),
             "unseen_ratio": float(unseen["ratio"])}

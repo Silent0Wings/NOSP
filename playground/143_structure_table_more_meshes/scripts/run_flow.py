@@ -9,10 +9,11 @@ recorded panel (9 meshes, 240 directions x 6 shells, 8 structures counted per vi
     headroom  per mesh x split: the per-view ceiling against the best single structure, BEFORE any table
     score     per mesh x split: size the table from the training density, fit it, score the held-out views
     timing    the O(1) lookup, timed by idea 141's tool; the counted ratio where a time per unit is recorded
-    summary   the gate, the proposed-gate reading, no-headroom meshes, sizes, path shares, lookup time
+    summary   the gate, the original gate reading, no-headroom meshes, sizes, path shares, lookup time
 
-The declared gate is idea 65's criterion over the panel's 9 meshes. The mesh list and the headroom-aware reading are
-PROPOSED and await the owner; the reading is printed beside the verdict and never decides.
+Gate: owner proposal accepted, item 64 (owner_decisions, 2026-11-16). A unit with headroom on interleaved must reach
+<= 0.97; a no-headroom unit and every cap_holdout unit must do no harm (<= 1.0). Idea 65's criterion (every unit
+<= 0.97) is printed beside the verdict as the original gate reading and never decides.
 
   run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list]
 """
@@ -65,23 +66,32 @@ PANEL_SCORES = UPSTREAM / CFG["upstream"]["scores"]
 PRICES = fc.OUTPUT / CFG["timing"]["prices"]["idea"] / CFG["timing"]["prices"]["verdict"]
 PIN_RE = re.compile(r"^(|[0-9a-f]{64})$")
 
-GATE = ("for every mesh (the 9 measured meshes of idea 72's panel) and every split (interleaved, cap_holdout): pooled "
-        "table cost / pooled best-single-structure cost on the held-out views <= 0.97")
+GATE = ("for every mesh (the 9 measured meshes of idea 72's panel) and every split (interleaved, cap_holdout): pooled table "
+        "cost / pooled best-single-structure cost on the held-out views <= 0.97 where the unit has headroom on seen "
+        "directions (interleaved, per-view ceiling on the training views <= 0.97), and <= 1.0 (do no harm) for a unit with "
+        "no headroom and for every cap_holdout unit")
+
+# Idea 65's criterion over the same units: reported as the "original gate reading", never deciding.
+ORIGINAL_GATE = CFG["original_gate"]["text"]
 
 GATE_SPEC = GateSpec(
     quantifier="every", unit="mesh x split",
-    criteria=(Criterion("ratio_vs_best_single", "<=", MAX_RATIO),),
+    # excess_vs_limit = table / best single - the unit's own limit (0.97 with headroom on interleaved, else 1.0).
+    criteria=(Criterion("excess_vs_limit", "<=", 0.0),),
     quantifier_phrase="for every mesh (the 9 measured meshes of idea 72's panel) and every split",
     min_units=len(MESHES) * len(SPLITS),
     baseline_nested=True,  # the best single structure is one of the table's own answers
     baseline="the single structure with the lowest pooled composite on the same training views, scored on the same "
              "held-out views; the default SAH and the per-view ceiling reported beside it",
-    notes="counted composite from idea 72's recorded per-view costs (not re-measured); a direction x distance-band "
-          "table sized by the training-view density, thin and empty keys take the best single structure; idea 65's "
-          "criterion (<= 0.97) kept, the 9-mesh list PROPOSED 2026-11-16 and awaiting owner confirmation")
+    notes="gate: owner proposal accepted, item 64 (owner_decisions, 2026-11-16). Counted composite from idea 72's "
+          "recorded per-view costs (not re-measured); a direction x distance-band table sized by the training-view "
+          "density, thin and empty keys take the best single structure; a unit's limit is 0.97 with headroom on "
+          "interleaved and 1.0 (do no harm) with no headroom or on cap_holdout; the headroom mark reads training "
+          "views only; idea 65's criterion (every unit <= 0.97) is printed as the original gate reading")
 
-DECLARED = ("PROPOSED 2026-11-16 (owner request): idea 65's declared criterion over idea 72's 9 measured meshes; the mesh "
-            "list and the headroom-aware proposal await owner confirmation")
+DECLARED = ("gate: owner proposal accepted, item 64 (owner_decisions, 2026-11-16): headroom units on interleaved <= 0.97, "
+            "no-headroom and cap_holdout units do no harm (<= 1.0); idea 65's criterion is reported as the original "
+            "gate reading")
 
 
 # -- helpers ----------------------------------------------------------------------------
@@ -171,11 +181,18 @@ def unit_name(mesh: str, split: str) -> str:
 
 def gate_rows(cells: Mapping[str, Mapping[str, Mapping[str, Any]]], meshes: Sequence[str]) -> List[Dict[str, Any]]:
     """One row per mesh x split: the density-sized table with the best-single fallback, on the held-out views."""
-    return [{"unit": unit_name(mesh, split), "ratio_vs_best_single": float(cells[mesh][split]["ratio_vs_best_single"])}
-            for mesh in meshes for split in SPLITS]
+    """The deciding rows: one per mesh x split, with the unit's kind, its limit and excess_vs_limit (the criterion)."""
+    return gate_reading(cells, meshes)["rows"]
 
 
-def proposal_units(cells: Mapping[str, Mapping[str, Mapping[str, Any]]], meshes: Sequence[str]) -> List[Dict[str, Any]]:
+def gate_reading(cells: Mapping[str, Mapping[str, Mapping[str, Any]]], meshes: Sequence[str]) -> Dict[str, Any]:
+    """The accepted gate (item 64) on the measured units: per-unit limits, rows, pass count."""
+    return T.gate_reading(gate_units(cells, meshes), gain_max_ratio=float(PROPOSAL["gain_max_ratio"]),
+                          harm_max_ratio=float(PROPOSAL["harm_max_ratio"]),
+                          do_no_harm_splits=PROPOSAL["do_no_harm_splits"])
+
+
+def gate_units(cells: Mapping[str, Mapping[str, Mapping[str, Any]]], meshes: Sequence[str]) -> List[Dict[str, Any]]:
     return [{"unit": unit_name(mesh, split), "split": split,
              "ratio_vs_best_single": float(cells[mesh][split]["ratio_vs_best_single"]),
              "no_headroom": bool(cells[mesh][split]["headroom"]["no_headroom"])}
@@ -356,32 +373,34 @@ def summary_stage() -> Stage:
         meshes = list(ctx.p["meshes"])
         rows = gate_rows(cells, meshes)
         result = GATE_SPEC.evaluate(rows, expected=len(meshes) * len(SPLITS))
-        reading = T.proposed_reading(proposal_units(cells, meshes), gain_max_ratio=float(PROPOSAL["gain_max_ratio"]),
-                                     harm_max_ratio=float(PROPOSAL["harm_max_ratio"]),
-                                     do_no_harm_splits=PROPOSAL["do_no_harm_splits"])
+        reading = gate_reading(cells, meshes)
+        original = T.original_reading(gate_units(cells, meshes), MAX_RATIO)
         kinds = {r["unit"]: r for r in reading["rows"]}
         lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "", DECLARED + ".", "",
                  f"**Verdict: {result.verdict} - {result.passed}/{result.total} mesh x split units pass**", "",
                  "A key with no (or too few) training views takes the best single structure, so a held-out region with "
-                 "no training view scores exactly 1.0 and cannot pass `<= 0.97`. That is the declared gate's reading "
-                 "of a correct fallback; the proposal below reads it as do-no-harm.", "",
-                 "| mesh | split | best single | table / best single [95 % CI] | gate | table / default SAH | "
+                 "no training view scores exactly 1.0. The gate reads that as do-no-harm (limit 1.0); a unit with "
+                 "headroom on interleaved must reach 0.97. The headroom mark reads training views only.", "",
+                 "| mesh | split | best single | table / best single [95 % CI] | kind | limit | gate | table / default SAH | "
                  "share from the table | share from the best single | held-out views |",
-                 "|---|---|---|---:|---|---:|---:|---:|---:|"]
+                 "|---|---|---|---:|---|---:|---|---:|---:|---:|---:|"]
         for mesh in meshes:
             for split in SPLITS:
                 c = cells[mesh][split]
-                ok = "pass" if c["ratio_vs_best_single"] <= MAX_RATIO else "fail"
+                unit_row = kinds[unit_name(mesh, split)]
+                ok = "pass" if unit_row["passes"] else "fail"
                 lines.append(f"| {mesh} | {split} | `{c['best_single_name']}` | {_fmt(c['ratio_vs_best_single'])} "
-                             f"[{_fmt(c['ci_low'])}, {_fmt(c['ci_high'])}] | {ok} | {_fmt(c['table_vs_default_sah'])} | "
+                             f"[{_fmt(c['ci_low'])}, {_fmt(c['ci_high'])}] | {unit_row['kind']} | {unit_row['bound']:.2f} | "
+                             f"{ok} | {_fmt(c['table_vs_default_sah'])} | "
                              f"{c['shares']['table']:.3f} | {c['shares']['best_single']:.3f} | {c['heldout_views']} |")
-        lines += ["", "## Proposed-gate reading, not the verdict", "", f"Proposal (awaits the owner): {PROPOSAL['text']}.", "",
-                  f"**Proposed-gate reading: {reading['reading']} - {reading['passed']}/{reading['total']} units** "
-                  "(reported; the verdict above is the declared gate's).", "",
-                  "| unit | kind | bound | table / best single | reading |", "|---|---|---:|---:|---|"]
-        for r in reading["rows"]:
-            lines.append(f"| {r['unit']} | {r['kind']} | {r['bound']:.2f} | {_fmt(r['ratio_vs_best_single'])} | "
-                         f"{'pass' if r['passes'] else 'fail'} |")
+        lines += ["", "## Original gate reading (idea 65's criterion, not the verdict)", "",
+                  f"Original gate: {ORIGINAL_GATE}.", "",
+                  f"**Original gate reading: {original['reading']} - {original['passed']}/{original['total']} units would "
+                  "pass** (reported; the verdict above is the accepted gate's, owner_decisions item 64). Under it a "
+                  "correct best-single fallback (exactly 1.0) fails.", "",
+                  f"| unit | table / best single | original reading (<= {MAX_RATIO:.2f}) |", "|---|---:|---|"]
+        for r in original["rows"]:
+            lines.append(f"| {r['unit']} | {_fmt(r['ratio_vs_best_single'])} | {'pass' if r['passes'] else 'fail'} |")
         lines += ["", "## Headroom, measured first", "",
                   f"Per-view ceiling / best single. The training-view value decides the mark (above "
                   f"{1.0 - float(CFG['min_headroom']):.2f}: no headroom); the held-out value is reported.", "",
@@ -439,14 +458,14 @@ def summary_stage() -> Stage:
                   "- The time per unit is idea 55's, measured on the bunny with its own builds; only the bunny is priced.",
                   "- The memory of the structures the table can pick and their one-time builds are not counted.",
                   "- The per-view ceiling tries every structure on the same views; no table can beat it.",
-                  f"- Unit kinds of the proposal: {sum(1 for r in kinds.values() if r['kind'] == 'gain')} gain, "
+                  f"- Unit kinds of the gate: {sum(1 for r in kinds.values() if r['kind'] == 'gain')} gain, "
                   f"{sum(1 for r in kinds.values() if r['kind'] == 'do_no_harm')} do-no-harm.", ""]
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
         print("\n".join(lines))
-        ctx.metrics["proposed_reading_passed"] = float(reading["passed"])
+        ctx.metrics["original_gate_reading_passed"] = float(original["passed"])
         return ctx.decide_gate(result, report=report.relative_to(ctx.root).as_posix(), note=DECLARED)
-    return Stage("summary", fn, "gate_summary.md + PASS/FAIL decision (GateSpec); proposed-gate reading beside it")
+    return Stage("summary", fn, "gate_summary.md + PASS/FAIL decision (GateSpec); idea 65's original gate reading beside it")
 
 
 PIPE = Pipeline(

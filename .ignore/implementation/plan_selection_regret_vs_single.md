@@ -1,12 +1,12 @@
 # Plan: idea 142, selection regret vs the single structure
 
-Folder: `playground/142_selection_regret_vs_single/`. Status: CODED, NOT RUN.
+Folder: `playground/142_selection_regret_vs_single/`. Status: CODED, NOT RUN. Gate: owner proposal accepted, item 64 (owner_decisions item 64, 2026-11-16).
 
 ## 1. Goal
 
 Idea 46 failed its gate (0/6) because the regret loss did not beat cross-entropy (it lost by 0.15-0.24 %). The same run showed both losses about 5.5 % cheaper than the single structure on interleaved views and no gain on unseen directions (cap_holdout, 1.0). The owner's finding of 2026-11-16 asks for a rework that:
 
-- reports, and proposes a gate against, the best single structure;
+- reports, and gates against, the best single structure (proposed here, accepted by the owner as item 64);
 - keeps regret vs CE as a reported line;
 - addresses the unseen-region failure;
 - runs inference natively and batched, and counts it.
@@ -21,25 +21,25 @@ A variant of idea 46 (`46_per_view_selection_regret_loss`). Not a root. It loads
 
 ## 3. Gate
 
-**Declared (in code, decides): idea 46's gate, unchanged.**
+**gate: owner proposal accepted, item 64** (owner_decisions item 64, 2026-11-16). The proposal of this plan is the deciding gate, in code as `GATE` and `GATE_SPEC`:
 
-> for every seed x split: pooled regret-arm cost / pooled global-best cost on the held-out views <= 0.985, and pooled regret-arm cost / pooled CE-arm cost <= 1.0
+> for every seed x split: pooled shipped-policy cost / pooled cost of the best single structure of the training views, on the held-out views, <= 0.985 on interleaved and <= 1.0 on cap_holdout
 
-GateSpec: every seed x split, min 6 units, `ratio_vs_global_best <= 0.985`, `ratio_vs_ce <= 1.0`, baseline the global best entrant of the whole sidecar. Thresholds, arms, seeds (1337, 7, 42) and folds are idea 46's. The row is the regret network under the shipped policy; the CE network runs under the same policy.
+GateSpec: every seed x split, min 6 units, one criterion `excess_vs_best_single_limit <= 0`. The limit differs per split, so each row carries its ratio minus its limit (0.985 interleaved, 1.0 cap_holdout; config key `gate`). A NaN ratio gives a NaN excess, which fails. Baseline: the best single structure of the training views. The row is the regret network under the shipped policy. Seeds (1337, 7, 42) and folds are idea 46's. Regret vs CE is reported only.
 
-**PROPOSAL for the owner (not active; config `gate_proposal`):**
-
-> for every seed x split: pooled shipped-policy cost / pooled cost of the best single structure of the training views, on the held-out views, <= 0.985 on interleaved and <= 1.0 on cap_holdout; regret / CE is reported
-
-Reasons:
+Why this gate:
 
 - `regret / CE <= 1.0` tests the loss, not the method. Idea 46 measured it as a loss.
 - On cap_holdout the per-view ceiling is 0.99997 of the global best (idea 40's recorded folds), so `<= 0.985` cannot be met by any policy there. "Do no harm" (`<= 1.0`) is the honest bar where there is no room.
 - The global best reads the held-out views. The best single of the training views is what a deployed system could know.
 
-Known weakness of the proposal, stated for the owner: on cap_holdout the best single of the training views was the uniform grid in idea 40's folds, at 1.164 x the global best on the held-out cap. The `<= 1.0` bar against it is easy. An alternative the owner may prefer: keep the global best as the baseline on cap_holdout with `<= 1.0`.
+**Original gate reading (idea 46's, not the verdict; config `original_gate`):**
 
-The summary prints the proposal as a reading ("not the verdict") with its would-be pass count. If the owner confirms, the main session changes `GATE` and `GATE_SPEC`.
+> for every seed x split: pooled regret-arm cost / pooled global-best cost on the held-out views <= 0.985, and pooled regret-arm cost / pooled CE-arm cost <= 1.0
+
+The summary prints it with its would-be pass count (`Q.original_reading`). It decides nothing.
+
+Known weakness of the accepted gate, kept visible: on cap_holdout the best single of the training views was the uniform grid in idea 40's folds, at 1.164 x the global best on the held-out cap. The `<= 1.0` bar against it is easy. Both baselines are in every table, and the original reading shows the global-best view.
 
 ## 4. Design
 
@@ -74,16 +74,17 @@ The local target is shipped because idea 40's recorded folds show the pooled bes
 ## 6. Expected effect (reasoning, not a result)
 
 - Interleaved: almost no view abstains (a held-out direction has training neighbours within the threshold), so the cost ratio should stay near idea 46's 0.945 of the global best.
-- cap_holdout: views deep in the cap abstain to the local single. Expected near 1.0 of the global best, which fails the declared 0.985 and meets the proposal.
+- cap_holdout: views deep in the cap abstain to the local single. Expected near 1.0 of the global best, which fails idea 46's 0.985 (the original reading) and should meet the gate's do-no-harm limit.
 - Counted: a view's walk is about 0.6 ms at idea 55's prices. Idea 46 measured 19 us per pick from Python (about 3 %). A table lookup should be far below 1 us, so the counted ratio of the baked table should sit within about 0.1 % of its walk ratio. The uniform grid's higher time per unit can move the walk ratio away from the counted-cost ratio; the summary shows both.
 
 ## 7. What the main session must do
 
-1. Owner decision: the gate proposal (section 3) and the shipped policy.
+1. Gate: decided (item 64). Still open for the owner: the shipped policy.
 2. Build idea 141's tool and run its `--self-check`.
-3. Fill the six pins in `configs/selector.json` (five files and the tool).
+3. Pins in `configs/selector.json` (five files and the tool): filled by the main session; the gate change touched none of the pinned files.
 4. Catalog entry and lineage (parent: idea 46), backlog line, then quick run, then full run.
 
 ## 8. Execution log
 
 - 2026-11-16, owner request: rework of idea 46 as idea 142. Folder, config, core, flow, tests, README and this plan written. Code only: no build, no run, no training. Pure tests pass. Pins empty.
+- 2026-11-16, owner decision (owner_decisions item 64): gate: owner proposal accepted, item 64. `GATE` and `GATE_SPEC` now decide on shipped policy / best single of the training views (0.985 interleaved, 1.0 cap_holdout); idea 46's gate is printed as the original gate reading; config keys `gate` and `original_gate`; tests updated and passing. Code only: no build, no run. Pins untouched.

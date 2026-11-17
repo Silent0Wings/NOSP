@@ -442,32 +442,48 @@ def score(picks: np.ndarray, source: np.ndarray, costs: np.ndarray, global_best_
             "unmeasured_choices": int((~np.isfinite(chosen)).sum()), "paths": paths, "per_shell": per_shell}
 
 
-def gate_rows(results: Mapping[str, Mapping[str, Mapping[str, Any]]], splits: Sequence[str], seeds: Sequence[Any]) -> List[Dict[str, Any]]:
-    """One row per seed x split for idea 40's gate. A NaN fails its criterion."""
-    return [{"unit": f"{split}/{seed}", "ratio_vs_global_best": results[split][str(seed)]["ratio_vs_global_best"],
-             "ratio_vs_selector": results[split][str(seed)]["ratio_vs_selector"]}
-            for split in splits for seed in seeds]
+def unit_limits(unit: Mapping[str, Any], rule: Mapping[str, Any]) -> Tuple[bool, float, float]:
+    """(has headroom, limit of policy / global best, limit of policy / selector) of one seed x split. A unit has
+    headroom when the per-view oracle / global best on its held-out views is at most `headroom_max_oracle`. The mark
+    only picks the limits; no choice of the policy reads it."""
+    oracle = unit["oracle_vs_global_best"]
+    has_room = bool(isinstance(oracle, (int, float)) and math.isfinite(oracle) and oracle <= float(rule["headroom_max_oracle"]))
+    limits = rule["headroom"] if has_room else rule["no_headroom"]
+    return has_room, float(limits["max_ratio_vs_global_best"]), float(limits["max_ratio_vs_selector"])
 
 
-def proposed_reading(results: Mapping[str, Mapping[str, Mapping[str, Any]]], splits: Sequence[str], seeds: Sequence[Any],
-                     proposal: Mapping[str, Any]) -> Dict[str, Any]:
-    """The PROPOSED gate applied to the same measured rows. It is printed beside the verdict and never decides.
-    A unit has headroom when the per-view oracle / global best on its held-out views is at most `headroom_max_oracle`.
-    Headroom units use the `headroom` limits, the others the `no_headroom` (do no harm) limits."""
+def gate_rows(results: Mapping[str, Mapping[str, Mapping[str, Any]]], splits: Sequence[str], seeds: Sequence[Any],
+              rule: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    """One row per seed x split for the deciding gate (owner proposal accepted, item 64). The limits differ per unit,
+    so the criteria are on each ratio minus its own limit: `excess_vs_global_best_limit <= 0` and
+    `excess_vs_selector_limit <= 0`. A NaN ratio stays NaN, and a NaN fails its criterion."""
     rows = []
     for split in splits:
         for seed in seeds:
             unit = results[split][str(seed)]
-            oracle = unit["oracle_vs_global_best"]
-            has_room = bool(math.isfinite(oracle) and oracle <= float(proposal["headroom_max_oracle"]))
-            limits = proposal["headroom"] if has_room else proposal["no_headroom"]
+            has_room, max_best, max_selector = unit_limits(unit, rule)
+            a, b = float(unit["ratio_vs_global_best"]), float(unit["ratio_vs_selector"])
+            rows.append({"unit": f"{split}/{seed}", "headroom": has_room,
+                         "ratio_vs_global_best": a, "ratio_vs_selector": b,
+                         "max_ratio_vs_global_best": max_best, "max_ratio_vs_selector": max_selector,
+                         "excess_vs_global_best_limit": a - max_best, "excess_vs_selector_limit": b - max_selector})
+    return rows
+
+
+def original_reading(results: Mapping[str, Mapping[str, Mapping[str, Any]]], splits: Sequence[str], seeds: Sequence[Any],
+                     original: Mapping[str, Any]) -> Dict[str, Any]:
+    """Idea 40's gate applied to the same measured rows: the same two limits for every unit. It is printed beside
+    the verdict as the original gate reading and never decides."""
+    max_best, max_selector = float(original["max_ratio_vs_global_best"]), float(original["max_ratio_vs_selector"])
+    rows = []
+    for split in splits:
+        for seed in seeds:
+            unit = results[split][str(seed)]
             a, b = unit["ratio_vs_global_best"], unit["ratio_vs_selector"]
-            ok = bool(math.isfinite(a) and math.isfinite(b) and a <= float(limits["max_ratio_vs_global_best"])
-                      and b <= float(limits["max_ratio_vs_selector"]))
-            rows.append({"unit": f"{split}/{seed}", "headroom": has_room, "passes": ok,
-                         "max_ratio_vs_global_best": float(limits["max_ratio_vs_global_best"]),
-                         "max_ratio_vs_selector": float(limits["max_ratio_vs_selector"])})
-    return {"rows": rows, "passed": sum(1 for r in rows if r["passes"]), "total": len(rows)}
+            ok = bool(math.isfinite(a) and math.isfinite(b) and a <= max_best and b <= max_selector)
+            rows.append({"unit": f"{split}/{seed}", "ratio_vs_global_best": a, "ratio_vs_selector": b, "passes": ok})
+    return {"rows": rows, "passed": sum(1 for r in rows if r["passes"]), "total": len(rows),
+            "max_ratio_vs_global_best": max_best, "max_ratio_vs_selector": max_selector}
 
 
 def composed_decision_ns(summary: Mapping[str, Mapping[str, Any]], arms: Sequence[str]) -> float:
