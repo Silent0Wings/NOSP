@@ -58,7 +58,7 @@
  "latency": {
   "_comment": "Rework 2026-11-16 (owner request): the gate's inference_latency_us (< 100 us, unchanged) is the native per-view call of the grid_classifier, batch 1, CPU: nosp_x130_infer (cpp/, built by cpp/build_tool.bat into build-variants/x130). Selection pass over variants (ORT threads 1/2/4, AVX2 MLP), each checked against a reference ORT session on every held-out row (tolerance check_tol); the fastest eligible by p50 is re-timed twice (A/A) in a confirmation pass with confirm_seed, and the first run's mean is the gated value (the same statistic as before; p50/p95/p99 reported). tool_sha256 is empty until the main session builds and pins the tool. The Python onnxruntime figure (latency_iters / latency_warmup above) is reported beside it.",
   "tool": "build-variants/x130/bin/nosp_x130_infer.exe",
-  "tool_sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+  "tool_sha256": "69a409deef9a49a93e15d8a2508b45df57187526bbb19f3f0eb7ec07092672e4",
   "variants": [
    "ort:1",
    "ort:2",
