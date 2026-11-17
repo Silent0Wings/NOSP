@@ -81,6 +81,9 @@ class FakeSystem(lanes.System):
         self.t += 120
         return self.quiet_ok
 
+    def on_ac(self):
+        return True
+
     def run(self, box, env, out_path, cfg, log):
         start = self.t
         self.t += self.durations.get(box.kind, 100.0)
@@ -463,3 +466,20 @@ def test_no_audit_pause_only_writes_the_report(repo, tmp_path):
     lanes.Lanes(lanes.parse_queue("140_a --no-quick"), cfg, system=FakeSystem()).run()
     log = cfg.log.read_text(encoding="utf-8")
     assert "AUDIT 140_a full: FAIL" in log and "AUDIT PAUSE" not in log and not pending.exists()
+
+
+
+def test_a_timed_window_waits_while_on_battery(repo, tmp_path):
+    make_idea(repo, "140_a")
+    cfg = config(repo, tmp_path)
+
+    class Sys(FakeSystem):
+        def on_ac(self):
+            return self.t - self.t0 > 1800            # unplugged for the first 30 minutes
+
+    fs = Sys()
+    lanes.Lanes(lanes.parse_queue("140_a --no-quick"), cfg, system=fs).run()
+    log = cfg.log.read_text(encoding="utf-8")
+    assert "WAIT battery" in log and "AC back after" in log
+    start = [r for r in fs.ran if r[2] == "full"][0][3]
+    assert start - fs.t0 > 1800
