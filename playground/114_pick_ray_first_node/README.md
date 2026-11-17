@@ -68,3 +68,5 @@ A mouse pick casts one ray through the pixel under the cursor and finds the clos
 ## Log
 
 2026-11-16 (owner goal, owner_decisions items 56-57): now reads idea 136's networks (idea 100's networks with the usable-network rule; T100k_1 seed 1337 is train seed 1340); gate unchanged.
+
+2026-11-16 (owner decision 58): the flip floor is read over the views pooled (>= 1 % of both-hit nodes pooled and >= 90 % of views with a non-zero flip share), not per view; gate unchanged.

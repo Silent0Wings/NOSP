@@ -11,7 +11,7 @@ Plan: .ignore/implementation/plan_pick_ray_first_node.md sections 2 and 3.
     read_pick_csv                      the tool's PREFIX_pick.csv: (header, rows) (plan 3.5)
     pick_header_problems               the header checks of one pick file (power, order rule, sizes) (plan 3.5)
     view_values                        one arm's per-view value from the tool's rows, in view order (plan 3.5)
-    flip_shares, flip_share_problem    the guard: a learned arm's flips over its both-hit nodes, at least 1 % on every view (plan 2)
+    flip_shares, flip_share_problem    the guard: a learned arm's flips over its both-hit nodes, at least 1 % pooled over the views and a non-zero share on at least 90 % of the views (plan 2, owner decision 58)
     baseline_work_problem              the guard: the standard walk must hit something on some view (plan 2)
     direction_sums                     per cap direction, the sum of its views' values (plan 3.6)
     tool_arguments                     the tool's argv (plan 3.5)
@@ -93,7 +93,8 @@ def keep_problem(keep: Any, tau: float) -> Optional[str]:
     return None
 
 
-FLIP_SHARE_FLOOR = 0.01  # the owner's round 51 floor: a learned order that flips fewer than 1 % of the both-hit nodes on a view
+FLIP_SHARE_FLOOR = 0.01  # the owner's round 51 floor: a learned order must flip at least 1 % of the both-hit nodes, pooled over the views
+FLIP_VIEW_SHARE_MIN = 0.90  # owner decision 58 (2026-11-16): at least 90 % of the views must have a non-zero flip share
 
 
 def flip_shares(rows: Sequence[Mapping[str, str]], arm: str, views: Sequence[int]) -> List[float]:
@@ -105,14 +106,24 @@ def flip_shares(rows: Sequence[Mapping[str, str]], arm: str, views: Sequence[int
 
 
 def flip_share_problem(rows: Sequence[Mapping[str, str]], arm: str, views: Sequence[int]) -> Optional[str]:
-    """None when arm `arm`'s flip share is at least 1 % on every view (it changes child order beyond the standard walk on
-    every view), else the BLOCKED reason (plan 2). ValueError when a view has no row for the arm."""
-    shares = flip_shares(rows, arm, views)
-    bad = [int(v) for v, s in zip(views, shares) if s < FLIP_SHARE_FLOOR]
-    if bad:
-        return (f"degenerate: arm {arm} flips under {100.0 * FLIP_SHARE_FLOOR:g} % of its both-hit nodes on views {bad[:5]} "
-                f"(the learned order changes nothing there)")
-    return None
+    """None when arm `arm` changes the child order enough (owner decision 58, 2026-11-16, read over the views POOLED, not per
+    view): the pooled flip share (sum of order_flips over the views / sum of both_hit over the views) is at least 1 %, and at
+    least 90 % of the views have a non-zero flip share. Else the BLOCKED reason (plan 2), naming the pooled share, the share of
+    views with non-zero flips and up to 5 views with zero flips. ValueError when a view has no row for the arm."""
+    flips = _per_view(rows, arm, views, "order_flips")
+    both = _per_view(rows, arm, views, "both_hit")
+    shares = [(f / b if b > 0 else 0.0) for f, b in zip(flips, both)]
+    total_both = sum(both)
+    if total_both == 0:
+        return f"degenerate: arm {arm} has no both-hit node on any of the {len(views)} views (no child order to flip)"
+    pooled = sum(flips) / total_both
+    nonzero = sum(1 for s in shares if s > 0) / len(views)
+    zero_views = [int(v) for v, s in zip(views, shares) if s <= 0]
+    if pooled >= FLIP_SHARE_FLOOR and nonzero >= FLIP_VIEW_SHARE_MIN:
+        return None
+    return (f"degenerate: arm {arm} pooled flip share {100.0 * pooled:.2f} % (floor {100.0 * FLIP_SHARE_FLOOR:g} %), "
+            f"{100.0 * nonzero:.1f} % of views with a non-zero flip share (floor {100.0 * FLIP_VIEW_SHARE_MIN:g} %), "
+            f"zero-flip views {zero_views[:5]} (the learned order changes nothing there)")
 
 
 def baseline_work_problem(rows: Sequence[Mapping[str, str]], arm: str, views: Sequence[int]) -> Optional[str]:

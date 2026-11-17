@@ -167,3 +167,5 @@ The main session then builds, reviews, has a fable re-audit, asks the owner to c
 2026-11-15 (main session): built into build-variants/x114, 44 pins filled; fix inside the idea: the self-check's order case {7, 7, 8} was infeasible across rounds (now {7, 8, 9}; the run uses unique arm keys). Quick run INCOMPLETE (the no-choice guard: seed 1337 flips under 1 % of its both-hit nodes on one quick view). BLOCKED 2026-11-15 (full run, hardware record VALID; stopped at the hints stage before any timing): the network-must-decide guard: idea 100's seed-1337 network keeps or drops every node on every view on T100k_1 (tau 2.5928e-06), the same network that blocked ideas 121 and 122. Re-run on idea 134's networks (the usable-network rule), as for 121, 122 and 125.
 
 2026-11-16 (owner goal, owner_decisions items 56-57): now reads idea 136's networks (idea 100's networks with the usable-network rule; T100k_1 seed 1337 is train seed 1340); gate unchanged.
+
+2026-11-16 (owner decision 58): the flip floor is read over the views pooled (>= 1 % of both-hit nodes pooled and >= 90 % of views with a non-zero flip share), not per view; gate unchanged.

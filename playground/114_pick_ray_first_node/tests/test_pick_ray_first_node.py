@@ -101,10 +101,39 @@ def _rows(entries):
 
 class TestGuardsOnRows(unittest.TestCase):
     def test_flip_share_below_one_percent_on_a_view_is_degenerate(self):
+        # pooled 2 % passes the floor, but only 1 of 2 views (50 %) has a non-zero flip share: under the 90 % rule
         rows = _rows([(1, "learned_seed1337", 5, 4, 1.0, 100), (2, "learned_seed1337", 3, 0, 1.0, 100)])
         problem = Q.flip_share_problem(rows, "learned_seed1337", [1, 2])
-        self.assertIn("under 1 %", problem)
+        self.assertIn("50.0 % of views with a non-zero flip share", problem)
         self.assertIn("[2]", problem)
+
+    def test_pooled_share_42_percent_with_five_zero_views_of_108_passes(self):
+        # owner decision 58: the full run's learned seeds flip about 42 % pooled; 5 of 108 views have no flips
+        views = list(range(1, 109))
+        entries = [(v, "learned_seed1337", 5, 0 if v <= 5 else 44, 1.0, 100) for v in views]
+        rows = _rows(entries)
+        self.assertIsNone(Q.flip_share_problem(rows, "learned_seed1337", views))
+
+    def test_pooled_share_under_one_percent_is_degenerate(self):
+        # one flip in 108 views of 100 both-hit nodes each: pooled 0.009 % (under 1 %)
+        views = list(range(1, 109))
+        entries = [(v, "learned_seed1337", 5, 1 if v == 1 else 0, 1.0, 100) for v in views]
+        problem = Q.flip_share_problem(_rows(entries), "learned_seed1337", views)
+        self.assertIn("pooled flip share 0.01 %", problem)
+        self.assertIn("degenerate", problem)
+
+    def test_only_eighty_percent_of_views_with_flips_is_degenerate(self):
+        # pooled 24 % passes, but 8 of 10 views (80 %) have a non-zero flip share, under the 90 % rule
+        views = list(range(1, 11))
+        entries = [(v, "learned_seed1337", 5, 30 if v <= 8 else 0, 1.0, 100) for v in views]
+        problem = Q.flip_share_problem(_rows(entries), "learned_seed1337", views)
+        self.assertIn("80.0 % of views with a non-zero flip share", problem)
+        self.assertIn("[9, 10]", problem)
+
+    def test_no_both_hit_node_anywhere_is_degenerate(self):
+        views = [1, 2]
+        problem = Q.flip_share_problem(_rows([(1, "a", 5, 0, 1.0, 0), (2, "a", 5, 0, 1.0, 0)]), "a", views)
+        self.assertIn("no both-hit node on any of the 2 views", problem)
 
     def test_zero_both_hit_counts_as_zero_share(self):
         rows = _rows([(1, "learned_seed1337", 5, 0, 1.0, 0)])

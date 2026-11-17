@@ -10,12 +10,12 @@
   "dataset": null,
   "report": null,
   "detail": "BLOCKED: quick_pair, seed 1337: degenerate: arm learned_seed1337 flips under 1 % of its both-hit nodes on views [1433] (the learned order changes nothing there)",
-  "finished_utc": "2026-11-15T15:06:49+00:00",
+  "finished_utc": "2026-11-17T00:36:58+00:00",
   "provenance": {
-    "flow_sha256": "338663a7ff0379cc027d41fde617f23f2ba1a089504bab39048040a9973f7dfe",
+    "flow_sha256": "57d625e666b3d979b7c0f224da216d680c4a3246f1ff48bcff1159d553a2f4b9",
     "shared_sha256": "e620d4fe681f22424bd3585985d6b551a46b8332a58c10306ae139b395060285",
     "imported_sha256": {},
-    "git_commit": "51a9487705ddff7562172524676c57e15fcf6862",
+    "git_commit": "5794f05682d0ae5bf72f5ef75edfaebf9632a954",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -38,7 +38,7 @@
           "driver": "31.0.21924.61"
         }
       ],
-      "power_plan": "Performance",
+      "power_plan": "Turbo",
       "battery_status": 2
     },
     "binaries": [
@@ -57,32 +57,32 @@
       {
         "name": "source",
         "status": "ran",
-        "code_sha256": "cfdf26499eb773f72ac6303e965b5529516b9eadce1ab23ced5617f54ff8009f",
-        "finished_utc": "2026-11-15T15:06:39+00:00"
+        "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
+        "finished_utc": "2026-11-17T00:36:47+00:00"
       },
       {
         "name": "tool",
         "status": "ran",
-        "code_sha256": "cfdf26499eb773f72ac6303e965b5529516b9eadce1ab23ced5617f54ff8009f",
-        "finished_utc": "2026-11-15T15:06:39+00:00"
+        "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
+        "finished_utc": "2026-11-17T00:36:47+00:00"
       },
       {
         "name": "tree",
         "status": "ran",
-        "code_sha256": "cfdf26499eb773f72ac6303e965b5529516b9eadce1ab23ced5617f54ff8009f",
-        "finished_utc": "2026-11-15T15:06:39+00:00"
+        "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
+        "finished_utc": "2026-11-17T00:36:47+00:00"
       },
       {
         "name": "hints",
         "status": "ran",
-        "code_sha256": "cfdf26499eb773f72ac6303e965b5529516b9eadce1ab23ced5617f54ff8009f",
-        "finished_utc": "2026-11-15T15:06:39+00:00"
+        "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
+        "finished_utc": "2026-11-17T00:36:47+00:00"
       },
       {
         "name": "pick",
         "status": "ran",
-        "code_sha256": "cfdf26499eb773f72ac6303e965b5529516b9eadce1ab23ced5617f54ff8009f",
-        "finished_utc": "2026-11-15T15:06:42+00:00"
+        "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
+        "finished_utc": "2026-11-17T00:36:49+00:00"
       }
     ],
     "gate_spec": {

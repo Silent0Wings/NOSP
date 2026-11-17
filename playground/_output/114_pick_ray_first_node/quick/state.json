@@ -1,5 +1,5 @@
 {
-  "fingerprint": "6f7a140c5f2651c1",
+  "fingerprint": "9b7e010326b96fde",
   "stages": {
     "source": {
       "outputs": {
@@ -293,8 +293,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "cfdf26499eb773f72ac6303e965b5529516b9eadce1ab23ced5617f54ff8009f",
-      "finished_utc": "2026-11-15T15:06:39+00:00",
+      "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
+      "finished_utc": "2026-11-17T00:36:47+00:00",
       "binaries": []
     },
     "tool": {
@@ -304,8 +304,8 @@
       },
       "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "cfdf26499eb773f72ac6303e965b5529516b9eadce1ab23ced5617f54ff8009f",
-      "finished_utc": "2026-11-15T15:06:39+00:00",
+      "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
+      "finished_utc": "2026-11-17T00:36:47+00:00",
       "binaries": [
         {
           "path": "build-variants/x114/bin/nosp_x114_pick_ray_first_node.exe",
@@ -322,8 +322,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "cfdf26499eb773f72ac6303e965b5529516b9eadce1ab23ced5617f54ff8009f",
-      "finished_utc": "2026-11-15T15:06:39+00:00",
+      "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
+      "finished_utc": "2026-11-17T00:36:47+00:00",
       "binaries": []
     },
     "hints": {
@@ -335,14 +335,14 @@
         },
         "inference_s": {
           "quick_pair": {
-            "1337": 0.00021280000000001298
+            "1337": 0.00021899999999996922
           }
         }
       },
       "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "cfdf26499eb773f72ac6303e965b5529516b9eadce1ab23ced5617f54ff8009f",
-      "finished_utc": "2026-11-15T15:06:39+00:00",
+      "code_sha256": "6ea1f80f5e0779633fbe576a0c8e9789ab8de1115f5a07b8019a3ebf1ae94f5f",
+      "finished_utc": "2026-11-17T00:36:47+00:00",
       "binaries": []
     }
   }
