@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 132 compared its table with the every-frame network, never with live occlusion culling, which was the owner's goal. This idea draws idea 132's any-view-keeps group mask as merged ranges of one resident buffer (one multi-draw, plus the recorded lookup time) against two live cullers on the same buffer: a depth pre-pass of the previous view's visible groups, one box occlusion query per group or per 16 groups, each drawn under conditional rendering. Frame cost is max(GPU, CPU) per draw with a depth clear per draw, on idea 96's 9 merged meshes and held-out far cap views. The table must beat the faster live culler in every size tier. Idea 100's every-frame network and the whole mesh are reported.
 
-**Current status:** No full run. Quick smoke run only: PASS (wiring check, never a verdict).
+**Current status:** **PASS** (3/3 units, full run 2026-11-17).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: live GPU occlusion culling (depth pre-pass, one box query per group, conditional rendering) with hardware back-face culling, whole frame, on the same views, timed in the same rounds.
 
-Note: Declared 2026-11-17 by the main session from the owner's goal and two multiple-choice answers (live baseline: GPU occlusion queries as idea 101; back faces: hardware culling on both sides), before any run. A variant of idea 132 (reads its bucket masks) on idea 121's one-buffer draw tool with idea 101's queries.
+Note: Declared 2026-11-17 by the main session from the owner's goal and two multiple-choice answers (live baseline: GPU occlusion queries as idea 101; back faces: hardware culling on both sides), before any run. A variant of idea 132 (reads its bucket masks) on idea 121's one-buffer draw tool with idea 101's queries; PASS 2026-11-17 (full run, hardware record VALID), 3/3: median_ratio_vs_live 0.0105 at T100k, 0.0102 at T250k, 0.0097 at T500k; ci_upper_vs_live 0.0111 at T100k, 0.0107 at T250k, 0.0103 at T500k; pooled A/A ratio 0.9998-1.0001, half-width 6.656e-05-0.0006624 (owner_decisions item 90).
 
 - **Folder:** [`playground/145_table_vs_live_occlusion/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
