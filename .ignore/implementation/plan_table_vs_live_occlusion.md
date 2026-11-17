@@ -49,3 +49,7 @@ cap_far_rows, fovy, direction ids, tiers; 06_timing query.csv for the context li
 ## 5. Budget
 
 Quick: T100k_1, seed 1337, 12 views, 3 repeats. Full: 9 meshes x 108 views x 25 rounds; estimated 1-2 h.
+
+## Execution log
+
+- 2026-11-17 (tools/runq/record_verdict.py): full run PASS 3/3: median_ratio_vs_live 0.0105 at T100k, 0.0102 at T250k, 0.0097 at T500k; ci_upper_vs_live 0.0111 at T100k, 0.0107 at T250k, 0.0103 at T500k; pooled A/A ratio 0.9998-1.0001, half-width 6.656e-05-0.0006624. Hardware record VALID. owner_decisions item 90.

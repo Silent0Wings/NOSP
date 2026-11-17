@@ -27,6 +27,7 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 136 node pruning cap usable (135b) | PASS 3/3 | 0.97 / 0.90 / 0.82 vs back-face | INVALID (load during training, before timing) | T100k_1 seed 1337 retrained: train seed 1340 kept after 3 retries; the family re-runs now point at 136 | 57 |
 | 141 selection calibrated fallback | FAIL 4/6 | pins_filled 5.0000, poses 6000, view_dependence_index 0.3955, oracle_gain_pct 5.6930, ratio_vs_global_best_interleaved_seed1337 0.9435, ratio_vs_selector_interleaved_seed1337 0.9999 | PREFLIGHT FAIL (P3 power), ran anyway |  | 78 |
 | 144 structure kmeans density | FAIL 1/3 | eye_gap_bunny 4.994e-09, eye_gap_dragon_res4 4.998e-09, eye_gap_dragon_res3 4.999e-09, views_per_mesh 6000, ceiling_vs_single_train_bunny_interleaved 0.9418, ceiling_vs_single_heldout_bunny_interleaved 0.9416 | VALID |  | 79 |
+| 145 table vs live occlusion | PASS 3/3 | 0.0105 / 0.0102 / 0.0097 | VALID | median_ratio_vs_live at T100k / T250k / T500k | 90 |
 | 121 cell mask one mesh | BLOCKED | | VALID | idea 100's seed-1337 network | earlier |
 | 122 pooled masks async | BLOCKED | | INVALID end sample | same network | earlier |
 | 130 view param grid classifier | FAIL 0/1 | pca_lambda_max 0.0024, val_top1_grid_classifier 0.6867, train_seconds_grid_classifier 31.9, val_top1_grid_21x25 0.3533, train_seconds_grid_21x25 26.87, onnx_size_bytes_grid_classifier 105575 | VALID |  | 83 |

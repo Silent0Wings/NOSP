@@ -43,3 +43,5 @@ Idea 144's full run (2026-11-17): FAIL 1/3; eye_gap_bunny 4.994e-09, eye_gap_dra
 Idea 130's full run (2026-11-17): FAIL 0/1; pca_lambda_max 0.0024, val_top1_grid_classifier 0.6867, train_seconds_grid_classifier 31.9, val_top1_grid_21x25 0.3533, train_seconds_grid_21x25 26.87, onnx_size_bytes_grid_classifier 105575; hardware record VALID (owner_decisions item 83).
 
 Idea 132's full run (2026-11-17): INCOMPLETE (timed metrics missing or out of limits: idea100/T100k_1/seed1337: A/A ratio 0.98833 outside 1 +- 0.0025); numbers unknown; hardware record VALID (owner_decisions item 85).
+
+Idea 145's full run (2026-11-17): PASS 3/3; median_ratio_vs_live 0.0105 at T100k, 0.0102 at T250k, 0.0097 at T500k; ci_upper_vs_live 0.0111 at T100k, 0.0107 at T250k, 0.0103 at T500k; pooled A/A ratio 0.9998-1.0001, half-width 6.656e-05-0.0006624; hardware record VALID (owner_decisions item 90).
