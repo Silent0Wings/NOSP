@@ -4,7 +4,7 @@
 
 **Abstract:** Ideas 96-98 keep a trimmed mesh copy per camera region on the GPU (2.24 GB for idea 98's scan against about 24 MB). This idea uploads the mesh once with its triangles ordered by idea 79's groups, takes idea 100's network to predict a per-cell mask per view, and draws the kept cells' index ranges with one multi-draw, gated on GPU time against the full mesh and on GPU memory at most 1.10 x the mesh.
 
-**Current status:** **INCOMPLETE** (full run 2026-11-14).
+**Current status:** **FAIL** (0/3 units, full run 2026-11-17).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: exact back-face culling at the camera point alone (idea 100's backface_point arm, the tool's own culling and ball veto), drawn in the same rounds on the same cap views.
 
-Note: Declared by the owner in the pasted goal of 2026-11-13 (owner_decisions.md, round 51); coded by haiku workers, not built or run. BLOCKED 2026-11-14 (full run, hardware record VALID): the network-must-decide guard ended the run INCOMPLETE before the draw: on T100k_1, idea 100's seed-1337 network keeps every cell (share drawn 1), the same degenerate network that blocked idea 103 and that idea 100's own record notes. Other meshes decide (e.g. T100k_3: 41-47 % of cells drawn, holes 0.05-0.27 %). No fix inside idea 121 exists short of loosening the guard (owner round 51 item 9 forbids it) or changing the gate's worst-of-3-seeds rule, and an unchanged re-run is deterministic, so it is recorded BLOCKED [ambigious] [need revision]. The quick run had shown masked / full 1.91 and masked / backface_point 1.98 (3 rounds, never a verdict).
+Note: Declared by the owner in the pasted goal of 2026-11-13 (owner_decisions.md, round 51); coded by haiku workers, not built or run. BLOCKED 2026-11-14 (full run, hardware record VALID): the network-must-decide guard ended the run INCOMPLETE before the draw: on T100k_1, idea 100's seed-1337 network keeps every cell (share drawn 1), the same degenerate network that blocked idea 103 and that idea 100's own record notes. Other meshes decide (e.g. T100k_3: 41-47 % of cells drawn, holes 0.05-0.27 %). No fix inside idea 121 exists short of loosening the guard (owner round 51 item 9 forbids it) or changing the gate's worst-of-3-seeds rule, and an unchanged re-run is deterministic, so it is recorded BLOCKED [ambigious] [need revision]. The quick run had shown masked / full 1.91 and masked / backface_point 1.98 (3 rounds, never a verdict); FAIL 2026-11-17 (full run, hardware record VALID), 0/3: median_ratio_vs_backface 1.0897 at T100k, 1.1764 at T250k, 1.1213 at T500k; ci_upper_vs_backface 1.0946 at T100k, 1.1880 at T250k, 1.1407 at T500k; pooled A/A ratio 1.0000-1.0001, half-width 0.0001033-0.0002256 (owner_decisions item 98).
 
 - **Folder:** [`playground/121_occlusion_cell_mask_one_mesh/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
