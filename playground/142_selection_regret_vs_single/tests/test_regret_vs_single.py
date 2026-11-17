@@ -477,3 +477,13 @@ def test_random_draws_only_in_split_functions():
     for name in ("regret_vs_single_core.py", "run_flow.py"):
         text = (IDEA / "scripts" / name).read_text(encoding="utf-8")
         assert "np.random" not in text and "default_rng" not in text and "import random" not in text
+
+
+def test_distinct_directions_merges_float_noise_copies_and_threshold_is_positive():
+    rng = np.random.default_rng(0)
+    base = rng.normal(size=(50, 3))
+    base /= np.linalg.norm(base, axis=1, keepdims=True)
+    copies = [base + rng.normal(scale=1e-8, size=base.shape) for _ in range(6)]  # one direction at 6 shells
+    d = np.concatenate([c / np.linalg.norm(c, axis=1, keepdims=True) for c in copies])
+    assert len(Q.distinct_directions(d)) == 50
+    assert Q.abstain_threshold_deg(d, 3.0) > 1.0  # the 2026-11-17 bug gave 0.00 deg

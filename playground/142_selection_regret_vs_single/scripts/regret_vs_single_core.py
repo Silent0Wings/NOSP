@@ -39,13 +39,25 @@ def best_single(costs: np.ndarray, train_rows: np.ndarray) -> int:
 
 # -- the abstain rule -----------------------------------------------------------------------
 
+MERGE_TOL_DEG = 0.01  # real view directions are >= 5.6 deg apart (poses.csv min_nn_raw_deg)
+
+
 def distinct_directions(directions: np.ndarray) -> np.ndarray:
     """(D, 3) the distinct unit directions (one direction is traced at several shells)."""
     d = np.asarray(directions, np.float64)
     if d.ndim != 2 or d.shape[1] != 3 or not len(d):
         raise ValueError("directions must be (N, 3) and not empty")
-    _, first = np.unique(np.round(d, 9), axis=0, return_index=True)
-    return d[np.sort(first)]
+    # Merge by ANGLE, not by rounding: the copies of one direction at different shells differ by float noise
+    # (~1e-6 deg), so 9-decimal rounding kept them apart and the abstain threshold came out 0.00 deg (bug found
+    # 2026-11-17, every view abstained). A row is kept when no EARLIER row lies within MERGE_TOL_DEG of it.
+    cos_tol = math.cos(math.radians(MERGE_TOL_DEG))
+    keep = np.ones(len(d), bool)
+    for start in range(0, len(d), 1024):
+        block = d[start:start + 1024] @ d[:start + 1024].T                 # rows vs every row up to the block's end
+        rows = np.arange(start, start + len(block))
+        earlier = np.arange(block.shape[1])[None, :] < rows[:, None]
+        keep[rows] = ~np.any((block > cos_tol) & earlier, axis=1)
+    return d[keep]
 
 
 def nearest_angle_deg(directions: np.ndarray, reference: np.ndarray) -> np.ndarray:
