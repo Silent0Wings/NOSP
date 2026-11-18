@@ -714,3 +714,10 @@ Each point is a place where two sources disagree, a rule exists only on paper, o
 20. **Owner-gated list is a snapshot.** `owner_gated_groups_2026-11-18.md` lists 121 entries and says "Now ticked `[x]` in todo.md: 0". Later ticks will make the count stale. The file is a dated audit, not a live list.
 21. **Dependency graph text.** `todo.md` line 731 says the prose critical path is "SUPERSEDED — kept for history only" and points to a 2026-10-06 note. The generated block at line 740 is the one the drift check reads. Not a conflict, but two critical paths exist in the file.
 22. **Lines and counts move.** Every number in this chapter is from 2026-11-18. Re-count before quoting.
+
+## Review notes by the main session (2026-11-18)
+
+- The mis-targeting risk of `tools/runq/record_verdict.py` is not only a reading of the code. It happened on
+  2026-11-17: recording idea 122's result overwrote the todo entry of idea 125's run. The entry was restored from
+  a saved copy and 122's result was added to its own entry. Since then a copy of `.ignore/todo/todo.md` is taken
+  before the tool runs and the changed line is checked afterwards (`git diff -U0 -- .ignore/todo/todo.md`).
