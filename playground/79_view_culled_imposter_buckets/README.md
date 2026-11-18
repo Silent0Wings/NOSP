@@ -28,7 +28,7 @@ Decided by `GateSpec`: **every** `mesh`, minimum 5 unit(s).
 
 Baseline: the default SAH tree (ratio_vs_sah); plain bvh-index on the same cap views and rays (ratio_vs_bvh_index); the better of the two fixed-plane arms, each chosen on training views (ratio_vs_best_fixed: the best constant over SAH trees and the best static root over bvh-index); the exact back-face arm (ratio_vs_backface).
 
-Note: Declared by the owner on 2026-11-09 (owner_decisions.md, round 19) before any code or run and amended before any run by rounds 24 and 26. Built and audited, unit tests and self-check pass, no flow stage run: the idea is open until its run. Counted cost only, camera rays only, far shells 2, 4 and 8.
+Note: Declared by the owner on 2026-11-09 (owner_decisions.md, round 19) before any code or run and amended before any run by rounds 24 and 26. Built and audited, unit tests and self-check pass, no flow stage run: no full run was made. CLOSED 2026-11-18 (owner, multiple choice, owner_decisions item 122): superseded by idea 89, which ran this design on more meshes and FAILED. Counted cost only, camera rays only, far shells 2, 4 and 8.
 
 - **Folder:** [`playground/79_view_culled_imposter_buckets/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
