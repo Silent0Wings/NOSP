@@ -1,0 +1,58 @@
+{
+ "idea": "148_tiled_lights_binned_baseline",
+ "mode": "full",
+ "verdict": "INCOMPLETE",
+ "passed": null,
+ "total": null,
+ "detail": "BLOCKED: T100k: the table serves 33.02 % of the held-out views, under 50 % (it does not cover the views); T250k: the table serves 33.64 % of the held-out views, under 50 % (it does not cover the views); T500k: the table serves 32.41 % of the held-out views, under 50 % (it does not cover the views)",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 0.4,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "precheck",
+   "seconds": 440.1,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "time",
+   "seconds": 922.5,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "verify",
+   "seconds": 0.1,
+   "category": "other"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.0,
+  "build / structure / search": 0.4,
+  "scoring / report": 440.1,
+  "timed work (draw / traversal / decision)": 922.5,
+  "other": 0.1
+ },
+ "seconds_total": 1363.1,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

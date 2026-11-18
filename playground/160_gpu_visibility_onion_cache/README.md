@@ -4,7 +4,7 @@
 
 **Abstract:** The owner split idea 149 in two: 149 keeps its verdict on the best of its four variants, and this twin carries the verdict on V2 alone, where a stored visible list is reused while the camera stays inside its validity zone and the network runs only when the camera leaves it. It uses idea 149's tool by a pinned hash and the same rules, but runs its own full flow, so the two verdicts come from independent runs. V1, V3 and V4 are reported beside it; if one of them is faster than V2 the summary says the pass is not clean. Also reported: the cache hit rate per path and tier, and the zone and path settings it depends on.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **ERROR** (full run 2026-11-18).
 
 **Integrity check (2026-11-09):** not checked
 

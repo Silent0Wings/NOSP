@@ -1,0 +1,65 @@
+{
+ "idea": "156_structure_walk_time_check",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": 3,
+ "total": 4,
+ "detail": "every mesh x config must satisfy structures_not_timed == 0 and views_missing == 0 and hit_mismatch == 0 and aa_abs_error <= 0.01: 3/4 pass; Gate DECLARED: confirmed by the owner 2026-11-18 (multiple choice) (plan_structure_walk_time_check.md section 3)",
+ "stage_seconds": [
+  {
+   "stage": "build",
+   "seconds": 3.2,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "poses",
+   "seconds": 0.3,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "estimate",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "measure",
+   "seconds": 428.8,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score",
+   "seconds": 0.8,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "build / structure / search": 3.2,
+  "data / inputs": 0.3,
+  "other": 0.0,
+  "timed work (draw / traversal / decision)": 428.8,
+  "scoring / report": 0.8
+ },
+ "seconds_total": 433.1,
+ "flags": [],
+ "cause_first_guess": [
+  "other"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

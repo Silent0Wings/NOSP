@@ -4,7 +4,7 @@
 
 **Abstract:** The structure-selection ideas (14, 141-144 and others) gate on counted operations. The owner asked for the real time before any more such runs: a 5.7 % counted gain had become about 0.2 % in time. The tool times the same counted walk kernel with its counters off, on a pinned core, for 7 structures (tinybvh, bvh-index, flatbvh-sah, rtree, pca-oriented, uniform-grid, lbvh) on 4 mesh and config units, and writes counted operations beside nanoseconds per ray. The flow scores, per view, whether the structure with the fewest counted operations is also the fastest. Octree and k-d tree are not timed: the engine has no counted form for them. No network anywhere; the walks are CPU work by nature.
 
-**Current status:** No full run. Quick smoke run only: FAIL (wiring check, never a verdict).
+**Current status:** **FAIL** (3/4 units, full run 2026-11-18).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -25,7 +25,7 @@ Decided by `GateSpec`: **every** `mesh x config`, minimum 4 unit(s).
 
 Baseline: none: a measurement check. The A/A copy (the same tree in other memory, timed in the same shuffled rounds) is the noise control.
 
-Note: Gate PROPOSED (owner confirms), a measurement, not model-scored: every unit has all 7 structures timed with hits equal to the counted walk, and the A/A copy within 1 %. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Self-check ok (331 checks), 26 tests. Its run unblocks 128, 133, 143, the 142 re-run and the 141 / 144 decisions. 2026-11-18: gate DECLARED (confirmed by the owner, multiple choice); core pinning fixed for the queue's two allowed cores; the A/A copy now alternates with its reference in every round. First quick numbers (3 rounds, before that fix): the structure with the fewest counted operations was the fastest on 25 % to 67 % of views, and choosing by counted operations cost 9 % to 21 % of the time.
+Note: Gate PROPOSED (owner confirms), a measurement, not model-scored: every unit has all 7 structures timed with hits equal to the counted walk, and the A/A copy within 1 %. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Self-check ok (331 checks), 26 tests. Its run unblocks 128, 133, 143, the 142 re-run and the 141 / 144 decisions. 2026-11-18: gate DECLARED (confirmed by the owner, multiple choice); core pinning fixed for the queue's two allowed cores; the A/A copy now alternates with its reference in every round. First quick numbers (3 rounds, before that fix): the structure with the fewest counted operations was the fastest on 25 % to 67 % of views, and choosing by counted operations cost 9 % to 21 % of the time; FAIL 2026-11-18 (full run, hardware record VALID), 3/4: structures_not_timed 0 at bunny_A, 0 at bunny_B, 0 at dragon_res4_B, 0 at dragon_res3_B; views_missing 0 at bunny_A, 0 at bunny_B, 0 at dragon_res4_B, 0 at dragon_res3_B; hit_mismatch 0 at bunny_A, 0 at bunny_B, 0 at dragon_res4_B, 0 at dragon_res3_B; aa_abs_error 0.0008413 at bunny_A, 0.0004505 at bunny_B, 0.0003515 at dragon_res4_B, 0.0195 at dragon_res3_B (owner_decisions item 131).
 
 - **Folder:** [`playground/156_structure_walk_time_check/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
