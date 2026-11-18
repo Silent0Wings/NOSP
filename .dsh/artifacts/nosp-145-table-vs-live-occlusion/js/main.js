@@ -1,29 +1,37 @@
 import { CONFIG, palette } from '../config/constants.js'
+import { TIERS } from '../config/dataset.js'
 import { loadBabylon, createEngine } from '../core/engine.js'
 import { createScene } from '../core/scene.js'
 import { startLoop } from '../core/loop.js'
 import { initialTheme, applyTheme, storeTheme } from '../core/theme.js'
-import { createArms } from '../systems/arms.js'
+import { createArms, LAYER } from '../systems/arms.js'
+import { buildTable } from '../systems/table.js'
 import { loadMesh, buildLayers } from '../world/mesh.js'
-import { buildBoxes } from '../world/boxes.js'
-import { buildCameraDots } from '../world/cameras.js'
+import { buildCameraMarker } from '../world/cameras.js'
 import { VIEWS, TARGET } from '../world/views.js'
-import { createPanel } from '../ui/panel.js'
-import { createReadout, createStatusBar } from '../ui/readout.js'
+import { createGuide } from '../ui/guide.js'
+
+// The recorded views come as 3 distances x 36 directions; the page uses the 36 of the nearest distance.
+const DIR_COUNT = 36
 
 function fail(message) {
   const box = document.getElementById('stage')
   const note = document.createElement('div')
-  note.className = 'b3d-error'
+  note.className = 'scene-error'
   note.textContent = message
   box.appendChild(note)
 }
 
+// Point t (0 to 1) of the camera path: a spiral over the cap of recorded directions. Unit vector, y up.
+function dirAt(t) {
+  const p = CONFIG.path
+  const polar = p.fromAngle + t * (p.toAngle - p.fromAngle)
+  const turn = t * p.turns * 2 * Math.PI
+  return [Math.sin(polar) * Math.cos(turn), Math.cos(polar), Math.sin(polar) * Math.sin(turn)]
+}
+
 async function main() {
   const canvas = document.getElementById('renderCanvas')
-  const panelWrap = document.getElementById('panelHost')
-  const stage = document.getElementById('stage')
-  const statusHost = document.getElementById('statusHost')
 
   const source = await loadBabylon()
   console.info('[scene3d] Babylon.js loaded from ' + source)
@@ -34,89 +42,108 @@ async function main() {
 
   const arms = createArms()
   if (arms.viewCount !== VIEWS.length) throw new Error('the masks and the view list disagree on the number of views')
+  if (VIEWS.length < DIR_COUNT) throw new Error('fewer recorded views than directions')
   const data = loadMesh(arms.groupTris)
+  const table = buildTable(arms, VIEWS, TARGET, DIR_COUNT)
 
   const scene = createScene(engine, canvas, TARGET)
   const cam = scene.activeCamera
   const layers = buildLayers(scene, data)
-  const boxes = buildBoxes(scene, data)
-  const dots = buildCameraDots(scene, VIEWS, TARGET)
+  // Only the direction dots answer clicks; picking against the whole mesh on every click would be wasted work.
+  for (const m of scene.meshes) if (m.name.indexOf('layer_') === 0) m.isPickable = false
+  const marker = buildCameraMarker(scene, table, TARGET)
+  const centre = new BABYLON.Vector3(TARGET[0], TARGET[1], TARGET[2])
+  const viewRadius = VIEWS[0].radius
 
-  const state = { arm: 'table', view: 0, follow: false, boxes: false, picked: -1 }
-  let panel = null
+  const state = { arm: 'ours', through: false, play: false, t: 0.35, dir: dirAt(0.35), view: -1 }
 
-  const readout = createReadout(stage, { onClear: () => setPicked(-1) })
-  const status = createStatusBar(statusHost)
-  status.setEngine(kind)
+  // Headline: the worst size tier, as "x % faster than live culling" (same number as the graduation record: 99 %).
+  const worst = Math.max(...TIERS.map((t) => t.ratio))
+  const headline = Math.round((1 - worst) * 100) + ' %'
+
+  let guide = null
 
   function applyColors() {
     const pal = palette(theme)
     scene.clearColor = BABYLON.Color4.FromHexString(pal.clear + 'ff')
     layers.setTheme(pal)
-    boxes.setTheme(pal)
-    dots.setTheme(pal)
+    marker.setTheme(pal)
   }
 
-  function pickedInfo(layerOf) {
-    const g = state.picked
-    if (g < 0) return null
-    return {
-      group: g,
-      layer: layerOf[g],
-      tris: arms.groupTris[g],
-      table: arms.keeps('table', state.view, g),
-      live: arms.keeps('live', state.view, g),
-      live16: arms.keeps('live16', state.view, g),
-      removable: arms.removable(g)
+  // Rebuilds what the scene draws for the current mode and table row, then the counter.
+  function refresh() {
+    const v = state.view
+    const layerOf = new Uint8Array(data.groupCount)
+    let drawn = 0
+    let hidden = 0
+    for (let g = 0; g < data.groupCount; g++) {
+      const seen = arms.keeps('live', v, g)
+      if (!seen) hidden += 1
+      if (state.arm === 'ours') {
+        const keep = arms.keeps('table', v, g)
+        layerOf[g] = keep ? LAYER.drawn : LAYER.skipped
+        drawn += keep
+      } else {
+        layerOf[g] = seen ? LAYER.drawn : LAYER.onlyLive
+        drawn += 1
+      }
+    }
+    layers.apply(layerOf)
+    marker.setRow(table.rowOf[v])
+    guide.update({ arm: state.arm, drawn, hidden, row: table.rowOf[v] })
+  }
+
+  // Puts the viewer where the run's camera is (recorded distance, narrow lens).
+  function placeViewer() {
+    const d = state.dir
+    cam.setPosition(centre.add(new BABYLON.Vector3(d[0], d[1], d[2]).scale(viewRadius)))
+  }
+
+  // d = unit vector from the mesh centre to the run's camera. The nearest recorded direction gives the table row.
+  function setDir(d, moveViewer) {
+    state.dir = d
+    marker.setDirection(d)
+    if (state.through && moveViewer) placeViewer()
+    const v = table.nearest(d)
+    if (v !== state.view) {
+      state.view = v
+      refresh()
     }
   }
 
-  // Rebuilds what the scene shows for the current arm and recorded view, then the readout.
-  function refresh() {
-    const v = VIEWS[state.view]
-    const cls = arms.classify(state.arm, state.view)
-    layers.apply(cls.layer)
-    const cluster = state.arm === 'live' ? 1 : state.arm === 'live16' ? 16 : 0
-    if (state.boxes && cluster > 0) boxes.show(cluster, (g) => arms.keeps(state.arm, state.view, g))
-    else boxes.hide()
-    dots.setCurrent(v.dir)
-    if (panel) panel.setView(state.view, v)
-    readout.update({
-      index: state.view,
-      total: VIEWS.length,
-      view: v,
-      arm: state.arm,
-      count: cls.count,
-      groupCount: data.groupCount,
-      triCount: data.triCount,
-      picked: pickedInfo(cls.layer)
-    })
-  }
-
-  function setPicked(g) {
-    state.picked = g
-    layers.setPicked(g)
+  function setArm(arm) {
+    state.arm = arm
+    guide.setArm(arm)
     refresh()
   }
 
-  // The real recorded camera position, with a narrow lens so the far mesh still fills the view.
-  function snapToView() {
-    const v = VIEWS[state.view]
-    cam.setPosition(new BABYLON.Vector3(v.pos[0], v.pos[1], v.pos[2]))
-    cam.fov = 2 * Math.atan(data.radius / (v.radius * CONFIG.snapFill))
+  function setPlay(on) {
+    state.play = on
+    guide.setPlay(on)
   }
 
-  function resetView() {
-    cam.fov = CONFIG.camera.fov
-    cam.alpha = CONFIG.camera.alpha
-    cam.beta = CONFIG.camera.beta
-    cam.radius = CONFIG.camera.radius
-  }
-
-  function setView(i) {
-    state.view = i
-    refresh()
-    if (state.follow) snapToView()
+  function setThrough(on) {
+    if (on === state.through) {
+      guide.setThrough(on)
+      return
+    }
+    state.through = on
+    if (on) {
+      cam.fov = 2 * Math.atan(data.radius / (viewRadius * CONFIG.snapFill))
+      cam.lowerBetaLimit = 0.02
+      cam.upperBetaLimit = CONFIG.capAngle
+      placeViewer()
+    } else {
+      cam.lowerBetaLimit = 0.01
+      cam.upperBetaLimit = Math.PI - 0.01
+      cam.fov = CONFIG.camera.fov
+      cam.alpha = CONFIG.camera.alpha
+      cam.beta = CONFIG.camera.beta
+      cam.radius = CONFIG.camera.radius
+    }
+    marker.setVisible(!on)
+    layers.setGhost(!on)
+    guide.setThrough(on)
   }
 
   function setTheme(name) {
@@ -124,62 +151,81 @@ async function main() {
     applyTheme(name)
     storeTheme(name)
     applyColors()
-    if (panel) panel.setTheme(name)
+    guide.setTheme(name)
   }
 
-  // A click (no drag): a camera dot selects its direction, a triangle selects its group.
+  guide = createGuide(
+    {
+      onStep: (step) => {
+        setThrough(step.through)
+        setArm(step.arm)
+        setPlay(step.play)
+      },
+      onArm: setArm,
+      onThrough: setThrough,
+      onPlay: setPlay,
+      onSlide: (t) => {
+        setPlay(false)
+        state.t = t
+        setDir(dirAt(t), true)
+      },
+      onRow: (r) => {
+        setPlay(false)
+        setDir(table.dirs[table.firstView[r]], true)
+      },
+      onTheme: () => setTheme(theme === 'dark' ? 'light' : 'dark')
+    },
+    {
+      total: data.groupCount,
+      triCount: data.triCount,
+      dirCount: DIR_COUNT,
+      rowCount: table.rowCount,
+      kept: table.kept,
+      headline
+    }
+  )
+
+  // A click (no drag) on a direction dot moves the run's camera there.
   scene.onPointerObservable.add((info) => {
+    if (info.type === BABYLON.PointerEventTypes.POINTERDOWN && state.through) setPlay(false)
     if (info.type !== BABYLON.PointerEventTypes.POINTERPICK) return
-    const pick = info.pickInfo
-    const mesh = pick && pick.pickedMesh
-    if (!mesh) return
-    const dir = dots.dirOf(mesh)
-    if (dir >= 0) {
-      const shell = Math.floor(state.view / dots.count)
-      const i = VIEWS.findIndex((v, k) => v.dir === dir && Math.floor(k / dots.count) === shell)
-      if (i >= 0) setView(i)
+    const mesh = info.pickInfo && info.pickInfo.pickedMesh
+    const i = mesh ? marker.dirOf(mesh) : -1
+    if (i < 0) return
+    setPlay(false)
+    setDir(table.dirs[i], true)
+  })
+
+  // Each frame: Play moves the run's camera along its path; seen through the camera, the viewer's orbit is the camera.
+  scene.onBeforeRenderObservable.add(() => {
+    if (state.play) {
+      state.t = (state.t + engine.getDeltaTime() / 1000 / CONFIG.playSeconds) % 1
+      guide.setSlider(state.t)
+      setDir(dirAt(state.t), true)
       return
     }
-    const g = layers.groupAt(mesh, pick.faceId)
-    if (g >= 0) setPicked(g)
+    if (!state.through) return
+    const p = cam.position.subtract(centre)
+    const l = p.length()
+    if (l < 1e-6) return
+    const d = [p.x / l, p.y / l, p.z / l]
+    const same = d[0] * state.dir[0] + d[1] * state.dir[1] + d[2] * state.dir[2]
+    if (same < 0.999999) setDir(d, false)
   })
 
-  scene.onAfterRenderObservable.add(() => status.tick())
-
-  panel = createPanel(panelWrap, {
-    theme,
-    viewCount: VIEWS.length,
-    onTheme: () => setTheme(theme === 'dark' ? 'light' : 'dark'),
-    onReset: resetView,
-    onArm: (key) => {
-      state.arm = key
-      refresh()
-    },
-    onView: setView,
-    onSnap: snapToView,
-    onFollow: (on) => {
-      state.follow = on
-      if (on) snapToView()
-    },
-    onGhost: (on) => layers.setGhost(on),
-    onBoxes: (on) => {
-      state.boxes = on
-      refresh()
-    },
-    onDots: (on) => dots.setVisible(on)
-  })
-  panel.setArm(state.arm)
+  guide.setTheme(theme)
+  guide.setSlider(state.t)
   applyColors()
-  refresh()
+  state.view = table.nearest(state.dir)
+  marker.setDirection(state.dir)
+  guide.setStep(0)
 
   const stopLoop = startLoop(engine, scene, canvas)
-  console.info('[scene3d] ready with ' + data.triCount + ' triangles in ' + data.groupCount + ' groups')
+  console.info('[scene3d] ready (' + kind + ') with ' + data.triCount + ' triangles in ' + data.groupCount + ' parts, ' + table.rowCount + ' table rows')
 
   window.addEventListener('beforeunload', () => {
     stopLoop()
-    panel.dispose()
-    readout.dispose()
-    status.dispose()
+    guide.dispose()
     scene.dispose()
     engine.dispose()
   })

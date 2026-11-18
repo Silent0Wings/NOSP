@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `network`, minimum 3 unit(s).
 
 Baseline: running the network on every frame.
 
-Note: Declared 2026-11-15 (owner_decisions items 36, 39 and 40: one camera speed, gated; for idea 56 the same split picked on >= 97 % of frames); coded and audited, C++ tool not built, not run.
+Note: Declared 2026-11-15 (owner_decisions items 36, 39 and 40: one camera speed, gated; for idea 56 the same split picked on >= 97 % of frames); coded and audited, C++ tool not built, not run. 2026-11-18 (items 123, 124): build-time inference on the GPU (its CPU envelopes stage needed about 21 h; the full run was stopped, no verdict); run-time inference on the GPU (compute passes, anchors and answers in GPU buffers, the every-frame arm included); the CPU recheck removed; empty-window overhead subtracted; built, not run. Quick-run hit rates were 41 %, 4 %, 0 %: the under-0.5 gate looks out of reach. The gate text still says 'reused ONNX session': a rewording is proposed for the owner.
 
 - **Folder:** [`playground/131_onion_anchor_gating/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -56,15 +56,71 @@ below) and 106 (9 meshes, seeds 1337, 2024, 7). Only the hosts' files are read (
   call, outputs streamed in bounded blocks, the tree decode vectorised).
 - 2026-11-18 (owner order: network work on the GPU; coded and tested, not run): the untimed stages run the host network in
   torch on CUDA (FP32, large batches; idea 106's 256 tile rows per pose are built on the GPU; the tree decode and the probe
-  mismatch count also run there, so the answers never leave the GPU in the envelopes stage). The answers equal the CPU
-  session's byte for byte: a row whose value is within a margin of its threshold is redone with the CPU session (ONNX
-  Runtime's Sigmoid is not monotone at small outputs, so those rows cannot be decided on the GPU). No CUDA is an error
-  unless `NOSP_ALLOW_CPU_TRAIN=1`. Each stage records the device, the GPU name and the seconds per job. The timed tool is
-  unchanged (CPU).
-- The summary reports "lookup + miss inference per frame" against the every-frame inference, with the hit and miss shares,
-  beside the gate. The gate is unchanged; owner proposals are in the plan.
+  mismatch count also run there, so the answers never leave the GPU in the envelopes stage). No CUDA is an error
+  unless `NOSP_ALLOW_CPU_TRAIN=1`. Each stage records the device, the GPU name and the seconds per job.
+- 2026-11-18 part 2 (owner items: the build stages agree with the GPU tool; no needless CPU network inference; coded and
+  tested, not run): the build answers use the tool's rule (a threshold is the value before the Sigmoid against logit(tau),
+  `tool_cut`), so the stored answers and envelope probes are compared at run time only with the tool's GPU answers. The
+  CPU recheck of rows near a threshold is REMOVED. Measured before the removal on 20 000 real probe poses per network (the
+  quick run's jobs; share of poses that were rechecked on the CPU): idea 56 5.9 % of poses (stored answers) and 0.2 % (probe
+  mismatch); idea 100 31.4 % and 31.0 %; idea 106 100.0 % and 11.6 % (256 tiles per pose: one near-threshold tile sends the
+  pose). The CPU path (ONNX Runtime) stays for one untimed sample: `cpu_sample_poses` (64) held-out poses per job are
+  checked against the build answers and reported (never gated). Declared in the config as `cpu_network_work`: 64 of 1 920
+  held-out poses per job = 3.3 % of them, plus the 106 export's one-batch torch check.
+  Read-only check of the ONNX files the flow loads (2026-11-18, scratchpad, not a flow run): read_mlp accepts all 4 idea 56
+  files (3 full, 1 quick), all 28 idea 100 files (27 full, 1 quick) and the 28 idea 106 exports (27 full, 1 quick) (Gemm / Relu chain, a final Sigmoid for 100 and 106); the GPU forward
+  equals ONNX Runtime's on 1 000 random rows (largest difference below 2e-6). read_mlp now also reads transB 0 and refuses a
+  Sigmoid anywhere but the last node (unit test).
+- 2026-11-18 (owner's rule: live inference runs on the GPU and its answer stays there; todo
+  `runtime-onnx-inference-on-gpu`; built, self-check and tests pass, not run): the RUN-TIME path of the tool is on the GPU,
+  for the onion arms and the every-frame arms alike. See "Where and when the network runs" below.
+- The summary reports the time per decision (p50 / p95 / p99, mean, lookup, network passes) against the every-frame arm,
+  with the hit and miss shares, the window overhead, and the tool-against-build answer check, beside the gate. The gate is
+  unchanged; owner proposals are in the plan.
+- 2026-11-18 part 2 (owner item 3, window bias; coded and tested, not run): a window of `inner` decisions ends with one
+  glFinish, so the finish's fixed cost was spread over few decisions and weighed more on the cheap onion arm. The tool now
+  times 200 EMPTY windows per job (the same two finishes, nothing sent; the median is the window overhead, reported in the
+  frames header and the summary) and subtracts it from every gated and lookup window. The GPU's timer query runs in its own
+  window after the gated one, so it is outside the wall time. Arithmetic (the size is not known until the run): the
+  uncorrected bias per decision is overhead / inner; it is under 2 % of the cheapest arm's decision d when inner >=
+  overhead / (0.02 d). With inner 8 and a 20 us overhead, d would need to be above 125 us for the bias to be under 2 %; the
+  summary prints the uncorrected share from the measured overhead and says which arm it refers to.
 - Fix: the tree answer is now idea 100's drawn mask (`kept or not removable`); it was `kept and not removable`, which compared
   only groups that are never removed.
+
+## Where and when the network runs
+
+| When | Where | How |
+|---|---|---|
+| Build time: `anchors`, `envelopes`, `reference`, `guard` (untimed, many poses) | GPU (torch, CUDA, FP32, large batches) | `Host.answers` / `Host.mismatch_vs`, the tool's rule (logit(tau)); no CPU recheck |
+| Run time: every decision of every arm in `timing` (live, gated) | GPU (OpenGL 4.3 compute shaders, the tool's own context) | weights in a storage buffer; one pass per layer over all rows of the pose (idea 106: 256 tile rows as one batch); the decode (threshold, argmax, tree walk) is a pass too |
+| Check: the build answers | GPU (the `reference` answers, handed to the tool as `--ref`) | after the timed rounds the tool reads its answers back and counts the cells that differ from them (`diff_vs_build`) |
+| Sampled CPU report: `cpu_sample_poses` (64) held-out poses per job | CPU (ONNX Runtime), untimed, declared (`cpu_network_work`) | `Host.cpu_sample_check`: counted, reported, never gated |
+
+Run-time detail (`cpp/src/nosp_x131_onion_anchor.cpp`):
+- The anchors' envelope constants and stored answers are GPU buffers. The lookup, the envelope test and the hit / miss
+  choice are one compute pass in double precision (the same operations as the CPU rule). It writes the arm's state
+  (anchor, hit) and the **indirect dispatch arguments** of the network passes: zero work groups on a hit, so the CPU never
+  learns the choice and nothing is read back.
+- The answer stays on the GPU: the state buffer says whether the served answer is the arm's live answer buffer (a miss) or
+  the anchor's row of the store (a hit). A draw would bind both and read the state.
+- The every-frame arms run the same network passes with direct dispatches (no lookup, no indirection): the baseline is
+  not handicapped. No ONNX Runtime is linked into the tool.
+- Time of one decision (gated): a window sends `inner` decisions (config: 8 full, 4 quick) of one frame of one arm and
+  ends with `glFinish`; (wall time of the window - the window overhead) / `inner`. The window overhead is the median of 200
+  empty windows per job (the same two finishes, nothing sent), measured before the timed rounds. Command submission, driver
+  and GPU work are inside. p50 / p95 / p99 are reported. The lookup alone has its own window (same correction). The GPU's
+  `GL_TIME_ELAPSED` is taken in a SEPARATE window after the gated one (`gpu_ns`), so the timer query is not in the wall time.
+- After the timed rounds an untimed pass reads back, per frame and arm, the state and the served answer: the GPU decision
+  against the Python replay, a hit's answer against the anchor's stored hash (exact), every answer against the build answers
+  (`diff_vs_build`). What differs is counted and written (`tool_build_check.json`, the summary); a cell that differs sits at
+  its threshold (both sides compare the value before the Sigmoid with logit(tau); FP32 on two kernels).
+  More than `tool_vs_build_differ_max` (1 %) of cells or decisions ends the stage as an ERROR: a wiring guard, not a gate.
+- Fidelity (the gate's (b)) is the served answer against the every-frame arm's answer of the tool (`diff_vs_every`).
+- Sample, 2026-11-18, the files of the last quick run (120 frames per job, before part 2; the GPU answers were compared
+  with the CPU path then): idea 56: 0 of 120 answers differ; idea 100: 1 of 3480 cells (1 of 120 frames); idea 106: 0 of
+  3 932 160 cells; hit / miss decisions: 0 of 360 differ per job. Not re-run after part 2.
+- The gate sentence still says "in C++ with a reused ONNX session" (see the PROPOSED rewording under the gate above).
 
 ## Idea
 
@@ -82,6 +138,8 @@ The gate text (plan section 2 with the owner's decisions of the fix round: one c
 
 > for each of the three networks (idea 56's classifier on its three meshes, idea 100's network on idea 96's 9 merged meshes, idea 106's network on its 9 meshes), on held-out camera paths (8 per mesh, idea 99's orbit paths with idea 126's rotation walk, 240 frames; one camera speed, gated), taking each mesh's worst of the network's seeds: (a) the median over meshes of the pooled per-frame decision time of the onion arm (anchor lookup and envelope test on every frame, plus the network's inference on miss frames, in C++ with a reused ONNX session) over that of running the network on every frame, < 0.5, with the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109) < 0.5; and (b) fidelity: on at least 97 % of frames the served answer equals the every-frame answer (for idea 56: the same split picked on >= 97 % of frames; for masks and lists: at most 0.1 % of cells or pairs differ). A pooled A/A control (two every-frame arms) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE. A PASS where idea 132's bucket arm (no envelope, always served) or the fixed-interval arm is at least as fast at equal fidelity is recorded unearned with the verdict kept. The hit rate (the report's 82 % claim), envelope sizes per shell, fidelity to the oracle and the end-to-end frame effect are reported only.
 
+> PROPOSED rewording, the owner confirms (not applied; the gate above is unchanged): "in C++ with a reused ONNX session" becomes "in a GPU compute pass (the network evaluated on the GPU, its answer kept there)".
+
 The same sentence is in `scripts/onion_anchor_core.py` (`GATE`) and `configs/onion_anchor.json` (`gate`). `GATE_SPEC` has one
 row per network: median ratio < 0.5, CI upper < 0.5 and fidelity share >= 0.97.
 
@@ -93,14 +151,15 @@ marked unearned (verdict kept). INCOMPLETE only when the answers vary and the la
 | Stage | State | What |
 |---|---|---|
 | `source` | implemented | the hosts' state files (pinned), each job's rig centre, R0 (unit radius; 106: region radius), tau, tree |
-| `tool` | implemented | `cpp/` replay tool at its pin, then `--self-check` (engine conformal bound, FNV) |
+| `estimate` | implemented | network rows and seconds per stage, scaled from the quick run's records; `estimate.md` (reported, never gated) |
+| `tool` | implemented | `cpp/` replay tool at its pin, then `--self-check` (engine conformal bound, FNV, lookup, and the GPU path against the plain C++ path on three small networks) |
 | `export` | implemented | idea 106's torch state dict to ONNX (sigmoid inside, dynamic rows, checked against torch < 1e-5) |
 | `anchors` | implemented | the host answer at each anchor (untimed) |
 | `envelopes` | implemented | probe rays (40 per bin), radius and view marches, first-failure radii, conformal bounds; `env.bin`, `env_iso.bin` |
 | `paths` | implemented | held-out paths (seed = the host model seed) and calibration paths (seed + 1000), at 2 R0 |
 | `reference` | implemented | host features and every-frame answers on the held-out paths (untimed) |
 | `guard` | implemented | degenerate-layer guard on the calibration paths, every job first (inclusive [5 %, 99.5 %]) |
-| `timing` | implemented | the tool per job: every, every_b, anchors, anchors_iso, nearest, fixed8; recompute flags and answer hashes checked |
+| `timing` | implemented | the tool per job, on the GPU: every, every_b, anchors, anchors_iso, nearest, fixed8; then the untimed check (decisions, stored answers, tool against the build answers) |
 | `score` | implemented | per network, its own seeds: pooled ratio, path-bootstrap CI, fidelity, A/A, unearned marks |
 | `summary` | implemented | GateSpec decision, `gate_summary.md` with the failure breakdown (the only decider) |
 
@@ -109,15 +168,20 @@ marked unearned (verdict kept). INCOMPLETE only when the answers vary and the la
 - `scripts/onion_anchor_core.py`: geometry, probe rays, conformal bound, envelopes, serve decision, guard, decode and hash,
   the files the tool reads, the replay, paths, bootstrap, A/A, unearned rule.
 - `scripts/onion_host_answers.py`: host loading by path, the three feature functions, the build-time answers on the GPU
-  (`Host.answers`, `Host.mismatch_vs`; `Host.answers_cpu` is the CPU reference), the 106 ONNX export.
+  (`Host.answers`, `Host.mismatch_vs`; `Host.answers_cpu` is the CPU path, used only by `Host.cpu_sample_check`), the 106 ONNX export.
 - `scripts/run_flow.py`: the pipeline declaration.
-- `cpp/src/nosp_x131_onion_anchor.cpp`, `cpp/CMakeLists.txt`, `cpp/build_tool.bat`: the replay tool (CPU, one ORT session,
-  `--threads` measured; output `build-variants/x131/bin/nosp_x131_onion_anchor.exe`).
+- `cpp/src/nosp_x131_onion_anchor.cpp`, `cpp/CMakeLists.txt`, `cpp/build_tool.bat`: the replay tool (GPU compute passes in
+  its own OpenGL 4.3 context, shaders as string literals, no ONNX Runtime, no raylib; output
+  `build-variants/x131/bin/nosp_x131_onion_anchor.exe`, pinned in the config).
 - `configs/onion_anchor.json`: parameters. Host pins are empty strings until the main session fills them; idea scripts are
   not pinned.
-- `tests/test_onion_anchor.py`: pure tests (no tool, no training); `TestDeviceAnswers` checks the GPU answers against the
-  CPU session on small random networks (CUDA when present, else the CPU with `NOSP_ALLOW_CPU_TRAIN=1`).
+- `tests/test_onion_anchor.py`: pure tests (no training); `TestDeviceAnswers` checks the build-time GPU answers against the
+  CPU session on small random networks (agreement to 1e-3 of the cells; the probes exactly against the device's own answers;
+  CUDA when present, else the CPU with `NOSP_ALLOW_CPU_TRAIN=1`), and `read_mlp` (transB 0, a Sigmoid in the middle refused); `TestBuiltTool`
+  runs the built tool's `--self-check` (skipped when the tool is not built).
 - `run_all.bat`: the only entry point.
+- CPU network work (declared in `configs/onion_anchor.json`, `cpu_network_work`): `scripts/onion_host_answers.py`, the sampled
+  equality report only (see the 2026-11-18 part 2 entry above).
 
 ## Decisions and open items
 
@@ -127,8 +191,17 @@ marked unearned (verdict kept). INCOMPLETE only when the answers vary and the la
 - **Mismatch.** A probe is served-ok when at most 0.1 % of its answer cells differ from the anchor's answer. For idea 56 the
   answer is one class byte, so this is exact equality.
 - **Path seed** is the host model seed; calibration paths use the seed plus 1000.
-- **Probe cost.** 40 rays per bin, 8 steps, two marches, 192 anchors: about 2 million host calls per job for the full mesh
-  set. Idea 106 (256 tile rows per call) is the heavy case; the main session should measure it in the quick run first.
+- **Probe cost and the time estimate.** 40 rays per bin, 8 steps, two marches, 192 anchors: 1 966 080 poses per job (idea
+  106: 96 anchors, 983 040 poses x 256 tile rows = 252 million network rows per job, 27 jobs in the full run). A quick job
+  has the same envelope size as a full job, so the `estimate` stage scales the quick run's recorded seconds per row and
+  per job (same stage, same network, same device) to this run's rows and prints the seconds per stage before any network
+  work. A stage the quick run did not record with this code reads "unknown" (the 2026-11-18 quick record is from the CPU
+  build path and has no rates: run the quick run again first). The timing stage sends frames x 6 arms x (rounds x `inner`
+  + 1) decisions per job (full: 1 163 520); a decision is of the order of 0.1 ms, so the full timing stage is of the order
+  of an hour or two for 57 jobs: read the estimate before queueing.
+- **What the quick files already show (not a result).** On the GPU a decision of the every-frame arm is cheap, and the
+  onion arm always pays its lookup pass and the empty indirect dispatches; with the hit rates of the last quick run
+  (41 %, 4 %, 0 %) the onion arm cannot reach half the every-frame time. The gate needs a hit rate well above one half.
 - **Not verified by a run.** The host state keys (for example `stages.train.outputs.models`, `stages.scene.outputs.scene`),
   the 56 record rotation convention and the 56 and 106 camera layouts are taken from the audit notes and the host code; the
   first run confirms them.
@@ -138,4 +211,4 @@ marked unearned (verdict kept). INCOMPLETE only when the answers vary and the la
 
 ## Latest result
 
-None. Not built, not run.
+None. Built 2026-11-18 (GPU run-time path), self-check and unit tests pass; no quick or full run with this code yet.

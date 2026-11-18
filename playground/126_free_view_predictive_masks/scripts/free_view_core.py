@@ -12,6 +12,9 @@ Plan: .ignore/implementation/plan_free_view_predictive_masks.md (sections 2, 3 a
     split_bootstrap_draws             the path ids drawn for the joint bootstrap (idea 56's scheme, 10000 resamples)
     train_buckets                     k-means over (position, view direction) of the training poses into K buckets
     train_mask_net                    the small MLP (9 inputs, 2 x hidden, one sigmoid per cell), weighted BCE, early stop, ONNX
+                                      and the weights file the tool uploads to the GPU
+    write_net_weights, read_net_weights, net_forward   the weights file (X126NET1) and a numpy forward pass over it
+    read_netcheck                     the tool's netcheck report (the GPU network against ONNX Runtime and a CPU pass)
     pose_features, bucket_features    the network's 9 inputs and the bucket space's 6 numbers per pose
     bucket_masks, constant_mask       the union of the visible cells per bucket; the one fixed mask of the constant arm
     leaf_order, ranges_in_order, bucket_range_bytes   the tree-order cell positions and the range lists the tool uploads
@@ -21,7 +24,9 @@ Plan: .ignore/implementation/plan_free_view_predictive_masks.md (sections 2, 3 a
     network_problems                  the network-must-decide guard on the calibration poses (every problem, not the first)
     frame_cost, frame_sums            per frame max(CPU, GPU); per-path sums in the shared path-id order
     unearned_reason                   a PASS where the bucket-only arm or the constant mask is at least as fast as the predictive arm
-    timing_units, estimate_hours, budget_problem   the cost estimate from a measured run, and the 6 h limit
+    timing_rounds, timing_units, estimate_hours, estimate_mesh_seconds, write_probe_paths, budget_problem
+                                      the cost estimate (a short probe of the tool on each mesh, scaled by its timed units) and
+                                      the 6 h limit
     readers and writers               the poses, paths, tree, labels, bucket and frames files of the tool and of this flow
 """
 from __future__ import annotations
@@ -70,7 +75,11 @@ STEP_TRIES = 16               # tries to take one orbit step that stays above th
 DISTANCE_STEP_LOG = 0.02      # the log-distance walk per frame (idea 99's step)
 HEADING_STEP = 0.5            # the rotation walk's heading change per frame (radians, standard deviation)
 PITCH_LIMIT_DEG_DEFAULT = 60.0
-PHASE_TOLERANCE = 0.05        # phases.csv: the phase sum within 5 % of the gated CPU total, else INVALID
+PHASE_TOLERANCE = 0.05        # phases.csv: the phase sum within 5 % of the gated CPU mean per frame, else INVALID
+NET_MAGIC = b"X126NET1"       # the weights file the tool uploads to the GPU (cpp/src/x126_net.hpp states the layout)
+NET_INPUTS = 9
+NETCHECK_TOLERANCE = 1e-4     # the GPU network against ONNX Runtime and torch: largest probability difference allowed
+INFERENCE_MODE = "gpu_compute"  # the tool's header line `inference`: the mask network runs in a compute shader
 WORLD_UP = np.array([0.0, 1.0, 0.0], np.float64)
 
 POSE_COLUMNS: Tuple[str, ...] = ("pose", "x", "y", "z", "dx", "dy", "dz")
@@ -78,17 +87,23 @@ PATH_COLUMNS: Tuple[str, ...] = ("frame", "path", "x", "y", "z", "dx", "dy", "dz
 FRAME_COLUMNS: Tuple[str, ...] = ("frame", "path", "arm", "source", "cells_drawn", "triangles_drawn", "ranges", "pred_age",
                                   "pred_hit", "cpu_frame_ns", "gpu_ns_median", "gpu_ns_min", "holes_cells", "resident_bytes")
 PHASE_COLUMNS: Tuple[str, ...] = ("mesh", "seed", "arm", "event", "n_events", "lookup_ns", "traverse_ns", "features_ns",
-                                  "infer_ns", "decide_ns", "upload_ns", "sync_ns", "gpu_draw_ns", "gpu_compute_ns",
-                                  "cpu_total_ns", "gpu_total_ns", "n_infer_calls", "n_draw_calls", "bytes_uploaded", "alloc_count")
+                                  "infer_ns", "decide_ns", "upload_ns", "sync_ns", "submit_ns", "gpu_draw_ns",
+                                  "gpu_compute_ns", "cpu_total_ns", "gpu_total_ns", "n_infer_calls", "n_draw_calls",
+                                  "bytes_uploaded", "alloc_count")
+# Every time column is a MEAN PER FRAME of the tool's profile pass (ns). infer_ns is the CPU side of the GPU inference (its
+# submission); gpu_compute_ns is its GPU time (plus the draw-list pass on a hit frame).
 PHASE_NS_COLUMNS: Tuple[str, ...] = ("lookup_ns", "traverse_ns", "features_ns", "infer_ns", "decide_ns", "upload_ns", "sync_ns",
-                                     "gpu_draw_ns", "gpu_compute_ns", "cpu_total_ns", "gpu_total_ns")
-PHASE_SUM_COLUMNS: Tuple[str, ...] = ("lookup_ns", "traverse_ns", "features_ns", "infer_ns", "decide_ns", "upload_ns", "sync_ns")
+                                     "submit_ns", "gpu_draw_ns", "gpu_compute_ns", "cpu_total_ns", "gpu_total_ns")
+# The CPU phases of one frame: together they are the frame's CPU time (the draw submission included).
+PHASE_SUM_COLUMNS: Tuple[str, ...] = ("lookup_ns", "traverse_ns", "features_ns", "infer_ns", "decide_ns", "upload_ns", "sync_ns",
+                                      "submit_ns")
 PHASE_INT_COLUMNS: Tuple[str, ...] = ("n_events", "alloc_count")
 # per-frame means written by the tool as decimals (0.642 draw calls per frame): floats, not counts (fixed 2026-11-17)
 PHASE_MEAN_COLUMNS: Tuple[str, ...] = ("n_infer_calls", "n_draw_calls", "bytes_uploaded")
 PHASE_EVENTS: Tuple[str, ...] = ("all", "hit", "fallback")
 HEADER_KEYS: Tuple[str, ...] = ("tool", "mode", "renderer", "power_start", "power_end", "order_seed", "warmup", "repeats",
-                                "draws", "horizon", "tol_pos", "tol_deg", "triangles", "cells", "seconds")
+                                "draws", "compute_reps", "inference", "rounds_run", "horizon", "tol_pos", "tol_deg",
+                                "triangles", "cells", "seconds", "load_seconds", "label_seconds", "loop_seconds")
 
 BACKFACE = "backface"
 BACKFACE_B = "backface_b"
@@ -117,7 +132,9 @@ GATE_SPEC = GateSpec(
           "pooled per-frame cost ratio (predictive arm) / (back-face arm), with a percentile CI from resampling the 8 path ids "
           "jointly across the tier's meshes (10000, seed 20261109); the tier's pooled A/A control (backface_b / backface, the "
           "same statistic) is read before the gate; the bucket-only arm, the constant mask, the oracle, the holes, the hit rate "
-          "and the phase split are reported, never gated")
+          "and the phase split are reported, never gated. The predictive arm's network runs on the GPU (compute shader, the mask "
+          "and the draw list stay on the GPU); its GPU time per frame is its compute passes plus its draw, so the inference is "
+          "inside the gated time")
 
 
 # -- names of the arms -----------------------------------------------------------------------------------------------------
@@ -387,12 +404,13 @@ def train_mask_net(features_train: Any, labels_train: Any, features_cal: Any, *,
     """A small MLP (9 inputs, two hidden layers of cfg['hidden'], one sigmoid per cell) trained on the training poses' visible
     cells: weighted BCE (positive weight per cell from its training share, clipped to [1, cfg['pos_weight_max']]), a hold-out of
     cfg['held_fraction'] of the poses, early stop after cfg['patience'] epochs without improvement, the best state kept.
-    Writes mask_net_seed<seed>.onnx (input 'features' (n, 9), output 'keep_prob' (n, cells)) and keep_cal.bin (float32
-    (calibration poses, cells) row-major, the same network's probabilities, read by tau and the guard). torch is imported here
-    only. The only random draws are the hold-out split and the epoch shuffles (rule 9).
+    Writes mask_net_seed<seed>.onnx (input 'features' (n, 9), output 'keep_prob' (n, cells)), mask_net_seed<seed>.bin (the
+    same weights in the X126NET1 layout: the tool uploads them to the GPU, where the network runs at draw time) and keep_cal.bin
+    (float32 (calibration poses, cells) row-major, the same network's probabilities, read by tau and the guard). torch is
+    imported here only. The only random draws are the hold-out split and the epoch shuffles (rule 9).
     Trains on CUDA in FP32 (playground/_shared/gpu_train.py: resolve_device, numeric_mode, train_seed_everything); no CUDA is a
     RuntimeError unless NOSP_ALLOW_CPU_TRAIN=1 (recorded as cpu_fallback). cfg['device'] is optional ("cuda" by default);
-    cfg['threads'] is used on the CPU only. The rule is the CPU trainer's (same split, shuffles, minibatches, early stop); the
+    The rule is the CPU trainer's (same split, shuffles, minibatches, early stop); the
     weights differ from a CPU fit in the last float bits. The result also names the device, the GPU, the torch build, the
     precision and the training seconds."""
     import torch
@@ -414,8 +432,6 @@ def train_mask_net(features_train: Any, labels_train: Any, features_cal: Any, *,
     out.mkdir(parents=True, exist_ok=True)
     dev_info = G.resolve_device(cfg.get("device"))  # cuda, or a loud error (CPU only with NOSP_ALLOW_CPU_TRAIN=1)
     dev = torch.device(dev_info["device"])
-    if dev.type == "cpu":
-        torch.set_num_threads(int(cfg["threads"]))
     G.train_seed_everything(int(seed))
     rng = np.random.default_rng(int(seed))
     n = int(x.shape[0])
@@ -487,11 +503,93 @@ def train_mask_net(features_train: Any, labels_train: Any, features_cal: Any, *,
     onnx_path = out / f"mask_net_seed{int(seed)}.onnx"
     torch.onnx.export(_Head(net), (torch.zeros(1, 9),), str(onnx_path), input_names=["features"], output_names=["keep_prob"],
                       dynamic_axes={"features": {0: "n"}, "keep_prob": {0: "n"}}, opset_version=17)
-    return {"onnx": str(onnx_path), "keep_cal": str(keep_path), "best_step": int(best_step), "val_loss": float(best),
+    layers = [m for m in net if isinstance(m, nn.Linear)]
+    weights_path = write_net_weights(out / f"mask_net_seed{int(seed)}.bin",
+                                     [(m.weight.detach().numpy(), m.bias.detach().numpy()) for m in layers])
+    return {"onnx": str(onnx_path), "weights": str(weights_path), "keep_cal": str(keep_path), "best_step": int(best_step),
+            "val_loss": float(best),
             "fit_rows": int(fit.size), "held_rows": int(held.size), "epochs_run": int(epochs_run),
             "torch_version": str(torch.__version__), "device": dev_info["device"], "device_name": dev_info["device_name"],
             "torch_build": dev_info["torch_build"], "cpu_fallback": bool(dev_info["cpu_fallback"]),
             "device_reason": dev_info["device_reason"], "precision": "fp32", "train_seconds": float(seconds)}
+
+
+# -- the weights file of the GPU network ---------------------------------------------------------------------------------
+
+def write_net_weights(path: Any, layers: Sequence[Tuple[Any, Any]]) -> Path:
+    """The weights file the tool uploads to the GPU: 8 bytes X126NET1; uint32 inputs, hidden1, hidden2, cells; then float32
+    W1 (hidden1 x inputs, one row per output), b1, W2, b2, W3 (cells x hidden2), b3, little-endian. `layers` is the three
+    (weight, bias) pairs of the trained network, weight as (outputs, inputs). ValueError on a wrong shape or a non-finite
+    number."""
+    if len(layers) != 3:
+        raise ValueError(f"the network has {len(layers)} dense layers, expected 3")
+    mats = [(np.asarray(w, np.float32), np.asarray(b, np.float32)) for w, b in layers]
+    fan_in = NET_INPUTS
+    for w, b in mats:
+        if w.ndim != 2 or w.shape[1] != fan_in or b.shape != (w.shape[0],) or w.shape[0] < 1:
+            raise ValueError(f"layer {w.shape} with bias {b.shape} does not follow {fan_in} inputs")
+        if not (np.isfinite(w).all() and np.isfinite(b).all()):
+            raise ValueError("a weight is not finite")
+        fan_in = int(w.shape[0])
+    head = np.asarray([NET_INPUTS, mats[0][0].shape[0], mats[1][0].shape[0], mats[2][0].shape[0]], "<u4").tobytes()
+    body = b"".join(np.ascontiguousarray(w, "<f4").tobytes() + np.ascontiguousarray(b, "<f4").tobytes() for w, b in mats)
+    Path(path).write_bytes(NET_MAGIC + head + body)
+    return Path(path)
+
+
+def read_net_weights(path: Any) -> List[Tuple[np.ndarray, np.ndarray]]:
+    """The three (weight, bias) pairs of a weights file. ValueError on a wrong magic or a size that does not match its header."""
+    data = Path(path).read_bytes()
+    if len(data) < 24 or data[:8] != NET_MAGIC:
+        raise ValueError(f"{path}: not a weights file (magic {NET_MAGIC.decode()})")
+    n_in, h1, h2, cells = (int(v) for v in np.frombuffer(data, "<u4", 4, 8))
+    if n_in != NET_INPUTS or min(h1, h2, cells) < 1:
+        raise ValueError(f"{path}: dimensions {n_in}, {h1}, {h2}, {cells} are not a {NET_INPUTS}-input network")
+    shapes = [(h1, n_in), (h2, h1), (cells, h2)]
+    floats = sum(r * c + r for r, c in shapes)
+    if len(data) != 24 + 4 * floats:
+        raise ValueError(f"{path}: {len(data)} bytes, its header asks for {24 + 4 * floats}")
+    out: List[Tuple[np.ndarray, np.ndarray]] = []
+    at = 24
+    for r, c in shapes:
+        w = np.frombuffer(data, "<f4", r * c, at).reshape(r, c)
+        b = np.frombuffer(data, "<f4", r, at + 4 * r * c)
+        at += 4 * (r * c + r)
+        out.append((w, b))
+    return out
+
+
+def net_forward(layers: Sequence[Tuple[Any, Any]], features: Any) -> np.ndarray:
+    """(n, cells) float32 keep probabilities of the network in `layers` (ReLU, ReLU, sigmoid) for (n, 9) features: the rule
+    the GPU shader follows. A reference for the checks, never a timed path."""
+    x = np.asarray(features, np.float32)
+    if x.ndim != 2 or x.shape[1] != NET_INPUTS:
+        raise ValueError(f"features must be (n, {NET_INPUTS}): got {x.shape}")
+    (w1, b1), (w2, b2), (w3, b3) = [(np.asarray(w, np.float32), np.asarray(b, np.float32)) for w, b in layers]
+    h = np.maximum(x @ w1.T + b1, 0.0)
+    h = np.maximum(h @ w2.T + b2, 0.0)
+    z = (h @ w3.T + b3).astype(np.float64)
+    return (1.0 / (1.0 + np.exp(-z))).astype(np.float32)
+
+
+def read_netcheck(path: Any) -> Dict[str, Any]:
+    """The tool's PREFIX_netcheck.txt (key=value lines): the counts as ints, the differences and tau as floats, the rest text.
+    ValueError when a needed key is missing or is not a number."""
+    raw: Dict[str, str] = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if "=" in line:
+            key, value = line.split("=", 1)
+            raw[key.strip()] = value.strip()
+    out: Dict[str, Any] = dict(raw)
+    try:
+        for key in ("poses", "cells", "onnx", "mask_cells_differ_cpu_ref", "mask_cells_differ_onnx", "mask_cells_total",
+                    "gpu_infer_ns", "cpu_submit_ns"):
+            out[key] = int(raw[key])
+        for key in ("tau", "tolerance", "max_abs_diff_cpu_ref", "max_abs_diff_onnx"):
+            out[key] = float(raw[key])
+    except (KeyError, ValueError) as exc:
+        raise ValueError(f"{path}: the netcheck report lacks a number ({exc})") from exc
+    return out
 
 
 # -- masks, ranges and the constant mask ------------------------------------------------------------------------------------
@@ -668,7 +766,9 @@ def network_problems(masks: Any, removable: Any) -> List[str]:
 # -- frames, costs and the unearned rule ----------------------------------------------------------------------------------
 
 def frame_cost(cpu_ns: Any, gpu_ns: Any) -> np.ndarray:
-    """Per frame max(render-thread CPU time, GPU draw time). ValueError for a shape mismatch or a non-finite or negative time."""
+    """Per frame max(render-thread CPU time, GPU time). The tool's GPU time of a predictive frame is its compute passes (the
+    network, every frame) plus its draw, so the inference is inside the cost. ValueError for a shape mismatch or a non-finite
+    or negative time."""
     c = np.asarray(cpu_ns, np.float64).reshape(-1)
     g = np.asarray(gpu_ns, np.float64).reshape(-1)
     if c.shape != g.shape:
@@ -708,19 +808,67 @@ def unearned_reason(predictive_ratio: float, bucket_ratio: float, constant_ratio
     return ""
 
 
-def timing_units(meshes: int, arms: int, repeats: int, paths: int, frames: int) -> int:
-    """The timed units of a timing run: one unit is one frame of one path of one arm in one timed round."""
-    if min(meshes, arms, repeats, paths, frames) < 1:
+def timing_rounds(warmup: int, repeats: int) -> int:
+    """The rounds the tool really runs over every frame: the warm-up rounds, the kept rounds and its one profile pass."""
+    if int(warmup) < 0 or int(repeats) < 1:
+        raise ValueError("warmup must be at least 0 and repeats at least 1")
+    return int(warmup) + int(repeats) + 1
+
+
+def timing_units(meshes: int, arms: int, rounds: int, paths: int, frames: int) -> int:
+    """The timed units of a timing run: one unit is one frame of one path of one arm in one round. `rounds` is every round
+    the tool runs (timing_rounds: warm-up, kept and the profile pass), not only the kept ones."""
+    if min(meshes, arms, rounds, paths, frames) < 1:
         raise ValueError("every count must be at least 1")
-    return int(meshes) * int(arms) * int(repeats) * int(paths) * int(frames)
+    return int(meshes) * int(arms) * int(rounds) * int(paths) * int(frames)
 
 
 def estimate_hours(measured_seconds: float, measured_units: int, full_units: int) -> float:
-    """Hours for the full timing run: the measured quick run's seconds per timed unit, times the full run's units. Ignores the
-    fixed costs per mesh (structures, uploads), so it is a rough figure. [ambigious] [need revision]."""
+    """Hours of a timing run from another run's seconds per timed unit. Only fair between meshes of the same size: a unit's
+    seconds grow with the triangles (a 512-draw GPU query per unit), so the quick run's tiny mesh gives a lower bound."""
     if not (float(measured_seconds) > 0.0 and int(measured_units) > 0 and int(full_units) > 0):
         raise ValueError("the measured seconds and the units must be positive")
     return float(measured_seconds) / float(measured_units) * float(full_units) / 3600.0
+
+
+def estimate_mesh_seconds(header: Mapping[str, str], probe_frames: int, full_frames: int, full_rounds: int) -> Dict[str, float]:
+    """The seconds of the full timing run of ONE mesh, from a short probe of the tool on that same mesh (same arms, same
+    networks, a few frames of every path). The probe's header gives its three parts: load_seconds (mesh and tables: paid
+    once), label_seconds (one label render per frame: scaled by the frames) and loop_seconds (the timed loop: scaled by
+    frames x rounds; the arms are the same). `probe_frames` and `full_frames` are the frames over all paths; `full_rounds`
+    is timing_rounds of the full run; the probe's rounds are its header's rounds_run. ValueError on a missing or bad field."""
+    try:
+        load, label, loop = (float(header[k]) for k in ("load_seconds", "label_seconds", "loop_seconds"))
+        probe_rounds = int(header["rounds_run"])
+    except (KeyError, ValueError) as exc:
+        raise ValueError(f"the probe's header lacks a timing field ({exc})") from exc
+    if min(int(probe_frames), int(full_frames), int(full_rounds), probe_rounds) < 1 or min(load, label, loop) < 0.0:
+        raise ValueError("the probe's frames, rounds and seconds must be positive")
+    label_full = label * float(full_frames) / float(probe_frames)
+    loop_full = loop * (float(full_frames) * float(full_rounds)) / (float(probe_frames) * float(probe_rounds))
+    return {"load_seconds": load, "label_seconds": label_full, "loop_seconds": loop_full,
+            "seconds": load + label_full + loop_full, "seconds_per_unit_frame": loop / float(probe_frames * probe_rounds)}
+
+
+def write_probe_paths(src: Any, dst: Any, frames_per_path: int) -> int:
+    """Copies the first `frames_per_path` frames of every path of a paths file (the estimate's probe). Returns the frames
+    written. ValueError when the file has no such frame."""
+    if int(frames_per_path) < 1:
+        raise ValueError("the probe needs at least one frame per path")
+    kept = 0
+    with open(src, newline="", encoding="utf-8") as fin, open(dst, "w", newline="", encoding="utf-8") as fout:
+        reader = csv.DictReader(fin)
+        if tuple(reader.fieldnames or ()) != PATH_COLUMNS:
+            raise ValueError(f"{src}: columns {list(reader.fieldnames or [])} are not {list(PATH_COLUMNS)}")
+        writer = csv.DictWriter(fout, fieldnames=list(PATH_COLUMNS))
+        writer.writeheader()
+        for row in reader:
+            if int(row["frame"]) < int(frames_per_path):
+                writer.writerow(row)
+                kept += 1
+    if kept == 0:
+        raise ValueError(f"{src}: no frame below {frames_per_path}")
+    return kept
 
 
 def budget_problem(hours: float, limit: float = BUDGET_HOURS) -> str:
@@ -730,10 +878,11 @@ def budget_problem(hours: float, limit: float = BUDGET_HOURS) -> str:
     return ""
 
 
-def phase_consistent(row: Mapping[str, Any], gated_cpu_ns: float, tol: float = PHASE_TOLERANCE) -> bool:
-    """True when the phase sum (lookup .. sync) is within tol of the gated pass's CPU total of the same arm. A phase breakdown
-    that fails this is INVALID (reported only)."""
-    g = float(gated_cpu_ns)
+def phase_consistent(row: Mapping[str, Any], gated_cpu_ns_per_frame: float, tol: float = PHASE_TOLERANCE) -> bool:
+    """True when the sum of the CPU phases of a phases.csv row (lookup .. submit, each a mean per frame of the profile pass)
+    is within tol of the same arm's gated CPU time per frame (the mean of its frame rows' cpu_frame_ns). Both sides are per
+    frame. A phase breakdown that fails this is INVALID (reported only)."""
+    g = float(gated_cpu_ns_per_frame)
     if not g > 0.0:
         return False
     total = sum(float(row[c]) for c in PHASE_SUM_COLUMNS)
@@ -763,13 +912,16 @@ def disk_problem(free_bytes: float, min_gb: float) -> Optional[str]:
 
 
 def header_problems(header: Mapping[str, str], *, order_seed: int, warmup: int, repeats: int, draws: int, horizon: float,
-                    tol_pos: float, tol_deg: float, allow_battery: bool = False) -> List[str]:
+                    tol_pos: float, tol_deg: float, compute_reps: int, allow_battery: bool = False) -> List[str]:
     """Every header problem except the renderer and the CPU (see renderer_problem, cpu_problem). Empty when as asked."""
     missing = [k for k in HEADER_KEYS if k not in header]
     if missing:
         return [f"header lacks {missing}"]
     problems: List[str] = []
-    for key, want in (("order_seed", order_seed), ("warmup", warmup), ("repeats", repeats), ("draws", draws)):
+    if header["inference"] != INFERENCE_MODE:
+        problems.append(f"inference {header['inference']!r}: the mask network must run on the GPU ({INFERENCE_MODE})")
+    for key, want in (("order_seed", order_seed), ("warmup", warmup), ("repeats", repeats), ("draws", draws),
+                      ("compute_reps", compute_reps), ("rounds_run", timing_rounds(warmup, repeats))):
         try:
             if int(header[key]) != int(want):
                 problems.append(f"{key} {header[key]!r}, expected {want}")
@@ -1059,7 +1211,8 @@ def read_phases(path: Any) -> Tuple[Dict[str, str], List[Dict[str, Any]]]:
 
 
 def read_quick_measured(path: Any) -> Tuple[float, int]:
-    """The quick run's timing measurement (measured.json: seconds, units). ValueError when it is missing a field or not positive."""
+    """A run's timing measurement (measured.json: seconds, units; units count every round the tool ran). ValueError when it is
+    missing a field or not positive."""
     import json
 
     data = json.loads(Path(path).read_text(encoding="utf-8"))

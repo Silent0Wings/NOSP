@@ -9,18 +9,37 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-18 10:35 (GPU fixes done and committed; queue h running: 126, 131, 148, 147, 146; no git until it pauses).
+Last update: 2026-11-18 (build wave: 149, 150, 153-157 built and tested, 126 / 131 / 123 changed in place; 158 building; nothing run; no timed run active).
 
 ## 1. Running now
 
-- [~] **[->current<-]** queue h (started 2026-11-18, after the GPU fixes of 126 and 131): 126, 131, 148, 147, 146
+- [~] **[->current<-]** build wave merged by the main session (catalog, rules, owner_decisions item 124); idea 158 still building; then the owner's decisions; then idea 149's quiet pre-check and run FIRST
+- AT REST (owner 2026-11-18 12:20, removed from the queue): the GPU re-run variants of 120 and 102 (no room to win even with free inference); also not to be queued: 128 (pre-check: no room on 2 of 3 meshes)
+- ABSOLUTE (owner, 2026-11-18 12:25): NO CPU TRAINING, EVER. The queue itself is to refuse any idea that trains or runs a network on the CPU (todo: queue-refuses-cpu-network-work); until that is built, each idea is scanned by hand before it is queued.
+- SECOND WAVE (owner 2026-11-18 12:50: "check the queue for other queued work that isnt runs ... and launch sub agents for it"; 7 haiku workers): idea 158 (onion low-latency on the GPU, with the anchored-onion variant of 125), Vercel preparation, the queue's own guard against CPU network work, idea 123's CPU inference removed, options for the impostor plan, two read-only audits of today's builds (150, 153, 156, 157, 131)
+- HOLD (owner, 2026-11-18 12:10: "no runs until all are done"): no run, no pre-check measurement and no training by the main session until ALL workers of the build wave have reported and their work is built, tested, merged and committed.
+- ORDER AFTER THE BUILD WAVE (owner, 2026-11-18 11:20: "i prefer if you build it immediately after the current run ends and run it first, adjust queue md"):
+  1. main session builds and tests centrally, merges catalog / todo, commits and pushes
+  2. BUILD NOW: all-gpu-learned-visibility (new folder; the owner's architecture; four variants in one build; pre-check numbers written down) (todo: all-gpu-learned-visibility)
+  3. RUN IT FIRST: its pre-check, quick run, then full run, before anything else in the queue
+  4. then: 148, 147, 146 (table ideas)
+  5. then: 126 and 131 again with GPU-side run-time inference (todo: runtime-onnx-inference-on-gpu)
+  6. then: the five staged fix -> re-run variants (109, 120, 102, 140, 124) and the other builds below
 - [x] rule: the CPU-inference pre-check covers every stage that runs a network, timed or not, with a time estimate per stage before a run is queued (todo: precheck-covers-preparation-stages)
+- [ ] STAGED by the owner 2026-11-18 for fix -> re-run with GPU-side inference (new variant folder each, pre-check, quick, then full):
+  - [ ] idea 150 (109 with a GPU network): BUILT, not run; owner confirms the gate (todo: gpu-infer-rerun-109)
+  - [ ] idea 153 (140 with a GPU network): BUILT, not run; its own arithmetic says no room: owner decides rest or run (todo: gpu-infer-rerun-140)
+  - [ ] idea 154 (124 with quality margin and a GPU network): BUILT, not run; owner confirms the gate (todo: gpu-infer-rerun-124)
+- [x] sweep done: GPU inference alone flips none; maybe 140, 109, 121, 124; 120 and 102 have no room (todo: gpu-inference-benefit-sweep)
+- [x] run-time inference on the GPU for 126 and 131 (built, not run) and the rule in section 14; (owner 2026-11-18; not covered by the training fix) (todo: runtime-onnx-inference-on-gpu)
+  - rule: GPU when the result is used on the GPU (model on the GPU, direct interaction), when the inference is live, or when it is expensive
+  - order: 126 finishes (CPU reference); 131 held; 148, 147, 146 run; then 126 and 131 again with GPU inference
 - [x] 131: move the envelopes stage to the GPU, check equal answers, then queue its full run again (todo: onion-anchor-envelopes-on-gpu)
 
 ## 2. At the pause after 122 (in this order)
 
 - [x] record 122's verdict and audit: FAIL 0/3, DROP against the untimed back-face baseline (items 110-111)
-- [ ] set up this workflow: todo.md entries for every line below, a lint check that every queue id has a todo entry (todo: pending)
+- [x] workflow lint: every queue id has a todo entry (`tests/lint/test_queue_todo_ids.py`)
 - [x] todo.md sweep: 300 open entries graded by 15 read-only agents; 26 ticked done, 39 closed as no longer valid; 121 wait on the owner; table in `.ignore/audit/todo_sweep_2026-11-17.tsv` (item 118)
 - [x] repo rule (owner, 2026-11-17; item 112): a winning idea is never changed without the owner's multiple-choice confirmation ("Are you sure you want to change winning idea <id>?" yes / no / create a variant winning idea instead / other; no answer is not a yes); write it into `.agents/AGENTS.md`, `playground/PLAYGROUND_RULES.md` and owner_decisions (todo: pending)
 - [x] write the owner's rules into owner_decisions (items 113-115): holes are not a pass/fail criterion; the four failure sources as a pre-run check (model fit, data density, inference format, CPU inference for GPU work) (todo: shared-headroom-precheck, to extend)
@@ -36,34 +55,37 @@ Last update: 2026-11-18 10:35 (GPU fixes done and committed; queue h running: 12
 - [x] Babylon.js interactive page, idea 125, in `.dsh/artifacts/nosp-125-live-cache-rebuilt/` (DONE, item 119)
 - [x] Babylon.js interactive page, idea 145, in `.dsh/artifacts/nosp-145-table-vs-live-occlusion/` (DONE, item 119)
 - [x] Babylon.js page for ideas 134-136, in `.dsh/artifacts/nosp-134-136-node-pruning/` (DONE, item 119; todo: babylon-node-pruning-page)
-- [ ] rework the three NEW Babylon.js pages only (125, 145, 134-136; the six older pages wait) as guided, simpler, more interactive demos; after the queue ends (owner's choice) (todo: babylon-pages-rework)
-- [ ] in that rework: each page says plainly whether and when a network is used (145 = a network's answers cached ahead of time, no network at run time) (todo: babylon-pages-say-where-the-network-is)
+- [x] rework the three NEW Babylon.js pages only (125, 145, 134-136; the six older pages wait) as guided, simpler, more interactive demos; after the queue ends (owner's choice) (todo: babylon-pages-rework)
+- [x] in that rework: each page says plainly whether and when a network is used (145 = a network's answers cached ahead of time, no network at run time) (todo: babylon-pages-say-where-the-network-is)
+- [ ] NEW IDEA (owner 2026-11-18): one GPU-side network for occlusion + frustum + back-face, with onion caching, gated on the summed cost of the live GPU culls; CPU only starts the frame; variants V1-V4; pre-check first, build only (todo: all-gpu-learned-visibility)
+  - owner 2026-11-18 11:05: all four variants in one build; pre-check first, gate fixed after its numbers; owner's pasted architecture is the design input (plan file to write at the next pause); owner: "this is the direction"
 - [ ] the onion as an advanced low-latency inference solution (owner, 2026-11-18): new folder, native hit path, non-blocking miss path, p50 / p95 / p99 measured, pre-check first, build only (todo: onion-low-latency-inference)
+  - design added 2026-11-18: GPU inference + cache, both on the GPU (hit: GPU lookup; miss: GPU network writes into the GPU cache; live refill)
 - [ ] variant of 125 with idea 131's anchored onion: CONFIRMED, build only, pre-check first (new folder; 125 untouched) (todo: live-cache-anchored-onion-variant)
-- [ ] variant of 122: pooled mask only, gated on the whole mesh (new folder) (todo: pooled-masks-whole-mesh-variant)
-- [ ] pre-check of 128, 129, 143, then queue the ones with room (todo: precheck-128-129-143)
-- [ ] verify only: ViewpointMetricProfiler.cpp:206, report, no engine edit (todo: viewpoint-profiler-estimate-check)
-- [ ] correct the todo text for ideas 23 and 24: the verdict files stand (todo: verdicts-23-24-record-fix)
-- [ ] Vercel preparation of `.dsh/artifacts`, after the page rework (todo: vercel-artifact-prep)
+- [ ] idea 155 (122's pooled mask alone): BUILT, not run; owner confirms the gate (todo: pooled-masks-whole-mesh-variant)
+- [x] pre-check of 128, 129, 143: 128 do not run (no room on 2 of 3 meshes); 129 can be queued, low odds; 143 waits for structure-time-check (todo: precheck-128-129-143)
+- [x] verify only: ViewpointMetricProfiler.cpp:206: not a bug, no verdict changes (todo: viewpoint-profiler-estimate-check)
+- [x] correct the todo text for ideas 23 and 24: the verdict files stand (todo: verdicts-23-24-record-fix)
+- [x] Vercel preparation of `.dsh/artifacts` (owner deploys; privacy points to decide) (todo: vercel-artifact-prep)
 - [ ] the 121 owner-gated entries as a grouped multiple-choice list, after the queue (todo: owner-gated-entries-grouped-mcq)
 - [x] standing rule: a clean full-run PASS is graduated at once; write it into PLAYGROUND_RULES section 11 (todo: auto-graduate-clean-pass)
-- [ ] GPU training as a shared option for new ideas (todo: gpu-training-shared-option)
+- [x] GPU training for every new idea, three guards against CPU training (todo: gpu-training-shared-option)
 - [x] close idea 79, superseded by 89 (todo: close-idea-79)
 - [x] write the 16 multiple-choice answers of 2026-11-18 into owner_decisions (todo: mcq-answers-2026-11-18)
-- [ ] CANDIDATE, waits for the owner's yes: variant of 124 with a quality margin and cached answers (todo: part-lod-margin-variant)
-- [ ] structure-time-check: real walk time per structure, before any more structure-selection runs (todo: structure-time-check)
+- [x] variant of 124 with a quality margin: built as idea 154 (todo: part-lod-margin-variant)
+- [ ] idea 156 (structure walk time check): BUILT, not run; then the structure-selection decisions (todo: structure-time-check)
 - [ ] 144 REITERATE variant: WAITS for the structure-time-check result (owner 2026-11-18)
-- [ ] 130 offset-bins variant (todo: grid-classifier-offset-bins)
-- [ ] new pins for 133 and 123 (goal step 5)
+- [ ] idea 157 (130 with offset bins): BUILT, not run; blocked until the owner decides on its CPU decision path; (todo: grid-classifier-offset-bins)
+- [x] new pins for 133 and 123: filled (123: tests 52, 133: tests 43, integrity OK); 123 still has CPU inference timed per view: fix before any run; 133 held by structure-time-check
 - [ ] failure breakdown standard helper (todo: failure-breakdown-standard)
-- [ ] learned impostor visibility: plan by multiple choice (todo: learned-impostor-visibility)
+- [ ] learned impostor visibility: options file ready, to ask the owner (todo: learned-impostor-visibility)
 
 ## 4. Runs waiting (timed; one at a time)
 
 - [x] 124_occlusion_visible_part_lod: FAIL 1/3 (items 120, 121; cause training_data)
 - [ ] 131_onion_anchor_gating (quick ERROR fixed: integrity false alarm)
 - [ ] 126_free_view_predictive_masks (quick ERROR fixed: three wiring bugs)
-- [ ] 128_direction_keyed_structure_swap, 129_hdc_offset_nonparametric, 143_structure_table_more_meshes: coded, never run (found by the sweep); each needs the four-failure-source pre-check first (item 114); owner 2026-11-18: pre-check, then queue the ones with room
+- [x] 128, 129, 143 pre-checked 2026-11-18: 128 at rest (no room on 2 of 3 meshes); 129 may be queued (low odds; no network); 143 waits for the structure time check
 - [ ] 146_shadow_caster_table_frustum (109 fixed), quick then full (1-2 h)
 - [ ] 147_one_mesh_table_normal_bins (121 fixed), quick then full (1-1.5 h)
 - [ ] 148_tiled_lights_binned_baseline (140 fixed), quick then full (25-35 min); gate confirmed by the owner 2026-11-18

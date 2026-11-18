@@ -163,3 +163,55 @@ export const SOURCES = [
   'playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_1/poses.csv (camera positions)',
   'doc/ideas/catalog.json (gate notes of 134, 135, 136)'
 ]
+
+// ---- text of the guided page ----
+// Where and when a network is used: the sentence is in index.html ("Network at run time"). Sources: idea 100's README
+// (stage `masks`: "per held-out view: timed ONNX inference (reported), the walk"; "ONNX inference time per view (CPU,
+// Python, onnxruntime)", reported, never gated); ideas 134-136 reuse those stages unchanged and add only the
+// usable-network rule in the train stage.
+
+// The three view sets the usable-network rule can test on. Idea 134 uses the first, 135 the first two, 136 all three.
+export const RULE_CHECKS = ['its own validation views', 'far training views', 'the held-out test views']
+export const RULE_COUNT = { 134: 1, 135: 2, 136: 3 }
+export const RULE_RESULT = {
+  134: 'Rule never fired. Every network was kept.',
+  135: 'Rule never fired. Every network was kept.',
+  136: 'Rule fired once: network 1 of this mesh was trained again 3 times, the 4th try was kept. A test view now helps choose the network.'
+}
+
+// The three steps of the tour. `scene` is applied when the step is entered (js/main.js).
+export const TOUR = [
+  {
+    title: 'The problem',
+    text: 'From any camera, most of a mesh cannot be seen (grey). The whole mesh is sent to the GPU anyway.',
+    tryIt: 'Drag to turn the mesh: the green part changes, the amount drawn does not.',
+    scene: { arm: 'whole', shell: 0, boxes: false }
+  },
+  {
+    title: 'What we do',
+    text: 'The mesh is cut into a tree of boxes. For each camera view, a small network marks the tree nodes to skip (red). Only the rest is drawn.',
+    tryIt: 'Scroll to move the camera farther away: more is skipped.',
+    scene: { arm: 'ours', shell: 2, seed: '7', boxes: true, best: true }
+  },
+  {
+    title: 'The result',
+    text: 'All three ideas pass on all 3 mesh sizes. They differ in one rule only, and only idea 136 changes a network: network 1 of this mesh.',
+    tryIt: 'Switch between 134, 135 and 136: only in 136 does network 1 skip anything.',
+    scene: { arm: 'ours', shell: 2, seed: '1337', boxes: false, best: true, bestIdea: '136' }
+  }
+]
+
+// How the other example pages use a network (owner's wording, todo `babylon-pages-say-where-the-network-is`).
+export const OTHER_PAGES = [
+  { name: 'Ideas 134-136 (this page)', text: 'The network runs once per camera view.', href: '' },
+  { name: 'Idea 145, table', text: 'Filled before the run; never a network at run time.', href: '../nosp-145-table-vs-live-occlusion/index.html' },
+  { name: 'Idea 125, live cache', text: 'Filled while running; the network runs only on a miss.', href: '../nosp-125-live-cache-rebuilt/index.html' },
+  { name: 'Onion cache', text: 'Stored answers with a safe zone around each.', href: '' }
+]
+
+export const PAGE_NOTES = [
+  'Each disc is one leaf of the mesh tree: a group of about 64 triangles, at its recorded centre, with its recorded normal and area. The triangles themselves are not on the page.',
+  'Green / grey, red and yellow are the recorded marks of the run for the nearest of the 108 recorded test cameras. Turning or zooming picks another recorded camera; nothing is computed on the page.',
+  'The test cameras all look from above, at 3 distances. The page camera stays above the mesh too, but closer than the recorded distances, so the mesh stays readable.',
+  'The wire boxes are the recorded tree boxes at one depth. The page does not know which box the network skipped, only which leaves.'
+]

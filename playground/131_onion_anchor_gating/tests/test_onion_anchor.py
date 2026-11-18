@@ -2,8 +2,9 @@
 Idea 131 (onion anchor gating): pure unit tests of the core (the gate and its GateSpec, the anchor lattice, the bins and lookup,
 the probe rays and their first-failure radii, the engine's conformal bound, the envelope, the serve decision, the guard, the
 answer decode and its hash, the files the tool reads, the replay, the paths, the bootstrap, the A/A control, the unearned rule),
-and text checks of the flow, the host module, the config, the launcher, the C++ tool and the rule-9 lint. No built tool, no
-network, no real training. TestDeviceAnswers (2026-11-18) needs torch, onnx and onnxruntime (skipped without them) and uses CUDA
+and text checks of the flow, the host module, the config, the launcher, the C++ tool and the rule-9 lint. No network, no real
+training. TestBuiltTool (2026-11-18) runs the built tool's --self-check (the GPU path against the plain C++ path) when the tool
+is built, else it is skipped. TestDeviceAnswers (2026-11-18) needs torch, onnx and onnxruntime (skipped without them) and uses CUDA
 when present: it checks that the build-time device answers equal the CPU session's. Plan: .ignore/implementation/plan_onion_anchor_gating.md.
 """
 from __future__ import annotations
@@ -12,6 +13,7 @@ import ast
 import json
 import math
 import struct
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -33,6 +35,7 @@ CORE = IDEA / "scripts" / "onion_anchor_core.py"
 HOST = IDEA / "scripts" / "onion_host_answers.py"
 CPP = IDEA / "cpp" / "src" / "nosp_x131_onion_anchor.cpp"
 CMAKE = IDEA / "cpp" / "CMakeLists.txt"
+TOOL = IDEA.parents[1] / CFG["tool"]
 HEX = set("0123456789abcdef")
 
 
@@ -134,9 +137,18 @@ class TestConfigAndPins(unittest.TestCase):
         self.assertIn('trained.get("onnx")', text)
         self.assertIn('job["train_seed"]', text)
 
-    def test_build_threads_and_thread_candidates(self):
+    def test_build_threads_and_gpu_run_time_settings(self):
         self.assertEqual(CFG["build_threads"], 8)
-        self.assertEqual(CFG["thread_candidates"], [1, 4, 8])
+        self.assertNotIn("thread_candidates", CFG)          # no CPU session in the timed tool
+        self.assertIn("RTX", CFG["gpu_required"])
+        self.assertGreater(CFG["tool_vs_build_differ_max"], 0.0)
+        self.assertLessEqual(CFG["tool_vs_build_differ_max"], 0.01)
+        self.assertNotIn("gpu_cpu_differ_max", CFG)
+        self.assertEqual(CFG["cpu_sample_poses"], 64)
+        self.assertEqual(CFG["empty_windows"], 200)
+        self.assertGreaterEqual(CFG["inner"], 1)
+        self.assertGreaterEqual(CFG["quick_inner"], 1)
+        self.assertIn("2026-11-18", (IDEA / "README.md").read_text(encoding="utf-8"))
         self.assertGreaterEqual(CFG["probe_batch_poses"], 10240)
 
     def test_rework_is_logged(self):
@@ -381,6 +393,30 @@ class TestFilesForTheTool(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<2I", blob, 8), (3, 2))
         self.assertEqual(len(blob), 8 + 8 + 3 * 4 * 3 + 2)
 
+    def test_network_file_layout(self):
+        w0 = np.arange(6, dtype=np.float32).reshape(2, 3)          # 3 -> 2
+        w1 = np.arange(8, dtype=np.float32).reshape(4, 2)          # 2 -> 4
+        blob = Q.pack_network([(w0, np.array([1, 2], np.float32)), (w1, np.zeros(4, np.float32))], sigmoid=True)
+        self.assertEqual(blob[:8], b"X131NET1")
+        self.assertEqual(struct.unpack_from("<6I", blob, 8), (2, 1, 3, 2, 2, 4))
+        self.assertEqual(len(blob), 8 + 24 + 4 * (6 + 2 + 8 + 4))
+        self.assertEqual(struct.unpack_from("<6f", blob, 32), (0.0, 1.0, 2.0, 3.0, 4.0, 5.0))   # W row-major
+        self.assertEqual(struct.unpack_from("<2f", blob, 56), (1.0, 2.0))                       # then b
+        with self.assertRaises(ValueError):
+            Q.pack_network([(w0, np.zeros(2, np.float32)), (w0, np.zeros(2, np.float32))], sigmoid=False)
+        with self.assertRaises(ValueError):
+            Q.pack_network([], sigmoid=False)
+
+    def test_byte_table_layout(self):
+        table = np.array([[1, 0, 1], [0, 0, 1]], np.uint8)
+        blob = Q.pack_byte_table(Q.ANSWERS_MAGIC, table)
+        self.assertEqual(blob[:8], b"X131ANS1")
+        self.assertEqual(struct.unpack_from("<2I", blob, 8), (2, 3))
+        self.assertEqual(blob[16:], bytes([1, 0, 1, 0, 0, 1]))
+        self.assertEqual(Q.REFERENCE_MAGIC, b"X131REF1")
+        with self.assertRaises(ValueError):
+            Q.pack_byte_table(Q.ANSWERS_MAGIC, np.zeros(3, np.uint8))
+
     def test_replay_matches_the_decision(self):
         lat = Q.anchor_lattice([0.0, 0.0, 0.0], 1.0, shells=(1.0,))
         env = {"centre": np.zeros(3), "r0": 1.0, "shells": np.array([1.0]), "dirs": lat["dirs"], "apos": lat["pos"],
@@ -464,19 +500,13 @@ class TestFastLookup(unittest.TestCase):
             Q.lookup_tables([0, 0, 0], 1.0, [2.0, 1.0], np.ones((64, 3)), {"r": np.ones((64, 16)), "beta": np.ones((64, 16))})
 
 
-class TestThreadsAndCost(unittest.TestCase):
-    def test_pick_threads_takes_the_fastest_and_ties_keep_fewer(self):
-        self.assertEqual(Q.pick_threads({1: 300.0, 4: 120.0, 8: 150.0}), 4)
-        self.assertEqual(Q.pick_threads({1: 100.0, 8: 100.0}), 1)
-        with self.assertRaises(ValueError):
-            Q.pick_threads({1: float("nan")})
-
-    def test_cost_breakdown_counts_lookup_and_miss_inference(self):
+class TestCostCheckAndEstimate(unittest.TestCase):
+    def test_cost_breakdown_counts_lookup_and_network_passes(self):
         rows = []
         for f in range(10):
-            rows.append({"arm": "every", "check_ns": 0.0, "infer_ns": 1000.0, "recompute": 1})
+            rows.append({"arm": "every", "ns": 1000.0, "check_ns": 0.0, "recompute": 1})
             miss = f < 2
-            rows.append({"arm": "anchors", "check_ns": 20.0, "infer_ns": 1000.0 if miss else 0.0, "recompute": int(miss)})
+            rows.append({"arm": "anchors", "ns": 1020.0 if miss else 20.0, "check_ns": 20.0, "recompute": int(miss)})
         c = Q.cost_breakdown(rows, "anchors")
         self.assertAlmostEqual(c["lookup_ns_per_frame"], 20.0)
         self.assertAlmostEqual(c["miss_inference_ns_per_frame"], 200.0)
@@ -485,6 +515,51 @@ class TestThreadsAndCost(unittest.TestCase):
         self.assertAlmostEqual(c["hit_share"], 0.8)
         self.assertAlmostEqual(c["miss_share"], 0.2)
         self.assertAlmostEqual(c["lookup_share_of_every"], 0.02)
+        self.assertEqual((c["p50"], c["p95"], c["p99"]), (20.0, 1020.0, 1020.0))
+
+    def test_quantiles_are_nearest_rank(self):
+        q = Q.quantiles_ns(range(1, 101))
+        self.assertEqual((q["p50"], q["p95"], q["p99"]), (50.0, 95.0, 99.0))
+        self.assertEqual(Q.quantiles_ns([7.0])["p99"], 7.0)
+        with self.assertRaises(ValueError):
+            Q.quantiles_ns([])
+
+    def test_build_check_counts_frames_and_cells(self):
+        rows = [{"arm": "every", "diff_vs_build": "0", "cells": "100"}, {"arm": "every", "diff_vs_build": "3", "cells": "100"},
+                {"arm": "anchors", "diff_vs_build": "50", "cells": "100"}]
+        c = Q.build_check(rows, "every")
+        self.assertEqual((c["frames"], c["frames_differ"], c["cells"], c["cells_differ"]), (2, 1, 200, 3))
+        self.assertAlmostEqual(c["frames_differ_share"], 0.5)
+        self.assertAlmostEqual(c["cells_differ_share"], 0.015)
+        with self.assertRaises(ValueError):
+            Q.build_check([{"arm": "every", "diff_vs_build": "-1", "cells": "100"}], "every")     # no --ref
+        with self.assertRaises(ValueError):
+            Q.build_check(rows, "nearest")
+
+    def test_stage_rows_count_poses_and_feature_rows(self):
+        jobs = [{"net": "a", "rows": 1, "shells": [1.0] * 6}, {"net": "b", "rows": 256, "shells": [1.0] * 3},
+                {"net": "b", "rows": 256, "shells": [1.0] * 3}]
+        cfg = {"rays_per_bin": 40, "probe_steps": 8}
+        r = Q.stage_rows(jobs, cfg, frames=240, paths=8, cal_paths=4, repeats=20, warmup=5, inner=4, arms=6)
+        self.assertEqual(r["anchors"]["a"], {"jobs": 1, "poses": 192, "feature_rows": 192})
+        self.assertEqual(r["envelopes"]["a"]["poses"], 192 * 2 * 40 * 16 * 8)
+        self.assertEqual(r["envelopes"]["b"], {"jobs": 2, "poses": 2 * 96 * 10240, "feature_rows": 2 * 96 * 10240 * 256})
+        self.assertEqual(r["reference"]["b"]["poses"], 2 * 1920)
+        self.assertEqual(r["guard"]["a"]["poses"], 960)
+        self.assertEqual(r["timing"]["a"]["poses"], 1920 * 6 * (25 * 4 + 1))
+
+    def test_estimate_scales_the_quick_rate_and_never_guesses(self):
+        rows = {"envelopes": {"a": {"jobs": 3, "poses": 10, "feature_rows": 1000}, "b": {"jobs": 1, "poses": 1, "feature_rows": 5}}}
+        rate = Q.job_rate(seconds=12.0, feature_rows=100, work_seconds=10.0)
+        self.assertAlmostEqual(rate["per_row_s"], 0.1)
+        self.assertAlmostEqual(rate["per_job_s"], 2.0)
+        est = Q.estimate_seconds(rows, {"envelopes": {"a": rate}})
+        self.assertAlmostEqual(est["stages"]["envelopes"]["a"]["seconds"], 3 * 2.0 + 1000 * 0.1)
+        self.assertIsNone(est["stages"]["envelopes"]["b"]["seconds"])
+        self.assertEqual(est["unknown"], ["envelopes/b"])
+        self.assertAlmostEqual(est["total_s"], 106.0)
+        with self.assertRaises(ValueError):
+            Q.job_rate(1.0, 0, 1.0)
 
     def test_build_blocks_bound_the_outputs(self):
         import onion_host_answers as OH
@@ -573,11 +648,15 @@ class TestDeviceAnswers(unittest.TestCase):
         dev = host.answers(self.pos, self.view)
         self.assertEqual(dev.dtype, np.uint8)
         self.assertEqual(dev.shape, cpu.shape)
-        self.assertEqual(int((dev != cpu).sum()), 0)
-        ref = cpu[:7]
+        # The device answers follow the tool's rule (no CPU recheck): they agree with ONNX Runtime except at a few cells
+        # that sit on a threshold (the sampled report of the flow counts them).
+        self.assertLessEqual(float((dev != cpu).mean()), 1e-3)
+        report = host.cpu_sample_check(self.pos[:200], self.view[:200], dev[:200])
+        self.assertEqual(report["cells"], dev[:200].size)
+        ref = dev[:7]                                   # the probes are compared with the device's own stored answers
         idx = np.arange(self.pos.shape[0]) % 7
         share = host.mismatch_vs(self.pos, self.view, ref, idx)
-        self.assertTrue(np.array_equal(share, Q.mismatch_share(cpu, ref[idx])))
+        self.assertTrue(np.array_equal(share, Q.mismatch_share(dev, ref[idx])))
         self.assertIn(host.stats["device"], ("cuda", "cpu"))
         self.assertEqual(host.stats["poses"], 2 * self.pos.shape[0])
         return host
@@ -585,12 +664,13 @@ class TestDeviceAnswers(unittest.TestCase):
     def test_argmax_equals_cpu(self):
         self._check(self._host("argmax", [7, 24, 24, 9], sigmoid=False))
 
-    def test_threshold_equals_cpu_also_at_a_small_tau(self):
-        # 1.5e-5: the zone where ONNX Runtime's Sigmoid is not monotone. Both nets put values near their threshold.
+    def test_threshold_follows_the_tools_rule_at_a_small_tau(self):
+        # 1.5e-5: the zone where ONNX Runtime's Sigmoid is not monotone. The device decides on the value before the Sigmoid
+        # against logit(tau), as the tool does, so no row goes to the CPU (no recheck).
         for tau, scale in ((0.3, 0.3), (1.5e-5, 1.5)):
             host = self._check(self._host("threshold", [7, 32, 32, 16], sigmoid=True, tau=tau, scale=scale))
-            if tau == 0.3:
-                self.assertGreater(host.stats["recheck_rows"], 0)      # the CPU recheck is exercised
+            self.assertNotIn("recheck_rows", host.stats)
+            self.assertAlmostEqual(host.stats["cut"], math.log(float(np.float32(tau)) / (1 - float(np.float32(tau)))), places=4)
 
     def test_tiled_threshold_expands_features_on_the_device(self):
         rows = 6
@@ -613,8 +693,7 @@ class TestDeviceAnswers(unittest.TestCase):
         tree = {"left": left, "right": right, "group": group, "removable": removable}
         for tau in (0.2, 1.5e-5):
             host = self._check(self._host("tree", [7, 32, inner + leaves], sigmoid=True, tau=tau, tree=tree, scale=1.5))
-            if tau < 0.1:
-                self.assertGreater(host.stats["recheck_rows"], 0)      # the CPU recheck is exercised
+            self.assertNotIn("recheck_rows", host.stats)
 
     def test_graph_that_is_not_a_plain_mlp_fails_loudly(self):
         import onnx
@@ -639,17 +718,57 @@ class TestDeviceAnswers(unittest.TestCase):
                 os.environ["NOSP_ALLOW_CPU_TRAIN"] = "1"
                 self.assertEqual(self.OH.pick_device()["device"], "cpu")
 
-    def test_sigmoid_cut_brackets_the_cpu_sigmoid(self):
-        lo, hi = self.OH.sigmoid_cut(np.float32(0.25))
-        self.assertLessEqual(lo, hi)
-        self.assertAlmostEqual(0.5 * (lo + hi), math.log(0.25 / 0.75), places=4)
-        self.assertEqual(self.OH.sigmoid_cut(np.float32(0.0)), (-math.inf, -math.inf))
-        self.assertEqual(self.OH.sigmoid_cut(np.float32(1.5)), (math.inf, math.inf))
+    def test_tool_cut_is_logit_of_tau_with_the_edges(self):
+        self.assertAlmostEqual(self.OH.tool_cut(0.25, True), math.log(0.25 / 0.75), places=6)
+        self.assertEqual(self.OH.tool_cut(0.0, True), -math.inf)
+        self.assertEqual(self.OH.tool_cut(1.5, True), math.inf)
+        self.assertEqual(self.OH.tool_cut(0.25, False), float(np.float32(0.25)))
+
+    def test_read_mlp_accepts_transb_zero_and_refuses_a_middle_sigmoid(self):
+        import onnx
+        from onnx import TensorProto, helper, numpy_helper
+        rng = np.random.default_rng(4)
+        w0 = rng.standard_normal((5, 6)).astype(np.float32)            # (in, out): transB 0
+        b0 = rng.standard_normal(6).astype(np.float32)
+        w1 = rng.standard_normal((3, 6)).astype(np.float32)            # (out, in): transB 1
+        b1 = rng.standard_normal(3).astype(np.float32)
+        inits = [numpy_helper.from_array(w0, "w0"), numpy_helper.from_array(b0, "b0"),
+                 numpy_helper.from_array(w1, "w1"), numpy_helper.from_array(b1, "b1")]
+        nodes = [helper.make_node("Gemm", ["x", "w0", "b0"], ["g0"], transB=0), helper.make_node("Relu", ["g0"], ["r0"]),
+                 helper.make_node("Gemm", ["r0", "w1", "b1"], ["g1"], transB=1), helper.make_node("Sigmoid", ["g1"], ["y"])]
+        graph = helper.make_graph(nodes, "g", [helper.make_tensor_value_info("x", TensorProto.FLOAT, ["n", 5])],
+                                  [helper.make_tensor_value_info("y", TensorProto.FLOAT, ["n", 3])], inits)
+        path = self.tmp / "mixed.onnx"
+        onnx.save(helper.make_model(graph, opset_imports=[helper.make_opsetid("", 13)]), str(path))
+        layers, sigmoid = self.OH.read_mlp(path)
+        self.assertTrue(sigmoid)
+        self.assertEqual([w.shape for w, _ in layers], [(6, 5), (3, 6)])
+        x = rng.standard_normal((4, 5)).astype(np.float32)
+        h = np.maximum(x @ w0 + b0, 0.0)
+        want = 1.0 / (1.0 + np.exp(-(h @ w1.T + b1)))
+        got = x
+        for i, (w, b) in enumerate(layers):
+            got = got @ w.T + b
+            if i < len(layers) - 1:
+                got = np.maximum(got, 0.0)
+        np.testing.assert_allclose(1.0 / (1.0 + np.exp(-got)), want, rtol=1e-5, atol=1e-6)
+        # a Sigmoid in the middle of the chain is refused, not skipped
+        nodes_bad = [helper.make_node("Gemm", ["x", "w0", "b0"], ["g0"], transB=0),
+                     helper.make_node("Sigmoid", ["g0"], ["s0"]),
+                     helper.make_node("Relu", ["s0"], ["r0"]),
+                     helper.make_node("Gemm", ["r0", "w1", "b1"], ["y"], transB=1)]
+        bad = helper.make_graph(nodes_bad, "b", [helper.make_tensor_value_info("x", TensorProto.FLOAT, ["n", 5])],
+                                [helper.make_tensor_value_info("y", TensorProto.FLOAT, ["n", 3])], inits)
+        path_bad = self.tmp / "middle_sigmoid.onnx"
+        onnx.save(helper.make_model(bad, opset_imports=[helper.make_opsetid("", 13)]), str(path_bad))
+        with self.assertRaises(ValueError):
+            self.OH.read_mlp(path_bad)
 
     def test_flow_uses_the_device_path_and_records_it(self):
         text = RUN_FLOW.read_text(encoding="utf-8")
         self.assertIn("host.mismatch_vs(", text)
         self.assertEqual(text.count("OH.pick_device()"), 4)          # anchors, envelopes, reference, guard
+        self.assertNotIn("recheck", HOST.read_text(encoding="utf-8").replace("no CPU recheck", ""))
         self.assertIn('"build_device": device', text)
 
 
@@ -737,8 +856,8 @@ class TestScoring(unittest.TestCase):
 class TestFlowAndLint(unittest.TestCase):
     def test_stage_names_follow_the_plan(self):
         text = RUN_FLOW.read_text(encoding="utf-8")
-        for stage in ("source", "tool", "export", "anchors", "envelopes", "paths", "reference", "guard", "timing", "score",
-                      "summary"):
+        for stage in ("source", "estimate", "tool", "export", "anchors", "envelopes", "paths", "reference", "guard", "timing",
+                      "score", "summary"):
             self.assertIn(f'Stage("{stage}"', text, f"stage {stage} missing")
 
     def test_no_stage_is_left_not_implemented(self):
@@ -793,38 +912,129 @@ class TestFlowAndLint(unittest.TestCase):
         self.assertIn(Q.GATE, text)
 
 
+class TestRunTimeOnTheGpu(unittest.TestCase):
+    """Text checks of the 2026-11-18 change: the run-time path of the tool and of the flow's timing stage."""
+
+    def test_flow_hands_the_network_and_the_cpu_reference_to_the_tool(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        for token in ('"--net"', '"--answers"', '"--ref"', "Q.pack_network(", "Q.ANSWERS_MAGIC", "Q.REFERENCE_MAGIC",
+                      "Q.build_check(", "tool_build_check.json", 'CFG["tool_vs_build_differ_max"]', 'CFG["gpu_required"]',
+                      'header.get("inference") != "gpu_compute"'):
+            self.assertIn(token, text, f"{token} missing")
+        for gone in ('"--onnx"', '"--threads"', "pick_threads", "thread_candidates", "_phase_infer_sum"):
+            self.assertNotIn(gone, text, f"{gone} still there")
+
+    def test_flow_time_is_the_tools_decision_time_and_match_is_against_the_every_arm(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertIn('"ns": float(r["ns"])', text)
+        self.assertIn('int(r["diff_vs_every"]) <= tol * int(r["cells"])', text)
+        self.assertIn("p50", text)
+
+    def test_estimate_reads_the_quick_run_and_marks_unknown(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertIn('ctx.root.parent / "quick" / "state.json"', text)
+        self.assertIn('"unknown"', text)
+        self.assertIn("Q.stage_rows(", text)
+        self.assertLess(text.index("estimate_stage()", text.index("STAGES = [")), text.index("anchors_stage()", text.index("STAGES = [")))
+
+
+class TestWindowOverheadReport(unittest.TestCase):
+    """The summary's window-overhead line: the arithmetic of the uncorrected share (2026-11-18 part 2)."""
+
+    def test_overhead_line_states_the_uncorrected_share(self):
+        import importlib.util
+        from types import SimpleNamespace
+        spec = importlib.util.spec_from_file_location("run_flow_under_test", IDEA / "scripts" / "run_flow.py")
+        flow = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(flow)
+        ctx = SimpleNamespace(out={"window_overhead_ns": {"a": 20000.0, "b": 10000.0}, "timing_inner": 8,
+                                   "breakdown": {"n": {"cost": {"anchors": {"total_ns_per_frame": 50000.0},
+                                                               "every": {"total_ns_per_frame": 100000.0}}}}})
+        costs = flow.breakdown_costs(ctx)
+        self.assertEqual(sorted(costs), [50000.0, 100000.0])
+        text = " ".join(flow.window_overhead_lines(ctx, costs))
+        # 20000 / 8 = 2500 ns per decision, against the cheapest mean of 50000 ns: 5.0 %
+        self.assertIn("2500 ns to each decision, 5.0 %", text)
+        self.assertIn("20000 ns per window", text)
+        self.assertEqual(flow.window_overhead_lines(SimpleNamespace(out={}), []), ["Window overhead: not recorded (no timing)."])
+
+
 class TestCppTool(unittest.TestCase):
     def test_tool_reads_the_same_magics_and_rules(self):
         text = CPP.read_text(encoding="utf-8")
-        self.assertIn('"X131ENV2"', text)
-        self.assertIn('"X131TRE1"', text)
+        for magic in ('"X131ENV2"', '"X131TRE1"', '"X131NET1"', '"X131ANS1"', '"X131REF1"'):
+            self.assertIn(magic, text)
         self.assertIn("ConformalLowerBound", text)
-        self.assertIn("SetIntraOpNumThreads(threads)", text)
-        self.assertIn("ORT_ENABLE_ALL", text)
 
-    def test_tool_per_frame_path_has_no_log_acos_atan2(self):
+    def test_tool_cpu_lookup_has_no_log_acos_atan2(self):
         text = CPP.read_text(encoding="utf-8")
         for fn in ("LocateFast", "ServesFast", "AzimuthBinFast"):
             start = text.index(f"inline {'int' if fn != 'ServesFast' else 'bool'} {fn}(")
             body = text[start:text.index("\n}\n", start)]
             for banned in ("std::log", "std::acos", "std::atan2", " / "):
                 self.assertNotIn(banned, body, f"{fn} uses {banned}")
-        self.assertIn("locate_ns,feat_ns,run_ns,decode_ns", text)
-        self.assertIn("hits,misses,no_anchor,hit_share,miss_share,threads", text)
-        self.assertIn("const double* volatile pv", text)
         self.assertIn("std::shuffle", text)
         self.assertIn("--self-check", text)
 
-    def test_tool_is_cpu_only_and_uses_no_speculative_queue(self):
+    def test_tool_runs_the_network_and_the_lookup_on_the_gpu(self):
         text = CPP.read_text(encoding="utf-8")
+        self.assertNotIn("onnxruntime", text)
+        self.assertNotIn("Ort::", text)
+        for token in ("glDispatchComputeIndirect", "glDispatchCompute", "layout(local_size_x", "precise double",
+                      "NvOptimusEnablement", "inference=gpu_compute", "p50_ns,p95_ns,p99_ns",
+                      "diff_vs_every,diff_vs_build", "decisions_differ_vs_replay", "kEmptyWindows", "window_overhead_ns"):
+            self.assertIn(token, text, f"{token} missing")
         self.assertNotIn("SpeculativeInferenceQueue", text)
-        self.assertNotIn("NvOptimus", text)
+
+    def test_timed_path_reads_nothing_back(self):
+        text = CPP.read_text(encoding="utf-8")
+        for fn in ("    void IssueLookup(", "    void Issue("):
+            start = text.index(fn)
+            body = text[start:text.index("\n    }\n", start)]
+            for banned in ("GetBufferSubData", "ReadServed", "glFinish", "GetQueryObject"):
+                self.assertNotIn(banned, body, f"{fn.strip()} uses {banned}")
+        rounds = text[text.index("// The timed rounds."):text.index("// The UNTIMED verification pass")]
+        self.assertNotIn("ReadServed", rounds)
+        self.assertNotIn("GetBufferSubData", rounds)
+        self.assertIn("ReadServed", text[text.index("// The UNTIMED verification pass"):])
+
+    def test_tool_times_the_gpu_timer_outside_the_wall_window(self):
+        text = CPP.read_text(encoding="utf-8")
+        rounds = text[text.index("// The timed rounds."):text.index("// The UNTIMED verification pass")]
+        gated = rounds[rounds.index("const auto t0 = Clock::now();"):rounds.index("const auto t1 = Clock::now();")]
+        self.assertNotIn("BeginGpuTimer", gated)
+        self.assertNotIn("EndGpuTimer", gated)
+        after_t1 = rounds[rounds.index("const auto t1 = Clock::now();"):]
+        self.assertIn("BeginGpuTimer", after_t1)
+        self.assertIn("perDecision(t0, t1)", rounds)
+
+    def test_tool_subtracts_the_empty_window_overhead(self):
+        text = CPP.read_text(encoding="utf-8")
+        start = text.index("double overheadNs = 0.0;")
+        block = text[start:text.index("// The timed rounds.")]
+        self.assertGreaterEqual(block.count("glFinish();"), 2)
+        self.assertIn("Median(empty)", block)
+        self.assertIn("std::max(ns(a, b) - overheadNs, 0.0) / inner", block)
+        self.assertIn("kEmptyWindows = 200", text)
 
     def test_cmake_compiles_the_engine_conformal_source_by_path(self):
         text = CMAKE.read_text(encoding="utf-8")
         self.assertIn("src/neural/AnisotropicRadiusMap.cpp", text)
         self.assertIn("nosp_x131_onion_anchor", text)
+        self.assertIn("opengl32.lib", text)
+        self.assertNotIn("onnxruntime.lib", text)
         self.assertIn("build-variants", (IDEA / "cpp" / "build_tool.bat").read_text(encoding="utf-8"))
+
+
+@unittest.skipUnless(TOOL.is_file(), "the tool is not built (cpp/build_tool.bat)")
+class TestBuiltTool(unittest.TestCase):
+    def test_self_check_passes_with_the_gpu_path(self):
+        res = subprocess.run([str(TOOL), "--self-check"], capture_output=True, text=True, timeout=120)
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertIn("self-check -> OK", res.stdout)
+        for case in ("threshold", "argmax", "tree"):
+            self.assertIn(f"self-check gpu {case}", res.stdout)
+        self.assertNotIn("FAILED", res.stdout)
 
 
 if __name__ == "__main__":

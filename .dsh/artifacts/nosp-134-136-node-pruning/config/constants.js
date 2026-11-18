@@ -1,18 +1,28 @@
 export const CONFIG = {
   babylonVersion: '8.56.2',
-  // Close-up and overview orbit radii (scene units = the mesh's own units; the mesh is about 2 units wide).
-  camera: { alpha: 1.1, beta: 1.05, closeRadius: 5.2, overviewRadius: 62, maxRadius: 90, wheelPrecision: 25 },
+  // The page camera. The recorded test cameras all look from above (within about 44 degrees of straight up), so the
+  // page camera is kept in that cap. Its own distance is small (the mesh is about 2 units wide); the three radii
+  // below stand for the three recorded distances, split at the two thresholds.
+  camera: {
+    fov: 0.42,
+    startDir: [0.45, 0.8, 0.4],
+    minBeta: 0.03,
+    maxBeta: 0.8,
+    minRadius: 4.5,
+    maxRadius: 19,
+    shellRadius: [6, 10, 16],
+    shellSplit: [7.75, 12.65],
+    wheelDeltaPercentage: 0.04
+  },
+  treeDepth: 4,
   // Group categories drawn in the scene. Index = category code used by systems/state.js.
   categories: [
-    { key: 'visKept', label: 'Sent to draw, marked visible', color: '#58d68d', css: '--c-vis' },
-    { key: 'hidKept', label: 'Sent to draw, not marked visible', color: '#6f7d99', css: '--c-hid' },
-    { key: 'removed', label: 'Removed by the network', color: '#ff6b6b', css: '--c-rem' },
-    { key: 'hole', label: 'Removed though marked visible (hole)', color: '#ffd24a', css: '--c-hole' },
-    { key: 'whole', label: 'Whole mesh, no test', color: '#7fb2ff', css: '--c-all' }
-  ],
-  dots: { none: '#5a6377', few: '#ff9c8a', some: '#ff6b6b', many: '#d81e3f', selected: '#7fb2ff' }
+    { key: 'visKept', label: 'Drawn, can be seen', color: '#58d68d', css: '--c-vis' },
+    { key: 'hidKept', label: 'Drawn, cannot be seen', color: '#6f7d99', css: '--c-hid' },
+    { key: 'removed', label: 'Skipped by the network', color: '#ff6b6b', css: '--c-rem' },
+    { key: 'hole', label: 'Skipped by mistake (could be seen)', color: '#ffd24a', css: '--c-hole' }
+  ]
 }
-
 // Scene colours per theme. The CSS tokens for the panel live in css/style.css.
 export const THEMES = {
   dark: { clear: '#0b0c10', line: '#7fb2ff', tree: '#9aa3b5' },

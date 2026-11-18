@@ -7,23 +7,24 @@ export function createScene(engine, canvas) {
   scene.useRightHandedSystem = true
   scene.ambientColor = new BABYLON.Color3(0.3, 0.3, 0.34)
 
+  const k = CONFIG.camera
   const c = MESH.rigCentre
-  const camera = new BABYLON.ArcRotateCamera(
-    'camera',
-    CONFIG.camera.alpha,
-    CONFIG.camera.beta,
-    CONFIG.camera.closeRadius,
-    new BABYLON.Vector3(c[0], c[1], c[2]),
-    scene
-  )
-  camera.fov = (MESH.fovy * Math.PI) / 180 // the recorded views use a 45 degree vertical field of view
+  const centre = new BABYLON.Vector3(c[0], c[1], c[2])
+  const camera = new BABYLON.ArcRotateCamera('camera', 1, 0.6, k.shellRadius[0], centre.clone(), scene)
+  camera.fov = k.fov
   camera.minZ = 0.05
-  camera.maxZ = 500
-  camera.wheelPrecision = CONFIG.camera.wheelPrecision
-  camera.lowerRadiusLimit = 1.2
-  camera.upperRadiusLimit = CONFIG.camera.maxRadius
+  camera.maxZ = 200
+  camera.lowerRadiusLimit = k.minRadius
+  camera.upperRadiusLimit = k.maxRadius
+  camera.lowerBetaLimit = k.minBeta
+  camera.upperBetaLimit = k.maxBeta
+  camera.wheelDeltaPercentage = k.wheelDeltaPercentage
+  camera.pinchDeltaPercentage = k.wheelDeltaPercentage
   camera.panningSensibility = 0
   camera.attachControl(canvas, true)
+  camera.inputs.removeByType('ArcRotateCameraKeyboardMoveInput') // the arrow keys step the tour instead
+  const d = new BABYLON.Vector3(k.startDir[0], k.startDir[1], k.startDir[2]).normalize()
+  camera.setPosition(centre.add(d.scale(k.shellRadius[0])))
 
   const fill = new BABYLON.HemisphericLight('fill', new BABYLON.Vector3(0.2, 1, 0.3), scene)
   fill.intensity = 0.9

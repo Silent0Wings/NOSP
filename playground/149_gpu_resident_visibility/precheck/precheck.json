@@ -1,0 +1,313 @@
+{
+ "note": "indicative; the main session re-measures on a quiet machine",
+ "settings": {
+  "meshes": [
+   "T100k_1",
+   "T250k_1",
+   "T500k_1"
+  ],
+  "views": 12,
+  "frames": 64,
+  "warmup": 2,
+  "repeats": 8,
+  "order_seeds": [
+   1,
+   2,
+   3
+  ]
+ },
+ "tiers": {
+  "T100k": {
+   "mesh": "T100k_1",
+   "tier": "T100k",
+   "parts": 1464,
+   "triangles": 92507,
+   "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "us_per_frame_median_of_runs": {
+    "whole": 12.03,
+    "live": 43.11,
+    "live_b": 43.15,
+    "cull_f": 5.65,
+    "cull_b": 5.56,
+    "cull_o": 18.45,
+    "cull_fbo": 18.63,
+    "pyr": 10.61,
+    "drawlist": 10.28,
+    "empty": 29.32,
+    "v4_hit": 29.96
+   },
+   "us_per_frame_runs": {
+    "whole": [
+     12.22,
+     12.03,
+     12.03
+    ],
+    "live": [
+     43.11,
+     44.19,
+     42.95
+    ],
+    "live_b": [
+     42.47,
+     44.12,
+     43.15
+    ],
+    "cull_f": [
+     5.65,
+     5.65,
+     5.65
+    ],
+    "cull_b": [
+     5.56,
+     5.55,
+     5.56
+    ],
+    "cull_o": [
+     18.53,
+     18.45,
+     18.32
+    ],
+    "cull_fbo": [
+     18.5,
+     18.63,
+     18.76
+    ],
+    "pyr": [
+     10.61,
+     10.62,
+     10.61
+    ],
+    "drawlist": [
+     10.25,
+     10.42,
+     10.28
+    ],
+    "empty": [
+     28.85,
+     29.32,
+     29.51
+    ],
+    "v4_hit": [
+     29.91,
+     30.3,
+     29.96
+    ]
+   },
+   "live_culls_ms": 0.01863,
+   "draw_after_culling_ms": 0.01028,
+   "whole_mesh_ms": 0.01203,
+   "live_frame_ms": 0.04311,
+   "our_overhead_empty_model_ms": 0.02932,
+   "our_overhead_full_hit_ms": 0.02996,
+   "cull_share_of_live_frame_pct": 76.2,
+   "room_stored_list_pct": 76.2,
+   "room_v4_full_hit_pct": 30.5,
+   "whole_vs_live_pct": 72.1,
+   "noise_live_spread_pct": 2.9,
+   "aa_live_b_over_live_runs": [
+    0.9852,
+    0.9985,
+    1.0048
+   ],
+   "live_kept_share_pct": 78.0,
+   "stored_list_kept_share_pct": 78.1,
+   "truly_visible_share_pct": 20.8,
+   "live_holes_total": 42.0
+  },
+  "T250k": {
+   "mesh": "T250k_1",
+   "tier": "T250k",
+   "parts": 3315,
+   "triangles": 210815,
+   "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "us_per_frame_median_of_runs": {
+    "whole": 29.46,
+    "live": 56.52,
+    "live_b": 56.51,
+    "cull_f": 5.87,
+    "cull_b": 5.69,
+    "cull_o": 18.55,
+    "cull_fbo": 18.79,
+    "pyr": 10.69,
+    "drawlist": 24.2,
+    "empty": 46.34,
+    "v4_hit": 42.42
+   },
+   "us_per_frame_runs": {
+    "whole": [
+     29.46,
+     29.46,
+     29.47
+    ],
+    "live": [
+     56.52,
+     56.1,
+     56.68
+    ],
+    "live_b": [
+     56.51,
+     56.15,
+     56.65
+    ],
+    "cull_f": [
+     5.87,
+     5.88,
+     5.77
+    ],
+    "cull_b": [
+     5.69,
+     5.69,
+     5.68
+    ],
+    "cull_o": [
+     18.71,
+     18.48,
+     18.55
+    ],
+    "cull_fbo": [
+     18.79,
+     18.74,
+     18.9
+    ],
+    "pyr": [
+     10.69,
+     10.68,
+     10.69
+    ],
+    "drawlist": [
+     24.21,
+     24.2,
+     24.2
+    ],
+    "empty": [
+     46.34,
+     46.24,
+     46.52
+    ],
+    "v4_hit": [
+     42.42,
+     42.28,
+     42.66
+    ]
+   },
+   "live_culls_ms": 0.01878,
+   "draw_after_culling_ms": 0.0242,
+   "whole_mesh_ms": 0.02946,
+   "live_frame_ms": 0.05652,
+   "our_overhead_empty_model_ms": 0.04634,
+   "our_overhead_full_hit_ms": 0.04242,
+   "cull_share_of_live_frame_pct": 57.2,
+   "room_stored_list_pct": 57.2,
+   "room_v4_full_hit_pct": 24.9,
+   "whole_vs_live_pct": 47.9,
+   "noise_live_spread_pct": 1.0,
+   "aa_live_b_over_live_runs": [
+    0.9999,
+    1.0007,
+    0.9994
+   ],
+   "live_kept_share_pct": 75.6,
+   "stored_list_kept_share_pct": 75.7,
+   "truly_visible_share_pct": 26.8,
+   "live_holes_total": 21.0
+  },
+  "T500k": {
+   "mesh": "T500k_1",
+   "tier": "T500k",
+   "parts": 6318,
+   "triangles": 403068,
+   "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "us_per_frame_median_of_runs": {
+    "whole": 60.22,
+    "live": 78.77,
+    "live_b": 78.61,
+    "cull_f": 5.91,
+    "cull_b": 5.85,
+    "cull_o": 18.71,
+    "cull_fbo": 18.94,
+    "pyr": 10.72,
+    "drawlist": 42.57,
+    "empty": 77.45,
+    "v4_hit": 62.65
+   },
+   "us_per_frame_runs": {
+    "whole": [
+     60.09,
+     60.22,
+     60.27
+    ],
+    "live": [
+     78.55,
+     78.78,
+     78.77
+    ],
+    "live_b": [
+     78.49,
+     78.69,
+     78.61
+    ],
+    "cull_f": [
+     5.91,
+     6.0,
+     5.89
+    ],
+    "cull_b": [
+     5.84,
+     5.86,
+     5.85
+    ],
+    "cull_o": [
+     18.79,
+     18.71,
+     18.62
+    ],
+    "cull_fbo": [
+     18.87,
+     18.94,
+     19.03
+    ],
+    "pyr": [
+     10.69,
+     10.72,
+     10.75
+    ],
+    "drawlist": [
+     42.57,
+     42.57,
+     42.54
+    ],
+    "empty": [
+     77.36,
+     77.55,
+     77.45
+    ],
+    "v4_hit": [
+     62.65,
+     62.7,
+     62.65
+    ]
+   },
+   "live_culls_ms": 0.01894,
+   "draw_after_culling_ms": 0.04257,
+   "whole_mesh_ms": 0.06022,
+   "live_frame_ms": 0.07877,
+   "our_overhead_empty_model_ms": 0.07745,
+   "our_overhead_full_hit_ms": 0.06265,
+   "cull_share_of_live_frame_pct": 46.0,
+   "room_stored_list_pct": 46.0,
+   "room_v4_full_hit_pct": 20.5,
+   "whole_vs_live_pct": 23.6,
+   "noise_live_spread_pct": 0.3,
+   "aa_live_b_over_live_runs": [
+    0.9992,
+    0.999,
+    0.998
+   ],
+   "live_kept_share_pct": 67.8,
+   "stored_list_kept_share_pct": 67.7,
+   "truly_visible_share_pct": 18.1,
+   "live_holes_total": 33.0
+  }
+ },
+ "seconds": 80.3
+}

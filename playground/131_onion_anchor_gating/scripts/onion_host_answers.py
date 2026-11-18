@@ -10,9 +10,10 @@ width, then Linear to 128) from the .pt state dict, adds the sigmoid inside, exp
 
     load_by_path, quaternion_from_view    loading and the camera rotation convention (forward = -z, [ambigious] for 56 and 106)
     Host, open_host                       one host (net, mesh, seed): featurise, run, decode. answers / mismatch_vs run in
-                                          torch on CUDA (2026-11-18) and equal answers_cpu (ONNX Runtime, the CPU path)
+                                          torch on CUDA: the build-stage answers are the GPU's, the same rule as the timed tool
+                                          (2026-11-18 part 2: no CPU recheck; answers_cpu is the CPU path, used for a sample)
     pick_device, read_mlp, DeviceNet      the build device (no silent CPU), the ONNX MLP read into torch (checked graph)
-    sigmoid_cut                           where ONNX Runtime's Sigmoid crosses tau (the device threshold before the Sigmoid)
+    cpu_sample_check                      the untimed sampled equality report: the device answers against ONNX Runtime's
     export_tiled_onnx                     idea 106's .pt -> ONNX, with the torch check
 """
 from __future__ import annotations
@@ -42,16 +43,12 @@ import onion_anchor_core as Q  # noqa: E402
 CHUNK_ROWS = 65536                  # feature rows per ONNX Runtime call
 OUT_FLOATS_MAX = 16 * 1024 * 1024   # network outputs held at once (64 MB of float32): bounds a block for wide outputs
 # 2026-11-18 (owner order: network work on the GPU): the build-time answers run in torch on CUDA, FP32, in large batches.
-# The timed tool runs ONNX Runtime on the CPU and the flow compares answer hashes with it, so the device answers must equal
-# the CPU answers bit for bit: a row whose value is within a margin of its decision is redone with the CPU session.
-# Measured 2026-11-18: device and CPU pre-sigmoid values differ by at most 1.5e-5 (7e-6 near a threshold), about 1.2e-6
-# times (1 + |threshold|). ONNX Runtime's Sigmoid is an approximation (0.5 % off at 1e-5), so the threshold is located in
-# the pre-sigmoid value with ONNX Runtime's own Sigmoid (sigmoid_cut), never with torch.sigmoid.
+# 2026-11-18 part 2 (owner item: the build stages must agree with the GPU tool, not the CPU tool): the stored answers and the
+# envelope probes are compared at run time only with the timed tool's GPU answers (the same network, the same decode rule:
+# a threshold is the value before the Sigmoid against logit(tau), as the tool does). So no row is redone on the CPU; the
+# CPU path (ONNX Runtime) is only a sampled equality report (cpu_sample_check, untimed, not gated).
 DEVICE_FLOATS = 96 * 1024 * 1024    # floats of the widest layer per device batch (384 MB of float32)
 MISMATCH_POSES = 2048               # poses compared with their reference rows at once
-RECHECK_MARGIN = 1e-3               # answers(): pre-sigmoid distance to the decision, times (1 + |threshold|), that sends a
-                                    # row to the CPU (anchors, reference, guard: few poses, hash-compared with the tool)
-PROBE_MARGIN = 3e-5                 # mismatch_vs(): the same for the envelope probes (many poses; 25 x the measured difference)
 
 
 def load_by_path(name: str, rel: str) -> ModuleType:
@@ -99,7 +96,10 @@ def pick_device() -> Dict[str, Any]:
 
 def read_mlp(onnx_path: Path) -> Tuple[list, bool]:
     """The weights of a plain MLP ONNX file: ([(W (out, in), b (out,)) ...] float32, ends_in_sigmoid). The graph must be the
-    chain Gemm, (Relu, Gemm)*, optional Sigmoid, each Gemm with alpha 1, beta 1, transA 0, transB 1. Anything else raises."""
+    chain Gemm, (Relu, Gemm)*, and at most one Sigmoid, as the LAST node (a Sigmoid anywhere else is refused, not skipped).
+    Each Gemm: alpha 1, beta 1, transA 0; transB 1 (W is (out, in)) or transB 0 (W is (in, out), transposed here). Every
+    other graph raises ValueError with the node list. The 2026-11-18 flow files (56: Gemm/Relu; 100 and 106: Gemm/Relu with a
+    final Sigmoid) all pass; scratchpad check: 69 ONNX files, GPU forward against ONNX Runtime, max difference < 2e-6."""
     import onnx
     from onnx import numpy_helper
 
@@ -109,14 +109,18 @@ def read_mlp(onnx_path: Path) -> Tuple[list, bool]:
     if len(inputs) != 1 or len(graph.output) != 1:
         raise ValueError(f"{onnx_path}: expected one input and one output")
     nodes = list(graph.node)
-    sigmoid = bool(nodes) and nodes[-1].op_type == "Sigmoid"
+    types = [n.op_type for n in nodes]
+    sigmoid = bool(types) and types[-1] == "Sigmoid"
     body = nodes[:-1] if sigmoid else nodes
+    inner_types = types[:-1] if sigmoid else types
+    if "Sigmoid" in inner_types:
+        raise ValueError(f"{onnx_path}: a Sigmoid that is not the last node: {types}")
     want = ["Gemm" if i % 2 == 0 else "Relu" for i in range(len(body))]
     if not body or len(body) % 2 == 0 or [n.op_type for n in body] != want:
-        raise ValueError(f"{onnx_path}: not a Gemm/Relu chain: {[n.op_type for n in nodes]}")
+        raise ValueError(f"{onnx_path}: not a Gemm/Relu chain: {types}")
     layers, cur = [], inputs[0]
     for node in nodes:
-        if node.input[0] != cur or len(node.output) != 1:
+        if not node.input or node.input[0] != cur or len(node.output) != 1:
             raise ValueError(f"{onnx_path}: node {node.name} does not follow the chain")
         cur = node.output[0]
         if node.op_type != "Gemm":
@@ -124,13 +128,18 @@ def read_mlp(onnx_path: Path) -> Tuple[list, bool]:
                 raise ValueError(f"{onnx_path}: {node.op_type} with extra inputs")
             continue
         attrs = {a.name: onnx.helper.get_attribute_value(a) for a in node.attribute}
-        if (attrs.get("alpha", 1.0), attrs.get("beta", 1.0), attrs.get("transA", 0), attrs.get("transB", 0)) != (1.0, 1.0, 0, 1):
+        if (attrs.get("alpha", 1.0), attrs.get("beta", 1.0), attrs.get("transA", 0)) != (1.0, 1.0, 0):
             raise ValueError(f"{onnx_path}: Gemm attributes {attrs} are not a plain Linear")
+        trans_b = int(attrs.get("transB", 0))
+        if trans_b not in (0, 1):
+            raise ValueError(f"{onnx_path}: Gemm transB {trans_b} unexpected")
         if len(node.input) != 3 or node.input[1] not in init or node.input[2] not in init:
             raise ValueError(f"{onnx_path}: Gemm weight or bias is not an initialiser")
         w, b = init[node.input[1]], init[node.input[2]]
-        if w.dtype != np.float32 or b.dtype != np.float32 or w.ndim != 2 or b.shape != (w.shape[0],):
+        if w.dtype != np.float32 or b.dtype != np.float32 or w.ndim != 2 or b.shape != (w.shape[0] if trans_b else w.shape[1],):
             raise ValueError(f"{onnx_path}: Gemm weight {w.shape} {w.dtype} / bias {b.shape} {b.dtype} unexpected")
+        if trans_b == 0:
+            w = np.ascontiguousarray(w.T)
         if layers and layers[-1][0].shape[0] != w.shape[1]:
             raise ValueError(f"{onnx_path}: layer widths do not chain")
         layers.append((w, b))
@@ -139,52 +148,17 @@ def read_mlp(onnx_path: Path) -> Tuple[list, bool]:
     return layers, sigmoid
 
 
-_SIGMOID: Dict[str, Any] = {}
-
-
-def sigmoid_cut(tau32: np.float32) -> Tuple[float, float]:
-    """Where ONNX Runtime's CPU Sigmoid crosses tau: (lo, hi) with Sigmoid(x) < tau for x < lo and >= tau for x > hi. Between
-    lo and hi the CPU output is not monotone (it is computed as 0.5 + p/q, so small outputs are quantised to about 3e-8 and
-    flip within a zone; 0.009 wide at tau 1.6e-5). (-inf, -inf) when every output is >= tau, (inf, inf) when none is."""
-    if "session" not in _SIGMOID:
-        import onnxruntime as ort
-        from onnx import TensorProto, helper
-
-        graph = helper.make_graph([helper.make_node("Sigmoid", ["x"], ["y"])], "sigmoid",
-                                  [helper.make_tensor_value_info("x", TensorProto.FLOAT, ["n"])],
-                                  [helper.make_tensor_value_info("y", TensorProto.FLOAT, ["n"])])
-        model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 13)])
-        model.ir_version = 8
-        _SIGMOID["session"] = ort.InferenceSession(model.SerializeToString(), providers=["CPUExecutionProvider"])
-    run = _SIGMOID["session"].run
-    points = 400001
-
-    def zone(a: float, b: float) -> Optional[Tuple[float, float]]:
-        xs = np.unique(np.linspace(a, b, points).astype(np.float32))
-        ge = run(None, {"x": xs})[0] >= np.float32(tau32)
-        if ge.all() or not ge.any():
-            return None
-        first_ge, last_lt = int(np.argmax(ge)), int(ge.shape[0] - 1 - np.argmax(~ge[::-1]))
-        lo, hi = sorted((float(xs[first_ge]), float(xs[last_lt])))
-        return lo, hi
-
-    found = zone(-40.0, 40.0)
-    if found is None:
-        ge = run(None, {"x": np.array([0.0], np.float32)})[0] >= np.float32(tau32)
-        return (-math.inf, -math.inf) if bool(ge[0]) else (math.inf, math.inf)
-    lo, hi = found
-    for _ in range(40):
-        centre = 0.5 * (lo + hi)
-        half = max(hi - lo, 1e-6 * (1.0 + abs(centre)))
-        a, b = centre - 4.0 * half, centre + 4.0 * half          # the zone in the middle, 3.5 widths of clean margin each side
-        found = zone(a, b)
-        if found is None:
-            raise ValueError("sigmoid_cut lost the crossing")
-        new_lo, new_hi = found
-        if new_lo - a >= 3.0 * (new_hi - new_lo) and b - new_hi >= 3.0 * (new_hi - new_lo):
-            return new_lo, new_hi
-        lo, hi = new_lo, new_hi
-    raise ValueError("sigmoid_cut did not converge")
+def tool_cut(tau: float, sigmoid: bool) -> float:
+    """The decision threshold on the value BEFORE the final Sigmoid, as the timed tool computes it (CutOf in the C++ source):
+    logit(tau) in double, cast to float32; -inf for tau <= 0 and +inf for tau >= 1; tau itself when there is no Sigmoid."""
+    t = float(np.float32(tau))
+    if not sigmoid:
+        return t
+    if not t > 0.0:
+        return -math.inf
+    if not t < 1.0:
+        return math.inf
+    return float(np.float32(math.log(t / (1.0 - t))))
 
 
 class DeviceNet:
@@ -214,7 +188,8 @@ class DeviceNet:
 @dataclass
 class Host:
     """One host answer: its network, its feature function and its decode. rows = feature rows per pose (256 tiles for 106).
-    answers() and mismatch_vs() run on the build device (CUDA); answers_cpu() is the ONNX Runtime CPU path they must equal."""
+    answers() and mismatch_vs() run on the build device (CUDA), with the timed tool's rule; answers_cpu() is the ONNX Runtime
+    CPU path, used only for the untimed sampled equality report (cpu_sample_check)."""
     net: str
     mesh: str
     seed: int
@@ -236,12 +211,10 @@ class Host:
     pose_feats: Optional[Callable[[np.ndarray, np.ndarray], np.ndarray]] = None
     tile_feats: Optional[np.ndarray] = None
     tile_cols: Tuple[int, ...] = ()
-    margin: float = RECHECK_MARGIN                # answers()
-    probe_margin: float = PROBE_MARGIN            # mismatch_vs()
-    stats: Dict[str, Any] = field(default_factory=dict)   # device, poses, rechecked rows, seconds per part
+    stats: Dict[str, Any] = field(default_factory=dict)   # device, poses, feature rows, seconds per part
     _dev: Any = None
 
-    # -- the CPU path (ONNX Runtime): the reference, and the recheck of near-threshold rows ---------------------------------
+    # -- the CPU path (ONNX Runtime): the build answers on the CPU, used only by the untimed sampled check ------------------
 
     def network_outputs_cpu(self, feats: np.ndarray) -> np.ndarray:
         """(N, rows, in_dim) -> (N, rows * out_dim) float32, CHUNK_ROWS feature rows per ONNX Runtime call."""
@@ -293,12 +266,10 @@ class Host:
         if self.decode in ("threshold", "tree"):
             if self.tau is None:
                 raise ValueError(f"{self.decode} needs tau")
-            t32 = np.float32(self.tau)
-            t = float(t32)
-            d["tau"] = t
-            # The threshold on the value before the Sigmoid, located with ONNX Runtime's own Sigmoid.
-            d["cut_lo"], d["cut_hi"] = sigmoid_cut(t32) if net.sigmoid else (t, t)
-            d["cut"] = 0.5 * (d["cut_lo"] + d["cut_hi"]) if math.isfinite(d["cut_lo"]) else d["cut_lo"]
+            # The threshold on the value before the Sigmoid: logit(tau), exactly the timed tool's rule (tool_cut).
+            d["tau"] = float(np.float32(self.tau))
+            d["cut"] = tool_cut(self.tau, net.sigmoid)
+            d["cut_t"] = torch.tensor(float(np.float32(d["cut"])), dtype=torch.float32, device=dev)
         if self.decode == "tree":
             self._tree_ready()
             lv = self.levels
@@ -311,9 +282,8 @@ class Host:
             d["tile_feats"] = torch.from_numpy(np.ascontiguousarray(self.tile_feats, np.float32)).to(dev)
             d["tile_cols"] = torch.tensor(list(self.tile_cols), dtype=torch.int64, device=dev)
         self.stats.update({"device": dev, "gpu_name": picked["gpu_name"], "torch": picked["torch"],
-                           "margin": float(self.margin), "probe_margin": float(self.probe_margin),
-                           "sigmoid_cut": [d.get("cut_lo"), d.get("cut_hi")], "poses": 0, "feature_rows": 0, "recheck_rows": 0,
-                           "featurise_s": 0.0, "network_s": 0.0, "decode_s": 0.0, "recheck_s": 0.0})
+                           "cut": d.get("cut"), "cut_rule": "logit(tau) as the timed tool (no CPU recheck)",
+                           "poses": 0, "feature_rows": 0, "featurise_s": 0.0, "network_s": 0.0, "decode_s": 0.0})
         self._dev = d
         return d
 
@@ -329,13 +299,9 @@ class Host:
         x[:, :, d["tile_cols"]] = d["tile_feats"][None, :, d["tile_cols"]]
         return x.reshape(n * self.rows, self.in_dim)
 
-    def _cpu_rows(self, x: Any, bad: Any) -> np.ndarray:
-        """The CPU session's outputs for the feature rows `bad` of x."""
-        return self.session.run([self.out_name], {self.in_name: np.ascontiguousarray(x[bad].cpu().numpy())})[0]
-
-    def _decode_block(self, d: Dict[str, Any], x: Any, n: int, margin: float) -> Any:
-        """The answers of n poses on the device, (n, W) bool (argmax: (n, 1) int64), equal to the CPU path: the device
-        decodes, and every row whose value lies within the margin of its decision is redone with the CPU session."""
+    def _decode_block(self, d: Dict[str, Any], x: Any, n: int) -> Any:
+        """The answers of n poses on the device, the timed tool's rule: argmax of the logits (argmax decode), the value before
+        the Sigmoid against logit(tau) (threshold decode), or the tree walk on those tests (tree decode). No CPU row."""
         torch = d["torch"]
         net = d["net"]
         t0 = _now(d)
@@ -343,61 +309,33 @@ class Host:
         t1 = _now(d)
         if self.decode == "argmax":
             ans = torch.argmax(pre, dim=1, keepdim=True)
-            if pre.shape[1] > 1:
-                top = torch.topk(pre, 2, dim=1).values
-                bad = torch.nonzero((top[:, 0] - top[:, 1]) <= margin * (1.0 + top[:, 0].abs())).reshape(-1)
-            else:
-                bad = torch.zeros(0, dtype=torch.int64, device=pre.device)
-            t2 = _now(d)
-            if bad.numel():
-                redo = Q.decode_answers("argmax", self._cpu_rows(x, bad))
-                ans[bad] = torch.from_numpy(redo.astype(np.int64)).to(ans.device)
-            self._count(n, x.shape[0], int(bad.numel()), t1 - t0, t2 - t1, _now(d) - t2)
-            return ans
-        ge = pre >= d["cut"]
-        band = margin * (1.0 + abs(d["cut"])) if math.isfinite(d["cut"]) else 0.0
-        risky = (pre >= d["cut_lo"] - band) & (pre <= d["cut_hi"] + band)
-        if self.decode == "threshold":
-            bad = torch.nonzero(risky.any(dim=1)).reshape(-1)          # feature rows (tiles), each redone alone
-            t2 = _now(d)
-            if bad.numel():
-                ge[bad] = torch.from_numpy(self._cpu_rows(x, bad) >= np.float32(self.tau)).to(ge.device)
-            self._count(n, x.shape[0], int(bad.numel()), t1 - t0, t2 - t1, _now(d) - t2)
-            return ge.reshape(n, self.rows * self.out_dim)
-        # tree: a node is alive when it and every ancestor is >= tau; a node's own test matters only under a live parent.
-        def walk(ge_rows: Any, risky_rows: Any) -> Tuple[Any, Any]:
-            alive = torch.zeros_like(ge_rows)
-            alive[:, 0] = ge_rows[:, 0]
-            matters = risky_rows[:, 0].clone() if risky_rows is not None else None
-            for nodes, parents in zip(d["levels"][1:], d["parents"][1:]):
-                up = alive[:, parents]
-                alive[:, nodes] = up & ge_rows[:, nodes]
-                if matters is not None:
-                    matters |= (up & risky_rows[:, nodes]).any(dim=1)
-            kept = torch.zeros((ge_rows.shape[0], d["fixed"].shape[0]), dtype=torch.int32, device=ge_rows.device)
-            kept.index_add_(1, d["leaf_group"], alive[:, d["leaves"]].to(torch.int32))
-            return (kept > 0) | d["fixed"][None, :], matters
-
-        ans, matters = walk(ge, risky)
-        bad = torch.nonzero(matters).reshape(-1)
-        t2 = _now(d)
-        if bad.numel():
-            # The CPU session decides the nodes of these poses; the walk is redone on the device with its decisions.
-            ge_cpu = torch.from_numpy(self._cpu_rows(x, bad) >= np.float32(self.tau)).to(ge.device)
-            ans[bad] = walk(ge_cpu, None)[0]
-        self._count(n, x.shape[0], int(bad.numel()), t1 - t0, t2 - t1, _now(d) - t2)
+        elif self.decode == "threshold":
+            ans = (pre >= d["cut_t"]).reshape(n, self.rows * self.out_dim)
+        else:
+            ans = self._tree_walk(d, pre >= d["cut_t"])
+        self._count(n, x.shape[0], t1 - t0, _now(d) - t1)
         return ans
 
-    def _count(self, poses: int, rows: int, recheck: int, network_s: float, decode_s: float, recheck_s: float) -> None:
+    def _tree_walk(self, d: Dict[str, Any], ge: Any) -> Any:
+        """The drawn mask of a tree (n, W) bool from the tests ge (n, nodes): a node is alive when it and every ancestor pass;
+        a group is drawn when a live leaf of it is kept or the group is not removable (idea 100's rule, batched by level)."""
+        torch = d["torch"]
+        alive = torch.zeros_like(ge)
+        alive[:, 0] = ge[:, 0]
+        for nodes, parents in zip(d["levels"][1:], d["parents"][1:]):
+            alive[:, nodes] = alive[:, parents] & ge[:, nodes]
+        kept = torch.zeros((ge.shape[0], d["fixed"].shape[0]), dtype=torch.int32, device=ge.device)
+        kept.index_add_(1, d["leaf_group"], alive[:, d["leaves"]].to(torch.int32))
+        return (kept > 0) | d["fixed"][None, :]
+
+    def _count(self, poses: int, rows: int, network_s: float, decode_s: float) -> None:
         s = self.stats
         s["poses"] += int(poses)
         s["feature_rows"] += int(rows)
-        s["recheck_rows"] += int(recheck)
         s["network_s"] += network_s
         s["decode_s"] += decode_s
-        s["recheck_s"] += recheck_s
 
-    def _blocks(self, pos: np.ndarray, view: np.ndarray, margin: float):
+    def _blocks(self, pos: np.ndarray, view: np.ndarray):
         """Yields (lo, hi, answers on the device) over device batches of poses."""
         d = self._device()
         torch = d["torch"]
@@ -409,11 +347,11 @@ class Host:
                 t0 = _now(d)
                 x = self._features(d, pos[lo:hi], view[lo:hi])
                 self.stats["featurise_s"] += _now(d) - t0
-                yield lo, hi, self._decode_block(d, x, hi - lo, float(margin))
+                yield lo, hi, self._decode_block(d, x, hi - lo)
 
     def network_outputs(self, feats: np.ndarray) -> np.ndarray:
         """(N, rows, in_dim) -> (N, rows * out_dim) float32 from the device network (FP32, torch.sigmoid). Not bit-equal to
-        the CPU session (its Sigmoid is an approximation); answers() and mismatch_vs() are the paths made equal to it."""
+        the CPU session (its Sigmoid is an approximation); answers() is the device rule, cpu_sample_check() the CPU one."""
         d = self._device()
         torch = d["torch"]
         n = feats.shape[0]
@@ -430,7 +368,7 @@ class Host:
         """The decoded answers (N, W) uint8 of the network at each pose, computed on the device in large batches."""
         pos = np.asarray(pos, np.float64).reshape(-1, 3)
         view = np.asarray(view, np.float64).reshape(-1, 3)
-        parts = [ans.to(self._dev["torch"].uint8).cpu().numpy() for _, _, ans in self._blocks(pos, view, self.margin)]
+        parts = [ans.to(self._dev["torch"].uint8).cpu().numpy() for _, _, ans in self._blocks(pos, view)]
         return np.concatenate(parts, axis=0)
 
     def mismatch_vs(self, pos: np.ndarray, view: np.ndarray, ref: np.ndarray, ref_index: np.ndarray) -> np.ndarray:
@@ -449,7 +387,7 @@ class Host:
         ref_d = ref_d.to(torch.int64) if self.decode == "argmax" else ref_d.to(torch.bool)
         idx_d = torch.from_numpy(idx).to(d["device"])
         width = int(ref.shape[1])
-        for lo, hi, ans in self._blocks(pos, view, self.probe_margin):
+        for lo, hi, ans in self._blocks(pos, view):
             if ans.shape[1] != width:
                 raise ValueError("served and reference answers must share one shape")
             t0 = _now(d)
@@ -458,6 +396,16 @@ class Host:
                 counts[lo + a:lo + b] = (ans[a:b] != ref_d[idx_d[lo + a:lo + b]]).sum(dim=1).cpu().numpy()
             self.stats["decode_s"] += _now(d) - t0
         return counts.astype(np.float64) / float(width)
+
+    def cpu_sample_check(self, pos: np.ndarray, view: np.ndarray, answers: np.ndarray) -> Dict[str, Any]:
+        """The untimed sampled equality report: the device answers (answers, one row per pose) against the CPU path's (ONNX
+        Runtime) at the same poses. Reported, never gated; the only CPU network work of the build stages (declared in the config)."""
+        pos = np.asarray(pos, np.float64).reshape(-1, 3)
+        view = np.asarray(view, np.float64).reshape(-1, 3)
+        cpu = self.answers_cpu(pos, view)
+        differ = cpu != np.asarray(answers)
+        return {"poses": int(pos.shape[0]), "poses_differ": int(differ.any(axis=1).sum()), "cells": int(differ.size),
+                "cells_differ": int(differ.sum())}
 
 
 def _now(d: Dict[str, Any]) -> float:

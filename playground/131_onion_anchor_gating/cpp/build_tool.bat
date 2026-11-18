@@ -1,7 +1,7 @@
 @echo off
 rem Idea 131: configure and build nosp_x131_onion_anchor into build-variants\x131 (Release, MSVC + Ninja).
 rem Standalone: nothing here touches the root CMakeLists.txt or build\bin. Exit 0 on success, 2 on a missing toolchain
-rem piece, else 1. The tool is not built by the playground flow: the main session builds it, then pins its sha256.
+rem piece, else 1. The tool is not built by the playground flow: it is built here, then its sha256 is pinned in the config.
 setlocal
 set "VCVARS=C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
 set "VSCMAKE=C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake"

@@ -1,58 +1,66 @@
 import { CONFIG } from '../config/constants.js'
 
-// One dot per recorded camera direction (36 held-out directions; each has 3 recorded distances). The dots are drawn
-// close to the mesh for display; the real cameras are 7.9 to 31.8 mesh units away along the same line.
-export function buildCameraDots(scene, views, target) {
+// The run's camera as a marker (ball and sight line) plus one dot per recorded direction. The dots of the camera
+// region in use are lit. All of it is drawn close to the mesh for display; the real cameras are farther away.
+export function buildCameraMarker(scene, table, target) {
   const centre = new BABYLON.Vector3(target[0], target[1], target[2])
-  const seen = new Set()
-  const dots = []
-  views.forEach((v) => {
-    if (seen.has(v.dir)) return
-    seen.add(v.dir)
-    const dir = new BABYLON.Vector3(v.pos[0], v.pos[1], v.pos[2]).subtract(centre).normalize()
-    const dot = BABYLON.MeshBuilder.CreateSphere('dir_' + v.dir, { diameter: 0.07, segments: 8 }, scene)
-    dot.position = centre.add(dir.scale(CONFIG.dotRadius))
-    const mat = new BABYLON.StandardMaterial('dirmat_' + v.dir, scene)
+  const at = (d, r) => centre.add(new BABYLON.Vector3(d[0], d[1], d[2]).scale(r))
+
+  const dots = table.dirs.map((d, i) => {
+    const dot = BABYLON.MeshBuilder.CreateSphere('dir_' + i, { diameter: 0.07, segments: 8 }, scene)
+    dot.position = at(d, CONFIG.markerRadius)
+    const mat = new BABYLON.StandardMaterial('dirmat_' + i, scene)
     mat.disableLighting = true
     dot.material = mat
-    dots.push({ dot, mat, dir: v.dir, unit: dir })
+    return { dot, mat }
   })
 
-  let line = null
-  let current = -1
-  let pal = { dot: '#6b7488', dotOn: '#7fb2ff' }
-  let visible = true
+  const ball = BABYLON.MeshBuilder.CreateSphere('run_camera', { diameter: 0.16, segments: 12 }, scene)
+  ball.isPickable = false
+  const ballMat = new BABYLON.StandardMaterial('run_camera_mat', scene)
+  ballMat.disableLighting = true
+  ball.material = ballMat
+  let line = BABYLON.MeshBuilder.CreateLines(
+    'run_camera_line',
+    { points: [at([0, 1, 0], 1.1), at([0, 1, 0], CONFIG.markerRadius)], updatable: true },
+    scene
+  )
+  line.isPickable = false
+
+  let pal = { dot: '#4d5567', dotOn: '#58d68d', marker: '#ffe66b' }
+  let row = -1
 
   function paint() {
-    for (const d of dots) {
-      const on = d.dir === current
-      d.mat.emissiveColor = BABYLON.Color3.FromHexString(on ? pal.dotOn : pal.dot)
-      d.dot.scaling.setAll(on ? 1.9 : 1)
+    for (let i = 0; i < dots.length; i++) {
+      const on = table.rowOf[i] === row
+      dots[i].mat.emissiveColor = BABYLON.Color3.FromHexString(on ? pal.dotOn : pal.dot)
+      dots[i].dot.scaling.setAll(on ? 1.8 : 1)
     }
-    if (line) line.color = BABYLON.Color3.FromHexString(pal.dotOn)
+    const c = BABYLON.Color3.FromHexString(pal.marker)
+    ballMat.emissiveColor = c
+    line.color = c
   }
 
-  function setCurrent(dirId) {
-    current = dirId
-    const d = dots.find((x) => x.dir === dirId)
-    if (line) line.dispose()
-    line = null
-    if (d) {
-      line = BABYLON.MeshBuilder.CreateLines(
-        'dir_line',
-        { points: [centre.add(d.unit.scale(1.15)), centre.add(d.unit.scale(CONFIG.dotRadius))] },
-        scene
-      )
-      line.isPickable = false
-      line.setEnabled(visible)
-    }
+  // d = unit vector from the mesh centre to the run's camera.
+  function setDirection(d) {
+    ball.position = at(d, CONFIG.markerRadius)
+    line = BABYLON.MeshBuilder.CreateLines(
+      'run_camera_line',
+      { points: [at(d, 1.1), at(d, CONFIG.markerRadius)], instance: line },
+      scene
+    )
+  }
+
+  function setRow(r) {
+    if (r === row) return
+    row = r
     paint()
   }
 
   function setVisible(on) {
-    visible = on
     for (const d of dots) d.dot.setEnabled(on)
-    if (line) line.setEnabled(on)
+    ball.setEnabled(on)
+    line.setEnabled(on)
   }
 
   function setTheme(p) {
@@ -60,11 +68,10 @@ export function buildCameraDots(scene, views, target) {
     paint()
   }
 
-  // Direction id of a picked dot mesh, or -1.
+  // Index of the recorded direction of a picked dot mesh, or -1.
   function dirOf(mesh) {
-    const d = dots.find((x) => x.dot === mesh)
-    return d ? d.dir : -1
+    return dots.findIndex((x) => x.dot === mesh)
   }
 
-  return { setCurrent, setVisible, setTheme, dirOf, count: dots.length }
+  return { setDirection, setRow, setVisible, setTheme, dirOf }
 }

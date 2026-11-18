@@ -193,8 +193,14 @@ def weights_data_bytes(blob: bytes) -> int:
 
 
 def export_weights(onnx_path: Any) -> bytes:
-    """The MLP of idea 100's ONNX file as the compute shader reads it (pack_layers). The graph must be Gemm, Relu, ..., Gemm,
-    Sigmoid (idea 100's train_nodes.py export); anything else is a ValueError. onnx is imported here only."""
+    """The MLP of idea 100's ONNX file as the compute shader reads it (pack_layers)."""
+    return pack_layers(onnx_layers(onnx_path))
+
+
+def onnx_layers(onnx_path: Any) -> List[Tuple[np.ndarray, np.ndarray]]:
+    """[(weight (out, in) float32, bias (out,) float32)] of idea 100's ONNX MLP, in layer order. The graph must be Gemm, Relu,
+    ..., Gemm, Sigmoid (idea 100's train_nodes.py export); anything else is a ValueError. onnx is imported here only.
+    The GPU batch (gpu_net.predict_keep_gpu) and the shader's blob both read the network through this."""
     import onnx
     from onnx import helper, numpy_helper
 
@@ -225,7 +231,7 @@ def export_weights(onnx_path: Any) -> bytes:
         if int(attr.get("transB", 0)) != 1:
             w = w.T  # B stored as (in, out): the layout wanted is (out, in)
         layers.append((np.ascontiguousarray(w), b))
-    return pack_layers(layers)
+    return layers
 
 
 # -- the tree's flat layouts (plan 3.1, 3.4) -------------------------------------------------------------------------

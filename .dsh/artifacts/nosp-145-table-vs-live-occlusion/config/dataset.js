@@ -1,6 +1,6 @@
 // Every measured number on this page is copied from the idea 145 full run (written once by an extract script):
 //   playground/_output/145_table_vs_live_occlusion/full/
-// Nothing here is a guess; percentages are computed from these ratios in ui/panel.js as (1 - ratio) * 100.
+// Nothing here is a guess; percentages are computed from these ratios in ui/format.js (shown by ui/guide.js) as (1 - ratio) * 100.
 
 // verdict.json (verdict, passed, total, mode, finished_utc, detail, provenance.hardware) and hardware_run.md
 // (heading "Measured run: VALID"). seeds: 05_score/scores.json per_mesh.<mesh>.lookup_ns keys.

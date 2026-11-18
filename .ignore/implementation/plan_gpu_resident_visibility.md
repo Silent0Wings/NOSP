@@ -1,0 +1,194 @@
+# Plan - idea 149, GPU-resident visibility
+
+Folder: `playground/149_gpu_resident_visibility/`. Tool: `build-variants/x149/bin/nosp_x149_gpu_visibility.exe`.
+Root idea (a new question; it reads ideas 101 and 95 for its meshes and views, and copies the approach of idea 123's
+tool). Built 2026-11-18 by a worker. Not run: no quick run, no full run. The gate is PROPOSED, not declared.
+
+## 1. The owner's design, condensed
+
+Source: the owner's pasted note of 2026-11-18 ("GPU-resident partition-aware visibility").
+
+- The CPU submits one fixed chain per frame and never reads back. Cache, model, refill and draw list live on the GPU.
+- Frustum and back-face tests are cheap and exact; occlusion is the test a learned or cached answer can pay for.
+- A wrong "hidden" pops geometry out; a wrong "visible" only costs a draw. So: loss with a wrong "hidden" about 20
+  times dearer, hide only above a high threshold (0.98), a verification sample and a fallback.
+- Cache: a hash table in a GPU buffer, entries with verdict, confidence, age; "onion" = nested validity shells.
+- Cost gate: on a miss, ask the model or run the exact depth-pyramid test, whichever is cheaper.
+- Pre-check first, then the gate: whole frame (decision + draw) against the live culls, worst of 3 seeds, a tier with
+  no room marked.
+
+The owner's own words for the idea: one model infers visibility (occlusion, frustum, back-face) for the parts of a
+mesh, with onion caching, on the GPU; "cpu only ticks the work to get the frame and that is all". He chose: all four
+variants in one build.
+
+## 2. The arms (one tool, the same camera paths and rounds)
+
+| arm | what runs per frame | where and when a network runs |
+|---|---|---|
+| `whole` | the whole mesh, one draw, hardware back-face culling (reference) | never |
+| `live`, `live_b` | compute pass: frustum + back-face cone + depth-pyramid test per part -> indirect multi-draw -> pyramid of this frame. The baseline, run twice (A/A) | never |
+| `v1` | compute pass: the network answers all three culls per part -> indirect multi-draw | GPU, every frame |
+| `v2` | v1 + onion cache: the stored list is redrawn while the camera stays in its validity ball | GPU, only when the camera leaves the ball |
+| `v3` | a table of lists indexed by camera cell (as idea 145's table), filled live | GPU, only on a table miss (for the cell centre) |
+| `v4` | compute pass: frustum + back-face exact, occlusion verdict from a per-part cache -> indirect multi-draw | GPU, only for occlusion, only on a cache miss |
+
+Pre-check arms (no network): `cull_f`, `cull_b`, `cull_o`, `cull_fbo` (the compute pass alone), `pyr` (pyramid alone),
+`drawlist` (the indirect draw of a stored list), `empty` (our pass with an empty model + draw), `v4_hit` (v4 with every
+probe a hit). Also `v4_model`, `v4_exact` (v4 with the miss path forced).
+
+Mapping to the pasted design: `live` = its "exact baseline" (variant D without reprojection); `v4_exact` = cache with
+the exact path only (phase 2); `v4` = phases 3-4 (verification sample, model on the miss path, cost gate); `v2`, `v3` =
+variant A (view-cell shells holding a visible list); `v1` = variant B run every frame. Not built: variant C (hash-grid
+field), E (online training), the node tree.
+
+## 3. Data
+
+- Meshes: idea 96's 9 merged meshes (T100k / T250k / T500k, 3 each), from idea 95's output, as ideas 125 and 145.
+- Parts: idea 79's groups (at most 64 triangles), built by the same code (compiled by path). 1464 to about 6900 parts.
+- Views: the held-out far cap views (108 per mesh: 36 directions x distances 2, 4, 8 units), from idea 101's record.
+- Each view is walked as a camera path: 64 frames, the camera turns about its own up axis through the target out to
+  4 degrees and back (0.125 degrees per frame). A cold pass (caches empty) then a warm pass over the same path.
+- Training cameras: 1024 per mesh, random directions at least 6 degrees from every held-out direction, distances
+  1.6 to 9.5 units (log-uniform). Their labels are measured by the tool, never computed from a rule.
+- All inputs are pinned (19 files) and only read.
+
+## 4. GPU buffers and formats
+
+| buffer | content |
+|---|---|
+| vertex, index | the mesh welded, triangles ordered by part (one resident copy for every arm) |
+| parts (binding 0) | 48 bytes per part: sphere (centre, radius), cone (unit mean normal, cos half angle; -2 = never culled), first index, index count, sin half angle, pad |
+| commands (1) | 5 x uint32 per kept part (count, 1, first index, 0, part id); v3 holds `slots` lists |
+| counter (2) | uint32 per list: kept parts; the indirect draw reads it on the GPU (`glMultiDrawElementsIndirectCount`) |
+| weights (3), embedding (4) | FP32: W1, b1, W2, b2, W3, b3 row major; then parts x 8 embedding |
+| cache (5), v4 | uint32 per (slot, part): bits 0-1 verdict (0 unknown, 1 hidden, 2 visible), bit 2 exact, 3-10 confidence, 11-18 age (frame), 19-31 tag of the zone key (never 0) |
+| stats (6), v4 | uint32: model false culls found, parts verified, stale exact verdicts found |
+| depth pyramid | R32F, level 0 = 512 x 512, 4 levels, farthest depth of 2 x 2; built by ONE compute dispatch from the frame's depth |
+
+Weights file `X149NET1`: 8 bytes magic, uint32 nIn, h1, h2, emb, parts, float32 hide threshold, float32 weights, then
+the embedding. Written by `visibility_core.pack_weights`, read by the tool. Precision: FP32 (FP16 not built).
+
+Outputs of the tool: `_parts.bin` (the 48-byte records), `_counts.bin` (uint32 poses x parts, pixels), `_flags.bin`
+(uint8: 1 frustum pass, 2 back-face pass, 4 pyramid pass), `_logits.bin` (float32), `_time.csv`, `_samples.csv`.
+
+## 5. Passes per frame
+
+`live`: (1) counter reset, compute dispatch over the parts with the pyramid of the last frame, barrier; (2) clear,
+one indirect multi-draw; (3) pyramid of this frame (one dispatch). One-phase: no reprojection, no second pass.
+
+`v1`: (1) compute dispatch, the network per part; (2) clear, indirect multi-draw.
+
+`v2`, `v3`: the CPU computes the camera's cell or ball from the camera it already owns (a few float operations, no
+read-back) and picks which stored list to draw. Hit: (2) only. Miss: (1) the network writes the list, then (2).
+
+`v4`: (0) on a verify frame, or on a miss with the exact path, the pyramid of the last frame's depth; (1) compute
+dispatch: frustum and back-face exact, cache entry read; on a miss the network (or the pyramid test) writes the entry;
+on a verify frame a hashed sample of parts is retested against the pyramid, false culls are counted and the entry is
+corrected; (2) clear, indirect multi-draw.
+
+Cost gate of v4: at start-up the tool times a miss frame with the network and one with the pyramid (timer queries,
+untimed part of the run) and keeps the cheaper. The choice is written in the CSV header.
+
+Safety built (never gated): the asymmetric loss, the 0.98 threshold, v4's verification sample (every 16th frame, one
+part in 8) which corrects entries, v4's fallback (after 64 model false culls a "hidden" from the model is not
+trusted), parts culled exactly at fill time stored as "unknown" (drawn, never hidden).
+
+## 6. Cache keys and validity
+
+- Cell (v3, v4): elevation band of 2 degrees, azimuth cell of about 2 degrees (fewer cells near the poles), distance
+  shell (2 per doubling). Direct-mapped table, 64 slots, slot = hash(key) mod 64; a collision overwrites.
+- v3 computes an entry for the cell centre, so an entry does not depend on where the camera entered.
+- v4 computes an entry at the camera that missed; the 13-bit tag lets the shader see a miss by itself.
+- Ball (v2, the onion): the stored answer holds while the camera is within 1 degree of the direction it was computed
+  for and within half a distance shell. One entry: the last answer.
+- Mirrors: `x149_math.hpp` (tool) and `visibility_core.py` (tests and the score stage's expected network runs).
+
+## 7. The model
+
+- Inputs (23): camera direction from the rig centre (3), log2 distance / 3, cos between the view ray and the part's
+  normal, the cone's cos, the part's angular size, the part's centre relative to the rig (3), its normal (3), cos to
+  the view direction, depth relative to the rig; then an 8-number embedding learned per part.
+- Size: 23 -> 24 -> 16 -> 1, ReLU, FP32. One network per mesh, seed and kind. Evaluated in `cull.comp`, one thread
+  per part, weights read from a storage buffer.
+- Kinds: `all` (v1, v2, v3): target = the part has pixels. `occ` (v4): same target, rows the exact frustum or
+  back-face test already removes have weight 0.
+- Loss: BCE on "visible"; a visible row weighs 20 times (a wrong "hidden" is the dear error). Adam, 12 epochs, 32
+  poses per step, 10 % of the poses held for model choice.
+- Threshold: hide when P(hidden) > 0.98, i.e. logit < -3.89.
+- Training on the GPU through `playground/_shared/gpu_train.py` (CUDA or a loud error). Labels on the GPU (the tool:
+  the mesh drawn with part ids, pixels counted per part by a compute pass). Guard inference on the GPU (the shader).
+
+## 8. What is counted
+
+Every arm: one `GL_TIME_ELAPSED` query around the 64 frames of a pass; inside it every dispatch, barrier, clear, draw
+and pyramid build of the arm. Nothing is read back inside a query. Path cost of a view = mean of the cold and the warm
+pass, so filling a cache is paid. Untimed: start-up, the priming of the frame before the path, the hole audit.
+Reported beside it: the CPU time to submit the pass.
+
+## 9. Gate (PROPOSED, not declared)
+
+> for every size tier, taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled path cost
+> of v4 / the live baseline < 1, and the upper end of its 95 % bootstrap CI over whole directions < 1. A/A control
+> (live twice) inside the limits, renderer the RTX 3080, the network hides something; else INCOMPLETE. v1, v2, v3,
+> the whole mesh and holes are reported.
+
+Config: `gate.status = PROPOSED`, `gate.declared = false`. Until the owner declares it a run writes its report and
+ends INCOMPLETE. `gate.no_room_tiers` marks tiers the pre-check finds without room; they stay in the report.
+
+## 10. Pre-check (2026-11-18, indicative; `precheck/precheck.md`)
+
+One mesh per tier, 12 views, 3 runs, microseconds per frame:
+
+| tier | all three culls alone | draw after culling | live frame | whole mesh | ours, empty model | ours, 100 % hit (v4) |
+|---|---:|---:|---:|---:|---:|---:|
+| T100k | 18.6 | 10.3 | 43.1 | 12.0 | 29.3 | 30.0 |
+| T250k | 18.8 | 24.2 | 56.5 | 29.5 | 46.3 | 42.4 |
+| T500k | 18.9 | 42.6 | 78.8 | 60.2 | 77.5 | 62.7 |
+
+- Room against the live baseline: 46 % to 76 % with a stored list (v2, v3 on a hit), 20 % to 30 % for v4 on a hit.
+- The whole mesh in one draw is faster than the live baseline on every tier (24 % to 72 %). v4 on a full hit is
+  slower than the whole mesh on T100k and T250k and about equal on T500k. A stored list is 14 % to 29 % faster than
+  the whole mesh.
+- A frame that mixes a compute dispatch with a draw costs about 14 to 17 microseconds more than the two alone.
+- The exact tests keep 68 % to 78 % of the parts; 18 % to 27 % are truly visible. The pyramid test removes almost
+  nothing on these views (the mesh is about 200 pixels wide, parts are a few pixels).
+- Frustum culling removes nothing on these views (the whole mesh is in view).
+- Baseline spread over 3 runs: 0.3 % to 2.9 %.
+
+## 11. Simplified against the pasted design, and why
+
+- Flat part list, no octree: the meshes have 1464 to 6900 parts; the whole per-part pass costs about 6 microseconds.
+- OpenGL 4.3 compute and indirect count draw in the idea's own tool, not D3D12 or Vulkan; no engine edit.
+- One cache level (cells of 2 degrees, 2 shells per doubling), not nested coarse-to-fine shells.
+- Confidence and age are stored but not used for eviction or decay; a slot is overwritten on collision.
+- The cost gate is one choice per run (start-up calibration), not per part: the pyramid build is a fixed cost per
+  frame and the test itself is 4 texel reads.
+- Verification is scheduled by frame number on the CPU (no read-back); no verify queue buffer.
+- No online training, no dirty propagation (static mesh), no double-buffered weights.
+- FP32 weights, not FP16.
+- v2, v3: the CPU picks the list from the camera cell (it owns the camera); the lists are on the GPU.
+- The tool links the engine's `nosp_core.lib` for the OBJ loader, which imports `onnxruntime.dll`; it is never called.
+- The baseline's indirect draw has one command per kept part (no merging of neighbouring parts), as ours has.
+- The baseline bounds a part by a sphere; an oriented box would cull a little more.
+
+## 12. Not verified yet
+
+- No flow run: `run_flow.py` lists its stages and passes the static integrity check, but no stage has run in the
+  pipeline. Its pieces ran in the unit tests on tiny real data (labels, a 2-epoch network, infer, all arms timed).
+- Whether a network trained on 1024 cameras hides anything at the 0.98 threshold, and how many holes it makes.
+- The time estimate of the full run (the quick run writes the rates).
+
+## 13. To settle with the owner
+
+1. The gate: which arm carries the verdict (v4 only, each variant, or the best)? Proposed: v4.
+2. The baseline: the live culls lose to the plain whole-mesh draw on every tier. Is the gate against the live culls
+   (his words) enough, or must the gated arm also beat the whole mesh (rule 11: no reported arm faster)?
+3. Frustum never culls on these views and the pyramid culls almost nothing. Accept, or add closer views?
+4. The camera path (4 degrees out and back, 0.125 degrees per frame) and the zone size (2 degrees) set the hit rate.
+5. Path cost = mean of the cold and the warm pass. Or warm only, or cold only?
+6. GPU time by timer query only, or max(GPU, CPU submit) as ideas 145 and 147 score?
+7. The paste wants 0 false culls; the standing rule says holes are reported only. Built: reported only.
+8. Network size 24 / 16 and the 0.98 threshold with the 20x loss weight: unmeasured; the guard stops a run where the
+   network hides under 1 % of the parts.
+9. A/A limits (0.25 % and 0.5 %) are idea 145's; the pre-check spread was up to 2.9 % on T100k.
+10. v4's verification: every 16th frame, one part in 8.

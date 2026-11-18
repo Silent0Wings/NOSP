@@ -1,31 +1,52 @@
 #pragma once
 
-// Idea 126: the network side. NetRunner is one per-cell network session (ONNX Runtime, one session per seed, tensors bound to
-// its own buffers). MaskWorker is the second thread of one predictive arm: the render thread posts the predicted pose of a
-// frame, the worker runs the network and publishes the mask through a triple slot; neither side waits for the other. Plan:
-// .ignore/implementation/plan_free_view_predictive_masks.md, sections 3 and 4.
+// Idea 126: the network's files and its CPU references. At run time the network is evaluated ON THE GPU (x126_gpu.hpp); this
+// file holds what the GPU path is checked against, never anything of the timed path:
+//   NetWeights / ReadNetWeights   the flow's weights file (the same numbers as its ONNX file), uploaded to the GPU.
+//   CpuForward                    a plain float forward pass (self-check and netcheck reference).
+//   NetRunner                     the ONNX file through ONNX Runtime on the CPU: netcheck mode only (cheap, not live, its
+//                                 answer is compared on the CPU and never drawn).
 //
-// Network contract [ambigious] [need revision]: input "features" (1, 9) float32 = (position - rig) / unit radius (3),
-// forward (3), up (3); output "keep_prob" (1, cells) float32, one probability per cell in tree order. A cell is kept when its
-// probability is at least tau, or when it is not removable (never culled by the mask).
+// Network contract: input (9) float32 = (position - rig) / unit radius (3), forward (3), up (3); two hidden ReLU layers; one
+// sigmoid per cell, in GROUP order (the order of the flow's labels). A cell is kept when its probability is at least tau, or
+// when it is not removable.
+//
+// Weights file (little-endian): 8 bytes "X126NET1"; uint32 inputs, hidden1, hidden2, cells; then float32 W1 (hidden1 x
+// inputs, row-major: one row per output), b1, W2 (hidden2 x hidden1), b2, W3 (cells x hidden2), b3.
 
 #include "x126_core.hpp"
 
 #include "onnxruntime_cxx_api.h"
 
-#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <span>
 #include <string>
-#include <thread>
 #include <vector>
 
 namespace nosp::x126 {
 
 constexpr std::size_t kNetInputs = 9;
 
+struct NetWeights {
+    std::uint32_t inputs = 0;
+    std::uint32_t h1 = 0;
+    std::uint32_t h2 = 0;
+    std::uint32_t cells = 0;
+    std::vector<float> w1, b1, w2, b2, w3, b3;
+};
+
+/// Reads the weights file. False with \p err on a bad magic, a size that does not match its header, or a non-finite weight.
+bool ReadNetWeights(const std::string& path, NetWeights& out, std::string& err);
+
+/// The 9 features of \p pose, as the flow's pose_features.
+void PoseFeatures(const Pose& pose, V3 rig, float unitRadius, float out[kNetInputs]) noexcept;
+
+/// Plain float forward pass: \p probs gets one probability per cell (group order). Reference only.
+void CpuForward(const NetWeights& w, const float features[kNetInputs], std::span<float> probs);
+
+/// One ONNX Runtime session on the CPU (netcheck mode only).
 class NetRunner {
 public:
     /// Loads the session at \p onnxPath and binds its input and output. Throws std::runtime_error on a failure.
@@ -34,9 +55,8 @@ public:
     NetRunner(const NetRunner&) = delete;
     NetRunner& operator=(const NetRunner&) = delete;
 
-    /// Writes the features of \p pose and runs the session; the probabilities are then in Probs(). Allocates nothing of its
-    /// own (ONNX Runtime may allocate inside Run).
-    void Infer(const Pose& pose, V3 rig, float unitRadius);
+    /// Runs the session on \p features; the probabilities are then in Probs().
+    void Infer(const float features[kNetInputs]);
 
     [[nodiscard]] std::span<const float> Probs() const noexcept { return probs_; }
 
@@ -47,48 +67,6 @@ private:
     std::vector<float> probs_;
     Ort::Value input_{ nullptr };
     Ort::Value output_{ nullptr };
-};
-
-/// The async thread of one predictive arm (started in the constructor, stopped and joined in the destructor).
-class MaskWorker {
-public:
-    /// \p removable: one byte per cell (non-removable cells are kept in every mask). The runner is moved in.
-    MaskWorker(std::unique_ptr<NetRunner> runner, std::span<const std::uint8_t> removable, float tau, V3 rig, float unitRadius);
-    ~MaskWorker();
-    MaskWorker(const MaskWorker&) = delete;
-    MaskWorker& operator=(const MaskWorker&) = delete;
-
-    /// Render thread. Posts the pose predicted for \p targetFrame in epoch \p epoch (latest wins). Never waits.
-    void Post(std::uint32_t epoch, std::uint32_t targetFrame, const Pose& predicted) noexcept;
-
-    /// Render thread. The newest published mask (nullptr before the first one). \p fresh: published since the last call.
-    [[nodiscard]] const MaskMessage* Latest(bool& fresh) noexcept { return masks_.Acquire(fresh); }
-
-    /// Number of inferences the worker has finished (read by the render thread for the profile pass).
-    [[nodiscard]] std::uint64_t InferCalls() const noexcept { return inferCalls_.load(std::memory_order_acquire); }
-
-    /// True once the worker stopped on an error; Error() names it.
-    [[nodiscard]] bool Failed() const noexcept { return failed_.load(std::memory_order_acquire); }
-    [[nodiscard]] const std::string& Error() const noexcept { return error_; }
-
-private:
-    void Loop();
-    /// A mask message whose keep array is sized once, so the worker never allocates while publishing.
-    [[nodiscard]] static MaskMessage ProtoMessage(std::size_t cells);
-
-    std::unique_ptr<NetRunner> runner_;
-    std::vector<std::uint8_t> removable_;
-    float tau_ = 0.0f;
-    V3 rig_{};
-    float unitRadius_ = 1.0f;
-    std::uint64_t seq_ = 0;             ///< render thread only
-    TripleSlot<MaskRequest> requests_;
-    TripleSlot<MaskMessage> masks_;
-    std::atomic<bool> stop_{ false };
-    std::atomic<bool> failed_{ false };
-    std::atomic<std::uint64_t> inferCalls_{ 0 };
-    std::string error_;
-    std::thread thread_;
 };
 
 } // namespace nosp::x126

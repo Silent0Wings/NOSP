@@ -251,3 +251,31 @@ network, timed or not: labels, anchors, envelopes, tables, guards, training.
   output.
 - Winners are not changed for this (section 13). An idea that already has a
   full-run verdict keeps it; the rule applies to runs from 2026-11-18 on.
+
+Run-time inference (owner, 2026-11-18, owner_decisions item 124). A network
+runs on the GPU when:
+
+- its answer is used by work done on the GPU: the model then lives on the GPU
+  (a compute pass, weights in a GPU buffer) and the two interact there
+  directly; nothing is read back to the CPU in the timed path;
+- the inference is live (during the run): always;
+- the inference is expensive.
+
+A CPU path may remain only for a cheap network that is not live and whose
+answer is used on the CPU. It is declared in the idea's config as
+`"cpu_network_work": [{"where": ..., "why": ...}]` and in its README, and the
+owner confirms it. Both sides of a gate use the same device path, and every
+cost of the method is inside the gated time.
+
+No CPU training, ever (owner, 2026-11-18). Three guards enforce it:
+
+- `tests/lint/test_no_cpu_network_work.py` fails when an idea adds CPU network
+  work without a declared reason;
+- the run queue (`tools/runq/lanes.py`) refuses to start an idea with
+  undeclared CPU network work, baseline or not, and refuses to start at all
+  when `NOSP_ALLOW_CPU_TRAIN` is set;
+- a new idea's flow ends BLOCKED, never PASS or FAIL, when a network stage is
+  not on CUDA (`scripts/cpu_network_rule.py` in ideas 149 and later).
+
+An idea with no room to win is put to rest, not run (owner, 2026-11-18): the
+pre-check states the room in %; under about 2 % it is not queued.

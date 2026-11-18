@@ -3,17 +3,116 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOSP · idea 145 · table vs live occlusion culling</title>
+<title>NOSP · idea 145 · a table instead of live occlusion culling</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div id="app">
-  <div class="b3d-panel-wrap" id="panelHost"></div>
-  <div class="b3d-stage" id="stage">
+  <main class="side" id="side">
+    <div class="side-head">
+      <span class="tag">Idea 145 · cached answers</span>
+      <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
+    </div>
+    <h1>A table tells the GPU which parts of the mesh to draw from where the camera is, so hidden parts are skipped.</h1>
+    <p class="net-line" id="netLine"><strong>Network at run time: none.</strong> The network filled the table before the run.</p>
+
+    <div class="two-part" id="twoPart" aria-label="When the network works and what happens each frame">
+      <div class="part part-before">
+        <svg viewBox="0 0 120 44" aria-hidden="true">
+          <g class="ic-net">
+            <line x1="8" y1="10" x2="26" y2="22"/><line x1="8" y1="34" x2="26" y2="22"/>
+            <line x1="8" y1="10" x2="26" y2="8"/><line x1="8" y1="34" x2="26" y2="36"/>
+            <line x1="26" y1="8" x2="44" y2="22"/><line x1="26" y1="22" x2="44" y2="22"/><line x1="26" y1="36" x2="44" y2="22"/>
+            <circle cx="8" cy="10" r="3.5"/><circle cx="8" cy="34" r="3.5"/>
+            <circle cx="26" cy="8" r="3.5"/><circle cx="26" cy="22" r="3.5"/><circle cx="26" cy="36" r="3.5"/>
+            <circle cx="44" cy="22" r="3.5"/>
+          </g>
+          <path class="ic-arrow" d="M54 22h16m-5-5l5 5-5 5"/>
+          <g class="ic-table">
+            <rect x="80" y="5" width="34" height="34" rx="3"/>
+            <line x1="80" y1="13.5" x2="114" y2="13.5"/><line x1="80" y1="22" x2="114" y2="22"/><line x1="80" y1="30.5" x2="114" y2="30.5"/>
+          </g>
+        </svg>
+        <div class="part-title">Before the run: the network fills the table</div>
+        <div class="part-note">One row per camera region.</div>
+      </div>
+      <div class="part part-frame">
+        <svg viewBox="0 0 120 44" aria-hidden="true">
+          <g class="ic-cam">
+            <rect x="4" y="14" width="20" height="16" rx="3"/><path d="M24 19l9-5v16l-9-5z"/>
+          </g>
+          <path class="ic-arrow" d="M38 22h10m-4-4l4 4-4 4"/>
+          <g class="ic-table">
+            <rect x="53" y="5" width="30" height="34" rx="3"/>
+            <rect class="ic-row" x="53" y="19" width="30" height="8.5"/>
+            <line x1="53" y1="13.5" x2="83" y2="13.5"/><line x1="53" y1="30.5" x2="83" y2="30.5"/>
+          </g>
+          <path class="ic-arrow" d="M88 22h10m-4-4l4 4-4 4"/>
+          <path class="ic-draw" d="M102 32l8-20 8 20z"/>
+        </svg>
+        <div class="part-title">Each frame: look up one row, draw</div>
+        <div class="part-note">No network. <span id="partLive"></span></div>
+      </div>
+    </div>
+
+    <section class="tour" aria-live="polite">
+      <div class="tour-steps" id="tourDots"></div>
+      <h2 id="tourTitle"></h2>
+      <p id="tourText"></p>
+      <p class="tour-try" id="tourTry"></p>
+      <div class="tour-nav">
+        <button type="button" class="btn-big" id="backBtn" title="Previous step of the tour (or the Left arrow key).">← Back</button>
+        <button type="button" class="btn-big btn-primary" id="nextBtn" title="Next step of the tour (or the Right arrow key).">Next →</button>
+      </div>
+    </section>
+
+    <div class="headline" id="headline">
+      <div class="headline-num" id="headlineNum"></div>
+      <div class="headline-text">faster than live GPU occlusion culling, in every mesh size tested.</div>
+    </div>
+
+    <section class="kinds">
+      <h3>Three kinds of caching</h3>
+      <ul>
+        <li class="kind-here"><b>Table (145, this page)</b> Filled before the run. Never a network at run time.</li>
+        <li><b><a href="../nosp-125-live-cache-rebuilt/index.html" title="Open the page of idea 125, the live cache.">Live cache (125)</a></b> Filled while running. The network runs only on a miss, about 0.6 % of frames.</li>
+        <li><b>Onion</b> Stored answers with a safe zone.</li>
+      </ul>
+    </section>
+
+    <details class="details" id="details">
+      <summary title="Open or close the tables, per-tier numbers, limits and sources.">Details</summary>
+      <div id="detailsBody"></div>
+    </details>
+  </main>
+
+  <div class="stage" id="stage">
     <canvas id="renderCanvas" touch-action="none"></canvas>
-    <div id="labels"></div>
+
+    <div class="hud" id="hud">
+      <div class="hud-count"><span id="hudDrawn">-</span> <span class="hud-of" id="hudOf"></span></div>
+      <div class="hud-bar"><span id="hudFill"></span></div>
+      <div class="hud-note" id="hudNote"></div>
+      <div class="hud-row" id="hudRow"></div>
+      <div class="strip" id="strip" aria-label="The rows of the table; the lit one is in use. Click a row to move the camera to its region."></div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-slide">
+        <button type="button" class="btn-big" id="playBtn" title="Move the camera by itself along its path.">Play</button>
+        <label class="slide-label" for="camSlider">Move the camera</label>
+        <input type="range" id="camSlider" min="0" max="1000" value="350" title="Move the run's camera over the mesh. Parts change when it enters a new region.">
+      </div>
+      <div class="dock-row">
+        <div class="switch" role="group" aria-label="What is drawn">
+          <button type="button" id="armOurs" aria-pressed="true" title="Draw only the parts in the table row (ours).">Ours</button>
+          <button type="button" id="armWhole" aria-pressed="false" title="Draw every part of the mesh (no table).">Whole mesh</button>
+        </div>
+        <button type="button" class="btn-big" id="throughBtn" aria-pressed="false" title="Look from the run's camera, or step back outside to see what was left out.">See through the camera</button>
+      </div>
+      <div class="dock-hint" id="dockHint"></div>
+    </div>
   </div>
-  <div id="statusHost"></div>
 </div>
 <script type="module" src="js/main.js"></script>
 <script src="../common/nav.js" defer></script>

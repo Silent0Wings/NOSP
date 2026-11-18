@@ -2,8 +2,10 @@
 Idea 126 (free-view predictive cell masks): pure unit tests of the core (the gate, the poses and paths, the buckets and their
 ranges, the nearest bucket, the motion extrapolation and tolerance, the tau rule with its floor, the guard, the unearned rule,
 the frame cost, the estimate, the CSV readers and the header and frame checks), and text checks of the flow, the config, the
-rule-9 lint and the C++ tool's columns (only if the C++ source exists). No built tool, no network. TestTrainOnGpu fits a tiny
-network (64 poses, 12 cells): it needs torch, and its GPU tests need CUDA (skipped without); the other tests run anywhere.
+rule-9 lint and the C++ tool's columns (only if the C++ source exists). TestTrainOnGpu fits a tiny network (64 poses, 12
+cells): it needs torch, and its GPU tests need CUDA (skipped without). TestGpuShaderEqualsTorch runs the BUILT tool's netcheck
+(the compute-shader network on the GPU against torch, ONNX Runtime and a numpy pass); it is skipped when the tool is not
+built. The other tests run anywhere.
 Plan: .ignore/implementation/plan_free_view_predictive_masks.md.
 """
 from __future__ import annotations
@@ -14,6 +16,7 @@ import json
 import importlib.util
 import math
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -33,6 +36,7 @@ from rule9_patterns import check_files, decorative_check  # type: ignore # noqa:
 
 CFG = json.loads((IDEA / "configs" / "free_view.json").read_text(encoding="utf-8"))
 RUN_FLOW = IDEA / "scripts" / "run_flow.py"
+TOOL = IDEA.parents[1] / CFG["tool"]
 
 
 def _frame_row(frame: int, path: int, arm: str, source: str, cpu: float = 10.0, gpu: float = 5.0, hit: int = 0) -> dict:
@@ -307,6 +311,54 @@ class TestEstimate(unittest.TestCase):
     def test_timing_units(self):
         self.assertEqual(Q.timing_units(9, 9, 20, 8, 240), 9 * 9 * 20 * 8 * 240)
 
+    def test_rounds_count_the_warmup_and_the_profile_pass(self):
+        self.assertEqual(Q.timing_rounds(5, 20), 26)
+        self.assertEqual(Q.timing_rounds(0, 1), 2)
+        with self.assertRaises(ValueError):
+            Q.timing_rounds(0, 0)
+
+    def test_the_stopped_run_would_not_have_read_as_42_minutes(self):
+        # 2026-11-17: the estimate said 0.71 h; the first mesh alone took 847.6 s. A probe with the same seconds per unit
+        # as that mesh (847.6 s over 8 arms x 26 rounds x 1920 frames) must give that mesh about 14 minutes.
+        frames, rounds = 8 * 240, Q.timing_rounds(5, 20)
+        probe_frames, probe_rounds = 8 * 12, 2
+        per_frame_round = 840.0 / (frames * rounds)
+        header = {"load_seconds": "2.0", "label_seconds": str(5.6 * probe_frames / frames),
+                  "loop_seconds": str(per_frame_round * probe_frames * probe_rounds), "rounds_run": str(probe_rounds)}
+        est = Q.estimate_mesh_seconds(header, probe_frames, frames, rounds)
+        self.assertAlmostEqual(est["seconds"], 847.6, places=6)
+        self.assertAlmostEqual(est["loop_seconds"], 840.0, places=6)
+        self.assertGreater(9 * est["seconds"] / 3600.0, 2.0)
+
+    def test_estimate_scales_each_part_by_its_own_count(self):
+        header = {"load_seconds": "3", "label_seconds": "1", "loop_seconds": "4", "rounds_run": "2"}
+        est = Q.estimate_mesh_seconds(header, 10, 100, 26)
+        self.assertAlmostEqual(est["load_seconds"], 3.0)
+        self.assertAlmostEqual(est["label_seconds"], 10.0)
+        self.assertAlmostEqual(est["loop_seconds"], 4.0 * 10 * 13)
+        with self.assertRaises(ValueError):
+            Q.estimate_mesh_seconds({"load_seconds": "3"}, 10, 100, 26)
+
+    def test_probe_paths_keep_the_first_frames_of_every_path(self):
+        rows = np.array([[f, p, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0] for p in range(3) for f in range(5)])
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Q.write_paths(Path(tmp) / "paths.csv", rows)
+            dst = Path(tmp) / "probe.csv"
+            self.assertEqual(Q.write_probe_paths(src, dst, 2), 6)
+            with open(dst, newline="", encoding="utf-8") as f:
+                got = list(csv.DictReader(f))
+            self.assertEqual([(int(r["frame"]), int(r["path"])) for r in got], [(0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 2)])
+            with self.assertRaises(ValueError):
+                Q.write_probe_paths(src, dst, 0)
+
+    def test_flow_estimate_probes_every_mesh_and_prints_per_mesh(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        body = text.split("def estimate_stage()", 1)[1].split("def _time_args(", 1)[0]
+        self.assertIn("for m in ctx.out[\"order\"]", body)
+        self.assertIn("Q.estimate_mesh_seconds(", body)
+        self.assertIn("Q.timing_rounds(", body)
+        self.assertIn(":.1f} min \"", body)
+
 
 class TestFramesAndPhases(unittest.TestCase):
     ARMS = ["backface", "backface_b", "bucket_only", "predictive_seed1337", "constant", "oracle"]
@@ -360,7 +412,7 @@ class TestFramesAndPhases(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "run_phases.csv"
             cols = ",".join(Q.PHASE_COLUMNS)
-            vals = "m1,1337,predictive_seed1337,all,10,40,0,30,0,0,20,10,100,0,110,100,10,10,0,0"
+            vals = "m1,1337,predictive_seed1337,all,10,40,0,30,0,0,20,5,5,100,0,110,100,10,10,0,0"
             path.write_text("# tool=x\n" + cols + "\n" + vals + "\n", encoding="utf-8")
             _, rows = Q.read_phases(path)
             self.assertEqual(rows[0]["arm"], "predictive_seed1337")
@@ -374,16 +426,35 @@ class TestFramesAndPhases(unittest.TestCase):
         self.assertTrue(Q.phase_consistent(row, 104.0))
         self.assertFalse(Q.phase_consistent(row, 110.0))
 
+    def test_phase_check_is_per_frame_on_both_sides(self):
+        # The stopped run read "valid for 0/8 arms": the tool's phase columns are means per frame, and the flow compared
+        # them with the SUM of the gated CPU times over the frames. The back-face row of that run, per frame, is consistent.
+        self.assertIn("submit_ns", Q.PHASE_SUM_COLUMNS)
+        row = {c: 0.0 for c in Q.PHASE_SUM_COLUMNS}
+        row.update({"traverse_ns": 300581.6, "upload_ns": 41285.5, "sync_ns": 3221.5, "submit_ns": 1100.0})
+        gated_per_frame = 346967.3
+        self.assertTrue(Q.phase_consistent(row, gated_per_frame))
+        self.assertFalse(Q.phase_consistent(row, gated_per_frame * 1920))
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertIn('gated = {arm: float(np.mean([r["cpu_frame_ns"] for r in rows if r["arm"] == arm])) for arm in arms}', text)
+
 
 class TestHeaders(unittest.TestCase):
     GOOD = {"tool": "nosp_x126_free_view", "mode": "time", "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU",
             "power_start": "1", "power_end": "1", "order_seed": "20261126", "warmup": "5", "repeats": "20", "draws": "512",
-            "horizon": "4", "tol_pos": "0.05", "tol_deg": "3", "triangles": "1000", "cells": "64", "seconds": "12.5"}
+            "horizon": "4", "tol_pos": "0.05", "tol_deg": "3", "triangles": "1000", "cells": "64", "seconds": "12.5",
+            "compute_reps": "16", "inference": "gpu_compute", "rounds_run": "26", "load_seconds": "1.0",
+            "label_seconds": "2.0", "loop_seconds": "9.0"}
 
     def _problems(self, **changes):
         h = {**self.GOOD, **changes}
         return Q.header_problems(h, order_seed=20261126, warmup=5, repeats=20, draws=512, horizon=4, tol_pos=0.05,
-                                 tol_deg=3.0)
+                                 tol_deg=3.0, compute_reps=16)
+
+    def test_the_network_must_have_run_on_the_gpu(self):
+        self.assertTrue(any("inference" in p for p in self._problems(inference="onnx_cpu")))
+        self.assertTrue(any("compute_reps" in p for p in self._problems(compute_reps="8")))
+        self.assertTrue(any("rounds_run" in p for p in self._problems(rounds_run="20")))
 
     def test_good_header(self):
         self.assertEqual(self._problems(), [])
@@ -393,7 +464,8 @@ class TestHeaders(unittest.TestCase):
         self.assertTrue(any("AC power" in p for p in self._problems(power_start="0")))
 
     def test_missing_keys_stop_the_check(self):
-        out = Q.header_problems({"tool": "x"}, order_seed=1, warmup=1, repeats=1, draws=1, horizon=1, tol_pos=1, tol_deg=1)
+        out = Q.header_problems({"tool": "x"}, order_seed=1, warmup=1, repeats=1, draws=1, horizon=1, tol_pos=1, tol_deg=1,
+                                compute_reps=1)
         self.assertEqual(len(out), 1)
         self.assertIn("lacks", out[0])
 
@@ -499,6 +571,11 @@ class TestTrainOnGpu(unittest.TestCase):
         self.assertEqual(Path(rec["onnx"]), Path(folder) / "mask_net_seed1337.onnx")
         self.assertGreater(Path(rec["onnx"]).stat().st_size, 0)
         self.assertEqual(Path(rec["keep_cal"]).stat().st_size, 16 * 12 * 4)
+        # the weights file of the GPU network: the same numbers as the trained model (its numpy pass gives keep_cal back)
+        self.assertEqual(Path(rec["weights"]), Path(folder) / "mask_net_seed1337.bin")
+        layers = Q.read_net_weights(rec["weights"])
+        self.assertEqual([w.shape for w, _ in layers], [(16, 9), (16, 16), (12, 16)])
+        self.assertLessEqual(float(np.abs(Q.net_forward(layers, _tiny_data()[2]) - keep).max()), 1e-5)
         self.assertEqual(keep.shape, (16, 12))
         self.assertTrue(np.isfinite(keep).all() and (keep >= 0.0).all() and (keep <= 1.0).all())
         self.assertEqual((rec["fit_rows"], rec["held_rows"]), (58, 6))
@@ -552,6 +629,245 @@ class TestTrainOnGpu(unittest.TestCase):
                 self._fit(tmp, device="cpu")
 
 
+class TestNetWeightsFile(unittest.TestCase):
+    def _layers(self, cells=7, hidden=5, seed=3):
+        rng = np.random.default_rng(seed)  # test data only
+        return [(rng.normal(size=(hidden, 9)).astype(np.float32), rng.normal(size=hidden).astype(np.float32)),
+                (rng.normal(size=(hidden, hidden)).astype(np.float32), rng.normal(size=hidden).astype(np.float32)),
+                (rng.normal(size=(cells, hidden)).astype(np.float32), rng.normal(size=cells).astype(np.float32))]
+
+    def test_round_trip_and_layout(self):
+        layers = self._layers()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Q.write_net_weights(Path(tmp) / "net.bin", layers)
+            data = path.read_bytes()
+            self.assertEqual(data[:8], b"X126NET1")
+            self.assertEqual(np.frombuffer(data, "<u4", 4, 8).tolist(), [9, 5, 5, 7])
+            self.assertEqual(len(data), 24 + 4 * (5 * 9 + 5 + 5 * 5 + 5 + 7 * 5 + 7))
+            back = Q.read_net_weights(path)
+            for (w, b), (w2, b2) in zip(layers, back):
+                self.assertTrue(np.array_equal(w, w2) and np.array_equal(b, b2))
+            path.write_bytes(data[:-4])
+            with self.assertRaises(ValueError):
+                Q.read_net_weights(path)
+            path.write_bytes(b"NOTANET1" + data[8:])
+            with self.assertRaises(ValueError):
+                Q.read_net_weights(path)
+
+    def test_wrong_shapes_are_refused(self):
+        layers = self._layers()
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                Q.write_net_weights(Path(tmp) / "a.bin", layers[:2])
+            bad = [layers[0], (layers[1][0][:, :4], layers[1][1]), layers[2]]
+            with self.assertRaises(ValueError):
+                Q.write_net_weights(Path(tmp) / "b.bin", bad)
+
+    def test_forward_is_relu_relu_sigmoid(self):
+        w1 = np.zeros((2, 9), np.float32)
+        w1[0, 0], w1[1, 0] = 1.0, -1.0
+        layers = [(w1, np.zeros(2, np.float32)), (np.eye(2, dtype=np.float32), np.zeros(2, np.float32)),
+                  (np.array([[1.0, 0.0], [0.0, 1.0], [0.0, 0.0]], np.float32), np.array([0.0, 0.0, -2.0], np.float32))]
+        x = np.zeros((1, 9), np.float32)
+        x[0, 0] = 3.0
+        out = Q.net_forward(layers, x)[0]
+        self.assertAlmostEqual(float(out[0]), 1.0 / (1.0 + math.exp(-3.0)), places=6)
+        self.assertAlmostEqual(float(out[1]), 0.5, places=6)
+        self.assertAlmostEqual(float(out[2]), 1.0 / (1.0 + math.exp(2.0)), places=6)
+
+    def test_netcheck_report_reader(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "x_netcheck.txt"
+            path.write_text("tool=t\nposes=2\ncells=3\ntau=0.5\ntolerance=0.0001\nmax_abs_diff_cpu_ref=1e-07\n"
+                            "mask_cells_differ_cpu_ref=0\nonnx=1\nmax_abs_diff_onnx=2e-07\nmask_cells_differ_onnx=1\n"
+                            "mask_cells_total=6\ngpu_infer_ns=9000\ncpu_submit_ns=30\n", encoding="utf-8")
+            rep_ = Q.read_netcheck(path)
+            self.assertEqual((rep_["poses"], rep_["cells"], rep_["mask_cells_differ_onnx"], rep_["gpu_infer_ns"]), (2, 3, 1, 9000))
+            self.assertAlmostEqual(rep_["max_abs_diff_onnx"], 2e-07)
+            path.write_text("poses=2\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                Q.read_netcheck(path)
+
+
+GPU_TOLERANCE = Q.NETCHECK_TOLERANCE  # 1e-4: the largest probability difference allowed, GPU shader against torch / ONNX
+
+
+@unittest.skipIf(importlib.util.find_spec("torch") is None, "torch is not installed")
+@unittest.skipUnless(TOOL.is_file(), "the tool is not built (cpp/build_tool.bat)")
+class TestGpuShaderEqualsTorch(unittest.TestCase):
+    """The run-time path: the tool's compute-shader network, on the GPU, against the trained torch model, its ONNX file
+    (ONNX Runtime inside the tool) and the numpy pass over the weights file, on sample poses."""
+    CELLS = 700     # more than one work group of the shader
+    POSES = 24
+    RIG = (0.5, 0.25, -0.5)
+    UNIT = 2.0
+
+    def test_gpu_outputs_and_masks_equal_torch_and_onnx(self):
+        rng = np.random.default_rng(11)  # test data only
+        pos = rng.normal(size=(self.POSES, 3)) * 3.0
+        d = rng.normal(size=(self.POSES, 3))
+        d /= np.linalg.norm(d, axis=1, keepdims=True)
+        poses = np.concatenate([pos, d], axis=1)
+        feats = Q.pose_features(poses, self.RIG, self.UNIT)
+        x = rng.normal(size=(64, 9)).astype(np.float32)
+        planes = rng.normal(size=(9, self.CELLS)).astype(np.float32)
+        y = (x @ planes > 0.3).astype(np.uint8)
+        env = {k: v for k, v in os.environ.items() if k not in ("NOSP_ALLOW_CPU_TRAIN", "NOSP_TRAIN_DEVICE")}
+        env["NOSP_ALLOW_CPU_TRAIN"] = "1"
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.dict(os.environ, env, clear=True):
+                rec = Q.train_mask_net(x, y, feats, seed=7, cfg=dict(TINY_TRAIN, device="cpu", epochs=8), out_dir=tmp)
+            torch_keep = Q.read_f32_matrix(rec["keep_cal"], self.POSES, self.CELLS)
+            tau = float(np.median(torch_keep))  # half the cells on each side: many probabilities sit near the threshold
+            poses_csv = Q.write_poses(Path(tmp) / "poses.csv", poses)
+            prefix = Path(tmp) / "check"
+            proc = subprocess.run([str(TOOL), "--mode", "netcheck", "--weights", rec["weights"], "--onnx", rec["onnx"],
+                                   "--poses", str(poses_csv), "--tau", repr(tau),
+                                   "--target", ",".join(f"{v:.17g}" for v in self.RIG), "--unit-radius", f"{self.UNIT:.17g}",
+                                   "--max-diff", repr(GPU_TOLERANCE), "--out", str(prefix)],
+                                  capture_output=True, text=True, timeout=120)
+            self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
+            report = Q.read_netcheck(f"{prefix}_netcheck.txt")
+            gpu = Q.read_f32_matrix(f"{prefix}_gpu_probs.bin", self.POSES, self.CELLS)
+            numpy_keep = Q.net_forward(Q.read_net_weights(rec["weights"]), feats)
+        self.assertEqual((report["poses"], report["cells"], report["onnx"]), (self.POSES, self.CELLS, 1))
+        # probabilities: GPU shader against torch, against ONNX Runtime, against the numpy pass
+        self.assertLessEqual(float(np.abs(gpu - torch_keep).max()), GPU_TOLERANCE)
+        self.assertLessEqual(report["max_abs_diff_onnx"], GPU_TOLERANCE)
+        self.assertLessEqual(float(np.abs(gpu - numpy_keep).max()), GPU_TOLERANCE)
+        # the network decides something here (else equal masks would prove nothing)
+        gpu_mask = gpu >= np.float32(tau)
+        self.assertTrue(0.02 < float(gpu_mask.mean()) < 0.98)
+        # thresholded masks: identical, except a cell whose probability is within the tolerance of tau
+        differ = gpu_mask != (torch_keep >= np.float32(tau))
+        self.assertTrue((np.abs(torch_keep[differ] - tau) <= GPU_TOLERANCE).all())
+        self.assertLessEqual(int(differ.sum()), max(1, self.POSES * self.CELLS // 1000))
+        self.assertLessEqual(report["mask_cells_differ_onnx"], max(1, self.POSES * self.CELLS // 1000))
+        self.assertEqual(report["mask_cells_total"], self.POSES * self.CELLS)
+        self.assertGreater(report["gpu_infer_ns"], 0)
+        print(f"\n  GPU shader against torch: largest difference {float(np.abs(gpu - torch_keep).max()):.3g}, against ONNX "
+              f"{report['max_abs_diff_onnx']:.3g}; mask cells that differ: {int(differ.sum())} (torch), "
+              f"{report['mask_cells_differ_onnx']} (ONNX) of {self.POSES * self.CELLS}; GPU inference "
+              f"{report['gpu_infer_ns']} ns per frame")
+
+    def test_tool_self_check_passes(self):
+        proc = subprocess.run([str(TOOL), "--self-check"], capture_output=True, text=True, timeout=120)
+        self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
+        self.assertIn("gpu: ", proc.stderr.replace("self-check gpu:", "gpu: "))
+
+
+QUICK = IDEA.parent / "_output" / IDEA.name / "quick"
+
+
+def _quick_inputs():
+    """The finished quick run's inputs of the tool's time mode (read only), or None when there is no such run."""
+    state = QUICK / "state.json"
+    if not state.is_file():
+        return None
+    try:
+        out = {k: v.get("outputs", {}) for k, v in json.loads(state.read_text(encoding="utf-8"))["stages"].items()}
+        m = out["source"]["order"][0]
+        rec = {"m": m, "info": out["source"]["meshes"][m], "prep": out["source"]["prep"][m], "tree": out["tree"]["trees"][m],
+               "poses": out["poses"]["poses"][m], "labels": out["labels"]["labels"][m], "buckets": out["buckets"]["buckets"][m]}
+        files = [QUICK / rec["tree"]["tree"], QUICK / rec["tree"]["tri_order"], QUICK / rec["poses"]["paths"],
+                 QUICK / rec["poses"]["train"], QUICK / rec["labels"]["train"], QUICK / rec["buckets"]["bucket_ranges"],
+                 IDEA.parents[1] / rec["prep"]["groups"], Path(rec["info"]["mesh_args"][1])]
+        return rec if all(f.is_file() for f in files) else None
+    except (KeyError, IndexError, ValueError, OSError):
+        return None
+
+
+@unittest.skipIf(importlib.util.find_spec("torch") is None, "torch is not installed")
+@unittest.skipUnless(TOOL.is_file(), "the tool is not built (cpp/build_tool.bat)")
+@unittest.skipUnless(_quick_inputs() is not None, "no finished quick run to take the tool's inputs from")
+class TestTimeModeWiring(unittest.TestCase):
+    """The tool's time mode on the quick run's tiny mesh (read only), with a network fitted here: 256 draws per query, one kept
+    round. A wiring check of the GPU path in the real frame loop, never a measurement."""
+
+    def _run(self, tmp, tau, tol_pos, tol_deg):
+        q = _quick_inputs()
+        cells = int(q["tree"]["groups"])
+        train = Q.read_poses(QUICK / q["poses"]["train"])
+        feats = Q.pose_features(train, q["info"]["rig_centre"], q["prep"]["unit_radius"])
+        labels = Q.read_bits(QUICK / q["labels"]["train"], train.shape[0], cells).astype(np.uint8)
+        env = {k: v for k, v in os.environ.items() if k not in ("NOSP_ALLOW_CPU_TRAIN", "NOSP_TRAIN_DEVICE")}
+        env["NOSP_ALLOW_CPU_TRAIN"] = "1"
+        with mock.patch.dict(os.environ, env, clear=True):
+            rec = Q.train_mask_net(feats, labels, feats[:8], seed=1337, cfg=dict(TINY_TRAIN, device="cpu", epochs=5),
+                                   out_dir=tmp)
+        arms = Q.arm_names([1337])
+        prefix = Path(tmp) / "run"
+        cmd = [str(TOOL), *q["info"]["mesh_args"], "--mode", "time", "--groups", str(IDEA.parents[1] / q["prep"]["groups"]),
+               "--tree", str(QUICK / q["tree"]["tree"]), "--tri-order", str(QUICK / q["tree"]["tri_order"]),
+               "--buckets", str(QUICK / q["buckets"]["buckets"]), "--bucket-ranges", str(QUICK / q["buckets"]["bucket_ranges"]),
+               "--bucket-centres", str(QUICK / q["buckets"]["bucket_centres"]), "--constant", str(QUICK / q["buckets"]["constant"]),
+               "--paths", str(QUICK / q["poses"]["paths"]), "--net", f"seed1337={rec['weights']}:{tau!r}",
+               "--arms", ",".join(arms), "--draws", "256", "--compute-reps", "2", "--warmup", "0", "--repeats", "1",
+               "--order-seed", "20261126", "--horizon", "4", "--tol-pos", repr(tol_pos), "--tol-deg", repr(tol_deg),
+               "--target", ",".join(f"{v:.17g}" for v in q["info"]["rig_centre"]),
+               "--unit-radius", f"{q['prep']['unit_radius']:.17g}", "--width", "256", "--height", "256",
+               "--fovy", f"{q['info']['fovy']:.17g}", "--allow-battery", "--out", str(prefix)]
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=150)
+        self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
+        header, rows = Q.read_frames(f"{prefix}_frames.csv")
+        _, phases = Q.read_phases(f"{prefix}_phases.csv")
+        return header, rows, phases, arms, cells
+
+    def test_every_frame_past_the_horizon_draws_the_gpu_mask_when_the_tolerance_is_wide(self):
+        # tau 0 keeps every cell in the mask, so a hit frame draws all cells but the cone-culled ones: no visible cell may
+        # be missing (a hole would mean a wrong mask slot, a wrong cell order or a wrong draw list).
+        with tempfile.TemporaryDirectory() as tmp:
+            header, rows, phases, arms, cells = self._run(tmp, 0.0, 1000.0, 180.0)
+        self.assertEqual(Q.header_problems(header, order_seed=20261126, warmup=0, repeats=1, draws=256, horizon=4,
+                                           tol_pos=1000.0, tol_deg=180.0, compute_reps=2, allow_battery=True), [])
+        self.assertEqual(header["inference"], "gpu_compute")
+        paths = len({r["path"] for r in rows})
+        frames = max(r["frame"] for r in rows) + 1
+        self.assertEqual(Q.frame_problems(rows, paths, frames, arms), [])
+        pred = [r for r in rows if r["arm"] == Q.pred_arm(1337)]
+        bucket = {(r["path"], r["frame"]): r for r in rows if r["arm"] == Q.BUCKET_ARM}
+        for r in pred:
+            if r["frame"] < 4:  # nothing was predicted for the first `horizon` frames of a path
+                self.assertEqual((r["pred_hit"], r["source"]), (0, "bucket"))
+                self.assertEqual(r["cells_drawn"], bucket[(r["path"], r["frame"])]["cells_drawn"])
+            else:
+                self.assertEqual((r["pred_hit"], r["source"], r["pred_age"]), (1, "exact", 4))
+                self.assertEqual(r["holes_cells"], 0)
+                self.assertLessEqual(r["cells_drawn"], cells)
+                self.assertGreaterEqual(r["ranges"], 1 if r["cells_drawn"] else 0)
+                self.assertLessEqual(r["ranges"], r["cells_drawn"])
+                self.assertEqual(r["triangles_drawn"] > 0, r["cells_drawn"] > 0)
+        self.assertTrue(any(r["cells_drawn"] > 0 for r in pred if r["frame"] >= 4))
+        # the phase profile: per-frame means, the compute time only on the predictive arm, the hit rows present
+        by = {(r["arm"], r["event"]): r for r in phases}
+        self.assertGreater(by[(Q.pred_arm(1337), "all")]["gpu_compute_ns"], 0.0)
+        self.assertEqual(by[(Q.BUCKET_ARM, "all")]["gpu_compute_ns"], 0.0)
+        self.assertEqual(by[(Q.pred_arm(1337), "all")]["n_infer_calls"], 1.0)
+        self.assertEqual(by[(Q.pred_arm(1337), "hit")]["n_events"] + by[(Q.pred_arm(1337), "fallback")]["n_events"],
+                         by[(Q.pred_arm(1337), "all")]["n_events"])
+        for arm in arms:
+            row = by[(arm, "all")]
+            phase_sum = sum(row[c] for c in Q.PHASE_SUM_COLUMNS)
+            # the clock ticks in 100 ns steps, so a mean of a few tens of ns carries that much slack
+            self.assertLessEqual(phase_sum, row["cpu_total_ns"] * 1.001 + 200.0)
+            self.assertGreaterEqual(phase_sum, 0.5 * row["cpu_total_ns"] - 200.0)
+
+    def test_a_zero_tolerance_falls_back_to_the_bucket_every_frame(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            header, rows, phases, arms, cells = self._run(tmp, 0.5, 0.0, 0.0)
+        pred = [r for r in rows if r["arm"] == Q.pred_arm(1337)]
+        bucket = {(r["path"], r["frame"]): r for r in rows if r["arm"] == Q.BUCKET_ARM}
+        self.assertTrue(pred)
+        for r in pred:
+            self.assertEqual((r["pred_hit"], r["source"]), (0, "bucket"))
+            b = bucket[(r["path"], r["frame"])]
+            self.assertEqual((r["cells_drawn"], r["triangles_drawn"], r["ranges"], r["holes_cells"]),
+                             (b["cells_drawn"], b["triangles_drawn"], b["ranges"], b["holes_cells"]))
+        # the inference still runs every frame, so its GPU time is in the fallback frames too
+        by = {(r["arm"], r["event"]): r for r in phases}
+        self.assertGreater(by[(Q.pred_arm(1337), "fallback")]["gpu_compute_ns"], 0.0)
+
+
 class TestRule9AndText(unittest.TestCase):
     def test_flow_scripts_pass_the_rule9_lint(self):
         paths = [IDEA / "scripts" / "free_view_core.py", RUN_FLOW]
@@ -595,6 +911,9 @@ class TestRule9AndText(unittest.TestCase):
         self.assertIn("playground/126_free_view_predictive_masks/scripts/free_view_core.py", CFG["pins"])
         self.assertEqual(CFG["aa_half_width_max"], 0.01)
         self.assertEqual(CFG["aa_ratio_max"], 0.0025)
+        self.assertEqual(CFG["compute_reps"], 16)
+        self.assertEqual(CFG["netcheck_tolerance"], Q.NETCHECK_TOLERANCE)
+        self.assertGreater(CFG["estimate_probe_frames"], CFG["horizon"])  # the probe must reach frames that can hit
         self.assertIn("owner_decisions item 40", CFG["_comment"])
         self.assertIn("A/A half-width 1 %", CFG["_comment"])
 
@@ -619,8 +938,50 @@ class TestRule9AndText(unittest.TestCase):
         text = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in sources)
         for name in (*Q.FRAME_COLUMNS, *Q.PHASE_COLUMNS, *Q.HEADER_KEYS):
             self.assertIn(name, text, f"the tool's source does not write {name!r}")
-        for flag in ("--mode", "--net", "--arms", "--tri-order", "--bucket-ranges", "--bucket-centres", "--constant", "--paths"):
+        for flag in ("--mode", "--net", "--arms", "--tri-order", "--bucket-ranges", "--bucket-centres", "--constant", "--paths",
+                     "--compute-reps", "--weights", "--onnx", "--max-diff"):
             self.assertIn(flag, text, f"the tool's source does not read {flag}")
+
+    def test_the_timed_path_has_no_onnx_runtime_and_no_read_back(self):
+        # The network of the predictive arm runs on the GPU: the frame step and the GPU block of the tool call the compute
+        # network only; ONNX Runtime and the buffer read-backs appear in the netcheck, the self-check and the untimed row.
+        text = (IDEA / "cpp" / "src" / "nosp_x126_free_view.cpp").read_text(encoding="utf-8")
+        step = text.split("void StepFrame(", 1)[1].split("/// The draw used by the GPU block", 1)[0]
+        block = text.split("void RunArm(", 1)[1].split("PostFrame(c, arm, flat, o);", 1)[0]
+        for part in (step, block):
+            for banned in ("NetRunner", "Ort::", "ReadProbs", "ReadMask", "ReadFlags", "ReadRunCount", "glGetBufferSubData",
+                           "ReadColor"):
+                self.assertNotIn(banned, part)
+        self.assertIn("arm.net->Infer(", step)
+        self.assertIn("arm.net->Draw()", step)
+        gpu = (IDEA / "cpp" / "src" / "x126_gpu.cpp").read_text(encoding="utf-8")
+        for name in ("Infer", "BuildDrawList", "Draw"):
+            body = gpu.split(f"void GpuMaskNet::{name}(", 1)[1].split("\n}\n", 1)[0]
+            self.assertNotIn("glGetBufferSubData", body)
+        self.assertIn("glDispatchCompute", gpu)
+        self.assertIn("glMultiDrawElementsIndirect", gpu)
+
+
+class CpuNetworkRuleTest(unittest.TestCase):
+    """Owner rule 2026-11-18: the flow's guard refuses CPU network work. Called directly with device records; no stage runs."""
+
+    def test_flow_refuses_cpu_network_work(self):
+        import cpu_network_rule as CR  # the flow imports the same module
+        from pipeline import Incomplete  # type: ignore
+        with self.assertRaisesRegex(Incomplete, "not allowed"):
+            CR.cpu_network_guard({"device": "cpu", "cpu_fallback": True}, "train")
+        with self.assertRaises(Incomplete):
+            CR.cpu_network_guard({"device": "cuda", "cpu_fallback": True}, "train")
+        self.assertEqual(CR.cpu_network_guard({"device": "cuda", "cpu_fallback": False}, "train")["device"], "cuda")
+
+    def test_flow_start_refuses_the_cpu_switch(self):
+        import cpu_network_rule as CR
+        with self.assertRaises(SystemExit):
+            CR.refuse_cpu_training_env({"NOSP_ALLOW_CPU_TRAIN": "1"})
+        CR.refuse_cpu_training_env({"NOSP_ALLOW_CPU_TRAIN": "0"})
+        CR.refuse_cpu_training_env({"NOSP_ALLOW_CPU_TRAIN": ""})
+        CR.refuse_cpu_training_env({})
+
 
 
 if __name__ == "__main__":

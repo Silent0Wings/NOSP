@@ -4,9 +4,10 @@
 // GLFW statically), as idea 121 does. Owners need a live window: destroy them before CloseWindow. Plan: .ignore/implementation/
 // plan_free_view_predictive_masks.md, sections 3 and 4.
 //
-// Persistent mapping (glBufferStorage with GL_MAP_PERSISTENT_BIT) needs GL 4.4. raylib builds a GL 3.3 core context, so on
-// this build the ring falls back to glBufferSubData on two buffers with fences (MeshBuffers::Persistent() says which one ran).
-// [ambigious] [need revision]: the tool reports the choice in its header; a 4.4 context would need a raylib build change.
+// This tool builds raylib at OpenGL 4.3 (cpp/CMakeLists.txt): the mask network runs in compute shaders (x126_gpu.hpp).
+// Persistent mapping (glBufferStorage with GL_MAP_PERSISTENT_BIT) needs GL 4.4: the back-face ring uses it when the driver
+// gives a 4.4 or newer context, else glBufferSubData on two buffers with fences (MeshBuffers::Persistent() says which one
+// ran; the tool reports it in its header).
 
 #include "x126_core.hpp"
 
@@ -79,6 +80,19 @@ struct GlApi {
     GLenum(NOSP_X126_GLAPI* glClientWaitSync)(GLsync, GLbitfield, GLuint64) = nullptr;
     void(NOSP_X126_GLAPI* glDeleteSync)(GLsync) = nullptr;
     void(NOSP_X126_GLAPI* glMultiDrawElements)(GLenum, const GLsizei*, GLenum, const void* const*, GLsizei) = nullptr;
+    // GL 4.3 (compute, storage buffers, indirect draws): optional here, required by GpuMaskNet::Create.
+    void(NOSP_X126_GLAPI* glUniform1ui)(GLint, GLuint) = nullptr;
+    void(NOSP_X126_GLAPI* glUniform1f)(GLint, GLfloat) = nullptr;
+    void(NOSP_X126_GLAPI* glUniform3f)(GLint, GLfloat, GLfloat, GLfloat) = nullptr;
+    void(NOSP_X126_GLAPI* glUniform1fv)(GLint, GLsizei, const GLfloat*) = nullptr;
+    void(NOSP_X126_GLAPI* glDispatchCompute)(GLuint, GLuint, GLuint) = nullptr;
+    void(NOSP_X126_GLAPI* glMemoryBarrier)(GLbitfield) = nullptr;
+    void(NOSP_X126_GLAPI* glBindBufferBase)(GLenum, GLuint, GLuint) = nullptr;
+    void(NOSP_X126_GLAPI* glGetBufferSubData)(GLenum, GLintptr, GLsizeiptr, void*) = nullptr;
+    void(NOSP_X126_GLAPI* glClearBufferSubData)(GLenum, GLenum, GLintptr, GLsizeiptr, GLenum, GLenum, const void*) = nullptr;
+    void(NOSP_X126_GLAPI* glMultiDrawElementsIndirect)(GLenum, GLenum, const void*, GLsizei, GLsizei) = nullptr;
+    /// GL 4.6 or ARB_indirect_parameters; null when the driver lacks it (the draw then uses zero-count commands).
+    void(NOSP_X126_GLAPI* glMultiDrawElementsIndirectCount)(GLenum, GLenum, const void*, GLintptr, GLsizei, GLsizei) = nullptr;
 };
 
 /// Loads every entry point above. False with \p error naming the missing required ones (the optional GL 4.4 ones may be
@@ -113,6 +127,8 @@ public:
     /// timed (no culling, grey). The matrix is set with SetViewProj.
     void BeginPass(bool label) const noexcept;
     void SetViewProj(const float* m) const noexcept;
+    /// Makes the draw program current again (a compute pass selects its own program).
+    void UseProgram() const noexcept;
     void Clear() const noexcept;
     void EndPass() const noexcept;
 

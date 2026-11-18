@@ -201,6 +201,20 @@ bool LoadGlApi(GlApi& api, std::string& error) {
     Bind(api.glBufferStorage, "glBufferStorage");
     Bind(api.glMapBufferRange, "glMapBufferRange");
     Bind(api.glUnmapBuffer, "glUnmapBuffer");
+    // Optional here (GL 4.3 compute path): GpuMaskNet::Create refuses to run without them.
+    Bind(api.glUniform1ui, "glUniform1ui");
+    Bind(api.glUniform1f, "glUniform1f");
+    Bind(api.glUniform3f, "glUniform3f");
+    Bind(api.glUniform1fv, "glUniform1fv");
+    Bind(api.glDispatchCompute, "glDispatchCompute");
+    Bind(api.glMemoryBarrier, "glMemoryBarrier");
+    Bind(api.glBindBufferBase, "glBindBufferBase");
+    Bind(api.glGetBufferSubData, "glGetBufferSubData");
+    Bind(api.glClearBufferSubData, "glClearBufferSubData");
+    Bind(api.glMultiDrawElementsIndirect, "glMultiDrawElementsIndirect");
+    if (!Bind(api.glMultiDrawElementsIndirectCount, "glMultiDrawElementsIndirectCount")) {
+        Bind(api.glMultiDrawElementsIndirectCount, "glMultiDrawElementsIndirectCountARB");
+    }
     if (!missing.empty()) {
         error = "GL entry points unavailable:" + missing;
         return false;
@@ -307,6 +321,8 @@ void ViewRenderer::BeginPass(bool label) const noexcept {
 }
 
 void ViewRenderer::SetViewProj(const float* m) const noexcept { gl_->glUniformMatrix4fv(mvpLoc_, 1, kGlFalse, m); }
+
+void ViewRenderer::UseProgram() const noexcept { gl_->glUseProgram(program_); }
 
 void ViewRenderer::Clear() const noexcept {
     glClearColor(0.0f, 0.0f, 0.0f, 0.0f);

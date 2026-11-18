@@ -1,8 +1,8 @@
 """
 Idea 126 - free-view predictive cell masks with a bucket fallback: a camera that moves freely (position and rotation) over one
 mesh split into cells; a small network reads the pose and predicts a keep mask per cell; a bucket fallback (K view buckets, a
-precomputed range list each, resident on the GPU) answers at once; the network's mask for the motion-predicted pose is uploaded
-ahead of time. Per size tier of idea 95, on idea 96's 9 merged meshes, the predictive arm's pooled per-frame cost against
+precomputed range list each) answers at once; the network runs ON THE GPU (a compute shader, the weights in a GPU buffer)
+for the motion-predicted pose, its mask stays on the GPU and the draw reads GPU-built indirect commands. Per size tier of idea 95, on idea 96's 9 merged meshes, the predictive arm's pooled per-frame cost against
 back-face culling at the camera (max of CPU and GPU per frame).
 Plan: .ignore/implementation/plan_free_view_predictive_masks.md (sections 2 to 4). The gate is declared 2026-11-15 (owner_decisions
 item 40; the A/A half-width limit is 1 %).
@@ -20,10 +20,14 @@ names; nothing of theirs is rebound or edited. This idea trains its OWN networks
     labels      per mesh: the tool's labels mode for the training and calibration poses (visible cells per pose)
     buckets     per mesh: K = 64 view buckets (train_buckets), each bucket's mask (bucket_masks), the range lists in tree order,
                 the bucket centres for the nearest lookup, and the constant mask
-    train       per mesh and seed: the MLP (train_mask_net), its ONNX file, tau on the calibration poses (choose_tau, floor 1e-4)
-    guard       network-must-decide on the calibration poses, every mesh and seed collected first, then BLOCKED if any fails
-    estimate    full mode only: the quick run's measured timing seconds scaled to this run; over 6 h is INCOMPLETE
-    timing      per mesh: the tool's time mode (interleaved arms, 512 draws per timer query, the phase profile pass)
+    train       per mesh and seed: the MLP (train_mask_net, on the GPU), its ONNX file and its weights file for the tool's GPU
+                network, tau on the calibration poses (choose_tau, floor 1e-4)
+    guard       network-must-decide on the calibration poses, every mesh and seed collected first, then BLOCKED if any fails;
+                then the tool's netcheck: the GPU shader's probabilities against ONNX Runtime and torch on the same poses
+    estimate    full mode only: a short probe of the tool on every mesh (same arms and networks, a few frames per path), scaled
+                by meshes x arms x paths x frames x rounds and printed per mesh; over 6 h is INCOMPLETE
+    timing      per mesh: the tool's time mode (interleaved arms, 512 draws per timer query, the network's compute passes in
+                their own query, the phase profile pass)
     score       per tier: the pooled A/A control, the worst-seed predictive gate with its joint CI, and the reported arms
     summary     the gate (GateSpec, one row per tier), the unearned marks, the failure breakdown, gate_summary.md
 
@@ -52,6 +56,7 @@ for _p in (_playground / "_shared", _scripts):
 import free_view_core as Q  # noqa: E402  (this idea's gate, poses, paths, masks, tau, guard, phases, checks)
 import flow_common as fc  # type: ignore # noqa: E402
 from pipeline import Context, Incomplete, Params, Pipeline, Stage  # type: ignore # noqa: E402
+from cpu_network_rule import cpu_network_guard, network_device, refuse_cpu_training_env  # noqa: E402
 
 CFG: Dict[str, Any] = json.loads((IDEA / "configs" / "free_view.json").read_text(encoding="utf-8"))
 
@@ -318,10 +323,12 @@ def buckets_stage() -> Stage:
 
 
 def train_stage() -> Stage:
-    """Per mesh and seed: the MLP on the training poses, its ONNX file, and tau on the calibration poses (the largest tau with
-    a hole share within the budget, never below the floor). Trained on the GPU (free_view_core.train_mask_net); the device,
+    """Per mesh and seed: the MLP on the training poses, its ONNX file, its weights file (what the tool uploads to the GPU for
+    the draw-time network), and tau on the calibration poses (the largest tau with a hole share within the budget, never below
+    the floor). Trained on the GPU (free_view_core.train_mask_net); the device,
     the GPU name, the torch build, the precision and the training seconds of each network are recorded. No gate time here."""
     def fn(ctx: Context):
+        network_device("train")  # CUDA only (owner rule 2026-11-18)
         out: Dict[str, Any] = {}
         device: Dict[str, Any] = {}
         for m in ctx.out["order"]:
@@ -343,7 +350,8 @@ def train_stage() -> Stage:
                 tau_path = folder / "tau.json"
                 tau_path.write_text(json.dumps({**tau, "budget": CFG["hole_budget"], "floor": CFG["tau_floor"],
                                                 "calibration_poses": int(cal.shape[0])}, indent=1), encoding="utf-8")
-                out[m][str(int(s))] = {"onnx": _rel(ctx, rec["onnx"]), "keep_cal": _rel(ctx, rec["keep_cal"]),
+                out[m][str(int(s))] = {"onnx": _rel(ctx, rec["onnx"]), "weights": _rel(ctx, rec["weights"]),
+                                       "keep_cal": _rel(ctx, rec["keep_cal"]),
                                        "tau_json": _rel(ctx, tau_path), "tau": float(tau["tau"]),
                                        "hole_share": float(tau["hole_share"]), "budget_met": bool(tau["budget_met"]),
                                        "best_step": int(rec["best_step"]), "val_loss": float(rec["val_loss"]),
@@ -357,13 +365,47 @@ def train_stage() -> Stage:
                       f"(budget met: {tau['budget_met']}), best epoch {rec['best_step']}, "
                       f"{rec['train_seconds']:.2f} s on {rec['device']}")
         return {"nets": out, "train_device": device}
-    return Stage("train", guarded(fn), "per mesh and seed: the MLP, its ONNX file, and tau on the calibration poses (floor 1e-4)")
+    return Stage("train", guarded(fn), "per mesh and seed: the MLP, its ONNX and GPU weights files, and tau on the calibration "
+                                       "poses (floor 1e-4)")
+
+
+def _netcheck(ctx: Context, m: str, seed: str, rec: Dict[str, Any], removable: np.ndarray, count: int, cells: int,
+              folder: Path) -> Dict[str, Any]:
+    """The tool's netcheck for one network: the GPU shader's probabilities on the calibration poses against ONNX Runtime (in
+    the tool, on the CPU, untimed) and against torch's (keep_cal.bin, here). The masks are compared as the frame uses them
+    (tau, non-removable cells always kept). A probability difference above the tolerance is an ERROR."""
+    info, prep = ctx.out["meshes"][m], ctx.out["prep"][m]
+    tol = float(CFG["netcheck_tolerance"])
+    prefix = folder / f"netcheck_{m}_seed{seed}"
+    proc = fc.run([TOOL, "--mode", "netcheck", "--weights", str(ctx.root / rec["weights"]), "--onnx", str(ctx.root / rec["onnx"]),
+                   "--poses", str(ctx.root / ctx.out["poses"][m]["cal"]), "--tau", repr(float(rec["tau"])),
+                   "--target", ",".join(_num(v) for v in info["rig_centre"]), "--unit-radius", _num(prep["unit_radius"]),
+                   "--max-diff", repr(tol), "--out", str(prefix)], log=folder / f"netcheck_{m}_seed{seed}.log", ok_codes=(0, 1))
+    report = Q.read_netcheck(f"{prefix}_netcheck.txt")
+    if report["poses"] != count or report["cells"] != cells:
+        raise fc.StepFailed(f"{m} seed {seed}: the netcheck ran {report['poses']} poses x {report['cells']} cells, expected "
+                            f"{count} x {cells}")
+    gpu = Q.read_f32_matrix(f"{prefix}_gpu_probs.bin", count, cells)
+    torch_keep = Q.read_f32_matrix(ctx.root / rec["keep_cal"], count, cells)
+    torch_diff = float(np.abs(gpu - torch_keep).max())
+    gpu_mask = (gpu >= rec["tau"]) | ~removable[None, :]
+    torch_mask = (torch_keep >= rec["tau"]) | ~removable[None, :]
+    out = {"tolerance": tol, "max_abs_diff_onnx": report["max_abs_diff_onnx"], "max_abs_diff_torch": torch_diff,
+           "max_abs_diff_cpu_ref": report["max_abs_diff_cpu_ref"], "mask_cells_differ_onnx": report["mask_cells_differ_onnx"],
+           "mask_cells_differ_torch": int((gpu_mask != torch_mask).sum()), "mask_cells_total": int(count * cells),
+           "gpu_infer_ns": report["gpu_infer_ns"], "cpu_submit_ns": report["cpu_submit_ns"], "tool_exit": proc.returncode}
+    worst = max(out["max_abs_diff_onnx"], torch_diff, out["max_abs_diff_cpu_ref"])
+    if proc.returncode != 0 or worst > tol:
+        raise fc.StepFailed(f"{m} seed {seed}: the GPU network differs from ONNX / torch by {worst:.3g} (tolerance {tol:g})")
+    return out
 
 
 def guard_stage() -> Stage:
     """Network-must-decide on the calibration poses, before any timing: every mesh and seed is checked and written to
-    guard_report.json first; then the run ends BLOCKED (INCOMPLETE) with all the reasons if any check fails."""
+    guard_report.json first; then the run ends BLOCKED (INCOMPLETE) with all the reasons if any check fails. Then the GPU
+    network of every mesh and seed is checked equal to its ONNX file and to torch on the same poses (the tool's netcheck)."""
     def fn(ctx: Context):
+        network_device("guard")  # CUDA only (owner rule 2026-11-18)
         report: Dict[str, Any] = {}
         problems: List[str] = []
         for m in ctx.out["order"]:
@@ -373,8 +415,8 @@ def guard_stage() -> Stage:
             report[m] = {}
             for s, rec in ctx.out["nets"][m].items():
                 keep = Q.read_f32_matrix(ctx.root / rec["keep_cal"], count, cells)
-                # [ambigious] [need revision]: the guard reads the trained torch model's probabilities (the same weights as the
-                # ONNX file); the ONNX runtime's own output is not compared here.
+                # The guard reads the trained torch model's probabilities; the netcheck below shows that the GPU network and
+                # the ONNX file give the same ones.
                 masks = (keep >= rec["tau"]) | ~removable[None, :]
                 reasons = Q.network_problems(masks, removable)
                 report[m][s] = {"tau": rec["tau"], "kept_share": float(masks.mean()), "problems": reasons}
@@ -384,53 +426,116 @@ def guard_stage() -> Stage:
         print(f"  guard: {sum(len(v) for v in report.values())} mesh x seed checks, {len(problems)} problems")
         if problems:
             raise Incomplete("BLOCKED: the network decides nothing on the calibration poses: " + "; ".join(problems))
-        return {"guard_report": _rel(ctx, path)}
-    return Stage("guard", guarded(fn), "network-must-decide on the calibration poses, every mesh and seed, before any timing")
+        differ, total, worst, infer_ns = 0, 0, 0.0, []
+        for m in ctx.out["order"]:
+            cells = int(ctx.out["trees"][m]["groups"])
+            removable = Q.read_u8_mask(ctx.root / ctx.out["trees"][m]["removable"], cells)
+            count = int(ctx.out["poses"][m]["cal_count"])
+            for s, rec in ctx.out["nets"][m].items():
+                check = _netcheck(ctx, m, str(s), rec, removable, count, cells, ctx.stage_dir)
+                report[m][s]["netcheck"] = check
+                differ += check["mask_cells_differ_onnx"]
+                total += check["mask_cells_total"]
+                worst = max(worst, check["max_abs_diff_onnx"], check["max_abs_diff_torch"])
+                infer_ns.append(check["gpu_infer_ns"])
+                print(f"  {m} seed {s}: GPU against ONNX {check['max_abs_diff_onnx']:.3g}, against torch "
+                      f"{check['max_abs_diff_torch']:.3g}; mask cells that differ: {check['mask_cells_differ_onnx']} (ONNX), "
+                      f"{check['mask_cells_differ_torch']} (torch) of {check['mask_cells_total']}; GPU inference "
+                      f"{check['gpu_infer_ns']} ns")
+        path.write_text(json.dumps(report, indent=1), encoding="utf-8")
+        print(f"  netcheck: largest probability difference {worst:.3g} (tolerance {float(CFG['netcheck_tolerance']):g}), "
+              f"{differ} of {total} mask cells differ from ONNX, GPU inference {min(infer_ns)} to {max(infer_ns)} ns")
+        return {"guard_report": _rel(ctx, path), "netcheck": {"max_abs_diff": worst, "mask_cells_differ_onnx": differ,
+                                                              "mask_cells_total": total}}
+    return Stage("guard", guarded(fn), "network-must-decide on the calibration poses, every mesh and seed, before any timing; "
+                                       "then the GPU network against ONNX and torch (netcheck)")
 
 
 def estimate_stage() -> Stage:
-    """Full mode only: the quick run's measured timing seconds (its measured.json) scaled to this run's timed units. Over the
-    budget ends the run INCOMPLETE, BLOCKED, with the estimate named. A quick run has no estimate."""
+    """Full mode only. The honest estimate: a short probe of the tool on EVERY mesh of this run (the same arms, networks and
+    settings; the first frames of every path; no warm-up, one kept round and the profile pass), scaled by the timed units
+    (arms x paths x frames x rounds, the rounds being warm-up + kept + the profile pass) and printed per mesh. The quick run's
+    seconds per unit are printed beside it as a lower bound only: its mesh is far smaller, and a unit's seconds grow with the
+    triangles (the 2026-11-17 run was estimated at 0.71 h that way and its first mesh alone took 14 minutes). Over the budget
+    ends the run INCOMPLETE, BLOCKED, with the estimate named. A quick run has no estimate."""
     def fn(ctx: Context):
         if ctx.mode != "full":
             return {"estimate_hours": None, "note": "quick run: no estimate"}
-        quick_state = fc.output_root(IDEA, "quick") / "state.json"
-        if not quick_state.is_file():
-            raise Incomplete("BLOCKED: run run_all.bat --quick first; the estimate needs its measured timing seconds")
-        stages = json.loads(quick_state.read_text(encoding="utf-8")).get("stages", {})
-        if "timing" not in stages:
-            raise Incomplete("BLOCKED: the quick run has no timing stage; run run_all.bat --quick first")
-        measured_path = fc.output_root(IDEA, "quick") / stages["timing"]["outputs"]["measured"]
-        seconds, units = Q.read_quick_measured(measured_path)
-        full_units = Q.timing_units(len(ctx.out["order"]), len(Q.arm_names(ctx.p["seeds"])), int(ctx.p["repeats"]),
-                                    int(ctx.p["paths"]), int(ctx.p["frames"]))
-        # [ambigious] [need revision]: a linear scale of the quick run's seconds per timed unit; fixed per-mesh costs are ignored.
-        hours = Q.estimate_hours(seconds, units, full_units)
-        print(f"  estimate: the quick run timed {seconds:.0f} s for {units} units; this run is {full_units} units: "
-              f"about {hours:.2f} h")
+        seeds = [int(s) for s in ctx.p["seeds"]]
+        arms = Q.arm_names(seeds)
+        paths, frames = int(ctx.p["paths"]), int(ctx.p["frames"])
+        rounds = Q.timing_rounds(int(CFG["warmup"]), int(ctx.p["repeats"]))
+        probe_per_path = min(int(CFG["estimate_probe_frames"]), frames)
+        units_mesh = Q.timing_units(1, len(arms), rounds, paths, frames)
+        print(f"  estimate: per mesh {len(arms)} arms x {paths} paths x {frames} frames x {rounds} rounds "
+              f"({CFG['warmup']} warm-up + {ctx.p['repeats']} kept + 1 profile) = {units_mesh} timed units; "
+              f"{len(ctx.out['order'])} meshes")
+        per_mesh: Dict[str, Any] = {}
+        total = 0.0
+        for m in ctx.out["order"]:
+            folder = ctx.stage_dir / m
+            folder.mkdir(parents=True, exist_ok=True)
+            probe_paths = folder / "probe_paths.csv"
+            probe_frames = Q.write_probe_paths(ctx.root / ctx.out["poses"][m]["paths"], probe_paths, probe_per_path)
+            prefix = folder / "probe"
+            proc = fc.run(_time_args(ctx, m, prefix, seeds, arms, 1, warmup=0, paths_file=probe_paths),
+                          log=folder / "probe_tool.log", ok_codes=(0, 3))
+            if proc.returncode == 3:
+                raise Incomplete(f"{m}: the tool reports no AC power; plug in and re-run")
+            header, _ = Q.read_frames(Path(f"{prefix}_frames.csv"))
+            est = Q.estimate_mesh_seconds(header, probe_frames, paths * frames, rounds)
+            per_mesh[m] = {**est, "triangles": int(header["triangles"]), "cells": int(header["cells"]),
+                           "probe_frames": probe_frames, "probe_seconds": float(header["seconds"]), "units": units_mesh}
+            total += est["seconds"]
+            print(f"  {m}: {header['triangles']} triangles, {header['cells']} cells: about {est['seconds'] / 60.0:.1f} min "
+                  f"(timed loop {est['loop_seconds'] / 60.0:.1f}, labels {est['label_seconds'] / 60.0:.1f}, load "
+                  f"{est['load_seconds'] / 60.0:.1f}); probe {probe_frames} frames in {float(header['seconds']):.1f} s")
+        hours = total / 3600.0
+        full_units = units_mesh * len(ctx.out["order"])
+        print(f"  estimate: {full_units} timed units over {len(ctx.out['order'])} meshes: about {hours:.2f} h "
+              f"(budget {float(CFG['budget_hours']):g} h)")
+        quick: Dict[str, Any] = {}
+        measured_path = fc.output_root(IDEA, "quick") / "state.json"
+        try:
+            stages = json.loads(measured_path.read_text(encoding="utf-8")).get("stages", {})
+            data = json.loads((fc.output_root(IDEA, "quick") / stages["timing"]["outputs"]["measured"]).read_text(encoding="utf-8"))
+            if "rounds" in data:  # written by this version: its units count every round
+                seconds, units = Q.read_quick_measured(fc.output_root(IDEA, "quick") / stages["timing"]["outputs"]["measured"])
+                quick = {"quick_seconds": seconds, "quick_units": units,
+                         "quick_scaled_hours": Q.estimate_hours(seconds, units, full_units),
+                         "quick_triangles": data.get("triangles")}
+                print(f"  for reference, the quick run's {seconds:.0f} s for {units} units scaled by units alone: "
+                      f"{quick['quick_scaled_hours']:.2f} h (a lower bound: its mesh has {data.get('triangles')} triangles)")
+        except (OSError, KeyError, ValueError):
+            quick = {}
         problem = Q.budget_problem(hours, float(CFG["budget_hours"]))
         if problem:
             raise Incomplete(problem)
-        return {"estimate_hours": hours, "quick_seconds": seconds, "quick_units": units, "full_units": full_units}
-    return Stage("estimate", guarded(fn), "the quick run's measured seconds scaled to this run; over 6 h is INCOMPLETE")
+        return {"estimate_hours": hours, "estimate_per_mesh": per_mesh, "full_units": full_units, **quick}
+    return Stage("estimate", guarded(fn), "a probe of the tool on every mesh scaled to this run's timed units, per mesh; over "
+                                          "6 h is INCOMPLETE")
 
 
-def _time_args(ctx: Context, m: str, prefix: Path, seeds: List[int], arms: List[str], repeats: int) -> List[str]:
-    """The tool's time-mode line. [ambigious] [need revision]: beyond the plan's list the line adds --tree, --bucket-centres
-    (the nearest-bucket lookup needs the centres), --constant, --target, --unit-radius, --width, --height and --fovy."""
+def _time_args(ctx: Context, m: str, prefix: Path, seeds: List[int], arms: List[str], repeats: int, warmup: Any = None,
+               paths_file: Any = None) -> List[str]:
+    """The tool's time-mode line. Each --net names the network's WEIGHTS file (uploaded to the GPU, where it runs) and its
+    tau. `warmup` and `paths_file` are set by the estimate's probe only. [ambigious] [need revision]: beyond the plan's list
+    the line adds --tree, --bucket-centres (the nearest-bucket lookup needs the centres), --constant, --target, --unit-radius,
+    --width, --height and --fovy."""
     info, prep = ctx.out["meshes"][m], ctx.out["prep"][m]
     tree_rec = ctx.out["trees"][m]
     bucket = ctx.out["buckets"][m]
     net_tokens: List[str] = []
     for s in seeds:
         rec = ctx.out["nets"][m][str(s)]
-        net_tokens += ["--net", f"{Q.net_token(s)}={ctx.root / rec['onnx']}:{float(rec['tau'])!r}"]
+        net_tokens += ["--net", f"{Q.net_token(s)}={ctx.root / rec['weights']}:{float(rec['tau'])!r}"]
     return [str(TOOL), *_mesh_args(ctx, m), "--mode", "time", "--groups", str(fc.REPO / prep["groups"]),
             "--tree", str(ctx.root / tree_rec["tree"]), "--tri-order", str(ctx.root / tree_rec["tri_order"]),
             "--buckets", str(ctx.root / bucket["buckets"]), "--bucket-ranges", str(ctx.root / bucket["bucket_ranges"]),
             "--bucket-centres", str(ctx.root / bucket["bucket_centres"]), "--constant", str(ctx.root / bucket["constant"]),
-            "--paths", str(ctx.root / ctx.out["poses"][m]["paths"]), *net_tokens,
-            "--arms", ",".join(arms), "--draws", str(int(CFG["draws"])), "--warmup", str(int(CFG["warmup"])),
+            "--paths", str(paths_file if paths_file is not None else ctx.root / ctx.out["poses"][m]["paths"]), *net_tokens,
+            "--arms", ",".join(arms), "--draws", str(int(CFG["draws"])), "--compute-reps", str(int(CFG["compute_reps"])),
+            "--warmup", str(int(CFG["warmup"]) if warmup is None else int(warmup)),
             "--repeats", str(int(repeats)), "--order-seed", str(int(CFG["order_seed"])),
             "--horizon", str(int(CFG["horizon"])), "--tol-pos", _num(CFG["tol_pos"]), "--tol-deg", _num(CFG["tol_deg"]),
             "--target", ",".join(_num(v) for v in info["rig_centre"]), "--unit-radius", _num(prep["unit_radius"]),
@@ -439,15 +544,19 @@ def _time_args(ctx: Context, m: str, prefix: Path, seeds: List[int], arms: List[
 
 
 def timing_stage() -> Stage:
-    """Per mesh: the tool's time mode (every arm, interleaved rounds, 512 draws per timer query, power checked), then the header,
-    the renderer and CPU (BLOCKED if wrong), the frame rows, and the phase profile against the gated CPU totals (INVALID marks,
-    reported only). Writes measured.json for the next full run's estimate."""
+    """Per mesh: the tool's time mode (every arm, interleaved rounds, 512 draws per timer query, the network's compute passes
+    in their own query, power checked), then the header (the network must have run on the GPU), the renderer and CPU (BLOCKED
+    if wrong), the frame rows, and the phase profile against the gated CPU time per frame (INVALID marks, reported only).
+    Writes measured.json (seconds, units over every round, per mesh)."""
     def fn(ctx: Context):
         seeds = [int(s) for s in ctx.p["seeds"]]
         arms = Q.arm_names(seeds)
         repeats, paths, frames = int(ctx.p["repeats"]), int(ctx.p["paths"]), int(ctx.p["frames"])
+        rounds = Q.timing_rounds(int(CFG["warmup"]), repeats)
         out: Dict[str, Any] = {}
         seconds, units = 0.0, 0
+        per_mesh_seconds: Dict[str, float] = {}
+        triangles: List[int] = []
         for m in ctx.out["order"]:
             problem = Q.disk_problem(shutil.disk_usage(ctx.stage_dir).free, float(CFG["min_free_gb"]))
             if problem:
@@ -470,7 +579,8 @@ def timing_stage() -> Stage:
                 raise Incomplete(f"BLOCKED: {m}: " + "; ".join(env))
             problems = Q.header_problems(header, order_seed=int(CFG["order_seed"]), warmup=int(CFG["warmup"]), repeats=repeats,
                                          draws=int(CFG["draws"]), horizon=float(CFG["horizon"]), tol_pos=float(CFG["tol_pos"]),
-                                         tol_deg=float(CFG["tol_deg"]), allow_battery=bool(CFG["allow_battery"]))
+                                         tol_deg=float(CFG["tol_deg"]), compute_reps=int(CFG["compute_reps"]),
+                                         allow_battery=bool(CFG["allow_battery"]))
             # [ambigious] [need revision]: the CPU name is read from a header line 'cpu' that the plan does not list.
             if header.get("cells") != str(int(ctx.out["trees"][m]["groups"])):
                 problems.append(f"cells {header.get('cells')!r}, expected {ctx.out['trees'][m]['groups']}")
@@ -482,24 +592,32 @@ def timing_stage() -> Stage:
             problems += Q.frame_problems(rows, paths, frames, arms)
             if problems:
                 raise fc.StepFailed(f"{m}: " + "; ".join(problems))
-            gated = {arm: sum(r["cpu_frame_ns"] for r in rows if r["arm"] == arm) for arm in arms}
+            # Both sides per frame: the profile pass's phase means against the mean of the gated rows' CPU time. (Until
+            # 2026-11-18 the gated side was the SUM over the frames, so every arm read INVALID: 0/8.)
+            gated = {arm: float(np.mean([r["cpu_frame_ns"] for r in rows if r["arm"] == arm])) for arm in arms}
             phase_valid = {str(r["arm"]): bool(Q.phase_consistent(r, gated[str(r["arm"])]))
                            for r in phase_rows if r["event"] == "all" and str(r["arm"]) in gated}
             seconds += secs
-            units += Q.timing_units(1, len(arms), repeats, paths, frames)
+            per_mesh_seconds[m] = secs
+            triangles.append(int(header["triangles"]))
+            units += Q.timing_units(1, len(arms), rounds, paths, frames)
             out[m] = {"dir": _rel(ctx, folder), "frames": _rel(ctx, frames_path), "phases": _rel(ctx, phases_path),
                       "header": dict(header), "phase_valid": phase_valid, "rows": len(rows)}
             print(f"  {m}: {len(rows)} frame rows, {len(phase_rows)} phase rows, phase sums valid for "
-                  f"{sum(phase_valid.values())}/{len(phase_valid)} arms")
+                  f"{sum(phase_valid.values())}/{len(phase_valid)} arms, {secs / 60.0:.1f} min")
         measured = ctx.stage_dir / "measured.json"
-        measured.write_text(json.dumps({"seconds": seconds, "units": units, "mode": ctx.mode}, indent=1), encoding="utf-8")
+        measured.write_text(json.dumps({"seconds": seconds, "units": units, "rounds": rounds, "mode": ctx.mode,
+                                        "per_mesh_seconds": per_mesh_seconds, "triangles": triangles}, indent=1),
+                            encoding="utf-8")
         return {"timing": out, "measured": _rel(ctx, measured)}
-    return Stage("timing", guarded(fn), "per mesh: the tool's time mode (every arm interleaved, 512 draws per query), checked")
+    return Stage("timing", guarded(fn), "per mesh: the tool's time mode (every arm interleaved, 512 draws per query, the "
+                                        "network on the GPU), checked")
 
 
 def score_stage() -> Stage:
     """Per tier: the pooled A/A control (backface_b / backface), the worst-seed predictive gate with its joint CI, and the
-    reported arms (bucket-only, constant, oracle). Per frame cost = max(CPU, GPU); per path sums. Writes scores.json."""
+    reported arms (bucket-only, constant, oracle). Per frame cost = max(CPU, GPU); the predictive arm's GPU time holds its
+    network's compute passes. Per path sums. Writes scores.json."""
     def fn(ctx: Context):
         seeds = [int(s) for s in ctx.p["seeds"]]
         arms = Q.arm_names(seeds)
@@ -563,29 +681,29 @@ def score_stage() -> Stage:
 
 
 def _breakdown(ctx: Context, scores: Dict[str, Any]) -> List[str]:
-    """The failure-breakdown section (plan_failure_breakdown_standard 2.3): the phase split of each predictive arm per mesh,
-    per frame (value / n_events, a total over the profile pass, shares of its CPU total), the dominant phase, and the phase
-    check. Reported only."""
-    # [ambigious] [need revision]: the phase columns are read as totals over n_events (the plan does not say which).
+    """The failure-breakdown section (plan_failure_breakdown_standard 2.3): the phase split of each predictive arm per mesh
+    (every phase column is a mean per frame of the profile pass; shares of its CPU total), the GPU time of the network's
+    compute passes and of the draw, the dominant phase, and the phase check. Reported only."""
     lines = ["## Failure breakdown (plan_failure_breakdown_standard section 2.3)", "",
-             "Phase split of each predictive arm from the profile pass (phases.csv, event all): ns per frame = value / n_events "
-             "[ambigious: the phase columns are read as totals over n_events]; the share is of that arm's cpu_total_ns. "
-             "The phase check is the sum of the seven CPU phases against the gated CPU total (5 %).", "",
+             "Phase split of each predictive arm from the profile pass (phases.csv, event all; every figure is a mean per frame, "
+             "ns). The network runs on the GPU: `infer` is the CPU side of it (its submission), `GPU compute` its GPU time "
+             "(with the draw-list pass on a hit frame), inside the gated GPU time. The share is of that arm's cpu_total_ns. The "
+             "phase check is the sum of the eight CPU phases against the gated CPU time per frame (5 %).", "",
              "| mesh | arm | CPU ns per frame | lookup % | traverse % | features % | infer % | decide % | upload % | sync % | "
-             "GPU draw ns per frame | dominant phase | phase check |",
-             "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|"]
+             "submit % | GPU compute ns per frame | GPU draw ns per frame | dominant phase | phase check |",
+             "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|"]
     for m in ctx.out["order"]:
         _, prow = Q.read_phases(ctx.root / ctx.out["timing"][m]["phases"])
         for row in prow:
             if row["event"] != "all" or not str(row["arm"]).startswith("predictive_"):
                 continue
-            n = max(int(row["n_events"]), 1)
             total = float(row["cpu_total_ns"])
             share = {c: (100.0 * float(row[c]) / total if total > 0 else float("nan")) for c in Q.PHASE_SUM_COLUMNS}
             dominant = max(Q.PHASE_SUM_COLUMNS, key=lambda c: float(row[c])).replace("_ns", "")
             valid = ctx.out["timing"][m]["phase_valid"].get(str(row["arm"]), False)
-            lines.append(f"| {m} | {row['arm']} | {total / n:.1f} | " + " | ".join(f"{share[c]:.1f}" for c in Q.PHASE_SUM_COLUMNS)
-                         + f" | {float(row['gpu_draw_ns']) / n:.1f} | {dominant} | {'valid' if valid else 'INVALID'} |")
+            lines.append(f"| {m} | {row['arm']} | {total:.1f} | " + " | ".join(f"{share[c]:.1f}" for c in Q.PHASE_SUM_COLUMNS)
+                         + f" | {float(row['gpu_compute_ns']):.1f} | {float(row['gpu_draw_ns']):.1f} | {dominant} | "
+                         f"{'valid' if valid else 'INVALID'} |")
     lines += ["", "Oracle headroom (the exact mask at the true pose, untimed decision): a tier where the oracle's pooled ratio is "
               "below 1 with its CI upper end below 1 shows that a perfect decision would pass; the table in the gate section "
               "gives the figures.", "",
@@ -670,7 +788,8 @@ def summary_stage() -> Stage:
                   "- One mesh resident, hot caches, timer queries of 512 draws: a floor on a real frame's cost.",
                   "- The paths are synthetic; sudden turns by a real user would raise the bucket share.",
                   "- Holes are reported, never gated; a stale prediction within tolerance can still miss cells.",
-                  "- The GPU-MLP arm (predictive_gpu) is not part of this version.",
+                  "- The predictive arm's network runs on the GPU (compute shader); its compute time is inside the gated GPU "
+                  "time. ONNX Runtime is used only by the netcheck (GPU against ONNX, untimed).",
                   f"- Quick runs use idea 96's quick pair, one seed and {CFG['quick_repeats']} timed rounds, and are never a verdict.", ""]
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
@@ -697,5 +816,10 @@ STAGES = [source_stage(), tool_stage(), tree_stage(), poses_stage(), labels_stag
 
 PIPE = Pipeline(IDEA, gate=GATE, params=PARAMS, stages=STAGES, gate_spec=GATE_SPEC)
 
-if __name__ == "__main__":
+def main() -> None:
+    refuse_cpu_training_env()  # owner rule 2026-11-18: refused before any stage
     PIPE.main()
+
+
+if __name__ == "__main__":
+    main()

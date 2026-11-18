@@ -319,7 +319,7 @@ class TestToolContract(unittest.TestCase):
         text = RUN_FLOW.read_text(encoding="utf-8")
         block = text[text.index("STAGES = ["): text.index("]", text.index("STAGES = ["))]
         self.assertEqual(re.findall(r"(\w+_stage)\(\)", block),
-                         ["source_stage", "tool_stage", "tree_stage", "weights_stage", "masks_stage", "draw_stage",
+                         ["source_stage", "tool_stage", "tree_stage", "estimate_stage", "weights_stage", "masks_stage", "draw_stage",
                           "score_stage", "summary_stage"])
         self.assertIn("ctx.decide_gate(", text)
 
