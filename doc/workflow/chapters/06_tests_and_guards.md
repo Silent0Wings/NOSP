@@ -1272,3 +1272,14 @@ Note on the total: 111 is the sum of the `def test_` column in this table.
 - **Provenance**: the record inside `verdict.json` of the code, binaries and stages the verdict came from.
 - **Static set**: the integrity checks run before every flow: C1, C2, C4.
 - **Owner override**: an explicit option that lets the owner's decision pass a guard for one run or one graduation, logged with the reason.
+
+## Review notes by the main session (2026-11-18)
+
+- `tests/lint/test_playground_integrity.py::test_integrity_selftests` FAILS today (seen on 2026-11-18): 6 cases,
+  ideas 02 to 07: "a full PASS/FAIL on disk is trusted" reports BROKEN, `verdict-is-legitimate: shared_sha256
+  differs from today's code: the verdict came from older code`. It is an old state, not caused by the work of
+  that day, and it is not among the closing checks. It takes about 4 minutes to run.
+- The quick-run pass of 2026-11-18 added two guard lessons: a tool must pin to a core inside the process's
+  allowed set (the queue restricts runs to two cores), and a GPU tool must export the two discrete-GPU hints or
+  Windows may give it the integrated GPU; a flow's renderer check catches the second, nothing catches the first
+  before the run.
