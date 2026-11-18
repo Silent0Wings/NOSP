@@ -161,15 +161,19 @@ def test_frame_summary_uses_the_arm_only():
 def test_gate_spec_matches_the_gate_text():
     assert C.QUANTIFIER_PHRASE in C.GATE
     metrics = [c.metric for c in C.GATE_SPEC.criteria]
-    assert metrics == ["median_ratio_whole", "ci_upper_whole", "median_ratio_fixed", "ci_upper_fixed"]
+    assert metrics == ["median_ratio_whole", "ci_upper_whole", "median_ratio_fixed", "ci_upper_fixed",
+                       "median_ratio_every", "ci_upper_every", "median_ratio_live", "ci_upper_live"]
     assert all(c.op == "<" and c.threshold == 1.0 for c in C.GATE_SPEC.criteria)
     assert C.GATE_SPEC.min_units == 3 and C.GATE_SPEC.quantifier == "every"
 
 
 def test_gate_spec_decides_on_three_tiers():
-    rows = [C.gate_row(t, 0.8, (0.7, 0.9), 0.9, (0.8, 0.95)) for t in C.TIERS]
+    def ratios(w, f):
+        return {"whole": (w, (w - 0.1, w + 0.1)), "fixed": (f, (f - 0.05, f + 0.05)),
+                "every": (0.5, (0.4, 0.6)), "live": (0.6, (0.5, 0.7))}
+    rows = [C.gate_row(t, ratios(0.8, 0.9)) for t in C.TIERS]
     assert C.GATE_SPEC.evaluate(rows).verdict == "PASS"
-    rows[1] = C.gate_row("T250k", 1.1, (1.0, 1.2), 0.9, (0.8, 0.95))
+    rows[1] = C.gate_row("T250k", ratios(1.1, 0.9))
     assert C.GATE_SPEC.evaluate(rows).verdict == "FAIL"
 
 

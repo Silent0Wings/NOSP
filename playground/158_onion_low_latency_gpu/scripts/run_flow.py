@@ -22,7 +22,6 @@ Run: run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list] [--d
 """
 from __future__ import annotations
 
-import csv
 import functools
 import hashlib
 import json
@@ -106,8 +105,9 @@ def _host_note(host: OH.Host, seconds: float) -> Dict[str, Any]:
 
 
 def _read_csv(path: Path) -> List[Dict[str, str]]:
+    """CSV rows; lines starting with '#' are comments (idea 95's poses.csv has one)."""
     with open(path, encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f))
+        return C.csv_rows(f.readlines())
 
 
 def _camera_path(path: Path, path_id: int, frames: int) -> np.ndarray:
@@ -175,7 +175,18 @@ def source_stage() -> Stage:
         labels = st136["labels"]["outputs"]["labels"]
         root95 = Path(CFG["idea_95_state"]).parent
         seeds = [int(s) for s in ctx.p["seeds"]]
-        meshes = [m for m in src["order"] if m.split("_")[0] in ctx.p["tiers"]]
+        meshes = C.select_meshes(src["order"], ctx.p["tiers"], ctx.p.get("meshes", []))
+        prep95 = st95["prepare"]["outputs"]["meshes"]
+        for m in meshes:
+            if m not in CFG["tri_group_maps"]:
+                raise Incomplete(f"configs: tri_group_maps needs an entry for {m} (idea 109's groups_group_of.bin)")
+            rel = CFG["tri_group_maps"][m]
+            pin = CFG["pins"].get(rel, "")
+            if not pin:
+                raise Incomplete(f"configs: pins has no sha256 for {rel}")
+            got = _sha(fc.REPO / rel)
+            if got != pin:
+                raise Incomplete(f"{rel} changed: sha256 {got} != pinned {pin}")
         jobs: List[Dict[str, Any]] = []
         info_by_mesh: Dict[str, Dict[str, Any]] = {}
         for m in meshes:
@@ -188,7 +199,9 @@ def source_stage() -> Stage:
                      "obj": fc.REPO / geo["mesh_args"][1], "removable_source": CFG["idea_136_tree_pattern"].format(mesh=m),
                      "visible_train": f"{CFG['idea_136_run_root']}/{rec['visible_train']}",
                      "rows_train": f"{CFG['idea_136_run_root']}/{rec['rows_train']}",
-                     "train_poses": f"{root95.as_posix()}/{CFG['idea_95_training_poses'].format(mesh=m)}"}
+                     "train_poses": f"{root95.as_posix()}/{CFG['idea_95_training_poses'].format(mesh=m)}",
+                     "groups_csv": f"{root95.as_posix()}/{prep95[m]['dir']}/groups.csv",
+                     "tri_group_map": CFG["tri_group_maps"][m], "triangles": int(prep95[m]["triangles"])}
             info_by_mesh[m] = minfo
             for s in seeds:
                 t = train[m][str(s)]
@@ -205,32 +218,77 @@ def source_stage() -> Stage:
     return Stage("source", guarded(fn), "the pinned state of idea 136 (network, labels, tree) and idea 95 (radii), the jobs")
 
 
+def _quick_record() -> Dict[str, Any]:
+    """The completed quick run's state (stages and their outputs). Incomplete when there is none."""
+    path = fc.output_root(IDEA, "quick") / "state.json"
+    if not path.is_file():
+        raise Incomplete("no quick run on record: the full-run estimate comes only from a completed quick run "
+                         "(run_all.bat --quick first); the full run does not start")
+    stages = json.loads(path.read_text(encoding="utf-8")).get("stages", {})
+    need = [n for n in ("source", "paths", "reference", "anchors", "envelopes", "timing", "score") if n not in stages]
+    if need:
+        raise Incomplete(f"the quick run is not complete (stages {need} missing): the full-run estimate is not available")
+    return {"root": path.parent, "stages": stages}
+
+
 def estimate_stage() -> Stage:
+    """Quick mode: a PRELIMINARY line from idea 125's record (not used for anything). Full mode: the seconds and network rows
+    scaled from the measured frame times of a completed quick run (C.estimate_from_quick); no quick run, no full run.
+    Over 3 hours is printed and written loudly; over 6 hours stops the run."""
     def fn(ctx: Context) -> Dict[str, Any]:
         seeds = ctx.p["seeds"]
         frames = int(CFG["camera_path_frames"])
         warmup = int(ctx.p["warmup"])
         repeats = int(ctx.p["repeats"])
-        lines = ["# estimate (not gated): idea 158, network rows and seconds of the timed stage", "",
-                 "Scaled from idea 125's recorded whole-mesh frame times (the worst mesh of each tier, times 2). Upper bounds.", "",
-                 "| tier | jobs | network rows (upper) | timed seconds (upper) |", "|---|---:|---:|---:|"]
-        total_rows = 0.0
-        total_seconds = 0.0
-        for tier in ctx.p["tiers"]:
-            est = C.estimate_stage(meshes=CFG["meshes_per_tier"], seeds=len(seeds), frames=frames, warmup=warmup,
-                                   repeats=repeats, arms=len(ARM_SPECS), worst_frame_ns=float(CFG["estimate_worst_frame_ns"][tier]),
-                                   baseline_arms=len(CFG["baseline_arms"]))
-            total_rows += est["network_rows_upper"]
-            total_seconds += est["timed_seconds_upper"]
-            lines.append(f"| {tier} | {est['jobs']:.0f} | {est['network_rows_upper']:.0f} | {est['timed_seconds_upper']:.0f} |")
-        lines += ["", f"Total: {total_rows:.0f} network rows, {total_seconds / 3600:.2f} h (upper bound; full run).",
-                  "Quick run: one tier, one seed, one timed round; never a verdict."]
+        lines = ["# estimate: idea 158, network rows and seconds of the timed stage", ""]
+        if ctx.p.get("quick_mode"):
+            lines += ["PRELIMINARY (quick run): scaled from idea 125's recorded frame times; NOT used for any full run.", ""]
+            total_seconds = 0.0
+            total_rows = 0.0
+            for tier in ctx.p["tiers"]:
+                est = C.estimate_stage(meshes=1, seeds=len(seeds), frames=frames, warmup=warmup, repeats=repeats,
+                                       arms=len(ARM_SPECS), worst_frame_ns=float(CFG["estimate_worst_frame_ns"][tier]),
+                                       baseline_arms=len(CFG["baseline_arms"]))
+                total_seconds += est["timed_seconds_upper"]
+                total_rows += est["network_rows_upper"]
+            (ctx.stage_dir / "estimate.md").write_text("\n".join(lines + [f"Quick run upper bound: {total_rows:.0f} rows, "
+                                                                          f"{total_seconds:.0f} s."]) + "\n", encoding="utf-8")
+            return {"estimate_seconds_upper": total_seconds, "estimate_rows_upper": total_rows, "quick_mode": True,
+                    "source": "idea 125 record (preliminary)"}
+        q = _quick_record()
+        qt = q["stages"]["timing"]["outputs"]["timing"]
+        qjob = [k for k in qt][0]
+        means: Dict[str, float] = {}
+        rows_by_arm: Dict[str, List[float]] = {}
+        for r in _read_csv(q["root"] / qt[qjob]["frames"]):
+            rows_by_arm.setdefault(r["arm"], []).append(float(r["wall_ns"]))
+        means = {a: float(np.mean(v)) for a, v in rows_by_arm.items()}
+        qmesh = q["stages"]["source"]["outputs"]["jobs"][0]["mesh"]
+        qtri = int(q["stages"]["source"]["outputs"]["meshes"][qmesh]["triangles"])
+        st95 = json.loads((fc.REPO / CFG["idea_95_state"]).read_text(encoding="utf-8"))["stages"]["prepare"]["outputs"]["meshes"]
+        tier_tri: Dict[str, int] = {}
+        for t in ctx.p["tiers"]:
+            tier_tri[t] = max(int(st95[m]["triangles"]) for m in st95 if m.split("_")[0] == t)
+        est = C.estimate_from_quick(means, qtri, tier_tri, {t: CFG["meshes_per_tier"] * len(seeds) for t in ctx.p["tiers"]},
+                                    frames=frames, warmup=warmup, repeats=repeats, arms=len(ARM_SPECS),
+                                    baseline_arms=len(CFG["baseline_arms"]))
+        lines += [f"From the completed quick run ({qmesh}, {len(means)} arms, worst arm mean {est['worst_arm_mean_ns'] / 1e6:.3f} ms "
+                  f"per frame), scaled by each tier's largest mesh.", "",
+                  "| tier | jobs | triangle scale | network rows (upper) | timed seconds (upper) |", "|---|---:|---:|---:|---:|"]
+        for t, v in est["per_tier"].items():
+            lines.append(f"| {t} | {v['jobs']:.0f} | {v['triangle_scale']:.2f} | {v['network_rows_upper']:.0f} | "
+                         f"{v['timed_seconds_upper']:.0f} |")
+        hours = est["timed_seconds_upper"] / 3600.0
+        lines += ["", f"Total: {est['network_rows_upper']:.0f} network rows, {hours:.2f} h (upper bound)."]
+        if hours > 3.0:
+            lines += ["", f"!!! LONG RUN: the full run is estimated at {hours:.2f} h (over 3 hours). !!!"]
+            print(f"!!! LONG RUN: the full run of idea 158 is estimated at {hours:.2f} h (over 3 hours) !!!", flush=True)
         (ctx.stage_dir / "estimate.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-        if total_seconds > 6 * 3600:
-            raise Incomplete(f"estimate {total_seconds / 3600:.1f} h is over the 6 h limit: fix before the run")
-        return {"estimate_seconds_upper": total_seconds, "estimate_rows_upper": total_rows,
-                "quick_mode": bool(ctx.p.get("quick_mode", False))}
-    return Stage("estimate", fn, "network rows and seconds of the timed stage, scaled from idea 125's recorded frame times")
+        if hours > 6.0:
+            raise Incomplete(f"estimate {hours:.1f} h is over the 6 h limit: fix before the run")
+        return {"estimate_seconds_upper": est["timed_seconds_upper"], "estimate_rows_upper": est["network_rows_upper"],
+                "quick_mode": False, "over_3_hours": hours > 3.0, "source": "completed quick run"}
+    return Stage("estimate", fn, "network rows and seconds of the timed stage, scaled from a completed quick run (full mode)")
 
 
 def tool_stage() -> Stage:
@@ -406,6 +464,7 @@ def timing_stage() -> Stage:
     nothing is read back in a timed frame. Then the tool's untimed check: each arm's served answer against the flow's
     every-frame answers (counted, reported), and the store and the decisions per frame."""
     def fn(ctx: Context):
+        device = network_device("timing")   # the tool's network runs in its GPU compute shaders; CUDA or BLOCKED
         missing = sorted({j["mesh"] for j in ctx.out["jobs"] if j["mesh"] not in CFG["tri_group_maps"]})
         if missing:
             raise Incomplete("no per-triangle group map for " + ", ".join(missing) + " (configs: tri_group_maps). Idea 79's "
@@ -421,7 +480,9 @@ def timing_stage() -> Stage:
             removable = np.asarray(zt["removable"], bool)
             groups = int(removable.size)
             layers, sigmoid = OH.read_mlp(fc.REPO / job["onnx"])
-            tri_group = np.fromfile(fc.REPO / CFG["tri_group_maps"][job["mesh"]], "<u4").astype(np.int64)
+            tri_group = np.fromfile(fc.REPO / job["mesh_info"]["tri_group_map"], "<u4").astype(np.int64)
+            C.check_group_map(tri_group, groups, [int(r["triangles"]) for r in _read_csv(fc.REPO / job["mesh_info"]["groups_csv"])],
+                              int(job["mesh_info"]["triangles"]))
             (folder / "mesh.bin").write_bytes(_mesh_bytes(job, tri_group, groups))
             (folder / "net.bin").write_bytes(C.pack_net158(layers, sigmoid))
             (folder / "tree.bin").write_bytes(C.pack_tree158(zt["left"], zt["right"], zt["group"], removable))
@@ -452,7 +513,7 @@ def timing_stage() -> Stage:
                       "summary": _rel(ctx, prefix.with_name("timing_summary.txt")), "seconds": round(time.perf_counter() - t0, 2),
                       "groups": groups}
             print(f"  {k}: timed in {out[k]['seconds']} s", flush=True)
-        return {"timing": out}
+        return {"timing": out, "device": device}
     return Stage("timing", guarded(fn), "the tool per job, all arms, GPU timers and wall clock; then the untimed check")
 
 
@@ -490,12 +551,17 @@ def score_stage() -> Stage:
             entry: Dict[str, Any] = {"meshes": meshes, "seeds": seeds, "vs_whole": {}, "vs_fixed": {},
                                      "aa": C.tier_ratio(arr["whole_b"], whole, int(CFG["bootstrap_resamples"]),
                                                         int(CFG["bootstrap_seed"])),
+                                     "vs_every": {}, "vs_live": {},
                                      "percentiles_ns": {}, "hit_share": {}, "holes": {}, "mean_kept_triangles": {}}
             for a in arms:
                 if a not in ("whole",):
                     entry["vs_whole"][a] = C.tier_ratio(arr[a], whole, int(CFG["bootstrap_resamples"]), int(CFG["bootstrap_seed"]))
                 if a not in ("fixed",):
                     entry["vs_fixed"][a] = C.tier_ratio(arr[a], fixed, int(CFG["bootstrap_resamples"]), int(CFG["bootstrap_seed"]))
+                if a != "every":
+                    entry["vs_every"][a] = C.tier_ratio(arr[a], arr["every"], int(CFG["bootstrap_resamples"]), int(CFG["bootstrap_seed"]))
+                if a != "live":
+                    entry["vs_live"][a] = C.tier_ratio(arr[a], arr["live"], int(CFG["bootstrap_resamples"]), int(CFG["bootstrap_seed"]))
                 entry["percentiles_ns"][a] = C.percentiles(walls[a])
                 entry["mean_kept_triangles"][a] = float(np.mean(kept[a])) if kept[a] else None
             for a in COMPUTE_ARMS:
@@ -513,12 +579,13 @@ def summary_stage() -> Stage:
         scores = json.loads((ctx.root / ctx.out["tier_scores"]).read_text(encoding="utf-8"))["tiers"]
         arm = CFG["gate"]["gate_onion_arm"]
         if arm not in ("onion_pf0", "onion_pf1"):
-            raise Incomplete("the gate's onion arm is not picked (configs: gate.gate_onion_arm, onion_pf0 or onion_pf1, before the run)")
+            raise Incomplete("the gate's onion arm is not picked (configs: gate.gate_onion_arm, onion_pf0 or onion_pf1)")
+        pick = {"whole": "vs_whole", "fixed": "vs_fixed", "every": "vs_every", "live": "vs_live"}
         rows = []
         for tier in ctx.p["tiers"]:
             t = scores[tier]
-            w, f = t["vs_whole"][arm], t["vs_fixed"][arm]
-            row = C.gate_row(tier, w["median"], (w["ci_lo"], w["ci_upper"]), f["median"], (f["ci_lo"], f["ci_upper"]))
+            ratios = {b: (t[pick[b]][arm]["median"], (t[pick[b]][arm]["ci_lo"], t[pick[b]][arm]["ci_upper"])) for b in C.GATE_BASELINES}
+            row = C.gate_row(tier, ratios)
             row["unit"] = tier
             rows.append(row)
         result = GATE_SPEC.evaluate(rows, expected=len(ctx.p["tiers"]))
@@ -526,19 +593,22 @@ def summary_stage() -> Stage:
                                  float(CFG["aa_half_width_max"]), float(CFG["aa_ratio_max"])) for tier in ctx.p["tiers"]}
         declared = bool(CFG["gate"]["declared"])
         lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "",
-                 (f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail})." if declared else
-                  f"No decision: the gate is not declared. The proposed gate would read {result.verdict}, "
+                 (f"Quick run: one mesh, one seed; no verdict (the proposed decision would read {result.verdict}). A wiring check only."
+                  if ctx.mode == "quick" else
+                  f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail})." if declared else
+                  f"No decision: the gate is not declared. The gate would read {result.verdict}, "
                   f"{result.passed}/{result.total} tiers. The gate reads onion arm {arm}."), "",
                  "Where a network runs: always on the GPU, in the tool's compute shaders, FP32. The tool reads no network result "
                  "back in a timed frame. The reference stage's CPU sample is reported only.", "",
-                 "## Frame time against the whole mesh and the fixed mask (worst seed per mesh, median over meshes)", "",
-                 "| tier | onion (gate) vs whole | CI upper | onion (gate) vs fixed | CI upper | A/A | live vs whole | every vs whole |",
-                 "|---|---:|---:|---:|---:|---|---:|---:|"]
+                 "## Onion arm against the four baselines (worst seed per mesh, median over meshes; CI upper end)", "",
+                 "| tier | vs whole | CI upper | vs fixed (strongest) | CI upper | vs every | CI upper | vs live | CI upper | A/A |",
+                 "|---|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
         for tier in ctx.p["tiers"]:
             t = scores[tier]
-            lines.append(f"| {tier} | {t['vs_whole'][arm]['median']:.4f} | {t['vs_whole'][arm]['ci_upper']:.4f} | "
-                         f"{t['vs_fixed'][arm]['median']:.4f} | {t['vs_fixed'][arm]['ci_upper']:.4f} | {aa[tier]} "
-                         f"({t['aa']['median']:.4f}) | {t['vs_whole']['live']['median']:.4f} | {t['vs_whole']['every']['median']:.4f} |")
+            cells = []
+            for key in ("vs_whole", "vs_fixed", "vs_every", "vs_live"):
+                cells += [f"{t[key][arm]['median']:.4f}", f"{t[key][arm]['ci_upper']:.4f}"]
+            lines.append(f"| {tier} | " + " | ".join(cells) + f" | {aa[tier]} ({t['aa']['median']:.4f}) |")
         lines += ["", "## Per arm: p50 / p95 / p99 frame time (us), hit share (decisions), holes (reported, never gated)", "",
                   "| tier | arm | p50 | p95 | p99 | hit | anchor empty | miss | frames with holes | cell share |",
                   "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
@@ -560,6 +630,8 @@ def summary_stage() -> Stage:
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
         print("\n".join(lines[:8]))
+        if ctx.mode == "quick":
+            raise Incomplete(f"quick run: one mesh, one seed, the report is written ({_rel(ctx, report)}); no verdict from a quick run")
         if not all(v == "OK" for v in aa.values()):
             raise Incomplete(f"the A/A control is not within its limits {aa}: INCOMPLETE (the gate is not read)")
         if not declared:
@@ -586,8 +658,8 @@ PARAMS = Params(
     common={"premeasured_share": CFG["premeasured_share"], "prefetch_ahead": CFG["prefetch_ahead_frames"],
             "cache_slots": CFG["cache_slots"]},
     full={"seeds": CFG["seeds"], "warmup": CFG["warmup"], "repeats": CFG["repeats"], "tiers": CFG["tiers"]},
-    quick={"seeds": CFG["quick_seeds"], "warmup": 1, "repeats": CFG["quick_repeats"], "tiers": [CFG["quick_tier"]],
-           "quick_mode": True},
+    quick={"seeds": CFG["quick_seeds"], "warmup": CFG["warmup"], "repeats": CFG["quick_repeats"], "tiers": [CFG["quick_tier"]],
+           "meshes": CFG["quick_meshes"], "quick_mode": True},
 )
 
 PIPE = Pipeline(IDEA, gate=GATE, params=PARAMS, stages=STAGES, gate_spec=GATE_SPEC)

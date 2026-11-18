@@ -250,3 +250,124 @@ def test_wiring_time_mode_csv_parses_with_flow_code(tmp_path):
     assert {r["arm"] for r in dec} == set(arms)
     hole = C.hole_report([int(r["diff_vs_ref"]) for r in dec if r["arm"] == "every"], info["groups"])
     assert 0.0 <= hole["cell_share"] <= 1.0
+
+
+# -- added 2026-11-18 (third worker): the group map, quick-mode meshes, the estimate from a quick run, the four baselines --------
+
+OUT95 = REPO / "playground" / "_output" / "95_occlusion_mesh_size_tiers" / "full"
+OUT109 = REPO / "playground" / "_output" / "109_shadow_caster_culling" / "full" / "03_tree"
+OUT136 = REPO / "playground" / "_output" / "136_occlusion_node_pruning_cap_usable" / "full"
+
+
+def test_csv_rows_skip_comment_lines():
+    rows = C.csv_rows(["# poses=3 mesh_sha256=abc\n", "index,px\n", "0,1.5\n", "2,2.5\n"])
+    assert [r["index"] for r in rows] == ["0", "2"] and rows[1]["px"] == "2.5"
+
+
+def test_check_group_map_accepts_matching_counts_and_refuses_others():
+    tri_group = np.array([0, 0, 1, 2, 2, 2])
+    counts = C.check_group_map(tri_group, 3, [2, 1, 3], 6)
+    assert list(counts) == [2, 1, 3]
+    with pytest.raises(ValueError, match="entries"):
+        C.check_group_map(tri_group, 3, [2, 1, 3], 7)
+    with pytest.raises(ValueError, match="differ"):
+        C.check_group_map(tri_group, 3, [3, 0, 3], 6)
+    with pytest.raises(ValueError, match="rows"):
+        C.check_group_map(tri_group, 4, [2, 1, 3], 6)
+    with pytest.raises(ValueError, match=r"0\.\."):
+        C.check_group_map(np.array([0, 0, 5, 2, 2, 2]), 3, [2, 1, 3], 6)
+
+
+def test_select_meshes_quick_is_one_real_tier_mesh():
+    order = ["T100k_1", "T100k_2", "T250k_1", "T500k_1"]
+    assert C.select_meshes(order, ["T100k"], ["T100k_1"]) == ["T100k_1"]
+    assert C.select_meshes(order, ["T100k", "T250k"]) == ["T100k_1", "T100k_2", "T250k_1"]
+    with pytest.raises(ValueError):
+        C.select_meshes(order, ["T100k"], ["T250k_1"])
+    with pytest.raises(ValueError):
+        C.select_meshes(order, ["T900k"])
+
+
+def test_estimate_from_quick_scales_by_triangles_and_counts_every_frame():
+    est = C.estimate_from_quick({"whole": 2.0e6, "onion_pf0": 3.0e6, "every": 1.0e6}, quick_triangles=1000,
+                                tier_triangles={"T100k": 1000, "T250k": 2000}, jobs_per_tier={"T100k": 9, "T250k": 9},
+                                frames=240, warmup=5, repeats=20, arms=7, baseline_arms=3)
+    assert est["worst_arm_mean_ns"] == 3.0e6
+    t100 = est["per_tier"]["T100k"]
+    assert t100["triangle_scale"] == pytest.approx(1.0)
+    assert t100["timed_seconds_upper"] == pytest.approx(9 * 240 * 25 * 7 * 3.0e6 * 1e-9)
+    assert est["per_tier"]["T250k"]["timed_seconds_upper"] == pytest.approx(2 * t100["timed_seconds_upper"])
+    assert t100["network_rows_upper"] == pytest.approx(9 * 240 * 20 * 4 * 2)
+    with pytest.raises(ValueError):
+        C.estimate_from_quick({}, 1000, {"T100k": 1000}, {"T100k": 9}, 240, 5, 20, 7, 3)
+
+
+def test_gate_declares_four_baselines_and_row_keys():
+    crits = [c.metric for c in C.GATE_SPEC.criteria]
+    for b in ("whole", "fixed", "every", "live"):
+        assert f"median_ratio_{b}" in crits and f"ci_upper_{b}" in crits
+    assert len(crits) == 8 and C.GATE_ONION_ARM == "onion_pf0"
+    ci = (0.8, 0.9)
+    row = C.gate_row("T100k", {b: (0.5, ci) for b in C.GATE_BASELINES})
+    assert row["ci_upper_fixed"] == 0.9 and row["median_ratio_live"] == 0.5
+    with pytest.raises(ValueError):
+        C.gate_row("T100k", {"whole": (0.5, ci)})
+    assert "fixed" in C.GATE and "live" in C.GATE and "DECLARED" in C.GATE
+
+
+def _read_group_csv(path: Path):
+    with open(path, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+@pytest.mark.skipif(not (OUT109 / "T100k_1" / "groups_group_of.bin").exists() or not (OUT95 / "07_prepare" / "T100k_1" / "groups.csv").exists(),
+                    reason="idea 109's and idea 95's recorded outputs are not present")
+def test_real_group_map_T100k_1_is_idea_95s_grouping():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("run_flow_158", IDEA / "scripts" / "run_flow.py")
+    RF = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(RF)
+    rows = _read_group_csv(OUT95 / "07_prepare" / "T100k_1" / "groups.csv")
+    tri_group = np.fromfile(OUT109 / "T100k_1" / "groups_group_of.bin", "<i4").astype(np.int64)
+    verts, tris = RF.read_obj(OUT95 / "04_merge" / "T100k_1.obj")
+    C.check_group_map(tri_group, len(rows), [int(r["triangles"]) for r in rows], tris.shape[0])
+    # the grouping itself: area-weighted centroids and areas equal groups.csv
+    n = np.cross(verts[tris][:, 1] - verts[tris][:, 0], verts[tris][:, 2] - verts[tris][:, 0]).astype(np.float64)
+    area = 0.5 * np.linalg.norm(n, axis=1)
+    cen = verts[tris].astype(np.float64).mean(axis=1)
+    A = np.zeros(len(rows))
+    np.add.at(A, tri_group, area)
+    S = np.zeros((len(rows), 3))
+    np.add.at(S, tri_group, cen * area[:, None])
+    cen_g = S / A[:, None]
+    csv_c = np.array([[float(r["cx"]), float(r["cy"]), float(r["cz"])] for r in rows])
+    assert np.abs(cen_g - csv_c).max() < 1e-3
+    assert np.abs(A - np.array([float(r["area"]) for r in rows])).max() < 1e-3 * max(A.max(), 1.0)
+    assert len(rows) == int(np.load(OUT136 / "03_tree" / "T100k_1" / "tree.npz")["removable"].size)
+
+
+@pytest.mark.skipif(not (OUT136 / "04_labels" / "T100k_1" / "train_rows.txt").exists(), reason="idea 136's recorded labels are not present")
+def test_train_rows_index_the_poses_csv_index_column():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("run_flow_158b", IDEA / "scripts" / "run_flow.py")
+    RF = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(RF)
+    minfo = {"train_poses": (OUT95 / "05_costs" / "T100k_1" / "poses.csv").relative_to(REPO).as_posix(),
+             "rows_train": (OUT136 / "04_labels" / "T100k_1" / "train_rows.txt").relative_to(REPO).as_posix()}
+    pos = RF._train_positions({"mesh_info": minfo})
+    assert pos.shape == (1224, 3)
+
+
+def test_full_estimate_refuses_without_a_completed_quick_run(tmp_path, monkeypatch):
+    import importlib.util
+    from types import SimpleNamespace
+    spec = importlib.util.spec_from_file_location("run_flow_158c", IDEA / "scripts" / "run_flow.py")
+    RF = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(RF)
+    import flow_common as fc
+    from pipeline import Incomplete
+    monkeypatch.setattr(fc, "output_root", lambda idea, mode: tmp_path)   # no quick state.json there
+    ctx = SimpleNamespace(p={"seeds": [1337], "tiers": ["T100k"], "warmup": 5, "repeats": 20, "quick_mode": False},
+                          stage_dir=tmp_path)
+    with pytest.raises(Incomplete, match="quick run"):
+        RF.estimate_stage().fn(ctx)

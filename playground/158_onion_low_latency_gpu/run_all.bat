@@ -2,8 +2,8 @@
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
 rem Idea 158 - onion low-latency inference on the GPU (winner 125's live cache rule on the GPU, idea 131's anchors and
 rem envelopes, a draw of the kept cells, the whole frame timed). Plan: .ignore/implementation/plan_onion_low_latency_gpu.md.
-rem   run_all.bat               full run (stages after `tool` are declared, not implemented: the run ends INCOMPLETE)
-rem   run_all.bat --quick       smoke run: one tier, one seed, one timed round; never a verdict
+rem   run_all.bat               full run (needs a completed quick run first: the estimate is scaled from it)
+rem   run_all.bat --quick       T100k_1 only, one seed, 5 warm-up and 20 rounds; no verdict (a wiring check)
 rem   run_all.bat --list        list the stages
 rem Needs winner 125's full run (read only), idea 131's files (read only), idea 136's state (pinned), the tool built by
 rem cpp/build_tool.bat (pinned in the config), the RTX 3080 laptop on AC power.
