@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 140 loses with inference counted and used a brute-force baseline. This variant first times a binned build (boundary planes, bit sets) and reports the room over it, then gates a conservative pose table, whole cost counted, against that build.
 
-**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
+**Current status:** **INCOMPLETE** (full run 2026-11-18).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the binned tile light list build (boundary planes, column and row bit sets, CPU, single thread, AVX2) with its own time and the same upload counted, on the same held-out views, timed in the same rounds.
 
-Note: DECLARED 2026-11-17 before any run (owner's order, owner_decisions item 115); built by a worker, tool self-check ok (binned equals brute force on 10.9 million random pairs), 19 tests pass, checked by the main session (item 119); NOT RUN. Deviations from the brief: the second arm is FP32 AVX2 only (no INT8 / FP16); no depth bins; shading not timed (idea 140 does not time it). Open risks: the timing mode has never executed; the A/A control at 1-3 us may end INCOMPLETE; the default table is about 200 MB per mesh (an estimate) and its lists may be far longer than exact, so a PASS could come out unearned. 2026-11-18: discrete GPU requested (its first quick run had used the integrated GPU); the two control arms now alternate in every round and quick mode uses 20 rounds; not yet re-run.
+Note: DECLARED 2026-11-17 before any run (owner's order, owner_decisions item 115); built by a worker, tool self-check ok (binned equals brute force on 10.9 million random pairs), 19 tests pass, checked by the main session (item 119); NOT RUN. Deviations from the brief: the second arm is FP32 AVX2 only (no INT8 / FP16); no depth bins; shading not timed (idea 140 does not time it). Open risks: the timing mode has never executed; the A/A control at 1-3 us may end INCOMPLETE; the default table is about 200 MB per mesh (an estimate) and its lists may be far longer than exact, so a PASS could come out unearned. 2026-11-18: discrete GPU requested (its first quick run had used the integrated GPU); the two control arms now alternate in every round and quick mode uses 20 rounds; not yet re-run; INCOMPLETE 2026-11-18 (full run, hardware record VALID): room 0.7336 at T100k, 1.9815 at us_T100k, 0.7344 at T250k, 2.0090 at us_T250k, 0.7332 at T500k, 2.0256 at us_T500k; brute_vs_binned 22.94 at T100k, 22.63 at T250k, 22.88 at T500k; pooled A/A ratio 1.0002-1.0004, half-width 0.0011-0.0013 (owner_decisions item 132).
 
 - **Folder:** [`playground/148_tiled_lights_binned_baseline/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

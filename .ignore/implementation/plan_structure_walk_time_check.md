@@ -65,3 +65,7 @@ If the measured times agree, the family has no time headroom and the time claims
 - Tool built into `build-variants/x156/`; selfcheck passes (331 checks).
 - 26 tests pass. Integrity static check OK.
 - Not run: no flow run, no mesh timed. The `measure` path ran only on the tool's built-in mesh (selfcheck `--out`).
+
+## Execution log
+
+- 2026-11-18 (tools/runq/record_verdict.py): full run FAIL 3/4: structures_not_timed 0 at bunny_A, 0 at bunny_B, 0 at dragon_res4_B, 0 at dragon_res3_B; views_missing 0 at bunny_A, 0 at bunny_B, 0 at dragon_res4_B, 0 at dragon_res3_B; hit_mismatch 0 at bunny_A, 0 at bunny_B, 0 at dragon_res4_B, 0 at dragon_res3_B; aa_abs_error 0.0008413 at bunny_A, 0.0004505 at bunny_B, 0.0003515 at dragon_res4_B, 0.0195 at dragon_res3_B. Hardware record VALID. owner_decisions item 131.

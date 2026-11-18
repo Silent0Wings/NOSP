@@ -74,3 +74,37 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** quick runs of 149, 160, 146, 148, 155, 156, 158, 159, one after another, on a quiet machine.
 
 **Waits for the owner (inbox):** graduate 147? graduate 157? what after 129's fail? the adaptive onion after its pre-check? the gate and timing of idea 159?
+
+## 2026-11-18 16:14 (machine clock)
+
+**Correction:** the headings above from "15:25" to "17:55" carry times I estimated; they run up to 1 h 40 min ahead of the machine's clock. The order of events is right. From here on, times are read from the clock.
+
+**Running now:** quick runs of 149, 160, 146, 148, 155, 156, 158, 159 (started 16:13).
+
+## 2026-11-18 16:56 (machine clock)
+
+**Quick runs finished** (quiet machine, all hardware records valid):
+- 149 and its twin 160: both ran cleanly and agree within 0.1 %. At the small mesh size V3 is 27 % faster than the whole-mesh draw and V2 7 % faster; V1 and V4 are slower than it. Control at 0.07 %.
+- 156: its measurement gate is met on all 4 units.
+- 148: the table is 32 % faster than its baseline; its own flow marks the pass as unearned (its light lists are 4 times longer than exact ones).
+- 155: 51 % faster than the whole mesh on a mesh where its mask removes something. Its gate waits for the owner.
+- 158: the onion is 6 times slower than the whole mesh with no cache hits. Put to rest, no full run.
+- 146: its control missed the limit; its quick mode still uses the toy mesh. To fix.
+- 159: crashed in its scoring step. To fix.
+
+**Running now:** full runs of 156, 148, 149 and 160, one at a time (started 16:55).
+
+**Waits for the owner (inbox):** graduate 147? graduate 157? after 129's fail? the adaptive onion? gate and timing of 159? gate of 155?
+
+## 2026-11-18 17:46 (machine clock)
+
+**Four full runs ended** (quiet machine, valid hardware records):
+- Idea 156 (a measurement): picking a structure per view, even by perfect measured time, is at most 0.34 % faster than always using the single fastest structure. The structure-selection family has no room in time on these meshes. Its own gate reads fail, 3 of 4, because one unit's control was noisy (1.95 % against 1 %).
+- Idea 148: could not be judged. Its table answers only 33 % of the test views; where it does, it is 20 % faster than its baseline.
+- Idea 149: stopped after 35 seconds. Its own safety check found that one exact test hides 2 visible cases on one mesh. No result. Being fixed. Idea 160 stopped the same way (same tool).
+
+**New variant ordered by the owner:** idea 161 (idea 147 with everything per frame on the GPU). Its index folder and catalog entry exist; the pre-check is next.
+
+**Running now:** no run. Fix workers start.
+
+**Waits for the owner (inbox):** graduate 147? graduate 157? after 129's fail? the adaptive onion? gate and timing of 159? gate of 155? the structure family after 156? idea 148 after its incomplete run?

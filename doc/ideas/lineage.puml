@@ -46,7 +46,7 @@ package "predictors" {
   rectangle "67 model tree bucket table\n<size:9>FAIL</size>" as n67 #C62828
   rectangle "68 model tree onion cache\n<size:9>FAIL</size>" as n68 #C62828
   rectangle "130 view param grid classifier\n<size:9>FAIL</size>" as n130 #C62828
-  rectangle "156 structure walk time check\n<size:9>not run</size>" as n156 #FFFFFF
+  rectangle "156 structure walk time check\n<size:9>FAIL</size>" as n156 #C62828
   rectangle "157 grid classifier offset bins\n<size:9>PASS</size>" as n157 #2E7D32
 }
 package "gradient" {
@@ -158,15 +158,16 @@ package "culling" {
   rectangle "145 table vs live occlusion\n<size:9>PASS</size>" as n145 #2E7D32
   rectangle "146 shadow caster table frustum\n<size:9>not run</size>" as n146 #FFFFFF
   rectangle "147 one mesh table normal bins\n<size:9>PASS</size>" as n147 #2E7D32
-  rectangle "148 tiled lights binned baseline\n<size:9>not run</size>" as n148 #FFFFFF
-  rectangle "149 gpu resident visibility\n<size:9>not run</size>" as n149 #FFFFFF
+  rectangle "148 tiled lights binned baseline\n<size:9>BLOCKED</size>" as n148 #9E9E9E
+  rectangle "149 gpu resident visibility\n<size:9>ERROR</size>" as n149 #C62828
   rectangle "150 shadow caster gpu network\n<size:9>not run</size>" as n150 #FFFFFF
   rectangle "153 tiled lights gpu network\n<size:9>not run</size>" as n153 #FFFFFF
   rectangle "154 part lod margin gpu\n<size:9>not run</size>" as n154 #FFFFFF
   rectangle "155 pooled mask vs whole mesh\n<size:9>not run</size>" as n155 #FFFFFF
   rectangle "158 onion low latency gpu\n<size:9>not run</size>" as n158 #FFFFFF
   rectangle "159 part lod table\n<size:9>not run</size>" as n159 #FFFFFF
-  rectangle "160 gpu visibility onion cache\n<size:9>not run</size>" as n160 #FFFFFF
+  rectangle "160 gpu visibility onion cache\n<size:9>ERROR</size>" as n160 #C62828
+  rectangle "161 table normal bins gpu\n<size:9>not run</size>" as n161 #FFFFFF
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -394,4 +395,6 @@ n125 --> n158
 n154 --> n159
 n145 --> n159
 n149 --> n160
+n147 --> n161
+n145 ..> n161
 @enduml

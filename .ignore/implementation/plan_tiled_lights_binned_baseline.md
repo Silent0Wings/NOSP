@@ -91,3 +91,7 @@ NOT verified (needs a run): the tool's `--mode time` (hidden window, GL buffers,
 - Owner: confirm the gate (section 2) and the five choices under it.
 - Main session: catalog entry (id 148, family culling, one-line starting "Idea 140's ..."), lineage graph, `todo.md` and `queue.md`; quick run, then the full run as a high-priority todo.
 - Not built: INT8 / FP16 variants of the native network (second arm); a depth-sliced baseline; a timed shading pass.
+
+## Execution log
+
+- 2026-11-18 (tools/runq/record_verdict.py): full run INCOMPLETE, BLOCKED (T100k: the table serves 33.02 % of the held-out views, under 50 % (it does not cover the views)): room 0.7336 at T100k, 1.9815 at us_T100k, 0.7344 at T250k, 2.0090 at us_T250k, 0.7332 at T500k, 2.0256 at us_T500k; brute_vs_binned 22.94 at T100k, 22.63 at T250k, 22.88 at T500k; pooled A/A ratio 1.0002-1.0004, half-width 0.0011-0.0013. Hardware record VALID. owner_decisions item 132.

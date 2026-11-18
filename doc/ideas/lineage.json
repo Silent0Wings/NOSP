@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 156,
+  "ideas": 157,
   "roots": 51,
-  "variant_edges": 120,
-  "builds_on_edges": 95
+  "variant_edges": 121,
+  "builds_on_edges": 96
  },
  "roots": [
   "01_axis_split_model1",
@@ -3223,7 +3223,9 @@
    "backlog": [
     "one-mesh-table-normal-bins"
    ],
-   "children": []
+   "children": [
+    "161_table_normal_bins_gpu"
+   ]
   },
   {
    "id": "148_tiled_lights_binned_baseline",
@@ -3236,7 +3238,7 @@
     "140_tiled_light_lists_counted"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "BLOCKED",
    "plans": [
     "plan_tiled_lights_binned_baseline.md"
    ],
@@ -3260,7 +3262,7 @@
     "145_table_vs_live_occlusion"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "ERROR",
    "plans": [
     "plan_gpu_resident_visibility.md"
    ],
@@ -3368,7 +3370,7 @@
     "55_speed_quality_pareto_policy"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "FAIL",
    "plans": [
     "plan_structure_walk_time_check.md"
    ],
@@ -3451,12 +3453,34 @@
     "149_gpu_resident_visibility"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "ERROR",
    "plans": [
     "plan_gpu_visibility_onion_cache.md"
    ],
    "backlog": [
     "v2-only-twin-of-149"
+   ],
+   "children": []
+  },
+  {
+   "id": "161_table_normal_bins_gpu",
+   "number": 161,
+   "family": "culling",
+   "summary": "Idea 147's table plus normal bins with the row lookup, the bin test and the draw commands all done on the GPU; the CPU only starts the frame. Idea 147 passed its full run against the whole mesh, but its per-frame normal-bin test runs on the CPU and was the limiting step on 67 % of its quick-run views; it passes when a frame counts as the longer of GPU and CPU time and would lose if the two were add…",
+   "parent": "147_one_mesh_table_normal_bins",
+   "parent_source": "one_line",
+   "parents": [
+    "147_one_mesh_table_normal_bins"
+   ],
+   "builds_on": [
+    "145_table_vs_live_occlusion"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_table_normal_bins_gpu.md"
+   ],
+   "backlog": [
+    "table-normal-bins-all-gpu"
    ],
    "children": []
   }
@@ -4536,6 +4560,16 @@
    "from": "149_gpu_resident_visibility",
    "to": "160_gpu_visibility_onion_cache",
    "kind": "variant"
+  },
+  {
+   "from": "147_one_mesh_table_normal_bins",
+   "to": "161_table_normal_bins_gpu",
+   "kind": "variant"
+  },
+  {
+   "from": "145_table_vs_live_occlusion",
+   "to": "161_table_normal_bins_gpu",
+   "kind": "builds_on"
   }
  ]
 }

@@ -63,6 +63,33 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
   3-hour limit; with 10 rounds about 2.7 hours. Options for the timing: 10 rounds / 20 rounds with your OK for a
   longer run. Recommendation: 10 rounds if the quick run's control is steady.
 
+- [ ] **gate-155** (2026-11-18): idea 155 (pooled mask alone, no network at run time). Quick run on a mesh where
+  the mask removes something (T100k_3): 51 % faster than the whole mesh, steady control, valid record. On
+  T100k_1 it removes nothing and ties. Winner 125's fixed mask is faster still (it draws a quarter of the mesh,
+  leaving out visible parts). Options: (a) declare the gate against the whole mesh and run the full run (about
+  1-2 h): a pass would be recorded as "not clean" because the fixed mask is faster; (b) gate against the fixed
+  mask: an expected fail, not worth the run; (c) rest it. Recommendation: (a): it is the honest "no wrong
+  answers" version of the fixed mask (it hides at most 0.13 % of visible parts).
+- [ ] **rested-158** (2026-11-18, for information): idea 158 was completed as you asked and its quick run ran
+  cleanly: the onion is 6.2 times slower than the whole mesh, with no cache hits at all on winner 125's camera
+  path, because its network keeps every part there. By the no-room rule I put it to rest without a full run.
+  You can revive it.
+
+- [ ] **structure-family-after-156** (2026-11-18): idea 156 measured the real time of ray walks in 7 structures.
+  Result on all four test units: picking the structure per view, even by perfect measured time, is 0.00 %,
+  -0.28 %, 0.34 % and -0.08 % faster than always using the single fastest structure. So a per-view structure
+  choice has no room in time on these meshes; the gains those ideas showed were in counted operations only. (Its
+  own gate reads FAIL 3 of 4 because one unit's control was noisy: 1.95 % against 1 %; the finding is the same
+  on all four.) The runs held for this check: 128, 133, 143, the re-run of 142, the variants of 141 and 144.
+  Options: (a) put the held structure-selection runs to rest (winner 14 is untouched); (b) first re-run 156's one
+  noisy unit to have a clean control everywhere (minutes), then (a); (c) keep them open. Recommendation: (b).
+- [ ] **after-incomplete-148** (2026-11-18): idea 148 (tiled lights from a table, against a strong binned
+  baseline) could not be judged: its table answers only 33 % of the test views, under the 50 % its own guard
+  requires. Where it answers, it is 20 % faster than the baseline; a perfect table would be 73 % faster. Its
+  light lists are also about 4 times longer than exact ones. Options: (a) a new variant with a table that covers
+  the test views (more poses or a coarser key; pre-check first); (b) rest it; (c) lower the 50 % guard (not
+  recommended: the guard is doing its job). Recommendation: (a).
+
 ## Answered
 
 - [x] **rest-or-keep-150-154** (2026-11-18): quick re-runs on the real mesh T100k_1, quiet machine, valid hardware

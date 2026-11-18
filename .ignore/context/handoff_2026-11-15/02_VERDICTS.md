@@ -33,6 +33,8 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 144 structure kmeans density | FAIL 1/3 | eye_gap_bunny 4.994e-09, eye_gap_dragon_res4 4.998e-09, eye_gap_dragon_res3 4.999e-09, views_per_mesh 6000, ceiling_vs_single_train_bunny_interleaved 0.9418, ceiling_vs_single_heldout_bunny_interleaved 0.9416 | VALID |  | 79 |
 | 145 table vs live occlusion | PASS 3/3 | 0.0105 / 0.0102 / 0.0097 | VALID | median_ratio_vs_live at T100k / T250k / T500k | 90 |
 | 147 one mesh table normal bins | PASS 3/3 | 0.8180 / 0.7760 / 0.6664 | VALID | median_ratio_vs_full at T100k / T250k / T500k | 128 |
+| 148 tiled lights binned baseline | INCOMPLETE, BLOCKED | 0.7336 / 1.9815 / 0.7344 / 2.0090 / 0.7332 / 2.0256 | VALID | BLOCKED: T100k: the table serves 33.02 % of the held-out views, under 50 % (it does not cover the views); room at T100k / us_T100k / T250k / us_T250k / T500k / us_T500k | 132 |
+| 156 structure walk time check | FAIL 3/4 | 0 / 0 / 0 / 0 | VALID | structures_not_timed at bunny_A / bunny_B / dragon_res4_B / dragon_res3_B | 131 |
 | 157 grid classifier offset bins | PASS 1/1 | pca_lambda_max 0.0024, estimate_rows_train_bins 2.16e+06, estimate_rows_export_onnx 600, estimate_rows_guard 1200, estimate_rows_predict 1200, estimate_seconds_train_bins 602.4 | VALID |  | 126 |
 | 121 cell mask one mesh | BLOCKED | | VALID | idea 100's seed-1337 network | earlier |
 | 122 occlusion pooled masks async | FAIL 0/3 | 1.6292 / 1.2885 / 1.1682 | VALID | median_ratio_vs_backface at T100k / T250k / T500k | 110 |
