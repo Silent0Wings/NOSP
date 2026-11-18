@@ -231,3 +231,23 @@ lineage graph (`doc/ideas/LINEAGE.md`, `doc/ideas/lineage.json`,
 ## 13. Winning ideas are frozen
 
 WINNING IDEAS ARE FROZEN (owner rule, 2026-11-17): never change a winning idea (anything under `winning_ideas/`, a graduated idea's playground folder, or an idea recorded as a win, e.g. 125, 145): no edit, rebuild, re-pin or re-run of its code, config, tool or recorded output, unless the owner confirms through a multiple-choice question: "Are you sure you want to change winning idea <id>?" with the options [yes] [no] [create a variant winning idea instead] [other]. No answer is NOT a yes. Improvements go in a new variant folder. Reading and copying from a winner are allowed. Subagents get this rule in their brief.
+
+## 14. Network work runs on the GPU
+
+Owner, 2026-11-18 (owner_decisions item 123): no CPU training; train on the
+GPU. The rule covers every stage of a flow that trains or evaluates a
+network, timed or not: labels, anchors, envelopes, tables, guards, training.
+
+- Training uses `playground/_shared/gpu_train.py` (`resolve_device()`): CUDA,
+  or a loud error. The CPU is allowed only with `NOSP_ALLOW_CPU_TRAIN=1`
+  (unit tests) and is recorded.
+- Build-time inference over many poses runs on the GPU in large batches. Its
+  answers are checked equal to the CPU path's on a sample.
+- Before a full run is queued, the pre-check lists every stage that runs a
+  network: network rows (poses x rows per pose x meshes x seeds), device, and
+  a time estimate scaled from the quick run. A stage over about 30 min is
+  fixed before the run, not after.
+- The device, GPU name and seconds per network are written to the stage's
+  output.
+- Winners are not changed for this (section 13). An idea that already has a
+  full-run verdict keeps it; the rule applies to runs from 2026-11-18 on.

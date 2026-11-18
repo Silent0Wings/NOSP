@@ -2,8 +2,9 @@
 Idea 131 (onion anchor gating): pure unit tests of the core (the gate and its GateSpec, the anchor lattice, the bins and lookup,
 the probe rays and their first-failure radii, the engine's conformal bound, the envelope, the serve decision, the guard, the
 answer decode and its hash, the files the tool reads, the replay, the paths, the bootstrap, the A/A control, the unearned rule),
-and text checks of the flow, the host module, the config, the launcher, the C++ tool and the rule-9 lint. No GPU, no built tool,
-no torch, no ONNX, no network, no real training: these tests run anywhere. Plan: .ignore/implementation/plan_onion_anchor_gating.md.
+and text checks of the flow, the host module, the config, the launcher, the C++ tool and the rule-9 lint. No built tool, no
+network, no real training. TestDeviceAnswers (2026-11-18) needs torch, onnx and onnxruntime (skipped without them) and uses CUDA
+when present: it checks that the build-time device answers equal the CPU session's. Plan: .ignore/implementation/plan_onion_anchor_gating.md.
 """
 from __future__ import annotations
 
@@ -491,6 +492,165 @@ class TestThreadsAndCost(unittest.TestCase):
         self.assertEqual(OH.block_poses(1, 2927), (16 * 1024 * 1024) // 2927)
         self.assertEqual(OH.block_poses(256, 128), 256)
         self.assertEqual(OH.block_poses(1, 10 ** 9), 1)
+
+
+def _have(*names):
+    import importlib.util
+    return all(importlib.util.find_spec(n) is not None for n in names)
+
+
+def _write_mlp(path, widths, seed, sigmoid, scale=1.0):
+    """A small random Gemm/Relu MLP as an ONNX file (tests only). widths = [in, hidden..., out]."""
+    import onnx
+    from onnx import TensorProto, helper, numpy_helper
+
+    rng = np.random.default_rng(seed)
+    nodes, inits, cur = [], [], "x"
+    for i in range(len(widths) - 1):
+        w = (rng.standard_normal((widths[i + 1], widths[i])) * scale).astype(np.float32)
+        b = rng.standard_normal(widths[i + 1]).astype(np.float32)
+        inits += [numpy_helper.from_array(w, f"w{i}"), numpy_helper.from_array(b, f"b{i}")]
+        nodes.append(helper.make_node("Gemm", [cur, f"w{i}", f"b{i}"], [f"g{i}"], alpha=1.0, beta=1.0, transB=1))
+        cur = f"g{i}"
+        if i < len(widths) - 2:
+            nodes.append(helper.make_node("Relu", [cur], [f"r{i}"]))
+            cur = f"r{i}"
+    if sigmoid:
+        nodes.append(helper.make_node("Sigmoid", [cur], ["s"]))
+        cur = "s"
+    graph = helper.make_graph(nodes, "mlp", [helper.make_tensor_value_info("x", TensorProto.FLOAT, ["n", widths[0]])],
+                              [helper.make_tensor_value_info(cur, TensorProto.FLOAT, ["n", widths[-1]])], inits)
+    model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 13)])
+    model.ir_version = 8
+    onnx.save(model, str(path))
+
+
+@unittest.skipUnless(_have("torch", "onnx", "onnxruntime"), "needs torch, onnx and onnxruntime")
+class TestDeviceAnswers(unittest.TestCase):
+    """The build-time device path (CUDA when present) gives the CPU session's answers, byte for byte."""
+
+    def setUp(self):
+        import os
+        import tempfile
+        import torch
+        import onion_host_answers as OH
+        self.OH = OH
+        self._env = os.environ.get("NOSP_ALLOW_CPU_TRAIN")
+        if not torch.cuda.is_available():
+            os.environ["NOSP_ALLOW_CPU_TRAIN"] = "1"       # tests may run without a GPU
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        rng = np.random.default_rng(5)
+        self.pos = rng.standard_normal((3000, 3)) * 2.0
+        self.view = rng.standard_normal((3000, 3))
+
+    def tearDown(self):
+        import os
+        if self._env is None:
+            os.environ.pop("NOSP_ALLOW_CPU_TRAIN", None)
+        else:
+            os.environ["NOSP_ALLOW_CPU_TRAIN"] = self._env
+        self._tmp.cleanup()
+
+    def _host(self, decode, widths, sigmoid, rows=1, tau=None, tree=None, scale=1.0, **extra):
+        OH = self.OH
+        path = self.tmp / f"{decode}.onnx"
+        _write_mlp(path, widths, 11, sigmoid, scale)
+        session = OH._session(path, 2)
+        in_dim = widths[0]
+
+        def featurise(pos, view):
+            base = np.concatenate([pos, view, np.ones((pos.shape[0], 1))], axis=1)[:, :in_dim].astype(np.float32)
+            feats = np.repeat(base[:, None, :], rows, axis=1)
+            if rows > 1:
+                feats[:, :, 4] = np.linspace(0.0, 1.0, rows, dtype=np.float32)[None, :]
+            return feats
+        return OH.Host("t", "m", 1, session, "x", session.get_outputs()[0].name, in_dim=in_dim, rows=rows, decode=decode,
+                       featurise=featurise, tau=tau, tree=tree, out_dim=widths[-1], onnx_path=path, **extra)
+
+    def _check(self, host):
+        cpu = host.answers_cpu(self.pos, self.view)
+        dev = host.answers(self.pos, self.view)
+        self.assertEqual(dev.dtype, np.uint8)
+        self.assertEqual(dev.shape, cpu.shape)
+        self.assertEqual(int((dev != cpu).sum()), 0)
+        ref = cpu[:7]
+        idx = np.arange(self.pos.shape[0]) % 7
+        share = host.mismatch_vs(self.pos, self.view, ref, idx)
+        self.assertTrue(np.array_equal(share, Q.mismatch_share(cpu, ref[idx])))
+        self.assertIn(host.stats["device"], ("cuda", "cpu"))
+        self.assertEqual(host.stats["poses"], 2 * self.pos.shape[0])
+        return host
+
+    def test_argmax_equals_cpu(self):
+        self._check(self._host("argmax", [7, 24, 24, 9], sigmoid=False))
+
+    def test_threshold_equals_cpu_also_at_a_small_tau(self):
+        # 1.5e-5: the zone where ONNX Runtime's Sigmoid is not monotone. Both nets put values near their threshold.
+        for tau, scale in ((0.3, 0.3), (1.5e-5, 1.5)):
+            host = self._check(self._host("threshold", [7, 32, 32, 16], sigmoid=True, tau=tau, scale=scale))
+            if tau == 0.3:
+                self.assertGreater(host.stats["recheck_rows"], 0)      # the CPU recheck is exercised
+
+    def test_tiled_threshold_expands_features_on_the_device(self):
+        rows = 6
+        tile = np.zeros((rows, 7), np.float32)
+        tile[:, 4] = np.linspace(0.0, 1.0, rows, dtype=np.float32)
+
+        def pose_feats(pos, view):
+            return np.concatenate([pos, view, np.ones((pos.shape[0], 1))], axis=1).astype(np.float32)
+        host = self._host("threshold", [7, 32, 16], sigmoid=True, rows=rows, tau=0.4, pose_feats=pose_feats,
+                          tile_feats=tile, tile_cols=(4,))
+        self._check(host)
+        self.assertEqual(host.answers(self.pos[:5], self.view[:5]).shape, (5, rows * 16))
+
+    def test_tree_equals_cpu(self):
+        inner, leaves, groups = 63, 64, 40
+        left = np.array([2 * i + 1 if i < inner else -1 for i in range(inner + leaves)], np.int64)
+        right = np.array([2 * i + 2 if i < inner else -1 for i in range(inner + leaves)], np.int64)
+        group = np.array([-1] * inner + [i % groups for i in range(leaves)], np.int64)
+        removable = np.random.default_rng(3).random(groups) < 0.7
+        tree = {"left": left, "right": right, "group": group, "removable": removable}
+        for tau in (0.2, 1.5e-5):
+            host = self._check(self._host("tree", [7, 32, inner + leaves], sigmoid=True, tau=tau, tree=tree, scale=1.5))
+            if tau < 0.1:
+                self.assertGreater(host.stats["recheck_rows"], 0)      # the CPU recheck is exercised
+
+    def test_graph_that_is_not_a_plain_mlp_fails_loudly(self):
+        import onnx
+        from onnx import TensorProto, helper
+        graph = helper.make_graph([helper.make_node("Tanh", ["x"], ["y"])], "g",
+                                  [helper.make_tensor_value_info("x", TensorProto.FLOAT, ["n", 3])],
+                                  [helper.make_tensor_value_info("y", TensorProto.FLOAT, ["n", 3])])
+        model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 13)])
+        onnx.save(model, str(self.tmp / "bad.onnx"))
+        with self.assertRaises(ValueError):
+            self.OH.read_mlp(self.tmp / "bad.onnx")
+
+    def test_no_cuda_fails_loudly_unless_allowed(self):
+        import os
+        from unittest import mock
+        import torch
+        with mock.patch.object(torch.cuda, "is_available", return_value=False):
+            with mock.patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("NOSP_ALLOW_CPU_TRAIN", None)
+                with self.assertRaises(self.OH.GpuRequired):
+                    self.OH.pick_device()
+                os.environ["NOSP_ALLOW_CPU_TRAIN"] = "1"
+                self.assertEqual(self.OH.pick_device()["device"], "cpu")
+
+    def test_sigmoid_cut_brackets_the_cpu_sigmoid(self):
+        lo, hi = self.OH.sigmoid_cut(np.float32(0.25))
+        self.assertLessEqual(lo, hi)
+        self.assertAlmostEqual(0.5 * (lo + hi), math.log(0.25 / 0.75), places=4)
+        self.assertEqual(self.OH.sigmoid_cut(np.float32(0.0)), (-math.inf, -math.inf))
+        self.assertEqual(self.OH.sigmoid_cut(np.float32(1.5)), (math.inf, math.inf))
+
+    def test_flow_uses_the_device_path_and_records_it(self):
+        text = RUN_FLOW.read_text(encoding="utf-8")
+        self.assertIn("host.mismatch_vs(", text)
+        self.assertEqual(text.count("OH.pick_device()"), 4)          # anchors, envelopes, reference, guard
+        self.assertIn('"build_device": device', text)
 
 
 class TestPathsAndBootstrap(unittest.TestCase):

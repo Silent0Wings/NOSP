@@ -319,9 +319,11 @@ def buckets_stage() -> Stage:
 
 def train_stage() -> Stage:
     """Per mesh and seed: the MLP on the training poses, its ONNX file, and tau on the calibration poses (the largest tau with
-    a hole share within the budget, never below the floor). Nothing is timed here."""
+    a hole share within the budget, never below the floor). Trained on the GPU (free_view_core.train_mask_net); the device,
+    the GPU name, the torch build, the precision and the training seconds of each network are recorded. No gate time here."""
     def fn(ctx: Context):
         out: Dict[str, Any] = {}
+        device: Dict[str, Any] = {}
         for m in ctx.out["order"]:
             info, prep = ctx.out["meshes"][m], ctx.out["prep"][m]
             cells = int(ctx.out["trees"][m]["groups"])
@@ -345,10 +347,16 @@ def train_stage() -> Stage:
                                        "tau_json": _rel(ctx, tau_path), "tau": float(tau["tau"]),
                                        "hole_share": float(tau["hole_share"]), "budget_met": bool(tau["budget_met"]),
                                        "best_step": int(rec["best_step"]), "val_loss": float(rec["val_loss"]),
-                                       "epochs_run": int(rec["epochs_run"]), "torch_version": str(rec["torch_version"])}
+                                       "epochs_run": int(rec["epochs_run"]), "torch_version": str(rec["torch_version"]),
+                                       "device": str(rec["device"]), "device_name": str(rec["device_name"]),
+                                       "torch_build": str(rec["torch_build"]), "cpu_fallback": bool(rec["cpu_fallback"]),
+                                       "precision": str(rec["precision"]), "train_seconds": float(rec["train_seconds"])}
+                device = {k: out[m][str(int(s))][k] for k in ("device", "device_name", "torch_build", "cpu_fallback",
+                                                              "precision")}
                 print(f"  {m} seed {s}: tau {tau['tau']:.6g}, hole share {tau['hole_share']:.5f} "
-                      f"(budget met: {tau['budget_met']}), best epoch {rec['best_step']}")
-        return {"nets": out}
+                      f"(budget met: {tau['budget_met']}), best epoch {rec['best_step']}, "
+                      f"{rec['train_seconds']:.2f} s on {rec['device']}")
+        return {"nets": out, "train_device": device}
     return Stage("train", guarded(fn), "per mesh and seed: the MLP, its ONNX file, and tau on the calibration poses (floor 1e-4)")
 
 

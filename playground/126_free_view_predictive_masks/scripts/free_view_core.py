@@ -26,7 +26,6 @@ Plan: .ignore/implementation/plan_free_view_predictive_masks.md (sections 2, 3 a
 """
 from __future__ import annotations
 
-import copy
 import csv
 import math
 import sys
@@ -390,9 +389,16 @@ def train_mask_net(features_train: Any, labels_train: Any, features_cal: Any, *,
     cfg['held_fraction'] of the poses, early stop after cfg['patience'] epochs without improvement, the best state kept.
     Writes mask_net_seed<seed>.onnx (input 'features' (n, 9), output 'keep_prob' (n, cells)) and keep_cal.bin (float32
     (calibration poses, cells) row-major, the same network's probabilities, read by tau and the guard). torch is imported here
-    only. The only random draws are the hold-out split and the epoch shuffles (rule 9)."""
+    only. The only random draws are the hold-out split and the epoch shuffles (rule 9).
+    Trains on CUDA in FP32 (playground/_shared/gpu_train.py: resolve_device, numeric_mode, train_seed_everything); no CUDA is a
+    RuntimeError unless NOSP_ALLOW_CPU_TRAIN=1 (recorded as cpu_fallback). cfg['device'] is optional ("cuda" by default);
+    cfg['threads'] is used on the CPU only. The rule is the CPU trainer's (same split, shuffles, minibatches, early stop); the
+    weights differ from a CPU fit in the last float bits. The result also names the device, the GPU, the torch build, the
+    precision and the training seconds."""
     import torch
     from torch import nn
+
+    import gpu_train as G  # type: ignore  # playground/_shared (on sys.path above)
 
     x = np.asarray(features_train, np.float32)
     y = np.asarray(labels_train, np.float32)
@@ -406,8 +412,11 @@ def train_mask_net(features_train: Any, labels_train: Any, features_cal: Any, *,
     cells = int(y.shape[1])
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    torch.set_num_threads(int(cfg["threads"]))
-    torch.manual_seed(int(seed))
+    dev_info = G.resolve_device(cfg.get("device"))  # cuda, or a loud error (CPU only with NOSP_ALLOW_CPU_TRAIN=1)
+    dev = torch.device(dev_info["device"])
+    if dev.type == "cpu":
+        torch.set_num_threads(int(cfg["threads"]))
+    G.train_seed_everything(int(seed))
     rng = np.random.default_rng(int(seed))
     n = int(x.shape[0])
     perm = rng.permutation(n)
@@ -420,37 +429,47 @@ def train_mask_net(features_train: Any, labels_train: Any, features_cal: Any, *,
     share = y[fit].mean(axis=0)
     w_pos = np.clip((1.0 - share) / np.maximum(share, 1e-3), 1.0, float(cfg["pos_weight_max"])).astype(np.float32)
     hidden = int(cfg["hidden"])
-    net = nn.Sequential(nn.Linear(9, hidden), nn.ReLU(), nn.Linear(hidden, hidden), nn.ReLU(), nn.Linear(hidden, cells))
-    optimizer = torch.optim.Adam(net.parameters(), lr=float(cfg["learning_rate"]))
-    loss_fn = nn.BCEWithLogitsLoss(pos_weight=torch.from_numpy(w_pos))
-    xf, yf = torch.from_numpy(x[fit]), torch.from_numpy(y[fit])
-    xh, yh = torch.from_numpy(x[held]), torch.from_numpy(y[held])
     batch, epochs, patience = int(cfg["batch"]), int(cfg["epochs"]), int(cfg["patience"])
+    # Built on the CPU under the seed (the same initial weights as the CPU trainer), then moved once.
+    net = nn.Sequential(nn.Linear(9, hidden), nn.ReLU(), nn.Linear(hidden, hidden), nn.ReLU(), nn.Linear(hidden, cells))
+    net = net.to(dev)
+    optimizer = torch.optim.Adam(net.parameters(), lr=float(cfg["learning_rate"]))
+    loss_fn = nn.BCEWithLogitsLoss(pos_weight=torch.from_numpy(w_pos).to(dev))
+    # All data goes to the device once: no host transfer inside the loop.
+    xf, yf = torch.from_numpy(x[fit]).to(dev), torch.from_numpy(y[fit]).to(dev)
+    xh, yh = torch.from_numpy(x[held]).to(dev), torch.from_numpy(y[held]).to(dev)
     best: Optional[float] = None
     best_state: Any = None
     best_step = 0
     stale = 0
     epochs_run = 0
-    for epoch in range(epochs):
-        epochs_run = epoch + 1
-        order = torch.from_numpy(rng.permutation(fit.size))
-        net.train()
-        for start in range(0, fit.size, batch):
-            idx = order[start:start + batch]
-            optimizer.zero_grad()
-            loss = loss_fn(net(xf[idx]), yf[idx])
-            loss.backward()
-            optimizer.step()
-        net.eval()
-        with torch.no_grad():
-            val = float(loss_fn(net(xh), yh))
-        if best is None or val < best - 1e-7:
-            best, best_state, best_step, stale = val, copy.deepcopy(net.state_dict()), epoch + 1, 0
-        else:
-            stale += 1
-            if stale >= patience:
-                break
-    net.load_state_dict(best_state)
+    with G.numeric_mode(dev.type):
+        t0 = G.synced_clock(dev.type)
+        for epoch in range(epochs):
+            epochs_run = epoch + 1
+            # the same numpy draw per epoch as the CPU trainer; one small index copy per epoch
+            order = torch.from_numpy(rng.permutation(fit.size)).to(dev)
+            net.train()
+            for start in range(0, fit.size, batch):
+                idx = order[start:start + batch]
+                optimizer.zero_grad()
+                loss = loss_fn(net(xf[idx]), yf[idx])
+                loss.backward()
+                optimizer.step()
+            net.eval()
+            with torch.no_grad():
+                val = float(loss_fn(net(xh), yh))  # the one host sync per epoch: the early stop needs it
+            if best is None or val < best - 1e-7:
+                best, best_step, stale = val, epoch + 1, 0
+                best_state = {k: v.detach().clone() for k, v in net.state_dict().items()}  # stays on the device
+            else:
+                stale += 1
+                if stale >= patience:
+                    break
+        seconds = G.synced_clock(dev.type) - t0
+    # A CPU copy of the best weights writes keep_cal.bin and the ONNX file (the same network the tool loads).
+    net = net.to("cpu")
+    net.load_state_dict({k: v.to("cpu") for k, v in best_state.items()})
     net.eval()
     with torch.no_grad():
         keep_cal = torch.sigmoid(net(torch.from_numpy(xc))).numpy().astype(np.float32)
@@ -470,7 +489,9 @@ def train_mask_net(features_train: Any, labels_train: Any, features_cal: Any, *,
                       dynamic_axes={"features": {0: "n"}, "keep_prob": {0: "n"}}, opset_version=17)
     return {"onnx": str(onnx_path), "keep_cal": str(keep_path), "best_step": int(best_step), "val_loss": float(best),
             "fit_rows": int(fit.size), "held_rows": int(held.size), "epochs_run": int(epochs_run),
-            "torch_version": str(torch.__version__)}
+            "torch_version": str(torch.__version__), "device": dev_info["device"], "device_name": dev_info["device_name"],
+            "torch_build": dev_info["torch_build"], "cpu_fallback": bool(dev_info["cpu_fallback"]),
+            "device_reason": dev_info["device_reason"], "precision": "fp32", "train_seconds": float(seconds)}
 
 
 # -- masks, ranges and the constant mask ------------------------------------------------------------------------------------

@@ -54,6 +54,13 @@ below) and 106 (9 meshes, seeds 1337, 2024, 7). Only the hosts' files are read (
   runs `--threads` ONNX Runtime threads, picked per network by measurement over 1, 4, 8 (`thread_pick.json`).
 - The untimed stages (anchors, envelopes, reference, guard) use 8 recorded threads and batched calls (blocks of anchors per
   call, outputs streamed in bounded blocks, the tree decode vectorised).
+- 2026-11-18 (owner order: network work on the GPU; coded and tested, not run): the untimed stages run the host network in
+  torch on CUDA (FP32, large batches; idea 106's 256 tile rows per pose are built on the GPU; the tree decode and the probe
+  mismatch count also run there, so the answers never leave the GPU in the envelopes stage). The answers equal the CPU
+  session's byte for byte: a row whose value is within a margin of its threshold is redone with the CPU session (ONNX
+  Runtime's Sigmoid is not monotone at small outputs, so those rows cannot be decided on the GPU). No CUDA is an error
+  unless `NOSP_ALLOW_CPU_TRAIN=1`. Each stage records the device, the GPU name and the seconds per job. The timed tool is
+  unchanged (CPU).
 - The summary reports "lookup + miss inference per frame" against the every-frame inference, with the hit and miss shares,
   beside the gate. The gate is unchanged; owner proposals are in the plan.
 - Fix: the tree answer is now idea 100's drawn mask (`kept or not removable`); it was `kept and not removable`, which compared
@@ -101,13 +108,15 @@ marked unearned (verdict kept). INCOMPLETE only when the answers vary and the la
 
 - `scripts/onion_anchor_core.py`: geometry, probe rays, conformal bound, envelopes, serve decision, guard, decode and hash,
   the files the tool reads, the replay, paths, bootstrap, A/A, unearned rule.
-- `scripts/onion_host_answers.py`: host loading by path, the three feature functions, decode, the 106 ONNX export.
+- `scripts/onion_host_answers.py`: host loading by path, the three feature functions, the build-time answers on the GPU
+  (`Host.answers`, `Host.mismatch_vs`; `Host.answers_cpu` is the CPU reference), the 106 ONNX export.
 - `scripts/run_flow.py`: the pipeline declaration.
 - `cpp/src/nosp_x131_onion_anchor.cpp`, `cpp/CMakeLists.txt`, `cpp/build_tool.bat`: the replay tool (CPU, one ORT session,
   `--threads` measured; output `build-variants/x131/bin/nosp_x131_onion_anchor.exe`).
 - `configs/onion_anchor.json`: parameters. Host pins are empty strings until the main session fills them; idea scripts are
   not pinned.
-- `tests/test_onion_anchor.py`: pure tests (no tool, no GPU, no ONNX, no training).
+- `tests/test_onion_anchor.py`: pure tests (no tool, no training); `TestDeviceAnswers` checks the GPU answers against the
+  CPU session on small random networks (CUDA when present, else the CPU with `NOSP_ALLOW_CPU_TRAIN=1`).
 - `run_all.bat`: the only entry point.
 
 ## Decisions and open items

@@ -2,19 +2,23 @@
 Idea 126 (free-view predictive cell masks): pure unit tests of the core (the gate, the poses and paths, the buckets and their
 ranges, the nearest bucket, the motion extrapolation and tolerance, the tau rule with its floor, the guard, the unearned rule,
 the frame cost, the estimate, the CSV readers and the header and frame checks), and text checks of the flow, the config, the
-rule-9 lint and the C++ tool's columns (only if the C++ source exists). No GPU, no built tool, no torch, no network: these tests
-run anywhere. Plan: .ignore/implementation/plan_free_view_predictive_masks.md.
+rule-9 lint and the C++ tool's columns (only if the C++ source exists). No built tool, no network. TestTrainOnGpu fits a tiny
+network (64 poses, 12 cells): it needs torch, and its GPU tests need CUDA (skipped without); the other tests run anywhere.
+Plan: .ignore/implementation/plan_free_view_predictive_masks.md.
 """
 from __future__ import annotations
 
 import ast
 import csv
 import json
+import importlib.util
 import math
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -455,6 +459,97 @@ class TestCsvRoundTrips(unittest.TestCase):
             self.assertEqual(removable.tolist(), [True, False])
             self.assertEqual(tris.tolist(), [10, 20])
             self.assertEqual(centre.shape, (2, 3))
+
+
+def _has_cuda() -> bool:
+    if importlib.util.find_spec("torch") is None:
+        return False
+    import torch
+    return bool(torch.cuda.is_available())
+
+
+TINY_TRAIN = {"hidden": 16, "learning_rate": 0.001, "batch": 16, "epochs": 30, "patience": 5, "held_fraction": 0.1,
+              "pos_weight_max": 20.0, "threads": 1}
+LOSS_TOLERANCE = 1e-3   # CPU fit against GPU fit: held-out loss, absolute
+KEEP_TOLERANCE = 1e-2   # CPU fit against GPU fit: largest keep-probability difference
+
+
+def _tiny_data():
+    """64 training poses, 16 calibration poses, 12 cells; a cell is visible on one side of a fixed plane."""
+    rng = np.random.default_rng(5)
+    x = rng.normal(size=(64, 9)).astype(np.float32)
+    xc = rng.normal(size=(16, 9)).astype(np.float32)
+    planes = rng.normal(size=(9, 12)).astype(np.float32)
+    return x, (x @ planes > 0.3).astype(np.uint8), xc
+
+
+@unittest.skipIf(importlib.util.find_spec("torch") is None, "torch is not installed")
+class TestTrainOnGpu(unittest.TestCase):
+    def _fit(self, folder, device=None, allow_cpu=False):
+        x, y, xc = _tiny_data()
+        cfg = dict(TINY_TRAIN, **({"device": device} if device else {}))
+        env = {k: v for k, v in os.environ.items() if k not in ("NOSP_ALLOW_CPU_TRAIN", "NOSP_TRAIN_DEVICE")}
+        if allow_cpu:
+            env["NOSP_ALLOW_CPU_TRAIN"] = "1"
+        with mock.patch.dict(os.environ, env, clear=True):
+            rec = Q.train_mask_net(x, y, xc, seed=1337, cfg=cfg, out_dir=folder)
+        return rec, Q.read_f32_matrix(rec["keep_cal"], 16, 12)
+
+    def _check_files(self, rec, keep, folder):
+        self.assertEqual(Path(rec["onnx"]), Path(folder) / "mask_net_seed1337.onnx")
+        self.assertGreater(Path(rec["onnx"]).stat().st_size, 0)
+        self.assertEqual(Path(rec["keep_cal"]).stat().st_size, 16 * 12 * 4)
+        self.assertEqual(keep.shape, (16, 12))
+        self.assertTrue(np.isfinite(keep).all() and (keep >= 0.0).all() and (keep <= 1.0).all())
+        self.assertEqual((rec["fit_rows"], rec["held_rows"]), (58, 6))
+        self.assertTrue(1 <= rec["best_step"] <= rec["epochs_run"] <= 30)
+        self.assertEqual(rec["precision"], "fp32")
+        self.assertGreater(rec["train_seconds"], 0.0)
+        for key in ("device", "device_name", "torch_build", "torch_version"):
+            self.assertTrue(rec[key])
+
+    @unittest.skipUnless(_has_cuda(), "CUDA is not available")
+    def test_gpu_fit_writes_the_same_files_and_shapes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rec, keep = self._fit(tmp)
+            self._check_files(rec, keep, tmp)
+            self.assertEqual(rec["device"], "cuda")
+            self.assertFalse(rec["cpu_fallback"])
+            if importlib.util.find_spec("onnx") is not None:
+                import onnx
+                graph = onnx.load(rec["onnx"]).graph
+                self.assertEqual([i.name for i in graph.input], ["features"])
+                self.assertEqual([o.name for o in graph.output], ["keep_prob"])
+                self.assertEqual(graph.input[0].type.tensor_type.shape.dim[0].dim_param, "n")
+                self.assertEqual(graph.input[0].type.tensor_type.shape.dim[1].dim_value, 9)
+                self.assertEqual(graph.output[0].type.tensor_type.shape.dim[1].dim_value, 12)
+
+    @unittest.skipUnless(_has_cuda(), "CUDA is not available")
+    def test_cpu_fit_and_gpu_fit_are_close(self):
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            gpu, keep_gpu = self._fit(a)
+            cpu, keep_cpu = self._fit(b, device="cpu", allow_cpu=True)
+            self._check_files(cpu, keep_cpu, b)
+            self.assertEqual(cpu["device"], "cpu")
+            self.assertTrue(cpu["cpu_fallback"])
+            self.assertEqual((cpu["fit_rows"], cpu["held_rows"]), (gpu["fit_rows"], gpu["held_rows"]))
+            self.assertLessEqual(abs(cpu["val_loss"] - gpu["val_loss"]), LOSS_TOLERANCE)
+            self.assertLessEqual(float(np.abs(keep_cpu - keep_gpu).max()), KEEP_TOLERANCE)
+
+    def test_no_cuda_is_an_error_unless_the_cpu_is_allowed(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch("torch.cuda.is_available", return_value=False):
+            with self.assertRaises(RuntimeError):
+                self._fit(tmp)
+            self.assertEqual(sorted(p.name for p in Path(tmp).iterdir()), [])
+            rec, keep = self._fit(tmp, allow_cpu=True)
+            self._check_files(rec, keep, tmp)
+            self.assertEqual(rec["device"], "cpu")
+            self.assertTrue(rec["cpu_fallback"])
+
+    def test_cpu_asked_without_the_env_is_an_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(RuntimeError):
+                self._fit(tmp, device="cpu")
 
 
 class TestRule9AndText(unittest.TestCase):
