@@ -68,6 +68,7 @@ text says every cost is inside the timed number; a PASS does not meet that until
   checking the new binary, then re-run the tests.
 - Idea 149's pure rules (`visibility_core.py`, `cpu_network_rule.py`) are imported from idea 149, not copied, and pinned
   (`imported_pins`). A change in those files also stops the run until re-pinned.
+- 2026-11-18: idea 149's tool was rebuilt (back-face snapping margin, plan section "Back-face snapping margin"); `tool_sha256` and the imported pins were re-pinned here. The gate and the arms are unchanged.
 - The flow (`scripts/run_flow.py`) is a copy of idea 149's flow, stage for stage, changed only where the gate and
   outputs differ (see the plan, section 2). A fix to idea 149's stage bodies must be ported here by hand.
 

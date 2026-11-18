@@ -16,7 +16,7 @@ struct Part {
     uint first;   // first index
     uint count;   // index count
     float sinA;   // sin(half angle)
-    float pad;
+    float perimPerArea;  // max perimeter / area over the triangles (1 / length); see backfaceCulled
 };
 
 layout(std430, binding = 0) readonly buffer Parts { Part parts[]; };
@@ -51,6 +51,7 @@ uniform sampler2D hiz;     // farthest depth per texel, level 0 = hizSize
 uniform vec2 hizSize;
 uniform int hizTop;        // last level
 uniform float zcut;        // hide when the logit is below this
+uniform float bfMargin;    // 1 / (256 f): the rasterizer's snapping margin, f the focal length in pixels
 uniform uint cacheBase;    // first cache entry of the zone slot
 uniform uint keyTag;       // 13-bit tag of the zone key, never 0
 uniform uint v4Flags;      // 1: a miss asks the network (else the pyramid), 2: verify frame
@@ -65,7 +66,8 @@ bool frustumPass(vec3 c, float r) {
     return true;
 }
 
-// True when every triangle of the part faces away: all normals within the cone, all points within the sphere.
+// True when every triangle of the part faces away by more than the rasterizer's snapping error: all normals within
+// the cone, all points within the sphere, and n.(x - eye) > bfMargin * perimPerArea * |x - eye|^2 for every x.
 bool backfaceCulled(Part p) {
     if (p.cone.w < -1.5) return false;
     vec3 d = p.sphere.xyz - eye;
@@ -74,7 +76,9 @@ bool backfaceCulled(Part p) {
     float ct = dot(d, p.cone.xyz) / len;
     if (ct <= p.sinA) return false;
     float st = sqrt(max(1.0 - ct * ct, 0.0));
-    return len * (ct * p.cone.w - st * p.sinA) > p.sphere.w;
+    float least = len * (ct * p.cone.w - st * p.sinA) - p.sphere.w;
+    float far = len + p.sphere.w;
+    return least > bfMargin * p.perimPerArea * far * far;
 }
 
 // Sphere against the depth pyramid. True = may be visible (conservative).

@@ -2,7 +2,7 @@
  "_comment": "Idea 149 (owner design 2026-11-18): GPU-resident visibility, four variants as arms of one tool against the three culls live on the GPU. Plan: .ignore/implementation/plan_gpu_resident_visibility.md. The gate is DECLARED by the owner on 2026-11-18 (multiple choice: the best of V1 to V4 per tier, judged on the same data, below the live culls AND the whole mesh). Inputs read, never re-run or changed: idea 101's recorded source stage (meshes, rig, held-out far cap rows, direction ids) and idea 95's merged meshes and poses, the same files ideas 125 and 145 use; all pinned.",
  "idea101_flow": "playground/101_occlusion_query_skip/scripts/run_flow.py",
  "tool": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
- "tool_sha256": "8ae30d9021351d95bfe574376b5f9db1d35304afb62f4b20c447a82ed21498d2",
+ "tool_sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
  "gate": {
   "status": "DECLARED",
   "declared": true,

@@ -103,8 +103,16 @@ struct PartGpu {  // std430 layout of cull.comp's Part: 48 bytes
     std::uint32_t first = 0;
     std::uint32_t count = 0;
     float sinA = 0;
-    float pad = 0;
+    float perimPerArea = 0;  // max over the part's triangles of perimeter / area (1 / length); 0 when unused
 };
+
+/// The rasterizer snaps vertices to a 1/256 pixel grid (8 sub-pixel bits). A vertex moves at most one grid step per
+/// coordinate (the worst case of truncation), so the screen area of a triangle is off by at most perimeter * sqrt(2)
+/// / 512 px. A triangle's facing is trusted only when its projected area exceeds that error:
+/// |cos(normal, view)| > kSnapPx * perimeter * dist / (area * f), f the focal length in pixels.
+/// BackfaceMargin gives kSnapPx / f; the part's perimPerArea (perimeter / area, 1 / length) gives the rest.
+inline const float kSnapPx = std::sqrt(2.0f) / 512.0f;
+inline float BackfaceMargin(float focalPx) { return kSnapPx / focalPx; }
 
 inline bool FrustumPass(const std::array<std::array<float, 4>, 6>& planes, V3 c, float r) {
     for (const auto& p : planes) {
@@ -113,8 +121,10 @@ inline bool FrustumPass(const std::array<std::array<float, 4>, 6>& planes, V3 c,
     return true;
 }
 
-/// True when every triangle of the part faces away from \p eye: normals within the cone, points within the sphere.
-inline bool BackfaceCulled(const PartGpu& p, V3 eye) {
+/// True when every triangle of the part faces away from \p eye by more than the rasterizer's snapping error:
+/// the normals lie within the cone, the points within the sphere, and n.(x - eye) must exceed
+/// margin * perimPerArea * |x - eye|^2 for every x (see kSnapPx). \p margin = BackfaceMargin(focal px).
+inline bool BackfaceCulled(const PartGpu& p, V3 eye, float margin) {
     if (p.cone[3] < -1.5f) return false;
     const V3 d = V3{ p.sphere[0], p.sphere[1], p.sphere[2] } - eye;
     const float len = Len(d);
@@ -122,7 +132,9 @@ inline bool BackfaceCulled(const PartGpu& p, V3 eye) {
     const float ct = Dot(d, V3{ p.cone[0], p.cone[1], p.cone[2] }) / len;
     if (ct <= p.sinA) return false;
     const float st = std::sqrt(std::max(1.0f - ct * ct, 0.0f));
-    return len * (ct * p.cone[3] - st * p.sinA) > p.sphere[3];
+    const float least = len * (ct * p.cone[3] - st * p.sinA) - p.sphere[3];  // least n.(x - eye) over the part
+    const float far = len + p.sphere[3];                                     // farthest point of the part
+    return least > margin * p.perimPerArea * far * far;
 }
 
 // ---- cache keys -----------------------------------------------------------------------------------------
