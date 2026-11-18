@@ -12,14 +12,16 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every size tier of idea 95 where a mesh applies (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 109's held-out light poses (split_light_poses, seed 20261114, 64 directions at distance shells 1.25 and 1.75 times the mesh's bounding radius R about its rig centre, field of view 30 degrees), taking each mesh's worst of 3 seeds (a seed draws the training light poses its table is built from): the median over the tier's meshes of the pooled sum over light poses of the frame cost of the shadow-map pass with the pose table (the cell of the light position in a precomputed table lists the groups that own a shadow texel from any training pose of the cell; each listed group's box is tested against the light frustum, so the kept list is the table's answer AND the light frustum's; an empty cell or a pose outside the table runs the light-frustum test alone) / the same sum for light-frustum culling (every group's box tested exactly against the light's view frustum at the pose, the usual engine technique for shadow casters) < 1, and the upper end of its 95 % bootstrap CI over whole light directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. The frame cost of a pose counts everything on both sides: the GPU time of one depth-only pass drawing the kept groups as merged ranges of one resident vertex buffer with one multi-draw call, plus the CPU time of the whole decision (the frustum planes, the table lookup, the box tests, merging the kept groups into ranges) and the CPU time of handing the ranges to the GPU (the multi-draw call), all measured natively in the same rounds; no network runs on either side. Per tier, a pooled A/A control (the whole mesh drawn from two uploads, in the same rounds) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, if the renderer is not the RTX 3080, if a table changes nothing beyond the light frustum on a mesh and seed, or if the room pre-check (the frame cost of the exact visible groups, the oracle, against the light frustum's, timed before the long stages) finds under 2 % of room in a tier, the verdict is INCOMPLETE. A PASS is unearned, and recorded with the PASS verdict kept, when a one-cell table (the same groups for every pose, tested against the light frustum) is at least as fast as the pose table. The light-visible groups the table drops on the held-out poses (holes), the table's hit rate, the kept shares, the oracle and the split of the frame cost are reported only, never a reason to stop the run.
+> for every size tier of idea 95 where a mesh applies (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 109's held-out light poses (split_light_poses, seed 20261114, 64 directions at distance shells 1.25 and 1.75 times the mesh's bounding radius R about its rig centre, field of view 30 degrees), taking each mesh's worst of 3 seeds (a seed draws the training light poses its table is built from): the median over the tier's meshes of the pooled sum over light poses of the frame cost of the shadow-map pass with the pose table (the cell of the light position in a precomputed table lists the groups that own a shadow texel from any training pose of the cell; each listed group's box is tested against the light frustum, so the kept list is the table's answer AND the light frustum's; an empty cell or a pose outside the table runs the light-frustum test alone) / the same sum for light-frustum culling (every group's box tested exactly against the light's view frustum at the pose, the usual engine technique for shadow casters) < 1, and the same ratio against the box-tree light-frustum culling (the light frustum's test walked over a bounding-volume hierarchy of the group boxes, built once per mesh, keeping the same groups as the flat test) < 1, and the upper end of each ratio's 95 % bootstrap CI over whole light directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. The frame cost of a pose counts everything on both sides: the GPU time of one depth-only pass drawing the kept groups as merged ranges of one resident vertex buffer with one multi-draw call, plus the CPU time of the whole decision (the frustum planes, the table lookup, the box tests, merging the kept groups into ranges) and the CPU time of handing the ranges to the GPU (the multi-draw call), all measured natively in the same rounds; no network runs on either side. Per tier, a pooled A/A control (the whole mesh drawn from two uploads, in the same rounds) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, if the renderer is not the RTX 3080, if a table changes nothing beyond the light frustum on a mesh and seed, or if the room pre-check (the frame cost of the exact visible groups, the oracle, against the light frustum's, timed before the long stages) finds under 2 % of room in a tier, the verdict is INCOMPLETE. A PASS is unearned, and recorded with the PASS verdict kept, when a one-cell table (the same groups for every pose, tested against the light frustum) is at least as fast as the pose table. The light-visible groups the table drops on the held-out poses (holes), the table's hit rate, the kept shares, the oracle and the split of the frame cost are reported only, never a reason to stop the run.
 
-Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
+Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s). DECLARED: confirmed by the owner 2026-11-18 (multiple choice): the table must beat the flat and the box-tree frustum baselines.
 
 | Criterion | Must be |
 |---|---|
-| `median_ratio_vs_frustum` | `< 1` |
+| `median_ratio_vs_frustum` (table / flat frustum) | `< 1` |
 | `ci_upper_vs_frustum` | `< 1` |
+| `median_ratio_vs_frustum_tree` (table / box tree) | `< 1` |
+| `ci_upper_vs_frustum_tree` | `< 1` |
 
 Baseline: exact light-frustum culling of every group's box at the light pose, field of view 30 degrees, with its own decision and hand-off time counted (arm frustum, the same buffer, the same rounds, the same light poses).
 
@@ -37,8 +39,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 Idea 109's fixed variant: shadow casters from a precomputed table over light poses, always intersected with the light
 frustum, with every per-frame cost counted on both sides.
 
-**Status:** BUILT 2026-11-17, NOT RUN. Code, config and tests are written; the tool is compiled and pinned; no quick run,
-no full run, nothing timed. There is no result yet.
+**Status:** BUILT 2026-11-17; REBUILT 2026-11-18 with the box-tree baseline (`frustum_tree`), the four-criteria gate and the estimate stage. NOT RUN: the only run so far is the 2026-11-17 quick smoke run, made before the box tree existed. Nothing timed.
 
 - **Parent:** idea 109 (`playground/109_shadow_caster_culling/`, FAIL 0/3, audit DROP). Read and pinned, never edited, never re-run.
 - **Plan:** `.ignore/implementation/plan_shadow_caster_table_frustum.md`
@@ -69,11 +70,13 @@ this idea fixes each one:
    network: a miss then costs exactly what the baseline costs, and idea 109 showed a network costs more than it saves.
 4. **Baseline.** The plain light-frustum test of every group, same buffer, same draw call, with its own decision time counted.
 
-## Gate (declared 2026-11-17, before any run; verbatim from the plan)
+## Gate (declared 2026-11-17; box-tree baseline confirmed 2026-11-18; verbatim from the plan)
 
-for every size tier of idea 95 where a mesh applies (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 109's held-out light poses (split_light_poses, seed 20261114, 64 directions at distance shells 1.25 and 1.75 times the mesh's bounding radius R about its rig centre, field of view 30 degrees), taking each mesh's worst of 3 seeds (a seed draws the training light poses its table is built from): the median over the tier's meshes of the pooled sum over light poses of the frame cost of the shadow-map pass with the pose table (the cell of the light position in a precomputed table lists the groups that own a shadow texel from any training pose of the cell; each listed group's box is tested against the light frustum, so the kept list is the table's answer AND the light frustum's; an empty cell or a pose outside the table runs the light-frustum test alone) / the same sum for light-frustum culling (every group's box tested exactly against the light's view frustum at the pose, the usual engine technique for shadow casters) < 1, and the upper end of its 95 % bootstrap CI over whole light directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. The frame cost of a pose counts everything on both sides: the GPU time of one depth-only pass drawing the kept groups as merged ranges of one resident vertex buffer with one multi-draw call, plus the CPU time of the whole decision (the frustum planes, the table lookup, the box tests, merging the kept groups into ranges) and the CPU time of handing the ranges to the GPU (the multi-draw call), all measured natively in the same rounds; no network runs on either side. Per tier, a pooled A/A control (the whole mesh drawn from two uploads, in the same rounds) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, if the renderer is not the RTX 3080, if a table changes nothing beyond the light frustum on a mesh and seed, or if the room pre-check (the frame cost of the exact visible groups, the oracle, against the light frustum's, timed before the long stages) finds under 2 % of room in a tier, the verdict is INCOMPLETE. A PASS is unearned, and recorded with the PASS verdict kept, when a one-cell table (the same groups for every pose, tested against the light frustum) is at least as fast as the pose table. The light-visible groups the table drops on the held-out poses (holes), the table's hit rate, the kept shares, the oracle and the split of the frame cost are reported only, never a reason to stop the run.
+for every size tier of idea 95 where a mesh applies (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 109's held-out light poses (split_light_poses, seed 20261114, 64 directions at distance shells 1.25 and 1.75 times the mesh's bounding radius R about its rig centre, field of view 30 degrees), taking each mesh's worst of 3 seeds (a seed draws the training light poses its table is built from): the median over the tier's meshes of the pooled sum over light poses of the frame cost of the shadow-map pass with the pose table (the cell of the light position in a precomputed table lists the groups that own a shadow texel from any training pose of the cell; each listed group's box is tested against the light frustum, so the kept list is the table's answer AND the light frustum's; an empty cell or a pose outside the table runs the light-frustum test alone) / the same sum for light-frustum culling (every group's box tested exactly against the light's view frustum at the pose, the usual engine technique for shadow casters) < 1, and the same ratio against the box-tree light-frustum culling (the light frustum's test walked over a bounding-volume hierarchy of the group boxes, built once per mesh, keeping the same groups as the flat test) < 1, and the upper end of each ratio's 95 % bootstrap CI over whole light directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. The frame cost of a pose counts everything on both sides: the GPU time of one depth-only pass drawing the kept groups as merged ranges of one resident vertex buffer with one multi-draw call, plus the CPU time of the whole decision (the frustum planes, the table lookup, the box tests, merging the kept groups into ranges) and the CPU time of handing the ranges to the GPU (the multi-draw call), all measured natively in the same rounds; no network runs on either side. Per tier, a pooled A/A control (the whole mesh drawn from two uploads, in the same rounds) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, if the renderer is not the RTX 3080, if a table changes nothing beyond the light frustum on a mesh and seed, or if the room pre-check (the frame cost of the exact visible groups, the oracle, against the light frustum's, timed before the long stages) finds under 2 % of room in a tier, the verdict is INCOMPLETE. A PASS is unearned, and recorded with the PASS verdict kept, when a one-cell table (the same groups for every pose, tested against the light frustum) is at least as fast as the pose table. The light-visible groups the table drops on the held-out poses (holes), the table's hit rate, the kept shares, the oracle and the split of the frame cost are reported only, never a reason to stop the run.
 
-Decided by `GateSpec`: every `tier`, at least 3 units, `median_ratio_vs_frustum < 1` and `ci_upper_vs_frustum < 1`.
+DECLARED: confirmed by the owner 2026-11-18 (multiple choice): the table must beat the flat and the box-tree frustum baselines.
+
+Decided by `GateSpec`: every `tier`, at least 3 units; `median_ratio_vs_frustum < 1`, `ci_upper_vs_frustum < 1`, `median_ratio_vs_frustum_tree < 1` and `ci_upper_vs_frustum_tree < 1`.
 Holes are reported, not gated (owner).
 
 ## Stages
@@ -81,40 +84,48 @@ Holes are reported, not gated (owner).
 | # | stage | what it does |
 |---|---|---|
 | 1 | source | checks the pins, reads idea 109's meshes, groups, held-out light poses and labels |
-| 2 | tool | the tool at its pin, then `--self-check` |
-| 3 | room | PRE-CHECK: the exact visible set (oracle) against the frustum, in frame cost; under 2 % of room in a tier ends a full run INCOMPLETE here |
-| 4 | poses | the training light poses per mesh and seed |
-| 5 | labels | which groups own a shadow texel, per training pose; held-out labels re-made and compared with idea 109's |
-| 6 | table | the table files, the expected held-out answer (table AND frustum), hit rate, holes |
-| 7 | draw | all arms timed on the held-out poses; the drawn groups must equal the expected answer |
-| 8 | score | pooled A/A control, pooled worst-seed ratio with its CI |
-| 9 | summary | the gate decision and `gate_summary.md` |
+| 2 | tool | the tool at its pin, then `--self-check`, then the box tree against the flat loop on every held-out pose (`--mode trees`, untimed) |
+| 3 | room | PRE-CHECK: prints each mesh's baseline-guard value and margin first; then the exact visible set (oracle) against the flat frustum and the box tree, in frame cost; under 2 % of room in a tier ends a full run INCOMPLETE here |
+| 4 | estimate | full run: the labels and draw time, scaled from the quick run's own timed loops; stops the full run when no finished quick run carries them; an estimate over 3 h is printed loudly |
+| 5 | poses | the training light poses per mesh and seed |
+| 6 | labels | which groups own a shadow texel, per training pose; held-out labels re-made and compared with idea 109's |
+| 7 | table | the table files, the expected held-out answer (table AND frustum), hit rate, holes |
+| 8 | draw | all arms timed on the held-out poses; the drawn groups must equal the expected answer; the box tree must draw the flat frustum's groups |
+| 9 | score | pooled A/A control, pooled worst-seed ratios (table / flat, table / tree, tree / flat) with their CIs |
+| 10 | summary | the gate decision and `gate_summary.md` |
 
-Arms of the draw: `full`, `full_b` (A/A control), `frustum` (baseline), `oracle` (reported), `table_seed<S>` (gated),
-`const_table` (the one-cell ablation, reported; a PASS it matches is recorded UNEARNED).
+Arms of the draw: `full`, `full_b` (A/A control), `frustum` (baseline: a flat loop over every group's box), `frustum_tree`
+(baseline: the same test walked over a box hierarchy built once per mesh, median split, leaves of 4 groups; it keeps exactly
+the flat loop's groups, checked on every pose), `oracle` (reported), `table_seed<S>` (gated), `const_table` (the one-cell
+ablation, reported; a PASS it matches is recorded UNEARNED).
 
 ## Files
 
-- `scripts/shadow_table_core.py` - the gate, the cell rule, the table (build, file, rows), the keep rule, the frame cost, the room check, the CSV reader. Pure functions.
+- `scripts/shadow_table_core.py` - the gate and its four criteria, the cell rule, the table (build, file, rows), the keep rule, the frame cost, the room check, the estimate arithmetic, the CSV reader. Pure functions.
 - `scripts/run_flow.py` - the flow (shared pipeline engine).
 - `configs/shadow_table.json` - settings and 38 sha256 pins of idea 109's files, plus the tool pin.
-- `cpp/src/x146_table.hpp` - the per-frame decision code (frustum, table lookup, ranges), header-only, no GL.
+- `cpp/src/x146_table.hpp` - the per-frame decision code: the flat frustum (`PickFrustum`), the box tree (`BuildBoxTree`, `PickTree`), the table lookup (`PickTable`); header-only, no GL.
 - `cpp/src/x146_gl.hpp`, `x146_gl.cpp` - GL helpers: timer queries, one resident vertex buffer, multi-draw.
-- `cpp/src/nosp_x146_shadow_table.cpp` - the tool: `--self-check`, `--mode cells`, `--mode labels`, `--mode draw`.
+- `cpp/src/nosp_x146_shadow_table.cpp` - the tool: `--self-check` (the box tree against the flat loop on random frusta), `--mode cells`, `--mode labels` (prints its timed loop), `--mode trees` (box tree against the flat loop on one mesh's poses, untimed), `--mode draw` (prints its timed loop).
 - `cpp/CMakeLists.txt`, `cpp/build_tool.bat` - the standalone build into `build-variants/x146`.
-- `tests/test_shadow_table.py` - pure tests plus the tool's self-check and its window-free cells mode.
+- `tests/test_shadow_table.py` - pure tests plus the tool's self-check, its window-free cells mode and trees mode.
 - `run_all.bat` - the entry point.
 
 ```
 cpp\build_tool.bat          build the tool (then set tool_sha256 in the config if the exe changed)
 run_all.bat --quick         idea 109's quick pair, one seed: wiring only, never a verdict
-run_all.bat                 the full run (9 meshes, 3 seeds); estimated 1 to 2 hours
+run_all.bat                 the full run (9 meshes, 3 seeds); the estimate stage prints its figure before the long stages
 ```
+
+The labels stage is GPU work issued one pose at a time: per pose one depth prepass, then one samples-passed query and one
+draw call per group. The audit's estimate is about 42 minutes for about 221,000 poses (about 840 million group queries in all),
+above the 30-minute line. The reason is the per-group call count, not the GPU. Batching the readbacks or a single id-buffer
+pass would change the labels, so neither is made here.
 
 ## Limits
 
 - Synthetic light poses on two distance shells; the table covers those shells only.
-- The frustum decision of both arms is a flat loop over group boxes; a box hierarchy would make the baseline cheaper. Add that arm before calling a PASS a win.
+- Both frustum baselines are simple: a flat loop, and a median-split box tree built once per mesh. An engine's tuned hierarchy would be a harder baseline still; the table must beat both as they are.
 - Each timed slot repeats one light pose 64 times (hot caches).
 - Holes (light-visible groups the table drops) mean missing shadows. They are reported beside the verdict.
 - Not verified without a run: the draw mode end to end, the hit rate, the room, every number.

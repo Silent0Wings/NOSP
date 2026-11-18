@@ -1,10 +1,11 @@
 {
- "_comment": "Fixed before any run: .ignore/implementation/plan_shadow_caster_table_frustum.md sections 2 to 4. Idea 109's recorded outputs (its state.json, each mesh's group map, group boxes, held-out light poses and held-out labels) are READ and pinned by sha256, never re-run; idea 109's core module is loaded by path (frustum_keep_mask, split_light_poses, the baseline guard). The training light poses and their labels are made by this idea's own stages. The tool pin is the build of 2026-11-17 (cpp/build_tool.bat); a rebuild needs a new pin.",
+ "_comment": "Fixed before any run: .ignore/implementation/plan_shadow_caster_table_frustum.md sections 2 to 4. The tool pin is the build of 2026-11-18 (the box-tree arm frustum_tree added, cpp/build_tool.bat); a rebuild needs a new pin. Idea 109's recorded outputs (its state.json, each mesh's group map, group boxes, held-out light poses and held-out labels) are READ and pinned by sha256, never re-run; idea 109's core module is loaded by path (frustum_keep_mask, split_light_poses, the baseline guard). The training light poses and their labels are made by this idea's own stages. The tool pin is the build of 2026-11-17 (cpp/build_tool.bat); a rebuild needs a new pin.",
  "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
  "idea109_core": "playground/109_shadow_caster_culling/scripts/shadow_caster_culling_core.py",
  "idea109_config": "playground/109_shadow_caster_culling/configs/shadow_caster_culling.json",
  "tool": "build-variants/x146/bin/nosp_x146_shadow_table.exe",
- "tool_sha256": "c1343e9b3054753bb584d6e5622c6a25610f634f4e3b32b29573fb2efb9b5b0d",
+ "tool_sha256": "64cd7f6b24cc487b3fa36d92df286a32396426dc8f1f0989a06aafa6cbc42847",
+ "gate_status": "DECLARED: confirmed by the owner 2026-11-18 (multiple choice): the table must beat the flat and the box-tree frustum baselines. Four criteria per tier: median_ratio_vs_frustum < 1, ci_upper_vs_frustum < 1, median_ratio_vs_frustum_tree < 1, ci_upper_vs_frustum_tree < 1 (scripts/shadow_table_core.py GATE_SPEC; the gate sentence is verbatim in the plan and the README).",
  "renderer_required": "RTX 3080",
  "allow_battery": false,
  "min_free_gb": 5,
