@@ -11,11 +11,11 @@ This index covers all 146 ideas. Project overview: [root README](../../README.md
 | Status | Ideas |
 |---|---|
 | PASS | 38 |
-| FAIL | 78 |
+| FAIL | 79 |
 | INCOMPLETE | 17 |
-| NOT RUN | 13 |
+| NOT RUN | 12 |
 
-**0 of the 133 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 134 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -207,7 +207,7 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 12 | [_occlusion_cell_mask_one_mesh](../../playground/121_occlusion_cell_mask_one_mesh/README.md) | One mesh on the GPU, its triangles ordered by cell; a network predicts a 1/0 mask per cell and the frame multi-draws the kept cells. | **FAIL** (0/3 units) | not checked | [folder](../../playground/121_occlusion_cell_mask_one_mesh/) | [plan](../../.ignore/implementation/plan_occlusion_cell_mask_one_mesh.md) |
 | 12 | [_occlusion_pooled_masks_async](../../playground/122_occlusion_pooled_masks_async/README.md) | Idea 99 iterated: pooled region masks drawn at once, the exact mask inferred on a second thread for the next frame, one mesh on the GPU. | **FAIL** (0/3 units) | not checked | [folder](../../playground/122_occlusion_pooled_masks_async/) | [plan](../../.ignore/implementation/plan_occlusion_pooled_masks_async.md) |
 | 12 | [_occlusion_gpu_driven_culling](../../playground/123_occlusion_gpu_driven_culling/README.md) | Learned culling fully on the GPU: the camera in, a compute-shader network, a cell mask and an indirect multi-draw; nothing else crosses the bus. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/123_occlusion_gpu_driven_culling/) | [plan](../../.ignore/implementation/plan_occlusion_gpu_driven_culling.md) |
-| 12 | [_occlusion_visible_part_lod](../../playground/124_occlusion_visible_part_lod/README.md) | A level of detail per mesh part, chosen from what is visible. | Not run (smoke: ERROR) | not checked | [folder](../../playground/124_occlusion_visible_part_lod/) | [plan](../../.ignore/implementation/plan_occlusion_visible_part_lod.md) |
+| 12 | [_occlusion_visible_part_lod](../../playground/124_occlusion_visible_part_lod/README.md) | A level of detail per mesh part, chosen from what is visible. | **FAIL** (1/3 units) | not checked | [folder](../../playground/124_occlusion_visible_part_lod/) | [plan](../../.ignore/implementation/plan_occlusion_visible_part_lod.md) |
 | 12 | [_occlusion_live_cache_rebuilt](../../playground/125_occlusion_live_cache_rebuilt/README.md) | Idea 99 rebuilt so a cache miss is cheap: one camera-network inference writes a per-cell mask on one shared mesh. | **PASS** (3/3 units), [graduated](../../winning_ideas/125_occlusion_live_cache_rebuilt/GRADUATION.md) | not checked | [folder](../../playground/125_occlusion_live_cache_rebuilt/) | [plan](../../.ignore/implementation/plan_occlusion_live_cache_rebuilt.md) |
 | 12 | [_free_view_predictive_masks](../../playground/126_free_view_predictive_masks/README.md) | A free camera's position and rotation predict a per-cell mask; bucketed views give an instant fallback and motion prediction uploads the exact mask ahead of time. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/126_free_view_predictive_masks/) | [plan](../../.ignore/implementation/plan_free_view_predictive_masks.md) |
 | 13 | [_occlusion_node_pruning_usable](../../playground/134_occlusion_node_pruning_usable/README.md) | Idea 100 rebuilt with a usable-network rule: a seed whose network decides nothing is retrained with the next seed, logged. | **PASS** (3/3 units) | not checked | [folder](../../playground/134_occlusion_node_pruning_usable/) | [plan](../../.ignore/implementation/plan_occlusion_node_pruning_usable.md) |

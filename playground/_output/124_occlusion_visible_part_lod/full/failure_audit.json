@@ -1,0 +1,81 @@
+{
+ "idea": "124_occlusion_visible_part_lod",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": 1,
+ "total": 3,
+ "detail": "every tier must satisfy median_ratio_vs_distance < 1 and ci_upper_vs_distance < 1: 1/3 pass; Gate DECLARED 2026-11-14 by the owner (plan_occlusion_visible_part_lod.md section 2; proposed 2026-11-13)",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.2,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 0.1,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "tree",
+   "seconds": 0.9,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "labels",
+   "seconds": 246.6,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "train",
+   "seconds": 9929.7,
+   "category": "training"
+  },
+  {
+   "stage": "levels",
+   "seconds": 220.7,
+   "category": "other"
+  },
+  {
+   "stage": "draw",
+   "seconds": 5681.7,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score",
+   "seconds": 0.3,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 246.79999999999998,
+  "build / structure / search": 1.0,
+  "training": 9929.7,
+  "other": 220.7,
+  "timed work (draw / traversal / decision)": 5681.7,
+  "scoring / report": 0.3
+ },
+ "seconds_total": 16080.2,
+ "flags": [],
+ "cause_first_guess": [
+  "other"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

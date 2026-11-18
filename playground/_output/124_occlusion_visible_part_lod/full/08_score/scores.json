@@ -1,0 +1,837 @@
+{
+ "units": {
+  "T100k": {
+   "meshes": [
+    "T100k_3",
+    "T100k_1",
+    "T100k_2"
+   ],
+   "control": {
+    "meshes": 3,
+    "median": 0.9999655767945388,
+    "ci_lower": 0.9997024020457169,
+    "ci_upper": 1.0004059282915942,
+    "half_width": 0.0003517631229386642,
+    "per_mesh": {
+     "T100k_1": 0.9999655767945388,
+     "T100k_2": 1.0004831453834313,
+     "T100k_3": 0.9999109546179079
+    },
+    "fails": false
+   },
+   "gate": {
+    "meshes": 3,
+    "median": 0.8071264261515483,
+    "ci_lower": 0.7639585211066695,
+    "ci_upper": 0.8648833577076429,
+    "half_width": 0.0504624183004867,
+    "per_mesh": {
+     "T100k_1": 0.8071264261515483,
+     "T100k_2": 1.0686330810235916,
+     "T100k_3": 0.6537912572569796
+    }
+   },
+   "reported": {
+    "distance": {
+     "meshes": 3,
+     "median": 0.6209852855500032,
+     "ci_lower": 0.6164074640911548,
+     "ci_upper": 0.6254450662132168,
+     "half_width": 0.00451880106103103,
+     "per_mesh": {
+      "T100k_1": 0.6209852855500032,
+      "T100k_2": 0.8385346530035093,
+      "T100k_3": 0.6019677589909616
+     }
+    },
+    "learned_seed1337": {
+     "meshes": 3,
+     "median": 0.4913656567809217,
+     "ci_lower": 0.45899741792238524,
+     "ci_upper": 0.5245753732586327,
+     "half_width": 0.03278897766812372,
+     "per_mesh": {
+      "T100k_1": 0.4913656567809217,
+      "T100k_2": 0.8918993230294414,
+      "T100k_3": 0.3819966689212491
+     }
+    },
+    "learned_seed2024": {
+     "meshes": 3,
+     "median": 0.5012136342186728,
+     "ci_lower": 0.466167242808722,
+     "ci_upper": 0.5367975291993183,
+     "half_width": 0.03531514319529816,
+     "per_mesh": {
+      "T100k_1": 0.5012136342186728,
+      "T100k_2": 0.8939143901899662,
+      "T100k_3": 0.3908613115089203
+     }
+    },
+    "learned_seed7": {
+     "meshes": 3,
+     "median": 0.4848584600822282,
+     "ci_lower": 0.44960382886093325,
+     "ci_upper": 0.5214267010486416,
+     "half_width": 0.03591143609385419,
+     "per_mesh": {
+      "T100k_1": 0.4848584600822282,
+      "T100k_2": 0.8960858697841882,
+      "T100k_3": 0.39356125797886726
+     }
+    },
+    "constant": {
+     "meshes": 3,
+     "median": 0.8059280219422853,
+     "ci_lower": 0.8040873396717031,
+     "ci_upper": 0.8077443498090299,
+     "half_width": 0.0018285050686633886,
+     "per_mesh": {
+      "T100k_1": 0.8059280219422853,
+      "T100k_2": 0.8922814743380368,
+      "T100k_3": 0.7682666935927838
+     }
+    }
+   },
+   "learned_over_constant": {
+    "meshes": 3,
+    "median": 0.6219086823792883,
+    "ci_lower": 0.5879316804787844,
+    "ci_upper": 0.6670696666382854,
+    "half_width": 0.03956899307975048,
+    "per_mesh": {
+     "T100k_1": 0.6219086823792883,
+     "T100k_2": 1.0042636718967788,
+     "T100k_3": 0.5122716645939523
+    }
+   }
+  },
+  "T250k": {
+   "meshes": [
+    "T250k_3",
+    "T250k_2",
+    "T250k_1"
+   ],
+   "control": {
+    "meshes": 3,
+    "median": 1.0002932629502252,
+    "ci_lower": 0.9994764640983665,
+    "ci_upper": 1.000902115890522,
+    "half_width": 0.00071282589607774,
+    "per_mesh": {
+     "T250k_1": 1.0002996809306328,
+     "T250k_2": 1.0002932629502252,
+     "T250k_3": 0.9998032607228617
+    },
+    "fails": false
+   },
+   "gate": {
+    "meshes": 3,
+    "median": 1.0065471388028246,
+    "ci_lower": 0.9993257066230431,
+    "ci_upper": 1.032566588474601,
+    "half_width": 0.016620440925778912,
+    "per_mesh": {
+     "T250k_1": 1.1206916557107003,
+     "T250k_2": 1.0065471388028246,
+     "T250k_3": 1.0061970824297868
+    }
+   },
+   "reported": {
+    "distance": {
+     "meshes": 3,
+     "median": 0.6973967012248271,
+     "ci_lower": 0.694169946793336,
+     "ci_upper": 0.7009436513059994,
+     "half_width": 0.0033868522563317294,
+     "per_mesh": {
+      "T250k_1": 0.7486928766002395,
+      "T250k_2": 0.6973967012248271,
+      "T250k_3": 0.6771387202580122
+     }
+    },
+    "learned_seed1337": {
+     "meshes": 3,
+     "median": 0.6909061994972586,
+     "ci_lower": 0.6808290115892442,
+     "ci_upper": 0.7046123651289486,
+     "half_width": 0.0118916767698522,
+     "per_mesh": {
+      "T250k_1": 0.8211778881835193,
+      "T250k_2": 0.6909061994972586,
+      "T250k_3": 0.6813350047238516
+     }
+    },
+    "learned_seed2024": {
+     "meshes": 3,
+     "median": 0.699911511683056,
+     "ci_lower": 0.6866317738192474,
+     "ci_upper": 0.7147513130483113,
+     "half_width": 0.014059769614531925,
+     "per_mesh": {
+      "T250k_1": 0.8390538594959295,
+      "T250k_2": 0.699911511683056,
+      "T250k_3": 0.6765914704956107
+     }
+    },
+    "learned_seed7": {
+     "meshes": 3,
+     "median": 0.701962654228378,
+     "ci_lower": 0.6876342538255013,
+     "ci_upper": 0.7173222318533765,
+     "half_width": 0.01484398901393763,
+     "per_mesh": {
+      "T250k_1": 0.8255773380109805,
+      "T250k_2": 0.701962654228378,
+      "T250k_3": 0.6749888230299008
+     }
+    },
+    "constant": {
+     "meshes": 3,
+     "median": 0.783763913645863,
+     "ci_lower": 0.7820576020040562,
+     "ci_upper": 0.7854668996476561,
+     "half_width": 0.0017046488217999922,
+     "per_mesh": {
+      "T250k_1": 0.8134495707220775,
+      "T250k_2": 0.783763913645863,
+      "T250k_3": 0.7756198649203413
+     }
+    }
+   },
+   "learned_over_constant": {
+    "meshes": 3,
+    "median": 0.8956302299796285,
+    "ci_lower": 0.8842765149588877,
+    "ci_upper": 0.9169619312345283,
+    "half_width": 0.016342708137820294,
+    "per_mesh": {
+     "T250k_1": 1.0314761845053575,
+     "T250k_2": 0.8956302299796285,
+     "T250k_3": 0.8784393432133496
+    }
+   }
+  },
+  "T500k": {
+   "meshes": [
+    "T500k_3",
+    "T500k_1",
+    "T500k_2"
+   ],
+   "control": {
+    "meshes": 3,
+    "median": 1.0002184806579455,
+    "ci_lower": 0.9998034192345276,
+    "ci_upper": 1.0006877840050707,
+    "half_width": 0.00044218238527155007,
+    "per_mesh": {
+     "T500k_1": 0.9997621572302456,
+     "T500k_2": 1.0002184806579455,
+     "T500k_3": 1.0004316359984047
+    },
+    "fails": false
+   },
+   "gate": {
+    "meshes": 3,
+    "median": 1.094822855888378,
+    "ci_lower": 1.0883204325952591,
+    "ci_upper": 1.101441247369405,
+    "half_width": 0.006560407387072975,
+    "per_mesh": {
+     "T500k_1": 1.06556468981011,
+     "T500k_2": 1.094822855888378,
+     "T500k_3": 1.2118980056172566
+    }
+   },
+   "reported": {
+    "distance": {
+     "meshes": 3,
+     "median": 0.63315899898883,
+     "ci_lower": 0.6287682005906666,
+     "ci_upper": 0.6397419465482944,
+     "half_width": 0.005486872978813895,
+     "per_mesh": {
+      "T500k_1": 0.630299101068289,
+      "T500k_2": 0.705187205633215,
+      "T500k_3": 0.63315899898883
+     }
+    },
+    "learned_seed1337": {
+     "meshes": 3,
+     "median": 0.7476405091985946,
+     "ci_lower": 0.7242590120637981,
+     "ci_upper": 0.7704929154694391,
+     "half_width": 0.02311695170282052,
+     "per_mesh": {
+      "T500k_1": 0.6683771954734882,
+      "T500k_2": 0.7710472121594115,
+      "T500k_3": 0.7476405091985946
+     }
+    },
+    "learned_seed2024": {
+     "meshes": 3,
+     "median": 0.7673241281131817,
+     "ci_lower": 0.741304315578482,
+     "ci_upper": 0.7725143328583046,
+     "half_width": 0.015605008639911322,
+     "per_mesh": {
+      "T500k_1": 0.6685664220047572,
+      "T500k_2": 0.7720550704073013,
+      "T500k_3": 0.7673241281131817
+     }
+    },
+    "learned_seed7": {
+     "meshes": 3,
+     "median": 0.7323788513056376,
+     "ci_lower": 0.7122273565750283,
+     "ci_upper": 0.7521727582489813,
+     "half_width": 0.019972700836976498,
+     "per_mesh": {
+      "T500k_1": 0.6716244661174227,
+      "T500k_2": 0.770869738129515,
+      "T500k_3": 0.7323788513056376
+     }
+    },
+    "constant": {
+     "meshes": 3,
+     "median": 0.8802188245383893,
+     "ci_lower": 0.8730914314162465,
+     "ci_upper": 0.8839468398365857,
+     "half_width": 0.005427704210169637,
+     "per_mesh": {
+      "T500k_1": 0.8802188245383893,
+      "T500k_2": 0.8850292022807986,
+      "T500k_3": 0.7644951789970558
+     }
+    }
+   },
+   "learned_over_constant": {
+    "meshes": 3,
+    "median": 0.8723498257658018,
+    "ci_lower": 0.8718600528277024,
+    "ci_upper": 0.872846314845227,
+    "half_width": 0.0004931310087623042,
+    "per_mesh": {
+     "T500k_1": 0.7630198848219826,
+     "T500k_2": 0.8723498257658018,
+     "T500k_3": 1.003700414592329
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "T100k_3": {
+   "tier": "T100k",
+   "triangles": 86431,
+   "psnr_db_mean": {
+    "distance": 56.2895462962963,
+    "learned_seed1337": 54.77136574074075,
+    "learned_seed2024": 54.51960185185185,
+    "learned_seed7": 54.4940462962963,
+    "constant": 34.575023148148155
+   },
+   "psnr_db_min": {
+    "distance": 40.629,
+    "learned_seed1337": 31.106,
+    "learned_seed2024": 31.04,
+    "learned_seed7": 31.017,
+    "constant": 22.592
+   },
+   "floored": {
+    "distance": 0,
+    "learned_seed1337": 13,
+    "learned_seed2024": 14,
+    "learned_seed7": 13,
+    "constant": 144
+   },
+   "floored_share": {
+    "distance": 0.0,
+    "learned_seed1337": 0.06018518518518518,
+    "learned_seed2024": 0.06481481481481481,
+    "learned_seed7": 0.06018518518518518,
+    "constant": 0.6666666666666666
+   },
+   "holes": {
+    "distance": {
+     "pooled": 0.0,
+     "worst_view": 0.0
+    },
+    "learned_seed1337": {
+     "pooled": 0.0463812280969069,
+     "worst_view": 0.14473684210526316
+    },
+    "learned_seed2024": {
+     "pooled": 0.04202346487886637,
+     "worst_view": 0.12
+    },
+    "learned_seed7": {
+     "pooled": 0.04421758342221545,
+     "worst_view": 0.11764705882352941
+    },
+    "constant": {
+     "pooled": 0.5056529026359896,
+     "worst_view": 0.6794871794871795
+    }
+   },
+   "full_mesh_arms": [],
+   "views": 216,
+   "worst_seed_ratio": 0.6537912572569796
+  },
+  "T100k_1": {
+   "tier": "T100k",
+   "triangles": 92507,
+   "psnr_db_mean": {
+    "distance": 46.43448611111112,
+    "learned_seed1337": 45.51001388888889,
+    "learned_seed2024": 45.099546296296296,
+    "learned_seed7": 45.532074074074075,
+    "constant": 36.51994444444444
+   },
+   "psnr_db_min": {
+    "distance": 40.187,
+    "learned_seed1337": 31.443,
+    "learned_seed2024": 30.981,
+    "learned_seed7": 30.949,
+    "constant": 25.705
+   },
+   "floored": {
+    "distance": 0,
+    "learned_seed1337": 47,
+    "learned_seed2024": 49,
+    "learned_seed7": 46,
+    "constant": 144
+   },
+   "floored_share": {
+    "distance": 0.0,
+    "learned_seed1337": 0.2175925925925926,
+    "learned_seed2024": 0.22685185185185186,
+    "learned_seed7": 0.21296296296296297,
+    "constant": 0.6666666666666666
+   },
+   "holes": {
+    "distance": {
+     "pooled": 0.0,
+     "worst_view": 0.0
+    },
+    "learned_seed1337": {
+     "pooled": 0.04443848697228499,
+     "worst_view": 0.09977827050997783
+    },
+    "learned_seed2024": {
+     "pooled": 0.046187430584811,
+     "worst_view": 0.10074626865671642
+    },
+    "learned_seed7": {
+     "pooled": 0.05425555002361712,
+     "worst_view": 0.22666666666666666
+    },
+    "constant": {
+     "pooled": 0.36366537729947784,
+     "worst_view": 0.5959409594095941
+    }
+   },
+   "full_mesh_arms": [],
+   "views": 216,
+   "worst_seed_ratio": 0.8071264261515483
+  },
+  "T100k_2": {
+   "tier": "T100k",
+   "triangles": 120414,
+   "psnr_db_mean": {
+    "distance": 521.130712962963,
+    "learned_seed1337": 33.46987962962963,
+    "learned_seed2024": 33.55996296296296,
+    "learned_seed7": 33.44793055555555,
+    "constant": 32.55835648148148
+   },
+   "psnr_db_min": {
+    "distance": 38.99,
+    "learned_seed1337": 21.719,
+    "learned_seed2024": 22.255,
+    "learned_seed7": 22.13,
+    "constant": 21.758
+   },
+   "floored": {
+    "distance": 15,
+    "learned_seed1337": 168,
+    "learned_seed2024": 169,
+    "learned_seed7": 170,
+    "constant": 166
+   },
+   "floored_share": {
+    "distance": 0.06944444444444445,
+    "learned_seed1337": 0.7777777777777778,
+    "learned_seed2024": 0.7824074074074074,
+    "learned_seed7": 0.7870370370370371,
+    "constant": 0.7685185185185185
+   },
+   "holes": {
+    "distance": {
+     "pooled": 0.0,
+     "worst_view": 0.0
+    },
+    "learned_seed1337": {
+     "pooled": 0.07656380415672671,
+     "worst_view": 0.17653390742734124
+    },
+    "learned_seed2024": {
+     "pooled": 0.07271607934600517,
+     "worst_view": 0.17269076305220885
+    },
+    "learned_seed7": {
+     "pooled": 0.07792530678205895,
+     "worst_view": 0.19937694704049844
+    },
+    "constant": {
+     "pooled": 0.18229928195535455,
+     "worst_view": 0.24541284403669725
+    }
+   },
+   "full_mesh_arms": [],
+   "views": 216,
+   "worst_seed_ratio": 1.0686330810235916
+  },
+  "T250k_3": {
+   "tier": "T250k",
+   "triangles": 202027,
+   "psnr_db_mean": {
+    "distance": 363.98461111111106,
+    "learned_seed1337": 39.4399537037037,
+    "learned_seed2024": 39.43300925925925,
+    "learned_seed7": 39.323166666666665,
+    "constant": 34.175361111111116
+   },
+   "psnr_db_min": {
+    "distance": 40.325,
+    "learned_seed1337": 29.43,
+    "learned_seed2024": 31.357,
+    "learned_seed7": 30.147,
+    "constant": 22.272
+   },
+   "floored": {
+    "distance": 0,
+    "learned_seed1337": 112,
+    "learned_seed2024": 111,
+    "learned_seed7": 110,
+    "constant": 144
+   },
+   "floored_share": {
+    "distance": 0.0,
+    "learned_seed1337": 0.5185185185185185,
+    "learned_seed2024": 0.5138888888888888,
+    "learned_seed7": 0.5092592592592593,
+    "constant": 0.6666666666666666
+   },
+   "holes": {
+    "distance": {
+     "pooled": 0.0,
+     "worst_view": 0.0
+    },
+    "learned_seed1337": {
+     "pooled": 0.05001902949571836,
+     "worst_view": 0.2596401028277635
+    },
+    "learned_seed2024": {
+     "pooled": 0.052164605137963845,
+     "worst_view": 0.2622107969151671
+    },
+    "learned_seed7": {
+     "pooled": 0.053044719314938156,
+     "worst_view": 0.2442159383033419
+    },
+    "constant": {
+     "pooled": 0.5087868696479543,
+     "worst_view": 0.6570218772053634
+    }
+   },
+   "full_mesh_arms": [],
+   "views": 216,
+   "worst_seed_ratio": 1.0061970824297868
+  },
+  "T250k_2": {
+   "tier": "T250k",
+   "triangles": 208739,
+   "psnr_db_mean": {
+    "distance": 364.9436851851852,
+    "learned_seed1337": 39.00102777777778,
+    "learned_seed2024": 38.4855787037037,
+    "learned_seed7": 38.52107407407407,
+    "constant": 35.74861111111112
+   },
+   "psnr_db_min": {
+    "distance": 40.002,
+    "learned_seed1337": 27.975,
+    "learned_seed2024": 24.355,
+    "learned_seed7": 27.221,
+    "constant": 24.593
+   },
+   "floored": {
+    "distance": 0,
+    "learned_seed1337": 115,
+    "learned_seed2024": 118,
+    "learned_seed7": 119,
+    "constant": 144
+   },
+   "floored_share": {
+    "distance": 0.0,
+    "learned_seed1337": 0.5324074074074074,
+    "learned_seed2024": 0.5462962962962963,
+    "learned_seed7": 0.5509259259259259,
+    "constant": 0.6666666666666666
+   },
+   "holes": {
+    "distance": {
+     "pooled": 0.0,
+     "worst_view": 0.0
+    },
+    "learned_seed1337": {
+     "pooled": 0.07037862814136257,
+     "worst_view": 0.2971246006389776
+    },
+    "learned_seed2024": {
+     "pooled": 0.0736322272777716,
+     "worst_view": 0.33865814696485624
+    },
+    "learned_seed7": {
+     "pooled": 0.07676476226026775,
+     "worst_view": 0.3003194888178914
+    },
+    "constant": {
+     "pooled": 0.37135420344831066,
+     "worst_view": 0.5883134130146083
+    }
+   },
+   "full_mesh_arms": [],
+   "views": 216,
+   "worst_seed_ratio": 1.0065471388028246
+  },
+  "T250k_1": {
+   "tier": "T250k",
+   "triangles": 210815,
+   "psnr_db_mean": {
+    "distance": 363.3855833333334,
+    "learned_seed1337": 34.909851851851855,
+    "learned_seed2024": 34.67344907407408,
+    "learned_seed7": 34.797925925925924,
+    "constant": 34.221699074074074
+   },
+   "psnr_db_min": {
+    "distance": 40.601,
+    "learned_seed1337": 25.152,
+    "learned_seed2024": 24.366,
+    "learned_seed7": 24.216,
+    "constant": 23.171
+   },
+   "floored": {
+    "distance": 0,
+    "learned_seed1337": 151,
+    "learned_seed2024": 158,
+    "learned_seed7": 153,
+    "constant": 144
+   },
+   "floored_share": {
+    "distance": 0.0,
+    "learned_seed1337": 0.6990740740740741,
+    "learned_seed2024": 0.7314814814814815,
+    "learned_seed7": 0.7083333333333334,
+    "constant": 0.6666666666666666
+   },
+   "holes": {
+    "distance": {
+     "pooled": 0.0,
+     "worst_view": 0.0
+    },
+    "learned_seed1337": {
+     "pooled": 0.06678509099975069,
+     "worst_view": 0.1865671641791045
+    },
+    "learned_seed2024": {
+     "pooled": 0.07807101898350964,
+     "worst_view": 0.2210953346855984
+    },
+    "learned_seed7": {
+     "pooled": 0.06958542579335399,
+     "worst_view": 0.2
+    },
+    "constant": {
+     "pooled": 0.23099868219539124,
+     "worst_view": 0.4683357879234168
+    }
+   },
+   "full_mesh_arms": [],
+   "views": 216,
+   "worst_seed_ratio": 1.1206916557107003
+  },
+  "T500k_3": {
+   "tier": "T500k",
+   "triangles": 402375,
+   "psnr_db_mean": {
+    "distance": 362.7648240740741,
+    "learned_seed1337": 35.86343518518519,
+    "learned_seed2024": 35.565745370370365,
+    "learned_seed7": 35.91326388888889,
+    "constant": 33.401138888888894
+   },
+   "psnr_db_min": {
+    "distance": 39.774,
+    "learned_seed1337": 21.595,
+    "learned_seed2024": 20.325,
+    "learned_seed7": 20.21,
+    "constant": 21.913
+   },
+   "floored": {
+    "distance": 2,
+    "learned_seed1337": 140,
+    "learned_seed2024": 146,
+    "learned_seed7": 135,
+    "constant": 145
+   },
+   "floored_share": {
+    "distance": 0.009259259259259259,
+    "learned_seed1337": 0.6481481481481481,
+    "learned_seed2024": 0.6759259259259259,
+    "learned_seed7": 0.625,
+    "constant": 0.6712962962962963
+   },
+   "holes": {
+    "distance": {
+     "pooled": 0.0,
+     "worst_view": 0.0
+    },
+    "learned_seed1337": {
+     "pooled": 0.07445206335105423,
+     "worst_view": 0.2488479262672811
+    },
+    "learned_seed2024": {
+     "pooled": 0.07752661604874866,
+     "worst_view": 0.2635294117647059
+    },
+    "learned_seed7": {
+     "pooled": 0.07902225060033591,
+     "worst_view": 0.2328159645232816
+    },
+    "constant": {
+     "pooled": 0.4125591660536069,
+     "worst_view": 0.49428415895481764
+    }
+   },
+   "full_mesh_arms": [],
+   "views": 216,
+   "worst_seed_ratio": 1.2118980056172566
+  },
+  "T500k_1": {
+   "tier": "T500k",
+   "triangles": 403068,
+   "psnr_db_mean": {
+    "distance": 202.9149027777778,
+    "learned_seed1337": 40.24229166666666,
+    "learned_seed2024": 40.36270833333334,
+    "learned_seed7": 40.39318518518518,
+    "constant": 31.204111111111114
+   },
+   "psnr_db_min": {
+    "distance": 39.378,
+    "learned_seed1337": 29.972,
+    "learned_seed2024": 30.833,
+    "learned_seed7": 31.255,
+    "constant": 21.192
+   },
+   "floored": {
+    "distance": 2,
+    "learned_seed1337": 108,
+    "learned_seed2024": 108,
+    "learned_seed7": 108,
+    "constant": 179
+   },
+   "floored_share": {
+    "distance": 0.009259259259259259,
+    "learned_seed1337": 0.5,
+    "learned_seed2024": 0.5,
+    "learned_seed7": 0.5,
+    "constant": 0.8287037037037037
+   },
+   "holes": {
+    "distance": {
+     "pooled": 0.0,
+     "worst_view": 0.0
+    },
+    "learned_seed1337": {
+     "pooled": 0.05385405286001708,
+     "worst_view": 0.147239263803681
+    },
+    "learned_seed2024": {
+     "pooled": 0.050746571621323115,
+     "worst_view": 0.1656441717791411
+    },
+    "learned_seed7": {
+     "pooled": 0.0536331560188419,
+     "worst_view": 0.15384615384615385
+    },
+    "constant": {
+     "pooled": 0.5043492796971922,
+     "worst_view": 0.6019704433497537
+    }
+   },
+   "full_mesh_arms": [],
+   "views": 216,
+   "worst_seed_ratio": 1.06556468981011
+  },
+  "T500k_2": {
+   "tier": "T500k",
+   "triangles": 439678,
+   "psnr_db_mean": {
+    "distance": 362.1606666666667,
+    "learned_seed1337": 36.214083333333335,
+    "learned_seed2024": 36.43023611111111,
+    "learned_seed7": 36.105916666666666,
+    "constant": 30.70698611111111
+   },
+   "psnr_db_min": {
+    "distance": 40.568,
+    "learned_seed1337": 28.261,
+    "learned_seed2024": 28.545,
+    "learned_seed7": 27.584,
+    "constant": 20.834
+   },
+   "floored": {
+    "distance": 0,
+    "learned_seed1337": 144,
+    "learned_seed2024": 144,
+    "learned_seed7": 144,
+    "constant": 180
+   },
+   "floored_share": {
+    "distance": 0.0,
+    "learned_seed1337": 0.6666666666666666,
+    "learned_seed2024": 0.6666666666666666,
+    "learned_seed7": 0.6666666666666666,
+    "constant": 0.8333333333333334
+   },
+   "holes": {
+    "distance": {
+     "pooled": 0.0,
+     "worst_view": 0.0
+    },
+    "learned_seed1337": {
+     "pooled": 0.05833582202813123,
+     "worst_view": 0.2062015503875969
+    },
+    "learned_seed2024": {
+     "pooled": 0.05380231766842752,
+     "worst_view": 0.20775193798449612
+    },
+    "learned_seed7": {
+     "pooled": 0.06255109983990757,
+     "worst_view": 0.2248062015503876
+    },
+    "constant": {
+     "pooled": 0.49726814748086967,
+     "worst_view": 0.5653992395437263
+    }
+   },
+   "full_mesh_arms": [],
+   "views": 216,
+   "worst_seed_ratio": 1.094822855888378
+  }
+ }
+}

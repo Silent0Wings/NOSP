@@ -177,7 +177,7 @@ graph LR
   n121["121 occlusion cell mask one mesh"]:::fail
   n122["122 occlusion pooled masks async"]:::fail
   n123["123 occlusion gpu driven culling"]:::notrun
-  n124["124 occlusion visible part lod"]:::notrun
+  n124["124 occlusion visible part lod"]:::fail
   n125["125 occlusion live cache rebuilt"]:::unearned
   n126["126 free view predictive masks"]:::notrun
   n127["127 onion inference hysteresis"]:::blocked
@@ -434,7 +434,7 @@ graph LR
 | 121 occlusion cell mask one mesh | culling | FAIL | 96 | 126, 147 | One mesh on the GPU, its triangles ordered by cell; a network predicts a 1/0 mask per cell and the frame multi-draws the kept cells. Ideas 96-98 keep a trimmed mesh copy per camera region on the GPU (2.24 GB for idea 98's scan against about 24 MB). |
 | 122 occlusion pooled masks async | culling | FAIL | 99 | - | Idea 99 iterated: pooled region masks drawn at once, the exact mask inferred on a second thread for the next frame, one mesh on the GPU. Idea 99 failed because a cache miss stalled the frame for 5-28 ms. |
 | 123 occlusion gpu driven culling | culling | not run | 100 | - | Learned culling fully on the GPU: the camera in, a compute-shader network, a cell mask and an indirect multi-draw; nothing else crosses the bus. Idea 100's network decides which tree nodes to drop but runs on the CPU. |
-| 124 occlusion visible part lod | culling | not run | 102 | - | A level of detail per mesh part, chosen from what is visible. Idea 102 tied the distance rule because on far views both chose one level for the whole mesh. |
+| 124 occlusion visible part lod | culling | FAIL | 102 | - | A level of detail per mesh part, chosen from what is visible. Idea 102 tied the distance rule because on far views both chose one level for the whole mesh. |
 | 125 occlusion live cache rebuilt | culling | PASS (unearned) | 99 | - | Idea 99 rebuilt so a cache miss is cheap: one camera-network inference writes a per-cell mask on one shared mesh. Idea 99 failed because a cache miss rebuilt the whole mesh inside the frame (97 % of the frame cost, audit 2026-11-14_052023). |
 | 126 free view predictive masks | culling | not run | 121 | - | A free camera's position and rotation predict a per-cell mask; bucketed views give an instant fallback and motion prediction uploads the exact mask ahead of time. Ideas 121-123 and 125 decide a cell mask for a camera that always looks at the rig centre. |
 | 127 onion inference hysteresis | knn | INCOMPLETE | 32 | - | Idea 32's onion rebuilt as inference hysteresis: the last network answer is reused while the camera stays inside a validity envelope. The onion keeps the answer of a network (ideas 56, 100 and 106) while the camera moves inside a per-direction validity envelope calibrated on training paths, and runs the network again only when the camera leaves it. |
