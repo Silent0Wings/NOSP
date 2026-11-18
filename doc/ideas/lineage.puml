@@ -130,7 +130,7 @@ package "culling" {
   rectangle "106 tiled light lists\n<size:9>PASS</size>" as n106 #2E7D32
   rectangle "107 clustered depth slices\n<size:9>BLOCKED (before any run)</size>" as n107 #9E9E9E
   rectangle "108 adaptive froxels\n<size:9>PASS (unearned)</size>" as n108 #F9A825
-  rectangle "109 shadow caster culling\n<size:9>BLOCKED</size>" as n109 #9E9E9E
+  rectangle "109 shadow caster culling\n<size:9>FAIL</size>" as n109 #C62828
   rectangle "110 learned node batching\n<size:9>BLOCKED (before any run)</size>" as n110 #9E9E9E
   rectangle "111 instance culling\n<size:9>PASS (unearned)</size>" as n111 #F9A825
   rectangle "112 state sort order\n<size:9>FAIL</size>" as n112 #C62828
@@ -143,7 +143,7 @@ package "culling" {
   rectangle "119 reflection probe choice\n<size:9>PASS</size>" as n119 #2E7D32
   rectangle "120 frustum early stop\n<size:9>FAIL</size>" as n120 #C62828
   rectangle "121 occlusion cell mask one mesh\n<size:9>FAIL</size>" as n121 #C62828
-  rectangle "122 occlusion pooled masks async\n<size:9>BLOCKED</size>" as n122 #9E9E9E
+  rectangle "122 occlusion pooled masks async\n<size:9>FAIL</size>" as n122 #C62828
   rectangle "123 occlusion gpu driven culling\n<size:9>not run</size>" as n123 #FFFFFF
   rectangle "124 occlusion visible part lod\n<size:9>not run</size>" as n124 #FFFFFF
   rectangle "125 occlusion live cache rebuilt\n<size:9>PASS (unearned)</size>" as n125 #F9A825
@@ -154,6 +154,9 @@ package "culling" {
   rectangle "139 instance culling table\n<size:9>PASS (unearned)</size>" as n139 #F9A825
   rectangle "140 tiled light lists counted\n<size:9>PASS</size>" as n140 #2E7D32
   rectangle "145 table vs live occlusion\n<size:9>PASS</size>" as n145 #2E7D32
+  rectangle "146 shadow caster table frustum\n<size:9>not run</size>" as n146 #FFFFFF
+  rectangle "147 one mesh table normal bins\n<size:9>not run</size>" as n147 #FFFFFF
+  rectangle "148 tiled lights binned baseline\n<size:9>not run</size>" as n148 #FFFFFF
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -360,4 +363,9 @@ n141 ..> n144
 n132 --> n145
 n96 ..> n145
 n100 ..> n145
+n109 --> n146
+n121 --> n147
+n145 --> n147
+n132 ..> n147
+n140 --> n148
 @enduml

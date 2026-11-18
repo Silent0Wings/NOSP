@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 143,
+  "ideas": 146,
   "roots": 51,
-  "variant_edges": 101,
-  "builds_on_edges": 93
+  "variant_edges": 105,
+  "builds_on_edges": 94
  },
  "roots": [
   "01_axis_split_model1",
@@ -2403,14 +2403,16 @@
    "parent_source": "root",
    "parents": [],
    "builds_on": [],
-   "status": "BLOCKED",
+   "status": "FAIL",
    "plans": [
     "plan_shadow_caster_culling.md"
    ],
    "backlog": [
     "shadow-caster-culling"
    ],
-   "children": []
+   "children": [
+    "146_shadow_caster_table_frustum"
+   ]
   },
   {
    "id": "110_learned_node_batching",
@@ -2639,7 +2641,8 @@
     "occlusion-cell-mask-one-mesh"
    ],
    "children": [
-    "126_free_view_predictive_masks"
+    "126_free_view_predictive_masks",
+    "147_one_mesh_table_normal_bins"
    ]
   },
   {
@@ -2655,7 +2658,7 @@
    "builds_on": [
     "100_occlusion_node_pruning"
    ],
-   "status": "BLOCKED",
+   "status": "FAIL",
    "plans": [
     "plan_occlusion_pooled_masks_async.md"
    ],
@@ -3038,7 +3041,9 @@
    "backlog": [
     "new-140-tiled-lights-counted"
    ],
-   "children": []
+   "children": [
+    "148_tiled_lights_binned_baseline"
+   ]
   },
   {
    "id": "141_selection_calibrated_fallback",
@@ -3153,6 +3158,71 @@
    ],
    "backlog": [
     "table-vs-live-occlusion"
+   ],
+   "children": [
+    "147_one_mesh_table_normal_bins"
+   ]
+  },
+  {
+   "id": "146_shadow_caster_table_frustum",
+   "number": 146,
+   "family": "culling",
+   "summary": "Idea 109's shadow-caster culling rebuilt as a light-pose table intersected with the light frustum, with decision and hand-off time counted. Idea 109's network lost: its keep list ignored the light frustum, it had 512 light poses, and its Python inference was not counted.",
+   "parent": "109_shadow_caster_culling",
+   "parent_source": "one_line",
+   "parents": [
+    "109_shadow_caster_culling"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_shadow_caster_table_frustum.md"
+   ],
+   "backlog": [
+    "shadow-caster-table-frustum"
+   ],
+   "children": []
+  },
+  {
+   "id": "147_one_mesh_table_normal_bins",
+   "number": 147,
+   "family": "culling",
+   "summary": "Idea 121's one-mesh mask draw fixed with idea 145's table lookup and per-group normal-bin ranges that skip wholly back-facing bins, against the whole mesh with hardware back-face culling. Idea 121 failed against a baseline whose CPU back-face removal was untimed, sent back-facing triangles of kept cells, and paid 60-115 us of network inference.",
+   "parent": "121_occlusion_cell_mask_one_mesh",
+   "parent_source": "one_line",
+   "parents": [
+    "121_occlusion_cell_mask_one_mesh",
+    "145_table_vs_live_occlusion"
+   ],
+   "builds_on": [
+    "132_bucket_answer_table"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_one_mesh_table_normal_bins.md"
+   ],
+   "backlog": [
+    "one-mesh-table-normal-bins"
+   ],
+   "children": []
+  },
+  {
+   "id": "148_tiled_lights_binned_baseline",
+   "number": 148,
+   "family": "culling",
+   "summary": "Idea 140's tiled light lists against a binned baseline, with a camera-pose table that covers the views. Idea 140 loses with inference counted and used a brute-force baseline.",
+   "parent": "140_tiled_light_lists_counted",
+   "parent_source": "one_line",
+   "parents": [
+    "140_tiled_light_lists_counted"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_tiled_lights_binned_baseline.md"
+   ],
+   "backlog": [
+    "new-148-tiled-lights-binned"
    ],
    "children": []
   }
@@ -4127,6 +4197,31 @@
    "from": "100_occlusion_node_pruning",
    "to": "145_table_vs_live_occlusion",
    "kind": "builds_on"
+  },
+  {
+   "from": "109_shadow_caster_culling",
+   "to": "146_shadow_caster_table_frustum",
+   "kind": "variant"
+  },
+  {
+   "from": "121_occlusion_cell_mask_one_mesh",
+   "to": "147_one_mesh_table_normal_bins",
+   "kind": "variant"
+  },
+  {
+   "from": "145_table_vs_live_occlusion",
+   "to": "147_one_mesh_table_normal_bins",
+   "kind": "variant"
+  },
+  {
+   "from": "132_bucket_answer_table",
+   "to": "147_one_mesh_table_normal_bins",
+   "kind": "builds_on"
+  },
+  {
+   "from": "140_tiled_light_lists_counted",
+   "to": "148_tiled_lights_binned_baseline",
+   "kind": "variant"
   }
  ]
 }
