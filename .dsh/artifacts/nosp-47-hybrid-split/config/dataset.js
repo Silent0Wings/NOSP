@@ -134,8 +134,8 @@ export const SEEDS = [1337, 7, 42]
 // Dataset-wide constants the illustration uses. Both runs fix the root at the same plane.
 export const SHARED = {
   seedsSource: 'verdict.json key `h1_vs_sah_seed*` etc.; seeds 1337, 7, 42 (gate_summary.md "seeds:")',
-  // gate_summary.md, "gate:" line and 47 README "Owner note": thresholds confirmed as written.
-  thresholdsNote: 'Thresholds confirmed by the owner as written (playground README, 2026-11-10 note).',
+  // gate_summary.md, "gate:" line and the README of idea 47: thresholds confirmed as written.
+  thresholdsNote: 'Thresholds confirmed by the owner as written.',
   // 47 verdict.json key `detail` and gate_summary.md: the SAH comparison is reported, not gated.
   sahNote: 'The gate does not compare against SAH. H1 costs more than a plain SAH tree on every seed of both runs.'
 }

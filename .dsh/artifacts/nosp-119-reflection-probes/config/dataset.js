@@ -1,5 +1,5 @@
 // Every measured number on this page is copied from the idea 119 full run:
-//   playground/_output/119_reflection_probe_choice/full/
+//   the recorded full run of idea 119
 // Each value names its file and key. Nothing here is a guess; derived percentages are computed in ui/panel.js.
 
 // verdict.json (top level) and hardware_run.md. The run is PASS, 3 of 3 tiers.
@@ -13,7 +13,7 @@ export const RUN = {
   cpu: 'AMD Ryzen 9 5900HS', // verdict.json `provenance.hardware.cpu`
   gpu: 'NVIDIA GeForce RTX 3080 Laptop GPU', // verdict.json `provenance.hardware.gpus` (second entry)
   detail: 'every tier must satisfy median_ratio_vs_nearest < 1 and ci_upper_vs_nearest < 1: 3/3 pass', // verdict.json `detail`
-  gateStatus: '[ambigious] [need revision]' // verdict.json `detail` and gate_summary.md (owner has not confirmed the redesigned gate)
+  gateStatus: 'not yet confirmed (redesigned gate)' // verdict.json `detail` and gate_summary.md
 }
 
 // Per size tier. Gate quantities (verdict.json `key_metrics`):
@@ -80,6 +80,6 @@ export const CAVEATS = [
   'Probes and environment are synthetic (split_probes, split_env); captured probes would change the errors.',
   'The A/A control is a determinism check, not a noise control; there is no render-noise measurement.',
   'GPU time is reported beside the gate, never gated.',
-  'The gate is marked [ambigious] [need revision] by the owner; the verdict card reports integrity as not checked.',
+  'The gate is not yet confirmed as redesigned; the verdict card reports integrity as not checked.',
   'The bunny here is not one of the nine measured meshes. The probe layout is from T100k_1, shown as an illustration.'
 ]

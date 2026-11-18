@@ -42,13 +42,17 @@ Then set Root Directory to `site` in Vercel. `site/vercel.json` comes along with
 Everything in `.dsh/artifacts/` is served, including:
 
 - All example pages, `common/`, `css/`, `js/`, `config/`, `world/`, `systems/`, `ui/`, `data/` folders.
-- `UI_ROUND_2.md` and `UI_ROUND_3.md` (internal briefs with owner quotes).
 - `DEPLOY_VERCEL.md` (this file).
 - `serve.bat` (local launcher, harmless).
 - `nosp-winning-ideas/verify-imports.mjs` (dev check script, harmless).
 - `vercel.json` (config).
 
-Internal notes inside code comments (owner quotes, todo IDs, `playground/_output/...` paths) are also public. Nothing private was found (see checks). Decide if you want to remove the two UI_ROUND files or the comments before the first public deploy. Nothing was deleted.
+Privacy cleanup, done 2026-11-18 before any publishing:
+
+- The two internal briefs were moved out of this folder into the project's internal notes, so they are no longer served.
+- Page texts, data-module strings and code comments were reworded. They no longer quote the owner, carry internal process labels or task ids, or name internal file paths. Source lines now name the idea and the plain file name instead. Numbers and behaviour are unchanged.
+- Plain facts about decisions already taken stay as facts. A base64 data string in one mesh file was left unchanged; it is data, not a path.
+- Nothing was published by this cleanup. The deploy is the owner's decision.
 
 ## How to update later
 

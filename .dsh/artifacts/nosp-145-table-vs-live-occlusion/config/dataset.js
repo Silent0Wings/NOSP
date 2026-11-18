@@ -1,5 +1,5 @@
 // Every measured number on this page is copied from the idea 145 full run (written once by an extract script):
-//   playground/_output/145_table_vs_live_occlusion/full/
+//   the recorded full run of idea 145
 // Nothing here is a guess; percentages are computed from these ratios in ui/format.js (shown by ui/guide.js) as (1 - ratio) * 100.
 
 // verdict.json (verdict, passed, total, mode, finished_utc, detail, provenance.hardware) and hardware_run.md
@@ -450,13 +450,13 @@ export const CAVEATS = [
 ]
 
 export const SOURCES = [
-  ['Verdict and gate', 'playground/_output/145_table_vs_live_occlusion/full/verdict.json'],
-  ['Tier and mesh tables', 'playground/_output/145_table_vs_live_occlusion/full/05_score/scores.json and 06_summary/gate_summary.md'],
-  ['Hardware record', 'playground/_output/145_table_vs_live_occlusion/full/hardware_run.md'],
-  ['Mesh in the scene', 'playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj'],
-  ['Table mask (seed 1337)', 'playground/_output/145_table_vs_live_occlusion/full/03_masks/T100k_3/table_seed1337.bin'],
-  ['Live visible groups', 'playground/_output/145_table_vs_live_occlusion/full/04_timing/T100k_3/run_visible_live.bin and run_visible_live16.bin'],
-  ['Per-view times', 'playground/_output/145_table_vs_live_occlusion/full/04_timing/T100k_3/run_draw.csv'],
-  ['Camera positions', 'playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_3/poses.csv'],
-  ['Grouping rule', 'playground/79_view_culled_imposter_buckets/cpp/src/x79_groups.cpp, re-applied to the OBJ and checked against playground/_output/100_occlusion_node_pruning/full/03_tree/T100k_3/tree.npz (group count, sizes, centroids)']
+  ['Verdict and gate', 'Idea 145, full run: verdict.json'],
+  ['Tier and mesh tables', 'Idea 145, full run: scores.json and gate_summary.md'],
+  ['Hardware record', 'Idea 145, full run: hardware_run.md'],
+  ['Mesh in the scene', 'Idea 95, full run: T100k_3.obj'],
+  ['Table mask (seed 1337)', 'Idea 145, full run: table_seed1337.bin'],
+  ['Live visible groups', 'Idea 145, full run: run_visible_live.bin and run_visible_live16.bin'],
+  ['Per-view times', 'Idea 145, full run: run_draw.csv'],
+  ['Camera positions', 'Idea 95, full run: poses.csv'],
+  ['Grouping rule', 'the grouping source of idea 79 (x79_groups.cpp), re-applied to the OBJ and checked against the recorded tree of idea 100 (tree.npz) (group count, sizes, centroids)']
 ]

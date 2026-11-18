@@ -234,7 +234,7 @@ WINNING IDEAS ARE FROZEN (owner rule, 2026-11-17): never change a winning idea (
 
 10. **`doc/`, `audits/`, `notebooks/` (Reference Material)**
    - `doc/` holds the idea documentation (role 9) and reports. `audits/` holds the dated audit reports written before 2026-11-10; new audits go to `.ignore/audit/` (rule 8). `notebooks/` holds the model notebooks.
-   - `.ignore/archive/` holds retired root content (`.dsh/`, `PDF`). Nothing reads it at build or run time.
+   - `.ignore/archive/` holds retired root content (`PDF`). Nothing reads it at build or run time. `.dsh/artifacts/` holds the interactive pages.
    - `tests/lint/root_allowlist.txt` lists every allowed root entry, and the `root_hygiene_lint` CTest fails on any other.
 
 11. **`tools/` (Other Tool Folders)**

@@ -1,4 +1,4 @@
-// Shared by every example page (owner, 2026-11-16: "missing tooltips + no return button to go back to dashboard").
+// Shared by every example page: tooltips and a return button to the dashboard.
 // Classic script (works from file:// too): adds a fixed "All examples" link back to the hub and a hover tooltip
 // (title) to every control that has none. Load it last: <script src="../common/nav.js" defer></script>.
 (function () {
@@ -87,7 +87,7 @@
     }
   }
 
-  // What each idea actually runs (owner 2026-11-16, from the inference audit .ignore/implementation/inference_audit_2026-11-16.md).
+  // What each idea actually runs (from the inference audit).
   var RUNS = {
     'nosp-winning-ideas': {
       model: 'No network: a cost-averaged nearest-view lookup (kNN over about 1,224 recorded views)',
@@ -162,7 +162,7 @@
     document.body.appendChild(box)
   }
 
-  // Scrollbars follow the page theme (owner 2026-11-16: "scroll bar does not adapt to dark mode"). Pages default to
+  // Scrollbars follow the page theme. Pages default to
   // dark and set data-theme="light" for light mode.
   function addThemeScrollbars() {
     if (document.getElementById('nosp-scroll-theme')) return
@@ -179,7 +179,7 @@
       ':root[data-theme="light"] ::-webkit-scrollbar-thumb{background:#b4bccb;background-clip:padding-box}',
       '::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}',
       // Key / value lists (results, readouts): the old "1fr auto" grid let long values squeeze the labels into a
-      // narrow, large-type column (owner 2026-11-16: "hard to read"). Balanced columns, smaller type, row lines.
+      // narrow, large-type column. Balanced columns, smaller type, row lines.
       '.b3d-kv{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;column-gap:12px!important;row-gap:0!important;font-size:13px!important;line-height:1.35!important}',
       '.b3d-kv dt,.b3d-kv dd{padding:5px 0!important;border-bottom:1px solid rgba(127,127,127,.16);overflow-wrap:anywhere}',
       '.b3d-kv dd{text-align:right!important}',
@@ -191,7 +191,7 @@
   }
 
   // Every floating card over the 3-D stage (readouts, inspectors, "How it runs") gets a collapse button that keeps
-  // only its title row (owner 2026-11-16: "no collapse buttons"). The state is kept per card for the session.
+  // only its title row. The state is kept per card for the session.
   function addCollapsers() {
     var cards = document.querySelectorAll('aside, [class*="readout"], [class*="overlay"], [class*="inspector"], #nosp-runs')
     for (var i = 0; i < cards.length; i++) {

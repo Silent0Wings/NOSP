@@ -2,7 +2,7 @@
 //
 // REAL: the hit rule and its constants. A stored entry is a ball around the camera that missed; its radius is
 //   scale x 2 x (distance to the mesh centre) x sin(covering radius / 2) x (1 + margin)
-// (playground/125_occlusion_live_cache_rebuilt/scripts/live_rebuilt_core.py `ball_radius`, `hit_in_ball`), and a later
+// (live_rebuilt_core.py of idea 125: `ball_radius`, `hit_in_ball`), and a later
 // camera inside any stored ball is a hit. The constants are the run's own (run_frames.csv header).
 // REAL: which frames hit and which missed (run_frames.csv `hit`). `agree` counts how many recorded frames this
 // replay of the rule gets right; it is computed here in the browser, not copied.

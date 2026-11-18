@@ -1,5 +1,5 @@
 // Every number on this page is copied from the recorded full runs of ideas 134, 135 and 136:
-//   playground/_output/<idea>/full/   (verdict.json, 08_score/scores.json, 09_summary/gate_summary.md, state.json,
+//   the recorded full run of each idea   (verdict.json, 08_score/scores.json, 09_summary/gate_summary.md, state.json,
 //   hardware_run.md). Nothing here is a guess. Percentages are computed in the UI as (1 - ratio) * 100.
 // All three ideas use idea 100's gate, unchanged: network + back-face GPU time / back-face-only GPU time < 1 on every
 // size tier (median and upper end of the 95 % CI).
@@ -100,7 +100,7 @@ export const IDEAS = {
     rule: 'Idea 135 plus the same test on the held-out far cap views themselves. All three tests must pass.',
     retries: 'T100k_1 seed 1337: 3 retries, kept train seed 1340', // verdict.json `detail`
     outcome:
-      'The rule fired once. T100k_1 seed 1337 was retrained three times; train seed 1340 was kept (tau 1.56e-05). It now removes a few groups on some held-out views (mean 1462.8 of 1464 groups kept). A held-out view now helps choose the network (owner decision 56).',
+      'The rule fired once. T100k_1 seed 1337 was retrained three times; train seed 1340 was kept (tau 1.56e-05). It now removes a few groups on some held-out views (mean 1462.8 of 1464 groups kept). A held-out view now helps choose the network.',
     inferenceUs: [61.4, 306.4],
     tiers: {
       T100k: { ratio: 0.969099717, ciLower: 0.9657, ciUpper: 0.972455258, aa: 0.999941867, aaHalf: 0.000710735, netFull: 0.601, bfFull: 0.6202 },
@@ -150,18 +150,18 @@ export const CAVEATS = [
 ]
 
 export const SOURCES = [
-  'playground/_output/<idea>/full/verdict.json (verdict, passed, key_metrics, detail)',
-  'playground/_output/<idea>/full/09_summary/gate_summary.md (CI lower, retries table, limits)',
-  'playground/_output/<idea>/full/08_score/scores.json (per mesh, reported ratios)',
-  'playground/_output/<idea>/full/state.json (masks, train attempts, draw header)',
-  'playground/_output/<idea>/full/hardware_run.md (VALID / INVALID)',
-  'playground/_output/<idea>/full/06_masks/T100k_1/viewmask_seed<S>.bin (removed groups per view)',
-  'playground/_output/<idea>/full/07_draw/T100k_1/run_draw.csv (triangles and GPU time per view)',
-  'playground/_output/136_.../full/04_labels/T100k_1/labels_cap_visible.bin (visible groups per view)',
-  'playground/_output/136_.../full/03_tree/T100k_1/tree.npz (tree boxes)',
-  'playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_1/groups.csv (group centre, normal, area)',
-  'playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_1/poses.csv (camera positions)',
-  'doc/ideas/catalog.json (gate notes of 134, 135, 136)'
+  'Recorded full run: verdict.json (verdict, passed, key_metrics, detail)',
+  'Recorded full run: gate_summary.md (CI lower, retries table, limits)',
+  'Recorded full run: scores.json (per mesh, reported ratios)',
+  'Recorded full run: state.json (masks, train attempts, draw header)',
+  'Recorded full run: hardware_run.md (VALID / INVALID)',
+  'Recorded full run: viewmask_seed<S>.bin (removed groups per view)',
+  'Recorded full run: run_draw.csv (triangles and GPU time per view)',
+  'Idea 136, full run: labels_cap_visible.bin (visible groups per view)',
+  'Idea 136, full run: tree.npz (tree boxes)',
+  'Idea 95, full run: groups.csv (group centre, normal, area)',
+  'Idea 95, full run: poses.csv (camera positions)',
+  'The idea catalog (gate notes of 134, 135, 136)'
 ]
 
 // ---- text of the guided page ----
@@ -201,7 +201,7 @@ export const TOUR = [
   }
 ]
 
-// How the other example pages use a network (owner's wording, todo `babylon-pages-say-where-the-network-is`).
+// How the other example pages use a network (wording of those pages).
 export const OTHER_PAGES = [
   { name: 'Ideas 134-136 (this page)', text: 'The network runs once per camera view.', href: '' },
   { name: 'Idea 145, table', text: 'Filled before the run; never a network at run time.', href: '../nosp-145-table-vs-live-occlusion/index.html' },

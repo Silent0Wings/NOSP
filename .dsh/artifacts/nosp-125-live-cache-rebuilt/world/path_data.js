@@ -1,7 +1,7 @@
 // REAL DATA, copied (not re-run) from the idea 125 full run, mesh T100k_2, live arm net_seed7 (the worst seed, the one
 // that sets the T100k gate number 0.8431):
-//   playground/_output/125_occlusion_live_cache_rebuilt/full/07_paths/speed_0/T100k_2/camera_paths.csv  (pos: x,y,z per frame)
-//   playground/_output/125_occlusion_live_cache_rebuilt/full/09_live/speed_0/T100k_2/run_frames.csv     (everything else)
+//   the recorded run of idea 125: camera_paths.csv  (pos: x,y,z per frame)
+//   the recorded run of idea 125: run_frames.csv     (everything else)
 // One entry per frame in file order: 8 paths x 240 frames = 1920. Times are nanoseconds, rounded to whole ns.
 // fullGpu / netGpu / constGpu = gpu_ns_median of arms full / net_seed7 / constant; netCpu = cpu_ns; netKept =
 // kept_triangles; netRanges = kept_ranges; netHit = hit (one character per frame). misses = the frames with hit 0 and

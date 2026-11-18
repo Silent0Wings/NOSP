@@ -1,4 +1,4 @@
-// Probe layout recorded for idea 119 (mesh T100k_1): playground/_output/119_reflection_probe_choice/full/03_probes/T100k_1/probes.json
+// Probe layout recorded for idea 119 (mesh T100k_1): the probe file of idea 119's full run (probes.json)
 // keys `positions` (8 probes, mesh frame) and `radii`, and `unit_radius` = 3.79344463. Copied as numbers; the bunny is not that mesh.
 export const PROBE_LAYOUT = {
   unitRadius: 3.79344463,

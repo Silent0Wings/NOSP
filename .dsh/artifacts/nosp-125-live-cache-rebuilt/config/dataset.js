@@ -1,8 +1,8 @@
 // Every measured number on this page is copied from the idea 125 full run (frozen, read-only):
-//   playground/_output/125_occlusion_live_cache_rebuilt/full/
+//   the recorded full run of idea 125
 // Each value names its file and key. Nothing here is a guess; percentages are computed from these in the ui files.
 
-const OUT = 'playground/_output/125_occlusion_live_cache_rebuilt/full/'
+const OUT = 'idea 125, full run: '
 
 export const RUN = {
   verdict: 'PASS', // verdict.json `verdict`
@@ -10,12 +10,12 @@ export const RUN = {
   total: 3, // verdict.json `total`
   mode: 'full', // verdict.json `mode`
   finished: '2026-11-17T22:46:52+00:00', // verdict.json `finished_utc`
-  hardwareRecord: 'VALID', // playground/125_occlusion_live_cache_rebuilt/README.md card: "full run, hardware record VALID"
+  hardwareRecord: 'VALID', // README card of idea 125: "full run, hardware record VALID"
   cpu: 'AMD Ryzen 9 5900HS', // verdict.json `provenance.hardware.cpu`
   gpu: 'NVIDIA GeForce RTX 3080 Laptop GPU', // verdict.json `provenance.hardware.gpus`, and every tool.log `renderer`
   unearned: true, // verdict.json `detail`: "UNEARNED (verdict kept)", the fixed mask is faster in every tier
-  graduated: '2026-11-17', // playground/125_occlusion_live_cache_rebuilt/GRADUATED.md
-  integrity: 'BROKEN, owner override', // GRADUATED.md "integrity BROKEN"; README card: graduated "with an owner override"
+  graduated: '2026-11-17', // GRADUATED.md of idea 125
+  integrity: 'BROKEN, owner override', // GRADUATED.md "integrity BROKEN"; README card: graduated with a recorded owner override
   hitShare: 0.9943 // gate_summary.md per-mesh table: hit share 0.9943 on 7 of 9 meshes (0.9939 and 0.9899 on the others)
 }
 
@@ -125,6 +125,6 @@ export const SOURCES = [
   [OUT + '11_summary/gate_summary.md', 'CI lower, GPU-only ratio, per-mesh table, engine pick, limits'],
   [OUT + '09_live/speed_0/T100k_2/run_frames.csv', 'per-frame hit, kept triangles, ranges, CPU and GPU time (arm net_seed7), cache constants'],
   [OUT + '07_paths/speed_0/T100k_2/camera_paths.csv', 'the 8 camera paths (1920 positions)'],
-  ['playground/125_occlusion_live_cache_rebuilt/README.md and GRADUATED.md', 'the gate text, the owner’s reading, graduation'],
-  ['playground/125_occlusion_live_cache_rebuilt/scripts/live_rebuilt_core.py', 'the cache rule: ball radius and the "inside the ball" hit']
+  ['Idea 125: README.md and GRADUATED.md', 'the gate text, the owner’s reading, graduation'],
+  ['Idea 125: live_rebuilt_core.py', 'the cache rule: ball radius and the "inside the ball" hit']
 ]

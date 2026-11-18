@@ -1,6 +1,6 @@
 // Every measured number on this page comes from the idea 106 full run (verdict PASS, 3 of 3).
-//   playground/_output/106_tiled_light_lists/full/verdict.json                 key `key_metrics`
-//   playground/_output/106_tiled_light_lists/full/10_summary/gate_summary.md   tier table and per-mesh table
+//   the recorded full run of idea 106: verdict.json                 key `key_metrics`
+//   the recorded full run of idea 106: gate_summary.md   tier table and per-mesh table
 // Values derived in the page (percent faster = 1 - ratio, shares of 32 768 pairs) are computed in the
 // page code from the numbers below and are labelled as derived there.
 

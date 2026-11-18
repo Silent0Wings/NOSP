@@ -303,7 +303,7 @@ export function createPanel(container, handlers) {
   const limits = section('Limits of this page', CAVEATS.length + 1 + ' points', false)
   limits.node.classList.add('b3d-limits')
   const cl = el('ul', 'b3d-caveat-list')
-  cl.appendChild(el('li', '', 'Gate status: ' + RUN.gateStatus + ' (owner has not confirmed the redesigned gate).'))
+  cl.appendChild(el('li', '', 'Gate status: ' + RUN.gateStatus + '.'))
   for (const c of CAVEATS) cl.appendChild(el('li', '', c))
   limits.body.appendChild(cl)
   root.appendChild(limits.node)

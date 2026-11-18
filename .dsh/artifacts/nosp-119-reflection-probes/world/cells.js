@@ -85,7 +85,7 @@ export function buildCells(scene, positions, bounds) {
   const mat = new BABYLON.StandardMaterial('cellsMat', scene)
   mat.disableLighting = true
   // With lighting off a StandardMaterial shows its emissive colour times the vertex colour: emissive must be white,
-  // or every cell renders as an opaque black sheet (owner 2026-11-16: "black shadow" hiding the bunny's lower half).
+  // or every cell renders as an opaque black sheet (a black shadow hid the bunny's lower half).
   mat.diffuseColor = new BABYLON.Color3(1, 1, 1)
   mat.emissiveColor = new BABYLON.Color3(1, 1, 1)
   mat.specularColor = BABYLON.Color3.Black()

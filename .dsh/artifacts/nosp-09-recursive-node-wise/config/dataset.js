@@ -56,9 +56,9 @@ export const IDEAS = {
     latencyBudgetUs: 200,
     // verdict.json key `audit_oracle_gain_vs_const_pct` (headroom audit)
     auditHeadroomPct: 1.2537,
-    // Integrity check from playground/09_recursive_node_wise_predictor/README.md (card, 2026-11-09)
+    // Integrity check from the README of idea 09 (card, 2026-11-09)
     integrity: 'REVIEW: 240 views is below the 256 the integrity check asks for.',
-    // playground/09_recursive_node_wise_predictor/README.md, "How to run": full run = 120 epochs
+    // README of idea 09, "How to run": full run = 120 epochs
     epochs: 120
   },
   '59': {
@@ -101,7 +101,7 @@ export const IDEAS = {
     latencyBudgetUs: 200,
     // verdict.json key `audit_oracle_gain_vs_const_pct`
     auditHeadroomPct: 1.242,
-    // Integrity check from playground/59_recursive_node_wise_confirm/README.md (card, 2026-11-09)
+    // Integrity check from the README of idea 59 (card, 2026-11-09)
     integrity: 'OK',
     // The 59 README says idea 09's flow is copied unchanged (120 epochs)
     epochs: 120

@@ -50,7 +50,7 @@ export function palette(name) {
 
 // The three steps of the tour. `arm` and `through` are applied to the scene when the step opens; `play` starts the
 // camera moving by itself. "{headline}" is replaced by the number worked out from config/dataset.js. The other
-// numbers (55 ns, 0 to 1.3 parts) are from README.md and GRADUATION.md of the idea.
+// numbers (43 to 95 ns, 0 to 1.3 parts) are from README.md and GRADUATION.md of the idea.
 export const STEPS = [
   {
     title: 'The problem',
@@ -64,7 +64,7 @@ export const STEPS = [
   {
     title: 'What we do',
     text:
-      'Before the run, a network worked out which parts each camera region needs, and its answers were saved in a table. Each frame, the camera position picks one row (about 55 ns) and the GPU draws only those parts. No network runs.',
+      'Before the run, a network worked out which parts each camera region needs, and its answers were saved in a table. Each frame, the camera position picks one row (about 43 to 95 ns, by mesh size) and the GPU draws only those parts. No network runs.',
     tryIt: 'Watch parts appear and disappear when the camera enters a new region. Click a row to jump there.',
     arm: 'ours',
     through: false,
