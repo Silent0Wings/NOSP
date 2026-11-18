@@ -9,7 +9,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-18 17:58 by the machine's clock (step ended: pre-check of idea 161 recorded: not enough room, not built, parked for the owner; two workers still fixing (149; 146 and 159); no run active).
+Last update: 2026-11-18 18:04 by the machine's clock (step ended: fixes of 146 (quick on a real mesh) and 159 (two scoring bugs) verified and committed; 159's quick numbers: 10.5 % faster than the distance rule but 11 % slower than the whole mesh: parked for the owner; one worker left: idea 149's exact-test fix; then quick runs of 149, 160, 146).
 
 ## 1. Running now
 

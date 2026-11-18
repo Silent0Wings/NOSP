@@ -527,7 +527,8 @@ def quick_basis(stages: Mapping[str, Any], names: Sequence[str]) -> Tuple[Dict[s
     recorded = stages.get("estimate", {}).get("outputs", {}).get("estimate_work")
     if missing or not recorded or any(n not in recorded for n in names):
         raise ValueError(f"the quick run lacks the stages {missing or ['estimate (work)']}")
-    work = {n: dict(recorded[n]) for n in names}
+    # the estimate stage saves each stage's work as a plain number; the return value keeps the {"work": x} shape
+    work = {n: {"work": float(recorded[n]["work"] if isinstance(recorded[n], Mapping) else recorded[n])} for n in names}
     seconds = {n: float(stages[n]["seconds"]) for n in names}
     if any((not np.isfinite(v)) or v < 0 for v in seconds.values()):
         raise ValueError("the quick run recorded a stage with no valid seconds")

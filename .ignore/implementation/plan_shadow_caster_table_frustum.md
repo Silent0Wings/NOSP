@@ -88,7 +88,7 @@ Frame cost of a pose = GPU ns of the pass + CPU ns of the decision + CPU ns of t
 
 ## 4. Budget (estimates, nothing measured)
 
-- Quick: idea 109's quick pair (29 groups), 1 seed, 512 training poses, 3 rounds: about 1 minute.
+- Quick (changed 2026-11-18): ONE real tier mesh, T100k_1 of idea 109's full run (1464 groups; the same OBJ, group map, boxes, held-out labels), 16 held-out directions per shell (32 poses), 1 seed, 512 training poses, 12 timed rounds after 5 warm-up, 64 frames per slot; A/A pair timed side by side, order alternating (idea 148's paired order). Planned about 0.6 min (planning rates, printed at start); the quick run measures it. The retired quick pair was a toy mesh of about 1,160 triangles (a frame of about a microsecond).
 - Full, from the 2026-11-18 audit (planning figures, not measured): labels about 42 minutes on the RTX 3080 for about 221,000
   poses, which is about 840 million group queries (34,029 groups over the 9 meshes, one query and one draw call each, plus one
   depth prepass per pose); draw about 10 minutes (9 arms, 25 timed rounds of 64 frames per slot, 128 held-out poses per mesh);
@@ -120,3 +120,5 @@ estimate stage, the baseline-guard margins printed at the start of the room stag
 while testing: inverted boxes (an index with no triangles) cannot sit in a node's union box, so they are tested alone; a
 test aliased its output buffers onto the scene's arrays. Tool rebuilt (pin in the config); self-check ok; tests pass; the tree
 equals the flat loop on every held-out pose of the quick mesh and of T100k_1, T250k_3 and T500k_2 (`--mode trees`).
+
+2026-11-18 (quick mode fix): the quick run read idea 109's quick pair (a toy mesh; the A/A control failed at 0.44 % half-width). Quick now times T100k_1 from idea 109's full run with the paired A/A order; the tool rebuilt and pinned (`tool_sha256` 6b094e9b...). The gate is unchanged. Not run: no quick or full run has been made with this version.

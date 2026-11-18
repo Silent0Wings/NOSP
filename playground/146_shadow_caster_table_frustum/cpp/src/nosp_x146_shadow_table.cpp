@@ -29,8 +29,9 @@
 //           the CPU time of the D calls is the hand-off (submit) time.
 // The phases are separate so that the GPU query never contains an arm's decision time. The shadow map is cleared and the
 // light matrices and the shader are set before the slot; colour writes off, depth test and depth writes on, back-face
-// culling on (raylib's default state, as idea 109 drew). Arms are timed in rounds in idea 80's order (no arm twice in a
-// row, also across rounds).
+// culling on (raylib's default state, as idea 109 drew). Arms are timed in rounds: the A/A control pair (full, full_b)
+// side by side, its order alternating from round to round, the other arms shuffled around it (idea 148's paired order);
+// no arm twice in a row, also across rounds. Output counts control_pair_split_rounds (0 when the pair is adjacent).
 // Writes PREFIX_shadow.csv: '#' header lines (key=value), then
 //   pose,arm,casters,kept_triangles,ranges,hit,cell,gpu_ns_median,gpu_ns_min,pick_ns_median,pick_ns_p95,submit_ns_median
 // with every *_ns value PER FRAME (one shadow pass): the slot's time divided by D. And PREFIX_keep_NAME.bin per frustum,
@@ -355,6 +356,37 @@ bool OrderRound(std::mt19937& rng, std::vector<int>& order, int& last) {
     return false;
 }
 
+// Idea 148's paired order for the A/A control: the two control arms pa and pb form one block, pa first when paFirst
+// (their order alternates from round to round), and the other arms are shuffled around the block. No arm twice in a
+// row, `last` included (as OrderRound).
+bool PairedRoundOrder(std::mt19937& rng, std::vector<int>& order, int pa, int pb, bool paFirst, int& last) {
+    const int n = static_cast<int>(order.size());
+    constexpr int kBlock = -1;  // the sentinel for the control block in the unit list
+    for (int attempt = 0; attempt < 10000; ++attempt) {
+        std::vector<int> units;
+        for (int e = 0; e < n; ++e) {
+            if (e != pa && e != pb) units.push_back(e);
+        }
+        units.push_back(kBlock);
+        std::shuffle(units.begin(), units.end(), rng);
+        std::vector<int> next;
+        next.reserve(order.size());
+        for (const int u : units) {
+            if (u != kBlock) {
+                next.push_back(u);
+            } else {
+                next.push_back(paFirst ? pa : pb);
+                next.push_back(paFirst ? pb : pa);
+            }
+        }
+        if (next.front() == last) continue;
+        order = next;
+        last = order.back();
+        return true;
+    }
+    return false;
+}
+
 bool Need(const Args& args, const char* key, std::string& out) {
     auto it = args.find(key);
     if (it == args.end() || it->second.empty()) {
@@ -638,6 +670,24 @@ int SelfCheck() {
         for (std::size_t i = 1; i < order.size(); ++i) adjacent += order[i] == order[i - 1] ? 1 : 0;
     }
     check(adjacent == 0, "the order rule never times an arm twice in a row");
+    // The paired order: the control arms 1 and 2 side by side in every round, pa first on alternate rounds.
+    std::mt19937 pairRng(11u);
+    std::vector<int> pairOrder = {0, 1, 2, 3, 4};
+    int pairLast = -1, apart = 0, firstCount = 0, pairRepeats = 0;
+    for (int r = 0; r < 200; ++r) {
+        const int before = pairLast;
+        for (int i = 0; i < 5; ++i) pairOrder[static_cast<std::size_t>(i)] = i;
+        if (!PairedRoundOrder(pairRng, pairOrder, 1, 2, (r & 1) == 0, pairLast)) ++apart;
+        if (pairOrder.front() == before) ++pairRepeats;
+        int at1 = -1, at2 = -1;
+        for (int i = 0; i < 5; ++i) {
+            if (pairOrder[static_cast<std::size_t>(i)] == 1) at1 = i;
+            if (pairOrder[static_cast<std::size_t>(i)] == 2) at2 = i;
+        }
+        if (std::abs(at1 - at2) != 1) ++apart;
+        if ((r & 1) == 0 ? at1 > at2 : at1 < at2) ++firstCount;
+    }
+    check(apart == 0 && pairRepeats == 0 && firstCount == 0, "the paired order keeps the control pair adjacent and alternating");
 
     // 10. The box tree walk equals the flat loop: the same ranges on the 12-group scene from several eyes, and on random
     // scenes (valid boxes plus inverted ones, which the walk tests alone) from random frusta.
@@ -1049,6 +1099,13 @@ int RunDraw(const Args& args) {
     rows.reserve(lights.size() * arms.size());
     std::string renderer = "unknown", vendor = "unknown";
     long long adjacent = 0;
+    // The A/A control pair (full, full_b), side by side in every round; pairSplit counts the rounds where they are not.
+    int controlA = -1, controlB = -1;
+    for (int a = 0; a < armCount; ++a) {
+        if (arms[static_cast<std::size_t>(a)].kind == ArmKind::Full) controlA = a;
+        if (arms[static_cast<std::size_t>(a)].kind == ArmKind::FullB) controlB = a;
+    }
+    long long pairSplit = 0;
     long long treeChecked = 0;
     double drawLoopSeconds = 0.0;
     long long pickChecksum = 0;
@@ -1139,13 +1196,25 @@ int RunDraw(const Args& args) {
                 for (int r = 0; r < warmup + repeats; ++r) {
                     for (int i = 0; i < armCount; ++i) order[static_cast<std::size_t>(i)] = i;
                     const int before = last;
-                    if (!OrderRound(rng, order, last)) {
+                    const bool paired = controlA >= 0 && controlB >= 0;
+                    const bool drawn = paired ? PairedRoundOrder(rng, order, controlA, controlB, (r & 1) == 0, last)
+                                              : OrderRound(rng, order, last);
+                    if (!drawn) {
                         std::fprintf(stderr, "%s order rule: no order without a repeat in 10000 shuffles\n", kTag);
                         status = kExitUsage;
                         break;
                     }
                     if (order.front() == before) ++adjacent;
                     for (std::size_t i = 1; i < order.size(); ++i) adjacent += order[i] == order[i - 1] ? 1 : 0;
+                    if (paired) {
+                        // the control pair must be side by side: a split round is counted, never timed differently
+                        int at1 = -1, at2 = -1;
+                        for (int i = 0; i < armCount; ++i) {
+                            if (order[static_cast<std::size_t>(i)] == controlA) at1 = i;
+                            if (order[static_cast<std::size_t>(i)] == controlB) at2 = i;
+                        }
+                        if (std::abs(at1 - at2) != 1) ++pairSplit;
+                    }
                     for (int a : order) {
                         Arm& arm = arms[static_cast<std::size_t>(a)];
                         const bool timed = r >= warmup;
@@ -1230,6 +1299,7 @@ int RunDraw(const Args& args) {
     out << "# power_end=" << powerEnd << "\n";
     out << "# allow_battery=" << (allowBattery ? 1 : 0) << "\n";
     out << "# adjacent_same_mesh=" << adjacent << "\n";
+    out << "# control_pair_split_rounds=" << pairSplit << "\n";
     out << "# order_seed=" << orderSeed << "\n";
     out << "# warmup=" << warmup << "\n";
     out << "# repeats=" << repeats << "\n";

@@ -62,6 +62,12 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
   ADDED after the build (idea 159): its full run is planned at about 4.8 hours with 20 timing rounds, over the
   3-hour limit; with 10 rounds about 2.7 hours. Options for the timing: 10 rounds / 20 rounds with your OK for a
   longer run. Recommendation: 10 rounds if the quick run's control is steady.
+  ADDED after its first quick run (T100k_1, one seed): the table is 10.5 % faster than the distance rule but
+  11 % SLOWER than simply drawing the whole mesh; even the best possible labels are only 10 % faster than the
+  whole mesh there. Quality is fine: 8.3 % of views under the floor, no holes. So at the small size it cannot
+  pass a gate that also requires beating the whole mesh. Options now: (a) gate against the distance rule only
+  (the whole mesh reported): then its full run is worth it; (b) keep both baselines: rest it; (c) one quick run
+  on a T500k mesh first to see whether the larger sizes look different. Recommendation: (c), minutes of work.
 
 - [ ] **gate-155** (2026-11-18): idea 155 (pooled mask alone, no network at run time). Quick run on a mesh where
   the mask removes something (T100k_3): 51 % faster than the whole mesh, steady control, valid record. On

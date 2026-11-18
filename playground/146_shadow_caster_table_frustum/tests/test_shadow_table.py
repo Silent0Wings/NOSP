@@ -491,14 +491,16 @@ class TestEstimateAndTree(unittest.TestCase):
 
     @unittest.skipUnless(TOOL.is_file(), "the tool is not built")
     def test_tree_walk_equals_the_flat_loop_on_the_quick_meshs_held_out_poses(self):
-        run = CFG["source_runs"]["quick"]
+        # the quick mesh (T100k_1) is read from idea 109's full run, the one run quick mode reads
+        run = CFG["source_runs"]["full"]
         state_path = REPO / run["root"] / "state.json"
         if not state_path.is_file():
-            self.skipTest("idea 109's quick state is absent")
+            self.skipTest("idea 109's full state is absent")
         st = json.loads(state_path.read_text(encoding="utf-8"))["stages"]
-        src = st["source"]["outputs"]["meshes"]["quick_pair"]
-        tree_out = st["tree"]["outputs"]["groups"]["quick_pair"]
-        lights = st["poses"]["outputs"]["poses"]["quick_pair"]["lights"]["heldout"]
+        mesh = CFG["quick_mesh"]
+        src = st["source"]["outputs"]["meshes"][mesh]
+        tree_out = st["tree"]["outputs"]["groups"][mesh]
+        lights = st["poses"]["outputs"]["poses"][mesh]["lights"]["heldout"]
         obj = [a for a in src["mesh_args"] if str(a).lower().endswith(".obj")][0]
         near = CFG["light_poses"]["near_factor"] * float(tree_out["radius"])
         far = CFG["light_poses"]["far_factor"] * float(tree_out["radius"])
@@ -509,6 +511,14 @@ class TestEstimateAndTree(unittest.TestCase):
         proc = subprocess.run(args, capture_output=True, text=True, timeout=120)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("equals the flat loop on 128 poses, differs on 0", proc.stdout)
+
+    def test_quick_mode_times_one_real_tier_mesh_from_the_full_run(self):
+        self.assertEqual(CFG["quick_mesh"], "T100k_1")
+        self.assertNotIn("quick", CFG["source_runs"])
+        self.assertLessEqual(int(CFG["quick_directions_heldout"]) * 2, 128)
+        self.assertLessEqual(float(CFG["quick_max_min"]), 5.0)
+        self.assertGreaterEqual(int(CFG["draw"]["quick_repeats"]), 12)
+        self.assertEqual(int(CFG["draw"]["draws"]), 64)   # the same frames per timed slot as the full run
 
 
 if __name__ == "__main__":
