@@ -90,6 +90,16 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
   the test views (more poses or a coarser key; pre-check first); (b) rest it; (c) lower the 50 % guard (not
   recommended: the guard is doing its job). Recommendation: (a).
 
+- [ ] **idea-161-after-precheck** (2026-11-18): the variant I picked for you (idea 147 with everything per frame
+  on the GPU) does not have the room I expected. From idea 147's own full run: if its CPU bin test cost nothing,
+  the frame would be 1 to 3 millionths of a second shorter. The cheapest GPU compute pass measured on these
+  meshes costs about 6. So it would come out slower than winner 145's plain table at the two smaller sizes and
+  about equal at the largest. (If GPU and CPU time were added instead of taking the longer, it would beat idea
+  147 by 17-43 %, but still lose to the whole mesh at the smallest size.) These are estimates from recorded
+  numbers, not a measurement. I have not built it; the index folder stays. Options: (a) rest it; (b) a small
+  measurement first: time one bare compute pass plus indirect draw on the three mesh sizes (minutes), and build
+  only if it costs under the 1-3 us of room; (c) build it anyway. Recommendation: (b), then most likely (a).
+
 ## Answered
 
 - [x] **rest-or-keep-150-154** (2026-11-18): quick re-runs on the real mesh T100k_1, quiet machine, valid hardware

@@ -108,3 +108,9 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** no run. Fix workers start.
 
 **Waits for the owner (inbox):** graduate 147? graduate 157? after 129's fail? the adaptive onion? gate and timing of 159? gate of 155? the structure family after 156? idea 148 after its incomplete run?
+
+## 2026-11-18 17:58 (machine clock)
+
+**Pre-check of idea 161** (idea 147 with everything per frame on the GPU): not enough room. Removing the CPU work would save 1 to 3 millionths of a second per frame; the cheapest GPU compute pass measured on these meshes costs about 6. Not built. Parked in the inbox.
+
+**Running now:** no run. Two workers fixing: idea 149's exact test; ideas 146 and 159.

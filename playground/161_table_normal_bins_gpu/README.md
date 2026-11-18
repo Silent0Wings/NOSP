@@ -25,7 +25,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-Status: INDEX ONLY (2026-11-18). Nothing is built, run or measured. This folder was opened on the owner's order
+Status: INDEX ONLY, NOT BUILT (2026-11-18): the pre-check found too little room (see "Pre-check result" below); the decision is the owner's. Nothing is built, run or measured. This folder was opened on the owner's order
 ("add it to the queue as a new variant to be built and create an index folder for it in playground").
 
 ## What it will be
@@ -53,7 +53,7 @@ lose by 77 % if the two were added. With the test on the GPU that question disap
 | Step | State |
 |---|---|
 | Index folder and catalog entry | done 2026-11-18 |
-| Pre-check from idea 147's recorded full run (GPU-only ceiling per tier, cost of the compute pass, room in %) | open |
+| Pre-check from idea 147's recorded full run (GPU-only ceiling per tier, cost of the compute pass, room in %) | done 2026-11-18: not enough room |
 | Build: tool, flow, tests, quick mode on T100k_1 | open |
 | Quick run and its audit | open |
 | Full run (if estimated at 3 hours or less) | open |
@@ -66,3 +66,18 @@ reported only. Reported beside it: winner 145's plain table and idea 147's CPU-b
 them is faster is not clean. Frame time is reported both ways: the longer of GPU and CPU, and their sum.
 
 Todo entry: `table-normal-bins-all-gpu`. Plan: to be written with the pre-check.
+
+## Pre-check result (2026-11-18, from idea 147's recorded full run; a model, not a measurement)
+
+| | T100k | T250k | T500k |
+|---|---:|---:|---:|
+| Whole mesh, us per frame | 13.0 | 28.3 | 60.4 |
+| Winner 145's table | 10.2 | 23.7 | 44.5 |
+| Idea 147's bins (longer of GPU and CPU) | 10.7 | 22.6 | 41.8 |
+| Idea 147's bins (GPU + CPU added) | 19.9 | 43.1 | 80.5 |
+| If the CPU bin test cost nothing | 9.4 | 20.8 | 38.9 |
+| Compute pass cost at which 161 breaks even | 0.7 | 2.9 | 5.6 |
+| Cheapest compute pass measured on these meshes (idea 149) | about 5.6 to 5.9 | | |
+
+The triangles drawn do not change, so the only gain is the removed CPU test, and a compute pass costs more than
+that. Details:  sections 5 to 9.

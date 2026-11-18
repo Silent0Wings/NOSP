@@ -9,7 +9,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-18 17:46 by the machine's clock (step ended: four full runs read and recorded as items 131-133; folder and catalog entry of idea 161 created; two fix workers next; no run active).
+Last update: 2026-11-18 17:58 by the machine's clock (step ended: pre-check of idea 161 recorded: not enough room, not built, parked for the owner; two workers still fixing (149; 146 and 159); no run active).
 
 ## 1. Running now
 
@@ -79,7 +79,7 @@ Last update: 2026-11-18 17:46 by the machine's clock (step ended: four full runs
 - [ ] NEW IDEA (owner 2026-11-18): one GPU-side network for occlusion + frustum + back-face, with onion caching, gated on the summed cost of the live GPU culls; CPU only starts the frame; variants V1-V4; pre-check first, build only (todo: all-gpu-learned-visibility)
   - owner 2026-11-18 11:05: all four variants in one build; pre-check first, gate fixed after its numbers; owner's pasted architecture is the design input (plan file to write at the next pause); owner: "this is the direction"
 - [ ] handbook gaps: spoken rules now written (rules section 15); ten enforcement gaps for the owner to choose (todo: handbook-gaps-enforcement)
-- [ ] NEW VARIANT TO BUILD (owner 2026-11-18 17:15): idea 161: idea 147's table plus normal bins with the lookup, the bin test and the draw commands all on the GPU; index folder `playground/161_table_normal_bins_gpu/` to create as soon as no run is timing, then pre-check, build, quick, audit, full (todo: table-normal-bins-all-gpu)
+- [ ] idea 161 (idea 147 with everything per frame on the GPU; owner's order 2026-11-18 17:15): index folder created; PRE-CHECK: not enough room (1-3 us to gain, a compute pass costs about 6 us); NOT BUILT; WAITS FOR OWNER (todo: table-normal-bins-all-gpu)
 - [ ] NEW IDEA (owner 2026-11-18): onion cache with spheres that adapt to the local fault rate: more and smaller where the answer is complex, one large where it is stable; pre-check from idea 131's stored data first; merges with the new idea for network 56 (id 159) (todo: adaptive-onion-fault-density)
 - [ ] workflow map file in `doc/workflow/` (todo: workflow-map-file); first version written; being extended: temperature controls, audit flow, CPU and GPU checks, graduation, system requirements, how we converse; plus ten exhaustive chapters in `doc/workflow/chapters/` (owner: no detail is too much detail)
 - [ ] idea 158 (the onion as a low-latency layer on the GPU, with the anchored-onion variant of 125): BUILT IN PART, blocked at its timing stage (a missing triangle-to-group map); owner decides: complete it or rest;: new folder, native hit path, non-blocking miss path, p50 / p95 / p99 measured, pre-check first, build only (todo: onion-low-latency-inference)
