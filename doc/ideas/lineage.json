@@ -2826,7 +2826,7 @@
     "18_axis_split_model1_hdc",
     "23_axis_split_model1_hdc_3bands_confirm"
    ],
-   "status": "not run",
+   "status": "FAIL",
    "plans": [
     "plan_hdc_offset_nonparametric.md"
    ],
@@ -3215,7 +3215,7 @@
    "builds_on": [
     "132_bucket_answer_table"
    ],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_one_mesh_table_normal_bins.md"
    ],
@@ -3383,7 +3383,7 @@
     "130_view_param_grid_classifier"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_grid_classifier_offset_bins.md"
    ],

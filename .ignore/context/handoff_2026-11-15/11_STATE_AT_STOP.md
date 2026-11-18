@@ -61,3 +61,9 @@ Idea 109's full run (2026-11-17): FAIL 0/3; median_ratio_vs_lightfrustum 1.3346 
 Idea 122's full run (2026-11-17): FAIL 0/3; median_ratio_vs_backface 1.6292 at T100k, 1.2885 at T250k, 1.1682 at T500k; ci_upper_vs_backface 1.7437 at T100k, 1.3851 at T250k, 1.2006 at T500k; pooled A/A ratio 0.9999-1.0002, half-width 2.86e-05-6.984e-05; hardware record VALID (owner_decisions item 110).
 
 Idea 124's full run (2026-11-18): FAIL 1/3; median_ratio_vs_distance 0.8071 at T100k, 1.0065 at T250k, 1.0948 at T500k; ci_upper_vs_distance 0.8649 at T100k, 1.0326 at T250k, 1.1014 at T500k; pooled A/A ratio 1.0000-1.0003, half-width 0.0003518-0.0007128; hardware record INVALID (load samples #42, 55, 69 over the 8 % limit (8.4-17.3 %, during stage train)) (owner_decisions item 120).
+
+Idea 157's full run (2026-11-18): PASS 1/1; pca_lambda_max 0.0024, estimate_rows_train_bins 2.16e+06, estimate_rows_export_onnx 600, estimate_rows_guard 1200, estimate_rows_predict 1200, estimate_seconds_train_bins 602.4; hardware record VALID (owner_decisions item 126).
+
+Idea 129's full run (2026-11-18): FAIL 0/2; knn_offset_cap_holdout_eta_min_seed 0.4148, knn_offset_interleaved_pass_all_seeds 1, gbdt_offset_cap_holdout_eta_min_seed nan, gbdt_offset_interleaved_pass_all_seeds 0, const_train_cap_holdout_eta_min_seed -0.4136, const_train_interleaved_pass_all_seeds 0; hardware record VALID (owner_decisions item 127).
+
+Idea 147's full run (2026-11-18): PASS 3/3; median_ratio_vs_full 0.8180 at T100k, 0.7760 at T250k, 0.6664 at T500k; ci_upper_vs_full 0.8318 at T100k, 0.7877 at T250k, 0.6710 at T500k; pooled A/A ratio 1.0000-1.0001, half-width 0.0001944-0.0002935; hardware record VALID (owner_decisions item 128).

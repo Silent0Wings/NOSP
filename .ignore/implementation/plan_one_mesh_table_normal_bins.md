@@ -107,3 +107,4 @@ so their cones are narrow, which should help); whether 6 bins or 8 is better is 
 
 - 2026-11-17: built (folder, config with pins, flow, core, tool compiled and pinned, --self-check ok, 20 unit tests pass,
   static integrity OK). No run.
+- 2026-11-18 (tools/runq/record_verdict.py): full run PASS 3/3: median_ratio_vs_full 0.8180 at T100k, 0.7760 at T250k, 0.6664 at T500k; ci_upper_vs_full 0.8318 at T100k, 0.7877 at T250k, 0.6710 at T500k; pooled A/A ratio 1.0000-1.0001, half-width 0.0001944-0.0002935. Hardware record VALID. owner_decisions item 128.

@@ -23,3 +23,4 @@ Minutes per seed (counted cost, CPU). Eight seeds as idea 23.
 ## 5. Execution log
 
 2026-11-15: planned; not coded.
+- 2026-11-18 (tools/runq/record_verdict.py): full run FAIL 0/2: knn_offset_cap_holdout_eta_min_seed 0.4148, knn_offset_interleaved_pass_all_seeds 1, gbdt_offset_cap_holdout_eta_min_seed nan, gbdt_offset_interleaved_pass_all_seeds 0, const_train_cap_holdout_eta_min_seed -0.4136, const_train_interleaved_pass_all_seeds 0. Hardware record VALID. owner_decisions item 127.

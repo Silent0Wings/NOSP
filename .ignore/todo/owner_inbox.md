@@ -1,0 +1,81 @@
+# Owner inbox
+
+Decisions that are the owner's. The main session does not decide these and does not stop for them: it writes the
+facts, the options and a recommendation here, marks the item "waits for owner" in `queue.md`, and works on the next
+item that does not depend on it. Newest entries at the bottom. An answered entry is ticked with the answer and the
+date, and moved to `.ignore/owner_decisions.md` as a numbered item.
+
+Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recommendation: ...`
+
+## Open
+
+- [ ] **graduate-147** (2026-11-18): idea 147 (winner 145's table plus normal bins) PASSED its full run 3 of 3
+  against the whole mesh under winner 145's frame rule: 18.2 %, 22.4 % and 33.4 % faster at the three mesh sizes;
+  hardware record valid; control at 0.02-0.03 %. It is NOT a clean pass by the rule: at the smallest size the
+  plain table (winner 145's own method) is 0.5 % faster than the bins version; at the two larger sizes the bins
+  are 7.4 % and 4.3 % faster than the plain table. Its table removed nothing on these views, so the gain over the
+  whole mesh comes from the table at... see the gate summary: `playground/_output/147_one_mesh_table_normal_bins/full/`.
+  If GPU and CPU time were added instead of taking the longer, it would lose. Integrity: REVIEW ("0 views < 256").
+  Options: (a) graduate it as it is (a win over the whole mesh; better than 145 on the two larger sizes);
+  (b) do not graduate: winner 145 already covers it and it is not better everywhere; (c) audit the REVIEW mark and
+  the summed-time question first. Recommendation: (c), then (a) if the audit is clean.
+- [ ] **graduate-157** (2026-11-18): idea 157 (idea 130 with offset bins) PASSED its full run 1 of 1: cost 0.9 %
+  below the main baseline and 3.9 % below the second; decision time 1.26 us on average, 1.55 us at the 99th
+  percentile; hardware record valid. NOT graduated: its gate is only proposed (you approved the run, not the gate
+  text: idea 16's gate plus a limit of 20 us on the slowest decisions), it rests on one seed with no confidence
+  range, and the gain is 0.9 % of a possible 1.1 %. Options: (a) confirm the gate and graduate; (b) ask for a
+  confirmation run on fresh seeds first (minutes), then graduate if it holds; (c) leave it as a recorded pass.
+  Recommendation: (b).
+
+
+## Answered
+
+- [x] **rest-or-keep-150-154** (2026-11-18): quick re-runs on the real mesh T100k_1, quiet machine, valid hardware
+  records. Idea 150 (shadow casters, live GPU network): the network frame is 3.7 times slower than the GPU frustum
+  test and 7.1 times slower than the CPU one; its own control was clean (0.03 %). Idea 154 (level of detail with a
+  quality margin, live GPU network): 7.0 times slower than the distance rule, one decision takes 170 us; the best
+  possible labels would be 27 % faster than the distance rule with 9.3 % of views under the quality floor.
+  Options: (a) rest both; (b) rest 150, and build a table variant of 154 that uses the 27 % (new idea, pre-check
+  first); (c) run their full runs anyway (about 0.5-2 h and about 2 h). Recommendation: (a), or (b) if the 27 % is
+  worth one more build. Gates of both are PROPOSED only, so no full run can start without the owner in any case.
+  ANSWERED (owner, multiple choice, 2026-11-18 14:40): rest 150; rest 154 and build a TABLE variant of 154 (new idea: level-of-detail answers stored in a table, no network per frame; pre-check first).
+- [x] **quick-mesh-155** (2026-11-18): idea 155 (pooled mask alone) tied the whole mesh exactly on T100k_1 (ratio
+  1.0000, CI upper 1.0001), the one mesh where its pooled mask removes nothing; idea 122's run showed 13-18 % on the
+  tiers. It adds no speed over winner 125's fixed mask. Gate PROPOSED only. Options: (a) rest; (b) declare the gate
+  and run the full run (about 1-2 h); (c) one more quick run on another mesh first. Recommendation: (c) then decide.
+  ANSWERED (owner, multiple choice, 2026-11-18 14:40): one quick run on another mesh, then decide.
+- [x] **complete-or-rest-158** (2026-11-18): idea 158 (the onion as a low-latency layer on the GPU) is blocked at
+  its timing stage by a missing triangle-to-group map, and a FAIL against winner 125's fixed mask is expected (the
+  fixed mask is at 25 / 10 / 20 % of the whole mesh's time, the live cache at 84 / 87 / 75 %). The adaptive onion
+  (`adaptive-onion-fault-density`) covers the same ground with a new mechanism. Options: (a) rest 158 and put the
+  effort into the adaptive onion; (b) complete 158. Recommendation: (a).
+  ANSWERED (owner, multiple choice, 2026-11-18 14:40): both: build the adaptive onion AND complete idea 158 (a worker produces the missing triangle-to-group data).
+- [x] **handbook-gaps-enforcement** (2026-11-18): ten places where a rule has no guard or two sources disagree
+  (list in the todo entry of that id). The two that matter for unattended work: nothing stops the queue when a
+  hardware record is INVALID, and nothing blocks a commit or a worker during a timed run. Options: (a) build the
+  two guards now (changes `tools/runq/lanes.py`, the main session's own tool) and leave the rest; (b) all ten;
+  (c) none. Recommendation: (a).
+  ANSWERED (owner, multiple choice, 2026-11-18 14:40): build all four: the queue stops / flags on an INVALID hardware record; a lock that blocks commits and workers during a timed run; automatic graduation of a clean PASS in code; the smaller inconsistencies fixed (one 2 % no-room threshold, the load-limit help text, the record tool rebuilding the idea graph, the unregistered checks, the pin tool's hard-coded path).
+- [x] **gate-156-measurement** (2026-11-18): idea 156 (real walk time per structure) is a measurement, not a win.
+  Proposed gate: every unit has all 7 structures timed with hits equal to the counted walk, and the A/A copy within
+  1 %. Its quick run met it on 3 of 4 units. Options: (a) confirm the gate as proposed; (b) relax the A/A limit for
+  the smallest unit. Recommendation: (a) after the failing unit is looked at. Its full run takes minutes.
+  ANSWERED (owner, multiple choice, 2026-11-18 14:50): confirmed as proposed; full run after the failing unit is looked at.
+- [x] **gates-proposed-not-declared** (2026-11-18): gates that only the owner can declare before a full run:
+  146 (table against the frustum baselines, text written by its builder), the V2-only twin of 149 (to be built),
+  the adaptive onion (after its pre-check), 148 (confirmed "as written" on 2026-11-18: counts as declared).
+  Idea 147's gate was written by the main session from the owner's order and he confirmed its frame rule on
+  2026-11-18 15:00; idea 149's gate was fixed by his answers of 15:10.
+  ANSWERED (owner, multiple choice, 2026-11-18 14:50): idea 146's gate confirmed (the table must beat the flat frustum baseline and the new box-tree one); for the new builds the STANDARD GATE is authorised (see the todo entry `standard-gate-authorised`).
+- [x] **vercel-privacy** (2026-11-18): before publishing `.dsh/artifacts`: `UI_ROUND_2.md` and `UI_ROUND_3.md`
+  (internal briefs that quote the owner) and quotes, todo ids and internal paths inside some pages' text and
+  comments would become public. Options: (a) remove the two briefs from the published folder and reword the page
+  texts; (b) publish as it is; (c) do not publish. The deploy itself is the owner's.
+  ANSWERED (owner, multiple choice, 2026-11-18 14:50): clean them up: move the two briefs out of the published folder and reword page texts and comments (no quotes, todo ids or internal paths). Nothing is published; the deploy stays the owner's.
+- [x] **owner-gated-topics** (2026-11-17 sweep): 121 older todo entries grouped into 11 topics with one
+  recommendation each: `.ignore/audit/owner_gated_groups_2026-11-18.md`.
+  ANSWERED (owner, multiple choice, 2026-11-18 14:50): leave them for the owner's return; nothing is closed or started from that list.
+- [x] **impostor-plan** (2026-11-18): six questions with options:
+  `.ignore/implementation/plan_learned_impostor_visibility_options.md`. Recommendation in the file: a variant of
+  idea 149 on a many-object scene, built only after 149's result.
+  ANSWERED (owner, multiple choice, 2026-11-18 15:00): wait for idea 149's result; if 149 passes, write the plan and pre-check only and park the build decision here.

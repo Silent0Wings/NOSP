@@ -339,3 +339,27 @@ in no file of the repository. They are rules.
 
 Enforcement today: the commit, quiet and stop rules are manual; the handbook's
 open points list which rules still have no guard.
+
+## 16. Unattended work (owner, 2026-11-18, owner_decisions item 129)
+
+- `.ignore/todo/queue.md` is the lifeline: it is updated at the end of every
+  step, before the next one starts.
+- A decision that is the owner's is never taken and never blocks: it goes to
+  `.ignore/todo/owner_inbox.md` with the facts, the options and a
+  recommendation; the item is marked "waits for owner" in the queue file and
+  work continues with the next item that does not depend on it.
+- `.ignore/todo/status_log.md` gets an entry after every verdict and at
+  least every 6 hours: what ran, results in %, what runs, what waits.
+- Standard gate. For an idea built while the owner is away the main session
+  may declare this gate and no other: the idea's whole frame time is below
+  its strongest baseline and below the plain whole-mesh draw, on every mesh
+  size, worst of 3 seeds, the confidence range's upper end below 1, every
+  cost inside the timed number, the baseline on the same device path, holes
+  reported only. A gate that does not fit waits for the owner.
+- A full run is started only when its estimate is 3 hours or less. A run
+  that passes 150 % of its estimate is stopped, recorded and parked.
+- A PASS graduates by itself only when it is clean (section 11) AND its gate
+  was declared by the owner or is the standard gate. Otherwise it is parked.
+- Each new winner gets its interactive page (not published).
+- If the usage budget runs low: runs, records and commits first; workers one
+  at a time; new builds wait.

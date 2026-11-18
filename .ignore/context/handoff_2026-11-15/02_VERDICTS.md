@@ -32,12 +32,15 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 141 selection calibrated fallback | FAIL 4/6 | pins_filled 5.0000, poses 6000, view_dependence_index 0.3955, oracle_gain_pct 5.6930, ratio_vs_global_best_interleaved_seed1337 0.9435, ratio_vs_selector_interleaved_seed1337 0.9999 | PREFLIGHT FAIL (P3 power), ran anyway |  | 78 |
 | 144 structure kmeans density | FAIL 1/3 | eye_gap_bunny 4.994e-09, eye_gap_dragon_res4 4.998e-09, eye_gap_dragon_res3 4.999e-09, views_per_mesh 6000, ceiling_vs_single_train_bunny_interleaved 0.9418, ceiling_vs_single_heldout_bunny_interleaved 0.9416 | VALID |  | 79 |
 | 145 table vs live occlusion | PASS 3/3 | 0.0105 / 0.0102 / 0.0097 | VALID | median_ratio_vs_live at T100k / T250k / T500k | 90 |
+| 147 one mesh table normal bins | PASS 3/3 | 0.8180 / 0.7760 / 0.6664 | VALID | median_ratio_vs_full at T100k / T250k / T500k | 128 |
+| 157 grid classifier offset bins | PASS 1/1 | pca_lambda_max 0.0024, estimate_rows_train_bins 2.16e+06, estimate_rows_export_onnx 600, estimate_rows_guard 1200, estimate_rows_predict 1200, estimate_seconds_train_bins 602.4 | VALID |  | 126 |
 | 121 cell mask one mesh | BLOCKED | | VALID | idea 100's seed-1337 network | earlier |
 | 122 occlusion pooled masks async | FAIL 0/3 | 1.6292 / 1.2885 / 1.1682 | VALID | median_ratio_vs_backface at T100k / T250k / T500k | 110 |
 | 122 pooled masks async | BLOCKED | | INVALID end sample | same network | earlier |
 | 124 occlusion visible part lod | FAIL 1/3 | 0.8071 / 1.0065 / 1.0948 | INVALID (load samples #42, 55, 69 over the 8 % limit (8.4-17.3 %, during stage train)) | median_ratio_vs_distance at T100k / T250k / T500k | 120 |
 | 125 occlusion live cache rebuilt | PASS 3/3 | 0.8431 / 0.8708 / 0.7471 | VALID | median_ratio_vs_full at T100k / T250k / T500k | 101 |
 | 127 onion inference hysteresis | INCOMPLETE | numbers unknown | VALID | degenerate envelopes, timing not run: node_100|T100k_3|1337 DEGENERATE_NEVER_REUSES | 92 |
+| 129 hdc offset nonparametric | FAIL 0/2 | knn_offset_cap_holdout_eta_min_seed 0.4148, knn_offset_interleaved_pass_all_seeds 1, gbdt_offset_cap_holdout_eta_min_seed nan, gbdt_offset_interleaved_pass_all_seeds 0, const_train_cap_holdout_eta_min_seed -0.4136, const_train_interleaved_pass_all_seeds 0 | VALID |  | 127 |
 | 130 view param grid classifier | FAIL 0/1 | pca_lambda_max 0.0024, val_top1_grid_classifier 0.6867, train_seconds_grid_classifier 31.9, val_top1_grid_21x25 0.3533, train_seconds_grid_21x25 26.87, onnx_size_bytes_grid_classifier 105575 | VALID |  | 83 |
 | 132 bucket answer table | INCOMPLETE | numbers unknown | VALID | timed metrics missing or out of limits: idea100/T100k_1/seed1337: A/A ratio 0.98833 outside 1 +- 0.0025 | 85 |
 

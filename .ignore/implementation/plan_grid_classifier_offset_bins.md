@@ -163,3 +163,7 @@ A stage estimated above 30 min stops the run. 130's whole full run took 76 s.
 - No quick run, no full run, no training on the real data, no timing. The flow's stages have not executed end to
   end; the pieces they call are unit-tested, the tool was run on the real held-out poses for the feature check only.
 - Catalog entry, lineage graph, todo and queue lines: for the main session.
+
+## Execution log
+
+- 2026-11-18 (tools/runq/record_verdict.py): full run PASS 1/1: pca_lambda_max 0.0024, estimate_rows_train_bins 2.16e+06, estimate_rows_export_onnx 600, estimate_rows_guard 1200, estimate_rows_predict 1200, estimate_seconds_train_bins 602.4. Hardware record VALID. owner_decisions item 126.

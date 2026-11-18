@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 21's ResMLP predicts the axis-split offset; the audit found a constant chosen on training views could match it. Three arms (the train-chosen constant, kNN, boosted trees) run under the hdc Model 1 cap-holdout gate of ideas 18-23; a PASS the constant matches is unearned.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **FAIL** (0/2 units, full run 2026-11-18).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `arm`, minimum 2 unit(s).
 
 Baseline: idea 21 gate: cap_holdout pooled eta > 0.514 on every seed, interleaved passes nosp_eval on every seed.
 
-Note: Declared 2026-11-15 (owner_decisions item 38: kNN and boosted-tree arms gated, the train-chosen constant reported as the ablation, numpy booster); coded and audited, not built or run.
+Note: Declared 2026-11-15 (owner_decisions item 38: kNN and boosted-tree arms gated, the train-chosen constant reported as the ablation, numpy booster); coded and audited, not built or run; FAIL 2026-11-18 (full run, hardware record VALID), 0/2: knn_offset_cap_holdout_eta_min_seed 0.4148, knn_offset_interleaved_pass_all_seeds 1, gbdt_offset_cap_holdout_eta_min_seed nan, gbdt_offset_interleaved_pass_all_seeds 0, const_train_cap_holdout_eta_min_seed -0.4136, const_train_interleaved_pass_all_seeds 0 (owner_decisions item 127).
 
 - **Folder:** [`playground/129_hdc_offset_nonparametric/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

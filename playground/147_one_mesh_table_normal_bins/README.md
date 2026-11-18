@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 121 failed against a baseline whose CPU back-face removal was untimed, sent back-facing triangles of kept cells, and paid 60-115 us of network inference. This variant reads idea 132's bucket table as idea 145 does, sorts each group's triangles into normal bins at build time, and each frame skips bins whose normal cone faces away (conservative, counted in the frame). Gate per size tier: table_bins / whole mesh < 1 with CI upper < 1. Reported: table_bins vs 145's table arm, 121's CPU back-face arm with its build and upload counted, holes.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (3/3 units, full run 2026-11-18).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the whole mesh, one draw call, the GPU's hardware back-face culling, on the same views, timed in the same rounds (the A/A pair's first upload).
 
-Note: Declared 2026-11-17 before any run (owner's order, owner_decisions item 115); built by a worker, tool self-check ok, 20 tests pass, checked by the main session (item 119); NOT RUN. Reads idea 145 (a graduated winner) and copies its tool source; 145 itself is untouched. Open risk: the whole mesh costs 11-65 us per frame, so the per-frame bin test could become the limit.
+Note: Declared 2026-11-17 before any run (owner's order, owner_decisions item 115); built by a worker, tool self-check ok, 20 tests pass, checked by the main session (item 119); NOT RUN. Reads idea 145 (a graduated winner) and copies its tool source; 145 itself is untouched. Open risk: the whole mesh costs 11-65 us per frame, so the per-frame bin test could become the limit; PASS 2026-11-18 (full run, hardware record VALID), 3/3: median_ratio_vs_full 0.8180 at T100k, 0.7760 at T250k, 0.6664 at T500k; ci_upper_vs_full 0.8318 at T100k, 0.7877 at T250k, 0.6710 at T500k; pooled A/A ratio 1.0000-1.0001, half-width 0.0001944-0.0002935 (owner_decisions item 128).
 
 - **Folder:** [`playground/147_one_mesh_table_normal_bins/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
