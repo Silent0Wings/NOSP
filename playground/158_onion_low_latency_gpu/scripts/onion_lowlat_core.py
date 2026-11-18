@@ -8,7 +8,7 @@ from __future__ import annotations
 import math
 import sys
 from pathlib import Path
-from typing import Dict, List, Sequence, Tuple
+from typing import Any, Dict, List, Sequence, Tuple
 
 import numpy as np
 
@@ -24,33 +24,37 @@ TIERS: Tuple[str, ...] = ("T100k", "T250k", "T500k")
 KINDS_FULL_MESHES = 9          # idea 96's 9 merged meshes: 3 per tier, 3 seeds each
 
 GATE = (
-    "for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on one held-out camera path per "
-    "mesh at 0.03 rad per frame (240 frames), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the "
-    "pooled per-frame frame time (decision and draw, GPU and CPU inside the window) of the anchored onion (the better of "
-    "prefetch off and on, decided before the run) over that of the whole mesh < 1 and over that of the fixed mask < 1, each "
-    "with the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109) < 1; holes and answer "
-    "differences reported only."
+    "DECLARED 2026-11-18 (owner, standard gate of the brief). For every size tier (T100k, T250k, T500k) of idea 95, on idea "
+    "96's 9 merged meshes, on one held-out camera path per mesh (winner 125's recorded path, 0.03 rad per frame, 240 frames), "
+    "taking each mesh's worst of 3 seeds: the whole frame time of the onion arm (onion_pf0; decision, draw and every other cost "
+    "inside the timed window) is below EACH of four baselines: the plain whole-mesh draw, the fixed mask (winner 125's constant "
+    "mask; the strongest baseline, a faster reported arm that hides holes, which the owner does not gate on), the "
+    "network-every-frame arm and the live-cache arm. Each comparison: the median over the tier's meshes of the per-mesh ratio "
+    "< 1, and the upper end of its 95 % path-bootstrap CI (10000 resamples, seed 20261109) < 1. The A/A control must hold. "
+    "Holes and answer differences are reported only. A FAIL against the fixed mask is the expected result unless the served "
+    "masks shrink."
 )
 
-QUANTIFIER_PHRASE = "for every size tier of idea 95"
+QUANTIFIER_PHRASE = "For every size tier"
+
+GATE_BASELINES: Tuple[str, ...] = ("whole", "fixed", "every", "live")
+GATE_ONION_ARM = "onion_pf0"
 
 GATE_SPEC = GateSpec(
     quantifier="every",
     unit="size tier",
-    criteria=(
-        Criterion("median_ratio_whole", "<", 1.0),
-        Criterion("ci_upper_whole", "<", 1.0),
-        Criterion("median_ratio_fixed", "<", 1.0),
-        Criterion("ci_upper_fixed", "<", 1.0),
+    criteria=tuple(
+        c for b in GATE_BASELINES
+        for c in (Criterion(f"median_ratio_{b}", "<", 1.0), Criterion(f"ci_upper_{b}", "<", 1.0))
     ),
     quantifier_phrase=QUANTIFIER_PHRASE,
     min_units=3,
-    baseline="the whole mesh (hardware back-face culling) and the fixed pooled mask",
+    baseline="the whole mesh, the fixed pooled mask (the strongest baseline), the network on every frame, the live cache",
     baseline_nested=False,
     model_scored=True,
     min_views_full=240,
     min_seeds_full=3,
-    notes="PROPOSED 2026-11-18; the owner confirms before any run. Holes and answer differences are reported only.",
+    notes="Declared 2026-11-18 by the owner's standard gate (the brief of the build wave). Holes and answer differences are reported only.",
 )
 
 # ---- the camera features and the ball rule (idea 100's features, idea 99's ball) ---------------------------------------------
@@ -182,12 +186,89 @@ def path_bootstrap_ci(per_frame_a: np.ndarray, per_frame_b: np.ndarray, resample
     return float(np.quantile(ratios, 0.025)), float(np.quantile(ratios, upper_q))
 
 
-def gate_row(tier: str, ratio_whole: float, ci_whole: Tuple[float, float], ratio_fixed: float,
-             ci_fixed: Tuple[float, float]) -> Dict[str, object]:
-    """One row of the GateSpec: the median ratios and the CI upper ends for one tier (worst of 3 seeds, decided by the
-    flow's score stage)."""
-    return {"tier": tier, "median_ratio_whole": ratio_whole, "ci_upper_whole": ci_whole[1],
-            "median_ratio_fixed": ratio_fixed, "ci_upper_fixed": ci_fixed[1]}
+def gate_row(tier: str, ratios: Dict[str, Tuple[float, Tuple[float, float]]]) -> Dict[str, object]:
+    """One row of the GateSpec for one tier. ratios: baseline name -> (median ratio, (CI low, CI upper)) of the onion arm
+    against that baseline (worst of 3 seeds per mesh, decided by the flow's score stage)."""
+    missing = [b for b in GATE_BASELINES if b not in ratios]
+    if missing:
+        raise ValueError(f"gate row {tier}: no ratio for {missing}")
+    row: Dict[str, object] = {"tier": tier}
+    for b in GATE_BASELINES:
+        med, ci = ratios[b]
+        row[f"median_ratio_{b}"] = float(med)
+        row[f"ci_upper_{b}"] = float(ci[1])
+    return row
+
+
+# ---- inputs of the timed stage: CSV reading, the group map, the mesh selection -----------------------------------------------
+
+def csv_rows(lines: Sequence[str]) -> List[Dict[str, str]]:
+    """DictReader rows of CSV lines; lines starting with '#' are comments (idea 95's poses.csv starts with one)."""
+    import csv as _csv
+    body = [ln for ln in lines if not ln.lstrip().startswith("#")]
+    return list(_csv.DictReader(body))
+
+
+def check_group_map(tri_group: Sequence[int], groups: int, csv_triangles: Sequence[int], mesh_triangles: int) -> np.ndarray:
+    """The triangle-to-group map of one mesh against idea 95's groups.csv: one entry per triangle of the mesh, ids in
+    0..groups-1, and the triangles per group equal groups.csv's `triangles` column in order. Returns the per-group counts.
+    ValueError on any difference (the grouping must be the one the network and winner 125's mask use)."""
+    g = np.asarray(tri_group, np.int64).reshape(-1)
+    want = np.asarray(csv_triangles, np.int64).reshape(-1)
+    if g.size != int(mesh_triangles):
+        raise ValueError(f"the map has {g.size} entries, the mesh {mesh_triangles} triangles")
+    if want.size != int(groups):
+        raise ValueError(f"groups.csv has {want.size} rows, the network has {groups} groups")
+    if g.size == 0 or g.min() < 0 or g.max() >= int(groups):
+        raise ValueError(f"group ids must lie in 0..{groups - 1}")
+    counts = np.bincount(g, minlength=int(groups))
+    if not np.array_equal(counts, want):
+        bad = np.nonzero(counts != want)[0][:5].tolist()
+        raise ValueError(f"triangles per group differ from groups.csv at groups {bad}")
+    return counts
+
+
+def select_meshes(order: Sequence[str], tiers: Sequence[str], only: Sequence[str] = ()) -> List[str]:
+    """The meshes of a run: those of the tiers, or only the named ones (quick mode: one real tier mesh, e.g. T100k_1).
+    ValueError when a named mesh is not in the order or not in the tiers."""
+    tiers_set = set(tiers)
+    picked = [m for m in order if m.split("_")[0] in tiers_set]
+    if only:
+        missing = [m for m in only if m not in picked]
+        if missing:
+            raise ValueError(f"meshes {missing} are not in tiers {list(tiers)}")
+        keep = set(only)
+        picked = [m for m in picked if m in keep]
+    if not picked:
+        raise ValueError(f"no meshes for tiers {list(tiers)}")
+    return picked
+
+
+def estimate_from_quick(quick_arm_mean_ns: Dict[str, float], quick_triangles: int, tier_triangles: Dict[str, int],
+                        jobs_per_tier: Dict[str, int], frames: int, warmup: int, repeats: int, arms: int,
+                        baseline_arms: int, queries_per_frame: int = 2) -> Dict[str, Any]:
+    """Full-run estimate scaled from a COMPLETED quick run (never from a constant): the slowest arm's measured mean frame
+    time on the quick mesh, scaled by the triangles of each tier's largest mesh, times the timed and warm-up frames of every
+    arm of every job. Network rows: upper bound as estimate_stage. quick_arm_mean_ns: arm -> mean wall ns per frame."""
+    if not quick_arm_mean_ns or min(quick_arm_mean_ns.values()) <= 0.0:
+        raise ValueError("the quick run has no frame times for its arms")
+    if int(quick_triangles) < 1:
+        raise ValueError("the quick mesh has no triangles")
+    worst = float(max(quick_arm_mean_ns.values()))
+    rounds = int(warmup) + int(repeats)
+    compute_arms = max(int(arms) - int(baseline_arms), 0)
+    per_tier: Dict[str, Dict[str, float]] = {}
+    for tier, tri in tier_triangles.items():
+        jobs = int(jobs_per_tier[tier])
+        scale = float(tri) / float(quick_triangles)
+        seconds = jobs * frames * rounds * int(arms) * worst * scale * 1e-9
+        rows = jobs * frames * int(repeats) * compute_arms * int(queries_per_frame)
+        per_tier[tier] = {"jobs": float(jobs), "triangle_scale": scale, "timed_seconds_upper": float(seconds),
+                          "network_rows_upper": float(rows)}
+    total_s = sum(v["timed_seconds_upper"] for v in per_tier.values())
+    total_rows = sum(v["network_rows_upper"] for v in per_tier.values())
+    return {"worst_arm_mean_ns": worst, "per_tier": per_tier, "timed_seconds_upper": total_s,
+            "network_rows_upper": total_rows}
 
 
 # ---- estimate (scaled from recorded runs; never gated) -----------------------------------------------------------------------

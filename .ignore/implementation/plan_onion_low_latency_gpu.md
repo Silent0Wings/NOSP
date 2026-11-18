@@ -1,6 +1,6 @@
 # Plan: idea 158, onion low-latency inference on the GPU
 
-Status: BUILT on 2026-11-18 (build wave, finished by a second worker). Not run. Gate PROPOSED: the owner confirms it before any run; the timed stage is blocked on a triangle-to-group map (section 4).
+Status: COMPLETE end to end on 2026-11-18 (build wave; second worker built the stages, third worker wired the group map and finished timing, score and summary). NOT RUN: no quick run, no full run, no timed number. Gate DECLARED 2026-11-18 by the owner's standard gate (section 2). The full run is only allowed after a completed quick run (the estimate reads it).
 Folder: `playground/158_onion_low_latency_gpu/`. Tool: `build-variants/x158/`. Todo: `onion-low-latency-inference` and
 `live-cache-anchored-onion-variant` (one build serves both). Read and copy only: winner 125
 (`winning_ideas/125_occlusion_live_cache_rebuilt/`, never edited) and idea 145. Base: idea 131 (`playground/131_onion_anchor_gating/`).
@@ -59,19 +59,30 @@ read back in a timed window. Verification (untimed, after the timed rounds): sta
 served mask compared with the flow's every-frame answers (`--ref`), counted and reported (holes and wrong cells are reported,
 never a pass / fail criterion, owner item 113 and the owner's answer of 2026-11-18).
 
-## 2. Gate (PROPOSED, the owner confirms)
+## 2. Gate (DECLARED 2026-11-18, the standard gate of the build wave)
 
-For every size tier (T100k, T250k, T500k), on idea 96's 9 merged meshes (3 per tier), on one held-out camera path per mesh at
-the 125 gate speed (0.03 rad per frame, 240 frames), taking each mesh's worst of 3 seeds:
+The owner's standard gate, declared for 158 by the brief of 2026-11-18 (multiple choice of the owner, 2026-11-18). Text (also
+`configs/onion_low_latency.json` `gate.text` and `GATE` in `scripts/onion_lowlat_core.py`):
 
-- the anchored onion (pf0 and pf1 reported; the gate uses the better of the two, decided before the run and written in the
-  config) has a FRAME time (decision + draw, GPU and CPU in the window) whose median ratio to the whole mesh is < 1 AND to the
-  fixed mask is < 1, each with the upper end of its 95 % path-bootstrap CI (10000 resamples, seed 20261109) < 1;
-- p50, p95 and p99 frame time reported for every arm; the holes and the answer differences are reported only.
-- A/A control: two whole-mesh arms; CI half-width at most 0.5 % and ratio within 0.25 % of 1, else INCOMPLETE.
-- Unearned mark (kept, as 125): a PASS where the fixed mask is at least as fast as the anchored onion is recorded unearned.
+For every size tier (T100k, T250k, T500k), on idea 96's 9 merged meshes, on one held-out camera path per mesh (winner 125's recorded
+path, 0.03 rad per frame, 240 frames), taking each mesh's worst of 3 seeds: the whole frame time of the onion arm (`onion_pf0`;
+decision, draw and every other cost inside the timed window) is below EACH of four baselines: the whole mesh, the fixed mask, the
+network-every-frame arm, and the live-cache arm. Each comparison: the median over the tier's meshes of the per-mesh ratio < 1, and the
+upper end of its 95 % path-bootstrap CI (10000 resamples, seed 20261109) < 1. The A/A control must hold. Holes and answer differences
+are reported only.
 
-The gate is deliberately strict on the fixed mask: it is the bar named by the owner (idea 125's report).
+**The fixed mask is the strongest baseline.** The fixed mask (winner 125's constant mask) is kept as a reported arm and IS the strongest
+baseline: it is a faster arm (the recorded fact: it draws 8 to 28 % of the triangles and hides 21 to 84 % of the visible groups, and the
+owner does not gate on holes). So by the rule the fixed mask is a faster reported arm and the strongest baseline, and the gate is
+declared against it. **A FAIL against the fixed mask is the expected result** unless the served masks shrink (the onion arm draws the
+host's answers, which keep 88.6 % of the groups on training poses; the probe kept 87.7 % of the triangles).
+
+Other declared choices (stated, not chosen by the data):
+- The gated onion arm is `onion_pf0` (prefetch off). `onion_pf1` is reported and not gated; the gate does not take the better of
+  the two (a post-hoc pick). The owner may change this only by a new decision.
+- The gate has 8 criteria: median ratio and CI upper end, for each of the four baselines, each < 1; a tier passes when all 8 hold;
+  the gate passes when all three tiers pass (GateSpec, `every` size tier, minimum 3 units).
+- Quick runs never decide (the summary stage writes the report and stops).
 
 ## 3. Pre-check (owner item 114): the four failure sources and the room to win
 
@@ -115,40 +126,53 @@ The gate is deliberately strict on the fixed mask: it is the bar named by the ow
   The CPU sets the frame's matrix uniform and dispatches the same commands in every arm (the same for all arms, counted).
   The only CPU inference is the flow's untimed `reference` stage (torch on CUDA, section 14 of the playground rules).
 
-## 4. Build and flow (updated 2026-11-18, second worker)
+## 4. Build and flow (updated 2026-11-18, third worker)
 
-- Tool: `cpp/src/nosp_x158_onion_low_latency.cpp`, standalone CMake, built by `cpp/build_tool.bat` into `build-variants/x158`.
-  Live slot cap raised from 64 to 512 (125's `cache_slots`); `--self-check` OK on the RTX 3080 Laptop GPU. Pin: config
-  `tool_sha256` (b4166128...).
-- Flow: `scripts/run_flow.py` on the shared pipeline, stages in this order: `source`, `estimate`, `tool`, `paths`, `reference`,
-  `anchors`, `envelopes`, `timing`, `score`, `summary`. `paths` moved before `reference` because the reference needs the path.
-  - `source`: idea 136's pinned state (network per mesh and seed, tau, labels), idea 95's pinned state (covering radius).
-  - `paths`: winner 125's recorded camera path (speed 0.03, path 0) per mesh, read only; the view points at the rig centre.
-  - `reference`: the host's every-frame answers on the path, torch on CUDA through idea 131's host loader (`open_host`,
-    `occlusion_100`). A sample of 64 poses is also answered on the CPU, reported only, declared in the config as
-    `cpu_network_work`.
-  - `anchors`: the host's answer at each of the 192 anchors (GPU); a pre-measured share (config 0.5) starts filled, the anchors
-    the training poses visit most (`premeasured_filled`); the store file holds those answers.
-  - `envelopes`: idea 131's probe rays, marches and conformal bounds, on the GPU (`mismatch_vs`), env.bin in idea 131's layout.
-  - `timing`: the tool's time mode per job (all seven arms; `whole_b` is the A/A pair of `whole`); the untimed check against
-    `ref.bin`. BLOCKED: the tool needs the triangle-to-group map, which no recorded output holds (idea 79's tool builds the groups
-    in memory and writes only groups.csv). Config `tri_group_maps` is empty: the stage ends INCOMPLETE before any run.
-  - `score`, `summary`: as section 2; the gate arm is `gate.gate_onion_arm` (empty until the owner picks it before the run); the
-    summary is INCOMPLETE until `gate.declared` is true.
-- Tests: `tests/test_onion_low_latency.py` (23) and `tests/test_flow_stages.py` (16, incl. one wiring test of the tool's time mode
-  on a tiny synthetic scene with its CSV parsed by the flow's code). 39 passing.
-- Integrity: the first static check was BROKEN on `no-fake-data: random-in-eval` (the bootstrap draws). Fixed the idea 131 way: the
-  draws are in `split_bootstrap_indices` (rule 9 allows `split*`); the CI statistic is computed from them. Not renamed to dodge.
+- Tool: `cpp/src/nosp_x158_onion_low_latency.cpp`, built into `build-variants/x158/` by `cpp/build_tool.bat`; not rebuilt in this
+  wave (the pinned sha256 still matches; `--self-check` passed in the probe's tool stage). The tool times one frame per window with
+  `glFinish`, GPU time by `GL_TIME_ELAPSED`; winner 145's "512 draws per timer query" is NOT implemented here.
+- Triangle-to-group map (blocker of the previous wave, now resolved): idea 109's full-run `groups_group_of.bin` per mesh (int32 per
+  triangle, idea 79's BuildGroups on idea 95's OBJ). Found by reading the flows of ideas 109, 150, 100, 124, 125, 136: idea 109
+  writes it with its groups mode and checks its counts against idea 95's `07_prepare/<mesh>/groups.csv`; idea 150 reads the same
+  file. Checked 2026-11-18 on all 9 meshes: counts equal the `triangles` column of groups.csv (ids 0..G-1), and on T100k_1 the
+  area-weighted centroids and areas equal groups.csv (max error 3e-5; `cx,cy,cz`, `area`, normals). The tree npz of idea 136 has the
+  same group count (`removable` size). Group counts: T100k 1464 / 1902 / 1372; T250k 3315 / 3284 / 3177; T500k 6318 / 6889 / 6308.
+  Pinned in the config `pins` (sha256 per map); the source stage checks the pin, the timing stage checks the counts.
+- Flow stages (order): `source`, `estimate`, `tool`, `paths`, `reference`, `anchors`, `envelopes`, `timing`, `score`, `summary`.
+  - `source`: the pinned state of 136 and 95, the jobs; `--quick` keeps only `quick_meshes` (T100k_1).
+  - `estimate`: quick: preliminary, not used. Full: scaled from a COMPLETED quick run (`estimate_from_quick`: the slowest arm's mean
+    frame time of the quick mesh, scaled by each tier's largest mesh's triangles); no quick run, no full run. Over 3 h: loud LONG RUN
+    banner in the console and in estimate.md; over 6 h: stops.
+  - `timing`: the flow-level guard `network_device("timing")` (CUDA, no CPU fallback), the map checks, the tool's time mode per job
+    (warm-up 5, 20 rounds as the A/A settings of winner 145; quick and full), the untimed check against `ref.bin`.
+  - `score`: the onion arm against each of the four baselines (`vs_whole`, `vs_fixed`, `vs_every`, `vs_live`), the A/A, percentiles,
+    hit shares, holes (reported).
+  - `summary`: the GateSpec decision (four baselines) and `gate_summary.md`; quick mode writes the report and stops.
+- Fixes this wave: the `#` comment line of idea 95's `poses.csv` (the training-pose reader failed on it) is skipped; quick mode meshes;
+  the estimate; the four baselines; the gate text.
+- Tests: `tests/test_onion_low_latency.py` (23) and `tests/test_flow_stages.py` (24, incl. the wiring test of the tool's time mode,
+  the group-map test on the real T100k_1 files, the train-row test on the real `poses.csv`, and the estimate refusal without a quick
+  run). 47 passing.
+- Wiring probe (2026-11-18, scratchpad, not a benchmark): the flow's stage functions on T100k_1, seed 1337, the first 12 frames of
+  path 0, one timed round, no warm-up; the map loads (1,464 groups), every arm draws. Kept share of triangles: whole 100 %, fixed
+  26.3 %, every 100 %, live 100 % (hit 11 of 12), onion_pf0 87.7 % (hit 0 of 12; anchor 162 empty on frame 0, then misses; the
+  served mask differs from the reference on 2 frames), onion_pf1 87.7 %. The host's answers keep 100 % of the groups on the probe
+  frames and on all 240 frames of the path (checked: 1464 of 1464 each frame); on the 1,224 training poses it keeps 88.6 % with
+  recall 1.0 on the visible labels, so the tau is conservative as idea 136 designed it. Consequence: the every-frame and live arms
+  draw the whole mesh on this path, and the onion arm can beat the whole mesh only by its 12 % hidden share, never the fixed mask
+  by draw size. The onion hit rate is the risk (idea 131's narrow envelopes: 0 of 12 frames here).
+- Integrity: `playground/_shared/integrity.py --static 158_onion_low_latency_gpu` OK (no-fake-data, launcher, verdict-matches-gate);
+  CPU network scanner (`tests/lint/test_no_cpu_network_work.py`) 10 passed; `pin_config.py --check` 0 problems.
 
 ## 5. Not done (stated for the owner)
 
-- No timed run, no flow stage run on real data, no `estimate` run.
-- The triangle-to-group map: the timed stage cannot start until idea 79's prepare (or a change to it) exports the per-triangle group
-  of each mesh. That is an owner decision (idea 79 is a graduated line of work for other ideas; not edited here).
-- The gate is PROPOSED: the owner declares it and picks the onion arm (`onion_pf0` or `onion_pf1`).
-- The tree decode is exercised by the tool's self-check only; the wiring test uses the threshold decode.
-- Assumptions to confirm on the first run: idea 136's `train_rows.txt` indexes idea 95's `poses.csv` index column; the tree npz
-  keys; idea 96's OBJ paths.
+- No quick run, no full run, no timed number, no estimate from a quick run (none exists yet).
+- The tool times one frame per window; the 512-draws-per-timer-query setting of winner 145 is not in the tool. The A/A steadiness at
+  5 warm-up and 20 rounds is unverified until a quick run.
+- The onion arm's hit rate on the recorded paths (probe: 0 of 12 frames) and the envelope width: the open risk.
+- The assumptions of the previous wave are now verified against the files (train rows, tree keys, OBJ paths) but the tree decode is
+  exercised by the tool's self-check only; the wiring test uses the threshold decode.
+- Three meshes per tier: the path bootstrap has three units, so the CI is coarse by construction.
 
 ## 5a. Previous worker's finding (kept, not re-measured here)
 
@@ -171,3 +195,8 @@ thing to study next (not the draw).
 - 2026-11-18 (second worker): integrity fixed in the idea 131 way (`split_bootstrap_indices`); live cap 64 -> 512 and tool rebuilt;
   all stages written (paths, reference, anchors, envelopes, timing, score, summary); CPU guard copied from 149 and the sampled CPU
   check declared; tests 39 passing (incl. the wiring test). Blocked at timing (group map). No run.
+- 2026-11-18 (third worker): triangle-to-group map found (idea 109's `groups_group_of.bin`, all 9 meshes, counts and centroids checked
+  against idea 95's groups.csv); pinned; timing wired with the map and counts check; quick mode T100k_1, 5 warm-up, 20 rounds; full-run
+  estimate from a completed quick run only; `#` comment line in poses.csv skipped; gate DECLARED (standard gate, onion_pf0 against the
+  four baselines); score and summary extended (vs every, vs live); quick summary writes no verdict; tests 47 passing; integrity static
+  OK; CPU scanner 10 passing; wiring probe (T100k_1, 12 frames, scratchpad) run. No quick run, no full run.
