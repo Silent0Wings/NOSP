@@ -29,6 +29,11 @@ session confirms them on the first run.
 file each seed recorded, e.g. T100k_1 seed 1337 kept train seed 1340); the per-frame lookup uses build-time constants (no log,
 division, acos or atan2 per frame); the untimed stages run batched with build_threads ONNX Runtime threads; the tool's thread
 count is measured; the summary reports "lookup + miss inference per frame" and the hit / miss shares beside the gate.
+
+2026-11-18 (owner order: network work on the GPU): the untimed stages (anchors, envelopes, reference, guard) run the host
+network in torch on CUDA (onion_host_answers.Host.answers / mismatch_vs), with answers equal to the CPU session's; no CUDA
+ends the stage as an error unless NOSP_ALLOW_CPU_TRAIN=1. Each of these stages records the device, the GPU name and the
+seconds per job. The timed tool and its decisions are unchanged.
 """
 from __future__ import annotations
 
@@ -36,6 +41,7 @@ import csv
 import functools
 import json
 import sys
+import time
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -130,6 +136,15 @@ def _open(ctx: Context, job: Dict[str, Any]) -> OH.Host:
     else:
         onnx = fc.REPO / job["onnx"]
     return OH.open_host(job["net"], job["mesh"], int(job["seed"]), onnx, job["info"], threads=BUILD_THREADS)
+
+
+def _host_note(host: OH.Host, seconds: float) -> Dict[str, Any]:
+    """One job's build-time record: seconds, and what the device path did (poses, rows redone on the CPU, time per part)."""
+    st = host.stats
+    return {"seconds": round(float(seconds), 3), "poses": int(st.get("poses", 0)),
+            "feature_rows": int(st.get("feature_rows", 0)), "cpu_recheck_rows": int(st.get("recheck_rows", 0)),
+            "featurise_s": round(float(st.get("featurise_s", 0.0)), 3), "network_s": round(float(st.get("network_s", 0.0)), 3),
+            "decode_s": round(float(st.get("decode_s", 0.0)), 3), "cpu_recheck_s": round(float(st.get("recheck_s", 0.0)), 3)}
 
 
 def _job_dir(ctx: Context, job: Dict[str, Any]) -> Path:
@@ -236,16 +251,20 @@ def anchors_stage() -> Stage:
     """Per job: the 6 x 32 anchors (or the trained shells of 106) and the host's answer at each (untimed)."""
     def fn(ctx: Context):
         out: Dict[str, str] = {}
+        device = OH.pick_device()                      # no CUDA: an error here, never a silent CPU run
+        notes: Dict[str, Any] = {}
         for job in ctx.out["jobs"]:
+            t0 = time.perf_counter()
             host = _open(ctx, job)
             lat = Q.anchor_lattice(job["rig"], job["r0"], job["shells"])
             answers = host.answers(lat["pos"], lat["view"])
+            notes[job["key"]] = _host_note(host, time.perf_counter() - t0)
             path = _job_dir(ctx, job) / "anchors.npz"
             np.savez(path, answers=answers, pos=lat["pos"], view=lat["view"], dirs=lat["dirs"], shells=lat["shells"],
                      centre=lat["centre"], r0=np.float64(job["r0"]))
             out[job["key"]] = _rel(ctx, path)
             print(f"  {job['key']}: {answers.shape[0]} anchors, answers {answers.shape[1]} bytes")
-        return {"anchors": out, "build_threads": BUILD_THREADS}
+        return {"anchors": out, "build_threads": BUILD_THREADS, "build_device": device, "anchors_build": notes}
     return Stage("anchors", guarded(fn), "the host's answer at each anchor (untimed)")
 
 
@@ -263,7 +282,9 @@ def envelopes_stage() -> Stage:
         bins = rays["bins"]
         if np.bincount(bins, minlength=Q.BINS).min() < Q.MIN_RAYS_PER_BIN:
             raise fc.StepFailed(f"rays_per_bin {rays_n} gives fewer than {Q.MIN_RAYS_PER_BIN} rays in a bin")
+        device = OH.pick_device()                      # no CUDA: an error here, never a silent CPU run
         for job in ctx.out["jobs"]:
+            t0 = time.perf_counter()
             host = _open(ctx, job)
             z = _load_npz(ctx, ctx.out["anchors"][job["key"]])
             ans = z["answers"]
@@ -284,12 +305,14 @@ def envelopes_stage() -> Stage:
                                       for pp in pps])
                 view = np.concatenate([np.concatenate([pp["radius_view"].reshape(-1, 3), pp["angle_view"].reshape(-1, 3)])
                                        for pp in pps])
-                got = host.answers(pos, view).reshape(len(group), 2, n_rays * steps, -1)
+                # The share of cells that differ from the anchor's stored answer, counted on the device (the same value
+                # as Q.mismatch_share of the answers; the answers, up to 32768 bytes per pose, never leave the device).
+                share = host.mismatch_vs(pos, view, ans, np.repeat(np.asarray(group), per_anchor))
+                share = share.reshape(len(group), 2, n_rays * steps)
                 for j, a in enumerate(group):
                     pp = pps[j]
-                    ref_r = np.broadcast_to(ans[a], (n_rays * steps, ans.shape[1]))
-                    ok_r = (Q.mismatch_share(got[j, 0], ref_r) <= tol).reshape(n_rays, steps)
-                    ok_a = (Q.mismatch_share(got[j, 1], ref_r) <= tol).reshape(n_rays, steps)
+                    ok_r = (share[j, 0] <= tol).reshape(n_rays, steps)
+                    ok_a = (share[j, 1] <= tol).reshape(n_rays, steps)
                     r_samp = Q.ray_first_fail(ok_r, pp["step_dist_r0"])
                     a_samp = Q.ray_first_fail(ok_a, pp["step_angle_deg"])
                     e = Q.envelope_from_ray_samples(bins, r_samp, a_samp, alpha)
@@ -309,9 +332,12 @@ def envelopes_stage() -> Stage:
                                "env_iso": _rel(ctx, folder / "env_iso.bin"),
                                "calibrated_share": float(env_c.mean()),
                                "radius_median_by_shell": [float(np.median(env_r[s * Q.DIRECTIONS:(s + 1) * Q.DIRECTIONS]))
-                                                          for s in range(len(job["shells"]))]}
-            print(f"  {job['key']}: calibrated bins {100.0 * env_c.mean():.1f} %")
-        return {"envelopes": out, "build_threads": BUILD_THREADS, "probe_batch_poses": int(CFG["probe_batch_poses"])}
+                                                          for s in range(len(job["shells"]))],
+                               "build": _host_note(host, time.perf_counter() - t0)}
+            print(f"  {job['key']}: calibrated bins {100.0 * env_c.mean():.1f} %, {out[job['key']]['build']['seconds']:.1f} s "
+                  f"on {device['device']}", flush=True)
+        return {"envelopes": out, "build_threads": BUILD_THREADS, "probe_batch_poses": int(CFG["probe_batch_poses"]),
+                "build_device": device}
     return Stage("envelopes", guarded(fn), "per anchor: probe rays, first-failure radii, conformal bounds per bin (env_*.bin)")
 
 
@@ -343,13 +369,15 @@ def reference_stage() -> Stage:
     answers (ref_held.npz, with the FNV-1a hash of each answer) along the held-out paths."""
     def fn(ctx: Context):
         out: Dict[str, Any] = {}
+        device = OH.pick_device()                      # no CUDA: an error here, never a silent CPU run
         for job in ctx.out["jobs"]:
+            t0 = time.perf_counter()
             host = _open(ctx, job)
             z = _load_npz(ctx, ctx.out["paths"][job["key"]]["npz"])
             pos = z["held_pos"].reshape(-1, 3)
             view = z["held_view"].reshape(-1, 3)
             feats = host.featurise(pos, view).astype(np.float32)          # (frames, rows, in_dim)
-            answers = host.answers(pos, view)                             # batched blocks, the same features and decode
+            answers = host.answers(pos, view)                             # on the device, equal to the CPU session's
             hashes = np.asarray([Q.fnv1a64(a) for a in answers], np.uint64)
             folder = _job_dir(ctx, job)
             poses = np.concatenate([pos, view], axis=1).astype("<f8")
@@ -357,8 +385,9 @@ def reference_stage() -> Stage:
             feats.astype("<f4").tofile(folder / "feats_held.f32")
             np.savez(folder / "ref_held.npz", answers=answers, hashes=hashes)
             out[job["key"]] = {"poses": _rel(ctx, folder / "poses_held.f64"), "feats": _rel(ctx, folder / "feats_held.f32"),
-                               "ref": _rel(ctx, folder / "ref_held.npz"), "frames": int(pos.shape[0])}
-        return {"reference": out, "build_threads": BUILD_THREADS}
+                               "ref": _rel(ctx, folder / "ref_held.npz"), "frames": int(pos.shape[0]),
+                               "build": _host_note(host, time.perf_counter() - t0)}
+        return {"reference": out, "build_threads": BUILD_THREADS, "build_device": device}
     return Stage("reference", guarded(fn), "the host's features and every-frame answers along the held-out paths (untimed)")
 
 
@@ -367,12 +396,15 @@ def guard_stage() -> Stage:
     (serving everything is correct); otherwise a hit rate outside [hit_min, hit_max] is INCOMPLETE."""
     def fn(ctx: Context):
         report: Dict[str, Any] = {}
+        device = OH.pick_device()                      # no CUDA: an error here, never a silent CPU run
         for job in ctx.out["jobs"]:
+            t0 = time.perf_counter()
             host = _open(ctx, job)
             z = _load_npz(ctx, ctx.out["paths"][job["key"]]["npz"])
             pos = z["cal_pos"].reshape(-1, 3)
             view = z["cal_view"].reshape(-1, 3)
             ref = host.answers(pos, view)
+            build = _host_note(host, time.perf_counter() - t0)
             constant = bool(np.all(ref == ref[0]))
             env_z = _load_npz(ctx, ctx.out["envelopes"][job["key"]]["npz"])
             env = {"centre": env_z["centre"], "r0": float(env_z["r0"]), "shells": env_z["shells"], "dirs": env_z["dirs"],
@@ -381,13 +413,14 @@ def guard_stage() -> Stage:
             _, hit = Q.replay_decisions(env, np.concatenate([pos, view], axis=1))
             rate = float(hit.mean())
             status, text = Q.guard_verdict(rate, constant)
-            report[job["key"]] = {"status": status, "text": text, "hit_rate": rate, "reference_constant": constant}
+            report[job["key"]] = {"status": status, "text": text, "hit_rate": rate, "reference_constant": constant,
+                                  "build": build}
         blocked = {k: v["text"] for k, v in report.items() if v["status"] == "incomplete"}
         path = ctx.stage_dir / "guard_report.json"
         path.write_text(json.dumps(report, indent=2), encoding="utf-8")
         if blocked:
             raise Incomplete("guard: " + "; ".join(f"{k}: {v}" for k, v in blocked.items()))
-        return {"guard": report, "guard_report": _rel(ctx, path)}
+        return {"guard": report, "guard_report": _rel(ctx, path), "build_device": device}
     return Stage("guard", guarded(fn), "degenerate-layer guard on the calibration paths, every job before any timing")
 
 

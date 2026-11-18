@@ -9,11 +9,13 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-18 03:40 (124 FAIL 1/3 recorded and audited; queue g resumed: 131, 126, 148, 147, 146; no git until it pauses).
+Last update: 2026-11-18 10:35 (GPU fixes done and committed; queue h running: 126, 131, 148, 147, 146; no git until it pauses).
 
 ## 1. Running now
 
-- [~] **[->current<-]** run 131, then 126, 148, 147, 146 (queue g resumed 2026-11-18 03:40 after 124)
+- [~] **[->current<-]** queue h (started 2026-11-18, after the GPU fixes of 126 and 131): 126, 131, 148, 147, 146
+- [x] rule: the CPU-inference pre-check covers every stage that runs a network, timed or not, with a time estimate per stage before a run is queued (todo: precheck-covers-preparation-stages)
+- [x] 131: move the envelopes stage to the GPU, check equal answers, then queue its full run again (todo: onion-anchor-envelopes-on-gpu)
 
 ## 2. At the pause after 122 (in this order)
 

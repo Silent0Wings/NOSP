@@ -56,7 +56,7 @@ back-face culling at the camera timed the same way.
 - `scripts/run_flow.py`: the Pipeline (source, tool, tree, poses, labels, buckets, train, guard, estimate, timing, score, summary).
 - `scripts/free_view_core.py`: the gate, the poses and paths, buckets, masks and ranges, tau, guard, costs, readers and checks.
 - `configs/free_view.json`: settings and pins (every sha256 is empty until the main session fills it).
-- `tests/test_free_view.py`: unit tests and text checks; no GPU, no tool, no torch.
+- `tests/test_free_view.py`: unit tests and text checks; no tool. The training tests need torch (the GPU fit needs CUDA).
 - `cpp/`: the tool (written separately; `cpp/build_tool.bat` builds `build-variants/x126/bin/nosp_x126_free_view.exe`).
 
 Reused by path, never edited: idea 96's tiers_core, idea 93's pooled_core, idea 100's node_core (build_tree only).
