@@ -47,7 +47,7 @@ package "predictors" {
   rectangle "68 model tree onion cache\n<size:9>FAIL</size>" as n68 #C62828
   rectangle "130 view param grid classifier\n<size:9>FAIL</size>" as n130 #C62828
   rectangle "156 structure walk time check\n<size:9>not run</size>" as n156 #FFFFFF
-  rectangle "157 grid classifier offset bins\n<size:9>not run</size>" as n157 #FFFFFF
+  rectangle "157 grid classifier offset bins\n<size:9>PASS</size>" as n157 #2E7D32
 }
 package "gradient" {
   rectangle "10 partitioner gradient whole view\n<size:9>FAIL</size>" as n10 #C62828
@@ -100,7 +100,7 @@ package "hdc" {
   rectangle "24 axis split model1 hdc 3bands ensemble\n<size:9>PASS</size>" as n24 #2E7D32
   rectangle "63 hdc 3bands fresh seeds\n<size:9>FAIL</size>" as n63 #C62828
   rectangle "64 hdc ensemble fresh seeds\n<size:9>FAIL</size>" as n64 #C62828
-  rectangle "129 hdc offset nonparametric\n<size:9>not run</size>" as n129 #FFFFFF
+  rectangle "129 hdc offset nonparametric\n<size:9>FAIL</size>" as n129 #C62828
 }
 package "path" {
   rectangle "26 path segment swap scheduler\n<size:9>FAIL</size>" as n26 #C62828
@@ -157,7 +157,7 @@ package "culling" {
   rectangle "140 tiled light lists counted\n<size:9>PASS</size>" as n140 #2E7D32
   rectangle "145 table vs live occlusion\n<size:9>PASS</size>" as n145 #2E7D32
   rectangle "146 shadow caster table frustum\n<size:9>not run</size>" as n146 #FFFFFF
-  rectangle "147 one mesh table normal bins\n<size:9>not run</size>" as n147 #FFFFFF
+  rectangle "147 one mesh table normal bins\n<size:9>PASS</size>" as n147 #2E7D32
   rectangle "148 tiled lights binned baseline\n<size:9>not run</size>" as n148 #FFFFFF
   rectangle "149 gpu resident visibility\n<size:9>not run</size>" as n149 #FFFFFF
   rectangle "150 shadow caster gpu network\n<size:9>not run</size>" as n150 #FFFFFF
