@@ -22,7 +22,7 @@ Decided by `GateSpec`: **every** `mesh x split`, minimum 6 unit(s).
 
 Baseline: the single structure with the lowest pooled composite on the same training views, scored on the same held-out views; SAH (flatbvh-sah) and the per-view oracle reported beside it.
 
-Note: Declared by the owner on 2026-11-08 (owner_decisions.md, round 10) before any code or run. Counted composite decides; the dragons have no timing, because spp_build_timer has no mesh option.
+Note: Declared by the owner on 2026-11-08 (owner_decisions.md, round 10) before any code or run. Counted composite decides; the dragons have no timing, because spp_build_timer has no mesh option. Near-miss audit 2026-11-17 (read-only agent, owner_decisions item 117): cause no_headroom; DROP. no model: 96-cell direction table (numpy, one index per view).
 
 - **Folder:** [`playground/65_structure_bucket_table/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

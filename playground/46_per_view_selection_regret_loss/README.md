@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `seed x split`, minimum 6 unit(s).
 
 Baseline: global best entrant (uniform-grid on the bunny): idea 14's definition, Ok on every view with the lowest mean composite over the whole sidecar.
 
-Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every seed x split: pooled regret-arm cost / pooled global-best cost on the held-out views <= 0.985, and pooled regret-arm cost / pooled CE-arm cost <= 1.0. Pre-check: Idea 14's own threshold: below a view-dependence index of 0.05 no selector is opened.
+Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every seed x split: pooled regret-arm cost / pooled global-best cost on the held-out views <= 0.985, and pooled regret-arm cost / pooled CE-arm cost <= 1.0. Pre-check: Idea 14's own threshold: below a view-dependence index of 0.05 no selector is opened. Near-miss audit 2026-11-17 (read-only agent, owner_decisions item 117): cause no_headroom; DROP. MLP 4-64-64-4, ONNX Runtime CPU FP32, one call per view 19 us (not the problem).
 
 - **Folder:** [`playground/46_per_view_selection_regret_loss/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

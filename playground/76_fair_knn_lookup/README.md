@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `mesh`, minimum 8 unit(s).
 
 Baseline: default SAH tree, counted on the same cap views and rays; the panel members are the third criterion.
 
-Note: Declared by the owner on 2026-11-09 (owner_decisions.md, round 15) before any code or run: round 14's win bar, on idea 72's nine meshes. Counted cost only; nothing is timed.
+Note: Declared by the owner on 2026-11-09 (owner_decisions.md, round 15) before any code or run: round 14's win bar, on idea 72's nine meshes. Counted cost only; nothing is timed. Near-miss audit 2026-11-17 (read-only agent, owner_decisions item 117): cause no_headroom; DROP. no model in the gated arm: cost-averaged k-NN lookup in NumPy (brute force), counted cost, nothing timed.
 
 - **Folder:** [`playground/76_fair_knn_lookup/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

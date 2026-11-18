@@ -23,9 +23,10 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the full mesh's GPU draw time of the same frames (the full arm, drawn in the same run), with no cache or CPU time added.
 
-Note: Declared 2026-11-15 (owner_decisions item 40a: the gate speed only, the two reported speeds off; estimate about 2.2 h); coded by a haiku worker from ideas 99 and 121, not built or run; runs on idea 134's networks; PASS 2026-11-17 (full run, hardware record VALID), 3/3: median_ratio_vs_full 0.8431 at T100k, 0.8708 at T250k, 0.7471 at T500k; ci_upper_vs_full 0.8588 at T100k, 0.8843 at T250k, 0.7580 at T500k; pooled A/A ratio 1.0000-1.0002, half-width 1.911e-05-0.0001273 (owner_decisions item 101).
+Note: Declared 2026-11-15 (owner_decisions item 40a: the gate speed only, the two reported speeds off; estimate about 2.2 h); coded by a haiku worker from ideas 99 and 121, not built or run; runs on idea 134's networks; PASS 2026-11-17 (full run, hardware record VALID), 3/3: median_ratio_vs_full 0.8431 at T100k, 0.8708 at T250k, 0.7471 at T500k; ci_upper_vs_full 0.8588 at T100k, 0.8843 at T250k, 0.7580 at T500k; pooled A/A ratio 1.0000-1.0002, half-width 1.911e-05-0.0001273 (owner_decisions item 101). Owner's reading 2026-11-17 (owner_decisions items 113, 115, 116): a speed win against the whole mesh (15.7 % / 12.9 % / 25.3 % faster, every cost counted); holes are not a pass/fail criterion; GRADUATED 2026-11-17 with an owner override of the integrity mark.
 
 - **Folder:** [`playground/125_occlusion_live_cache_rebuilt/`](./)
+- **Graduated:** [`winning_ideas/125_occlusion_live_cache_rebuilt/`](../../winning_ideas/125_occlusion_live_cache_rebuilt/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_occlusion_live_cache_rebuilt.md`](../../.ignore/implementation/plan_occlusion_live_cache_rebuilt.md)
 - **Backlog:** `occlusion-live-cache-rebuilt` in `.ignore/todo/todo.md`

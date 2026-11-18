@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `mesh`, minimum 3 unit(s).
 
 Baseline: the SAH tree nosp_pred_eval rebuilds on the same held-out views and rays.
 
-Note: Declared by the owner on 2026-11-08 (owner_decisions.md, round 11) before any code or run.
+Note: Declared by the owner on 2026-11-08 (owner_decisions.md, round 11) before any code or run. Near-miss audit 2026-11-17 (read-only agent, owner_decisions item 117): cause no_headroom; DROP. idea 09's recursive split predictor, offline ONNX Runtime CPU Python rollout.
 
 - **Folder:** [`playground/67_model_tree_bucket_table/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

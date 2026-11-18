@@ -22,6 +22,8 @@ Decided by `GateSpec`: **every** `seed x split`, minimum 6 unit(s).
 
 Baseline: SAH (eta = 0), the per-view family-3 oracle (eta = 1) and the best constant (normal, t) chosen on train views.
 
+Note: Near-miss audit 2026-11-17 (read-only agent, owner_decisions item 117): cause no_headroom; DROP. MLP 2x128 with two heads (21-way normal + offset), PyTorch to ONNX, offline from Python.
+
 - **Folder:** [`playground/04_free_oriented_split_family/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_fake_data_idea_04.md`](../../.ignore/implementation/plan_fake_data_idea_04.md)

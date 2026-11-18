@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `mesh`, minimum 3 unit(s).
 
 Baseline: SAH, traced by nosp_pred_eval on the same held-out views and rays; best constant cell and the classifier's own per-view picks reported beside it.
 
-Note: Declared by the owner on 2026-11-08 (owner_decisions.md, round 11) before any code or run.
+Note: Declared by the owner on 2026-11-08 (owner_decisions.md, round 11) before any code or run. Near-miss audit 2026-11-17 (read-only agent, owner_decisions item 117): cause no_headroom; DROP. idea 51/56's MLP (8353 params) via ONNX Runtime from Python, offline only.
 
 - **Folder:** [`playground/66_classifier_bucket_table/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

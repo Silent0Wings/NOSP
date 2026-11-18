@@ -22,7 +22,7 @@ Decided by `GateSpec`: **every** `seed`, minimum 3 unit(s).
 
 Baseline: idea 09's greedy tree from the same model.
 
-Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every seed: pooled B1 (beam, k = 3, chosen by measured cost) cost / pooled greedy model cost on the held-out views <= 0.98. Pre-check: None: B1 contains the greedy tree, so it cannot lose. That nesting is why the threshold must be a real margin (expect a REVIEW flag).
+Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every seed: pooled B1 (beam, k = 3, chosen by measured cost) cost / pooled greedy model cost on the held-out views <= 0.98. Pre-check: None: B1 contains the greedy tree, so it cannot lose. That nesting is why the threshold must be a real margin (expect a REVIEW flag). Near-miss audit 2026-11-17 (read-only agent, owner_decisions item 117): cause no_headroom; DROP. idea 09's node predictor (11013 params), ONNX CPU from Python at build time (offline, not timed).
 
 - **Folder:** [`playground/42_recursive_node_wise_beam_search/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

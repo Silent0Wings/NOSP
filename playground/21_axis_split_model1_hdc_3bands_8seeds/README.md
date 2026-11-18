@@ -23,6 +23,8 @@ Decided by `GateSpec`: **every** `seed`, minimum 8 unit(s).
 
 Baseline: idea 18 (6 Fourier bands): interleaved passes, cap_holdout pooled eta 0.514.
 
+Note: Near-miss audit 2026-11-17 (read-only agent, owner_decisions item 117): cause gate_baseline (+ seed variance, partly no_headroom); DROP. residual MLP width 128 depth 4, PyTorch, offline export, count-based gate.
+
 - **Folder:** [`playground/21_axis_split_model1_hdc_3bands_8seeds/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_model1_generalizer.md`](../../.ignore/implementation/plan_model1_generalizer.md)
