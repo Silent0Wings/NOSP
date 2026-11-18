@@ -2602,6 +2602,28 @@ if(NOSP_BUILD_TESTS)
                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_manifest_determinism.py"
                     "${CMAKE_BINARY_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}")
         set_tests_properties(examples_manifest_deterministic PROPERTIES LABELS "lint" TIMEOUT 600)
+        # Lint files that existed under tests/lint/ with no CTest registration (registered 2026-11-18, owner item 129 guards).
+        add_test(NAME failure_breakdown_helpers_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_failure_breakdown_helpers.py"
+        )
+        set_tests_properties(failure_breakdown_helpers_lint PROPERTIES LABELS "lint" TIMEOUT 60)
+        add_test(NAME queue_todo_ids_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_queue_todo_ids.py"
+        )
+        set_tests_properties(queue_todo_ids_lint PROPERTIES LABELS "lint" TIMEOUT 60)
+        add_test(NAME no_cpu_network_work_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_no_cpu_network_work.py"
+        )
+        set_tests_properties(no_cpu_network_work_lint PROPERTIES LABELS "lint" TIMEOUT 120)
+        # test_idea_lineage.py has pytest-style tests and no __main__: run it under pytest in the repo venv.
+        add_test(NAME idea_lineage_lint
+            COMMAND "${NOSP_PLAYGROUND_PY}" -m pytest -q
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_idea_lineage.py"
+        )
+        set_tests_properties(idea_lineage_lint PROPERTIES LABELS "lint" TIMEOUT 120)
     else()
         message(STATUS "NOSP: Python3 interpreter not found -- examples_manifest_lint not registered")
     endif()

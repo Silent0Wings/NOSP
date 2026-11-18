@@ -1,13 +1,18 @@
 """lanes.py with a fake system: queue parsing, the skip rules on hashes, lane ordering. No subprocess, no GPU."""
 from __future__ import annotations
 
+import datetime as dt
 import hashlib
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 import lanes
+import timed_lock as TL
 
 
 # ------------------------------------------------------------------------------------------------ fixtures
@@ -54,6 +59,7 @@ def no_cpu_train_env(monkeypatch):
 
 def config(repo: Path, tmp_path: Path, **kw) -> lanes.Config:
     base = dict(repo=repo, state=tmp_path / "state" / "hashes.json", log=tmp_path / "state" / "lanes.log",
+                timed_lock=tmp_path / "lock" / "TIMED_RUN.lock",
                 poll_s=60.0, cooldown_max_s=3000.0, heartbeat_s=1e9, stall_s=1e9, python=Path("py.exe"),
                 audit_pause=False, audit_pending=tmp_path / "state" / "AUDIT_PENDING.json")
     base.update(kw)
@@ -628,3 +634,208 @@ def test_plan_mode_reports_the_blocks_and_runs_nothing(repo, tmp_path):
     assert "WOULD RUN (measured window) A 172_p" not in text and "WOULD RUN B 172_p" not in text
     assert "WOULD RUN (measured window) A 173_c full" in text
     assert not cfg.log.exists()
+
+
+# ------------------------------------------------------------------------------------------------ owner guards (2026-11-18)
+
+class HwSystem(FakeSystem):
+    """A fake that writes each measured run's hardware record (status by run mode) where run_measured.py writes it."""
+
+    def __init__(self, status=None, **kw):
+        super().__init__(**kw)
+        self.status = status or {}
+        self.lock_seen = []
+
+    def run(self, box, env, out_path, cfg, log):
+        if box.lane == "A":
+            self.lock_seen.append((box.kind, cfg.timed_lock.exists()))
+        rc = super().run(box, env, out_path, cfg, log)
+        if box.lane == "A" and box.kind in self.status:
+            started = dt.datetime.fromtimestamp(self.ran[-1][3], tz=dt.timezone.utc).isoformat()
+            d = cfg.repo / "playground" / "_output" / box.idea / box.kind
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "hardware_run.json").write_text(json.dumps({"status": self.status[box.kind], "started_utc": started}),
+                                                encoding="utf-8")
+        return rc
+
+
+def dead_pid() -> int:
+    p = subprocess.Popen([sys.executable, "-c", "pass"])
+    p.wait()
+    return p.pid
+
+
+def read_log(tmp_path) -> str:
+    return (tmp_path / "state" / "lanes.log").read_text(encoding="utf-8")
+
+
+def test_hardware_record_kinds(tmp_path):
+    d = tmp_path / "run"
+    assert lanes.hardware_record(d) == ("MISSING", "no hardware_run.json")
+    d.mkdir()
+    (d / "hardware_run.json").write_text(json.dumps({"status": "INVALID: measured under foreign load",
+                                                     "started_utc": "2026-11-18T10:00:00+00:00"}), encoding="utf-8")
+    assert lanes.hardware_record(d) == ("INVALID", "INVALID: measured under foreign load")
+    (d / "hardware_run.json").write_text(json.dumps({"status": "VALID", "started_utc": "2026-11-18T10:00:00+00:00"}),
+                                         encoding="utf-8")
+    assert lanes.hardware_record(d)[0] == "VALID"
+    (d / "hardware_run.json").write_text(json.dumps({"status": "PREFLIGHT FAIL (P4), ran anyway"}), encoding="utf-8")
+    assert lanes.hardware_record(d)[0] == "OTHER"
+    (d / "hardware_run.json").write_text("{broken", encoding="utf-8")
+    assert lanes.hardware_record(d)[0] == "MISSING"
+
+
+def test_hardware_record_from_an_earlier_run_is_missing(tmp_path):
+    d = tmp_path / "run"
+    d.mkdir()
+    old = dt.datetime.fromtimestamp(1_700_000_000 - 3600, tz=dt.timezone.utc).isoformat()
+    (d / "hardware_run.json").write_text(json.dumps({"status": "VALID", "started_utc": old}), encoding="utf-8")
+    kind, why = lanes.hardware_record(d, since=1_700_000_000.0)
+    assert kind == "MISSING" and "earlier run" in why
+    assert lanes.hardware_record(d, since=1_700_000_000 - 3600 - 30)[0] == "VALID"   # within the slack
+
+
+def test_invalid_full_run_is_flagged_logged_and_not_rerun(repo, tmp_path):
+    make_idea(repo, "40_v")
+    fake = HwSystem(status={"quick": "VALID", "full": "INVALID: measured under foreign load"})
+    cfg = config(repo, tmp_path)
+    lanes.Lanes(lanes.parse_queue("40_v"), cfg, fake).run()
+    log = read_log(tmp_path)
+    assert "HARDWARE VALID 40_v quick" in log
+    assert "HARDWARE INVALID 40_v full: INVALID: measured under foreign load" in log
+    assert "NOT CLEAN 40_v full: its hardware record is INVALID, so it does not graduate" in log
+    assert "SUMMARY hardware INVALID 40_v full: INVALID: measured under foreign load" in log
+    flag = tmp_path / "state" / "flags" / "40_v__full.HARDWARE_INVALID"
+    assert flag.read_text(encoding="utf-8").strip() == "INVALID: measured under foreign load"
+    assert len([r for r in fake.ran if r[0] == "A"]) == 2       # nothing re-run
+
+
+def test_invalid_quick_run_is_flagged_without_the_graduation_note(repo, tmp_path):
+    make_idea(repo, "41_q")
+    fake = HwSystem(status={"quick": "INVALID: load", "full": "VALID"})
+    cfg = config(repo, tmp_path)
+    lanes.Lanes(lanes.parse_queue("41_q"), cfg, fake).run()
+    log = read_log(tmp_path)
+    assert "HARDWARE INVALID 41_q quick: INVALID: load" in log and "does not graduate" not in log
+    assert (tmp_path / "state" / "flags" / "41_q__quick.HARDWARE_INVALID").is_file()
+
+
+def test_later_valid_record_clears_the_flag(repo, tmp_path):
+    cfg = config(repo, tmp_path)
+    flag = tmp_path / "state" / "flags" / "42_r__full.HARDWARE_INVALID"
+    flag.parent.mkdir(parents=True)
+    flag.write_text("old\n", encoding="utf-8")
+    lz = lanes.Lanes(lanes.parse_queue("42_r --quick-only"), cfg, FakeSystem())
+    lz.hardware_check("42_r", "full", 0.0)     # no full record: MISSING, the flag stays
+    assert flag.is_file()
+    rec = repo / "playground" / "_output" / "42_r" / "full"
+    rec.mkdir(parents=True)
+    (rec / "hardware_run.json").write_text(
+        json.dumps({"status": "VALID", "started_utc": "2026-11-18T10:00:00+00:00"}), encoding="utf-8")
+    lz.hardware_check("42_r", "full", 0.0)
+    assert not flag.exists()
+
+
+def test_lock_exists_only_during_the_measured_window(repo, tmp_path):
+    make_idea(repo, "43_l")
+    fake = HwSystem(status={"quick": "VALID", "full": "VALID"})
+    cfg = config(repo, tmp_path)
+    lanes.Lanes(lanes.parse_queue("43_l"), cfg, fake).run()
+    assert fake.lock_seen == [("quick", True), ("full", True)]
+    assert not cfg.timed_lock.exists()
+
+
+def test_lock_released_when_the_window_errors(repo, tmp_path):
+    make_idea(repo, "44_e")
+    class Boom(FakeSystem):
+        def run(self, box, env, out_path, cfg, log):
+            if box.lane == "A":
+                assert cfg.timed_lock.exists()
+                raise RuntimeError("the measured command broke")
+            return super().run(box, env, out_path, cfg, log)
+
+    cfg = config(repo, tmp_path)
+    with pytest.raises(RuntimeError):
+        lanes.Lanes(lanes.parse_queue("44_e --quick-only"), cfg, Boom()).run()
+    assert not cfg.timed_lock.exists()
+
+
+def test_stale_lock_is_replaced_and_logged(repo, tmp_path):
+    make_idea(repo, "45_s")
+    cfg = config(repo, tmp_path)
+    cfg.timed_lock.parent.mkdir(parents=True)
+    cfg.timed_lock.write_text(json.dumps({"idea": "old", "mode": "full", "pid": dead_pid()}), encoding="utf-8")
+    fake = HwSystem(status={"quick": "VALID"})
+    lanes.Lanes(lanes.parse_queue("45_s --quick-only"), cfg, fake).run()
+    log = read_log(tmp_path)
+    assert "TIMED LOCK stale lock ignored" in log and "old full" in log
+    assert fake.lock_seen == [("quick", True)] and not cfg.timed_lock.exists()
+
+
+def test_live_lock_of_another_run_is_waited_for(repo, tmp_path):
+    make_idea(repo, "46_w")
+    cfg = config(repo, tmp_path)
+    cfg.timed_lock.parent.mkdir(parents=True)
+    cfg.timed_lock.write_text(json.dumps({"idea": "other", "mode": "full", "pid": os.getpid()}), encoding="utf-8")
+
+    class Releasing(HwSystem):
+        def sleep(self, s):
+            super().sleep(s)
+            if self.t > self.t0 + 60 and cfg.timed_lock.exists():
+                cfg.timed_lock.unlink()     # the other run ends
+
+    fake = Releasing(status={"quick": "VALID"})
+    lanes.Lanes(lanes.parse_queue("46_w --quick-only"), cfg, fake).run()
+    assert "WAIT timed lock held" in read_log(tmp_path) and fake.lock_seen == [("quick", True)]
+
+
+def test_graduate_check_after_a_full_pass_is_logged_not_applied(repo, tmp_path):
+    make_idea(repo, "47_g")
+    cfg = config(repo, tmp_path)
+    run = repo / "playground" / "_output" / "47_g" / "full"
+    run.mkdir(parents=True)
+    (run / "verdict.json").write_text(json.dumps({"verdict": "PASS", "mode": "full", "passed": 1, "total": 1}),
+                                      encoding="utf-8")
+    fake = HwSystem(status={"full": "VALID"})
+    lanes.Lanes(lanes.parse_queue("47_g --no-quick"), cfg, fake).run()
+    assert "GRADUATE CHECK 47_g: clean (not applied)" in read_log(tmp_path)
+    grad = [c for c in fake.captured if lanes.GRADUATE_TOOL.name in " ".join(c)]
+    assert len(grad) == 1 and "--apply" not in grad[0]
+
+
+def test_auto_graduate_applies_the_check(repo, tmp_path):
+    make_idea(repo, "48_g")
+    cfg = config(repo, tmp_path, auto_graduate=True)
+    run = repo / "playground" / "_output" / "48_g" / "full"
+    run.mkdir(parents=True)
+    (run / "verdict.json").write_text(json.dumps({"verdict": "PASS", "mode": "full"}), encoding="utf-8")
+    fake = HwSystem(status={"full": "VALID"})
+    lanes.Lanes(lanes.parse_queue("48_g --no-quick"), cfg, fake).run()
+    grad = [c for c in fake.captured if lanes.GRADUATE_TOOL.name in " ".join(c)]
+    assert grad and grad[0][-1] == "--apply"
+    assert "GRADUATE CHECK 48_g: clean (graduated by --auto-graduate)" in read_log(tmp_path)
+
+
+def test_not_clean_reasons_are_logged(repo, tmp_path):
+    make_idea(repo, "49_n")
+    class Refusing(HwSystem):
+        def capture(self, cmd, cfg):
+            if lanes.GRADUATE_TOOL.name in " ".join(cmd):
+                self.captured.append(cmd)
+                return 4, "PASS verdict: PASS 1/1\nFAIL arms: cannot tell\nNOT CLEAN: park for the owner\n"
+            return super().capture(cmd, cfg)
+
+    cfg = config(repo, tmp_path)
+    run = repo / "playground" / "_output" / "49_n" / "full"
+    run.mkdir(parents=True)
+    (run / "verdict.json").write_text(json.dumps({"verdict": "PASS", "mode": "full"}), encoding="utf-8")
+    lanes.Lanes(lanes.parse_queue("49_n --no-quick"), cfg, Refusing(status={"full": "VALID"})).run()
+    assert "GRADUATE CHECK 49_n: not clean: arms: cannot tell" in read_log(tmp_path)
+
+
+def test_plan_mode_takes_no_lock_and_writes_no_flag(repo, tmp_path):
+    make_idea(repo, "50_p")
+    cfg = config(repo, tmp_path)
+    lz = lanes.Lanes(lanes.parse_queue("50_p"), cfg, HwSystem(status={"full": "INVALID: x"}), plan=True)
+    assert lz.run() == 0
+    assert not cfg.timed_lock.exists() and not (tmp_path / "state" / "flags").exists()

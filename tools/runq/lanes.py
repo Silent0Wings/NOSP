@@ -35,6 +35,14 @@ lint's baseline excuses nothing here. NOSP_ALLOW_CPU_TRAIN set (non-empty, not 0
 --allow-cpu-network IDEA lets one named idea through, logged as OWNER OVERRIDE. A missing scanner blocks every idea.
 --plan reports the same blocks as WOULD BLOCK lines.
 
+Measured-window guards (owner, 2026-11-18):
+    state/TIMED_RUN.lock (timed_lock.py) exists for exactly the measured window (try / finally); the main session
+    checks it with `timed_lock.py --check` before a commit, a worker launch or a file change.
+    After each measured run the hardware record is read: INVALID logs `HARDWARE INVALID <idea> <mode>: <reason>`,
+    writes state/flags/<idea>__<mode>.HARDWARE_INVALID, and the end-of-queue SUMMARY lists it. Nothing is re-run.
+    After a full-run PASS, graduate_if_clean.py <idea> is checked and logged (`GRADUATE CHECK <idea>: clean` or
+    `not clean: <reasons>`); --auto-graduate lets it apply a clean one. The default applies nothing.
+
 Queue file: one idea per line, '#' starts a comment. Flags per line:
     --no-quick  --no-full  --quick-only  --no-build  --no-tests  --force-quick  --untimed=source,tool,tree
 --plan prints what would run and what would be skipped, and runs nothing. This tool never runs git.
@@ -47,19 +55,25 @@ import hashlib
 import importlib.util
 import json
 import os
+import contextlib
 import shlex
 import subprocess
 import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Tuple
+from typing import Callable, Dict, Iterator, List, Optional, Tuple
+
+import timed_lock as TL
 
 REPO = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 VENV_PY = REPO / "tools" / "training" / ".venv" / "Scripts" / "python.exe"
 PIN_TOOL = REPO / ".ignore" / "context" / "tools" / "pin_config.py"
 QUIET_TOOL = REPO / ".ignore" / "context" / "tools" / "watch_quiet_gpu.ps1"
+GRADUATE_TOOL = HERE / "graduate_if_clean.py"
+HW_FLAG_SUFFIX = "HARDWARE_INVALID"   # flag file: state/flags/<idea>__<mode>.HARDWARE_INVALID
+HW_SLACK_S = 60.0                     # a record started this much before the window counts as this window's
 
 # stage names that time something or draw on the GPU are never run in lane B
 TIMED_WORDS = ("draw", "tim", "score", "summary", "render", "gpu", "bench", "pick")
@@ -305,6 +319,9 @@ class Config:
     # owner rule (2026-11-18): the CPU network guard; --allow-cpu-network IDEA lets one named idea through
     cpu_scanner: Path = CPU_SCANNER
     allow_cpu_network: Tuple[str, ...] = ()
+    # owner items (2026-11-18): the timed-run lock while a measured window runs; automatic graduation (OFF: check only)
+    timed_lock: Path = HERE / "state" / "TIMED_RUN.lock"
+    auto_graduate: bool = False
 
 
 def boxes_for(item: QueueItem, cfg: Config) -> Tuple[List[Box], List[Box]]:
@@ -355,6 +372,37 @@ def temp_slope(history: List[Tuple[float, float]], now: float, window_s: float) 
     if var <= 0:
         return None
     return sum((t - mt) * (c - mc) for t, c in pts) / var * 60.0
+
+
+def started_epoch(text) -> Optional[float]:
+    try:
+        return dt.datetime.fromisoformat(str(text).replace("Z", "+00:00")).timestamp()
+    except (TypeError, ValueError):
+        return None
+
+
+def hardware_record(run_dir: Path, since: Optional[float] = None) -> Tuple[str, str]:
+    """(kind, status text) of the run's hardware record (hardware_run.json, written by run_measured.py):
+    kind is INVALID, VALID, OTHER (any other status, e.g. PREFLIGHT FAIL ran anyway) or MISSING (no record, or a
+    record of an earlier run: its started_utc is before the window's start, since)."""
+    try:
+        data = json.loads((run_dir / "hardware_run.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return "MISSING", "no hardware_run.json"
+    except (OSError, ValueError) as e:
+        return "MISSING", f"hardware_run.json unreadable: {e}"
+    if not isinstance(data, dict):
+        return "MISSING", "hardware_run.json is not an object"
+    status = str(data.get("status") or "").strip() or "no status"
+    if since is not None:
+        t = started_epoch(data.get("started_utc"))
+        if t is None or t < since - HW_SLACK_S:
+            return "MISSING", f"the record is from an earlier run (started {data.get('started_utc')})"
+    if status.startswith("INVALID"):
+        return "INVALID", status
+    if status == "VALID":
+        return "VALID", status
+    return "OTHER", status
 
 
 def _failure_audit():
@@ -483,6 +531,7 @@ class Lanes:
         # A is not cooling (before the first cooldown, while it waits on its own idea's lane B, after the last run)
         self.cool_clock: Optional[float] = None
         self.lines: List[str] = []
+        self.hardware_invalid: List[Tuple[str, str, str]] = []   # (idea, mode, reason) for the end-of-queue SUMMARY
 
     # logging --------------------------------------------------------------------------------------------------
     def log(self, msg: str) -> None:
@@ -837,6 +886,85 @@ class Lanes:
             self.log(f"{word} {it.idea}: none of its boxes start (exempt a hit in its config with cpu_network_work, "
                      "or the owner can let it through with --allow-cpu-network)")
 
+    # measured-window guards (owner, 2026-11-18) -----------------------------------------------------------------
+    @contextlib.contextmanager
+    def timed_window(self, idea: str, mode: str) -> Iterator[None]:
+        """tools/runq/state/TIMED_RUN.lock for the measured window: created at its start, removed at its end (also on
+        an error). A live lock of another run is waited for, never overwritten; a stale one is replaced and logged."""
+        if self.plan:
+            yield
+            return
+        reported = False
+        while True:
+            try:
+                rec, stale = TL.acquire(idea, mode, self.cfg.timed_lock, now=self.sys.now())
+                break
+            except TL.LockHeld as e:
+                if not reported:
+                    self.log(f"WAIT timed lock held by {json.dumps(e.info, sort_keys=True)}; this window starts "
+                             "when it is free")
+                    reported = True
+                self.sys.sleep(30.0)
+        if stale is not None:
+            self.log(f"TIMED LOCK stale lock ignored (pid {stale.get('pid')} is not alive): "
+                     f"{stale.get('idea')} {stale.get('mode')}")
+        try:
+            yield
+        finally:
+            TL.release(self.cfg.timed_lock, rec["pid"])
+
+    def hardware_check(self, idea: str, mode: str, since: float) -> None:
+        """Reads the run's hardware record after its window. INVALID: logged, a flag file is written (a full run is then
+        not clean for graduation: graduate_if_clean.py reads the flag), and the end-of-queue SUMMARY lists it. Nothing
+        is deleted or re-run. A later VALID record of the same run mode clears that flag."""
+        if self.plan:
+            return
+        flag = self.cfg.log.parent / "flags" / f"{idea}__{mode}.{HW_FLAG_SUFFIX}"
+        kind, text = hardware_record(self.cfg.repo / "playground" / "_output" / idea / mode, since)
+        if kind == "VALID":
+            if flag.is_file():
+                flag.unlink()
+                self.log(f"HARDWARE VALID {idea} {mode} (an earlier HARDWARE_INVALID flag is cleared)")
+            else:
+                self.log(f"HARDWARE VALID {idea} {mode}")
+            return
+        if kind != "INVALID":
+            self.log(f"HARDWARE NOT VALID {idea} {mode}: {text}")
+            return
+        self.log(f"HARDWARE INVALID {idea} {mode}: {text}")
+        flag.parent.mkdir(parents=True, exist_ok=True)
+        flag.write_text(text + "\n", encoding="utf-8")
+        self.hardware_invalid.append((idea, mode, text))
+        self.event("hardware_invalid", idea=idea, mode=mode)
+        if mode == "full":
+            self.log(f"NOT CLEAN {idea} full: its hardware record is INVALID, so it does not graduate")
+
+    def graduate_check(self, idea: str) -> None:
+        """After a full-run PASS: tools/runq/graduate_if_clean.py decides from the files. It applies (graduates) only
+        with --auto-graduate; by default it writes nothing and only logs the outcome."""
+        verdict_path = self.cfg.repo / "playground" / "_output" / idea / "full" / "verdict.json"
+        try:
+            word = json.loads(verdict_path.read_text(encoding="utf-8")).get("verdict")
+        except (OSError, ValueError, AttributeError):
+            word = None
+        if word != "PASS":
+            return
+        apply = self.cfg.auto_graduate
+        if self.plan:
+            self.log(f"WOULD CHECK graduation {idea}" + (" and graduate it when clean (--auto-graduate)" if apply else ""))
+            return
+        cmd = [str(self.cfg.python), str(GRADUATE_TOOL), idea] + (["--apply"] if apply else [])
+        rc, out = self.sys.capture(cmd, self.cfg)
+        lines = out.strip().splitlines()
+        if rc == 0:
+            self.log(f"GRADUATE CHECK {idea}: clean" + (" (graduated by --auto-graduate)" if apply else " (not applied)"))
+        elif rc == 4:
+            fails = [ln[len("FAIL "):] for ln in out.splitlines() if ln.startswith("FAIL ")]
+            self.log(f"GRADUATE CHECK {idea}: not clean: {'; '.join(fails) or 'no reason printed'}")
+        else:
+            self.log(f"GRADUATE CHECK {idea}: could not run (exit {rc}): {lines[-1] if lines else 'no output'}")
+        self.event("graduate_check", idea=idea, exit=rc)
+
     # main loop ------------------------------------------------------------------------------------------------
     def run(self) -> int:
         refusal = env_refusal()
@@ -877,14 +1005,18 @@ class Lanes:
                 self.cool_clock = None
                 self.event("window_start", a)
                 self.log(f"WINDOW START {it.idea} {a.name} (NOSP_WAIT_COOLDOWN_S={cool:.0f} NOSP_WAIT_QUIET_S={quiet:.0f})")
-                self.run_box(a, waits=(cool, quiet))
+                t_window = self.sys.now()
+                with self.timed_window(it.idea, a.kind):
+                    self.run_box(a, waits=(cool, quiet))
                 self.event("window_end", a)
                 self.log(f"WINDOW END {it.idea} {a.name}")
+                self.hardware_check(it.idea, a.kind, t_window)
                 self.last_heavy_end = self.sys.now()
                 self.cool_clock = self.last_heavy_end     # lane A cools from here; heavy lane B goes first
                 if a.kind == "full":
                     self.record(it.idea)
                     self.audit_gate(it.idea, "full")
+                    self.graduate_check(it.idea)
                 elif a.kind == "quick" and it.idea in self.blocked:
                     self.audit_gate(it.idea, "quick")
         self.cool_clock = None                           # no lane-A run waits any more: nothing is capped
@@ -893,6 +1025,8 @@ class Lanes:
             self.run_box(b)
         for idea, why in self.blocked.items():
             self.log(f"SUMMARY blocked {idea}: {why}")
+        for idea, mode, why in self.hardware_invalid:
+            self.log(f"SUMMARY hardware INVALID {idea} {mode}: {why}")
         self.log("DONE")
         return 1 if self.blocked else 0
 
@@ -925,6 +1059,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="write the failure audit report but never pause for the agent audit")
     ap.add_argument("--allow-cpu-network", action="append", default=[], metavar="IDEA",
                     help="let ONE named idea through the CPU network guard (logged as OWNER OVERRIDE); repeatable")
+    ap.add_argument("--auto-graduate", action="store_true",
+                    help="graduate a clean full-run PASS by itself (graduate_if_clean.py --apply); default: check and log only")
     a = ap.parse_args(argv)
     try:
         items = parse_queue(a.queue.read_text(encoding="utf-8"))
@@ -938,7 +1074,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                  heavy_slot_s=a.heavy_slot_min * 60, stable_start=a.stable_start, stable_max_c=a.stable_max_c,
                  stable_slope_c_per_min=a.stable_slope, stable_window_s=a.stable_window_min * 60,
                  audit_pause=not a.no_audit_pause, audit_pending=a.log.parent / "AUDIT_PENDING.json",
-                 allow_cpu_network=tuple(a.allow_cpu_network))
+                 allow_cpu_network=tuple(a.allow_cpu_network), auto_graduate=a.auto_graduate)
     return Lanes(items, cfg, plan=a.plan).run()
 
 

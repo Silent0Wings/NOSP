@@ -3,6 +3,9 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+from pathlib import Path
+
+import pytest
 
 import record_verdict as rv
 from conftest import HARDWARE, IDEA, VERDICT, snapshot, write
@@ -164,3 +167,84 @@ def test_main_dry_run_prints_title(repo, handoffs, capsys):
     assert rv.main(args) == 0
     out = capsys.readouterr().out
     assert "[would add]" in out and "commit title: idea 900: full run PASS 3/3 recorded (owner item 58)" in out
+
+
+# ------------------------------------------------------------------------------------------------ the todo entry line
+
+def todo_path(repo):
+    return repo / ".ignore" / "todo" / "todo.md"
+
+
+def test_todo_picks_the_entry_line_not_a_line_that_mentions_the_id(repo, handoffs):
+    write(todo_path(repo), "- [ ] **other-thing**: builds on `fixture-node-pruning` and mentions it here.\n"
+                           "- [ ] \U0001F195 **fixture-node-pruning** (owner, item 56): coded.\n"
+                           "  - [ ] `run-fixture-node-pruning`: quick, full.\n", "\n")
+    results, _, _ = run_it(repo, handoffs)
+    text = read(todo_path(repo))
+    assert "- [ ] **other-thing**: builds on `fixture-node-pruning` and mentions it here.\n" in text
+    assert "[x] `run-fixture-node-pruning`: RESULT" in text and "**PASS 3/3**" in text
+    assert results[2][1] == "added"
+
+
+def test_bold_id_inside_a_sentence_is_not_the_entry(repo, handoffs):
+    write(todo_path(repo), "- [ ] see **fixture-node-pruning** for the details\n"
+                           "- [ ] **fixture-node-pruning** (owner): coded.\n", "\n")
+    run_it(repo, handoffs)
+    text = read(todo_path(repo))
+    assert text.startswith("- [ ] see **fixture-node-pruning** for the details\n")
+    assert "- [x] **fixture-node-pruning** (owner): coded. RESULT" in text
+
+
+def test_two_entry_lines_stop_and_write_nothing(repo, handoffs):
+    write(todo_path(repo), "- [ ] **fixture-node-pruning** first entry\n"
+                           "  - [ ] `run-fixture-node-pruning`: quick\n"
+                           "- [ ] **fixture-node-pruning** second entry\n", "\n")
+    before = snapshot(repo, handoffs)
+    with pytest.raises(rv.AmbiguousEntry, match="2 entry lines start with the backlog id"):
+        run_it(repo, handoffs)
+    assert snapshot(repo, handoffs) == before
+
+
+def test_mention_lines_only_stop_and_write_nothing(repo, handoffs):
+    write(todo_path(repo), "- [ ] **a-thing**: uses `fixture-node-pruning`\n"
+                           "- [ ] **b-thing**: also **fixture-node-pruning** here\n", "\n")
+    before = snapshot(repo, handoffs)
+    with pytest.raises(rv.AmbiguousEntry, match="none of them starts with it"):
+        run_it(repo, handoffs)
+    assert snapshot(repo, handoffs) == before
+
+
+def test_one_mention_is_still_used(repo, handoffs):
+    write(todo_path(repo), "- [x] **a-thing**: DONE 2026-11-15 uses `fixture-node-pruning`\n", "\n")
+    results, _, _ = run_it(repo, handoffs)
+    assert results[2][1] == "added"
+
+
+def test_main_stops_with_a_message_on_ambiguity(repo, handoffs, capsys):
+    write(todo_path(repo), "- [ ] **fixture-node-pruning** a\n- [ ] **fixture-node-pruning** b\n", "\n")
+    before = snapshot(repo, handoffs)
+    rc = rv.main([IDEA, "--repo", str(repo), "--handoff", str(handoffs[0]), "--handoff", str(handoffs[1])])
+    out = capsys.readouterr().out
+    assert rc == 2 and "nothing written" in out and "record_verdict: " in out
+    assert snapshot(repo, handoffs) == before
+
+
+# ------------------------------------------------------------------------------------------------ docs and graph
+
+def test_docs_rebuild_lineage_then_docs(repo, handoffs, monkeypatch):
+    calls = []
+
+    class Done:
+        returncode = 0
+
+    monkeypatch.setattr(rv.subprocess, "run", lambda cmd, **kw: (calls.append(Path(cmd[-1]).name), Done())[1])
+    rc = rv.main([IDEA, "--repo", str(repo), "--handoff", str(handoffs[0]), "--handoff", str(handoffs[1])])
+    assert rc == 0
+    assert calls == ["build_idea_lineage.py", "build_ideas_docs.py"]
+
+
+def test_no_docs_switch_skips_both_rebuilds(repo, handoffs, monkeypatch):
+    calls = []
+    monkeypatch.setattr(rv.subprocess, "run", lambda cmd, **kw: calls.append(cmd))
+    rv.main([IDEA, "--repo", str(repo), "--no-docs", "--handoff", str(handoffs[0]), "--handoff", str(handoffs[1])])
+    assert calls == []

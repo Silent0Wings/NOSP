@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 import failure_audit as FA
 
 
@@ -66,3 +68,11 @@ def test_plain_fail_needs_the_agent_audit(tmp_path):
 def test_error_needs_the_agent_audit(tmp_path):
     write_run(tmp_path, "e_x", "ERROR", {}, detail="ValueError: the tool reports no AC power")
     assert FA.audit("e_x", repo=tmp_path)["needs_agent_audit"]  # 132's ERROR of 2026-11-17 did not pause
+
+
+@pytest.mark.parametrize("gain,flagged", [(1.99, True), (2.0, False), (2.5, False), (2.99, False)])
+def test_no_headroom_threshold_is_two_percent(tmp_path, gain, flagged):
+    # PLAYGROUND_RULES.md section 14: under about 2 % the idea is not queued; the constant is the one rule
+    assert FA.NO_HEADROOM_PCT == 2.0
+    write_run(tmp_path, "h_x", "FAIL", {"oracle_gain_pct": gain})
+    assert ("low_headroom" in kinds(FA.audit("h_x", repo=tmp_path))) is flagged
