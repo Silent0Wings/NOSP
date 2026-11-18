@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 140 loses with inference counted and used a brute-force baseline. This variant first times a binned build (boundary planes, bit sets) and reports the room over it, then gates a conservative pose table, whole cost counted, against that build.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 

@@ -4,7 +4,7 @@
 
 **Abstract:** The structure-selection ideas (14, 141-144 and others) gate on counted operations. The owner asked for the real time before any more such runs: a 5.7 % counted gain had become about 0.2 % in time. The tool times the same counted walk kernel with its counters off, on a pinned core, for 7 structures (tinybvh, bvh-index, flatbvh-sah, rtree, pca-oriented, uniform-grid, lbvh) on 4 mesh and config units, and writes counted operations beside nanoseconds per ray. The flow scores, per view, whether the structure with the fewest counted operations is also the fastest. Octree and k-d tree are not timed: the engine has no counted form for them. No network anywhere; the walks are CPU work by nature.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: FAIL (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 

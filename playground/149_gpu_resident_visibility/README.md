@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 123 showed an idea's own tool can cull and draw on the GPU with compute passes and indirect draws; ideas 125 and 145 win by caching a network's answers. Here everything stays on the GPU and the CPU only starts the frame. Arms of one tool: the whole mesh in one draw; the three culls done live on the GPU (the baseline, twice for an A/A control); V1 a network every frame; V2 the network with an onion cache (the stored list is reused inside a zone); V3 a table by camera cell filled by the network; V4 exact frustum and back-face with the network and cache replacing only the occlusion test, a cost gate choosing model or exact test. The network is a compute shader with its weights in a GPU buffer; nothing is read back while timing. Simplified against the owner's pasted design: a flat part list (no octree), one cache level, FP32, no online training.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 

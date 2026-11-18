@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 109's network lost: its keep list ignored the light frustum, it had 512 light poses, and its Python inference was not counted. Here a table over light poses (distance shell x 16 x 16 direction grid, 8192 training poses per seed) lists per cell the groups that own a shadow texel; each frame the cell's groups are tested against the light frustum and drawn as merged ranges of one resident buffer. A miss runs the frustum test alone; no network. Frame cost = GPU pass + CPU decision + CPU hand-off for both arms. A room pre-check ends the run early under 2 % of room. Holes are reported, not gated.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: PASS (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 

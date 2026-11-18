@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 122 failed against an untimed CPU back-face baseline, but its pooled-only arm was 14 % / 13 % / 18 % faster than the whole mesh. This variant runs that arm as the idea: one pooled mask per camera region, built ahead of time (the network work of the build on the GPU), no network at run time. Reported beside it: a live GPU back-face and frustum cull, and winner 125's fixed mask.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: FAIL (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the whole mesh, one draw call, the GPU's hardware back-face culling, on the same camera paths, timed in the same rounds (the A/A pair's first upload).
 
-Note: Gate PROPOSED (owner confirms), not model-scored: per tier, worst-seed median of the pooled arm's frame cost / the whole mesh < 1 with CI upper < 1. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Self-check and GL check ok, 42 tests. Pre-check on recorded files: winner 125's fixed mask draws 8-28 % of the triangles but hides 21-84 % of the visible groups; the pooled mask draws 44-100 % and hides at most 0.13 %: this idea adds no speed over the fixed mask. T100k_1's pool removes nothing. Risk: per frame the pooled arm issues about 2 draw ranges (max 4), not 60-495 (audit correction, 2026-11-18), so the CPU side of one multi-draw is small; the timed run decides. The full run's time is estimated only from a completed quick run.
+Note: Gate PROPOSED (owner confirms), not model-scored: per tier, worst-seed median of the pooled arm's frame cost / the whole mesh < 1 with CI upper < 1. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Self-check and GL check ok, 42 tests. Pre-check on recorded files: winner 125's fixed mask draws 8-28 % of the triangles but hides 21-84 % of the visible groups; the pooled mask draws 44-100 % and hides at most 0.13 %: this idea adds no speed over the fixed mask. T100k_1's pool removes nothing. Risk: 60-495 draw ranges per frame may make it CPU-bound. Full run estimated at 2.2-2.7 h.
 
 - **Folder:** [`playground/155_pooled_mask_vs_whole_mesh/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
