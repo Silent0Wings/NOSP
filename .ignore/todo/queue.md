@@ -9,28 +9,28 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-17 19:27 (idea 122 timing; no git until it ends).
+Last update: 2026-11-17 22:40 (queue ended; builders for 146-148 working; 125 and 145 graduated).
 
 ## 1. Running now
 
-- [~] **[->current<-]** run 122_occlusion_pooled_masks_async, full (started 18:48; timing stage, 3 of 9 meshes done at 19:19; estimated end 21:00-22:00)
+- (no timed run; the queue ended 21:55)
 
 ## 2. At the pause after 122 (in this order)
 
-- [ ] record 122's verdict (and its audit if it pauses)
+- [x] record 122's verdict and audit: FAIL 0/3, DROP against the untimed back-face baseline (items 110-111)
 - [ ] set up this workflow: todo.md entries for every line below, a lint check that every queue id has a todo entry (todo: pending)
 - [ ] todo.md sweep (owner, 2026-11-17): read through todo.md (200+ open entries); read-only subagents sort each open entry into: already done (tick, with evidence), no longer valid (close, with the reason), small and worth fixing (fix), still open (keep); the main session applies the edits; no timed run while the agents work. Prompts, in this order (owner, 2026-11-17: "audit ->grade-> parallel prompt if worth it"): 1. `.agents/audit_prompt.md` (check the code and records behind the open entries), 2. `.agents/grade_prompt.md` (triage and grade each entry from the audit's findings), 3. `.agents/parallel_prompt.md` only for the entries graded worth doing (split into parallel work) (todo: pending)
-- [ ] repo rule (owner, 2026-11-17): a winning idea is never changed without the owner's multiple-choice confirmation ("Are you sure you want to change winning idea <id>?" yes / no / create a variant winning idea instead / other; no answer is not a yes); write it into `.agents/AGENTS.md`, `playground/PLAYGROUND_RULES.md` and owner_decisions (todo: pending)
-- [ ] write the owner's rules into owner_decisions: holes are not a pass/fail criterion; the four failure sources as a pre-run check (model fit, data density, inference format, CPU inference for GPU work) (todo: shared-headroom-precheck, to extend)
+- [x] repo rule (owner, 2026-11-17; item 112): a winning idea is never changed without the owner's multiple-choice confirmation ("Are you sure you want to change winning idea <id>?" yes / no / create a variant winning idea instead / other; no answer is not a yes); write it into `.agents/AGENTS.md`, `playground/PLAYGROUND_RULES.md` and owner_decisions (todo: pending)
+- [x] write the owner's rules into owner_decisions (items 113-115): holes are not a pass/fail criterion; the four failure sources as a pre-run check (model fit, data density, inference format, CPU inference for GPU work) (todo: shared-headroom-precheck, to extend)
 
 ## 3. Builds waiting (build only; each in its own new folder)
 
-- [ ] 109 fixed variant: keep-list AND light frustum, table over light poses, more light poses, small native INT8 net for misses, decision + hand-off counted (todo: pending)
-- [ ] 121 fixed variant: idea 145's table draw + direction-binned ranges per cell (no back faces sent), baseline = whole mesh with GPU back-face culling, decision counted (todo: pending; link redesign-99)
-- [ ] 140 fixed variant: a binned light-to-tile baseline first, report the room; then a table that covers the views + small native net for misses, decision counted (todo: pending)
+- [~] **[->current<-]** 109 fixed variant = idea 146_shadow_caster_table_frustum (builder working): keep-list AND light frustum, table over light poses, more light poses, small native INT8 net for misses, decision + hand-off counted (todo: pending)
+- [~] 121 fixed variant = idea 147_one_mesh_table_normal_bins (builder working): idea 145's table draw + direction-binned ranges per cell (no back faces sent), baseline = whole mesh with GPU back-face culling, decision counted (todo: pending; link redesign-99)
+- [~] 140 fixed variant = idea 148_tiled_lights_binned_baseline (builder working): a binned light-to-tile baseline first, report the room; then a table that covers the views + small native net for misses, decision counted (todo: pending)
 - [ ] 132: no separate fix (idea 145 is its table asked the right question, a win); finer-table version only if the owner asks
-- [ ] graduate 125 (tools/docs/graduate_idea.py), record it as a speed win (todo: pending)
-- [ ] graduate 145 (todo: pending)
+- [x] graduate 125, recorded as a speed win (item 116; owner override; weights not copied)
+- [x] graduate 145 (item 116; owner override)
 - [ ] Babylon.js interactive page, idea 125, in the examples folder (todo: pending)
 - [ ] Babylon.js interactive page, idea 145 (todo: pending)
 - [ ] Babylon.js page for ideas 134-136 (todo: babylon-node-pruning-page)
@@ -52,9 +52,9 @@ Last update: 2026-11-17 19:27 (idea 122 timing; no git until it ends).
 
 ## 5. Records to correct
 
-- [ ] 121: from "dropped, no headroom" to "failed against an unfair baseline; wins the draw vs the whole mesh by 19-31 %; loses on unoptimised inference; table form = idea 145"; flag: optimise and clean up
-- [ ] 109: from DROP to "fix and re-run" (design bug + unoptimised model, not the idea)
-- [ ] 125: speed win vs the whole mesh (16 % / 13 % / 25 %, all costs counted); the fixed mask is faster still; holes not measured
+- [x] (item 115) 121: from "dropped, no headroom" to "failed against an unfair baseline; wins the draw vs the whole mesh by 19-31 %; loses on unoptimised inference; table form = idea 145"; flag: optimise and clean up
+- [x] (item 115) 109: from DROP to "fix and re-run" (design bug + unoptimised model, not the idea)
+- [x] (items 115-116) 125: speed win vs the whole mesh (16 % / 13 % / 25 %, all costs counted); the fixed mask is faster still; holes not measured
 
 ## 6. End of queue (goal steps 4, 6, 7)
 
