@@ -526,7 +526,9 @@ def score_stage() -> Stage:
             _, arm_info, rows = V.read_time_csv(ctx.root / timed["time"])
             views = info["views"]
             parts = float(ctx.out["labels"][m]["parts"])
-            costs = {a: V.path_cost(V.column(rows, a, views, "cold_ns"), V.column(rows, a, views, "warm_ns"), a) for a in names}
+            costs = {a: V.frame_cost(V.column(rows, a, views, "cold_ns"), V.column(rows, a, views, "warm_ns"),
+                                     V.column(rows, a, views, "host_submit_ns"), V.column(rows, a, views, "host_decide_ns"), a)
+                     for a in names}
             col = lambda a, k: V.column(rows, a, views, k)  # noqa: E731
             arms: Dict[str, Any] = {}
             for a in names:
@@ -537,7 +539,8 @@ def score_stage() -> Stage:
                 arms[a] = {
                     "us_per_frame": float(costs[a].mean() / 1000.0), "cold_us": float(col(a, "cold_ns").mean() / 1000.0),
                     "warm_us": float(col(a, "warm_ns").mean() / 1000.0),
-                    "cpu_submit_us": float(0.5 * (col(a, "cpu_cold_ns") + col(a, "cpu_warm_ns")).mean() / 1000.0),
+                    "host_submit_us": float(col(a, "host_submit_ns").mean() / 1000.0),
+                    "host_decide_us": float(col(a, "host_decide_ns").mean() / 1000.0),
                     "net_runs_per_frame_cold": float(col(a, "net_runs_cold").mean() / float(CFG["frames"])),
                     "net_runs_per_frame_warm": float(col(a, "net_runs_warm").mean() / float(CFG["frames"])),
                     "drawn_part_share": float(col(a, "kept_parts").sum() / (frames * parts)) if frames else float("nan"),
@@ -645,9 +648,9 @@ def summary_stage() -> Stage:
                                 for unit, vs in faster.items() if vs)
         clean_text = ("a reported variant is faster than the gated one: not a clean pass (" + faster_text + ")."
                       if faster_text else "V2 is the fastest of the four variants in every tier.")
-        host_text = ("Caveat (idea 149's tool, the V2 branch of its frame loop): the validity test and the decision to run "
-                     "the network run on the host, outside the GPU timer query. Their CPU time is cpu_submit_us in "
-                     "scores.json, not in the gated number, so a PASS does not yet meet 'every cost inside the timed number'.")
+        host_text = ("Host work (idea 149's tool, since 2026-11-18): the validity test and the decision to run the "
+                     "network run on the host; their time is measured per frame (host_decide_us) and is INSIDE the gated "
+                     "number: frame = max(GPU, host submit) + host decide, the rule of idea 145, for every arm.")
         lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run; timing '{FPS_NAME}', {FPS_FRAMES} frames per sample)", "",
                  f"gate: {GATE}", "", DECLARED + ".", "",
                  (f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail}). "

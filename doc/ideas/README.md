@@ -4,7 +4,7 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 154 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 156 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
@@ -13,7 +13,7 @@ This index covers all 154 ideas. Project overview: [root README](../../README.md
 | PASS | 40 |
 | FAIL | 80 |
 | INCOMPLETE | 17 |
-| NOT RUN | 17 |
+| NOT RUN | 19 |
 
 **0 of the 137 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
@@ -227,6 +227,8 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 15 | [_part_lod_margin_gpu](../../playground/154_part_lod_margin_gpu/README.md) | Idea 124 fixed: part level of detail with quality-margin labels, no visible part dropped, the finer level when unsure, a best-case arm first, and the network evaluated on the GPU inside the gated frame. | Not run (smoke: FAIL) | not checked | [folder](../../playground/154_part_lod_margin_gpu/) | [plan](../../.ignore/implementation/plan_part_lod_margin_gpu.md) |
 | 15 | [_pooled_mask_vs_whole_mesh](../../playground/155_pooled_mask_vs_whole_mesh/README.md) | Idea 122's pooled region mask alone, no network at run time, against the whole mesh drawn with hardware back-face culling. | Not run (smoke: FAIL) | not checked | [folder](../../playground/155_pooled_mask_vs_whole_mesh/) | [plan](../../.ignore/implementation/plan_pooled_mask_vs_whole_mesh.md) |
 | 15 | [_onion_low_latency_gpu](../../playground/158_onion_low_latency_gpu/README.md) | The onion as a low-latency inference layer on the GPU: idea 131's pre-measured anchors with winner idea 125's live-cache rule, the network, the cache and the draw all on the GPU. | Not run | not checked | [folder](../../playground/158_onion_low_latency_gpu/) | [plan](../../.ignore/implementation/plan_onion_low_latency_gpu.md) |
+| 16 | [_gpu_visibility_onion_cache](../../playground/160_gpu_visibility_onion_cache/README.md) | Idea 149's V2 judged alone: the network with the onion cache on the GPU against the live GPU culls and the whole-mesh draw. | Not run | not checked | [folder](../../playground/160_gpu_visibility_onion_cache/) | [plan](../../.ignore/implementation/plan_gpu_visibility_onion_cache.md) |
+| 15 | [_part_lod_table](../../playground/159_part_lod_table/README.md) | Idea 154's level of detail per part taken from a table by camera region, as idea 145 stores answers, with no network at run time. | Not run | not checked | [folder](../../playground/159_part_lod_table/) | [plan](../../.ignore/implementation/plan_part_lod_table.md) |
 
 ## Keeping this current
 

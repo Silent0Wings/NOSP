@@ -6,8 +6,6 @@
 
 **Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
 
-**Quick-run pre-check fix (2026-11-18, not re-run):** the first quick run ended INCOMPLETE at the pre-check: pooled A/A control median 0.9970, half-width 0.825 % (limit 0.5 %). Cause: quick mode timed 3 rounds per unit (`quick_repeats`), so each view's median rests on 3 samples; the per-view binned / binned_b ratio spread was 3.4 % (sd), and 108 views pooled gave the 0.825 % half-width. Each sample is already 256 calls, about 0.74 ms (timer resolution is not the cause). Fix: `quick_repeats` 3 -> 20 (equal to full mode); expected quick half-width about 0.32 % (0.825 x sqrt(3/20)), expected full-mode half-width per tier about 0.2 % (324 views per tier). The limits are unchanged. The two control arms (binned, binned_b) now form one block per round in alternating order, the other units shuffled around it, so neither copy follows the other more often (the same design as idea 156; the first quick run showed a 0.3 % bias in the ratio). Self-check covers the paired order. Not measured on the GPU yet: the quick run is still to be done by the owner's queue. No probe was run: the machine was not idle (other sessions' processes).
-
 **Integrity check (2026-11-09):** not checked
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
@@ -26,7 +24,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the binned tile light list build (boundary planes, column and row bit sets, CPU, single thread, AVX2) with its own time and the same upload counted, on the same held-out views, timed in the same rounds.
 
-Note: DECLARED 2026-11-17 before any run (owner's order, owner_decisions item 115); built by a worker, tool self-check ok (binned equals brute force on 10.9 million random pairs), 19 tests pass, checked by the main session (item 119); NOT RUN. Deviations from the brief: the second arm is FP32 AVX2 only (no INT8 / FP16); no depth bins; shading not timed (idea 140 does not time it). Open risks: the timing mode has never executed; the A/A control at 1-3 us may end INCOMPLETE; the default table is about 200 MB per mesh (an estimate) and its lists may be far longer than exact, so a PASS could come out unearned.
+Note: DECLARED 2026-11-17 before any run (owner's order, owner_decisions item 115); built by a worker, tool self-check ok (binned equals brute force on 10.9 million random pairs), 19 tests pass, checked by the main session (item 119); NOT RUN. Deviations from the brief: the second arm is FP32 AVX2 only (no INT8 / FP16); no depth bins; shading not timed (idea 140 does not time it). Open risks: the timing mode has never executed; the A/A control at 1-3 us may end INCOMPLETE; the default table is about 200 MB per mesh (an estimate) and its lists may be far longer than exact, so a PASS could come out unearned. 2026-11-18: discrete GPU requested (its first quick run had used the integrated GPU); the two control arms now alternate in every round and quick mode uses 20 rounds; not yet re-run.
 
 - **Folder:** [`playground/148_tiled_lights_binned_baseline/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

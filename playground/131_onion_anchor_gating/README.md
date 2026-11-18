@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `network`, minimum 3 unit(s).
 
 Baseline: running the network on every frame.
 
-Note: Declared 2026-11-15 (owner_decisions items 36, 39 and 40: one camera speed, gated; for idea 56 the same split picked on >= 97 % of frames); coded and audited, C++ tool not built, not run. 2026-11-18 (items 123, 124): build-time inference on the GPU (its CPU envelopes stage needed about 21 h; the full run was stopped, no verdict); run-time inference on the GPU (compute passes, anchors and answers in GPU buffers, the every-frame arm included); the CPU recheck removed; empty-window overhead subtracted; built, not run. Quick-run hit rates were 41 %, 4 %, 0 %: the under-0.5 gate looks out of reach. The gate text still says 'reused ONNX session': a rewording is proposed for the owner.
+Note: Declared 2026-11-15 (owner_decisions items 36, 39 and 40: one camera speed, gated; for idea 56 the same split picked on >= 97 % of frames); coded and audited, C++ tool not built, not run. 2026-11-18 (items 123, 124): build-time inference on the GPU (its CPU envelopes stage needed about 21 h; the full run was stopped, no verdict); run-time inference on the GPU (compute passes, anchors and answers in GPU buffers, the every-frame arm included); the CPU recheck removed; empty-window overhead subtracted; built, not run. Quick-run hit rates were 41 %, 4 %, 0 %: the under-0.5 gate looks out of reach. The gate text still says 'reused ONNX session': a rewording is proposed for the owner. AT REST 2026-11-18 (owner, multiple choice): cache hit rates of 41 %, 4 % and 0 % behind its three networks against about 50 % needed on all three.
 
 - **Folder:** [`playground/131_onion_anchor_gating/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

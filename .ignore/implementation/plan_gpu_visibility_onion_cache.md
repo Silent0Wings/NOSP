@@ -116,3 +116,5 @@ Commands (not run yet):
 - No flow run, no timing, no GPU measurement of V2 on this idea. Every number above from 149 is indicative (pre-check).
 - The host-side validity test (section 3). Until moved to the GPU, a PASS is not a clean standard pass.
 - Whether the calibrated networks hide enough, and the A/A spread under the limits (both are 149's open questions too).
+
+Correction, 2026-11-18 (main session): the caveat about host-side work no longer holds. Idea 149's tool now times the host-side validity test and decision for every arm, baselines included, and the flow gates on frame = max(GPU, host submit) + host decide (the rule of idea 145). In a probe the correction was 0.2 to 1.3 % of a frame and changed no ranking. Moving the test onto the GPU itself stays a possible next step.

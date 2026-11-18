@@ -61,3 +61,16 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Adaptive onion, pre-check from stored data:** the idea's premise holds (how far an answer stays valid varies 10 to 30 times from place to place), but spheres sized on one camera path gave wrong answers on another (47 % wrong behind one network, no hits behind the other two at tight tolerances). The sample was small (2 paths of 60 frames). Nothing was built. Parked in the inbox with a recommendation: a better pre-check on the slow-changing kind of answer winner 125 serves.
 
 **Running now:** no run. Seven workers still building.
+
+## 2026-11-18 17:55
+
+**Built and merged since 15:25** (all tested by the main session, committed, pushed; nothing run):
+- Idea 149: gate written as the owner fixed it; its control steadied; the CPU-side decision time is now counted in every frame (0.2 to 1.3 % of a frame in a probe; no ranking changed).
+- Idea 160: the V2-only twin of 149. Idea 159: the table variant of 154 (no network at run time).
+- Idea 146: a tree-based frustum baseline added. Idea 158: completed end to end.
+- Fixes to the quick modes of 148, 155 and 156. Guards in the run queue (invalid hardware record, timed-run lock, graduation check).
+- Pages cleaned of private text. Idea 129's fail audited. Pre-checks: adaptive onion (does not transfer between paths on the data at hand), table variant of 154 (16-31 % of room; quality is the risk).
+
+**Running now:** quick runs of 149, 160, 146, 148, 155, 156, 158, 159, one after another, on a quiet machine.
+
+**Waits for the owner (inbox):** graduate 147? graduate 157? what after 129's fail? the adaptive onion after its pre-check? the gate and timing of idea 159?

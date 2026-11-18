@@ -14,7 +14,7 @@ Source: the owner's pasted note of 2026-11-18 ("GPU-resident partition-aware vis
   times dearer, hide only above a high threshold (0.98), a verification sample and a fallback.
 - Cache: a hash table in a GPU buffer, entries with verdict, confidence, age; "onion" = nested validity shells.
 - Cost gate: on a miss, ask the model or run the exact depth-pyramid test, whichever is cheaper.
-- Pre-check first, then the gate: whole frame (decision + draw) against the live culls, worst of 3 seeds, a tier with
+- Pre-check first, then the gate: whole frame (GPU and host, see the host section) against the live culls, worst of 3 seeds, a tier with
   no room marked.
 
 The owner's own words for the idea: one model infers visibility (occlusion, frustum, back-face) for the parts of a
@@ -126,8 +126,8 @@ trusted), parts culled exactly at fill time stored as "unknown" (drawn, never hi
 
 Every arm: one `GL_TIME_ELAPSED` query around a pass; inside it every dispatch, barrier, clear, draw and pyramid build
 of the arm. Nothing is read back inside a query. Path cost of a view = mean of the cold and the warm pass, so filling
-a cache is paid. Untimed: start-up, the priming of the frame before the path, the hole audit. Reported beside it: the
-CPU time to submit the pass.
+a cache is paid. Untimed: start-up, the priming of the frame before the path, the hole audit. Counted since 2026-11-18 (the fix, see the section at the end): the host decision time and the host submit time of every
+arm, per frame; the frame is max(GPU, host submit) + host decision, idea 145's rule.
 
 Query length (fix wave 2026-11-18): the cold pass is one 64-frame path (its caches start empty and cannot be repeated
 inside one query). The warm pass is the same path repeated `warm_cycles` = 8 times inside ONE query, so a warm query
@@ -195,7 +195,7 @@ One mesh per tier, 12 views, 3 runs, microseconds per frame:
 3. Frustum never culls on these views and the pyramid culls almost nothing. Accept, or add closer views?
 4. The camera path (4 degrees out and back, 0.125 degrees per frame) and the zone size (2 degrees) set the hit rate.
 5. Path cost = mean of the cold and the warm pass. Or warm only, or cold only?
-6. GPU time by timer query only, or max(GPU, CPU submit) as ideas 145 and 147 score?
+6. GPU time by timer query only, or max(GPU, CPU submit) as ideas 145 and 147 score? Answered 2026-11-18: max(GPU, host submit) + host decision, idea 145's rule for every arm.
 7. The paste wants 0 false culls; the standing rule says holes are reported only. Built: reported only.
 8. Network size 24 / 16 and the 0.98 threshold with the 20x loss weight: unmeasured; the guard stops a run where the
    network hides under 1 % of the parts.
@@ -289,3 +289,41 @@ third named value.
 - The flow: `summary` decides by `GATE_SPEC` (four criteria, quantifier every tier, 3 tiers). The quick run writes its
   rates and ends INCOMPLETE ("never a verdict"); the full run decides.
 
+## Host work counted (2026-11-18 fix, the plan's record)
+
+The gate's frame time must hold every cost of the method. Before this fix the tool timed only the GPU (one timer query
+around the pass), so the host's zone test, cell lookup, cost choice and program lookup sat outside the number.
+
+Rule (one sentence, the rule of idea 145 applied to every arm): the frame time of a view is the GPU time of the path
+(cold and warm passes) or the host submit time, whichever is longer, plus the host decision time, both per frame.
+
+The tool times the decisions apart: `Decide` runs the host side of each frame of a pass over `kDecideReps` (16) repeats,
+each from the same saved host state, before the timed pass; then `Submit` runs only GL calls inside the timer query.
+The decision time is therefore not inside the GPU query, but it is inside the flow's frame time. The clock's tick is
+100 ns (`clock_tick_ns` in the header); the repeats average it.
+
+| arm | host decision (counted, per frame) | host submit (inside the pass, counted) |
+|---|---|---|
+| whole | none | the whole-mesh draw call |
+| live, live_b | program lookup (defines string and map) | cull dispatch, indirect draw, pyramid build |
+| v1 | program lookup; network-run count | network binding, cull dispatch, indirect draw |
+| v2 | zone test (`InsideBall`); program lookup on a network run | binding and cull on a network run; indirect draw |
+| v3 | zone key and slot; slot check; on a miss: cell-centre camera and program lookup | cull from the cell centre on a miss; indirect draw of the slot |
+| v4 (model or exact) | zone key and slot; hit or miss; verify sample; pyramid choice; program lookup; cache update | pyramid if chosen; binding; uniforms; cull; indirect draw |
+| v4_hit (pre-check) | as v4 with one fixed key | as v4 |
+
+The model-or-exact choice of V4 is made once at start-up (calibration, untimed) and is fixed afterwards, so it has no
+per-frame cost. Start-up, the priming frame, the hole audit and the camera path are untimed.
+
+Probe (2026-11-18, T100k_1, 6 held-out views, 64-frame paths, untrained stand-in weights for v1 to v3: the host numbers
+are the real decision code, the network arms' GPU numbers are not the trained network's): the host decision is about
+20 ns for the whole mesh, 200 ns for the live culls, 280 ns for v1, 80 to 125 ns for v2 and v3, 230 ns for v4. The
+submit is 70 to 225 ns. Against frames of 13 to 45 microseconds this moves the frames by 0.2 to 1.3 %, and no arm's
+ranking against the whole mesh changes (v2 about 5 % below the whole mesh before and after; v3 about 27 % below before,
+26 % after).
+
+Next step toward the owner's "the CPU only starts the frame" (not done here): move V2's zone test and V3's cell lookup
+into the cull compute shader. The camera eye goes in a uniform; the stored eye and the cell keys live in GPU buffers; the
+decision to run the network is written into the indirect command count. V3's miss would still be a host decision (which
+list to fill) unless the table fill is also GPU-side, which is a redesign (a miss list read by the next frame) and is
+not part of this fix. Each step then needs its own host count again.

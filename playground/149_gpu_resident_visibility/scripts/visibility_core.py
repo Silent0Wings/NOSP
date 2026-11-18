@@ -8,7 +8,8 @@ Plan: .ignore/implementation/plan_gpu_resident_visibility.md.
     frames_per_sample, best_variant   the timing setting (fast / middle / careful) and the best variant of a tier
     VARIANTS, arm_name, arm_specs the arms of a run and the tool's --arm values
     TIME_COLUMNS, read_time_csv   the tool's PREFIX_time.csv
-    path_cost                     ns per frame of the whole camera path (cold pass + warm pass)
+    path_cost                     ns per frame of the whole camera path (cold pass + warm pass), the GPU part
+    frame_cost                    ns per frame of a path: max(GPU, host submit) + host decide (idea 145's rule)
     zone_key, inside_ball, path_eyes, expected_net_runs   the cache keys and the camera path, as the tool computes them
     PART_DTYPE, read_parts        the tool's PREFIX_parts.bin
     features                      the network's 15 geometric inputs per (pose, part), as cull.comp computes them
@@ -40,8 +41,8 @@ GATE = ("DECLARED by the owner on 2026-11-18 (multiple choice): the verdict is o
         "it is judged on (the other three are reported beside it, so the selection is visible). The verdict, for every size tier (T100k, "
         "T250k, T500k), on idea 96's 9 merged meshes and the held-out far cap views ideas 125 and 145 use, each view walked as "
         "a camera path (cold pass then warm pass), taking each mesh's worst of 3 seeds: the median over the tier's meshes of "
-        "the pooled sum over views of the best variant's whole frame time (decision + draw, GPU timer query, every cost "
-        "inside the query) is below the three live GPU culls (frustum, back-face cone and depth pyramid per part, one "
+        "the pooled sum over views of the best variant's whole frame time (max(GPU timer query, host submit) + host decision time, the rule of "
+        "idea 145 applied to every arm, every cost of the method inside the frame) is below the three live GPU culls (frustum, back-face cone and depth pyramid per part, one "
         "indirect multi-draw, the pyramid of the frame) AND below the plain whole-mesh draw, and the upper end of the 95 % "
         "bootstrap CI over whole directions (10000 resamples, seed 20261109, resampled jointly across the tier's meshes) is "
         "below 1 against each of the two baselines. Per tier, a pooled A/A control (the live baseline run twice) must be "
@@ -98,11 +99,12 @@ GATE_SPEC = GateSpec(
           "direction ids jointly across the tier's meshes; the other variants and holes are reported, not gated")
 
 TIME_COLUMNS: Tuple[str, ...] = (
-    "view", "arm", "cold_ns", "warm_ns", "cold_min_ns", "warm_min_ns", "cpu_cold_ns", "cpu_warm_ns", "net_runs_cold",
+    "view", "arm", "cold_ns", "warm_ns", "cold_min_ns", "warm_min_ns", "host_submit_ns", "host_decide_ns", "net_runs_cold",
     "net_runs_warm", "pyr_builds_cold", "pyr_builds_warm", "audited_frames", "kept_parts", "visible_parts", "visible_px",
     "holes_cold", "holes_warm", "hole_px_cold", "hole_px_warm", "false_keeps", "verify_model_false_culls",
     "verify_checked", "verify_stale_exact")
 N_GEO = 15  # geometric inputs of the network; the per-part embedding follows
+HOST_DECIDE_REPS = 16  # the tool's kDecideReps: timed repeats of a pass's host decisions (header check)
 
 
 def arm_name(variant: str, seed: Any) -> str:
@@ -169,6 +171,24 @@ def path_cost(cold_ns: Any, warm_ns: Any, arm: str = "") -> np.ndarray:
     total = 0.5 * (c + w)
     if not (np.isfinite(total).all() and (c > 0.0).all() and (w > 0.0).all()):
         raise ValueError(f"arm {arm!r}: a pass time is not finite and positive")
+    return total
+
+
+def frame_cost(cold_ns: Any, warm_ns: Any, submit_ns: Any, decide_ns: Any, arm: str = "") -> np.ndarray:
+    """ns per frame of each view, the rule of idea 145 for every arm: max(GPU, host submit) + host decide. The GPU part
+    is path_cost (cold and warm passes); the host parts are the per-frame host times of the same passes (the tool's
+    host_submit_ns and host_decide_ns, cold and warm averaged the same way). ValueError on a shape mismatch, a
+    negative or non-finite host time, or a frame cost that is not finite and positive."""
+    gpu = path_cost(cold_ns, warm_ns, arm)
+    s = np.asarray(submit_ns, np.float64)
+    d = np.asarray(decide_ns, np.float64)
+    if s.shape != gpu.shape or d.shape != gpu.shape:
+        raise ValueError(f"arm {arm!r}: host times {s.shape}, {d.shape} and GPU {gpu.shape} differ")
+    if not (np.isfinite(s).all() and (s >= 0.0).all() and np.isfinite(d).all() and (d >= 0.0).all()):
+        raise ValueError(f"arm {arm!r}: a host time is not finite and >= 0")
+    total = np.maximum(gpu, s) + d
+    if not (np.isfinite(total).all() and (total > 0.0).all()):
+        raise ValueError(f"arm {arm!r}: a frame cost is not finite and positive")
     return total
 
 

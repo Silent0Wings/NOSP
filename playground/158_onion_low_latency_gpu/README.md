@@ -4,7 +4,7 @@
 
 **Abstract:** The owner asked for the onion as an advanced low-latency inference solution, and for a variant of idea 125 with idea 131's anchored onion; one build serves both. Anchors, validity zones and stored masks live in GPU buffers; a hit reuses the stored mask with no network; a miss never blocks the frame (the previous or the fixed mask is drawn while a compute pass fills the entry); the next anchor is prefetched along the camera's motion. Arms: the whole mesh, the fixed mask, the network every frame, 125's live cache re-implemented on the GPU, the anchored onion with and without prefetch. The gated number is the whole frame time.
 
-**Current status:** **Not run**: the flow is complete end to end (2026-11-18); no quick or full run has been made. The gate is declared (standard gate).
+**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
 
 **Integrity check (2026-11-09):** not checked
 
@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> For every size tier (T100k, T250k, T500k) of idea 95, on idea 96's 9 merged meshes, on one held-out camera path per mesh (0.03 rad per frame, 240 frames), taking each mesh's worst of 3 seeds: the whole frame time of the onion arm (onion_pf0, every cost inside the window) is below each of four baselines: the whole mesh, the fixed mask (the strongest baseline), the network on every frame and the live cache; each comparison: median over the tier's meshes < 1 and the CI upper end < 1 (10000 path resamples, seed 20261109). Holes and answer differences reported only.
+> DECLARED 2026-11-18 (owner, standard gate of the brief). For every size tier (T100k, T250k, T500k) of idea 95, on idea 96's 9 merged meshes, on one held-out camera path per mesh (winner 125's recorded path, 0.03 rad per frame, 240 frames), taking each mesh's worst of 3 seeds: the whole frame time of the onion arm (onion_pf0; decision, draw and every other cost inside the timed window) is below EACH of four baselines: the plain whole-mesh draw, the fixed mask (winner 125's constant mask; the strongest baseline, a faster reported arm that hides holes, which the owner does not gate on), the network-every-frame arm and the live-cache arm. Each comparison: the median over the tier's meshes of the per-mesh ratio < 1, and the upper end of its 95 % path-bootstrap CI (10000 resamples, seed 20261109) < 1. The A/A control must hold. Holes and answer differences are reported only. A FAIL against the fixed mask is the expected result unless the served masks shrink.
 
 Decided by `GateSpec`: **every** `size tier`, minimum 3 unit(s).
 
@@ -27,9 +27,9 @@ Decided by `GateSpec`: **every** `size tier`, minimum 3 unit(s).
 | `median_ratio_live` | `< 1` |
 | `ci_upper_live` | `< 1` |
 
-Baseline: the whole mesh, the fixed pooled mask (the strongest baseline: a faster reported arm that hides holes; the owner does not gate on holes), the network on every frame, the live cache.
+Baseline: the whole mesh, the fixed pooled mask (the strongest baseline), the network on every frame, the live cache.
 
-Note: DECLARED 2026-11-18 (owner, standard gate of the build wave). A FAIL against the fixed mask is the expected result unless the served masks shrink.
+Note: Gate PROPOSED (owner confirms): per tier, worst of 3 seeds, the onion's frame time below the whole mesh AND below the fixed mask, CI upper < 1. PARTLY BUILT 2026-11-18 (owner_decisions item 124): the tool has every arm and its self-check passes, 23 tests; a second worker wrote the remaining flow stages and fixed the integrity check (39 tests, integrity OK). NOT RUN, and it cannot be yet: the timing stage stops BLOCKED because the tool needs a triangle-to-group map that no recorded output holds (idea 79's prepare writes the groups only); the stages after timing are unverified. Room from idea 125's record: the fixed mask is at about 25 % / 10 % / 20 % of the whole mesh's time and the live cache at 84 % / 87 % / 75 %: a FAIL against the fixed mask is expected unless the served masks shrink. Winner 125 is read only. COMPLETED 2026-11-18: the flow runs end to end (47 tests, integrity OK); the group map comes from idea 109's recorded files; gate declared under the owner's standard-gate authorisation (the onion must beat the whole mesh, the fixed mask, the network every frame and the live cache); not run.
 
 - **Folder:** [`playground/158_onion_low_latency_gpu/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

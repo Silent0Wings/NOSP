@@ -25,7 +25,7 @@ Decided by `GateSpec`: **every** `mesh x config`, minimum 4 unit(s).
 
 Baseline: none: a measurement check. The A/A copy (the same tree in other memory, timed in the same shuffled rounds) is the noise control.
 
-Note: Gate DECLARED, confirmed by the owner 2026-11-18 (multiple choice); a measurement, not model-scored: every unit has all 7 structures timed with hits equal to the counted walk, and the A/A copy within 1 %. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Self-check ok (331 checks), 26 tests. Its run unblocks 128, 133, 143, the 142 re-run and the 141 / 144 decisions.
+Note: Gate PROPOSED (owner confirms), a measurement, not model-scored: every unit has all 7 structures timed with hits equal to the counted walk, and the A/A copy within 1 %. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Self-check ok (331 checks), 26 tests. Its run unblocks 128, 133, 143, the 142 re-run and the 141 / 144 decisions. 2026-11-18: gate DECLARED (confirmed by the owner, multiple choice); core pinning fixed for the queue's two allowed cores; the A/A copy now alternates with its reference in every round. First quick numbers (3 rounds, before that fix): the structure with the fewest counted operations was the fastest on 25 % to 67 % of views, and choosing by counted operations cost 9 % to 21 % of the time.
 
 - **Folder:** [`playground/156_structure_walk_time_check/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

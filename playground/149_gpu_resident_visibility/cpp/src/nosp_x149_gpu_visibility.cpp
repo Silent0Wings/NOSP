@@ -32,7 +32,12 @@
 //
 // Outputs. labels: PREFIX_parts.bin, PREFIX_counts.bin (uint32 rows x parts, pixels), PREFIX_flags.bin (uint8 rows x
 // parts: 1 frustum pass, 2 back-face pass, 4 pyramid pass). infer: PREFIX_logits.bin (float32 rows x parts).
-// time: PREFIX_time.csv (one row per view and arm, ns per frame) and PREFIX_samples.csv (every timed round).
+// time: PREFIX_time.csv (one row per view and arm: GPU ns per frame, host_submit_ns and host_decide_ns per frame)
+//       and PREFIX_samples.csv (every timed round, the same columns per round).
+//       Host counting: a frame's host work is its decision (zone test, cell lookup, cost choice, program lookup,
+//       host counters: timed apart over kDecideReps repeats from the same saved state) and its submit (the GL calls,
+//       timed inside the GPU query's pass). The frame time the flow gates on is max(GPU, submit) + decide, the rule
+//       of idea 145, the same for every arm. The decisions are made before the query, so the query holds submits only.
 //
 // Exit codes: 0 ok, 1 write failure, 2 usage, input or GL error, 3 not on AC power, 5 BLOCKED (GL below 4.3 or no
 // indirect count draw).
@@ -605,6 +610,18 @@ struct Arm {
     [[nodiscard]] bool Audited() const { return Draws() && kind != Kind::Whole; }
 };
 
+/// One frame's host decisions. They are made before the frame's GL submit, so their time is measured apart.
+/// prog: the cull the frame runs (nullptr: none). cell, cellMiss: V3's miss runs the cull from the cell centre.
+/// slot: V3's list and V4's cache slot. pyramid: V4 builds the depth pyramid before the cull.
+struct Decision {
+    const CullProg* prog = nullptr;
+    bool pyramid = false;
+    bool cellMiss = false;
+    std::uint32_t slot = 0;
+    std::uint32_t keyTag = 0, v4Flags = 0, frameIdx = 0;
+    CamState cell;
+};
+
 struct Runner {
     Scene& sc;
     std::vector<Net>& nets;
@@ -669,27 +686,54 @@ struct Runner {
         a.count = {};
     }
 
-    /// One V4 frame. \p missPath 1 network, 0 pyramid. \p fixedKey: one key whatever the camera (v4_hit, calibration).
-    void FrameV4(Arm& a, const CamState& c, std::uint32_t frame, int missPath, bool fixedKey, bool forceMiss = false) {
+    /// The host state a pass changes. The decisions write it; the timed repeats restore it.
+    struct Saved {
+        std::vector<std::uint8_t> slotFull;
+        std::vector<std::uint64_t> slotKey;
+        bool haveLast = false;
+        V3 lastEye;
+        std::uint32_t curBase = 0, curSlot = 0;
+        PassCount count;
+    };
+
+    [[nodiscard]] Saved Save(const Arm& a) const {
+        Saved s;
+        s.slotFull = a.slotFull;
+        s.slotKey = a.slotKey;
+        s.haveLast = a.haveLast;
+        s.lastEye = a.lastEye;
+        s.curBase = a.curBase;
+        s.curSlot = a.curSlot;
+        s.count = a.count;
+        return s;
+    }
+
+    static void Restore(Arm& a, const Saved& s) {
+        a.slotFull = s.slotFull;
+        a.slotKey = s.slotKey;
+        a.haveLast = s.haveLast;
+        a.lastEye = s.lastEye;
+        a.curBase = s.curBase;
+        a.curSlot = s.curSlot;
+        a.count = s.count;
+    }
+
+    /// The host side of one V4 frame: the zone key and slot, the hit or miss, the verify sample, the pyramid choice,
+    /// the program lookup, the host counters and the cache update. missPath 1 network, 0 pyramid. fixedKey: one key
+    /// whatever the camera (v4_hit, calibration). Writes d for SubmitV4.
+    void DecideV4(Arm& a, const CamState& c, std::uint32_t frame, int missPath, bool fixedKey, bool forceMiss, Decision& d) {
         const std::uint64_t key = fixedKey ? (forceMiss ? 1000 + frame : 7) : ZoneKey(c.cam.eye, sc.s.rig, sc.s.unit, sc.s.zone);
         const std::uint32_t slot = fixedKey ? 0 : ZoneSlot(key, a.slots);
         const bool miss = a.slotFull[slot] == 0 || a.slotKey[slot] != key;
         const bool hitOnly = a.kind == Kind::V4Hit && !miss;
         const bool verify = !hitOnly && !forceMiss && sc.s.verifyEvery > 0 && (frame + 1) % sc.s.verifyEvery == 0;
-        if (verify || (miss && missPath == 0)) {
-            sc.BuildPyramid();
-            ++a.count.pyrBuilds;
-        }
-        const CullProg& p = sc.Cull("#define V4\n" + NetDefines(NetOf(a)));
-        BindNet(a, p);
-        gl.BindBufferBase(kStorageBuffer, 5, a.cacheBuf);
-        gl.BindBufferBase(kStorageBuffer, 6, a.statsBuf);
-        gl.Uniform1ui(p.cacheBase, slot * sc.partCount);
-        gl.Uniform1ui(p.keyTag, ZoneTag(key));
-        gl.Uniform1ui(p.v4Flags, (missPath == 1 ? 1u : 0u) | (verify ? 2u : 0u));
-        gl.Uniform1ui(p.frameIdx, frame);
-        sc.RunCull(p, c, a.cmdBuf, 0, a.counterBuf, 0);
-        sc.DrawList(c, a.cmdBuf, 0, a.counterBuf, 0);
+        d.pyramid = verify || (miss && missPath == 0);
+        if (d.pyramid) ++a.count.pyrBuilds;
+        d.prog = &sc.Cull("#define V4\n" + NetDefines(NetOf(a)));
+        d.slot = slot;
+        d.keyTag = ZoneTag(key);
+        d.v4Flags = (missPath == 1 ? 1u : 0u) | (verify ? 2u : 0u);
+        d.frameIdx = frame;
         if (miss) {
             a.slotFull[slot] = 1;
             a.slotKey[slot] = key;
@@ -697,75 +741,140 @@ struct Runner {
         }
     }
 
-    /// One frame of an arm: the fixed chain the CPU submits. No read-back.
-    void Frame(Arm& a, const CamState& c, std::uint32_t frame) {
+    /// The GL side of one V4 frame: pyramid if chosen, bindings, uniforms, one cull, one indirect draw.
+    void SubmitV4(Arm& a, const CamState& c, const Decision& d) {
+        if (d.pyramid) sc.BuildPyramid();
+        BindNet(a, *d.prog);
+        gl.BindBufferBase(kStorageBuffer, 5, a.cacheBuf);
+        gl.BindBufferBase(kStorageBuffer, 6, a.statsBuf);
+        gl.Uniform1ui(d.prog->cacheBase, d.slot * sc.partCount);
+        gl.Uniform1ui(d.prog->keyTag, d.keyTag);
+        gl.Uniform1ui(d.prog->v4Flags, d.v4Flags);
+        gl.Uniform1ui(d.prog->frameIdx, d.frameIdx);
+        sc.RunCull(*d.prog, c, a.cmdBuf, 0, a.counterBuf, 0);
+        sc.DrawList(c, a.cmdBuf, 0, a.counterBuf, 0);
+    }
+
+    /// One V4 frame, decided and submitted at once (start-up, calibration, the V4-hit pre-check).
+    void FrameV4(Arm& a, const CamState& c, std::uint32_t frame, int missPath, bool fixedKey, bool forceMiss = false) {
+        Decision d;
+        DecideV4(a, c, frame, missPath, fixedKey, forceMiss, d);
+        SubmitV4(a, c, d);
+    }
+
+    /// The host side of one frame of an arm: every zone test, cell lookup, cost choice, program lookup and host
+    /// counter. It sets the arm's host state as the frame would, and writes d for Submit. No GL call.
+    void Decide(Arm& a, const CamState& c, std::uint32_t frame, Decision& d) {
+        d = Decision{};
         switch (a.kind) {
         case Kind::Whole:
-            sc.DrawWhole(c);
             break;
         case Kind::Live:
-            sc.RunCull(sc.Cull(LiveDefines(7)), c, a.cmdBuf, 0, a.counterBuf, 0);
-            sc.DrawList(c, a.cmdBuf, 0, a.counterBuf, 0);
-            sc.BuildPyramid();
-            ++a.count.pyrBuilds;
+            d.prog = &sc.Cull(LiveDefines(7));
+            ++a.count.pyrBuilds;  // the pyramid of this frame, built in Submit
             break;
         case Kind::CullOnly:
-            sc.RunCull(sc.Cull(LiveDefines(a.tests)), c, a.cmdBuf, 0, a.counterBuf, 0);
-            if (a.tests & 4) {
-                sc.BuildPyramid();
-                ++a.count.pyrBuilds;
-            }
+            d.prog = &sc.Cull(LiveDefines(a.tests));
+            if (a.tests & 4) ++a.count.pyrBuilds;
             break;
         case Kind::Pyr:
-            sc.BuildPyramid();
             ++a.count.pyrBuilds;
             break;
         case Kind::DrawListOnly:
-            sc.DrawList(c, a.cmdBuf, 0, a.counterBuf, 0);
             break;
         case Kind::Empty:
-        case Kind::V1: {
-            const CullProg& p = sc.Cull("#define NET_ALL\n" + NetDefines(NetOf(a)));
-            BindNet(a, p);
-            sc.RunCull(p, c, a.cmdBuf, 0, a.counterBuf, 0);
-            sc.DrawList(c, a.cmdBuf, 0, a.counterBuf, 0);
+        case Kind::V1:
+            d.prog = &sc.Cull("#define NET_ALL\n" + NetDefines(NetOf(a)));
             if (a.kind == Kind::V1) ++a.count.netRuns;
             break;
-        }
         case Kind::V2:
+            // The zone test: the network runs only when the camera has left the stored answer's ball.
             if (!a.haveLast || !InsideBall(c.cam.eye, a.lastEye, sc.s.rig, sc.s.zone)) {
-                const CullProg& p = sc.Cull("#define NET_ALL\n" + NetDefines(NetOf(a)));
-                BindNet(a, p);
-                sc.RunCull(p, c, a.cmdBuf, 0, a.counterBuf, 0);
+                d.prog = &sc.Cull("#define NET_ALL\n" + NetDefines(NetOf(a)));
                 a.haveLast = true;
                 a.lastEye = c.cam.eye;
                 ++a.count.netRuns;
             }
-            sc.DrawList(c, a.cmdBuf, 0, a.counterBuf, 0);
             break;
         case Kind::V3: {
+            // The cell lookup; a miss also builds the camera of the cell centre for the network's cull.
             const std::uint64_t key = ZoneKey(c.cam.eye, sc.s.rig, sc.s.unit, sc.s.zone);
             const std::uint32_t slot = ZoneSlot(key, a.slots);
+            d.slot = slot;
             if (a.slotFull[slot] == 0 || a.slotKey[slot] != key) {
-                const CullProg& p = sc.Cull("#define NET_ALL\n" + NetDefines(NetOf(a)));
-                BindNet(a, p);
-                sc.RunCull(p, CellCamera(key, c), a.cmdBuf, slot * sc.partCount, a.counterBuf, slot);
+                d.prog = &sc.Cull("#define NET_ALL\n" + NetDefines(NetOf(a)));
+                d.cell = CellCamera(key, c);
+                d.cellMiss = true;
                 a.slotFull[slot] = 1;
                 a.slotKey[slot] = key;
                 ++a.count.netRuns;
             }
             a.curBase = slot * sc.partCount;
             a.curSlot = slot;
-            sc.DrawList(c, a.cmdBuf, a.curBase, a.counterBuf, slot);
             break;
         }
         case Kind::V4:
-            FrameV4(a, c, frame, a.miss, false);
+            DecideV4(a, c, frame, a.miss, false, false, d);
             break;
         case Kind::V4Hit:
-            FrameV4(a, c, frame, 0, true);
+            DecideV4(a, c, frame, 0, true, false, d);
             break;
         }
+    }
+
+    /// The GL side of one frame of an arm: bindings, uniforms, dispatches and draws. No decision; no read-back.
+    void Submit(Arm& a, const CamState& c, const Decision& d) {
+        switch (a.kind) {
+        case Kind::Whole:
+            sc.DrawWhole(c);
+            break;
+        case Kind::Live:
+            sc.RunCull(*d.prog, c, a.cmdBuf, 0, a.counterBuf, 0);
+            sc.DrawList(c, a.cmdBuf, 0, a.counterBuf, 0);
+            sc.BuildPyramid();
+            break;
+        case Kind::CullOnly:
+            sc.RunCull(*d.prog, c, a.cmdBuf, 0, a.counterBuf, 0);
+            if (a.tests & 4) sc.BuildPyramid();
+            break;
+        case Kind::Pyr:
+            sc.BuildPyramid();
+            break;
+        case Kind::DrawListOnly:
+            sc.DrawList(c, a.cmdBuf, 0, a.counterBuf, 0);
+            break;
+        case Kind::Empty:
+        case Kind::V1:
+            BindNet(a, *d.prog);
+            sc.RunCull(*d.prog, c, a.cmdBuf, 0, a.counterBuf, 0);
+            sc.DrawList(c, a.cmdBuf, 0, a.counterBuf, 0);
+            break;
+        case Kind::V2:
+            if (d.prog != nullptr) {
+                BindNet(a, *d.prog);
+                sc.RunCull(*d.prog, c, a.cmdBuf, 0, a.counterBuf, 0);
+            }
+            sc.DrawList(c, a.cmdBuf, 0, a.counterBuf, 0);
+            break;
+        case Kind::V3:
+            if (d.cellMiss) {
+                BindNet(a, *d.prog);
+                sc.RunCull(*d.prog, d.cell, a.cmdBuf, d.slot * sc.partCount, a.counterBuf, d.slot);
+            }
+            sc.DrawList(c, a.cmdBuf, d.slot * sc.partCount, a.counterBuf, d.slot);
+            break;
+        case Kind::V4:
+        case Kind::V4Hit:
+            SubmitV4(a, c, d);
+            break;
+        }
+    }
+
+    /// One frame of an arm: its host decision, then its GL submit. Used by the audit, the start-up and the self-check.
+    void Frame(Arm& a, const CamState& c, std::uint32_t frame) {
+        Decision d;
+        Decide(a, c, frame, d);
+        Submit(a, c, d);
     }
 
     /// The parts the arm's last frame drew (untimed read-back of its list).
@@ -1011,17 +1120,59 @@ struct Audit {
     std::uint32_t stats[4] = { 0, 0, 0, 0 };
 };
 
-/// Times a pass of \p frames frames of one arm inside one timer query; \p cycles repeats of the path inside that query
-/// (the warm pass uses K, the cold pass 1). Returns the CPU submit time in ns.
-double TimedPass(Runner& run, Arm& arm, const std::vector<CamState>& path, std::uint32_t frameBase, GLuint query,
-                 int cycles) {
+/// Host time of one timed pass, nanoseconds summed over the pass: the decisions (the mean of the repeats) and the submits.
+struct PassHost {
+    double decideNs = 0.0, submitNs = 0.0;
+};
+
+/// Repeats of a pass's decisions that are timed. Each repeat starts from the same saved host state, so the clock's
+/// tick averages out over them.
+constexpr int kDecideReps = 16;
+
+/// The clock's tick (ns): the smallest step between two distinct readings of steady_clock.
+double ClockTickNs() {
+    double tick = 1.0e18;
+    auto prev = std::chrono::steady_clock::now();
+    for (int got = 0; got < 200;) {
+        const auto t = std::chrono::steady_clock::now();
+        if (t == prev) continue;
+        tick = std::min(tick, std::chrono::duration<double, std::nano>(t - prev).count());
+        prev = t;
+        ++got;
+    }
+    return tick;
+}
+
+/// Times one pass of an arm: \p cycles repeats of the path inside one GPU timer query (the cold pass uses 1, the warm
+/// pass K). The host decisions of the pass are made first and timed on their own (kDecideReps repeats, each from the
+/// same saved host state); then the real decisions are made, untimed, and only the GL submits run inside the query.
+/// The GPU time is read by the caller from \p query; the returned host times are summed over the pass.
+PassHost TimedPass(Runner& run, Arm& arm, const std::vector<CamState>& path, std::uint32_t frameBase, GLuint query,
+                   int cycles, std::vector<Decision>& dec) {
+    const std::size_t n = path.size();
+    const std::size_t total = n * static_cast<std::size_t>(cycles);
+    dec.resize(total);
+    const auto decideAll = [&]() {
+        for (std::size_t i = 0; i < total; ++i) run.Decide(arm, path[i % n], frameBase + static_cast<std::uint32_t>(i), dec[i]);
+    };
+    const Runner::Saved saved = run.Save(arm);
+    PassHost host;
+    double decideSum = 0.0;
+    for (int rep = 0; rep < kDecideReps; ++rep) {
+        Runner::Restore(arm, saved);
+        const auto t0 = std::chrono::steady_clock::now();
+        decideAll();
+        decideSum += std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count();
+    }
+    host.decideNs = decideSum / kDecideReps;
+    Runner::Restore(arm, saved);
+    decideAll();  // untimed: the real decisions, which leave the host state the pass ends with
     const auto t0 = std::chrono::steady_clock::now();
     gl.BeginQuery(kTimeElapsed, query);
-    const std::uint32_t n = static_cast<std::uint32_t>(path.size());
-    for (int c = 0; c < cycles; ++c)
-        for (std::uint32_t k = 0; k < n; ++k) run.Frame(arm, path[k], frameBase + static_cast<std::uint32_t>(c) * n + k);
+    for (std::size_t i = 0; i < total; ++i) run.Submit(arm, path[i % n], dec[i]);
     gl.EndQuery(kTimeElapsed);
-    return std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count();
+    host.submitNs = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count();
+    return host;
 }
 
 /// The arm order of one timing round. The control pair ("live" and "live_b", when both run) stays adjacent, its own
@@ -1136,6 +1287,7 @@ int RunTime(const Args& a, Scene& sc, const Window& win, bool precheck) {
          << "\n# shells_per_octave=" << sc.s.zone.shellsPerOctave << "\n# slots=" << sc.s.slots << "\n# verify_every="
          << sc.s.verifyEvery << "\n# verify_mod=" << sc.s.verifyMod << "\n# fallback_limit=" << sc.s.fallbackLimit
          << "\n# hiz_base=" << sc.s.hizBase << "\n# hiz_levels=" << sc.s.hizLevels << "\n# audit_stride=" << stride
+         << "\n# host_decide_reps=" << kDecideReps << "\n# clock_tick_ns=" << ClockTickNs()
          << "\n# views=" << rows.size() << "\n";
     for (const Arm& arm : arms) {
         head << "# arm " << arm.name << " kind=" << arm.kindText;
@@ -1147,32 +1299,33 @@ int RunTime(const Args& a, Scene& sc, const Window& win, bool precheck) {
     }
     std::ostringstream csv, samples;
     csv << head.str()
-        << "view,arm,cold_ns,warm_ns,cold_min_ns,warm_min_ns,cpu_cold_ns,cpu_warm_ns,net_runs_cold,net_runs_warm,"
+        << "view,arm,cold_ns,warm_ns,cold_min_ns,warm_min_ns,host_submit_ns,host_decide_ns,net_runs_cold,net_runs_warm,"
            "pyr_builds_cold,pyr_builds_warm,audited_frames,kept_parts,visible_parts,visible_px,holes_cold,holes_warm,"
            "hole_px_cold,hole_px_warm,false_keeps,verify_model_false_culls,verify_checked,verify_stale_exact\n";
-    samples << "view,arm,round,cold_ns,warm_ns,position\n";
+    samples << "view,arm,round,cold_ns,warm_ns,position,host_decide_ns,host_submit_ns\n";
 
     const std::uint32_t P = sc.partCount;
     std::vector<std::uint8_t> drawn(P);
     std::vector<std::uint32_t> scratch, exact;
+    std::vector<Decision> dec;
     for (std::size_t v = 0; v < rows.size(); ++v) {
         const std::vector<CamState> path = MakePath(sc, poses[rows[v]], frames, amp);
-        std::vector<std::vector<double>> cold(A), warm(A), cpuCold(A), cpuWarm(A);
+        std::vector<std::vector<double>> cold(A), warm(A), hostSubmit(A), hostDecide(A);
         std::vector<PassCount> countCold(A), countWarm(A);
         std::mt19937 rng(orderSeed + 7919u * static_cast<std::uint32_t>(v));
         std::vector<std::size_t> position(A);
         for (int round = 0; round < warmup + repeats; ++round) {
             const std::vector<std::size_t> order = RoundOrder(arms, rng);
             for (std::size_t p = 0; p < A; ++p) position[order[p]] = p;
-            std::vector<double> cpu(2 * A);
+            std::vector<PassHost> hostCold(A), hostWarm(A);
             for (const std::size_t i : order) {
                 Arm& arm = arms[i];
                 run.Init(arm, path[0]);
                 gl.Finish();
-                cpu[2 * i] = TimedPass(run, arm, path, 0, queries[2 * i], 1);
+                hostCold[i] = TimedPass(run, arm, path, 0, queries[2 * i], 1, dec);
                 countCold[i] = arm.count;
                 arm.count = {};
-                cpu[2 * i + 1] = TimedPass(run, arm, path, static_cast<std::uint32_t>(frames), queries[2 * i + 1], warmCycles);
+                hostWarm[i] = TimedPass(run, arm, path, static_cast<std::uint32_t>(frames), queries[2 * i + 1], warmCycles, dec);
                 countWarm[i] = arm.count;
             }
             for (std::size_t i = 0; i < A; ++i) {
@@ -1184,10 +1337,13 @@ int RunTime(const Args& a, Scene& sc, const Window& win, bool precheck) {
                 const double nw = n * static_cast<double>(warmCycles);
                 cold[i].push_back(static_cast<double>(c) / n);
                 warm[i].push_back(static_cast<double>(w) / nw);
-                cpuCold[i].push_back(cpu[2 * i] / n);
-                cpuWarm[i].push_back(cpu[2 * i + 1] / nw);
+                // Host time per frame; a path's host cost is the cold and warm average, as its GPU time is.
+                const double decideFrame = 0.5 * (hostCold[i].decideNs / n + hostWarm[i].decideNs / nw);
+                const double submitFrame = 0.5 * (hostCold[i].submitNs / n + hostWarm[i].submitNs / nw);
+                hostDecide[i].push_back(decideFrame);
+                hostSubmit[i].push_back(submitFrame);
                 samples << rows[v] << ',' << arms[i].name << ',' << (round - warmup) << ',' << cold[i].back() << ','
-                        << warm[i].back() << ',' << position[i] << '\n';
+                        << warm[i].back() << ',' << position[i] << ',' << decideFrame << ',' << submitFrame << '\n';
             }
         }
 
@@ -1233,7 +1389,7 @@ int RunTime(const Args& a, Scene& sc, const Window& win, bool precheck) {
             const Audit& au = audit[i];
             csv << rows[v] << ',' << arms[i].name << ',' << Median(cold[i]) << ',' << Median(warm[i]) << ','
                 << *std::min_element(cold[i].begin(), cold[i].end()) << ',' << *std::min_element(warm[i].begin(), warm[i].end())
-                << ',' << Median(cpuCold[i]) << ',' << Median(cpuWarm[i]) << ',' << countCold[i].netRuns << ','
+                << ',' << Median(hostSubmit[i]) << ',' << Median(hostDecide[i]) << ',' << countCold[i].netRuns << ','
                 << static_cast<double>(countWarm[i].netRuns) / warmCycles << ',' << countCold[i].pyrBuilds << ','
                 << static_cast<double>(countWarm[i].pyrBuilds) / warmCycles << ',' << au.frames
                 << ',' << au.kept << ',' << au.visible << ',' << au.visiblePx << ',' << au.holes[0] << ',' << au.holes[1] << ','
@@ -1485,6 +1641,12 @@ int RunSelfCheck() {
     gl.BindBuffer(kStorageBuffer, v4m.statsBuf);
     gl.GetBufferSubData(kStorageBuffer, 0, 16, stats);
     expect(stats[1] > 0, "V4's verification sample checked some parts");
+    // The host decisions alone (the timed path makes them before the submits) give the same counts as the frames.
+    run.Init(v4m, path[0]);
+    std::vector<Decision> decided(path.size());
+    for (std::size_t k = 0; k < path.size(); ++k) run.Decide(v4m, path[k], static_cast<std::uint32_t>(k), decided[k]);
+    expect(v4m.count.netRuns == v3Cold && v4m.count.pyrBuilds == 8,
+           "V4's decisions alone give the same network runs and pyramids as its frames");
     gl.Finish();
 
     if (failures == 0) std::fprintf(stderr, "%s self-check ok (%s, GL %s)\n", kTag, win.renderer.c_str(), win.version.c_str());
