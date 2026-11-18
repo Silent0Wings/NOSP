@@ -108,7 +108,7 @@
   "src/tools/PowerStatusWin.cpp": "6ec50e738b29056bd9db03f91ffb8c1b9a093ccd3e2cf2b5078eff223736964f"
  },
  "tool": "build-variants/x148/bin/nosp_x148_binned_light_lists.exe",
- "tool_sha256": "f415d437a907c673ba53d6c211ba1ca98db036402c583a3e36aba215a80ea816",
+ "tool_sha256": "5a16e4d023a8dd226ef1281ca1cd50a7de3a2dc7acc88513b0e1a2ca8b5d7c8f",
  "image": {
   "width": 1024,
   "height": 1024,

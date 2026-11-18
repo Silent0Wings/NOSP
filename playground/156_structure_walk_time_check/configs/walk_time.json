@@ -74,6 +74,7 @@
  "repeats": 15,
  "min_sample_ms": 2.0,
  "core": 2,
+ "_core_comment": "The stand-alone default. Under the run queue (tools/bench/run_measured.py --pin-cores 4,5) the process may use only cores 4 and 5; the tool then pins to the lowest allowed core (4) instead, prints that it differs from this value, and the walk_meta.json records core_used and config_core. Nothing else changes.",
  "order_seed": 20261118,
  "resamples": 2000,
  "bootstrap_seed": 156,
@@ -95,5 +96,5 @@
   "playground/46_per_view_selection_regret_loss/scripts/selector_core.py": "bc07c09aa1c724d2f489397cc33a105febe79c06139361b1302cf61ac87bf547"
  },
  "_pins_comment": "The sources this idea copied from or mirrors (the LBVH builder, nosp_structsel's build and ray set-up, the two fold definitions). A changed pin means the copy must be re-checked. Filled with .ignore/context/tools/pin_config.py.",
- "tool_sha256": "b8cc6ebc48ab70e67594b28d9f1425c0fd68f8dc77e0754ecf84066264251735"
+ "tool_sha256": "d7e761895197abbe09c5f9e7c1b1dcb5ecccddad881908d3c9b6334a1e601e6b"
 }

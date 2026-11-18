@@ -58,6 +58,7 @@ extern "C" {
 __declspec(dllimport) void* __stdcall GetCurrentThread(void);
 __declspec(dllimport) void* __stdcall GetCurrentProcess(void);
 __declspec(dllimport) std::uintptr_t __stdcall SetThreadAffinityMask(void*, std::uintptr_t);
+__declspec(dllimport) int __stdcall GetProcessAffinityMask(void*, std::uintptr_t*, std::uintptr_t*);
 __declspec(dllimport) int __stdcall SetPriorityClass(void*, unsigned long);
 __declspec(dllimport) int __stdcall SetThreadPriority(void*, int);
 }
@@ -371,6 +372,22 @@ struct Pinning {
     bool affinity = false, priorityClass = false, threadPriority = false;
 };
 
+// The cores this process may use (its affinity mask; under the run queue, cores 4 and 5 = 0x30). 0 when unknown.
+std::uintptr_t AllowedCores() {
+    std::uintptr_t proc = 0, sys = 0;
+    if (GetProcessAffinityMask(GetCurrentProcess(), &proc, &sys) == 0) return 0;
+    return proc;
+}
+
+// The core to pin to: `wanted` when the process may use it, else the lowest core it may use (the lowest set bit).
+// With no known mask (allowed == 0) it is `wanted`, and the pin itself decides.
+std::uint32_t ChooseCore(std::uintptr_t allowed, std::uint32_t wanted) {
+    if (allowed == 0 || wanted >= 64 || ((allowed >> wanted) & 1u) != 0) return wanted;
+    std::uint32_t c = 0;
+    while (((allowed >> c) & 1u) == 0) ++c;
+    return c;
+}
+
 Pinning PinThread(std::uint32_t core) {
     Pinning p;
     p.affinity = SetThreadAffinityMask(GetCurrentThread(), static_cast<std::uintptr_t>(1) << core) != 0;
@@ -515,7 +532,13 @@ int SelfCheck(const std::string& outDir) {
         }
     }
     check(sawOtherSlot, "the order changes between rounds");
-    check(PinThread(0).affinity, "the thread can be pinned to a core");
+    // The pin must lie inside the process's allowed cores (the run queue restricts them to cores 4 and 5).
+    const std::uintptr_t allowed = AllowedCores();
+    check(allowed != 0, "the process affinity mask can be read");
+    check(ChooseCore(0x30, 2) == 4 && ChooseCore(0x30, 5) == 5 && ChooseCore(0x30, 0) == 4,
+          "a wanted core outside the allowed mask gives the lowest allowed core; an allowed one is kept");
+    check(ChooseCore(0x30, 63) == 4 && ChooseCore(0, 2) == 2, "the core choice holds at the edges and with no mask");
+    check(PinThread(ChooseCore(allowed, 0)).affinity, "the thread can be pinned to a core the process may use");
 
     if (failed != 0) {
         std::fprintf(stderr, "[x156] selfcheck: %d of %d checks FAILED\n", failed, checks);
@@ -549,13 +572,19 @@ int SelfCheck(const std::string& outDir) {
 int WriteMeasurement(std::span<const Triangle> meshTris, const std::string& meshPath,
                      const std::vector<Camera3D>& cameras, const std::vector<std::uint32_t>& views,
                      const Args& args) {
-    const Pinning pin = PinThread(args.core);
+    // The configured core when the process may use it; else the lowest allowed one (reported, never silent).
+    const std::uint32_t core = ChooseCore(AllowedCores(), args.core);
+    const Pinning pin = PinThread(core);
+    if (core != args.core) {
+        std::fprintf(stderr, "[x156] config core %u is not an allowed core of this process; pinned to core %u instead\n",
+                     args.core, core);
+    }
     auto built = std::make_unique<Built>();
     BuildAll(meshTris, args, *built);
     const std::span<const Triangle> tris = built->selector.Triangles();
     std::fprintf(stderr, "[x156] mesh %s: %zu triangles, %zu of %zu views, %ux%u rays, %zu structures timed, core %u\n",
                  meshPath.c_str(), tris.size(), views.size(), cameras.size(), args.rays, args.rays,
-                 built->walkers.size(), args.core);
+                 built->walkers.size(), core);
     for (const NotTimed& nt : built->notTimed) {
         std::fprintf(stderr, "[x156]   not timed: %-14s %s\n", nt.name.c_str(), nt.reason.c_str());
     }
@@ -612,7 +641,8 @@ int WriteMeasurement(std::span<const Triangle> meshTris, const std::string& mesh
          << ",\n \"rays_per_view\": " << args.rays * args.rays << ",\n \"bucket\": " << args.bucket << ",\n \"depth\": "
          << args.depth << ",\n \"bins\": " << args.bins << ",\n \"ct\": " << args.ct << ",\n \"ci\": " << args.ci
          << ",\n \"warmup\": " << args.warmup << ",\n \"repeats\": " << args.repeats << ",\n \"min_sample_ms\": "
-         << args.minSampleMs << ",\n \"order_seed\": " << args.orderSeed << ",\n \"core\": " << args.core
+         << args.minSampleMs << ",\n \"order_seed\": " << args.orderSeed << ",\n \"core\": " << core
+         << ",\n \"config_core\": " << args.core << ",\n \"core_differs\": " << (core != args.core ? "true" : "false")
          << ",\n \"pinned\": " << (pin.affinity ? "true" : "false") << ",\n \"high_priority\": "
          << ((pin.priorityClass && pin.threadPriority) ? "true" : "false")
          << ",\n \"device\": \"CPU, one thread; no GPU and no network\",\n \"timed_walk\": \"TraverseCountedTree<false> "

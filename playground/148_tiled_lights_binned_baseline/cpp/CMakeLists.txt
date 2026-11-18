@@ -25,6 +25,14 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
 
+# Hybrid-graphics hints (idea 146's pattern): the exe exports them so Windows gives it the discrete GPU.
+option(NOSP_X148_DISCRETE_EXPORTS "Export the hybrid-graphics hints that ask the driver for the discrete GPU" ON)
+if(NOSP_X148_DISCRETE_EXPORTS)
+    set(NOSP_X148_DISCRETE_EXPORTS_VALUE 1)
+else()
+    set(NOSP_X148_DISCRETE_EXPORTS_VALUE 0)
+endif()
+
 get_filename_component(NOSP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
 set(NOSP_BUILD "${NOSP_ROOT}/build")
 set(X97_SRC "${NOSP_ROOT}/playground/97_occlusion_pick_cost/cpp/src")
@@ -55,6 +63,7 @@ add_executable(nosp_x148_binned_light_lists
 target_compile_definitions(nosp_x148_binned_light_lists PRIVATE
     GRAPHICS_API_OPENGL_33
     PLATFORM_DESKTOP
+    NOSP_X148_DISCRETE_EXPORTS=${NOSP_X148_DISCRETE_EXPORTS_VALUE}
     _CRT_SECURE_NO_WARNINGS)
 
 target_compile_options(nosp_x148_binned_light_lists PRIVATE /EHsc /O2 /Ob2 /DNDEBUG /W4 /permissive- /external:W0 /fp:precise)

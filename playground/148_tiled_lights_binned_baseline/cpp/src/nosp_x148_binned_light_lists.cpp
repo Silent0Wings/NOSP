@@ -55,6 +55,15 @@
 #include <utility>
 #include <vector>
 
+// Hybrid-graphics hints, as idea 146's tool: the NVIDIA and AMD drivers read these when the exe starts, so the
+// OpenGL context is the discrete GPU (the RTX 3080) and not the integrated one.
+#if defined(NOSP_X148_DISCRETE_EXPORTS) && NOSP_X148_DISCRETE_EXPORTS && defined(_WIN32)
+extern "C" {
+__declspec(dllexport) unsigned long NvOptimusEnablement = 1;
+__declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
+}
+#endif
+
 namespace {
 
 constexpr const char* kTag = "[nosp_x148_binned_light_lists]";

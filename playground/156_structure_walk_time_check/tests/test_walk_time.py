@@ -283,6 +283,9 @@ class ToolTests(unittest.TestCase):
             table = W.read_walk(Path(tmp))
         self.assertEqual(table.meta["device"], "CPU, one thread; no GPU and no network")
         self.assertTrue(table.meta["pinned"])
+        # The core used is recorded beside the configured one; they differ only when the process may not use it.
+        self.assertEqual(int(table.meta["config_core"]), int(CFG["core"]))
+        self.assertEqual(bool(table.meta["core_differs"]), int(table.meta["core"]) != int(CFG["core"]))
         self.assertEqual(sorted(table.members()), sorted(CFG["members"]))
         self.assertEqual(table.meta["aa_reference"], CFG["aa_of"])
         self.assertEqual(table.samples.shape, (6, 8, int(table.meta["repeats"])))

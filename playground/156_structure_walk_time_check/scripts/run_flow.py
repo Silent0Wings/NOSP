@@ -339,8 +339,11 @@ def measure_stage() -> Stage:
                 raise fc.StepFailed(f"{unit}: the tool wrote no walk_meta.json")
             meta = json.loads(meta_path.read_text(encoding="utf-8"))
             if not meta.get("pinned"):
-                raise Incomplete(f"{unit}: the tool could not pin its thread to core {CFG['core']}; the timing is not kept")
+                raise Incomplete(f"{unit}: the tool could not pin its thread to any core it may use; the timing is not kept")
+            # The core actually used: the tool moves to the lowest allowed core when the configured one is outside
+            # the process's allowed cores (under the run queue: 4 and 5).
             measured[unit] = {"dir": folder.relative_to(ctx.root).as_posix(), "mesh": mesh, "config": u["config"],
+                              "core_used": int(meta["core"]), "config_core": int(meta.get("config_core", meta["core"])),
                               "views": int(meta["views"]), "structures": len(meta["timed"]),
                               "warmup": int(meta["warmup"]), "repeats": int(meta["repeats"]),
                               "measure_seconds": float(meta["measure_seconds"]),
