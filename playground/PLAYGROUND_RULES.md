@@ -184,10 +184,13 @@ reports per idea, each check OK / BROKEN / REVIEW / N/A with file:line evidence:
 
 ## 11. Winners graduate to `winning_ideas/`
 
-An idea graduates when its full run is a PASS with integrity not BROKEN, and
-that win held under a harder test: a confirmation idea with more views, fresh
-seeds or a baseline outside the model's choices (owner round 7). A confirmation
-idea that passes graduates with it.
+An idea graduates when its full run is a clean PASS: every cost counted, a
+VALID hardware record, integrity not BROKEN, and no reported arm faster than
+the gated one. A clean PASS is graduated at once, as it is, and the owner is
+told afterwards (owner, 2026-11-18, owner_decisions item 122; this replaces
+the wait for a confirmation idea of round 7). A PASS that is not clean is
+reported to the owner first. A graduated idea is frozen: anything further is
+a new variant in its own folder (section 13).
 
 - Graduate with `tools/docs/graduate_idea.py <idea> --evidence "..."`. It
   copies `playground/<idea>/` to `winning_ideas/<idea>/` and the full run to
