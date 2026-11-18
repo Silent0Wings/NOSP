@@ -17,6 +17,16 @@
   9001,
   31337
  ],
+ "quick_mesh": "T100k_1",
+ "_quick_comment": "Quick mode times ONE real tier mesh (quick_mesh, 92,507 triangles, 1464 groups; the same idea 109 files as the full run). quick_planning: the seconds per work unit the quick run PRINTS before it starts (planned, not measured): frame_triangle_s = 13 us per frame at 92,507 triangles (idea 145's recorded view cost); query_s = one occlusion query of the labels stage; model_step_s = 7.6 ms per model step (idea 150's old quick run: 6.1 s for 400 steps of two models); row_s = one network row of the masks stage. The quick run's recorded stage seconds replace them in a full run's estimate. min_steps: a trained network needs at least this many optimiser steps and an improving step (else it is still at its initial weights and the run stops).",
+ "quick_minutes_max": 5,
+ "quick_planning": {
+  "frame_triangle_s": 1.4e-10,
+  "query_s": 2e-5,
+  "model_step_s": 0.0076,
+  "row_s": 1e-7
+ },
+ "min_steps": 300,
  "quick_seeds": [
   1337
  ],
@@ -73,16 +83,6 @@
     "playground/_output/109_shadow_caster_culling/full/04_poses/T500k_2/heldout_lights.csv": "6aa6faa31b22ddb6bd74f9d8fa0504cfe12f5b46ab98a316a4e398cf71cc3401",
     "playground/_output/109_shadow_caster_culling/full/05_labels/T500k_2/labels_heldout_visible.bin": "afb3fbef599dfc7fad0d492ef15e6fe71da53fcbf7466d18e448d24d8a4907c7"
    }
-  },
-  "quick": {
-   "root": "playground/_output/109_shadow_caster_culling/quick",
-   "state_sha256": "9e3dfaffd83ca635f03bf1c0b0387ef7f27deeef8d3013dbb526a403d33e8220",
-   "file_pins": {
-    "playground/_output/109_shadow_caster_culling/quick/03_tree/quick_pair/groups_group_of.bin": "cae4f74035b0f9f2efa7bc73e5bb158fe66747957541f97aa50c2341b3e49e61",
-    "playground/_output/109_shadow_caster_culling/quick/03_tree/quick_pair/groups_boxes.bin": "7de603e5822d26164629ffb2a90b5095ac299561bbda6f7b18e99fa29480ca17",
-    "playground/_output/109_shadow_caster_culling/quick/04_poses/quick_pair/heldout_lights.csv": "78b8e4c39307c0a7feb75659b74b92f35437ee9e7b5fdaf4c265f7ccf17afa3b",
-    "playground/_output/109_shadow_caster_culling/quick/05_labels/quick_pair/labels_heldout_visible.bin": "895d12328a01fc6dfdca51f3e9e2d74b2a2f3aba3286ecb26ca3297778a602eb"
-   }
   }
  },
  "pins": {
@@ -136,7 +136,7 @@
   "held_fraction": 0.1,
   "learning_rate": 0.001,
   "max_steps": 4000,
-  "quick_max_steps": 400,
+  "quick_max_steps": 1000,
   "patience": 300,
   "infer_batch": 65536
  },

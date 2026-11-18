@@ -1,5 +1,5 @@
 {
- "_comment": "Idea 154, the fix-and-re-run variant of idea 124. Plan: .ignore/implementation/plan_part_lod_margin_gpu.md. The gate is PROPOSED, not declared: the owner confirms it before a full run. Idea 96's and idea 95's finished runs are read, never re-run (the same pins as idea 124's config). Fix 1 (image quality): labels fitted at label_psnr_db and thresholds calibrated at calib_psnr_db, both inside the 43-46 dB margin above the 40 dB floor; a group visible from the pose is never dropped by a label; tau / tau_drop grids for 'the finer level when unsure'; extra_per_shell more training directions per shell, cap_guard_deg away from every held-out direction. Fix 2 (inference): the tool evaluates the network and the distance rule on the GPU (compute shaders) inside the timed frame. hidden is two layers of 256 (idea 124 had three): one compute dispatch per hidden layer is paid every frame. reference_124 is idea 124's recorded full run (labels 246.6 s for 9 x 1440 views; draw 5681.7 s for 1944 views x 7 units x 25 rounds), used by the estimate stage until this idea's quick run exists. The pins are filled with .ignore/context/tools/pin_config.py after the files are final.",
+ "_comment": "Idea 154, the fix-and-re-run variant of idea 124. Plan: .ignore/implementation/plan_part_lod_margin_gpu.md. The gate is PROPOSED, not declared: the owner confirms it before a full run. Idea 96's and idea 95's finished runs are read, never re-run (the same pins as idea 124's config). Fix 1 (image quality): labels fitted at label_psnr_db and thresholds calibrated at calib_psnr_db, both inside the 43-46 dB margin above the 40 dB floor; a group visible from the pose is never dropped by a label; tau / tau_drop grids for 'the finer level when unsure'; extra_per_shell more training directions per shell, cap_guard_deg away from every held-out direction. Fix 2 (inference): the tool evaluates the network and the distance rule on the GPU (compute shaders) inside the timed frame. hidden is two layers of 256 (idea 124 had three): one compute dispatch per hidden layer is paid every frame. The estimate of a full run comes from this idea's own quick run only (no other idea's timing is used). The pins are filled with .ignore/context/tools/pin_config.py after the files are final.",
  "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
  "tool": "build-variants/x154/bin/nosp_x154_part_lod_gpu.exe",
  "tool_sha256": "c803eca7f16d792b727cb839120bddcd5c447d957a7e5c3570177847f9ef17ec",
@@ -15,6 +15,16 @@
  "distance_grid": 64,
  "extra_per_shell": 640,
  "quick_extra_per_shell": 48,
+ "quick_mesh": "T100k_1",
+ "_quick_comment": "Quick mode times ONE real tier mesh (quick_mesh, idea 96's and idea 95's T100k_1 from the full run, the same files as the full mode). quick_planning: seconds per work unit that the quick run PRINTS before it starts (planned, not measured): frame_triangle_s = 13 us per frame at 92,507 triangles (idea 145's recorded view cost), per timed draw; query_s = one occlusion query of the labels stage; model_step_s = a guess for the 256 x 256 level network (replaced by the first quick run's recorded seconds); row_s = one network row of the calibrate stage. min_steps: a trained network needs that many optimiser steps and an improving step, else it is still at its initial weights and the run stops.",
+ "quick_minutes_max": 5,
+ "quick_planning": {
+  "frame_triangle_s": 1.4e-10,
+  "query_s": 2e-05,
+  "model_step_s": 0.02,
+  "row_s": 1e-07
+ },
+ "min_steps": 300,
  "cap_guard_deg": 6.0,
  "hidden": [
   256,
@@ -22,7 +32,7 @@
  ],
  "learning_rate": 0.001,
  "max_steps": 4000,
- "quick_max_steps": 300,
+ "quick_max_steps": 1000,
  "patience": 400,
  "eval_every": 10,
  "val_fraction": 0.1,
@@ -73,12 +83,6 @@
  "min_free_gb": 8,
  "hours_limit": 6.0,
  "stage_minutes_limit": 30.0,
- "reference_124": {
-  "labels_seconds": 246.6,
-  "label_views": 12960,
-  "draw_seconds": 5681.7,
-  "draw_view_units_rounds": 340200
- },
  "source_runs": {
   "full": {
    "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
@@ -96,20 +100,11 @@
     "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_2/groups.csv": "8a8655af3e54d422220736ddbb484c898957f28107429f31df29fddbaeef34ae",
     "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_3/groups.csv": "6bbfa2b981d1764f3689653cb8a84e1a5f17706d0085e7103ac97540010a370c"
    }
-  },
-  "quick": {
-   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
-   "state_sha256": "600e3c1d470dd521273cfcc97a5641eacea729a02d8e172c07cd9763756df1c1",
-   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/quick",
-   "idea95_state_sha256": "bdfe4c78e7baa62c43aa3917b3d7fb5456f80aa7c5009d05b98a4c9e9c34711d",
-   "group_pins": {
-    "playground/_output/95_occlusion_mesh_size_tiers/quick/07_prepare/quick_pair/groups.csv": "be0097399eeb5cbab4aae071fb0dba298f2dc958ccb95ece01a850b37486b161"
-   }
   }
  },
  "pins": {
-  "playground/154_part_lod_margin_gpu/scripts/margin_core.py": "559422c7675484e95d6f0a587bb8588f86148e161eaa96fa9d9e0aaa702859cd",
-  "playground/154_part_lod_margin_gpu/scripts/run_flow.py": "47e06393904ec3ff2b4bd9baf6c114189f6a1e2cbfc991f2a79911ccc9ec6d16",
+  "playground/154_part_lod_margin_gpu/scripts/margin_core.py": "da44bf503c868cfc9962ce8f4b8d4a0403aabeba2efe59c8ae2d6d20d8204395",
+  "playground/154_part_lod_margin_gpu/scripts/run_flow.py": "f52242108d26b874736ddea063ba99b13776f23fdb4404000fc49957bb9bb7b5",
   "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "6eee140e151f7d07b474452150593123df0e4101c31434c8c004dab0842ff96b",
   "playground/96_occlusion_size_tiers_all_meshes/scripts/tiers_core.py": "21180bda9b682a402bb5ef7f65379d434ba65006de42154537005c61695e614d",
   "playground/96_occlusion_size_tiers_all_meshes/configs/all_meshes.json": "370bb07cdfe6ef6314439a52968b6031cf4b989d5a56e9a07f56977bc8e0da12",

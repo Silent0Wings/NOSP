@@ -755,5 +755,46 @@ def scale_seconds(seconds_ref: float, work_ref: float, work: float) -> float:
     return float(seconds_ref) * float(work) / float(work_ref)
 
 
+NO_QUICK_RUN = ("NO COMPLETED QUICK RUN to scale the full estimate from: no full-run seconds are printed. "
+                "Run run_all.bat --quick first (it times one real tier mesh and records its stage seconds).")
+
+
+def quick_basis(stages: Mapping[str, Any], names: Sequence[str]) -> Tuple[Dict[str, Dict[str, float]], Dict[str, float]]:
+    """(work, seconds) of a finished quick run for the named estimated stages, from its state.json stages. Each stage must
+    have recorded its seconds (finite, not negative) and the estimate stage its work. The train work is the rows its
+    training really ran when it recorded them. ValueError when the quick run has not got them: no full-run estimate."""
+    missing = [n for n in names if "seconds" not in stages.get(n, {})]
+    recorded = stages.get("estimate", {}).get("outputs", {}).get("estimate_work")
+    if missing or not recorded or any(n not in recorded for n in names):
+        raise ValueError(f"the quick run lacks the stages {missing or ['estimate (work)']}")
+    work = {n: dict(recorded[n]) for n in names}
+    rows = stages.get("train", {}).get("outputs", {}).get("train_network_rows")
+    if rows:
+        work["train"]["work"] = float(rows)
+    seconds = {n: float(stages[n]["seconds"]) for n in names}
+    if any((not np.isfinite(v)) or v < 0 for v in seconds.values()):
+        raise ValueError("the quick run recorded a stage with no valid seconds")
+    return work, seconds
+
+
+def planning_rows(work: Mapping[str, Mapping[str, float]], seconds: Mapping[str, float],
+                  devices: Mapping[str, str]) -> List[Dict[str, Any]]:
+    """Rows for the printed plan of a quick run: planned seconds (the quick sizes x the config's planning rates)."""
+    return [{"stage": n, "network_rows": float(work[n]["network_rows"]), "device": devices.get(n, "n/a"),
+             "seconds": float(seconds[n]), "basis": "planned from the quick sizes (planning rates; not measured yet)"}
+            for n in seconds]
+
+
+def training_problems(models: Sequence[Mapping[str, Any]], min_steps: int) -> List[str]:
+    """Why a trained network is not trained: still at its initial weights (no improving step) or stopped too early."""
+    out: List[str] = []
+    for m in models:
+        if int(m["best_step"]) <= 0:
+            out.append(f"seed {m['seed']}: the network is still at its initial weights (no improving step)")
+        if int(m["steps_run"]) < min_steps:
+            out.append(f"seed {m['seed']}: {m['steps_run']} optimiser steps, fewer than {min_steps}")
+    return out
+
+
 def clock() -> float:
     return time.perf_counter()

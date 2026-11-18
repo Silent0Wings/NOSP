@@ -20,8 +20,10 @@ gpu_core G). Nothing of theirs is rebound or edited.
     source      the pins, then idea 109's recorded meshes, groups, held-out light poses and held-out labels, read
     tool        idea 150's tool at its pin, then --self-check (CPU reference) and --gpu-self-check (compute passes and the
                 indirect draw against the reference, on a hidden GL 4.3 window)
-    estimate    network rows and seconds per stage, scaled from the quick run; a full run with a network stage estimated
-                over 30 min, or with no quick run to scale from, ends INCOMPLETE here
+    estimate    quick: the planned seconds of this quick run, printed before anything runs (planning rates in the config).
+                full: the seconds of a completed quick run scaled to the full sizes (meshes x seeds x arms x views x
+                rounds x draws, and the training steps). No completed quick run: no number is printed and the full run
+                stops here. A network stage estimated over 30 min ends it too
     room        PRE-CHECK, before the long stages: the frame cost of the exact visible groups (the oracle) against the
                 CPU light frustum's, timed with few rounds; under 2 % of room in a tier ends the run INCOMPLETE; the
                 GPU frustum arm must keep the CPU frustum's groups; idea 109's baseline guard is read here too
@@ -294,7 +296,7 @@ def source_stage() -> Stage:
     """Idea 109's finished run of the same mode, read: every pinned file checked, then its recorded meshes, groups,
     held-out light poses and held-out labels taken as they are. Nothing of idea 109 is run."""
     def fn(ctx: Context):
-        run = CFG["source_runs"][ctx.mode]
+        run = CFG["source_runs"]["full"]  # both modes read idea 109's full run; quick uses only quick_mesh of it
         state_rel = f"{run['root']}/state.json"
         _pin_check({**CFG["pins"], **F96.CFG["pins"], **F95.CFG["pins"], state_rel: run["state_sha256"], **run["file_pins"]})
         lp109 = json.loads((fc.REPO / CFG["idea109_config"]).read_text(encoding="utf-8"))["light_poses"]
@@ -330,7 +332,7 @@ def source_stage() -> Stage:
             meshes[m] = {"triangles": int(e["triangles"]), "tier": e["tier"],
                          "rig_centre": [float(v) for v in e["rig_centre"]], "mesh_args": [str(a) for a in e["mesh_args"]],
                          "groups": int(g["groups"]), "radius": float(g["radius"]), "heldout_poses": held, **files}
-        if set(run["file_pins"]) != expected_pins:
+        if not expected_pins <= set(run["file_pins"]) or (ctx.mode == "full" and set(run["file_pins"]) != expected_pins):
             raise fc.StepFailed("configs/shadow_gpu_net.json file_pins do not name the files idea 109's state records: "
                                 f"{sorted(expected_pins ^ set(run['file_pins']))[:4]}")
         print(f"  idea 109's {ctx.mode} run read: {len(order)} mesh(es), {sum(v['groups'] for v in meshes.values())} groups, "
@@ -359,37 +361,60 @@ def tool_stage() -> Stage:
                                       "and the indirect draw against the CPU reference)")
 
 
+def _planned_seconds(ctx: Context, work: Dict[str, Dict[str, float]]) -> Dict[str, float]:
+    """The quick run's planned seconds per estimated stage: its sizes x the config's quick_planning rates (no measurement)."""
+    rates = CFG["quick_planning"]
+    models = len(_seeds(ctx)) + len(_ladder(ctx))
+    return {"room": work["room"]["work"] * float(rates["frame_triangle_s"]),
+            "labels": work["labels"]["work"] * float(rates["query_s"]),
+            "train": float(models * int(ctx.p["max_steps"]) * float(rates["model_step_s"])),
+            "masks": work["masks"]["network_rows"] * float(rates["row_s"]),
+            "draw": work["draw"]["work"] * float(rates["frame_triangle_s"])}
+
+
+def _print_rows(rows: Sequence[Dict[str, Any]]) -> None:
+    for r in rows:
+        seconds = "n/a" if r["seconds"] is None else f"{r['seconds']:.0f} s ({r['seconds'] / 60.0:.1f} min)"
+        print(f"  {r['stage']:<7} network rows {r['network_rows']:.3g}, {r['device']}; {seconds} [{r['basis']}]")
+
+
 def estimate_stage() -> Stage:
-    """Rule 14: before anything long, the network rows and the seconds of every stage, scaled from the quick run (its
-    recorded stage seconds and its own sizes). A full run with a network stage estimated over stage_seconds_max, or with
-    no finished quick run to scale from, ends INCOMPLETE here. The quick run itself only records its sizes."""
+    """Rule 14. Quick run: the planned seconds of every stage, printed BEFORE anything runs (quick sizes x the config's
+    planning rates). Full run: the seconds of a completed quick run's stages, scaled by the work of the full run. No
+    completed quick run: the full run stops here with a message and prints no number. A network stage estimated over
+    stage_seconds_max also ends a full run."""
     def fn(ctx: Context):
         work = _work(ctx)
-        quick_work: Optional[Dict[str, Dict[str, float]]] = None
-        quick_seconds: Optional[Dict[str, float]] = None
-        quick_state = ctx.root.parent / "quick" / "state.json"
-        if ctx.mode == "full" and quick_state.is_file():
-            qs = json.loads(quick_state.read_text(encoding="utf-8")).get("stages", {})
-            recorded = qs.get("estimate", {}).get("outputs", {}).get("estimate_work")
-            if recorded and all(s in qs for s in N.ESTIMATED_STAGES):
-                quick_work = {k: dict(v) for k, v in recorded.items()}
-                quick_seconds = {s: float(qs[s]["seconds"]) for s in N.ESTIMATED_STAGES}
-                steps = qs["train"].get("outputs", {}).get("train_network_rows")
-                if steps:   # the rows the quick training really ran (it may stop early), not its upper bound
-                    quick_work["train"]["work"] = float(steps)
-        rows = N.estimate_rows(work, quick_work, quick_seconds, STAGE_DEVICES)
-        for r in rows:
-            seconds = "n/a" if r["seconds"] is None else f"{r['seconds']:.0f} s ({r['seconds'] / 60.0:.1f} min)"
-            print(f"  {r['stage']:<7} network rows {r['network_rows']:.3g}, {r['device']}; estimate {seconds} [{r['basis']}]")
         path = ctx.stage_dir / "estimate.json"
-        path.write_text(json.dumps({"rows": rows, "work": work, "stage_seconds_max": float(CFG["stage_seconds_max"])},
-                                   indent=1, default=float), encoding="utf-8")
-        problems = N.estimate_problems(rows, float(CFG["stage_seconds_max"])) if ctx.mode == "full" else []
+        if ctx.mode == "quick":
+            planned = _planned_seconds(ctx, work)
+            rows = N.planning_rows(work, planned, STAGE_DEVICES)
+            print("  quick run, planned before it starts (planning rates; the quick run's recorded seconds replace them):")
+            _print_rows(rows)
+            total = sum(planned.values())
+            print(f"  planned total {total:.0f} s ({total / 60.0:.1f} min); the quick run should stay under "
+                  f"{CFG['quick_minutes_max']} min")
+            path.write_text(json.dumps({"mode": "quick", "rows": rows, "work": work, "planned_total_s": total},
+                                       indent=1, default=float), encoding="utf-8")
+            return {"estimate": _rel(ctx, path), "estimate_work": work}
+        quick_state = ctx.root.parent / "quick" / "state.json"
+        if not quick_state.is_file():
+            raise Incomplete(N.NO_QUICK_RUN)
+        try:
+            quick_work, quick_seconds = N.quick_basis(json.loads(quick_state.read_text(encoding="utf-8")).get("stages", {}))
+        except ValueError as exc:
+            raise Incomplete(f"{N.NO_QUICK_RUN} ({exc})")
+        rows = N.estimate_rows(work, quick_work, quick_seconds, STAGE_DEVICES)
+        _print_rows(rows)
+        path.write_text(json.dumps({"mode": "full", "rows": rows, "work": work, "quick_seconds": quick_seconds,
+                                    "stage_seconds_max": float(CFG["stage_seconds_max"])}, indent=1, default=float),
+                        encoding="utf-8")
+        problems = N.estimate_problems(rows, float(CFG["stage_seconds_max"]))
         if problems:
             raise Incomplete("BLOCKED at the estimate (rule 14): " + "; ".join(problems))
         return {"estimate": _rel(ctx, path), "estimate_work": work}
-    return Stage("estimate", guarded(fn), "network rows, device and seconds per stage, scaled from the quick run; a network "
-                                          "stage over 30 min, or no quick run, ends a full run INCOMPLETE")
+    return Stage("estimate", guarded(fn), "quick: the planned seconds before the run; full: the quick run's stage seconds "
+                                          "scaled to the full sizes; no completed quick run stops a full run")
 
 
 def room_stage() -> Stage:
@@ -564,6 +589,9 @@ def train_stage() -> Stage:
                         "fit_rows": int(len(model["fit_rows"])), "held_count": int(len(model["held_rows"]))}
 
             result = TR.train_keep_nets(feats, visible, seeds, hidden, **common)
+            problems = N.training_problems(result["models"], int(CFG["min_steps"]))
+            if problems:
+                raise fc.StepFailed(f"{mesh}: " + "; ".join(problems))
             entry: Dict[str, Any] = {"hidden": hidden, "device": result["device"], "device_name": result["device_name"],
                                      "cpu_fallback": result["cpu_fallback"], "seconds": result["seconds"],
                                      "network_rows": result["network_rows"],
@@ -572,6 +600,9 @@ def train_stage() -> Stage:
             rows_total += int(result["network_rows"])
             for size in _ladder(ctx):
                 extra = TR.train_keep_nets(feats, visible, seeds[:1], size, **common)
+                problems = N.training_problems(extra["models"], int(CFG["min_steps"]))
+                if problems:
+                    raise fc.StepFailed(f"{mesh} ladder {_size_name(size)}: " + "; ".join(problems))
                 entry["ladder"][_size_name(size)] = {**save(extra["models"][0], f"ladder_{_size_name(size)}"), "hidden": size,
                                                      "seconds": extra["seconds"], "network_rows": extra["network_rows"]}
                 rows_total += int(extra["network_rows"])
@@ -930,8 +961,8 @@ def summary_stage() -> Stage:
                   "- The pass is timed alone: one light, the same buffers bound, no other GL state between passes. The "
                   "network's buffers are bound before the slot, as an engine with one network would keep them bound.",
                   "- GPU time and CPU hand-off time overlap in wall time; their sum is the same formula for every arm.",
-                  f"- Quick runs use idea 109's quick pair, one seed and {DRAW['quick_repeats']} timed rounds, and are never "
-                  "a verdict.", ""]
+                  f"- Quick runs time one real tier mesh ({CFG['quick_mesh']}), one seed, {DRAW['quick_repeats']} timed "
+                  "rounds, and are never a verdict.", ""]
         unearned: List[str] = []
         for unit, u in units.items():
             const = u["reported"]["const_vs_frustum"]["median"]
@@ -965,9 +996,9 @@ PARAMS = Params(
     full=dict(mesh_names=Z.group_names(), expected_units=N.UNITS_EXPECTED, seeds=list(CFG["seeds"]),
               repeats=int(DRAW["repeats"]), room_repeats=int(DRAW["room_repeats"]),
               directions_train=int(LP["directions_train"]), max_steps=int(NET["max_steps"]), ladder=list(NET["ladder"])),
-    # Quick: idea 109's quick pair, one seed, few poses and steps, 3 timed rounds. It proves the wiring, gives the
-    # estimate its rates, and is never a verdict.
-    quick=dict(mesh_names=Z.group_names(quick=True), expected_units=1, seeds=list(CFG["quick_seeds"]),
+    # Quick: ONE real tier mesh (quick_mesh, idea 109's T100k_1, about 92,000 triangles), one seed, fewer poses, rounds
+    # and steps, the same draws per timed query. It proves the wiring and is never a verdict.
+    quick=dict(mesh_names=[CFG["quick_mesh"]], expected_units=1, seeds=list(CFG["quick_seeds"]),
                repeats=int(DRAW["quick_repeats"]), room_repeats=int(DRAW["quick_room_repeats"]),
                directions_train=int(LP["quick_directions_train"]), max_steps=int(NET["quick_max_steps"]),
                ladder=list(NET["quick_ladder"])),

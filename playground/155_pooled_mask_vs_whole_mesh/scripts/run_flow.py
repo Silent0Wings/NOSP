@@ -22,8 +22,10 @@ read only to check that the mask rebuilt here is byte-equal to the one that winn
 
     source     the pins and the recorded outputs of ideas 96 (inputs), 95 (prepare) and 136 (labels, train)
     tool       idea 155's tool at its pin, then --self-check and --gl-check
-    estimate   network rows of the pool stage and the seconds of the pool and timing stages, scaled from the quick run
-               (timing: the quick seconds by the iteration count, plus a recorded draw cost per extra triangle)
+    estimate   quick: the planned seconds of the pool and timing stages, printed before anything runs. Full: the seconds
+               of a completed quick run's pool and timing stages, scaled to the full sizes (meshes x seeds x arms x
+               frames x rounds x draws; timing also by the triangles drawn). No completed quick run: no number is printed
+               and the full run stops here with a message
     tree       per mesh: idea 100's tree over idea 79's group centroids, the removable flags, the group sizes
     pool       per mesh: the region centres (idea 122's seed); per seed the 100 region masks, the network ON THE GPU,
                risky rows redone on the CPU, a sample checked equal to the CPU session
@@ -117,7 +119,7 @@ def _repo_rel(path: Any) -> str:
 
 
 def _run(ctx: Context) -> Dict[str, Any]:
-    return CFG["source_runs"][ctx.mode]
+    return CFG["source_runs"]["full"]  # both modes read the full run; quick uses only quick_mesh of it
 
 
 def _flag(v: str) -> bool:
@@ -296,7 +298,7 @@ def source_stage() -> Stage:
                   [f"136:{s}" for s in ("labels", "train") if s not in st100]
         if missing:
             raise Incomplete(f"idea 96's, 95's or 136's {ctx.mode} run lacks the stages {missing}")
-        order = list(st96["inputs"]["outputs"]["order"])
+        order = [m for m in st96["inputs"]["outputs"]["order"] if m in ctx.p["mesh_names"]]
         if sorted(order) != sorted(ctx.p["mesh_names"]):
             raise fc.StepFailed(f"idea 96 drew {sorted(order)}, expected {sorted(ctx.p['mesh_names'])}")
         inputs96 = st96["inputs"]["outputs"]["meshes"]
@@ -305,7 +307,8 @@ def source_stage() -> Stage:
         train100 = st100["train"]["outputs"]["trained"]
         root95, root100 = fc.REPO / run["idea95_root"], fc.REPO / run["idea100_root"]
         groups = {m: _repo_rel(root95 / prep95[m]["dir"] / "groups.csv") for m in order}
-        if set(run["group_pins"]) != set(groups.values()):
+        if not set(groups.values()) <= set(run["group_pins"]) or (
+                ctx.mode == "full" and set(run["group_pins"]) != set(groups.values())):
             raise fc.StepFailed("configs/pooled_whole.json group_pins do not name the groups.csv files of idea 95's prepare "
                                 f"stage: expected {sorted(groups.values())}")
         meshes: Dict[str, Any] = {}
@@ -378,8 +381,10 @@ def _quick_stage_seconds(stage: str) -> Any:
 
 
 def estimate_stage() -> Stage:
-    """Before anything heavy: the network rows of the pool stage (PLAYGROUND_RULES section 14) and the seconds of the pool and
-    timing stages, scaled from this idea's quick run. Over the limits is INCOMPLETE: fix the stage before the run, not after."""
+    """Before anything heavy (PLAYGROUND_RULES section 14). Quick run: the planned seconds of the pool and timing stages
+    from the quick sizes and the config's quick_planning rates, printed before the run. Full run: the seconds of a
+    completed quick run's pool and timing stages, scaled by the full run's work; with no completed quick run no number
+    is printed and the run stops here. Over the limits a full run is INCOMPLETE: fix the stage before the run."""
     def fn(ctx: Context):
         order = list(ctx.out["order"])
         seeds = [int(s) for s in ctx.p["seeds"]]
@@ -387,7 +392,7 @@ def estimate_stage() -> Stage:
         rows = Q.pool_network_rows(len(order), len(seeds), regions, points)
         arms = len(Q.arm_names(seeds))
         rounds = int(CFG["warmup"]) + int(ctx.p["repeats"])
-        frames = int(CFG["paths"]) * int(CFG["frames"])
+        frames = int(CFG["paths"]) * int(ctx.p["frames"])
         iters, tri_iters = Q.timing_iterations([ctx.out["meshes"][m]["triangles"] for m in order], frames, rounds, arms,
                                                int(CFG["draws"]))
         out: Dict[str, Any] = {"pool_network_rows": rows, "pool_rows_per_unit": regions * points, "pool_device": "cuda",
@@ -396,14 +401,29 @@ def estimate_stage() -> Stage:
                                "timing_frames": frames}
         lines = [f"pool stage: {rows} network rows ({len(order)} meshes x {len(seeds)} seeds x {regions} regions x {points} "
                  "points), one row per camera point, on the GPU, one batch per mesh and seed",
-                 "no other stage runs a network (fixed, holes, timing, score: none)"]
+                 "no other stage runs a network (fixed, holes, timing, score: none)",
+                 f"timing stage: {iters:.3g} timed iterations ({frames} frames x {rounds} rounds x {arms} arms x "
+                 f"{int(CFG['draws'])} draws per mesh), {tri_iters:.3g} triangle-iterations"]
+        path = ctx.stage_dir / "estimate.json"
         if ctx.mode == "quick":
-            lines.append("quick run: its pool and timing seconds are the scale of the full run's estimate")
-            out["scaled_from_quick"] = False
+            rates = CFG["quick_planning"]
+            pool_s = float(rates["pool_fixed_s"]) + rows * float(rates["row_s"])
+            tri_per_iter = tri_iters / iters
+            timing_s = iters * float(rates["iteration_fixed_s"]) + tri_iters * float(rates["frame_triangle_s"])
+            out.update({"scaled_from_quick": False, "planned": True, "pool_seconds_estimate": pool_s,
+                        "timing_seconds_estimate": timing_s})
+            lines += [f"PLANNED before the run (planning rates, not measured yet): pool about {pool_s:.0f} s, timing about "
+                      f"{timing_s:.0f} s ({timing_s / 60.0:.1f} min) at {tri_per_iter:.0f} triangles per iteration",
+                      f"quick run target: under {CFG['quick_minutes_max']} min"]
         else:
             q_pool, q_timing = _quick_stage_seconds("pool"), _quick_stage_seconds("timing")
             q_state = fc.output_root(IDEA, "quick") / "state.json"
             if q_pool is None or q_timing is None:
+                lines.append("NO COMPLETED QUICK RUN: no full-run seconds are printed. Run run_all.bat --quick first (it "
+                             "times one real tier mesh and records its pool and timing seconds).")
+                path.write_text(json.dumps({"lines": lines}, indent=1), encoding="utf-8")
+                for x in lines:
+                    print("  " + x)
                 raise Incomplete("no finished quick run of this idea to scale the estimate from (run_all.bat --quick first): "
                                  f"{q_state} has no pool and timing seconds")
             qp = json.loads(q_state.read_text(encoding="utf-8"))["stages"]
@@ -414,8 +434,8 @@ def estimate_stage() -> Stage:
             timing_s = Q.timing_seconds_estimate(q_timing, float(q_est["timing_iterations"]),
                                                  float(q_est["timing_triangle_iterations"]), iters, tri_iters,
                                                  float(CFG["estimate_ns_per_triangle"]))
-            out.update({"scaled_from_quick": True, "quick_pool_seconds": q_pool, "quick_timing_seconds": q_timing,
-                        "pool_seconds_estimate": pool_s, "timing_seconds_estimate": timing_s})
+            out.update({"scaled_from_quick": True, "planned": False, "quick_pool_seconds": q_pool,
+                        "quick_timing_seconds": q_timing, "pool_seconds_estimate": pool_s, "timing_seconds_estimate": timing_s})
             lines += [f"pool stage: about {pool_s:.0f} s (quick: {q_pool:.1f} s for {q_est['pool_network_rows']} rows)",
                       f"timing stage: about {timing_s / 3600.0:.2f} h (quick: {q_timing:.0f} s scaled by the iterations, plus "
                       f"{CFG['estimate_ns_per_triangle']} ns per extra triangle drawn; every arm counted as the whole mesh)"]
@@ -425,12 +445,15 @@ def estimate_stage() -> Stage:
             if timing_s > 3600.0 * float(CFG["estimate_timing_max_h"]):
                 raise Incomplete(f"the timing stage is estimated at {timing_s / 3600.0:.1f} h, over "
                                  f"{CFG['estimate_timing_max_h']} h: lower the repeats or the draws before the run")
+        path.write_text(json.dumps({"mode": ctx.mode, "estimate": out, "lines": lines}, indent=1, default=float),
+                        encoding="utf-8")
         (ctx.stage_dir / "estimate.md").write_text("\n".join(["# estimate", "", *[f"- {x}" for x in lines], ""]),
                                                    encoding="utf-8")
         for x in lines:
             print("  " + x)
         return out
-    return Stage("estimate", guarded(fn), "network rows of the pool stage; the pool and timing seconds scaled from the quick run")
+    return Stage("estimate", guarded(fn), "quick: the planned pool and timing seconds before the run; full: the quick run's "
+                                          "seconds scaled to the full sizes; no completed quick run stops a full run")
 
 
 def tree_stage() -> Stage:
@@ -632,10 +655,10 @@ def paths_stage() -> Stage:
             folder = ctx.stage_dir / m
             folder.mkdir(parents=True, exist_ok=True)
             rows = LIVE.split_camera_paths(info["rig_centre"], info["distances"], prep["cap_min_y"], int(CFG["path_seed"]),
-                                           paths=int(CFG["paths"]), frames=int(CFG["frames"]))
+                                           paths=int(CFG["paths"]), frames=int(ctx.p["frames"]))
             path_csv = write_paths(folder / "camera_paths.csv", rows)
             out[m] = {"paths": _rel(ctx, path_csv), "rows": int(rows.shape[0])}
-            print(f"  {m}: {rows.shape[0]} camera positions ({CFG['paths']} paths of {CFG['frames']} frames)")
+            print(f"  {m}: {rows.shape[0]} camera positions ({CFG['paths']} paths of {ctx.p['frames']} frames)")
         return {"camera_paths": out}
     return Stage("paths", guarded(fn), "per mesh, the camera paths inside the far shells and the cap (seed from the config)")
 
@@ -691,7 +714,7 @@ def timing_stage() -> Stage:
                                 f"{info['triangles']} in {ctx.out['trees'][m]['groups']}")
             if problems:
                 raise fc.StepFailed(f"{m}: frames.csv header: " + "; ".join(problems))
-            check_frames(rows, int(CFG["paths"]), int(CFG["frames"]), arms, int(CFG["pool_count"]))
+            check_frames(rows, int(CFG["paths"]), int(ctx.p["frames"]), arms, int(CFG["pool_count"]))
             resident: Dict[str, int] = {}
             for arm in arms:
                 sizes = {r["resident_bytes"] for r in rows if r["arm"] == arm}
@@ -829,7 +852,7 @@ def summary_stage() -> Stage:
                          f"{'pass' if GATE_SPEC.unit_passes(row) else 'fail'} |")
         lines += ["", f"CI: 95 % percentile bootstrap, the {CFG['paths']} camera path ids resampled jointly across the tier's "
                   f"meshes ({BAR.CI_RESAMPLES} resamples, seed {BAR.CI_SEED}). Paths: seed {CFG['path_seed']}, "
-                  f"{CFG['frames']} frames each; order seed {CFG['order_seed']}, {CFG['draws']} iterations per timer query, "
+                  f"{ctx.p['frames']} frames each; order seed {CFG['order_seed']}, {CFG['draws']} iterations per timer query, "
                   "each a depth clear, the arm's per-frame work and its draw. Frame cost = max(CPU, GPU) per iteration.", "",
                   "Where a network ran: only in the pool stage, ahead of time, on "
                   f"{net['device']} ({net['device_name']}): {net['rows']} rows in {net['device_seconds']:.3f} s, "
@@ -904,8 +927,8 @@ def summary_stage() -> Stage:
                   "heavier shader moves the balance.",
                   "- The paths are synthetic; the bootstrap resamples only 8 of them, so the CI is wide by construction.",
                   "- One laptop and GPU model (RTX 3080 Laptop).",
-                  f"- Quick runs use idea 96's quick pair, one seed and {CFG['quick_repeats']} timed rounds, and are never a "
-                  "verdict.", ""]
+                  f"- Quick runs time one real tier mesh ({CFG['quick_mesh']}), one seed and {CFG['quick_repeats']} timed "
+                  "rounds, and are never a verdict.", ""]
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
         print("\n".join(lines[:8]))
@@ -925,10 +948,11 @@ PARAMS = Params(
     common=dict(config=CFG, config96=F96.CFG, pinned_sha256=_digests()),
     # Full: idea 96's 9 merged meshes, all three seeds, 20 timed rounds per arm.
     full=dict(mesh_names=Z.group_names(), units=Z.group_names(), expected_units=Q.UNITS_EXPECTED,
-              seeds=list(CFG["seeds"]), repeats=int(CFG["repeats"])),
-    # Quick: idea 96's quick pair, one seed, 3 timed rounds. It proves the wiring and is never a verdict.
-    quick=dict(mesh_names=Z.group_names(quick=True), units=Z.group_names(quick=True), expected_units=1,
-               seeds=list(CFG["quick_seeds"]), repeats=int(CFG["quick_repeats"])),
+              seeds=list(CFG["seeds"]), repeats=int(CFG["repeats"]), frames=int(CFG["frames"])),
+    # Quick: ONE real tier mesh (quick_mesh, T100k_1), one seed, 3 timed rounds, 120 frames per path. It proves the wiring
+    # and is never a verdict.
+    quick=dict(mesh_names=[CFG["quick_mesh"]], units=[CFG["quick_mesh"]], expected_units=1,
+               seeds=list(CFG["quick_seeds"]), repeats=int(CFG["quick_repeats"]), frames=int(CFG["quick_frames"])),
 )
 
 STAGES = [source_stage(), tool_stage(), estimate_stage(), tree_stage(), pool_stage(), fixed_stage(), holes_stage(),

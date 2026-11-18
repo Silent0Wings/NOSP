@@ -118,12 +118,13 @@ rows per unit are compared with it; a differing keep decision stops the stage. M
 all 27 networks the 700 rows gave 0 differing decisions after the recheck (all rows compared), 36 to 413 rows per unit were
 redone on the CPU, and the GPU pass took 4-13 ms per unit. The walk and the union are numpy (700 rows: milliseconds).
 
-`estimate` stage: prints the network rows and, in a full run, the seconds of `pool` and `timing` scaled from this idea's
-quick run. `pool`: by network rows. `timing`: the quick run's seconds scaled by the iteration count, plus 0.16 ns per extra
-triangle drawn (the whole mesh's recorded draw cost per triangle in idea 122's full run; the quick mesh has 1160 triangles,
-so scaling by triangles alone would overstate the full run many times; every arm is counted as the whole mesh). No finished
-quick run: INCOMPLETE. Limits: 30 min for the network stage, 6 h for the timing stage. With a quick timing stage of 15 to
-60 s the formula gives 2.2 to 2.7 h for the full run (not measured).
+`estimate` stage (updated 2026-11-18): quick run = the planned seconds of `pool` and `timing` before the run (quick sizes x
+the config's quick_planning rates; not measured). Full run = the seconds of a completed quick run's `pool` and `timing`
+stages, scaled to the full sizes (pool by network rows; timing by its iterations, meshes x arms x frames x rounds x draws,
+plus 0.16 ns per extra triangle drawn, the whole mesh's recorded draw cost per triangle in idea 122's full run; every arm
+counted as the whole mesh). No completed quick run: no number is printed and the full run stops with a message. Limits:
+30 min for the network stage, 6 h for the timing stage. The quick run now draws T100k_1 (92,507 triangles), not the
+1,160-triangle pair; the old 2.2 to 2.7 h figure came from the tiny mesh and is withdrawn (not measured).
 
 ## 5. Pre-check of the four failure sources (owner_decisions item 114)
 
@@ -135,8 +136,9 @@ quick run: INCOMPLETE. Limits: 30 min for the network stage, 6 h for the timing 
 3. Inference format fast? There is no inference per frame. The decision is a pass over 100 centres (expected 0.1-0.3 us;
    measured by the run as p50 / p95 / p99). Build time: 18 900 network rows, milliseconds on the GPU.
 4. CPU inference for GPU work, hand-off included? No inference. The hand-off that remains is the draw itself: the pooled
-   arm submits one multi-draw whose ranges are CPU arrays. Counted on idea 122's recorded pools: 56-86 ranges per region
-   at T100k (T100k_1: 1-8), 160-200 at T250k, 300-495 at T500k; the fixed mask needs 1-48. Idea 122's pooled arm spent
+   arm submits one multi-draw whose ranges are CPU arrays. CORRECTED 2026-11-18 (audit): per frame the pooled arm issues
+   about 2 draw ranges (max 4), not 60-495. The stored ranges of a region on idea 122's recorded pools (56-86 at T100k,
+   160-200 at T250k, 300-495 at T500k) are the list of one multi-draw, not separate draw calls; the fixed mask needs 1-48. Idea 122's pooled arm spent
    6-39 us of CPU per frame against 5-55 us of GPU time, and was CPU-bound on every frame of T100k_3; part of that was the
    range rebuild that is gone here, the rest is this submission. If the run shows CPU-bound frames (reported per mesh),
    two next steps exist, neither built: draw a hidden group that sits between two kept ones (fewer ranges, a few more

@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the per-group distance rule, evaluated on the GPU by the same select pass and drawn by the same indirect multi-draw (thresholds fitted on idea 95's training views at the 40 dB budget, as idea 124's); and the whole mesh in one draw call.
 
-Note: Gate PROPOSED (owner confirms): per tier, worst of 3 seeds, the network's frame time (GPU inference + level select + indirect draw) / the distance rule's < 1 with CI upper < 1, and below the whole mesh; a view under 40 dB is charged the whole mesh's time. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Self-check and GPU check ok (2436 shader decisions equal the CPU reference), 54 tests. Room per frame from 124's run: 8 / 28 / 40 us left for inference at T100k / T250k / T500k; T100k is the likeliest to fail. Full run estimated at 3.8 h. The network is live on the GPU (the first todo text asked for a cached table).
+Note: Gate PROPOSED (owner confirms): per tier, worst of 3 seeds, the network's frame time (GPU inference + level select + indirect draw) / the distance rule's < 1 with CI upper < 1, and below the whole mesh; a view under 40 dB is charged the whole mesh's time. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Self-check and GPU check ok (2436 shader decisions equal the CPU reference), 54 tests. Room per frame from 124's run: 8 / 28 / 40 us left for inference at T100k / T250k / T500k; T100k is the likeliest to fail. The full run's time is estimated only from a completed quick run (none yet). The network is live on the GPU (the first todo text asked for a cached table).
 
 - **Folder:** [`playground/154_part_lod_margin_gpu/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -82,7 +82,7 @@ Holes (visible parts dropped) are counted and reported, never pass / fail.
 | `source` | pins; idea 96's and idea 95's recorded runs, read |
 | `tool` | the tool at its pin, `--self-check`, `--gpu-check` |
 | `poses` | more training camera positions per mesh |
-| `estimate` | network rows and seconds per stage, scaled from the quick run; blocks a run that is too long |
+| `estimate` | quick: the planned seconds per stage, printed before the run. Full: the seconds of a completed quick run scaled to the full sizes; with no completed quick run the full run stops with a message and prints no number; blocks a run that is too long |
 | `labels` | the tool's error table per part and level; the margin labels; the distance rule; the best-case levels |
 | `best_case` | the first timed measurement: full, distance rule, best case. No room: FAIL here |
 | `train` | the networks, on the GPU |
@@ -101,6 +101,19 @@ Holes (visible parts dropped) are counted and reported, never pass / fail.
 - `cpp/shaders/` - `hidden.comp`, `select.comp`, `draw.vert`, `draw.frag`.
 - `tests/test_part_lod_margin_gpu.py` - 52 tests.
 - Compiled by path, not copied: idea 79's groups, idea 124's vertex clustering, idea 123's GL helpers.
+
+## Quick run (what it times, and the two numbers it must report)
+
+`run_all.bat --quick` times ONE real tier mesh, `quick_mesh` (T100k_1, 92,507 triangles), with the same 512 frames per
+timed query as the full run, one seed, 1000 optimiser steps at most (a network with fewer than 300 steps, or still at its
+initial weights, stops the run), and fewer rounds. The planned seconds print before the run; the target is under 5 min.
+The quick run is never a verdict. Its headline lines (printed and in `gate_summary.md`) report, on that real mesh:
+
+- the decision time p50 of the network against the distance rule (the audit's tiny-mesh figures were 124 us against 3.5 us);
+- the share of best-case views under the 40 dB floor (the audit's tiny-mesh figure was 27.3 % against the 10 % limit).
+
+The full flow stops with FAIL at the `best_case` stage when that share is over 10 % (or the best case is not faster than
+the distance rule); the quick run only reports it.
 
 ## Run
 

@@ -443,6 +443,47 @@ def estimate_rows(full_work: Dict[str, Dict[str, float]], quick_work: Optional[D
     return rows
 
 
+NO_QUICK_RUN = ("NO COMPLETED QUICK RUN to scale the full estimate from: no full-run seconds are printed. "
+                "Run run_all.bat --quick first (it times one real tier mesh and records its stage seconds).")
+
+
+def quick_basis(stages: Dict[str, Any]) -> Tuple[Dict[str, Dict[str, float]], Dict[str, float]]:
+    """(work, seconds) of a finished quick run, from its state.json stages. Every estimated stage must have recorded its
+    seconds, and the estimate stage its work; the train work is the rows its training really ran (it may stop early).
+    ValueError when the quick run has not got them: then the full run has no estimate and stops."""
+    missing = [s for s in ESTIMATED_STAGES if "seconds" not in stages.get(s, {})]
+    recorded = stages.get("estimate", {}).get("outputs", {}).get("estimate_work")
+    if missing or not recorded:
+        raise ValueError(f"the quick run lacks the stages {missing or ['estimate (work)']}")
+    work = {k: dict(v) for k, v in recorded.items()}
+    rows = stages.get("train", {}).get("outputs", {}).get("train_network_rows")
+    if rows:
+        work["train"]["work"] = float(rows)
+    seconds = {s: float(stages[s]["seconds"]) for s in ESTIMATED_STAGES}
+    if any((not np.isfinite(sec)) or sec < 0.0 for sec in seconds.values()):
+        raise ValueError("the quick run recorded a stage with no valid seconds")
+    return work, seconds
+
+
+def planning_rows(full_work: Dict[str, Dict[str, float]], seconds: Dict[str, float],
+                  devices: Dict[str, str]) -> List[Dict[str, Any]]:
+    """One row per estimated stage from planned seconds (the quick run's sizes x the config's planning rates)."""
+    return [{"stage": s, "network_rows": float(full_work[s]["network_rows"]), "device": devices.get(s, "n/a"),
+             "seconds": float(seconds[s]), "basis": "planned from the quick sizes (planning rates; not measured yet)"}
+            for s in ESTIMATED_STAGES]
+
+
+def training_problems(models: Sequence[Dict[str, Any]], min_steps: int) -> List[str]:
+    """Why a trained network is not trained: still at its initial weights (no improving step) or stopped too early."""
+    out: List[str] = []
+    for m in models:
+        if int(m["best_step"]) <= 0:
+            out.append(f"seed {m['seed']}: the network is still at its initial weights (no improving step)")
+        if int(m["steps_run"]) < min_steps:
+            out.append(f"seed {m['seed']}: {m['steps_run']} optimiser steps, fewer than {min_steps}")
+    return out
+
+
 def estimate_problems(rows: Sequence[Dict[str, Any]], limit: float = STAGE_SECONDS_MAX) -> List[str]:
     """One line per network stage with no estimate or an estimate over `limit` seconds ([] when the run may be queued)."""
     out: List[str] = []
