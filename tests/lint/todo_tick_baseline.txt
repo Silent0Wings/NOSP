@@ -1,6 +1,5 @@
 # backlog-tick-consistency-lint baseline: may only shrink
 todo.md::example-panel-text-fitting
-todo.md::headroom-ccr-compression-lossy
 todo_benchmarking.md::family-comparison-report
 todo_benchmarking.md::reconfigure-triggers-full-rebuild
 todo_models_ml.md::fake-data-idea-05

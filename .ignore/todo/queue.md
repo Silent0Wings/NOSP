@@ -19,7 +19,7 @@ Last update: 2026-11-17 22:40 (queue ended; builders for 146-148 working; 125 an
 
 - [x] record 122's verdict and audit: FAIL 0/3, DROP against the untimed back-face baseline (items 110-111)
 - [ ] set up this workflow: todo.md entries for every line below, a lint check that every queue id has a todo entry (todo: pending)
-- [ ] todo.md sweep (owner, 2026-11-17): read through todo.md (200+ open entries); read-only subagents sort each open entry into: already done (tick, with evidence), no longer valid (close, with the reason), small and worth fixing (fix), still open (keep); the main session applies the edits; no timed run while the agents work. Prompts, in this order (owner, 2026-11-17: "audit ->grade-> parallel prompt if worth it"): 1. `.agents/audit_prompt.md` (check the code and records behind the open entries), 2. `.agents/grade_prompt.md` (triage and grade each entry from the audit's findings), 3. `.agents/parallel_prompt.md` only for the entries graded worth doing (split into parallel work) (todo: pending)
+- [x] todo.md sweep: 300 open entries graded by 15 read-only agents; 26 ticked done, 39 closed as no longer valid; 121 wait on the owner; table in `.ignore/audit/todo_sweep_2026-11-17.tsv` (item 118)
 - [x] repo rule (owner, 2026-11-17; item 112): a winning idea is never changed without the owner's multiple-choice confirmation ("Are you sure you want to change winning idea <id>?" yes / no / create a variant winning idea instead / other; no answer is not a yes); write it into `.agents/AGENTS.md`, `playground/PLAYGROUND_RULES.md` and owner_decisions (todo: pending)
 - [x] write the owner's rules into owner_decisions (items 113-115): holes are not a pass/fail criterion; the four failure sources as a pre-run check (model fit, data density, inference format, CPU inference for GPU work) (todo: shared-headroom-precheck, to extend)
 
@@ -31,9 +31,9 @@ Last update: 2026-11-17 22:40 (queue ended; builders for 146-148 working; 125 an
 - [ ] 132: no separate fix (idea 145 is its table asked the right question, a win); finer-table version only if the owner asks
 - [x] graduate 125, recorded as a speed win (item 116; owner override; weights not copied)
 - [x] graduate 145 (item 116; owner override)
-- [ ] Babylon.js interactive page, idea 125, in the examples folder (todo: pending)
-- [ ] Babylon.js interactive page, idea 145 (todo: pending)
-- [ ] Babylon.js page for ideas 134-136 (todo: babylon-node-pruning-page)
+- [~] Babylon.js interactive page, idea 125, in `.dsh/artifacts/nosp-125-live-cache-rebuilt/` (builder working)
+- [~] Babylon.js interactive page, idea 145, in `.dsh/artifacts/nosp-145-table-vs-live-occlusion/` (builder working)
+- [~] Babylon.js page for ideas 134-136, in `.dsh/artifacts/nosp-134-136-node-pruning/` (builder working; todo: babylon-node-pruning-page)
 - [ ] structure-time-check: real walk time per structure, before any more structure-selection runs (todo: structure-time-check)
 - [ ] 144 REITERATE variant: tighter abstain rule (goal step 5)
 - [ ] 130 offset-bins variant (todo: grid-classifier-offset-bins)
@@ -46,6 +46,7 @@ Last update: 2026-11-17 22:40 (queue ended; builders for 146-148 working; 125 an
 - [ ] 124_occlusion_visible_part_lod (quick ERROR fixed: self-check test data)
 - [ ] 131_onion_anchor_gating (quick ERROR fixed: integrity false alarm)
 - [ ] 126_free_view_predictive_masks (quick ERROR fixed: three wiring bugs)
+- [ ] 128_direction_keyed_structure_swap, 129_hdc_offset_nonparametric, 143_structure_table_more_meshes: coded, never run (found by the sweep); each needs the four-failure-source pre-check first (item 114)
 - [ ] 109 fixed variant, full run (after its build)
 - [ ] 121 fixed variant, full run (after its build)
 - [ ] 140 fixed variant, full run (after its build and the room report)
