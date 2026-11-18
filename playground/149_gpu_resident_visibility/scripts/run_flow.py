@@ -468,7 +468,7 @@ def timing_stage() -> Stage:
             if problem:
                 raise Incomplete(f"{m}: {problem}; the GPU must be the RTX 3080")
             want = {"frames": int(CFG["frames"]), "warmup": int(CFG["warmup"]), "repeats": int(ctx.p["repeats"]),
-                    "warm_cycles": WARM_CYCLES,
+                    "warm_cycles": WARM_CYCLES, "host_decide_reps": V.HOST_DECIDE_REPS,
                     "order_seed": int(CFG["order_seed"]), "slots": int(CFG["slots"]), "verify_every": int(CFG["verify_every"]),
                     "net_precision": "fp32", "net_device": "gpu_compute_shader", "parts": ctx.out["labels"][m]["parts"]}
             bad = [f"{k} is {header.get(k)!r}, expected {v}" for k, v in want.items() if header.get(k) != str(v)]
@@ -499,7 +499,9 @@ def score_stage() -> Stage:
             _, arm_info, rows = V.read_time_csv(ctx.root / timed["time"])
             views = info["views"]
             parts = float(ctx.out["labels"][m]["parts"])
-            costs = {a: V.path_cost(V.column(rows, a, views, "cold_ns"), V.column(rows, a, views, "warm_ns"), a) for a in names}
+            costs = {a: V.frame_cost(V.column(rows, a, views, "cold_ns"), V.column(rows, a, views, "warm_ns"),
+                                     V.column(rows, a, views, "host_submit_ns"), V.column(rows, a, views, "host_decide_ns"), a)
+                     for a in names}
             col = lambda a, k: V.column(rows, a, views, k)  # noqa: E731
             arms: Dict[str, Any] = {}
             for a in names:
@@ -510,7 +512,8 @@ def score_stage() -> Stage:
                 arms[a] = {
                     "us_per_frame": float(costs[a].mean() / 1000.0), "cold_us": float(col(a, "cold_ns").mean() / 1000.0),
                     "warm_us": float(col(a, "warm_ns").mean() / 1000.0),
-                    "cpu_submit_us": float(0.5 * (col(a, "cpu_cold_ns") + col(a, "cpu_warm_ns")).mean() / 1000.0),
+                    "host_submit_us": float(col(a, "host_submit_ns").mean() / 1000.0),
+                    "host_decide_us": float(col(a, "host_decide_ns").mean() / 1000.0),
                     "net_runs_per_frame_cold": float(col(a, "net_runs_cold").mean() / float(CFG["frames"])),
                     "net_runs_per_frame_warm": float(col(a, "net_runs_warm").mean() / float(CFG["frames"])),
                     "drawn_part_share": float(col(a, "kept_parts").sum() / (frames * parts)) if frames else float("nan"),

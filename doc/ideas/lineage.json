@@ -8,9 +8,9 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 154,
+  "ideas": 156,
   "roots": 51,
-  "variant_edges": 117,
+  "variant_edges": 120,
   "builds_on_edges": 95
  },
  "roots": [
@@ -3178,7 +3178,8 @@
    ],
    "children": [
     "147_one_mesh_table_normal_bins",
-    "149_gpu_resident_visibility"
+    "149_gpu_resident_visibility",
+    "159_part_lod_table"
    ]
   },
   {
@@ -3266,7 +3267,9 @@
    "backlog": [
     "all-gpu-learned-visibility"
    ],
-   "children": []
+   "children": [
+    "160_gpu_visibility_onion_cache"
+   ]
   },
   {
    "id": "150_shadow_caster_gpu_network",
@@ -3330,7 +3333,9 @@
     "gpu-infer-rerun-124",
     "part-lod-margin-variant"
    ],
-   "children": []
+   "children": [
+    "159_part_lod_table"
+   ]
   },
   {
    "id": "155_pooled_mask_vs_whole_mesh",
@@ -3411,6 +3416,47 @@
    "backlog": [
     "onion-low-latency-inference",
     "live-cache-anchored-onion-variant"
+   ],
+   "children": []
+  },
+  {
+   "id": "159_part_lod_table",
+   "number": 159,
+   "family": "culling",
+   "summary": "Idea 154's level of detail per part taken from a table by camera region, as idea 145 stores answers, with no network at run time. Idea 154's live network was 7 times slower than the distance rule, while its best possible labels were 27 % faster.",
+   "parent": "154_part_lod_margin_gpu",
+   "parent_source": "one_line",
+   "parents": [
+    "154_part_lod_margin_gpu",
+    "145_table_vs_live_occlusion"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_part_lod_table.md"
+   ],
+   "backlog": [
+    "part-lod-table-variant"
+   ],
+   "children": []
+  },
+  {
+   "id": "160_gpu_visibility_onion_cache",
+   "number": 160,
+   "family": "culling",
+   "summary": "Idea 149's V2 judged alone: the network with the onion cache on the GPU against the live GPU culls and the whole-mesh draw. The owner split idea 149 in two: 149 keeps its verdict on the best of its four variants, and this twin carries the verdict on V2 alone, where a stored visible list is reused while the camera stays inside its validity zone and the network runs only when the ca…",
+   "parent": "149_gpu_resident_visibility",
+   "parent_source": "one_line",
+   "parents": [
+    "149_gpu_resident_visibility"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_gpu_visibility_onion_cache.md"
+   ],
+   "backlog": [
+    "v2-only-twin-of-149"
    ],
    "children": []
   }
@@ -4474,6 +4520,21 @@
   {
    "from": "125_occlusion_live_cache_rebuilt",
    "to": "158_onion_low_latency_gpu",
+   "kind": "variant"
+  },
+  {
+   "from": "154_part_lod_margin_gpu",
+   "to": "159_part_lod_table",
+   "kind": "variant"
+  },
+  {
+   "from": "145_table_vs_live_occlusion",
+   "to": "159_part_lod_table",
+   "kind": "variant"
+  },
+  {
+   "from": "149_gpu_resident_visibility",
+   "to": "160_gpu_visibility_onion_cache",
    "kind": "variant"
   }
  ]

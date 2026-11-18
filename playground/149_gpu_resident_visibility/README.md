@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> PROPOSED, not yet declared by the owner (he fixes it after the pre-check numbers): for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes and the held-out far cap views ideas 125 and 145 use, each view walked as a camera path (out and back, cold pass then warm pass), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the whole frame time (decision + draw, GPU timer query) of the gated arm v4 (frustum and back-face exact on the GPU, occlusion from a GPU cache filled by a GPU network) / the same sum for the live baseline (frustum, back-face cone and depth-pyramid occlusion per part in a compute pass, one indirect multi-draw, the pyramid of the frame) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Every cost is inside the query on both sides; nothing is read back. Per tier, a pooled A/A control (the live baseline run twice) must be within the configured limits, else INCOMPLETE; also INCOMPLETE if the renderer is not the RTX 3080 or the network hides nothing. Reported, never gated: v1, v2 and v3 against the same baseline, every arm against the whole mesh drawn with one call, network runs, and holes (wrongly hidden parts and their pixels; holes are not a pass/fail criterion).
+> DECLARED by the owner on 2026-11-18 (multiple choice): the verdict is on the BEST of the four variants V1, V2, V3 and V4. Best = the lowest worst-seed median frame-time ratio against the live baseline, per tier, chosen on the same data it is judged on (the other three are reported beside it, so the selection is visible). The verdict, for every size tier (T100k, T250k, T500k), on idea 96's 9 merged meshes and the held-out far cap views ideas 125 and 145 use, each view walked as a camera path (cold pass then warm pass), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the best variant's whole frame time (max(GPU timer query, host submit) + host decision time, the rule of idea 145 applied to every arm, every cost of the method inside the frame) is below the three live GPU culls (frustum, back-face cone and depth pyramid per part, one indirect multi-draw, the pyramid of the frame) AND below the plain whole-mesh draw, and the upper end of the 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109, resampled jointly across the tier's meshes) is below 1 against each of the two baselines. Per tier, a pooled A/A control (the live baseline run twice) must be within the limits (ratio within 0.25 % of 1, CI half-width at most 0.5 %), else INCOMPLETE; also INCOMPLETE if the renderer is not the RTX 3080. Holes (visible parts a variant did not draw) are reported only, never pass or fail. The verdict names the best variant of each tier; a PASS where the best differs between tiers says so per tier.
 
 Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
@@ -20,10 +20,12 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 |---|---|
 | `median_ratio_vs_live` | `< 1` |
 | `ci_upper_vs_live` | `< 1` |
+| `median_ratio_vs_whole` | `< 1` |
+| `ci_upper_vs_whole` | `< 1` |
 
-Baseline: the three culls live on the GPU per part (frustum, back-face cone, depth pyramid), one indirect multi-draw and the frame's pyramid build, on the same camera paths, timed in the same rounds.
+Baseline: the three live GPU culls (the live arm, run twice for the A/A control) AND the plain whole-mesh draw, on the same camera paths, timed in the same rounds; the best variant of each tier is the one judged.
 
-Note: Gate PROPOSED, not declared: the owner fixes it after the pre-check (his order); both run modes end INCOMPLETE until gate.declared is true. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Tool self-check ok, 26 tests. First pre-check (80 s, busy machine, indicative): the whole-mesh draw is 24-72 % faster than the live-culled frame on every tier; only a stored list on a cache hit (V2, V3) beats the whole mesh (14-29 %); V4 on a full hit is slower than the whole mesh at T100k and T250k; frustum culls nothing and the depth pyramid almost nothing on these views. Holes reported only (owner). To settle: the verdict arm, whether it must beat the whole mesh, the camera path and zone size, A/A limits.
+Note: Gate DECLARED 2026-11-18 by the owner (multiple choice, owner_decisions items 125 and 129): the verdict is on the best of the four variants per tier (all four reported, the best one named); that variant's whole frame time must be below both the three live GPU culls and the plain whole-mesh draw, on every tier, worst of 3 seeds, upper CI end below 1 against each; every cost counted; holes reported only; timing at the fast setting first (64 frames per sample), the middle setting as confirmation if it passes. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Tool self-check ok, 26 tests. First pre-check (80 s, busy machine, indicative): the whole-mesh draw is 24-72 % faster than the live-culled frame on every tier; only a stored list on a cache hit (V2, V3) beats the whole mesh (14-29 %); V4 on a full hit is slower than the whole mesh at T100k and T250k; frustum culls nothing and the depth pyramid almost nothing on these views. Holes reported only (owner). To settle: the verdict arm, whether it must beat the whole mesh, the camera path and zone size, A/A limits. Quick runs of 2026-11-18: first the network hid nothing (9 training steps; a fixed 0.98 threshold): fixed with a calibrated threshold and real quick training; then the control varied 0.82 % against 0.5 %: the two control arms now sit next to each other in every round and quick mode times all 108 views (a probe gave 0.20 %). Indicative quick numbers at T100k: V3 about 30 % and V2 about 8 % faster than the whole mesh; V1 and V4 slower than it.
 
 - **Folder:** [`playground/149_gpu_resident_visibility/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -36,7 +38,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 **Idea:** a network answers which parts of a mesh are visible (occlusion, frustum, back-face), with onion caching,
 and it runs ON the GPU. Its answer stays on the GPU and feeds the indirect draw. The CPU only submits the frame.
-Judged on the whole frame (decision + draw) against the three culls computed live on the GPU.
+Judged on the whole frame (GPU time, with the host's submit and decision time counted as in idea 145) against the three culls computed live on the GPU.
 
 **Current status:** built 2026-11-18, **not run** (no quick run, no full run). The gate is **declared** by the owner
 (2026-11-18, multiple choice): the verdict is on the best of V1 to V4 per tier. Timing setting `fast` (64 frames per
@@ -152,3 +154,42 @@ sample) is the confirmation setting if `fast` passes.
 No stage has run inside the pipeline (the fix wave was built and unit-tested only). Unknown until a run: whether the
 calibrated networks hide enough and beat the per-part prior on the held views, how many holes they make, whether the
 A/A spread falls under the limits, and how long the full run takes (the timing estimate is rough, see the plan).
+
+## Host work counted (2026-11-18 fix)
+
+The gate's frame time must hold every cost of the method. Before this fix the tool timed only the GPU (one timer query
+around the pass), so the host's zone test, cell lookup, cost choice and program lookup sat outside the number.
+
+Rule (one sentence, the rule of idea 145 applied to every arm): the frame time of a view is the GPU time of the path
+(cold and warm passes) or the host submit time, whichever is longer, plus the host decision time, both per frame.
+
+The tool times the decisions apart: `Decide` runs the host side of each frame of a pass over `kDecideReps` (16) repeats,
+each from the same saved host state, before the timed pass; then `Submit` runs only GL calls inside the timer query.
+The decision time is therefore not inside the GPU query, but it is inside the flow's frame time. The clock's tick is
+100 ns (`clock_tick_ns` in the header); the repeats average it.
+
+| arm | host decision (counted, per frame) | host submit (inside the pass, counted) |
+|---|---|---|
+| whole | none | the whole-mesh draw call |
+| live, live_b | program lookup (defines string and map) | cull dispatch, indirect draw, pyramid build |
+| v1 | program lookup; network-run count | network binding, cull dispatch, indirect draw |
+| v2 | zone test (`InsideBall`); program lookup on a network run | binding and cull on a network run; indirect draw |
+| v3 | zone key and slot; slot check; on a miss: cell-centre camera and program lookup | cull from the cell centre on a miss; indirect draw of the slot |
+| v4 (model or exact) | zone key and slot; hit or miss; verify sample; pyramid choice; program lookup; cache update | pyramid if chosen; binding; uniforms; cull; indirect draw |
+| v4_hit (pre-check) | as v4 with one fixed key | as v4 |
+
+The model-or-exact choice of V4 is made once at start-up (calibration, untimed) and is fixed afterwards, so it has no
+per-frame cost. Start-up, the priming frame, the hole audit and the camera path are untimed.
+
+Probe (2026-11-18, T100k_1, 6 held-out views, 64-frame paths, untrained stand-in weights for v1 to v3: the host numbers
+are the real decision code, the network arms' GPU numbers are not the trained network's): the host decision is about
+20 ns for the whole mesh, 200 ns for the live culls, 280 ns for v1, 80 to 125 ns for v2 and v3, 230 ns for v4. The
+submit is 70 to 225 ns. Against frames of 13 to 45 microseconds this moves the frames by 0.2 to 1.3 %, and no arm's
+ranking against the whole mesh changes (v2 about 5 % below the whole mesh before and after; v3 about 27 % below before,
+26 % after).
+
+Next step toward the owner's "the CPU only starts the frame" (not done here): move V2's zone test and V3's cell lookup
+into the cull compute shader. The camera eye goes in a uniform; the stored eye and the cell keys live in GPU buffers; the
+decision to run the network is written into the indirect command count. V3's miss would still be a host decision (which
+list to fill) unless the table fill is also GPU-side, which is a redesign (a miss list read by the next frame) and is
+not part of this fix. Each step then needs its own host count again.

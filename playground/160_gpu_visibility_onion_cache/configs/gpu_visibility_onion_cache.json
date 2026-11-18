@@ -2,10 +2,10 @@
  "_comment": "Idea 160 (owner split decision 2026-11-18): the onion-cache twin of idea 149. The same tool (idea 149's build, pinned below: NOT rebuilt here), the same measurements and the same camera paths; the gate judges V2 ALONE (the network with the onion cache on the GPU: the network runs only when the camera leaves a stored answer's zone). Plan: .ignore/implementation/plan_gpu_visibility_onion_cache.md. Imported, not copied: idea 149's visibility_core.py and cpu_network_rule.py (pinned in imported_pins). A rebuild of idea 149's tool needs a re-pin of tool_sha256 here.",
  "idea101_flow": "playground/101_occlusion_query_skip/scripts/run_flow.py",
  "tool": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
- "tool_sha256": "e34521495bb391ce99a6348e05f8e8dc82e448f0c7180c8030d665b72564ab56",
+ "tool_sha256": "8ae30d9021351d95bfe574376b5f9db1d35304afb62f4b20c447a82ed21498d2",
  "parent_idea": "playground/149_gpu_resident_visibility",
  "imported_pins": {
-  "playground/149_gpu_resident_visibility/scripts/visibility_core.py": "f9b0147d75a271caa11e2ace080123ca3064f832bf3198ee851478069a4fe48a",
+  "playground/149_gpu_resident_visibility/scripts/visibility_core.py": "a10ba84e29bdeaf674f03744879f74c9426a325600a0d53c7ff4c56cd73265c4",
   "playground/149_gpu_resident_visibility/scripts/cpu_network_rule.py": "babcc2e334a6e65fe885c6a13c398897bd7d8d7bc61515767b5f135313a2f06d"
  },
  "gate": {

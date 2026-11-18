@@ -281,6 +281,17 @@ def test_read_time_csv(tmp_path):
         V.read_time_csv(p)
 
 
+def test_frame_cost_is_the_slower_of_gpu_and_submit_plus_decide():
+    # view 0: GPU path 80, submit 90 -> 90 + decide 5; view 1: GPU 50, submit 10 -> 50 + 0
+    assert V.frame_cost([100.0, 50.0], [60.0, 50.0], [90.0, 10.0], [5.0, 0.0]).tolist() == [95.0, 50.0]
+    with pytest.raises(ValueError):
+        V.frame_cost([100.0], [60.0], [1.0], [-1.0])
+    with pytest.raises(ValueError):
+        V.frame_cost([100.0], [60.0], [1.0, 2.0], [0.0])
+    with pytest.raises(ValueError):
+        V.frame_cost([100.0], [60.0], [float('nan')], [0.0])
+
+
 def test_path_cost_counts_the_cold_pass():
     assert V.path_cost([100.0, 50.0], [60.0, 50.0]).tolist() == [80.0, 50.0]
     with pytest.raises(ValueError):

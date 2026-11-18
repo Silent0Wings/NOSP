@@ -165,6 +165,8 @@ package "culling" {
   rectangle "154 part lod margin gpu\n<size:9>not run</size>" as n154 #FFFFFF
   rectangle "155 pooled mask vs whole mesh\n<size:9>not run</size>" as n155 #FFFFFF
   rectangle "158 onion low latency gpu\n<size:9>not run</size>" as n158 #FFFFFF
+  rectangle "159 part lod table\n<size:9>not run</size>" as n159 #FFFFFF
+  rectangle "160 gpu visibility onion cache\n<size:9>not run</size>" as n160 #FFFFFF
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -389,4 +391,7 @@ n55 --> n156
 n130 --> n157
 n131 --> n158
 n125 --> n158
+n154 --> n159
+n145 --> n159
+n149 --> n160
 @enduml
