@@ -1,7 +1,7 @@
 # Plan: part level of detail as a table (variant of idea 154) - pre-check
 
 Date: 2026-11-18. Todo: `part-lod-table-variant` (owner, multiple choice 2026-11-18 14:40: "Rest 150, table variant of 154").
-Status: PRE-CHECK ONLY. Nothing built, nothing run. No flow, build or git change was made. Scripts: `C:\Users\Gica\AppData\Local\Temp\claude\a6b8ec732ca27106\ee711c67-63be-4980-a173-79cb51cd70d4\scratchpad\lod_table\` (`final.py`, `room.py`, `extra.py`, `analyse.py`, `load.py`; outputs `precheck_mesh.json`, `precheck_time_124.json`, `room_124.json`).
+Status: BUILT 2026-11-18 (playground/159_part_lod_table, sections 9-14). Tool built and self-checked; NO flow run, NO timed run. The gate is PROPOSED, not declared. Scripts: `C:\Users\Gica\AppData\Local\Temp\claude\a6b8ec732ca27106\ee711c67-63be-4980-a173-79cb51cd70d4\scratchpad\lod_table\` (`final.py`, `room.py`, `extra.py`, `analyse.py`, `load.py`; outputs `precheck_mesh.json`, `precheck_time_124.json`, `room_124.json`).
 
 Verified = read from a recorded file or reproduced exactly. Inferred = estimated by a model stated below.
 
@@ -137,3 +137,56 @@ Pooled A/A control per tier (two uploads of the full mesh): half-width at most 0
 - No table was built, no tool run, no flow run, no git change, no edit to any idea folder or to the todo file.
 - Idea 154 was not re-run. The T250k and T500k times are 124's recorded arms; no per-view levels were recorded for them, so their kept counts are nominal from the stored labels and their floor shares are estimates.
 - The 154 quick run has one tier mesh; the table claims for T100k_1 use it and T100k_2 / T100k_3 from 124.
+
+
+## 9. Build (2026-11-18, the build wave)
+
+- Folder `playground/159_part_lod_table/`: README card, `configs/part_lod_table.json` (pins filled by `.ignore/context/tools/pin_config.py`; `gate.declared` false), `scripts/run_flow.py` (shared pipeline), `scripts/table_core.py`, `cpp/` (tool, `x159_table.hpp`, shaders, CMake, `build_tool.bat`), `tests/test_part_lod_table.py` (21 tests), `run_all.bat`.
+- Tool: `build-variants/x159/bin/nosp_x159_part_lod_table.exe` (MSVC, Release, built with `build_tool.bat`; no warnings in the build log). `--self-check` ok; `--gpu-check` ok (a 128 x 128 hidden-window render of the select pass and the indirect draw against the CPU; not timed).
+- Checks run: `integrity.py --static 159_part_lod_table` OK (no-fake-data, launcher, verdict-matches-gate); CPU-network scanner `tests/lint/test_no_cpu_network_work.py` 10 of 10; unit tests 21 of 21.
+- Not run: any flow (quick or full), any training, any timed benchmark, any git change.
+
+## 10. Design as built (where it differs from the pre-check, section 4)
+
+- Key: 36 directions (a fixed Fibonacci lattice, unit vectors from the rig centre) x 3 distance bands (edges at the one-third and two-third quantiles of the label poses' distances to the rig centre). Row = 3 x direction + band, rows 0 to 107. Held-out views are used for nothing in the build.
+- Label poses (new, for the top cap, section 2.3): per seed, a lattice over the WHOLE sphere on every shell of the mesh, kept only when at least `cap_guard_deg` (6) from every held-out direction. The parent's `extra_poses` rule (the nearest pose must be a training pose) is NOT used: it removes every direction near the cap, which is why idea 154 has no top-cap labels. The seed is the lattice's phase (`seed_phase`); there is no network to seed.
+- Labels: the margin labels at 45 dB (154's `labels_margin`; a visible part is never dropped); the distance rule fitted on the training views at 40 dB, unchanged from 154.
+- Merge: per row the finest level of its label poses (min); then the never-drop rule: a part visible in any label pose is at most level 2 in every row; an empty row copies the nearest filled row (direction first, then band) and is counted.
+- Tool: the table (every row, packed 4 levels per word) is uploaded ONCE. Per frame: the CPU lookup of the camera's row (timed), the row's word offset as one uniform, the select pass (mode 2 reads `levelWords[wordBase + g/4]`), one indirect multi-draw. The draw path is 154's per-part indirect commands (one command per part), not 145's merged ranges: pre-check question 5 is still open and was not decided here.
+- Self-check of the arms: the table arm's levels are read back after each view and compared with the table row on the CPU (a difference ends the run); the flow compares the tool's chosen row with the numpy lookup on every view.
+- Timing: 512 draws per timer query, warm-up 5, 20 rounds (quick: 3); frame = max(GPU time, CPU time without the lookup) + the lookup, corrected by one calibrated clock pair; the sum (GPU + CPU without lookup + lookup) is reported beside it (idea 147's habit).
+- Arms: full, full_b (A/A), the distance rule (GPU, no lookup), one table arm per seed, the best case (per-view labels, an oracle).
+- Gate: the standard shape (table / rule below 1, its CI upper below 1, table / whole mesh below 1), per tier, worst of the seeds, a view under 40 dB charged the whole mesh's time, holes reported only. `model_scored=False`. PROPOSED. The flow ends INCOMPLETE "gate not declared" after writing its report.
+
+## 11. What was copied, from where
+
+- From idea 154 (parent): the margin labels, the distance rule and its fit, the level and hole shares, the PSNR floor charge, the best-case findings, the percentiles, the quick-run scaling, the pose CSV writer (`table_core.py`, copied by AST, network parts left out); the tool's labels mode, its draw CSV layout, its GL helpers, geometry and scene code, its frame timer (`nosp_x159_part_lod_table.cpp`, copied by line ranges); the select shader (edited: word offset instead of the network).
+- From winner 145 (read; the pattern copied, not the code): the keyed direction-and-band table with a nearest-row lookup, the frame cost rule (the longer of GPU and CPU per draw, plus the decision), the 55 ns lookup figure. The lookup is written again in `x159_table.hpp`.
+- From idea 147: the table gate declared not model-scored; the sum of the parts reported next to the gated time.
+- Shared pipeline pieces, loaded by path from idea 96's flow: the GPU CSV checks, the pooled ratio and CI, the mesh source, the tier list.
+
+## 12. Estimate (planned from the rates in the config, NOT measured)
+
+- Quick run (T100k_1, 1 seed, 3 rounds, about 1,590 label poses assumed: 1,224 training + 216 cap + about 150 sphere): labels about 57 s, best case about 46 s, draw about 80 s, total about 3 min. Under the 5 min quick limit on paper.
+- Full run (9 meshes: three tiers at 100k, 250k and 500k triangles assumed; about 7,140 label poses per mesh; 3 seeds; 20 rounds): labels about 0.64 h, best case about 1.1 h, draw about 3.0 h, total about 4.8 h. OVER the 3 h rule (owner, 2026-11-18): the estimate stage BLOCKS a full run. With 10 rounds instead of 20 the same arithmetic gives about 2.7 h. That change is the owner's decision (timing settings), not made here.
+- The estimate stage of the flow prints the real figures from a completed quick run; the full run takes no number without one.
+
+## 13. Risks
+
+- Quality first: the pre-check found the best case itself at 9.3 % of views under 40 dB on T100k_1 (limit 10 %). A table cannot beat its own labels, so the `best_case` stage may stop the full run with FAIL. This is the decisive risk and is not measured yet.
+- Holes: a part no label pose saw can be dropped by the table; the never-drop rule covers only the parts the label poses saw. Holes are reported, never pass / fail.
+- Time: the pre-check's room (16 % to 31 % on paper) came from idea 124's recorded arms; two tools disagreed by about 20 us on the same arm (section 2.4). The table's room is settled only by this tool's own run.
+- Clock reads inside the frame: each timed lookup has two clock reads; the correction is one calibrated pair. A residual error is possible.
+- Coverage: the top-cap label poses depend on the guard angle; their share is reported by the poses and table stages, not known yet.
+- Seeds are lattice phases: the worst of three may be close to the median; they are not independent samples.
+- Full run over 3 h (section 12).
+
+## 14. Unverified before the quick run
+
+- Table coverage per row (poses per row, empty rows, top-cap rows): needs the poses and labels stages.
+- The lookup's real cost in this tool and the clock-pair correction.
+- Frame times of the table, the rule and the whole mesh on T100k_1 (the best-case stage is the first test).
+- PSNR and holes of the table arms.
+- The planning rates in the config (`render_s`, `table_pose_s`, `frame_triangle_s`): the quick run's recorded seconds replace them.
+- The sphere label-pose counts and the kept share (guard 6 degrees).
+- The flow's CSV reading (`read_draw`) against a real draw run: never run.

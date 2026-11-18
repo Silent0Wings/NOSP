@@ -1,0 +1,82 @@
+{
+ "_comment": "Idea 159: a level of detail per mesh part, answered from a TABLE built ahead of time (variant of idea 154; its live network is at rest). Plan: .ignore/implementation/plan_part_lod_table.md. The gate is PROPOSED, not declared: gate.declared stays false until the owner declares it, and the flow ends INCOMPLETE 'gate not declared' after its report. NO network runs at run time or build time: labels come from the tool's error tables (GPU), the table is merged on the CPU, the run-time lookup is on the CPU and timed in the frame. Idea 96's and idea 95's finished runs are read, never re-run (the pins of idea 154's config). Quick mode times ONE real tier mesh (quick_mesh).",
+ "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
+ "tool": "build-variants/x159/bin/nosp_x159_part_lod_table.exe",
+ "tool_sha256": "ea4c7a900fcf6034b2e3a591f6c54bbd0f84fd406fade162d574ff23b4d33a64",
+ "level_kept": [
+  1.0,
+  0.5,
+  0.2,
+  0.0
+ ],
+ "psnr_min_db": 40.0,
+ "label_psnr_db": 45.0,
+ "distance_grid": 64,
+ "extra_per_shell": 640,
+ "quick_extra_per_shell": 48,
+ "cap_guard_deg": 6.0,
+ "quick_mesh": "T100k_1",
+ "_quick_comment": "Quick mode times ONE real tier mesh (quick_mesh, idea 96's and idea 95's T100k_1), with the same 512 draws per timed query as the full run, one seed and fewer rounds. quick_planning: seconds per work unit that the quick run PRINTS before it starts (planned, never measured): frame_triangle_s = 1.4e-10 s per triangle per frame (idea 145's recorded view cost), per timed draw; render_s = one labels render (one draw plus the read-back of a 1024 x 1024 image, a planning guess replaced by the first quick run's recorded seconds); table_pose_s = the CPU merge per label pose (a planning guess).",
+ "quick_planning": {
+  "frame_triangle_s": 1.4e-10,
+  "render_s": 0.006,
+  "table_pose_s": 2e-05
+ },
+ "quick_minutes_max": 5,
+ "hours_limit": 3.0,
+ "stage_minutes_limit": 30.0,
+ "min_free_gb": 8,
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "quick_seeds": [
+  1337
+ ],
+ "_seed_comment": "There is no network, so a seed is the phase of the label poses' sphere lattice (Q.seed_phase). Full runs use three seeds; the worst of the three is gated per mesh.",
+ "draws": 512,
+ "warmup": 5,
+ "repeats": 20,
+ "quick_repeats": 3,
+ "order_seed": 20261320,
+ "aa_half_width_max": 0.005,
+ "aa_ratio_max": 0.0025,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "gpu_levels_mismatch_max": 0.001,
+ "best_case_floored_max": 0.1,
+ "gate": {
+  "declared": false,
+  "status": "PROPOSED 2026-11-18, NOT declared; the owner declares it (plan_part_lod_table.md section 5)"
+ },
+ "network_at_run_time": "none",
+ "cpu_network_work": [],
+ "source_runs": {
+  "full": {
+   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/full",
+   "state_sha256": "19f3ba9ae158d5a632ddb81f32134ba943b872f60951bcc7b29c858cc39ee86b",
+   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/full",
+   "idea95_state_sha256": "b90947f5181574a2b63600598a7a12ea9f46c7f31a4a37e0cf6b44a1e22a65d9",
+   "group_pins": {
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_1/groups.csv": "be60ed4351bd157bc70b180115f81b6adb453f5ae419876b8d04d1dbf760aa9f",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_2/groups.csv": "990c160ce8dd15d30c720669e2a11638d23d5dbf73bde16acc353cd04503b498",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T100k_3/groups.csv": "109956ae1fad7ba3b5a29310333c40b3853e72f5d4f76522c141eec74f80e5b7",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_1/groups.csv": "9e9adfeddacf83b574c3de3e97bbdf50056d687ea0c0a6f97b600db0fdbe69f8",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_2/groups.csv": "5d8bad20d54f34d45877bcbbc362eaaf20bd805707e3c3e03f04c76323348465",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T250k_3/groups.csv": "dc92c380f06f7649f87420e13fda12bc46d8d20b66a24e4a418f9ef477146b69",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_1/groups.csv": "55238d460ab237991c50c17980fe8d57b80c35f38608b9f101c51a5dd4126992",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_2/groups.csv": "8a8655af3e54d422220736ddbb484c898957f28107429f31df29fddbaeef34ae",
+    "playground/_output/95_occlusion_mesh_size_tiers/full/07_prepare/T500k_3/groups.csv": "6bbfa2b981d1764f3689653cb8a84e1a5f17706d0085e7103ac97540010a370c"
+   }
+  }
+ },
+ "pins": {
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py": "6eee140e151f7d07b474452150593123df0e4101c31434c8c004dab0842ff96b",
+  "playground/96_occlusion_size_tiers_all_meshes/scripts/tiers_core.py": "21180bda9b682a402bb5ef7f65379d434ba65006de42154537005c61695e614d",
+  "playground/96_occlusion_size_tiers_all_meshes/configs/all_meshes.json": "370bb07cdfe6ef6314439a52968b6031cf4b989d5a56e9a07f56977bc8e0da12",
+  "playground/93_pooled_gpu_draw/scripts/pooled_core.py": "9a7cd466bdb498e73ccd6c833a2298d33baee53a923df3eef44435dbf9373288",
+  "playground/159_part_lod_table/scripts/table_core.py": "ebfaf01974812cea00555daa239db5d41a8969a54eab4b16b5299fa84cbc2910",
+  "playground/159_part_lod_table/scripts/run_flow.py": "e117218f37328ee86dbed4712d59a20d14a900ed239fcd2ec5f479259b09b33c"
+ }
+}

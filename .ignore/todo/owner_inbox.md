@@ -59,6 +59,9 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
   share. Its gate keeps the 40 dB floor (a view under it is charged the whole mesh's time), which the standard
   gate does not contain. Options: (a) declare: standard gate plus the 40 dB floor as in ideas 124 and 154;
   (b) standard gate only, quality reported; (c) wait for the quick run, then decide. Recommendation: (a).
+  ADDED after the build (idea 159): its full run is planned at about 4.8 hours with 20 timing rounds, over the
+  3-hour limit; with 10 rounds about 2.7 hours. Options for the timing: 10 rounds / 20 rounds with your OK for a
+  longer run. Recommendation: 10 rounds if the quick run's control is steady.
 
 ## Answered
 
