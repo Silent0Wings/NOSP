@@ -15,7 +15,9 @@ Writes, in the styles already used there:
   4. the idea's plan (catalog "plans", else the README), section "Execution log": one line
   5. 02_VERDICTS.md                      one table row        } in both handoff copies
   6. 11_STATE_AT_STOP.md                 one note at the end  }
-then runs tools/docs/build_ideas_docs.py and prints the commit title. It never runs git.
+then runs tools/docs/build_idea_lineage.py and tools/docs/build_ideas_docs.py (both under --no-docs's switch) and
+prints the commit title. It never runs git. The todo entry is the one line that is the entry itself (the backlog id
+in bold or in code at the start of a checkbox line); when that cannot be told apart it stops and writes nothing.
 
 Idempotent: each target is checked for an entry of the same idea, verdict and date (also the hand-written
 ones), and nothing is added when one is there. --dry-run prints every entry and writes nothing.
@@ -379,6 +381,10 @@ def short_name(idea: str) -> str:
 ITEM_RE = re.compile(r"^(\d+)\. ")
 
 
+class AmbiguousEntry(RuntimeError):
+    """The todo entry of an idea cannot be told apart from lines that only mention its id; nothing is written."""
+
+
 def owner_item(run: Run, f: TextFile) -> Tuple[str, str, int]:
     """Returns (status, entry, item number)."""
     pat = re.compile(rf"^(\d+)\. \*\*Result, idea {re.escape(run.num)}\b[^(]*\({re.escape(run.date)}\)")
@@ -445,23 +451,44 @@ TODO_RUN_RE = re.compile(r"^(\s*)- \[([ x])\] (.*?)`(run-[^`]+)`:?\s*(.*)$")
 TODO_BOX_RE = re.compile(r"^(\s*)- \[([ x])\] ")
 
 
+def own_entries(lines: List[str], backlog: List[str]) -> List[int]:
+    """Checkbox lines that ARE the entry: the backlog id in bold or in code right at the start (after the box and an
+    optional emoji). More than one such line is ambiguous and stops the run (AmbiguousEntry)."""
+    found = sorted({i for i, ln in enumerate(lines) if TODO_BOX_RE.match(ln)
+                    and any(re.match(rf"^\s*- \[[ x]\] (?:[^\w\s*`\[\]]+\s+)?(?:\*\*{re.escape(bid)}\*\*|`{re.escape(bid)}`)", ln)
+                            for bid in backlog)})
+    if len(found) > 1:
+        raise AmbiguousEntry(f"{len(found)} entry lines start with the backlog id {', '.join(backlog)} (lines "
+                             f"{', '.join(str(i + 1) for i in found)}); nothing written. Keep one entry line with the "
+                             "id at its start and run again.")
+    return found
+
+
 def todo_tick(run: Run, f: TextFile, backlog: List[str], item: int) -> Tuple[str, str]:
     """Ticks the idea's `run-...` entry (under its backlog entry) with a RESULT line; when the backlog entry has
-    no `run-...` child, the RESULT goes at the end of the backlog entry itself."""
+    no `run-...` child, the RESULT goes at the end of the backlog entry itself. The backlog entry is the line that
+    starts with the id (own_entries); only when no line starts with it, a line that mentions it is used, and when
+    several do, AmbiguousEntry stops the run."""
+    parents = own_entries(f.lines, backlog)
+    if not parents:
+        mentions = [i for i, ln in enumerate(f.lines) if TODO_BOX_RE.match(ln)
+                    and any(f"**{bid}**" in ln or f"`{bid}`" in ln for bid in backlog)]
+        if len(mentions) > 1:
+            raise AmbiguousEntry(f"the backlog id {', '.join(backlog)} is on {len(mentions)} checkbox lines (lines "
+                                 f"{', '.join(str(i + 1) for i in mentions)}) and none of them starts with it; "
+                                 "nothing written. Make one line the entry (the id at its start) and run again.")
+        parents = mentions
     runs: List[int] = []
-    parents: List[int] = []
-    for bid in backlog:
-        for i, ln in enumerate(f.lines):
-            if (f"**{bid}**" in ln or f"`{bid}`" in ln) and TODO_BOX_RE.match(ln):
-                parents.append(i)
-                if TODO_RUN_RE.match(ln):
-                    runs.append(i)
-                ind = len(ln) - len(ln.lstrip())
-                j = i + 1
-                while j < len(f.lines) and (not f.lines[j].strip() or len(f.lines[j]) - len(f.lines[j].lstrip()) > ind):
-                    if TODO_RUN_RE.match(f.lines[j]):
-                        runs.append(j)
-                    j += 1
+    for i in parents:
+        ln = f.lines[i]
+        if TODO_RUN_RE.match(ln):
+            runs.append(i)
+        ind = len(ln) - len(ln.lstrip())
+        j = i + 1
+        while j < len(f.lines) and (not f.lines[j].strip() or len(f.lines[j]) - len(f.lines[j].lstrip()) > ind):
+            if TODO_RUN_RE.match(f.lines[j]):
+                runs.append(j)
+            j += 1
     if not runs and not parents:
         runs = [i for i, ln in enumerate(f.lines) if TODO_RUN_RE.match(ln) and f"playground/{run.idea}/" in ln]
     cands = runs or parents
@@ -648,6 +675,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     except FileNotFoundError as e:
         print(f"record_verdict: {e}")
         return 2
+    except AmbiguousEntry as e:
+        print(f"record_verdict: {e}")
+        return 2
     added = 0
     for target, st, entry in results:
         verb = {"added": "would add" if a.dry_run else "added"}.get(st, st)
@@ -655,9 +685,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         added += st == "added"
     if added and not a.dry_run and not a.no_docs:
         py = a.repo / "tools" / "training" / ".venv" / "Scripts" / "python.exe"
-        r = subprocess.run([str(py if py.is_file() else sys.executable), "-B",
-                            str(a.repo / "tools" / "docs" / "build_ideas_docs.py")], cwd=a.repo)
-        print(f"build_ideas_docs.py exit {r.returncode}")
+        for script in ("build_idea_lineage.py", "build_ideas_docs.py"):
+            r = subprocess.run([str(py if py.is_file() else sys.executable), "-B",
+                                str(a.repo / "tools" / "docs" / script)], cwd=a.repo)
+            print(f"{script} exit {r.returncode}")
     print(f"{added} entr{'y' if added == 1 else 'ies'} {'to add' if a.dry_run else 'added'}; "
           f"{sum(s == 'missing' for _, s, _ in results)} target(s) missing")
     print(f"commit title: {commit_title(run, item)}")

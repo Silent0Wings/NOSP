@@ -38,6 +38,10 @@ STAGE_CATEGORIES: Tuple[Tuple[str, str], ...] = (
 
 SEED_TAG = re.compile(r"(_seed\d+|_s\d+)(?=_|$|\W)")
 
+# "no headroom": a recorded best-possible gain under this many % (PLAYGROUND_RULES.md section 14: under about 2 %,
+# the idea is not queued). One named constant; the flag and its text both read it.
+NO_HEADROOM_PCT = 2.0
+
 
 def stage_category(name: str) -> str:
     low = name.lower()
@@ -124,9 +128,10 @@ def metric_flags(km: Dict[str, Any], detail: str) -> List[Dict[str, str]]:
                           "text": f"`{k}` = {v:.3f}: the decision costs over 5 % of the work it saves"})
     # 6. headroom (the best possible gain) small
     for k, v in nums.items():
-        if re.search(r"oracle_gain_pct|headroom_pct|ceiling_gain_pct", k) and v < 3.0:
+        if re.search(r"oracle_gain_pct|headroom_pct|ceiling_gain_pct", k) and v < NO_HEADROOM_PCT:
             flags.append({"kind": "low_headroom", "key": k, "cause": "no_headroom",
-                          "text": f"`{k}` = {v:.2f} %: even a perfect choice gains little; check it exceeds the gate"})
+                          "text": f"`{k}` = {v:.2f} %: under the {NO_HEADROOM_PCT:g} % room rule (section 14): even a "
+                                  "perfect choice gains little; check it exceeds the gate"})
     # 7. degenerate network / blocked before timing
     if re.search(r"degenerate|same removal on every view|keeps every group|does not depend on the view", detail, re.I):
         flags.append({"kind": "degenerate", "key": "detail", "cause": "training_data",

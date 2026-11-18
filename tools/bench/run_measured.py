@@ -600,7 +600,9 @@ def main(argv=None):
     ap.add_argument("--record-prefix", default="measured_run")
     ap.add_argument("--baseline-machine", metavar="ID")
     ap.add_argument("--expect-gpu", metavar="TEXT")
-    ap.add_argument("--max-cpu-load", type=float, default=None)
+    ap.add_argument("--max-cpu-load", type=float, default=None,
+                    help="foreign CPU load limit in %% of the machine: the registry's max_cpu_load_pct for a known "
+                    "machine, else 8 %% (preflight.DEFAULT_MAX_CPU_LOAD)")
     ap.add_argument("--sample-interval", type=float, default=120.0)
     ap.add_argument("--sampler", choices=("powershell", "ctypes"), default="powershell",
                     help="foreign-load sampler: powershell (preflight.py) or ctypes (load_sampler.py)")

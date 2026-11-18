@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-REPO = Path(r"C:\Users\Gica\Github_Clones\NOSP-")
+REPO = Path(__file__).resolve().parents[3]  # .ignore/context/tools/pin_config.py -> the repo root
 HEX = re.compile(r"^[0-9a-f]{64}$")
 
 
