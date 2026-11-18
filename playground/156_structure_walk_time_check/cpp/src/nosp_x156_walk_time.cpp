@@ -352,11 +352,38 @@ void MeasureView(Built& b, std::span<const Triangle> tris, std::span<const Ray> 
         r.samples.reserve(a.repeats);
         r.slots.reserve(a.repeats);
     }
-    std::vector<std::uint32_t> order(n);
-    for (std::size_t e = 0; e < n; ++e) order[e] = static_cast<std::uint32_t>(e);
+    // The A/A copy and its reference (same tree, other memory) form one block in every round, its two members in
+    // alternating order from round to round: neither copy follows the other more often. Without this, a copy that
+    // runs right after its reference finds the walk's nodes cached and reads faster (quick run, dragon_res3/B: 2.4 %).
+    const std::uint32_t kBlock = static_cast<std::uint32_t>(n);  // sentinel: the block, in the unit list
+    std::uint32_t iAa = kBlock, iRef = kBlock;
+    for (std::size_t e = 0; e < n; ++e) {
+        if (b.walkers[e].name == kAaName) iAa = static_cast<std::uint32_t>(e);
+        if (b.walkers[e].name == a.aaOf) iRef = static_cast<std::uint32_t>(e);
+    }
+    const bool paired = iAa != kBlock && iRef != kBlock;
+    std::vector<std::uint32_t> units;
+    for (std::size_t e = 0; e < n; ++e) {
+        if (!paired || (e != iAa && e != iRef)) units.push_back(static_cast<std::uint32_t>(e));
+    }
+    if (paired) units.push_back(kBlock);
     std::mt19937 rng(a.orderSeed ^ (viewIndex * 2654435761u));
     for (std::uint32_t round = 0; round < a.warmup + a.repeats; ++round) {
-        std::shuffle(order.begin(), order.end(), rng);
+        std::shuffle(units.begin(), units.end(), rng);
+        std::vector<std::uint32_t> order;
+        order.reserve(n);
+        const bool refFirst = ((round - a.warmup) & 1u) == 0;  // unsigned wrap keeps the parity right in warm-up rounds
+        for (const std::uint32_t u : units) {
+            if (u != kBlock) {
+                order.push_back(u);
+            } else if (refFirst) {
+                order.push_back(iRef);
+                order.push_back(iAa);
+            } else {
+                order.push_back(iAa);
+                order.push_back(iRef);
+            }
+        }
         for (std::uint32_t slot = 0; slot < n; ++slot) {
             const std::uint32_t e = order[slot];
             const double ns = TimeSample(b.walkers[e], tris, rays, rows[e].inner, sink);
@@ -460,7 +487,7 @@ int SelfCheck(const std::string& outDir) {
     const std::vector<Triangle> mesh = SelfcheckMesh();
     Args a;
     a.warmup = 1;
-    a.repeats = 3;
+    a.repeats = 4;  // even: the block order (A/A copy after its reference) splits exactly in half
     a.minSampleMs = 0.2;
     a.timeBruteforce = true;  // here the linear scan is the reference every structure must agree with
     auto built = std::make_unique<Built>();
@@ -532,6 +559,16 @@ int SelfCheck(const std::string& outDir) {
         }
     }
     check(sawOtherSlot, "the order changes between rounds");
+    {
+        // The A/A copy and its reference alternate inside the round's block: the copy follows its reference in half the rounds.
+        const ViewRow& ca = rows[static_cast<std::size_t>(aa)];
+        const ViewRow& cr = rows[static_cast<std::size_t>(ref)];
+        std::size_t after = 0;
+        for (std::size_t k = 0; k < ca.slots.size() && k < cr.slots.size(); ++k) {
+            if (ca.slots[k] == cr.slots[k] + 1) ++after;
+        }
+        check(ca.slots.size() == 4 && after * 2 == ca.slots.size(), "the A/A copy follows its reference in half of the rounds");
+    }
     // The pin must lie inside the process's allowed cores (the run queue restricts them to cores 4 and 5).
     const std::uintptr_t allowed = AllowedCores();
     check(allowed != 0, "the process affinity mask can be read");

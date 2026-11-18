@@ -104,15 +104,57 @@ rule and network reader (copied; 125 is a frozen winner, its recorded masks are 
 (compiled by path), ideas 96, 95, 100, 99 flow helpers (loaded by path), the recorded runs of ideas 96, 95 and 136 (pinned).
 
     cpp\build_tool.bat          build the tool into build-variants\x155 (then re-pin tool_sha256)
-    run_all.bat --quick         ONE real tier mesh (T100k_1, 92,507 triangles), one seed, 3 timed rounds, 120 frames per path
+    run_all.bat --quick         ONE real tier mesh (T100k_3, 86,431 triangles), one seed, 3 timed rounds, 120 frames per path
                                 (8 paths): wiring on a real mesh; the planned seconds print first; target under 5 min; never a verdict
     run_all.bat                 the full run (9 meshes, 3 seeds, 8 paths of 240 frames; about 2 to 3 h expected, the
                                 the estimate stage needs a finished quick run: without one it prints no number and stops)
 
+## Quick mesh choice (2026-11-18, owner: one quick run on another mesh, then decide)
+
+Recorded fact: the first quick run on T100k_1 ended with the pooled arm tied to the whole mesh exactly (median ratio
+1.0000, CI upper 1.0001, A/A ratio 0.99985, half-width 0.069 %, gate FAIL 0/1). On that mesh the pooled mask removes 0.2 %
+of the triangles, so the arm cannot win there.
+
+Share of triangles the pooled-only arm removes (1 - triangles drawn / whole mesh), from idea 122's recorded full run
+(`playground/_output/122_occlusion_pooled_masks_async/full/06_timing/*/run_frames.csv`, read only; mean over the 240 frames
+of 8 paths and the 3 seeds; per-seed values in brackets):
+
+| mesh | triangles | removed by the pooled mask | per seed (1337, 2024, 7) |
+|---|---|---|---|
+| T100k_1 | 92,507 | 0.2 % | 0.0, 0.0, 0.5 |
+| T100k_2 | 120,414 | 22.9 % | 23.6, 24.1, 21.1 |
+| **T100k_3** | 86,431 | **53.7 %** | 54.7, 55.3, 51.0 |
+| T250k_1 | 210,815 | 16.9 % | 16.0, 17.0, 17.8 |
+| T250k_2 | 208,739 | 17.0 % | 17.7, 16.2, 17.1 |
+| T250k_3 | 202,027 | 14.0 % | 14.5, 14.6, 13.0 |
+| T500k_1 | 403,068 | 26.7 % | 25.2, 25.6, 29.4 |
+| T500k_2 | 439,678 | 18.6 % | 16.7, 19.5, 19.6 |
+| T500k_3 | 402,375 | 34.7 % | 34.8, 34.2, 35.0 |
+
+Chosen: `quick_mesh` = **T100k_3** (the T100k mesh with the largest removal). Its quick run draws 6.6 % fewer triangles
+than T100k_1, so the timing stage is slightly shorter (the planned seconds print before the run). Every quick input for
+T100k_3 is already pinned in `configs/pooled_whole.json` under `source_runs.full`: its groups.csv (group_pins), idea 136's
+labels (label_pins: train_rows, labels_train_visible, cap_rows, labels_cap_visible), its three networks (idea100_pins,
+seeds 1337, 2024, 7; the quick run uses 1337), its poses (pose_pins), idea 125's fixed mask (idea125_fixed_pins). The
+source stage checks the idea 96 quick-mode order against `quick_mesh` as before. Nothing was run.
+
+## Gate conflict for the owner (gate stays PROPOSED, not declared)
+
+The standard template requires the pooled arm to beat the strongest recorded baseline. Here that baseline is idea 125's
+fixed mask, which draws 8 to 28 % of the triangles; the pooled mask draws 46 % of the triangles on T100k_3 and 65 % to 100 %
+on the other meshes. So the pooled arm cannot beat the fixed mask in any tier. Two options:
+
+1. Gate against the whole mesh only (the PROPOSED gate as written above). A PASS then means "not clean": the pooled arm
+   beats the whole mesh but not the fixed mask, and the summary marks it as such.
+2. Gate against the fixed mask as the strongest baseline. Expected FAIL in every tier (an expected fail, recorded as such).
+
+The owner chooses. Until then the gate is PROPOSED and no run may declare it.
+
 ## Quick mode (what it times, and why)
 
 The first quick run used idea 96's tiny 1,160-triangle pair; its pooled A/A control could not meet its limits there (a
-frame takes 1 to 2 microseconds). The quick run now draws `quick_mesh` (T100k_1, the same idea 96 and idea 95 files as the
+frame takes 1 to 2 microseconds). The first quick run on one real mesh drew T100k_1 (92,507 triangles) and tied the whole mesh
+exactly (ratio 1.0000, recorded below). The quick run now draws `quick_mesh` (T100k_3, the same idea 96 and idea 95 files as the
 full run, pinned) with the full run's draw count per timed query (64 frames), one seed, 3 timed rounds and 120 frames per path
 instead of 240. The network stage (pool) is one batch per mesh and seed. The planned seconds print before the run.
 

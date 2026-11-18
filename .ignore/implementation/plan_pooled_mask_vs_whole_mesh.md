@@ -161,3 +161,14 @@ counted as the whole mesh). No completed quick run: no number is printed and the
   idea's own pools are not measured. The draw paths were executed only in `--gl-check` and in a 6-frame test on the bunny.
 - The gate is proposed, not declared.
 - Catalog, idea graph, todo and queue entries are the main session's.
+
+## 8. Quick mesh changed (2026-11-18, owner: one quick run on another mesh, then decide)
+
+- The first quick run (T100k_1, 92,507 triangles) tied the whole mesh exactly: ratio 1.0000. On that mesh the pooled mask
+  removes 0.2 % of the triangles (idea 122's full run, pooled-only arm, read only).
+- Removed share per T100k mesh: T100k_2 22.9 %, T100k_3 53.7 %. The largest is T100k_3, so `quick_mesh` = T100k_3
+  (86,431 triangles, 6.6 % fewer than T100k_1). Full table: `playground/155_pooled_mask_vs_whole_mesh/README.md`.
+- Gate: unchanged and still PROPOSED. Conflict: the pooled arm draws 46 % of the triangles on T100k_3 (65 % to 100 %
+  elsewhere), the fixed mask 8 to 28 %, so the pooled arm cannot beat the fixed mask under the standard template. Owner
+  options: (1) gate against the whole mesh only, a PASS then being "not clean"; (2) gate against the fixed mask, an
+  expected FAIL in every tier.

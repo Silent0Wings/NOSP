@@ -65,7 +65,7 @@ GATE_SPEC = GateSpec(
     notes="no network and no learned arm; the gate says the timing is usable, never that a structure wins. Whether "
           "the counted-best structure is the fastest, the correlation and the time headroom are findings, reported, "
           "never gated")
-DECLARED = "Gate PROPOSED, not declared: the owner confirms (plan_structure_walk_time_check.md section 3)"
+DECLARED = "Gate DECLARED: confirmed by the owner 2026-11-18 (multiple choice) (plan_structure_walk_time_check.md section 3)"
 
 
 # -- pure rules (tested without binaries) ---------------------------------------------------------

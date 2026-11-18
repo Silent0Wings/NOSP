@@ -661,12 +661,12 @@ class TestQuickMode(unittest.TestCase):
         cls.text = (IDEA / "scripts" / "run_flow.py").read_text(encoding="utf-8")
 
     def test_quick_mesh_and_one_source_run(self):
-        self.assertEqual(CFG["quick_mesh"], "T100k_1")
+        self.assertEqual(CFG["quick_mesh"], "T100k_3")
         self.assertEqual(list(CFG["source_runs"]), ["full"])
         self.assertIn('quick=dict(mesh_names=[CFG["quick_mesh"]], units=[CFG["quick_mesh"]], expected_units=1', self.text)
         self.assertIn('return CFG["source_runs"]["full"]', self.text)
         for rel in CFG["source_runs"]["full"]["group_pins"]:
-            if "/T100k_1/" in rel:
+            if "/T100k_3/" in rel:
                 self.assertTrue((REPO / rel).is_file(), rel)
 
     def test_quick_frames_are_fewer_and_the_draws_are_the_full_runs(self):

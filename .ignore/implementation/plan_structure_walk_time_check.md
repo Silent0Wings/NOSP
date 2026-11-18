@@ -22,7 +22,7 @@ No network. Nothing learned. Nothing on the GPU: the walks are CPU walks in thos
 - A/A control: a deep copy of the tinybvh tree timed as one more structure.
 - Hits of the timed walk must equal the counted walk's on every view.
 
-## 3. Gate as PROPOSED (not declared; the owner confirms)
+## 3. Gate DECLARED (confirmed by the owner 2026-11-18 (multiple choice))
 
 For every mesh x config unit: every one of the 7 structures is timed on every chosen view with the hits of the counted walk, and the A/A copy's pooled time is within 1 % of its reference.
 

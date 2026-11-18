@@ -423,6 +423,39 @@ std::vector<std::size_t> DrawOrder(std::mt19937& rng, std::span<const int> keys,
     throw std::runtime_error("no draw order keeps the draws of one unit apart");
 }
 
+/// The draw order with the A/A pair (the control arms pa and pb) as one block: the two members sit side by side, and
+/// their order alternates from round to round (pa first when paFirst). Each control arm then follows the other half
+/// of the rounds, so a cache carry-over from one to the other cancels. The other units are shuffled around the block,
+/// with DrawOrder's rule across rounds (no unit twice in a row, `previous` included).
+std::vector<std::size_t> PairedDrawOrder(std::mt19937& rng, std::span<const int> keys, int previous, std::size_t pa,
+                                         std::size_t pb, bool paFirst) {
+    const std::size_t n = keys.size();
+    const std::size_t block = n;  // the sentinel for the block in the unit list
+    std::vector<std::size_t> units;
+    for (int attempt = 0; attempt < kMaxOrderDraws; ++attempt) {
+        units.clear();
+        for (std::size_t e = 0; e < n; ++e) {
+            if (e != pa && e != pb) units.push_back(e);
+        }
+        units.push_back(block);
+        std::shuffle(units.begin(), units.end(), rng);
+        std::vector<std::size_t> order;
+        order.reserve(n);
+        for (const std::size_t u : units) {
+            if (u != block) {
+                order.push_back(u);
+            } else {
+                order.push_back(paFirst ? pa : pb);
+                order.push_back(paFirst ? pb : pa);
+            }
+        }
+        bool ok = keys[order[0]] != previous;
+        for (std::size_t k = 1; ok && k < n; ++k) ok = keys[order[k]] != keys[order[k - 1]];
+        if (ok) return order;
+    }
+    throw std::runtime_error("no paired draw order keeps the draws of one unit apart");
+}
+
 /// Median and minimum PER CALL of samples that each hold \p count calls.
 void Stats(const std::vector<std::uint64_t>& samples, std::uint32_t count, double& median, double& minimum) {
     median = 0.0;
@@ -639,6 +672,11 @@ int RunTime(const Args& a, const std::vector<std::array<double, 4>>& lightRows, 
     for (std::size_t n = 0; n < nets.size(); ++n) units.push_back(Unit{ Kind::TableNet, "table_net_" + nets[n].name, n });
     std::vector<int> keys(units.size());
     std::iota(keys.begin(), keys.end(), 0);
+    std::size_t controlA = 0, controlB = 0;  // the A/A pair: binned and binned_b
+    for (std::size_t u = 0; u < units.size(); ++u) {
+        if (units[u].name == "binned") controlA = u;
+        if (units[u].name == "binned_b") controlB = u;
+    }
 
     int powerStart = 0;
     if (const int rc = PowerCheck(a, powerStart); rc != 0) return rc;
@@ -804,12 +842,12 @@ int RunTime(const Args& a, const std::vector<std::array<double, 4>>& lightRows, 
             }
         }
 
-        // The gated rounds: idea 80's order rule, warm-up rounds dropped.
+        // The gated rounds: idea 80's order rule, the two control arms as one alternating block, warm-up rounds dropped.
         std::vector<std::vector<std::uint64_t>> samples(units.size());
         for (auto& smp : samples) smp.reserve(a.repeats);
         std::vector<std::uint64_t> round(units.size(), 0);
         for (std::uint32_t r = 0; r < a.warmup + a.repeats; ++r) {
-            const std::vector<std::size_t> order = DrawOrder(orderRng, keys, previous);
+            const std::vector<std::size_t> order = PairedDrawOrder(orderRng, keys, previous, controlA, controlB, (r & 1u) == 0);
             for (std::size_t k = 0; k < units.size(); ++k) {
                 const std::size_t u = order[k];
                 if (keys[u] == previous) ++adjacent;
@@ -1134,6 +1172,28 @@ int RunToolSelfCheck() {
             }
         }
         expect(apart, "no unit is timed twice in a row, across rounds too");
+    }
+
+    // 4b. The paired draw order: the control pair side by side in every round, alternating which one goes first.
+    {
+        std::mt19937 pairRng(11u);
+        const std::vector<int> keys = { 0, 1, 2, 3, 4 };
+        int previous = kNoUnit;
+        bool blocked = true, apart = true;
+        for (int round = 0; round < 200; ++round) {
+            const bool paFirst = (round & 1) == 0;
+            const std::vector<std::size_t> order = PairedDrawOrder(pairRng, keys, previous, 1, 2, paFirst);
+            std::size_t at1 = 0, at2 = 0;
+            for (std::size_t k = 0; k < order.size(); ++k) {
+                if (order[k] == 1) at1 = k;
+                if (order[k] == 2) at2 = k;
+                apart = apart && keys[order[k]] != previous;
+                previous = keys[order[k]];
+            }
+            blocked = blocked && (at1 + 1 == at2 || at2 + 1 == at1) && ((at1 < at2) == paFirst);
+        }
+        expect(blocked, "the control pair is side by side in every round, its order alternating");
+        expect(apart, "the paired order keeps every unit apart from itself, across rounds too");
     }
 
     std::fprintf(stderr, "%s simd: %s\n", kTag, avx ? "avx2" : "scalar");

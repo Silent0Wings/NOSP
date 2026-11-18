@@ -320,7 +320,7 @@ class FlowWiringTests(unittest.TestCase):
     def test_every_pin_is_filled_and_current(self):
         pins = dict(CFG["pins"])
         for run in CFG["source_runs"].values():
-            pins[f"{run['root140']}/state.json"] = run["state_sha256"]
+            pins[f"{run['root']}/state.json"] = run["state_sha256"]
             pins.update(run["input_pins"])
         unpinned, broken = C.pin_problems(pins, self.flow._digest)
         self.assertEqual((unpinned, broken), ([], []))

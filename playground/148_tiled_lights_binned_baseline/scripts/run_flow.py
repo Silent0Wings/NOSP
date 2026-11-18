@@ -107,11 +107,11 @@ def _csv(path: Path, width: int) -> np.ndarray:
 
 def _run106(ctx: Context, rel: str) -> Path:
     """A file of idea 106's finished run (idea 140's recorded scene paths are relative to that run's root)."""
-    return fc.REPO / CFG["source_runs"][ctx.mode]["root106"] / rel
+    return fc.REPO / CFG["source_runs"][ctx.mode]["idea106_root"] / rel
 
 
 def _run140(ctx: Context, rel: str) -> Path:
-    return fc.REPO / CFG["source_runs"][ctx.mode]["root140"] / rel
+    return fc.REPO / CFG["source_runs"][ctx.mode]["root"] / rel
 
 
 def _geometry(ctx: Context, mesh: str) -> Tuple[np.ndarray, float]:
@@ -142,8 +142,8 @@ def _source_files(ctx: Context, src: Dict[str, Any], nets: Dict[str, Any]) -> Li
     for mesh in src["order"]:
         sc = src["scene"][mesh]
         rels = [sc["lights"]] + [sc[s][k] for s in ("train", "held_out") for k in ("cameras", "offsets")]
-        files += [f"{run['root106']}/{r}" for r in rels]
-        files += [f"{run['root140']}/{nets[mesh][str(int(s))]['mlp']}" for s in ctx.p["seeds"]]
+        files += [f"{run['idea106_root']}/{r}" for r in rels]
+        files += [f"{run['root']}/{nets[mesh][str(int(s))]['mlp']}" for s in ctx.p["seeds"]]
     return files
 
 
@@ -154,7 +154,7 @@ def source_stage() -> Stage:
     StepFailed."""
     def fn(ctx: Context):
         run = CFG["source_runs"][ctx.mode]
-        state_rel = f"{run['root140']}/state.json"
+        state_rel = f"{run['root']}/state.json"
         state_path = fc.REPO / state_rel
         if not state_path.is_file():
             raise Incomplete(f"idea 140's {ctx.mode} run has no state.json ({state_rel})")
@@ -598,7 +598,7 @@ def summary_stage() -> Stage:
 
 
 def _pinned_digests() -> Dict[str, str]:
-    rels = [*CFG["pins"], CFG["tool"], *(f"{r['root140']}/state.json" for r in CFG["source_runs"].values()),
+    rels = [*CFG["pins"], CFG["tool"], *(f"{r['root']}/state.json" for r in CFG["source_runs"].values()),
             *(k for r in CFG["source_runs"].values() for k in r["input_pins"])]
     return {rel: _digest(rel) for rel in rels}
 
