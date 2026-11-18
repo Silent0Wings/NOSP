@@ -4,7 +4,7 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 143 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 146 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
@@ -13,7 +13,7 @@ This index covers all 143 ideas. Project overview: [root README](../../README.md
 | PASS | 38 |
 | FAIL | 78 |
 | INCOMPLETE | 17 |
-| NOT RUN | 10 |
+| NOT RUN | 13 |
 
 **0 of the 133 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
@@ -216,6 +216,9 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 14 | [_table_vs_live_occlusion](../../playground/145_table_vs_live_occlusion/README.md) | Idea 132's bucket table of hidden groups, read each frame, against live GPU occlusion culling; whole frame, hardware back-face culling on both sides. | **PASS** (3/3 units), [graduated](../../winning_ideas/145_table_vs_live_occlusion/GRADUATION.md) | not checked | [folder](../../playground/145_table_vs_live_occlusion/) | [plan](../../.ignore/implementation/plan_table_vs_live_occlusion.md) |
 | 13 | [_instance_culling_table](../../playground/139_instance_culling_table/README.md) | Idea 111's instance culling with the network replaced by a camera-cell keep table, lookup inside the timed pass. | **PASS** (3/3 units) | not checked | [folder](../../playground/139_instance_culling_table/) | [plan](../../.ignore/implementation/plan_instance_culling_table.md) |
 | 14 | [_tiled_light_lists_counted](../../playground/140_tiled_light_lists_counted/README.md) | Idea 106's learned tiled light lists with the network's inference counted. | **PASS** (3/3 units) | not checked | [folder](../../playground/140_tiled_light_lists_counted/) | [plan](../../.ignore/implementation/plan_tiled_light_lists_counted.md) |
+| 14 | [_shadow_caster_table_frustum](../../playground/146_shadow_caster_table_frustum/README.md) | Idea 109's shadow-caster culling rebuilt as a light-pose table intersected with the light frustum, with decision and hand-off time counted. | Not run | not checked | [folder](../../playground/146_shadow_caster_table_frustum/) | [plan](../../.ignore/implementation/plan_shadow_caster_table_frustum.md) |
+| 14 | [_one_mesh_table_normal_bins](../../playground/147_one_mesh_table_normal_bins/README.md) | Idea 121's one-mesh mask draw fixed with idea 145's table lookup and per-group normal-bin ranges that skip wholly back-facing bins, against the whole mesh with hardware back-face culling. | Not run | not checked | [folder](../../playground/147_one_mesh_table_normal_bins/) | [plan](../../.ignore/implementation/plan_one_mesh_table_normal_bins.md) |
+| 14 | [_tiled_lights_binned_baseline](../../playground/148_tiled_lights_binned_baseline/README.md) | Idea 140's tiled light lists against a binned baseline, with a camera-pose table that covers the views. | Not run | not checked | [folder](../../playground/148_tiled_lights_binned_baseline/) | [plan](../../.ignore/implementation/plan_tiled_lights_binned_baseline.md) |
 
 ## Keeping this current
 

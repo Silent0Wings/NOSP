@@ -25,15 +25,15 @@ Last update: 2026-11-17 22:40 (queue ended; builders for 146-148 working; 125 an
 
 ## 3. Builds waiting (build only; each in its own new folder)
 
-- [~] **[->current<-]** 109 fixed variant = idea 146_shadow_caster_table_frustum (builder working): keep-list AND light frustum, table over light poses, more light poses, small native INT8 net for misses, decision + hand-off counted (todo: pending)
-- [~] 121 fixed variant = idea 147_one_mesh_table_normal_bins (builder working): idea 145's table draw + direction-binned ranges per cell (no back faces sent), baseline = whole mesh with GPU back-face culling, decision counted (todo: pending; link redesign-99)
-- [~] 140 fixed variant = idea 148_tiled_lights_binned_baseline (builder working): a binned light-to-tile baseline first, report the room; then a table that covers the views + small native net for misses, decision counted (todo: pending)
+- [x] 109 fixed variant = idea 146_shadow_caster_table_frustum, BUILT (item 119; todo: shadow-caster-table-frustum): keep-list AND light frustum, table over light poses, more light poses, small native INT8 net for misses, decision + hand-off counted (todo: pending)
+- [x] 121 fixed variant = idea 147_one_mesh_table_normal_bins, BUILT (item 119; todo: one-mesh-table-normal-bins): idea 145's table draw + direction-binned ranges per cell (no back faces sent), baseline = whole mesh with GPU back-face culling, decision counted (todo: pending; link redesign-99)
+- [x] 140 fixed variant = idea 148_tiled_lights_binned_baseline, BUILT (item 119; todo: new-148-tiled-lights-binned): a binned light-to-tile baseline first, report the room; then a table that covers the views + small native net for misses, decision counted (todo: pending)
 - [ ] 132: no separate fix (idea 145 is its table asked the right question, a win); finer-table version only if the owner asks
 - [x] graduate 125, recorded as a speed win (item 116; owner override; weights not copied)
 - [x] graduate 145 (item 116; owner override)
-- [~] Babylon.js interactive page, idea 125, in `.dsh/artifacts/nosp-125-live-cache-rebuilt/` (builder working)
-- [~] Babylon.js interactive page, idea 145, in `.dsh/artifacts/nosp-145-table-vs-live-occlusion/` (builder working)
-- [~] Babylon.js page for ideas 134-136, in `.dsh/artifacts/nosp-134-136-node-pruning/` (builder working; todo: babylon-node-pruning-page)
+- [x] Babylon.js interactive page, idea 125, in `.dsh/artifacts/nosp-125-live-cache-rebuilt/` (DONE, item 119)
+- [x] Babylon.js interactive page, idea 145, in `.dsh/artifacts/nosp-145-table-vs-live-occlusion/` (DONE, item 119)
+- [x] Babylon.js page for ideas 134-136, in `.dsh/artifacts/nosp-134-136-node-pruning/` (DONE, item 119; todo: babylon-node-pruning-page)
 - [ ] structure-time-check: real walk time per structure, before any more structure-selection runs (todo: structure-time-check)
 - [ ] 144 REITERATE variant: tighter abstain rule (goal step 5)
 - [ ] 130 offset-bins variant (todo: grid-classifier-offset-bins)
@@ -43,13 +43,13 @@ Last update: 2026-11-17 22:40 (queue ended; builders for 146-148 working; 125 an
 
 ## 4. Runs waiting (timed; one at a time)
 
-- [ ] 124_occlusion_visible_part_lod (quick ERROR fixed: self-check test data)
+- [ ] **[->current<-]** 124_occlusion_visible_part_lod (quick ERROR fixed: self-check test data)
 - [ ] 131_onion_anchor_gating (quick ERROR fixed: integrity false alarm)
 - [ ] 126_free_view_predictive_masks (quick ERROR fixed: three wiring bugs)
 - [ ] 128_direction_keyed_structure_swap, 129_hdc_offset_nonparametric, 143_structure_table_more_meshes: coded, never run (found by the sweep); each needs the four-failure-source pre-check first (item 114)
-- [ ] 109 fixed variant, full run (after its build)
-- [ ] 121 fixed variant, full run (after its build)
-- [ ] 140 fixed variant, full run (after its build and the room report)
+- [ ] 146_shadow_caster_table_frustum (109 fixed), quick then full (1-2 h)
+- [ ] 147_one_mesh_table_normal_bins (121 fixed), quick then full (1-1.5 h)
+- [ ] 148_tiled_lights_binned_baseline (140 fixed), quick then full (25-35 min)
 
 ## 5. Records to correct
 
