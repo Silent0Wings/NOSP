@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 99 failed because a cache miss stalled the frame for 5-28 ms. This idea precomputes 100 region masks (about 1 KB each), draws the camera region's pooled mask at once, and lets idea 100's network infer the exact mask on a second thread for the next frame, so no frame waits; frame time is the larger of the render thread's CPU time and the GPU draw, against the full mesh.
 
-**Current status:** **INCOMPLETE** (full run 2026-11-14).
+**Current status:** **FAIL** (0/3 units, full run 2026-11-18).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: exact back-face culling at the camera point, per frame (idea 121's rule), drawn on the same camera paths and timed in the same rounds.
 
-Note: Declared by the owner in the pasted goal of 2026-11-13 (owner_decisions.md, round 51); being coded by haiku workers, not built or run. BLOCKED 2026-11-14 (full run, 11585 s): the network-must-decide guard (score stage) ended the run INCOMPLETE: on T100k_1, idea 100's seed-1337 network gives the same exact mask on every frame, the degenerate network that also blocked ideas 103 and 121. The timing ran in full and is reported, never a verdict: pooled (pooled + async) / back-face 1.3419 (CI upper 1.3713) at T100k, 1.1841 (1.2127) at T250k, 1.1239 (1.1404) at T500k, i.e. 12-34 % slower than back-face; the budget-matched distance rule 1.92-2.25; memory 0.60 of the mesh; pooled A/A 0.9999-1.0001, half-width 0.005-0.006 %. Hardware record INVALID only on the end sample taken after the command exited (8.6 %, the desktop app's git); every in-run sample was under the limit. No fix inside the idea short of loosening the guard (round 51 item 9), so BLOCKED [ambigious] [need revision]. Note for a successor: run the guard before the timing (here it costs 3 h).
+Note: Declared by the owner in the pasted goal of 2026-11-13 (owner_decisions.md, round 51); being coded by haiku workers, not built or run. BLOCKED 2026-11-14 (full run, 11585 s): the network-must-decide guard (score stage) ended the run INCOMPLETE: on T100k_1, idea 100's seed-1337 network gives the same exact mask on every frame, the degenerate network that also blocked ideas 103 and 121. The timing ran in full and is reported, never a verdict: pooled (pooled + async) / back-face 1.3419 (CI upper 1.3713) at T100k, 1.1841 (1.2127) at T250k, 1.1239 (1.1404) at T500k, i.e. 12-34 % slower than back-face; the budget-matched distance rule 1.92-2.25; memory 0.60 of the mesh; pooled A/A 0.9999-1.0001, half-width 0.005-0.006 %. Hardware record INVALID only on the end sample taken after the command exited (8.6 %, the desktop app's git); every in-run sample was under the limit. No fix inside the idea short of loosening the guard (round 51 item 9), so BLOCKED [ambigious] [need revision]. Note for a successor: run the guard before the timing (here it costs 3 h); FAIL 2026-11-17 (full run, hardware record VALID), 0/3: median_ratio_vs_backface 1.6292 at T100k, 1.2885 at T250k, 1.1682 at T500k; ci_upper_vs_backface 1.7437 at T100k, 1.3851 at T250k, 1.2006 at T500k; pooled A/A ratio 0.9999-1.0002, half-width 2.86e-05-6.984e-05 (owner_decisions item 110).
 
 - **Folder:** [`playground/122_occlusion_pooled_masks_async/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

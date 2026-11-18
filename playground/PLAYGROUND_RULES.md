@@ -224,3 +224,7 @@ lineage graph (`doc/ideas/LINEAGE.md`, `doc/ideas/lineage.json`,
 - `tests/lint/test_idea_lineage.py` fails when the graph is stale, when a
   catalog idea is missing from it, or when a parent link points to a later
   idea.
+
+## 13. Winning ideas are frozen
+
+WINNING IDEAS ARE FROZEN (owner rule, 2026-11-17): never change a winning idea (anything under `winning_ideas/`, a graduated idea's playground folder, or an idea recorded as a win, e.g. 125, 145): no edit, rebuild, re-pin or re-run of its code, config, tool or recorded output, unless the owner confirms through a multiple-choice question: "Are you sure you want to change winning idea <id>?" with the options [yes] [no] [create a variant winning idea instead] [other]. No answer is NOT a yes. Improvements go in a new variant folder. Reading and copying from a winner are allowed. Subagents get this rule in their brief.
