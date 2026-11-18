@@ -134,7 +134,7 @@ inside one query). The warm pass is the same path repeated `warm_cycles` = 8 tim
 covers 512 frames, as idea 145's one-call arms cover 512 draws per query. The counts of the warm pass are written per
 cycle; the per-frame times are divided by the frames of the whole query. Warmup 5 and repeats 20 rounds, as idea 145.
 
-## 9. Gate (PROPOSED, not declared)
+## 9. Gate (DECLARED by the owner 2026-11-18; the proposal below is superseded, see section 15)
 
 > for every size tier, taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled path cost
 > of v4 / the live baseline < 1, and the upper end of its 95 % bootstrap CI over whole directions < 1. A/A control
@@ -249,3 +249,43 @@ The quick run trained 9 steps (3 epochs at 32 poses) and hid 0.00 % of the parts
    from the quick run). The owner can lower warm_cycles to trade time for noise.
 8. Tests: 31 unit tests (the tool's warm-cycles path, calibration, base rate, prior, quick training on synthetic data,
    the config). Tool rebuilt into `build-variants/x149`; self-check ok; `tool_sha256` re-pinned.
+
+## 15. Fix wave 3 (2026-11-18): the A/A control, the timing setting, the declared gate
+
+Owner decisions of 2026-11-18 (multiple choice): the gate is the best of V1 to V4 per tier; the timing setting starts
+at `fast` (64 frames per warm sample), `middle` (256) only as the confirmation if `fast` passes, `careful` (512) the
+third named value.
+
+### Control: cause and fix
+
+- The quick run (ended INCOMPLETE, control median 0.9992, half-width 0.820 %) had 6 units and 3 rounds per view. The
+  live pair's per-round ratio (live_b / live) varied by 8.6 % (cold) and 6.9 % (warm) in a 108-view probe before the
+  fix. The two live arms were shuffled among all arms of a round, so they were often far apart in time.
+- Fix, in the tool (`RoundOrder`, `cpp/src/nosp_x149_gpu_visibility.cpp`): the pair stays adjacent in each round, its
+  order drawn at random per round; the other arms shuffled around it. `_samples.csv` gains a `position` column.
+- Fix, in the config: quick uses all 108 held-out views (36 directions, the gate's units) and 20 rounds, as the full run.
+  The control pools over the same units as the gate (directions, bootstrap 10000, seed 20261109, 95 %).
+- Probe (T100k_1, 108 views, 20 rounds, fast, scratch analysis with idea 93's `pooled_core`, machine with other
+  sessions' load, one pair): before (old tool) half-width 0.549 %, median 0.99488 (fails); after (paired) 0.199 %,
+  median 1.00093 (passes). Per-round sd of the ratio: cold 8.6 % to 5.5 %, warm 6.9 % to 3.5 %. The quick-size probes
+  (6 units, 3 rounds) stayed at 0.2 % to 1.7 % in both binaries: not a measure of the fix.
+- Not done: no frame-level interleaving (one query per frame); no change to the A/A limits (0.25 % and 0.5 %).
+
+### Timing setting
+
+- Config: `frames_per_sample` = `fast`; `frames_per_sample_values` = fast 64, middle 256, careful 512. The cold pass is
+  one 64-frame path; the warm query is `frames_per_sample / 64` path cycles (`V.frames_per_sample`, 1, 4, 8).
+- Estimate (rough, from the probe's wall time per frame, about 60 microseconds with the untimed audit inside): about 45
+  minutes for the full timing at `fast` (9 meshes x 108 views x 15 arms x 25 rounds x 128 frames). The estimate stage
+  prints the setting and the minutes from the quick run's rates; T500k draws longer, so the figure may be low.
+
+### Gate (declared)
+
+- Text: `GATE` in `scripts/visibility_core.py`. Verdict on the best of V1 to V4 per tier; best = the lowest worst-seed
+  median ratio against live, on the same data; every tier: best variant below the three live GPU culls AND below the
+  whole-mesh draw, upper CI end below 1 against each; holes reported only; A/A limits unchanged.
+- Selection effect: the best is chosen on the data it is judged on. The report's table lists all four variants per tier
+  (median and CI upper, against live and against the whole mesh) with the best marked, so the other three are visible.
+- The flow: `summary` decides by `GATE_SPEC` (four criteria, quantifier every tier, 3 tiers). The quick run writes its
+  rates and ends INCOMPLETE ("never a verdict"); the full run decides.
+

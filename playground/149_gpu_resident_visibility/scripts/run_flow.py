@@ -19,7 +19,7 @@ Stages (the pipeline engine of playground/_shared):
     estimate    full run: the time estimate scaled from the quick run; a build-time network stage over the limit stops
     timing      per mesh: the tool with whole, live, live_b and v1..v4 per seed; header and rows checked
     score       per tier: the A/A control, every variant against the live baseline and the whole mesh, holes
-    summary     gate_summary.md; the decision by GateSpec once the owner has declared the gate, INCOMPLETE until then
+    summary     gate_summary.md; the decision by GateSpec: the best of v1..v4 per tier (declared 2026-11-18); quick never decides
 
   run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list] [--describe-gate]
 
@@ -73,6 +73,8 @@ F101 = _load("idea101_flow_for149", CFG["idea101_flow"])
 G, P, K, BAR, Z = F101.G, F101.P, F101.K, F101.BAR, F101.Z
 
 GATE, DECLARED, GATE_SPEC = V.GATE, V.DECLARED, V.GATE_SPEC
+# The timing setting (owner, 2026-11-18: start with fast): frames inside each warm timer query.
+FPS_NAME, FPS_FRAMES, WARM_CYCLES = V.frames_per_sample(CFG)
 TOOL = fc.REPO / CFG["tool"]
 SRC = CFG["source"]
 KINDS = ("all", "occ")
@@ -390,7 +392,7 @@ def estimate_stage() -> Stage:
                    for m in ctx.out["order"]}  # minutes of one network (one mesh, one seed, one kind)
         train_total = sum(per_net[m] * n_nets for m in ctx.out["order"])
         guard_total = len(ctx.out["order"]) * n_nets * float(r["guard_s_per_network"]) / 60.0
-        frames_per_mesh = {m: views[m] * arms * rounds * int(CFG["frames"]) * (1 + int(CFG["warm_cycles"])) for m in views}
+        frames_per_mesh = {m: views[m] * arms * rounds * int(CFG["frames"]) * (1 + WARM_CYCLES) for m in views}
         timing_frames = sum(frames_per_mesh.values())
         timing_minutes = (timing_frames * float(r["timing_s_per_frame"]) + len(ctx.out["order"]) * float(r["tool_start_s"])) / 60.0
         network_total = train_total + guard_total
@@ -403,7 +405,8 @@ def estimate_stage() -> Stage:
             "network_total": {"minutes": round(network_total, 1), "limit_minutes": float(CFG["max_network_total_minutes"])},
             "labels": {"device": "gpu", "minutes": round(sum(x["records"]["train"]["wall_seconds"] + x["records"]["held"]["wall_seconds"]
                                                              for x in ctx.out["labels"].values()) / 60.0, 2), "measured": True},
-            "timing": {"device": "gpu", "frames": timing_frames, "minutes": round(timing_minutes, 1),
+            "timing": {"device": "gpu", "setting": FPS_NAME, "frames_per_sample": FPS_FRAMES, "frames": timing_frames,
+                       "minutes": round(timing_minutes, 1),
                        "note": "scaled from the quick mesh (the smallest tier); larger tiers draw longer: a lower bound"},
         }
         path = ctx.stage_dir / "estimate.json"
@@ -411,7 +414,9 @@ def estimate_stage() -> Stage:
         per_limit = float(CFG["max_network_stage_minutes"])
         total_limit = float(CFG["max_network_total_minutes"])
         print(f"  estimate: one network at most {max(per_net.values()):.1f} min (limit {per_limit:.0f} per mesh and seed); "
-              f"all networks {network_total:.1f} min (limit {total_limit:.0f}); timing at least {timing_minutes:.1f} min")
+              f"all networks {network_total:.1f} min (limit {total_limit:.0f})")
+        print(f"  estimate: timing with the '{FPS_NAME}' setting ({FPS_FRAMES} frames per sample): about "
+              f"{timing_minutes:.1f} min for the full run (scaled from the quick mesh; a lower bound)")
         long = [m for m in per_net if per_net[m] > per_limit]
         if long:
             raise Incomplete(f"a network is estimated over {per_limit:.0f} min per mesh and seed: {long}; fix before the run (rule 14)")
@@ -447,7 +452,7 @@ def timing_stage() -> Stage:
                     "--order-seed", str(int(CFG["order_seed"])), "--zone-deg", str(CFG["zone_deg"]),
                     "--shells-per-octave", str(CFG["shells_per_octave"]), "--slots", str(int(CFG["slots"])),
                     "--verify-every", str(int(CFG["verify_every"])), "--verify-mod", str(int(CFG["verify_mod"])),
-                    "--fallback-limit", str(int(CFG["fallback_limit"])), "--warm-cycles", str(int(CFG["warm_cycles"])),
+                    "--fallback-limit", str(int(CFG["fallback_limit"])), "--warm-cycles", str(WARM_CYCLES),
                     "--audit-stride", str(int(CFG["audit_stride"])), *arms]  # no --hide-threshold: each network's own cut
             if CFG["allow_battery"]:
                 args.append("--allow-battery")
@@ -463,7 +468,7 @@ def timing_stage() -> Stage:
             if problem:
                 raise Incomplete(f"{m}: {problem}; the GPU must be the RTX 3080")
             want = {"frames": int(CFG["frames"]), "warmup": int(CFG["warmup"]), "repeats": int(ctx.p["repeats"]),
-                    "warm_cycles": int(CFG["warm_cycles"]),
+                    "warm_cycles": WARM_CYCLES,
                     "order_seed": int(CFG["order_seed"]), "slots": int(CFG["slots"]), "verify_every": int(CFG["verify_every"]),
                     "net_precision": "fp32", "net_device": "gpu_compute_shader", "parts": ctx.out["labels"][m]["parts"]}
             bad = [f"{k} is {header.get(k)!r}, expected {v}" for k, v in want.items() if header.get(k) != str(v)]
@@ -577,7 +582,7 @@ def _write_quick_rates(ctx: Context) -> None:
     train = [r for m in ctx.out["trained"].values() for kinds in m.values() for r in kinds.values()]
     rounds = int(CFG["warmup"]) + int(ctx.p["repeats"])
     frames = sum(len(ctx.out["meshes"][m]["views"]) for m in ctx.out["order"]) * len(V.arm_names(ctx.p["seeds"])) * rounds \
-        * int(CFG["frames"]) * (1 + int(CFG["warm_cycles"]))
+        * int(CFG["frames"]) * (1 + WARM_CYCLES)
     wall = sum(t["wall_seconds"] for t in ctx.out["timed"].values())
     guard = json.loads((ctx.root / ctx.out["guard"]).read_text(encoding="utf-8"))
     infer = [k["infer_seconds"] for m in guard.values() for s in m.values() if isinstance(s, dict)
@@ -597,37 +602,45 @@ def summary_stage() -> Stage:
         scores = json.loads((ctx.root / ctx.out["tier_scores"]).read_text(encoding="utf-8"))
         units, per_mesh = scores["units"], scores["per_mesh"]
         seeds = [int(s) for s in ctx.p["seeds"]]
-        gated = CFG["gate"]["gated_variant"]
-        if gated != V.GATED_VARIANT:
-            raise fc.StepFailed(f"the config gates {gated!r}, the gate sentence gates {V.GATED_VARIANT!r}")
-        rows = []
+        rows, best = [], {}
         for unit, u in units.items():
-            g = u["vs_live"][gated]
-            if not (np.isfinite(g["median"]) and np.isfinite(g["ci_upper"])):
+            # The best variant of the tier: the lowest worst-seed median ratio against live, on this same data.
+            b_v = V.best_variant({v: u["vs_live"][v]["median"] for v in V.VARIANTS})
+            best[unit] = b_v
+            g, w = u["vs_live"][b_v], u["vs_whole"][b_v]
+            if not all(np.isfinite(x) for x in (g["median"], g["ci_upper"], w["median"], w["ci_upper"])):
                 raise fc.StepFailed(f"{unit}: the pooled statistic is not finite; no verdict is read from it")
-            rows.append({"unit": unit, "median_ratio_vs_live": g["median"], "ci_upper_vs_live": g["ci_upper"]})
+            rows.append({"unit": unit, "best_variant": b_v, "median_ratio_vs_live": g["median"],
+                         "ci_upper_vs_live": g["ci_upper"], "median_ratio_vs_whole": w["median"],
+                         "ci_upper_vs_whole": w["ci_upper"]})
         result = GATE_SPEC.evaluate(rows, expected=int(ctx.p["expected_units"]))
         declared = bool(CFG["gate"]["declared"])
         no_room = set(CFG["gate"]["no_room_tiers"])
-        lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "", DECLARED + ".", "",
-                 (f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail})." if declared else
-                  f"No decision: the gate is not declared. The proposed gate would read {result.verdict}, "
-                  f"{result.passed}/{result.total} tiers."), "",
+        best_text = "; ".join(f"{unit}: best {best[unit].upper()}" for unit in units)
+        lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run; timing '{FPS_NAME}', {FPS_FRAMES} frames per sample)", "",
+                 f"gate: {GATE}", "", DECLARED + ".", "",
+                 (f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail}). "
+                  f"Best variant per tier: {best_text}.") if declared else
+                 f"No decision: the gate is not declared. The declared gate would read {result.verdict}, "
+                 f"{result.passed}/{result.total} tiers. Best variant per tier: {best_text}.", "",
                  "Where a network runs: always on the GPU, in the tool's compute shader, FP32. v1: every frame. v2: only "
                  "when the camera leaves the validity ball. v3: only on a table miss. v4: only for occlusion, only on a "
                  "cache miss.", "",
-                 "## Whole frame (decision + draw) against the live baseline, pooled per tier, worst seed", "",
-                 "| tier | v1 | v2 | v3 | v4 (gated) | v4 CI upper | whole mesh, one draw | A/A | room marked |",
-                 "|---|---|---|---|---|---:|---|---:|---|"]
+                 "## Every variant against the live baseline and the whole mesh, pooled per tier, worst seed "
+                 "(the best of each tier is marked; the other three are reported beside it)", "",
+                 "| tier | variant | vs live (median) | vs live (CI upper) | vs whole mesh (median) | vs whole mesh (CI upper) "
+                 "| best | no room (pre-check) |", "|---|---|---:|---:|---:|---:|---|---|"]
         for unit, u in units.items():
-            vl = u["vs_live"]
-            lines.append(f"| {unit} | " + " | ".join(V.pct(vl[v]["median"]) for v in V.VARIANTS)
-                         + f" | {_f(vl[gated]['ci_upper'])} | {V.pct(u['whole_vs_live']['median'])} | {_f(u['control']['median'])} | "
-                         + ("no room (pre-check)" if unit in no_room else "") + " |")
-        lines += ["", "## Against the whole mesh drawn with one call (reported)", "", "| tier | v1 | v2 | v3 | v4 |",
-                  "|---|---|---|---|---|"]
-        for unit, u in units.items():
-            lines.append(f"| {unit} | " + " | ".join(V.pct(u["vs_whole"][v]["median"]) for v in V.VARIANTS) + " |")
+            for v in V.VARIANTS:
+                vl, vw = u["vs_live"][v], u["vs_whole"][v]
+                lines.append(f"| {unit} | {v.upper()} | {V.pct(vl['median'])} | {_f(vl['ci_upper'])} | "
+                             f"{V.pct(vw['median'])} | {_f(vw['ci_upper'])} | {'best' if best[unit] == v else ''} | "
+                             f"{'yes' if unit in no_room else ''} |")
+        lines += ["", "A/A control per tier (live twice): " + "; ".join(
+            f"{unit} median {_f(u['control']['median'])}, half-width {100.0 * u['control']['half_width']:.3f} %"
+            for unit, u in units.items()) + ".",
+                  "Whole mesh against live: " + "; ".join(f"{unit} {V.pct(u['whole_vs_live']['median'])}"
+                                                         for unit, u in units.items()) + ".", ""]
         lines += ["", "## Per mesh (first seed): microseconds per frame, network runs per frame (cold pass, warm pass), "
                   "parts drawn, holes (reported, never gated)", "",
                   "| mesh | parts | truly visible | arm | us per frame (cold, warm) | network runs per frame | parts drawn | "
@@ -671,10 +684,12 @@ def summary_stage() -> Stage:
         print("\n".join(lines[:8]))
         if ctx.mode == "quick":
             _write_quick_rates(ctx)
+            raise Incomplete("quick run: wiring and rates only, never a verdict (the verdict is the full run's); the "
+                             f"report is written: {_rel(ctx, report)}")
         if not declared:
-            raise Incomplete("the gate is PROPOSED, not declared by the owner yet (configs: gate.declared); the report "
-                             f"is written: {_rel(ctx, report)}")
-        return ctx.decide_gate(result, report=_rel(ctx, report), note=DECLARED)
+            raise Incomplete("the gate is not declared in configs (gate.declared); the report is written: "
+                             f"{_rel(ctx, report)}")
+        return ctx.decide_gate(result, report=_rel(ctx, report), note=f"{DECLARED}; best variant per tier: {best_text}")
     return Stage("summary", guarded(fn), "gate_summary.md; the decision by GateSpec once the gate is declared")
 
 

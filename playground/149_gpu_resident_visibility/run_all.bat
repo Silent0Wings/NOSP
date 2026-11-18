@@ -1,7 +1,7 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
 rem Idea 149 - GPU-resident visibility: a network on the GPU answers visibility per mesh part (v1..v4), against the
-rem three culls computed live on the GPU. The gate is PROPOSED, not declared: a run ends INCOMPLETE after its report.
+rem three culls computed live on the GPU and the whole mesh. The gate is declared (2026-11-18): the best of v1..v4 per tier.
 rem   run_all.bat               full run: idea 96's 9 merged meshes, 3 seeds, every held-out far cap view
 rem   run_all.bat --quick       smoke run: one mesh, one seed, 6 views, never a verdict (run it before the full run)
 rem   run_all.bat --list        list the stages

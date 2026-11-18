@@ -1024,6 +1024,31 @@ double TimedPass(Runner& run, Arm& arm, const std::vector<CamState>& path, std::
     return std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count();
 }
 
+/// The arm order of one timing round. The control pair ("live" and "live_b", when both run) stays adjacent, its own
+/// order drawn at random each round, so the two A/A timings see the same GPU state. The other arms are shuffled around it.
+std::vector<std::size_t> RoundOrder(const std::vector<Arm>& arms, std::mt19937& rng) {
+    const std::size_t none = arms.size();
+    std::size_t liveA = none, liveB = none;
+    for (std::size_t i = 0; i < arms.size(); ++i) {
+        if (arms[i].name == "live") liveA = i;
+        if (arms[i].name == "live_b") liveB = i;
+    }
+    std::vector<std::size_t> order;
+    for (std::size_t i = 0; i < arms.size(); ++i)
+        if (i != liveA && i != liveB) order.push_back(i);
+    std::shuffle(order.begin(), order.end(), rng);
+    if (liveA == none || liveB == none) {
+        if (liveA != none) order.push_back(liveA);
+        if (liveB != none) order.push_back(liveB);
+        std::shuffle(order.begin(), order.end(), rng);
+        return order;
+    }
+    const std::size_t at = std::uniform_int_distribution<std::size_t>(0, order.size())(rng);
+    const bool flip = std::uniform_int_distribution<int>(0, 1)(rng) == 1;
+    order.insert(order.begin() + static_cast<std::ptrdiff_t>(at), { flip ? liveB : liveA, flip ? liveA : liveB });
+    return order;
+}
+
 /// V4's cost gate: the miss frame with the network against the miss frame with the pyramid, timed once at start-up.
 void CalibrateV4(Runner& run, Arm& arm, const std::vector<CamState>& path, GLuint query) {
     for (int m = 1; m >= 0; --m) {
@@ -1125,7 +1150,7 @@ int RunTime(const Args& a, Scene& sc, const Window& win, bool precheck) {
         << "view,arm,cold_ns,warm_ns,cold_min_ns,warm_min_ns,cpu_cold_ns,cpu_warm_ns,net_runs_cold,net_runs_warm,"
            "pyr_builds_cold,pyr_builds_warm,audited_frames,kept_parts,visible_parts,visible_px,holes_cold,holes_warm,"
            "hole_px_cold,hole_px_warm,false_keeps,verify_model_false_culls,verify_checked,verify_stale_exact\n";
-    samples << "view,arm,round,cold_ns,warm_ns\n";
+    samples << "view,arm,round,cold_ns,warm_ns,position\n";
 
     const std::uint32_t P = sc.partCount;
     std::vector<std::uint8_t> drawn(P);
@@ -1135,10 +1160,10 @@ int RunTime(const Args& a, Scene& sc, const Window& win, bool precheck) {
         std::vector<std::vector<double>> cold(A), warm(A), cpuCold(A), cpuWarm(A);
         std::vector<PassCount> countCold(A), countWarm(A);
         std::mt19937 rng(orderSeed + 7919u * static_cast<std::uint32_t>(v));
-        std::vector<std::size_t> order(A);
+        std::vector<std::size_t> position(A);
         for (int round = 0; round < warmup + repeats; ++round) {
-            for (std::size_t i = 0; i < A; ++i) order[i] = i;
-            std::shuffle(order.begin(), order.end(), rng);
+            const std::vector<std::size_t> order = RoundOrder(arms, rng);
+            for (std::size_t p = 0; p < A; ++p) position[order[p]] = p;
             std::vector<double> cpu(2 * A);
             for (const std::size_t i : order) {
                 Arm& arm = arms[i];
@@ -1162,7 +1187,7 @@ int RunTime(const Args& a, Scene& sc, const Window& win, bool precheck) {
                 cpuCold[i].push_back(cpu[2 * i] / n);
                 cpuWarm[i].push_back(cpu[2 * i + 1] / nw);
                 samples << rows[v] << ',' << arms[i].name << ',' << (round - warmup) << ',' << cold[i].back() << ','
-                        << warm[i].back() << '\n';
+                        << warm[i].back() << ',' << position[i] << '\n';
             }
         }
 

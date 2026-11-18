@@ -1,14 +1,27 @@
 {
- "_comment": "Idea 149 (owner design 2026-11-18): GPU-resident visibility, four variants as arms of one tool against the three culls live on the GPU. Plan: .ignore/implementation/plan_gpu_resident_visibility.md. The gate is PROPOSED, not declared: the owner fixes it after the pre-check (precheck/precheck.md). Inputs read, never re-run or changed: idea 101's recorded source stage (meshes, rig, held-out far cap rows, direction ids) and idea 95's merged meshes and poses, the same files ideas 125 and 145 use; all pinned.",
+ "_comment": "Idea 149 (owner design 2026-11-18): GPU-resident visibility, four variants as arms of one tool against the three culls live on the GPU. Plan: .ignore/implementation/plan_gpu_resident_visibility.md. The gate is DECLARED by the owner on 2026-11-18 (multiple choice: the best of V1 to V4 per tier, judged on the same data, below the live culls AND the whole mesh). Inputs read, never re-run or changed: idea 101's recorded source stage (meshes, rig, held-out far cap rows, direction ids) and idea 95's merged meshes and poses, the same files ideas 125 and 145 use; all pinned.",
  "idea101_flow": "playground/101_occlusion_query_skip/scripts/run_flow.py",
  "tool": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
- "tool_sha256": "9eb42fbc64c6e10f1fe86122c0f65f4bc7b3464bd854ba2d5fa02634ed7f4d58",
+ "tool_sha256": "e34521495bb391ce99a6348e05f8e8dc82e448f0c7180c8030d665b72564ab56",
  "gate": {
-  "status": "PROPOSED",
-  "declared": false,
-  "gated_variant": "v4",
+  "status": "DECLARED",
+  "declared": true,
+  "declared_on": "2026-11-18",
+  "declared_by": "owner, multiple choice (owner decisions of 2026-11-18)",
+  "selection": "best",
+  "variants": [
+   "v1",
+   "v2",
+   "v3",
+   "v4"
+  ],
+  "best_rule": "the lowest worst-seed median ratio against the live baseline, per tier, chosen on the same data it is judged on",
+  "baselines": [
+   "live",
+   "whole"
+  ],
   "no_room_tiers": [],
-  "note": "set declared to true only when the owner has fixed the gate; until then a run ends INCOMPLETE after writing what the proposed gate would say"
+  "note": "the verdict names the best variant of each tier; all four variants and the other three are reported; holes reported only"
  },
  "seeds": [
   1337,
@@ -19,7 +32,7 @@
   1337
  ],
  "quick_mesh": "T100k_1",
- "quick_views": 6,
+ "quick_views": 0,
  "max_group": 64,
  "width": 1024,
  "height": 1024,
@@ -36,8 +49,13 @@
  "audit_stride": 4,
  "warmup": 5,
  "repeats": 20,
- "warm_cycles": 8,
- "quick_repeats": 3,
+ "frames_per_sample": "fast",
+ "frames_per_sample_values": {
+  "fast": 64,
+  "middle": 256,
+  "careful": 512
+ },
+ "quick_repeats": 20,
  "order_seed": 20261490,
  "aa_half_width_max": 0.005,
  "aa_ratio_max": 0.0025,

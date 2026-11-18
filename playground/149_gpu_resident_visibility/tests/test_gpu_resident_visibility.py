@@ -301,26 +301,61 @@ def test_arms_of_a_run():
                      "v3_seed1337=v3:a.x149net", "v4_seed1337=v4:o.x149net"]
 
 
+def row(unit, live=0.8, live_hi=0.9, whole=0.9, whole_hi=0.95, best="v2"):
+    return {"unit": unit, "best_variant": best, "median_ratio_vs_live": live, "ci_upper_vs_live": live_hi,
+            "median_ratio_vs_whole": whole, "ci_upper_vs_whole": whole_hi}
+
+
 def test_gate_scoring():
-    win = [{"unit": t, "median_ratio_vs_live": 0.8, "ci_upper_vs_live": 0.9} for t in ("T100k", "T250k", "T500k")]
+    win = [row(t) for t in ("T100k", "T250k", "T500k")]
     assert V.GATE_SPEC.evaluate(win, expected=3).verdict == "PASS"
-    lose = [dict(win[0]), dict(win[1]), dict(win[2], ci_upper_vs_live=1.01)]
+    lose = [row("T100k"), row("T250k"), row("T500k", live_hi=1.01)]
     result = V.GATE_SPEC.evaluate(lose, expected=3)
     assert result.verdict == "FAIL" and result.passed == 2 and result.total == 3
+    # the whole-mesh draw is a second baseline: beating the live culls alone is not enough
+    beats_live_only = [row("T100k", whole=1.02), row("T250k"), row("T500k")]
+    assert V.GATE_SPEC.evaluate(beats_live_only, expected=3).verdict == "FAIL"
+    assert not V.GATE_SPEC.unit_passes(row("T100k", whole_hi=1.0))
     assert not V.GATE_SPEC.unit_passes({"unit": "T100k", "median_ratio_vs_live": 1.0, "ci_upper_vs_live": 0.99})
     assert V.GATE_SPEC.model_scored and "every" in V.GATE_SPEC.quantifier_phrase
-    assert V.GATE_SPEC.quantifier_phrase in V.GATE and V.GATE.startswith("PROPOSED")
+    assert V.GATE_SPEC.quantifier_phrase in V.GATE and V.GATE.startswith("DECLARED")
+    assert "best" in V.GATE and "whole" in V.GATE and "each" not in V.GATE.split("DECLARED")[0]
+    assert V.GATE_SPEC.evaluate(win[:2], expected=3).verdict == "FAIL"  # fewer tiers than declared never pass
+
+
+def test_best_variant_is_the_lowest_median_and_never_a_nan():
+    assert V.best_variant({"v1": 0.9, "v2": 0.7, "v3": 0.8, "v4": 0.75}) == "v2"
+    assert V.best_variant({"v1": 0.7, "v2": 0.7, "v3": 0.9, "v4": 0.9}) == "v1"  # ties: the first in order
+    with pytest.raises(ValueError):
+        V.best_variant({"v1": float("nan"), "v2": 0.7, "v3": 0.9, "v4": 0.9})
+    with pytest.raises(ValueError):
+        V.best_variant({"v1": 0.5, "v2": 0.7, "v3": 0.9})
+
+
+def test_frames_per_sample_settings():
+    base = {"frames": 64}
+    assert V.frames_per_sample({**base, "frames_per_sample": "fast"}) == ("fast", 64, 1)
+    assert V.frames_per_sample({**base, "frames_per_sample": "middle"}) == ("middle", 256, 4)
+    assert V.frames_per_sample({**base, "frames_per_sample": "careful"}) == ("careful", 512, 8)
+    assert V.frames_per_sample({**base}) == ("fast", 64, 1)  # default fast
+    with pytest.raises(ValueError):
+        V.frames_per_sample({**base, "frames_per_sample": "slow"})
+    with pytest.raises(ValueError):
+        V.frames_per_sample({"frames": 48, "frames_per_sample": "fast"})
 
 
 # -- config -----------------------------------------------------------------------------------------------------------
 
-def test_config_gate_is_proposed_not_declared():
-    assert CFG["gate"]["status"] == "PROPOSED" and CFG["gate"]["declared"] is False
-    assert CFG["gate"]["gated_variant"] == V.GATED_VARIANT
+def test_config_gate_is_declared_as_the_owner_fixed_it():
+    assert CFG["gate"]["status"] == "DECLARED" and CFG["gate"]["declared"] is True
+    assert CFG["gate"]["selection"] == "best" and CFG["gate"]["variants"] == list(V.VARIANTS)
+    assert CFG["gate"]["baselines"] == ["live", "whole"] and CFG["gate"]["no_room_tiers"] == []
+    assert CFG["aa_half_width_max"] == 0.005 and CFG["aa_ratio_max"] == 0.0025  # the A/A limits stay unchanged
+    assert CFG["frames_per_sample"] == "fast" and CFG["frames_per_sample_values"] == V.FRAMES_PER_SAMPLE
     assert len(CFG["seeds"]) == 3 and CFG["hiz_levels"] in (4, 8) and CFG["hiz_base"] * 2 == CFG["width"] == CFG["height"]
     assert len(CFG["training"]["hidden"]) == 2 and "hide_threshold" not in CFG  # the cut is calibrated per network
     assert 0.0 < CFG["training"]["max_wrongly_hidden_share"] <= 0.05
-    assert CFG["training"]["wrong_hidden_weight"] > 1.0 and CFG["warm_cycles"] >= 1
+    assert CFG["training"]["wrong_hidden_weight"] > 1.0 and V.frames_per_sample(CFG)[2] >= 1
     assert CFG["training"]["quick_epochs"] >= 12  # the quick network must fit (audit of 2026-11-18)
 
 
