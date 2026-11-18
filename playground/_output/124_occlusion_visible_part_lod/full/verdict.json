@@ -1,0 +1,192 @@
+{
+  "idea": "124_occlusion_visible_part_lod",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every size tier of idea 95, on idea 96's 9 merged meshes, on idea 89's held-out cap views at all of idea 95's distance shells, taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled GPU draw time (N = 512 draws per timer query) of the mesh with the network's level per idea 79 group (0 full, 1 about 50 %, 2 about 20 % of the group's triangles, 3 dropped) / that with the per-group distance rule (level by the camera's distance to the group's box, thresholds fitted on the training views), < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1, where a view whose image is below 40 dB PSNR against the full-detail render counts at the full mesh's time for that arm. Per tier, a pooled A/A control (two uploads of the full mesh) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, else INCOMPLETE, recorded BLOCKED; also INCOMPLETE if a tier has fewer than 3 meshes, the renderer is not the RTX 3080, or the network decides nothing (on any mesh and seed: one level for every group on more than 90 % of views, the same levels on every view, or levels equal to the distance rule's on more than 90 % of group-views). PSNR and holes per view are reported only.",
+  "passed": 1,
+  "total": 3,
+  "key_metrics": {
+    "estimated_draw_hours": 5.6,
+    "median_ratio_vs_distance_T100k": 0.807126426,
+    "ci_upper_vs_distance_T100k": 0.864883358,
+    "aa_pooled_ratio_T100k": 0.999965577,
+    "aa_pooled_half_width_T100k": 0.000351763,
+    "median_ratio_vs_distance_T250k": 1.006547139,
+    "ci_upper_vs_distance_T250k": 1.032566588,
+    "aa_pooled_ratio_T250k": 1.000293263,
+    "aa_pooled_half_width_T250k": 0.000712826,
+    "median_ratio_vs_distance_T500k": 1.094822856,
+    "ci_upper_vs_distance_T500k": 1.101441247,
+    "aa_pooled_ratio_T500k": 1.000218481,
+    "aa_pooled_half_width_T500k": 0.000442182
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "09_summary/gate_summary.md",
+  "detail": "every tier must satisfy median_ratio_vs_distance < 1 and ci_upper_vs_distance < 1: 1/3 pass; Gate DECLARED 2026-11-14 by the owner (plan_occlusion_visible_part_lod.md section 2; proposed 2026-11-13)",
+  "finished_utc": "2026-11-18T08:18:42+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 9,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "87a47a51090934f0e49d1fb701187439c4ab9d53810bbbaf1b0c26a04ff0a503",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "c0a7e390cf6e489249c964211922a427766c758a",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x124/bin/nosp_x124_part_lod.exe",
+        "sha256": "adb83d7ff4324079e486cc011f6bd630dd735acfa03eef440c833af1ce93cecf",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x124/bin/nosp_x124_part_lod.exe",
+        "sha256": "adb83d7ff4324079e486cc011f6bd630dd735acfa03eef440c833af1ce93cecf",
+        "stage": "labels"
+      },
+      {
+        "path": "build-variants/x124/bin/nosp_x124_part_lod.exe",
+        "sha256": "adb83d7ff4324079e486cc011f6bd630dd735acfa03eef440c833af1ce93cecf",
+        "stage": "draw"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "13e632d7ce6c4c4188355ffb67b2256ef8a3339b97e04c9648462e2498b29a3e",
+        "resume_sha256": "959bf76a72dbd0e86959572357f524d8809e5e9fa928c6c3afa413f0794da383",
+        "finished_utc": "2026-11-18T03:50:27+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "13e632d7ce6c4c4188355ffb67b2256ef8a3339b97e04c9648462e2498b29a3e",
+        "resume_sha256": "959bf76a72dbd0e86959572357f524d8809e5e9fa928c6c3afa413f0794da383",
+        "finished_utc": "2026-11-18T03:50:27+00:00"
+      },
+      {
+        "name": "tree",
+        "status": "ran",
+        "code_sha256": "13e632d7ce6c4c4188355ffb67b2256ef8a3339b97e04c9648462e2498b29a3e",
+        "resume_sha256": "959bf76a72dbd0e86959572357f524d8809e5e9fa928c6c3afa413f0794da383",
+        "finished_utc": "2026-11-18T03:50:28+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "13e632d7ce6c4c4188355ffb67b2256ef8a3339b97e04c9648462e2498b29a3e",
+        "resume_sha256": "959bf76a72dbd0e86959572357f524d8809e5e9fa928c6c3afa413f0794da383",
+        "finished_utc": "2026-11-18T03:54:35+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "13e632d7ce6c4c4188355ffb67b2256ef8a3339b97e04c9648462e2498b29a3e",
+        "resume_sha256": "959bf76a72dbd0e86959572357f524d8809e5e9fa928c6c3afa413f0794da383",
+        "finished_utc": "2026-11-18T06:40:04+00:00"
+      },
+      {
+        "name": "levels",
+        "status": "ran",
+        "code_sha256": "13e632d7ce6c4c4188355ffb67b2256ef8a3339b97e04c9648462e2498b29a3e",
+        "resume_sha256": "959bf76a72dbd0e86959572357f524d8809e5e9fa928c6c3afa413f0794da383",
+        "finished_utc": "2026-11-18T06:43:46+00:00"
+      },
+      {
+        "name": "draw",
+        "status": "ran",
+        "code_sha256": "13e632d7ce6c4c4188355ffb67b2256ef8a3339b97e04c9648462e2498b29a3e",
+        "resume_sha256": "959bf76a72dbd0e86959572357f524d8809e5e9fa928c6c3afa413f0794da383",
+        "finished_utc": "2026-11-18T08:18:29+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "13e632d7ce6c4c4188355ffb67b2256ef8a3339b97e04c9648462e2498b29a3e",
+        "resume_sha256": "959bf76a72dbd0e86959572357f524d8809e5e9fa928c6c3afa413f0794da383",
+        "finished_utc": "2026-11-18T08:18:30+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "13e632d7ce6c4c4188355ffb67b2256ef8a3339b97e04c9648462e2498b29a3e",
+        "resume_sha256": "959bf76a72dbd0e86959572357f524d8809e5e9fa928c6c3afa413f0794da383",
+        "finished_utc": "2026-11-18T08:18:30+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_distance",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_distance",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the per-group distance rule (level by the camera's distance to the group's box, thresholds fitted on the training views); the full mesh's GPU draw time is the reported full arm, not the gate's denominator",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio (learned level per group) / (per-group distance rule), each view below 40 dB PSNR counted at the full mesh's time for that arm, with a percentile CI from resampling the shared cap direction ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control (full_b / full, the same statistic) is read before the gate; the pruning arms, the constant map, the holes and the PSNR per view are reported, never gated",
+      "describe": "every tier: median_ratio_vs_distance < 1 and ci_upper_vs_distance < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

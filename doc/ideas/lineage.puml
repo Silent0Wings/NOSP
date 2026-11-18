@@ -145,7 +145,7 @@ package "culling" {
   rectangle "121 occlusion cell mask one mesh\n<size:9>FAIL</size>" as n121 #C62828
   rectangle "122 occlusion pooled masks async\n<size:9>FAIL</size>" as n122 #C62828
   rectangle "123 occlusion gpu driven culling\n<size:9>not run</size>" as n123 #FFFFFF
-  rectangle "124 occlusion visible part lod\n<size:9>not run</size>" as n124 #FFFFFF
+  rectangle "124 occlusion visible part lod\n<size:9>FAIL</size>" as n124 #C62828
   rectangle "125 occlusion live cache rebuilt\n<size:9>PASS (unearned)</size>" as n125 #F9A825
   rectangle "126 free view predictive masks\n<size:9>not run</size>" as n126 #FFFFFF
   rectangle "134 occlusion node pruning usable\n<size:9>PASS</size>" as n134 #2E7D32

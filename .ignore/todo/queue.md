@@ -9,11 +9,11 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-17 22:40 (queue ended; builders for 146-148 working; 125 and 145 graduated).
+Last update: 2026-11-18 03:40 (124 FAIL 1/3 recorded and audited; queue g resumed: 131, 126, 148, 147, 146; no git until it pauses).
 
 ## 1. Running now
 
-- (no timed run; the queue ended 21:55)
+- [~] **[->current<-]** run 131, then 126, 148, 147, 146 (queue g resumed 2026-11-18 03:40 after 124)
 
 ## 2. At the pause after 122 (in this order)
 
@@ -34,8 +34,23 @@ Last update: 2026-11-17 22:40 (queue ended; builders for 146-148 working; 125 an
 - [x] Babylon.js interactive page, idea 125, in `.dsh/artifacts/nosp-125-live-cache-rebuilt/` (DONE, item 119)
 - [x] Babylon.js interactive page, idea 145, in `.dsh/artifacts/nosp-145-table-vs-live-occlusion/` (DONE, item 119)
 - [x] Babylon.js page for ideas 134-136, in `.dsh/artifacts/nosp-134-136-node-pruning/` (DONE, item 119; todo: babylon-node-pruning-page)
+- [ ] rework the three NEW Babylon.js pages only (125, 145, 134-136; the six older pages wait) as guided, simpler, more interactive demos; after the queue ends (owner's choice) (todo: babylon-pages-rework)
+- [ ] in that rework: each page says plainly whether and when a network is used (145 = a network's answers cached ahead of time, no network at run time) (todo: babylon-pages-say-where-the-network-is)
+- [ ] the onion as an advanced low-latency inference solution (owner, 2026-11-18): new folder, native hit path, non-blocking miss path, p50 / p95 / p99 measured, pre-check first, build only (todo: onion-low-latency-inference)
+- [ ] variant of 125 with idea 131's anchored onion: CONFIRMED, build only, pre-check first (new folder; 125 untouched) (todo: live-cache-anchored-onion-variant)
+- [ ] variant of 122: pooled mask only, gated on the whole mesh (new folder) (todo: pooled-masks-whole-mesh-variant)
+- [ ] pre-check of 128, 129, 143, then queue the ones with room (todo: precheck-128-129-143)
+- [ ] verify only: ViewpointMetricProfiler.cpp:206, report, no engine edit (todo: viewpoint-profiler-estimate-check)
+- [ ] correct the todo text for ideas 23 and 24: the verdict files stand (todo: verdicts-23-24-record-fix)
+- [ ] Vercel preparation of `.dsh/artifacts`, after the page rework (todo: vercel-artifact-prep)
+- [ ] the 121 owner-gated entries as a grouped multiple-choice list, after the queue (todo: owner-gated-entries-grouped-mcq)
+- [ ] standing rule: a clean full-run PASS is graduated at once; write it into PLAYGROUND_RULES section 11 (todo: auto-graduate-clean-pass)
+- [ ] GPU training as a shared option for new ideas (todo: gpu-training-shared-option)
+- [ ] close idea 79, superseded by 89 (todo: close-idea-79)
+- [x] write the 16 multiple-choice answers of 2026-11-18 into owner_decisions (todo: mcq-answers-2026-11-18)
+- [ ] CANDIDATE, waits for the owner's yes: variant of 124 with a quality margin and cached answers (todo: part-lod-margin-variant)
 - [ ] structure-time-check: real walk time per structure, before any more structure-selection runs (todo: structure-time-check)
-- [ ] 144 REITERATE variant: tighter abstain rule (goal step 5)
+- [ ] 144 REITERATE variant: WAITS for the structure-time-check result (owner 2026-11-18)
 - [ ] 130 offset-bins variant (todo: grid-classifier-offset-bins)
 - [ ] new pins for 133 and 123 (goal step 5)
 - [ ] failure breakdown standard helper (todo: failure-breakdown-standard)
@@ -43,13 +58,13 @@ Last update: 2026-11-17 22:40 (queue ended; builders for 146-148 working; 125 an
 
 ## 4. Runs waiting (timed; one at a time)
 
-- [ ] **[->current<-]** 124_occlusion_visible_part_lod (quick ERROR fixed: self-check test data)
+- [x] 124_occlusion_visible_part_lod: FAIL 1/3 (items 120, 121; cause training_data)
 - [ ] 131_onion_anchor_gating (quick ERROR fixed: integrity false alarm)
 - [ ] 126_free_view_predictive_masks (quick ERROR fixed: three wiring bugs)
-- [ ] 128_direction_keyed_structure_swap, 129_hdc_offset_nonparametric, 143_structure_table_more_meshes: coded, never run (found by the sweep); each needs the four-failure-source pre-check first (item 114)
+- [ ] 128_direction_keyed_structure_swap, 129_hdc_offset_nonparametric, 143_structure_table_more_meshes: coded, never run (found by the sweep); each needs the four-failure-source pre-check first (item 114); owner 2026-11-18: pre-check, then queue the ones with room
 - [ ] 146_shadow_caster_table_frustum (109 fixed), quick then full (1-2 h)
 - [ ] 147_one_mesh_table_normal_bins (121 fixed), quick then full (1-1.5 h)
-- [ ] 148_tiled_lights_binned_baseline (140 fixed), quick then full (25-35 min)
+- [ ] 148_tiled_lights_binned_baseline (140 fixed), quick then full (25-35 min); gate confirmed by the owner 2026-11-18
 
 ## 5. Records to correct
 

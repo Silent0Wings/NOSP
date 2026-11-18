@@ -2700,7 +2700,7 @@
    "builds_on": [
     "79_view_culled_imposter_buckets"
    ],
-   "status": "not run",
+   "status": "FAIL",
    "plans": [
     "plan_occlusion_visible_part_lod.md"
    ],

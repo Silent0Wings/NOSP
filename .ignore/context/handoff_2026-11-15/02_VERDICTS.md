@@ -35,6 +35,7 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 121 cell mask one mesh | BLOCKED | | VALID | idea 100's seed-1337 network | earlier |
 | 122 occlusion pooled masks async | FAIL 0/3 | 1.6292 / 1.2885 / 1.1682 | VALID | median_ratio_vs_backface at T100k / T250k / T500k | 110 |
 | 122 pooled masks async | BLOCKED | | INVALID end sample | same network | earlier |
+| 124 occlusion visible part lod | FAIL 1/3 | 0.8071 / 1.0065 / 1.0948 | INVALID (load samples #42, 55, 69 over the 8 % limit (8.4-17.3 %, during stage train)) | median_ratio_vs_distance at T100k / T250k / T500k | 120 |
 | 125 occlusion live cache rebuilt | PASS 3/3 | 0.8431 / 0.8708 / 0.7471 | VALID | median_ratio_vs_full at T100k / T250k / T500k | 101 |
 | 127 onion inference hysteresis | INCOMPLETE | numbers unknown | VALID | degenerate envelopes, timing not run: node_100|T100k_3|1337 DEGENERATE_NEVER_REUSES | 92 |
 | 130 view param grid classifier | FAIL 0/1 | pca_lambda_max 0.0024, val_top1_grid_classifier 0.6867, train_seconds_grid_classifier 31.9, val_top1_grid_21x25 0.3533, train_seconds_grid_21x25 26.87, onnx_size_bytes_grid_classifier 105575 | VALID |  | 83 |

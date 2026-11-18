@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 102 tied the distance rule because on far views both chose one level for the whole mesh. Here a network reading the camera position picks a level per idea 79 group (full, about 50 %, about 20 %, or dropped), so hidden parts go coarse or vanish while visible parts keep detail; gated on GPU draw time against the per-group distance rule on held-out views at every distance, with a 40 dB image floor and a guard that the network must decide something.
 
-**Current status:** No full run. Quick smoke run only: ERROR (wiring check, never a verdict).
+**Current status:** **FAIL** (1/3 units, full run 2026-11-18).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the per-group distance rule (level by the camera's distance to the group's box, thresholds fitted on the training views); the full mesh's GPU draw time is the reported full arm, not the gate's denominator.
 
-Note: PROPOSED 2026-11-13 (owner request), not declared; coded by workers, not built or run. DECLARED 2026-11-14 (owner, multiple choice: confirm the gate as written). Arms cut to fit 6 h (owner, multiple choice): the 3 learned seeds stay; the reported pruned and pruned_distance arms run for one seed only (idea 100's first seed), 9 timed arms, about 4.3 h at idea 102's rate; a PASS is recorded unearned when that pruned_distance arm is at least as fast as the worst learned seed [ambigious] [need revision]. Second cut 2026-11-14 (owner): pruning arms dropped, 7 timed arms, about 5.6 h; unearned vs the constant map.
+Note: PROPOSED 2026-11-13 (owner request), not declared; coded by workers, not built or run. DECLARED 2026-11-14 (owner, multiple choice: confirm the gate as written). Arms cut to fit 6 h (owner, multiple choice): the 3 learned seeds stay; the reported pruned and pruned_distance arms run for one seed only (idea 100's first seed), 9 timed arms, about 4.3 h at idea 102's rate; a PASS is recorded unearned when that pruned_distance arm is at least as fast as the worst learned seed [ambigious] [need revision]. Second cut 2026-11-14 (owner): pruning arms dropped, 7 timed arms, about 5.6 h; unearned vs the constant map; FAIL 2026-11-18 (full run, hardware record INVALID (load samples #42, 55, 69 over the 8 % limit (8.4-17.3 %, during stage train))), 1/3: median_ratio_vs_distance 0.8071 at T100k, 1.0065 at T250k, 1.0948 at T500k; ci_upper_vs_distance 0.8649 at T100k, 1.0326 at T250k, 1.1014 at T500k; pooled A/A ratio 1.0000-1.0003, half-width 0.0003518-0.0007128 (owner_decisions item 120). Audit (item 121): cause training_data: the network's levels miss the 40 dB image floor on 50-78 % of views of the larger meshes and are then charged the full mesh's time; inference (0.79 ms per view) is outside the gate; a fixed variant waits for the owner.
 
 - **Folder:** [`playground/124_occlusion_visible_part_lod/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
