@@ -16,20 +16,23 @@ split_light_poses and the baseline guard. Idea 96's flow is loaded by path under
 gpu_core G). Nothing of theirs is rebound or edited.
 
     source      the pins, then idea 109's recorded meshes, groups, held-out light poses and held-out labels, read
-    tool        idea 146's tool at its pin, then --self-check
-    room        PRE-CHECK, before the long stages: the frame cost of the exact visible groups (the oracle) against the
-                light frustum's, timed with few rounds; under 2 % of room in a tier ends the run INCOMPLETE; the baseline
-                guard of idea 109 (the frustum must cull) is read here too
+    tool        idea 146's tool at its pin, then --self-check, then the box tree against the flat loop on every held-out
+                pose of every mesh (--mode trees, untimed: any pose that differs ends the run)
+    room        PRE-CHECK, before the long stages: the baseline guard of idea 109 with every mesh's margin printed first;
+                then the frame cost of the exact visible groups (the oracle) against the light frustum's and the box tree's,
+                timed with few rounds; under 2 % of room in a tier ends the run INCOMPLETE
+    estimate    full run: the labels and draw time scaled from the quick run's timed loops; stops the full run when no
+                finished quick run carries them
     poses       per mesh and seed: the training light poses (idea 109's split_light_poses, many more directions)
     labels      per mesh: the tool's labels on the held-out poses (must agree with idea 109's) and on each seed's
                 training poses (groups owning a shadow texel)
     table       per mesh and seed: the tool's cell of every pose, the table (per cell the union of the visible groups),
                 its file, its expected held-out answer (table AND frustum), hit rate and holes; the one-cell ablation
-    draw        per mesh: the tool's timed draw, arms full, full_b, frustum, oracle, table per seed, const_table; the
-                groups each table arm drew must be exactly the expected answer
-    score       per tier: the pooled A/A control and the pooled worst-seed table / frustum frame-cost ratio with its
-                joint CI; reported figures
-    summary     the gate (GateSpec, one row per tier) and gate_summary.md
+    draw        per mesh: the tool's timed draw of the arms full, full_b, frustum, frustum_tree, oracle, table per seed and
+                const_table; the groups each table arm drew must be exactly the expected answer
+    score       per tier: the pooled A/A control, the pooled worst-seed table / flat and table / box-tree frame-cost ratios
+                with their joint CIs, and the reported box tree / flat ratio
+    summary     the gate (GateSpec, one row per tier, four criteria) and gate_summary.md
 
   run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list] [--describe-gate]
 """
@@ -38,6 +41,7 @@ from __future__ import annotations
 import csv
 import importlib.util
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -82,6 +86,7 @@ Q109 = _load("idea109_core_for146", CFG["idea109_core"])  # frustum_keep_mask, s
 guarded = F95.guarded
 
 GATE, DECLARED, GATE_SPEC = T.GATE, T.DECLARED, T.GATE_SPEC
+TREE_ARM = T.TREE_ARM
 TOOL = fc.REPO / CFG["tool"]
 GUARD_LOOSENED: Dict[str, float] = dict(CFG.get("guard_keep_max_by_shell", {}))
 LIGHT_COLUMNS = ["pose", "split", "shell", "direction_id", "x", "y", "z"]
@@ -173,10 +178,29 @@ def _heldout(ctx: Context, mesh: str) -> Tuple[List[Dict[str, str]], np.ndarray,
     return rows, _xyz(rows), dirs
 
 
+def _loop_fields(stdout: str, mode: str) -> Dict[str, float]:
+    """The tool's timed-loop line `<mode> loop_seconds=S key=value ...` (printed by its labels and draw modes)."""
+    m = re.search(rf"{mode} loop_seconds=(\S+)(.*)", stdout)
+    if not m:
+        raise fc.StepFailed(f"the tool printed no {mode} loop_seconds line")
+    fields = {"loop_seconds": float(m.group(1))}
+    fields.update({k: float(v) for k, v in re.findall(r"(\w+)=(\S+)", m.group(2))})
+    return fields
+
+
+def _tree_agreement(stdout: str) -> Tuple[int, int]:
+    """(poses where the box tree kept the flat loop's ranges, poses where it did not), from the tool's trees or draw output."""
+    m = re.search(r"equals the flat loop on (\d+) poses, differs on (\d+)", stdout)
+    if not m:
+        raise fc.StepFailed("the tool printed no box-tree agreement line")
+    return int(m.group(1)), int(m.group(2))
+
+
 def _timed_draw(ctx: Context, mesh: str, folder: Path, arms: Sequence[Tuple[str, str]], repeats: int,
-                warmup: int) -> Tuple[Dict[str, str], List[Dict[str, Any]], Path]:
+                warmup: int) -> Tuple[Dict[str, str], List[Dict[str, Any]], Path, Dict[str, float]]:
     """One run of the tool's draw mode on the mesh's held-out light poses with the named arms. Checks the renderer, the
-    header and the row count; returns (header, rows, output prefix)."""
+    header, the row count and the box tree's agreement with the flat loop on every pose; returns (header, rows, output
+    prefix, timing: the tool's timed loop in seconds and the number of timed slots it ran)."""
     info = ctx.out["meshes"][mesh]
     problem = G.disk_problem(shutil.disk_usage(ctx.stage_dir).free, CFG["min_free_gb"])
     if problem:
@@ -210,7 +234,12 @@ def _timed_draw(ctx: Context, mesh: str, folder: Path, arms: Sequence[Tuple[str,
                             f"recorded {info['groups']} and {info['triangles']}")
     if len(rows) != len(arms) * int(info["heldout_poses"]):
         raise fc.StepFailed(f"{mesh}: shadow.csv has {len(rows)} rows, expected {len(arms)} arms x {info['heldout_poses']} poses")
-    return header, rows, prefix
+    agreed, differ = _tree_agreement(proc.stdout)
+    if differ or agreed != int(info["heldout_poses"]):
+        raise fc.StepFailed(f"{mesh}: the box tree kept other ranges than the flat loop on {differ} pose(s)")
+    timing = _loop_fields(proc.stdout, "draw")
+    timing["slots"] = float(int(info["heldout_poses"]) * len(arms) * (int(warmup) + int(repeats)))
+    return header, rows, prefix, timing
 
 
 def _costs(rows: Sequence[Dict[str, Any]], arm: str, n_poses: int) -> Dict[str, np.ndarray]:
@@ -294,19 +323,48 @@ def tool_stage() -> Stage:
             raise fc.StepFailed(f"{CFG['tool']} is {fc.sha256_file(TOOL)}, pinned {CFG['tool_sha256']}")
         log = ctx.stage_dir / "self_check.log"
         fc.run([TOOL, "--self-check"], log=log)
-        return {"tool": CFG["tool"], "self_check_log": _rel(ctx, log)}
-    return Stage("tool", guarded(fn), "idea 146's tool at its pin, then its --self-check")
+        trees: Dict[str, Any] = {}
+        for mesh in ctx.out["order"]:
+            info = ctx.out["meshes"][mesh]
+            folder = ctx.stage_dir / mesh
+            folder.mkdir(parents=True, exist_ok=True)
+            proc = fc.run([TOOL, "--mode", "trees", *_pass_args(info, fc.REPO / info["heldout_lights"]), "--out", folder / "trees"],
+                          log=folder / "trees.log")
+            agreed, differ = _tree_agreement(proc.stdout)
+            if differ or agreed != int(info["heldout_poses"]):
+                raise fc.StepFailed(f"{mesh}: the box tree keeps other ranges than the flat loop on {differ} held-out pose(s)")
+            trees[mesh] = {"poses": agreed, "differ": differ}
+            print(f"  {mesh}: the box tree keeps the flat loop's ranges on all {agreed} held-out poses")
+        return {"tool": CFG["tool"], "self_check_log": _rel(ctx, log), "tree_checks": trees}
+    return Stage("tool", guarded(fn), "idea 146's tool at its pin, then its --self-check, then the box tree against the flat "
+                                      "loop on every held-out pose (untimed)")
 
 
 def room_stage() -> Stage:
-    """The pre-check, before every long stage. Per mesh: the oracle (idea 109's held-out labels AND the light frustum:
-    exactly the groups that own a shadow texel) and the light-frustum arm are timed with a few rounds, each with its whole
-    frame cost. Per tier: room = 1 - pooled (oracle frame cost / frustum frame cost). A full run with under room_min of
-    room in any tier ends INCOMPLETE here: no table can beat the frustum by more than the oracle does. The baseline guard
-    of idea 109 (the frustum must cull on each shell) is read on the tool's own frustum mask; a quick run only prints
-    both findings (its 29-group mesh is not a tier)."""
+    """The pre-check, before every long stage. First the baseline guard of idea 109 (the frustum must cull on each shell) is
+    printed for every mesh with its margin, so a block is no surprise. Per mesh: the oracle (idea 109's held-out labels AND the
+    light frustum: exactly the groups that own a shadow texel), the light-frustum arm and the box-tree arm are timed with a
+    few rounds, each with its whole frame cost. Per tier: room = 1 - pooled (oracle frame cost / frustum frame cost); the box
+    tree's room is reported too. A full run with under room_min of room in any tier ends INCOMPLETE here, and so does a
+    frustum that does not cull (idea 109's guard)."""
     def fn(ctx: Context):
         n_dirs = int(LP["directions_heldout"])
+        print("  baseline guard (idea 109's; numpy light frustum, the tool's own mask is checked after the draw):")
+        for mesh in ctx.out["order"]:
+            info = ctx.out["meshes"][mesh]
+            rows_g, xyz_g, _ = _heldout(ctx, mesh)
+            near_g, far_g = _near_far(info)
+            lo_g, hi_g = _boxes(info)
+            keep_np = Q109.frustum_keep_mask(xyz_g, info["rig_centre"], float(LP["fovy"]), near_g, far_g, lo_g, hi_g).astype(bool)
+            shells_g = np.asarray([float(r["shell"]) for r in rows_g])
+            for sh in sorted(set(shells_g.tolist())):
+                sel = shells_g == sh
+                limit = Q109.shell_keep_limit(sh, GUARD_LOOSENED)
+                keep = float(keep_np[sel].mean())
+                blocked = Q109.baseline_reasons(keep_np[sel], max_keep=limit)
+                print(f"    {mesh} shell {sh:g}: the light frustum keeps {100.0 * keep:.2f} % of the groups; the guard "
+                      f"blocks above {100.0 * limit:.0f} %; margin {100.0 * (limit - keep):+.2f} points"
+                      + ("  -- BLOCKS" if blocked else ""))
         sums: Dict[str, Dict[str, np.ndarray]] = {}
         record: Dict[str, Any] = {}
         guard_problems: List[str] = []
@@ -322,15 +380,17 @@ def room_stage() -> Stage:
             folder.mkdir(parents=True, exist_ok=True)
             oracle_path = folder / "oracle_keep.bin"
             T.final_keep(visible, frustum_np).astype(np.uint8).tofile(oracle_path)
-            _, rows, prefix = _timed_draw(ctx, mesh, folder, [("full", "full"), ("full_b", "full_b"), ("frustum", "frustum"),
-                                                             ("oracle", f"mask:{oracle_path}")],
-                                          int(ctx.p["room_repeats"]), int(DRAW["room_warmup"]))
+            _, rows, prefix, _ = _timed_draw(ctx, mesh, folder, [("full", "full"), ("full_b", "full_b"), ("frustum", "frustum"),
+                                                                ("frustum_tree", "frustum_tree"), ("oracle", f"mask:{oracle_path}")],
+                                             int(ctx.p["room_repeats"]), int(DRAW["room_warmup"]))
             frustum_path = Path(f"{prefix}_keep_frustum.bin")
             frustum_tool = _mask_of(frustum_path, n_poses, n_groups)
             agree = float(np.mean(frustum_tool == frustum_np))
             if agree < float(CFG["frustum_agreement_min"]):
                 raise fc.StepFailed(f"{mesh}: the tool's light frustum agrees with idea 109's numpy frustum on only "
                                     f"{100.0 * agree:.3f} % of the entries")
+            if not np.array_equal(_mask_of(Path(f"{prefix}_keep_frustum_tree.bin"), n_poses, n_groups), frustum_tool):
+                raise fc.StepFailed(f"{mesh}: the box tree drew other groups than the flat frustum")
             shells = np.asarray([float(r["shell"]) for r in rows_l])
             by_shell: Dict[str, float] = {}
             for sh in sorted(set(shells.tolist())):
@@ -347,8 +407,8 @@ def room_stage() -> Stage:
                             "mean_ns": {a: {k: float(np.mean(v)) for k, v in cost[a].items()} for a in T.ROOM_ARMS},
                             "oracle_over_frustum": float(sums[mesh]["oracle"].sum() / sums[mesh]["frustum"].sum())}
             print(f"  {mesh}: frustum keeps {100.0 * frustum_tool.mean():.1f} % of groups, the oracle "
-                  f"{100.0 * visible.mean():.1f} %; frame cost frustum {_us(record[mesh]['mean_ns']['frustum']['frame'])} us "
-                  f"(decision {_us(record[mesh]['mean_ns']['frustum']['pick'])} us), oracle "
+                  f"{100.0 * visible.mean():.1f} %; frame cost frustum {_us(record[mesh]['mean_ns']['frustum']['frame'])} us, "
+                  f"box tree {_us(record[mesh]['mean_ns']['frustum_tree']['frame'])} us, oracle "
                   f"{_us(record[mesh]['mean_ns']['oracle']['frame'])} us")
         draws = K.split_bootstrap_draws(n_dirs, BAR.CI_RESAMPLES, BAR.CI_SEED)
         rooms: Dict[str, float] = {}
@@ -356,11 +416,18 @@ def room_stage() -> Stage:
         for tier, meshes in _tiers(ctx).items():
             pooled = P.pooled_median_ci({m: [sums[m]["oracle"]] for m in meshes}, {m: sums[m]["frustum"] for m in meshes},
                                         draws, BAR.CI_LEVEL)
+            tree = P.pooled_median_ci({m: [sums[m]["frustum_tree"]] for m in meshes}, {m: sums[m]["frustum"] for m in meshes},
+                                      draws, BAR.CI_LEVEL)
+            oracle_tree = P.pooled_median_ci({m: [sums[m]["oracle"]] for m in meshes}, {m: sums[m]["frustum_tree"] for m in meshes},
+                                             draws, BAR.CI_LEVEL)
             rooms[tier] = T.room_share(pooled["median"])
-            tiers[tier] = {"meshes": meshes, "oracle_over_frustum": pooled, "room": rooms[tier]}
+            tiers[tier] = {"meshes": meshes, "oracle_over_frustum": pooled, "room": rooms[tier],
+                           "tree_over_frustum": tree, "oracle_over_tree": oracle_tree,
+                           "room_vs_tree_reported": T.room_share(oracle_tree["median"])}
             ctx.metrics[f"room_{tier}"] = round(rooms[tier], 9)
             print(f"  {tier}: room {100.0 * rooms[tier]:.2f} % (oracle / frustum {_f(pooled['median'])}, CI "
-                  f"{_f(pooled['ci_lower'])} to {_f(pooled['ci_upper'])})")
+                  f"{_f(pooled['ci_lower'])} to {_f(pooled['ci_upper'])}); box tree / frustum {_f(tree['median'])} "
+                  f"(reported; room against the box tree {100.0 * tiers[tier]['room_vs_tree_reported']:.2f} %)")
         problems = T.room_problems(rooms, float(CFG["room_min"]))
         out = {"tiers": tiers, "per_mesh": record, "room_min": float(CFG["room_min"]), "room_problems": problems,
                "baseline_guard_problems": guard_problems}
@@ -372,8 +439,69 @@ def room_stage() -> Stage:
                 raise Incomplete("BLOCKED at the room pre-check: " + text)
             print(f"  quick run, reported only (never a verdict): {text}")
         return {"room": _rel(ctx, path), "room_meshes": record}
-    return Stage("room", guarded(fn), "PRE-CHECK: oracle vs light frustum in frame cost; under 2 % of room in a tier, or a "
-                                      "frustum that does not cull, ends a full run INCOMPLETE before the long stages")
+    return Stage("room", guarded(fn), "PRE-CHECK: the baseline guard with each mesh's margin, then oracle vs light frustum in "
+                                      "frame cost; under 2 % of room in a tier, or a frustum that does not cull, ends a full "
+                                      "run INCOMPLETE before the long stages")
+
+
+def estimate_stage() -> Stage:
+    """Full run only: the labels and draw time, scaled from the quick run's own timed loops (the tool prints loop_seconds for
+    its labels and draw modes; the quick run's state keeps them). Labels: seconds per unit, a unit being one light pose x
+    (group + 1), that is one depth prepass plus one query and one draw call per group. Draw: seconds per timed slot, scaled
+    by the slots; a LOWER bound, because the scale does not know the mesh's triangle count. A full run with no finished quick
+    run that carries these timings stops here and says so."""
+    def fn(ctx: Context):
+        seeds = _seeds(ctx)
+        order = list(ctx.out["order"])
+        path = ctx.stage_dir / "estimate.json"
+        if ctx.mode != "full":
+            out = {"mode": ctx.mode, "estimated": False,
+                   "why": "quick run: nothing is estimated here (the full run's estimate is scaled from a finished quick run)"}
+            path.write_text(json.dumps(out, indent=1), encoding="utf-8")
+            print("  " + out["why"])
+            return {"estimate": _rel(ctx, path)}
+        per_seed = int(ctx.p["directions_train"]) * len(LP["shells"])
+        held = {m: int(ctx.out["meshes"][m]["heldout_poses"]) for m in order}
+        poses = [held[m] + len(seeds) * per_seed for m in order]
+        groups = [int(ctx.out["meshes"][m]["groups"]) for m in order]
+        units_full = T.estimate_labels_units(poses, groups)
+        arms = len(T.arm_names(seeds))
+        slots_full = sum(held.values()) * arms * (int(DRAW["warmup"]) + int(ctx.p["repeats"]))
+        qpath = fc.output_root(IDEA, "quick") / "state.json"
+        q_labels = q_draw = None
+        if qpath.is_file():
+            q_stages = json.loads(qpath.read_text(encoding="utf-8")).get("stages", {})
+            q_labels = (q_stages.get("labels") or {}).get("outputs", {}).get("timing")
+            q_draw = (q_stages.get("draw") or {}).get("outputs", {}).get("timing")
+        if not q_labels or not q_draw:
+            raise Incomplete("no finished quick run carries the timed loops of this tool: run_all.bat --quick first (the full "
+                             "run is not estimated, so it does not start)")
+        q_units = int(q_labels["pairs"]) + int(q_labels["poses"])
+        labels_s = T.scale_seconds(float(q_labels["loop_seconds"]), q_units, units_full)
+        draw_s = float(q_draw["loop_seconds"]) / float(q_draw["slots"]) * float(slots_full)
+        total_s = labels_s + draw_s
+        lines = [f"labels: {sum(poses):,} light poses and {units_full:,} pose x (group + 1) units, "
+                 f"estimated {labels_s / 60.0:.1f} min on the GPU (rate from the quick run: "
+                 f"{float(q_labels['loop_seconds']) / q_units * 1e9:.0f} ns per unit)",
+                 f"draw: {slots_full:,} timed slots of {int(DRAW['draws'])} frames, estimated {draw_s / 60.0:.1f} min "
+                 f"(a lower bound: the scale ignores the mesh's triangle count)",
+                 f"total of the two stages: {total_s / 60.0:.1f} min; room, tables and scores add a few minutes"]
+        if labels_s / 60.0 > T.ESTIMATE_LABELS_MAX_MIN:
+            lines.append(f"labels are over {T.ESTIMATE_LABELS_MAX_MIN:.0f} min because every light pose costs one depth prepass, "
+                         "one query and one draw call per group: the GPU does the work, but the CPU issues one call per group "
+                         "and drains the GPU once per pose; batching the readbacks or a single id-buffer pass would change the "
+                         "labels, which must agree with idea 109's (checked), so that is not done here")
+        if total_s / 3600.0 > T.ESTIMATE_TOTAL_LOUD_H:
+            lines.append(f"WARNING: estimated {total_s / 3600.0:.1f} h, over {T.ESTIMATE_TOTAL_LOUD_H:.0f} h")
+        out = {"mode": ctx.mode, "estimated": True, "labels_seconds": labels_s, "draw_seconds": draw_s, "total_seconds": total_s,
+               "units_full": units_full, "slots_full": slots_full, "poses_per_mesh": dict(zip(order, poses)),
+               "quick_labels": q_labels, "quick_draw": q_draw, "lines": lines}
+        path.write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+        for line in lines:
+            print("  " + line)
+        return {"estimate": _rel(ctx, path), "estimate_total_min": round(total_s / 60.0, 3)}
+    return Stage("estimate", guarded(fn), "full run: the labels and draw time scaled from the quick run's timed loops; stops "
+                                           "the full run when no finished quick run carries them")
 
 
 def poses_stage() -> Stage:
@@ -400,9 +528,11 @@ def poses_stage() -> Stage:
 def labels_stage() -> Stage:
     """The tool's --mode labels (idea 109's definition: a depth prepass, then one samples-passed query per group). First on
     the held-out poses, where the result must agree with idea 109's recorded labels (the proof that this tool labels as
-    idea 109's did); then on each seed's training poses. Each file is checked for its size: poses x groups bytes."""
+    idea 109's did); then on each seed's training poses. Each file is checked for its size: poses x groups bytes. The timed
+    loop of every run is recorded for the estimate."""
     def fn(ctx: Context):
         labels: Dict[str, Any] = {}
+        runs: List[Dict[str, float]] = []
         for mesh in ctx.out["order"]:
             info = ctx.out["meshes"][mesh]
             n_groups = int(info["groups"])
@@ -411,7 +541,8 @@ def labels_stage() -> Stage:
 
             def run_labels(lights: Path, name: str, count: int) -> Path:
                 prefix = folder / name
-                fc.run([TOOL, "--mode", "labels", *_pass_args(info, lights), "--out", prefix], log=folder / f"{name}.log")
+                proc = fc.run([TOOL, "--mode", "labels", *_pass_args(info, lights), "--out", prefix], log=folder / f"{name}.log")
+                runs.append(_loop_fields(proc.stdout, "labels"))
                 visible = Path(f"{prefix}_visible.bin")
                 if not visible.is_file() or visible.stat().st_size != count * n_groups:
                     raise fc.StepFailed(f"{mesh}: {visible.name} is missing or is not {count} poses x {n_groups} groups")
@@ -432,7 +563,11 @@ def labels_stage() -> Stage:
             labels[mesh] = entry
             print(f"  {mesh}: held-out labels agree with idea 109's on {100.0 * agree:.3f} % of the entries; "
                   f"{len(_seeds(ctx))} training label file(s) written")
-        return {"labels": labels}
+        timing = {"loop_seconds": sum(r["loop_seconds"] for r in runs), "poses": sum(r["poses"] for r in runs),
+                  "pairs": sum(r["pairs"] for r in runs), "runs": len(runs)}
+        print(f"  labels: {timing['poses']:.0f} light poses, {timing['pairs']:.0f} group queries, the timed loops "
+              f"{timing['loop_seconds']:.1f} s")
+        return {"labels": labels, "timing": timing}
     return Stage("labels", guarded(fn), "per mesh: the tool's labels on the held-out poses (checked against idea 109's) and "
                                         "on each seed's training poses")
 
@@ -537,25 +672,31 @@ def table_stage() -> Stage:
 
 def draw_stage() -> Stage:
     """Per mesh: the timed draw of every arm on the held-out light poses. Afterwards the record of what was drawn is
-    checked: the frustum arm drew the groups the room stage recorded, each table arm drew EXACTLY its expected answer
-    (table AND frustum) and reported the tool's own cell and hit for every pose."""
+    checked: the frustum and box-tree arms drew the groups the room stage recorded, each table arm drew EXACTLY its expected
+    answer (table AND frustum) and reported the tool's own cell and hit for every pose."""
     def fn(ctx: Context):
         drawn: Dict[str, Any] = {}
+        timing = {"loop_seconds": 0.0, "slots": 0.0}
         for mesh in ctx.out["order"]:
             info, tab = ctx.out["meshes"][mesh], ctx.out["tables"][mesh]
             n_poses, n_groups = int(info["heldout_poses"]), int(info["groups"])
             seeds = _seeds(ctx)
             arms: List[Tuple[str, str]] = [("full", "full"), ("full_b", "full_b"), ("frustum", "frustum"),
+                                           ("frustum_tree", "frustum_tree"),
                                            ("oracle", f"mask:{ctx.root / ctx.out['room_meshes'][mesh]['oracle_keep']}")]
             arms += [(T.table_arm(s), f"table:{ctx.root / tab['seeds'][str(s)]['table']}") for s in seeds]
             arms.append((T.CONST_ARM, f"table:{ctx.root / tab['const']['table']}"))
             if [a for a, _ in arms] != T.arm_names(seeds):
                 raise fc.StepFailed("the draw arms are not shadow_table_core.arm_names")
             folder = ctx.stage_dir / mesh
-            header, rows, prefix = _timed_draw(ctx, mesh, folder, arms, int(ctx.p["repeats"]), int(DRAW["warmup"]))
+            header, rows, prefix, mesh_timing = _timed_draw(ctx, mesh, folder, arms, int(ctx.p["repeats"]), int(DRAW["warmup"]))
+            timing["loop_seconds"] += mesh_timing["loop_seconds"]
+            timing["slots"] += mesh_timing["slots"]
             frustum = _mask_of(Path(f"{prefix}_keep_frustum.bin"), n_poses, n_groups)
             if not np.array_equal(frustum, _mask_of(ctx.root / ctx.out["room_meshes"][mesh]["frustum_keep"], n_poses, n_groups)):
                 raise fc.StepFailed(f"{mesh}: the frustum arm drew other groups than in the room stage")
+            if not np.array_equal(_mask_of(Path(f"{prefix}_keep_frustum_tree.bin"), n_poses, n_groups), frustum):
+                raise fc.StepFailed(f"{mesh}: the box-tree arm drew other groups than the flat frustum arm")
             cells = np.fromfile(ctx.root / tab["heldout_cells"], np.int32)
             for s in seeds:
                 arm = T.table_arm(s)
@@ -572,11 +713,12 @@ def draw_stage() -> Stage:
                     raise fc.StepFailed(f"{mesh}: arm {arm} looked up other cells than the table stage recorded")
                 if abs(float(tool_hit.mean()) - float(tab["seeds"][str(s)]["hit_rate_heldout"])) > 1e-12:
                     raise fc.StepFailed(f"{mesh}: arm {arm} hit rate {tool_hit.mean():.4f} is not the table stage's")
-            drawn[mesh] = {"shadow": _rel(ctx, Path(f"{prefix}_shadow.csv")), "header": dict(header)}
-            print(f"  {mesh}: {len(arms)} arms timed on {n_poses} light poses; every table arm drew exactly table AND frustum")
-        return {"drawn": drawn}
-    return Stage("draw", guarded(fn), "per mesh: the tool's timed draw on the held-out light poses; header, arms and the "
-                                      "drawn groups checked")
+            drawn[mesh] = {"shadow": _rel(ctx, Path(f"{prefix}_shadow.csv")), "header": dict(header), "timing": mesh_timing}
+            print(f"  {mesh}: {len(arms)} arms timed on {n_poses} light poses; the box tree drew the flat frustum's groups; "
+                  f"every table arm drew exactly table AND frustum")
+        return {"drawn": drawn, "timing": timing}
+    return Stage("draw", guarded(fn), "per mesh: the tool's timed draw on the held-out light poses; header, arms, the box tree's "
+                                      "and the table arms' drawn groups checked")
 
 
 def score_stage() -> Stage:
@@ -606,6 +748,8 @@ def score_stage() -> Stage:
                 "pick_ns_p95_mean": {a: float(np.mean(T.arm_series(rows, a, n_poses, "pick_ns_p95"))) for a in arms},
                 "ranges_mean": {a: float(np.mean(T.arm_series(rows, a, n_poses, "ranges"))) for a in arms},
                 "worst_seed_ratio": max(float(sums[mesh][a].sum() / sums[mesh]["frustum"].sum()) for a in tabs),
+                "worst_seed_ratio_tree": max(float(sums[mesh][a].sum() / sums[mesh]["frustum_tree"].sum()) for a in tabs),
+                "tree_over_flat": float(sums[mesh]["frustum_tree"].sum() / sums[mesh]["frustum"].sum()),
                 "frustum_kept_share": first["frustum_kept_share_heldout"],
                 "oracle_kept_share": first["oracle_kept_share_heldout"],
                 "table_kept_share": {str(s): tab["seeds"][str(s)]["kept_share_heldout"] for s in seeds},
@@ -625,19 +769,28 @@ def score_stage() -> Stage:
             control = P.pooled_control({m: sums[m]["full_b"] for m in meshes}, {m: sums[m]["full"] for m in meshes},
                                        draws, level, limit, half)
             gate = pooled(sums, tabs, "frustum", meshes)
-            units[unit] = {"meshes": meshes, "control": control, "gate": gate,
-                           "reported": {"oracle_vs_frustum": pooled(sums, ["oracle"], "frustum", meshes),
+            gate_tree = pooled(sums, tabs, TREE_ARM, meshes)
+            tree_flat = pooled(sums, [TREE_ARM], "frustum", meshes)
+            units[unit] = {"meshes": meshes, "control": control, "gate": gate, "gate_tree": gate_tree,
+                           "reported": {"tree_vs_frustum": tree_flat,
+                                        "oracle_vs_frustum": pooled(sums, ["oracle"], "frustum", meshes),
                                         "const_vs_frustum": pooled(sums, [T.CONST_ARM], "frustum", meshes),
                                         "table_vs_full": pooled(sums, tabs, "full", meshes),
                                         "frustum_vs_full": pooled(sums, ["frustum"], "full", meshes),
-                                        "table_vs_frustum_gpu_only": pooled(gpu_sums, tabs, "frustum", meshes)}}
+                                        "table_vs_frustum_gpu_only": pooled(gpu_sums, tabs, "frustum", meshes),
+                                        "table_vs_tree_gpu_only": pooled(gpu_sums, tabs, TREE_ARM, meshes)}}
             ctx.metrics[f"median_ratio_vs_frustum_{unit}"] = round(float(gate["median"]), 9)
             ctx.metrics[f"ci_upper_vs_frustum_{unit}"] = round(float(gate["ci_upper"]), 9)
+            ctx.metrics[f"median_ratio_vs_frustum_tree_{unit}"] = round(float(gate_tree["median"]), 9)
+            ctx.metrics[f"ci_upper_vs_frustum_tree_{unit}"] = round(float(gate_tree["ci_upper"]), 9)
+            ctx.metrics[f"tree_vs_frustum_{unit}"] = round(float(tree_flat["median"]), 9)
             ctx.metrics[f"aa_pooled_ratio_{unit}"] = round(float(control["median"]), 9)
             ctx.metrics[f"aa_pooled_half_width_{unit}"] = round(float(control["half_width"]), 9)
-            print(f"  {unit}: {len(meshes)} meshes, table / frustum frame cost {_f(gate['median'])} "
-                  f"({T.pct_faster(gate['median'])}, CI upper {_f(gate['ci_upper'])}), pooled A/A {_f(control['median'])} "
-                  f"half-width {100.0 * control['half_width']:.3f} %")
+            print(f"  {unit}: {len(meshes)} meshes; table / flat {_f(gate['median'])} ({T.pct_faster(gate['median'])}, CI upper "
+                  f"{_f(gate['ci_upper'])}); table / tree {_f(gate_tree['median'])} ({T.pct_faster(gate_tree['median'])}, CI "
+                  f"upper {_f(gate_tree['ci_upper'])}); tree / flat {_f(tree_flat['median'])} "
+                  f"({T.pct_faster(tree_flat['median'])}); pooled A/A {_f(control['median'])} half-width "
+                  f"{100.0 * control['half_width']:.3f} %")
             if control["fails"]:
                 problems.append(f"{unit}: pooled A/A control failed, median {_f(control['median'])}, half-width "
                                 f"{100.0 * control['half_width']:.3f} % (limits {100.0 * limit:.2f} % from 1, "
@@ -650,8 +803,8 @@ def score_stage() -> Stage:
         if problems:
             raise Incomplete("BLOCKED: " + "; ".join(problems))
         return {"tier_scores": _rel(ctx, path)}
-    return Stage("score", guarded(fn), "per tier: the pooled A/A control, the pooled worst-seed table / frustum frame-cost "
-                                       "ratio and its joint CI; reported figures")
+    return Stage("score", guarded(fn), "per tier: the pooled A/A control, the pooled worst-seed table / flat and table / box-tree "
+                                       "frame-cost ratios with their joint CIs, and the reported tree / flat ratio")
 
 
 def summary_stage() -> Stage:
@@ -663,10 +816,13 @@ def summary_stage() -> Stage:
         first_arm = T.table_arm(seeds[0])
         rows = []
         for unit, u in units.items():
-            if not (np.isfinite(u["gate"]["median"]) and np.isfinite(u["gate"]["ci_upper"])):
+            values = [u["gate"]["median"], u["gate"]["ci_upper"], u["gate_tree"]["median"], u["gate_tree"]["ci_upper"]]
+            if not all(np.isfinite(v) for v in values):
                 raise fc.StepFailed(f"{unit}: the pooled statistic is not finite; no verdict is read from it")
             rows.append({"unit": unit, "median_ratio_vs_frustum": u["gate"]["median"],
-                         "ci_upper_vs_frustum": u["gate"]["ci_upper"]})
+                         "ci_upper_vs_frustum": u["gate"]["ci_upper"],
+                         "median_ratio_vs_frustum_tree": u["gate_tree"]["median"],
+                         "ci_upper_vs_frustum_tree": u["gate_tree"]["ci_upper"]})
         result = GATE_SPEC.evaluate(rows, expected=int(ctx.p["expected_units"]))
         lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "", DECLARED + ".", "",
                  f"Seeds of this run (each draws the training light poses of one table): {', '.join(seeds)}. Training "
@@ -674,40 +830,51 @@ def summary_stage() -> Stage:
                  f"{ctx.p['dir_bins']} x {ctx.p['dir_bins']} direction bins x {len(TAB['shell_edges']) - 1} shell bins, at "
                  f"least {TAB['min_poses_per_cell']} poses per filled cell; miss path: the light frustum alone.", "",
                  f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail}).", "",
-                 "| tier | meshes | table / frustum frame cost (pooled, worst seed) | in plain words | CI lower | CI upper | "
-                 "A/A | A/A half-width | gate |", "|---|---:|---:|---|---:|---:|---:|---:|---|"]
+                 "| tier | meshes | table / flat frustum | table / box tree | box tree / flat | CI upper: table / flat | "
+                 "CI upper: table / tree | A/A | A/A half-width | gate |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
         for row in rows:
             u = units[row["unit"]]
-            g, c = u["gate"], u["control"]
-            lines.append(f"| {row['unit']} | {len(u['meshes'])} | {_f(g['median'])} | table {T.pct_faster(g['median'])} | "
-                         f"{_f(g['ci_lower'])} | {_f(g['ci_upper'])} | {_f(c['median'])} | {100.0 * c['half_width']:.3f} % | "
+            g, gt, c, tf = u["gate"], u["gate_tree"], u["control"], u["reported"]["tree_vs_frustum"]
+            lines.append(f"| {row['unit']} | {len(u['meshes'])} | {_f(g['median'])} | {_f(gt['median'])} | {_f(tf['median'])} | "
+                         f"{_f(g['ci_upper'])} | {_f(gt['ci_upper'])} | {_f(c['median'])} | {100.0 * c['half_width']:.3f} % | "
                          f"{'pass' if GATE_SPEC.unit_passes(row) else 'fail'} |")
-        lines += ["", f"CI: 95 % percentile bootstrap, the shared light direction ids resampled jointly across the tier's "
-                  f"meshes ({BAR.CI_RESAMPLES} resamples, seed {BAR.CI_SEED}). Order seed {DRAW['order_seed']}, "
+        lines += ["", "In plain words, per tier:", ""]
+        for row in rows:
+            u = units[row["unit"]]
+            lines.append(f"- {row['unit']}: the table is {T.pct_faster(u['gate']['median'])} than the flat frustum and "
+                         f"{T.pct_faster(u['gate_tree']['median'])} than the box tree; the box tree is "
+                         f"{T.pct_faster(u['reported']['tree_vs_frustum']['median'])} than the flat frustum.")
+        lines += ["", f"CI: 95 % percentile bootstrap, the shared light direction ids resampled jointly across the tier's meshes "
+                  f"({BAR.CI_RESAMPLES} resamples, seed {BAR.CI_SEED}). Order seed {DRAW['order_seed']}, "
                   f"{DRAW['draws']} frames per timed slot. Frame cost = GPU pass + CPU decision + CPU hand-off, per frame.",
                   "", "## Room pre-check (timed before the long stages, reported)", "",
-                  "| tier | room: oracle cheaper than the frustum by | oracle / frustum |", "|---|---:|---:|"]
+                  "| tier | room: oracle cheaper than the flat frustum by | oracle / flat | room against the box tree (reported) | "
+                  "box tree / flat |", "|---|---:|---:|---:|---:|"]
         for tier, t in room["tiers"].items():
-            lines.append(f"| {tier} | {100.0 * t['room']:.2f} % | {_f(t['oracle_over_frustum']['median'])} |")
+            lines.append(f"| {tier} | {100.0 * t['room']:.2f} % | {_f(t['oracle_over_frustum']['median'])} | "
+                         f"{100.0 * t['room_vs_tree_reported']:.2f} % | {_f(t['tree_over_frustum']['median'])} |")
         lines += ["", "## Per tier, reported with the gate (never gated)", "",
-                  "| tier | oracle vs frustum | one-cell table vs frustum | table vs frustum, GPU pass only | table vs whole "
-                  "mesh | frustum vs whole mesh |", "|---|---|---|---|---|---|"]
+                  "| tier | oracle vs flat | one-cell table vs flat | table vs flat, GPU pass only | table vs box tree, GPU pass "
+                  "only | table vs whole mesh | flat vs whole mesh |", "|---|---|---|---|---|---|---|"]
         for unit, u in units.items():
             r = u["reported"]
             lines.append(f"| {unit} | {T.pct_faster(r['oracle_vs_frustum']['median'])} | "
                          f"{T.pct_faster(r['const_vs_frustum']['median'])} | "
                          f"{T.pct_faster(r['table_vs_frustum_gpu_only']['median'])} | "
+                         f"{T.pct_faster(r['table_vs_tree_gpu_only']['median'])} | "
                          f"{T.pct_faster(r['table_vs_full']['median'])} | {T.pct_faster(r['frustum_vs_full']['median'])} |")
         lines += ["", "## Per mesh: the frame cost split, microseconds per frame (mean over the held-out poses)", "",
-                  f"| mesh | groups | frustum: GPU + decision + hand-off = frame | table (seed {seeds[0]}): GPU + decision + "
-                  "hand-off = frame | table decision p95 | oracle frame | worst-seed ratio |",
-                  "|---|---:|---|---|---:|---:|---:|"]
+                  f"| mesh | groups | flat frustum: GPU + decision + hand-off = frame | box tree: frame | table (seed {seeds[0]}): "
+                  "GPU + decision + hand-off = frame | table decision p95 | oracle frame | worst-seed table / flat | "
+                  "worst-seed table / tree |",
+                  "|---|---:|---|---:|---|---:|---:|---:|---:|"]
         for m, s in per_mesh.items():
             fr, tb = s["mean_ns"]["frustum"], s["mean_ns"][first_arm]
             lines.append(f"| {m} | {s['groups']} | {_us(fr['gpu'])} + {_us(fr['pick'])} + {_us(fr['submit'])} = {_us(fr['frame'])} "
+                         f"| {_us(s['mean_ns'][TREE_ARM]['frame'])} "
                          f"| {_us(tb['gpu'])} + {_us(tb['pick'])} + {_us(tb['submit'])} = {_us(tb['frame'])} | "
                          f"{_us(s['pick_ns_p95_mean'][first_arm])} | {_us(s['mean_ns']['oracle']['frame'])} | "
-                         f"{_f(s['worst_seed_ratio'])} |")
+                         f"{_f(s['worst_seed_ratio'])} | {_f(s['worst_seed_ratio_tree'])} |")
         lines += ["", "## Per mesh: what the table keeps (reported, never gated; per seed)", "",
                   "| mesh | frustum keeps | oracle keeps | table keeps | held-out hit rate | holes: share of visible groups "
                   "dropped | holes: groups per pose | table bytes |", "|---|---:|---:|---|---|---|---|---|"]
@@ -723,8 +890,8 @@ def summary_stage() -> Stage:
                   "those shells only. A light elsewhere is a miss and costs what the light frustum costs.",
                   "- Holes are reported, not gated (owner): a hole is a light-visible group the table drops, so a shadow "
                   "would be missing there. Read the holes columns beside any PASS.",
-                  "- The decision of both arms is a flat loop over group boxes; an engine with a box hierarchy over the "
-                  "groups would make the frustum decision cheaper than measured here.",
+                  "- The box tree is a median split of the group boxes, built once per mesh; an engine's tuned hierarchy "
+                  "would make the tree baseline cheaper, and the table would have to beat that.",
                   "- Each timed slot repeats one light pose 64 times, hot caches; a light that jumps between cells every "
                   "frame would pay more for the lookup than measured.",
                   "- The pass is timed alone: one light, the same buffer bound, no other GL state between passes.",
@@ -745,7 +912,7 @@ def summary_stage() -> Stage:
         print("\n".join(lines[:10]))
         note = DECLARED if not unearned else DECLARED + ". UNEARNED PASS, recorded with the verdict kept: " + "; ".join(unearned)
         return ctx.decide_gate(result, report=_rel(ctx, report), note=note)
-    return Stage("summary", guarded(fn), "gate_summary.md and the PASS/FAIL decision (GateSpec, one row per tier)")
+    return Stage("summary", guarded(fn), "gate_summary.md and the PASS/FAIL decision (GateSpec, one row per tier, four criteria)")
 
 
 def _pinned_files() -> List[str]:
@@ -769,8 +936,8 @@ PARAMS = Params(
                directions_train=int(LP["quick_directions_train"]), dir_bins=int(TAB["quick_dir_bins"])),
 )
 
-STAGES = [source_stage(), tool_stage(), room_stage(), poses_stage(), labels_stage(), table_stage(), draw_stage(),
-          score_stage(), summary_stage()]
+STAGES = [source_stage(), tool_stage(), room_stage(), estimate_stage(), poses_stage(), labels_stage(), table_stage(),
+          draw_stage(), score_stage(), summary_stage()]
 
 PIPE = Pipeline(IDEA, gate=GATE, params=PARAMS, stages=STAGES, gate_spec=GATE_SPEC)
 

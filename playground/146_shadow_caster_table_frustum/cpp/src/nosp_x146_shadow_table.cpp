@@ -5,9 +5,11 @@
 //   nosp_x146_shadow_table --mode cells  --lights CSV --rig x,y,z --radius R --dir-bins N --shell-edges a,b,... --out FILE
 //   nosp_x146_shadow_table --mode labels --mesh OBJ --group-of FILE --lights CSV --rig x,y,z --fovy F --map N
 //                          --near F --far F --out PREFIX
+//   nosp_x146_shadow_table --mode trees  --mesh OBJ --group-of FILE --lights CSV --rig x,y,z --fovy F --map N
+//                          --near F --far F --out PREFIX
 //   nosp_x146_shadow_table --mode draw   --mesh OBJ --group-of FILE --lights CSV --rig x,y,z --fovy F --map N
 //                          --near F --far F --draws D --warmup W --repeats R --order-seed S
-//                          --arm NAME=full|full_b|frustum|table:PATH|mask:PATH [--arm ...] --out PREFIX [--allow-battery]
+//                          --arm NAME=full|full_b|frustum|frustum_tree|table:PATH|mask:PATH [--arm ...] --out PREFIX [--allow-battery]
 //
 // Cells (no window): the table cell of every light row (CellOf of x146_table.hpp, the function the draw's lookup uses),
 // written as int32 per row, -1 = outside the table. The flow builds the table from these cells, so the table and the lookup
@@ -21,6 +23,8 @@
 // light row and arm, one timed slot is two phases, D frames each:
 //   pick    D runs of the arm's whole per-frame decision on the CPU (steady_clock): frustum planes, table lookup, box
 //           tests, merging the kept groups into vertex ranges. full and full_b pick nothing (one fixed range).
+//           frustum_tree walks a box hierarchy built once at setup (BoxTree); it must keep exactly frustum's ranges, and
+//           the draw mode checks that on every pose it draws.
 //   draw    D depth-only passes of the ranges, each ONE glMultiDrawArrays, inside one GL_TIME_ELAPSED query (GPU time);
 //           the CPU time of the D calls is the hand-off (submit) time.
 // The phases are separate so that the GPU query never contains an arm's decision time. The shadow map is cleared and the
@@ -30,7 +34,7 @@
 // Writes PREFIX_shadow.csv: '#' header lines (key=value), then
 //   pose,arm,casters,kept_triangles,ranges,hit,cell,gpu_ns_median,gpu_ns_min,pick_ns_median,pick_ns_p95,submit_ns_median
 // with every *_ns value PER FRAME (one shadow pass): the slot's time divided by D. And PREFIX_keep_NAME.bin per frustum,
-// table and mask arm: uint8, poses x groups, 1 = the group was drawn (read back from the ranges that were drawn).
+// frustum_tree, table and mask arm: uint8, poses x groups, 1 = the group was drawn (read back from the ranges that were drawn).
 // Exit codes: 0 ok, 1 write failure, 2 usage or input error, 3 not on AC power at the start (unless --allow-battery).
 
 #include "x146_gl.hpp"
@@ -363,13 +367,15 @@ bool Need(const Args& args, const char* key, std::string& out) {
 
 // ---- the arms -------------------------------------------------------------------------------------------------------------
 
-enum class ArmKind { Full, FullB, Frustum, TableArm, Mask };
+enum class ArmKind { Full, FullB, Frustum, FrustumTree, TableArm, Mask };
 
 struct Arm {
     std::string name;
     ArmKind kind = ArmKind::Full;
     Table table;                    // TableArm
     std::vector<std::uint8_t> mask; // Mask: poses x groups, non-zero = drawn
+    BoxTree tree;                   // FrustumTree: built once, before the timed rounds
+    std::vector<int> treeStack, treeKept; // FrustumTree scratch
     std::vector<int> first, count;  // the ranges of the current pose
     int ranges = 0;
     int cell = -1;
@@ -377,7 +383,9 @@ struct Arm {
     std::vector<std::uint8_t> keep; // poses x groups, what was drawn (decided arms only)
 };
 
-bool Decides(ArmKind k) { return k == ArmKind::Frustum || k == ArmKind::TableArm || k == ArmKind::Mask; }
+bool Decides(ArmKind k) {
+    return k == ArmKind::Frustum || k == ArmKind::FrustumTree || k == ArmKind::TableArm || k == ArmKind::Mask;
+}
 
 // One whole per-frame decision of an arm at one light position: the ranges into arm.first / arm.count. Never inlined, and
 // the timed loop feeds the eye through a volatile, so the D decisions of a slot are D real runs.
@@ -387,6 +395,10 @@ NOSP_X146_NOINLINE int RunPick(Arm& arm, const Scene& scene, const float* eye, i
         arm.cell = -1;
         arm.hit = false;
         return PickFrustum(scene, eye, arm.first.data(), arm.count.data());
+    case ArmKind::FrustumTree:
+        arm.cell = -1;
+        arm.hit = false;
+        return PickTree(scene, arm.tree, eye, arm.first.data(), arm.count.data(), arm.treeStack, arm.treeKept);
     case ArmKind::TableArm:
         return PickTable(scene, arm.table, eye, arm.first.data(), arm.count.data(), arm.cell, arm.hit);
     case ArmKind::Mask:
@@ -627,6 +639,66 @@ int SelfCheck() {
     }
     check(adjacent == 0, "the order rule never times an arm twice in a row");
 
+    // 10. The box tree walk equals the flat loop: the same ranges on the 12-group scene from several eyes, and on random
+    // scenes (valid boxes plus inverted ones, which the walk tests alone) from random frusta.
+    auto same = [](int na, const int* fa2, const int* ca2, int nb, const int* fb2, const int* cb2) {
+        if (na != nb) return false;
+        for (int r = 0; r < na; ++r) {
+            if (fa2[r] != fb2[r] || ca2[r] != cb2[r]) return false;
+        }
+        return true;
+    };
+    BoxTree tree;
+    BuildBoxTree(boxes.data(), kGroups, tree);
+    std::vector<int> stackScratch, keptScratch;
+    bool sceneSame = true;
+    const float* eyes[4] = {px, nz, outside, diag};
+    for (const float* e : eyes) {
+        const int nf = PickFrustum(scene, e, fa.data(), ca.data());
+        const int nt = PickTree(scene, tree, e, fb.data(), cb.data(), stackScratch, keptScratch);
+        sceneSame = sceneSame && same(nf, fa.data(), ca.data(), nt, fb.data(), cb.data());
+    }
+    check(sceneSame, "PickTree gives PickFrustum's ranges on the 12-group scene");
+    {
+        constexpr int kRandGroups = 3000;
+        std::vector<float> rb(6 * kRandGroups);
+        std::vector<int> rf(kRandGroups), rc(kRandGroups), tf(kRandGroups), tc(kRandGroups), ff(kRandGroups), fc(kRandGroups);
+        std::uniform_real_distribution<float> place(-4.0f, 4.0f), extent(0.01f, 0.9f);
+        for (int g = 0; g < kRandGroups; ++g) {
+            for (int k = 0; k < 3; ++k) {
+                rb[6 * g + k] = place(rng);
+                rb[6 * g + 3 + k] = rb[6 * g + k] + extent(rng);
+            }
+            if (g % 97 == 0) { // an inverted box (an index with no triangles): the flat test keeps none of them
+                rb[6 * g + 3] = rb[6 * g] - 1.0f;
+            }
+            rf[g] = 6 * g;
+            rc[g] = 6;
+        }
+        Scene rs;
+        rs.groups = kRandGroups;
+        rs.boxes = rb.data();
+        rs.groupFirst = rf.data();
+        rs.groupCount = rc.data();
+        rs.fovyDeg = 30.0f;
+        rs.nearD = 0.05f;
+        rs.farD = 40.0f;
+        BoxTree rt;
+        BuildBoxTree(rb.data(), kRandGroups, rt);
+        int mismatches = 0, frusta = 0, prunedFrusta = 0;
+        for (int e = 0; e < 120; ++e) {
+            const float re[3] = {place(rng) * 1.5f, place(rng) * 1.5f, place(rng) * 1.5f};
+            if (!(re[0] * re[0] + re[1] * re[1] + re[2] * re[2] > 0.5f)) continue;
+            ++frusta;
+            const int nf = PickFrustum(rs, re, ff.data(), fc.data()); // outputs apart from the scene's own arrays
+            const int nt = PickTree(rs, rt, re, tf.data(), tc.data(), stackScratch, keptScratch);
+            if (!same(nf, ff.data(), fc.data(), nt, tf.data(), tc.data())) ++mismatches;
+            prunedFrusta += nt < kRandGroups / 2 ? 1 : 0;
+        }
+        check(frusta >= 100, "the random frusta are usable");
+        check(mismatches == 0, "PickTree gives PickFrustum's ranges on 3000 random boxes from random frusta");
+        check(prunedFrusta > 0 && rt.nodes.size() > 1, "the random frusta prune some of the box tree");
+    }
     if (failed) return kExitUsage;
     std::printf("%s self-check ok\n", kTag);
     return kExitOk;
@@ -736,6 +808,7 @@ int RunLabels(const Args& args) {
     SetTraceLogLevel(LOG_WARNING);
     InitWindow(p.map, p.map, "nosp_x146_labels");
     int status = kExitOk;
+    double loopSeconds = 0.0;
     {
         GlQueryApi queries;
         GlBufferApi buffers;
@@ -751,6 +824,7 @@ int RunLabels(const Args& args) {
             RenderTexture2D shadow = LoadRenderTexture(p.map, p.map);
             const int wholeFirst = 0, wholeCount = 3 * mesh.triangles;
             std::vector<std::uint8_t> row(static_cast<std::size_t>(groups), 0);
+            const auto loopStart = Clock::now();
             for (const Light& light : lights) {
                 Frustum f;
                 if (!MakeFrustum(light.eye, p.rig, p.fovy, p.nearD, p.farD, f)) {
@@ -786,14 +860,64 @@ int RunLabels(const Args& args) {
                     break;
                 }
             }
+            loopSeconds = std::chrono::duration<double>(Clock::now() - loopStart).count();
             queries.deleteQueries(groups, ids.data());
             UnloadRenderTexture(shadow);
         }
     } // the buffer is released while the window (and its context) is still open
     CloseWindow();
     out.close();
-    if (status == kExitOk) std::printf("%s wrote %s (%zu poses, %d groups)\n", kTag, outPath.c_str(), lights.size(), groups);
+    if (status == kExitOk) {
+        std::printf("%s wrote %s (%zu poses, %d groups)\n", kTag, outPath.c_str(), lights.size(), groups);
+        std::printf("%s labels loop_seconds=%.6f poses=%zu groups=%d pairs=%zu\n", kTag, loopSeconds, lights.size(), groups,
+                    lights.size() * static_cast<std::size_t>(groups));
+    }
     return status;
+}
+
+// ---- trees (no window, not timed) -------------------------------------------------------------------------------------------
+
+// The box tree walk against the flat loop on every light pose of one mesh: the same ranges, or the pose is named.
+int RunTrees(const Args& args) {
+    PassArgs p;
+    if (!ReadPassArgs(args, p)) return kExitUsage;
+    std::string error;
+    const std::vector<Light> lights = ReadLights(p.lightsPath, error);
+    if (lights.empty()) {
+        std::fprintf(stderr, "%s %s\n", kTag, error.empty() ? "no light poses" : error.c_str());
+        return kExitUsage;
+    }
+    MeshGroups mesh;
+    if (!LoadMeshGroups(p.meshPath, p.groupPath, mesh, error)) {
+        std::fprintf(stderr, "%s %s\n", kTag, error.c_str());
+        return kExitUsage;
+    }
+    const Scene scene = mesh.AsScene(p.rig, p.fovy, p.nearD, p.farD);
+    const std::size_t n = static_cast<std::size_t>(std::max(mesh.groups, 1));
+    BoxTree tree;
+    BuildBoxTree(scene.boxes, scene.groups, tree);
+    std::vector<int> ff(n), fc(n), tf(n), tc(n), stack, kept;
+    stack.reserve(tree.nodes.size() + 2);
+    kept.reserve(n);
+    long long same = 0, differ = 0, flatRanges = 0;
+    for (const Light& light : lights) {
+        const int nf = PickFrustum(scene, light.eye, ff.data(), fc.data());
+        const int nt = PickTree(scene, tree, light.eye, tf.data(), tc.data(), stack, kept);
+        flatRanges += nf;
+        const bool eq = nf == nt && std::equal(ff.begin(), ff.begin() + nf, tf.begin()) &&
+                        std::equal(fc.begin(), fc.begin() + nf, tc.begin());
+        if (eq) {
+            ++same;
+        } else {
+            ++differ;
+            std::fprintf(stderr, "%s pose %d: the box tree keeps other ranges (flat %d, tree %d)\n", kTag, light.pose, nf, nt);
+        }
+    }
+    std::printf("%s trees: %zu poses, the box tree equals the flat loop on %lld poses, differs on %lld; %zu tree nodes, %zu loose "
+                "groups, %.1f flat ranges per pose\n",
+                kTag, lights.size(), same, differ, tree.nodes.size(), tree.loose.size(),
+                static_cast<double>(flatRanges) / static_cast<double>(lights.size()));
+    return differ == 0 ? kExitOk : kExitUsage;
 }
 
 // ---- draw -------------------------------------------------------------------------------------------------------------------
@@ -860,6 +984,8 @@ int RunDraw(const Args& args) {
             a.kind = ArmKind::FullB;
         } else if (kind == "frustum") {
             a.kind = ArmKind::Frustum;
+        } else if (kind == "frustum_tree") {
+            a.kind = ArmKind::FrustumTree;
         } else if (kind.rfind("table:", 0) == 0) { // the path is the rest of the spec (it may hold a colon on Windows)
             a.kind = ArmKind::TableArm;
             std::vector<std::uint8_t> bytes;
@@ -893,6 +1019,12 @@ int RunDraw(const Args& args) {
         std::fprintf(stderr, "%s at least two --arm are needed (the order rule keeps one arm's slots apart)\n", kTag);
         return kExitUsage;
     }
+    for (Arm& a : arms) {
+        if (a.kind != ArmKind::FrustumTree) continue;
+        BuildBoxTree(scene.boxes, groups, a.tree); // once per mesh, outside every timed region
+        a.treeKept.reserve(static_cast<std::size_t>(std::max(groups, 1)));
+        a.treeStack.reserve(a.tree.nodes.size() + 2);
+    }
     const int armCount = static_cast<int>(arms.size());
     const std::string outPath = p.outPrefix + "_shadow.csv";
     {
@@ -917,6 +1049,8 @@ int RunDraw(const Args& args) {
     rows.reserve(lights.size() * arms.size());
     std::string renderer = "unknown", vendor = "unknown";
     long long adjacent = 0;
+    long long treeChecked = 0;
+    double drawLoopSeconds = 0.0;
     long long pickChecksum = 0;
     int status = kExitOk;
 
@@ -943,6 +1077,7 @@ int RunDraw(const Args& args) {
             std::vector<int> order(arms.size());
             std::vector<std::uint8_t> keepRow(static_cast<std::size_t>(std::max(groups, 1)), 0);
             int last = -1;
+            const auto loopStart = Clock::now();
             for (const Light& light : lights) {
                 Frustum frustum;
                 if (!MakeFrustum(light.eye, p.rig, p.fovy, p.nearD, p.farD, frustum)) {
@@ -974,6 +1109,29 @@ int RunDraw(const Args& args) {
                     keptTris[static_cast<std::size_t>(a)] = vertices / 3;
                     std::copy(keepRow.begin(), keepRow.begin() + groups,
                               arm.keep.begin() + static_cast<std::ptrdiff_t>(light.pose) * groups);
+                }
+                if (status != kExitOk) break;
+                {
+                    // The box tree must keep exactly the flat loop's ranges on this pose (the same ranges, not only the set).
+                    int flat = -1, tree = -1;
+                    for (int a = 0; a < armCount; ++a) {
+                        if (arms[static_cast<std::size_t>(a)].kind == ArmKind::Frustum && flat < 0) flat = a;
+                        if (arms[static_cast<std::size_t>(a)].kind == ArmKind::FrustumTree && tree < 0) tree = a;
+                    }
+                    if (flat >= 0 && tree >= 0) {
+                        const Arm& A = arms[static_cast<std::size_t>(flat)];
+                        const Arm& B = arms[static_cast<std::size_t>(tree)];
+                        const bool same = A.ranges == B.ranges &&
+                                          std::equal(A.first.begin(), A.first.begin() + A.ranges, B.first.begin()) &&
+                                          std::equal(A.count.begin(), A.count.begin() + A.ranges, B.count.begin());
+                        if (!same) {
+                            std::fprintf(stderr, "%s pose %d: the box tree keeps other ranges than the flat loop\n", kTag,
+                                         light.pose);
+                            status = kExitUsage;
+                            break;
+                        }
+                        ++treeChecked;
+                    }
                 }
                 if (status != kExitOk) break;
 
@@ -1044,6 +1202,7 @@ int RunDraw(const Args& args) {
                                        Median(submit)});
                 }
             }
+            drawLoopSeconds = std::chrono::duration<double>(Clock::now() - loopStart).count();
             UnloadRenderTexture(shadow);
         }
     } // the timer and the buffers are released while the window (and its context) is still open
@@ -1097,6 +1256,9 @@ int RunDraw(const Args& args) {
     if (!out) return kExitWrite;
     std::printf("%s wrote %s (%zu poses, %d arms, renderer %s)\n", kTag, outPath.c_str(), lights.size(), armCount,
                 renderer.c_str());
+    std::printf("%s box tree equals the flat loop on %lld poses, differs on 0\n", kTag, treeChecked);
+    std::printf("%s draw loop_seconds=%.6f poses=%zu arms=%d triangles=%d draws=%d warmup=%d repeats=%d\n", kTag,
+                drawLoopSeconds, lights.size(), armCount, mesh.triangles, draws, warmup, repeats);
     return kExitOk;
 }
 
@@ -1120,6 +1282,7 @@ int main(int argc, char** argv) {
     const std::string mode = args.count("--mode") ? args["--mode"].back() : std::string("draw");
     if (mode == "cells") return RunCells(args);
     if (mode == "labels") return RunLabels(args);
+    if (mode == "trees") return RunTrees(args);
     if (mode == "draw") return RunDraw(args);
     std::fprintf(stderr, "%s unknown --mode %s\n", kTag, mode.c_str());
     return kExitUsage;

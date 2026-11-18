@@ -6,7 +6,9 @@ Numbers in, numbers out; numpy only (and the shared gate_spec). Nothing here imp
 109's frustum mask in.
 Plan: .ignore/implementation/plan_shadow_caster_table_frustum.md sections 2 and 3.
 
-    GATE, DECLARED, GATE_SPEC      the gate sentence (plan section 2, verbatim), its note and its GateSpec (one row per tier)
+    GATE, DECLARED, GATE_SPEC      the gate sentence (plan section 2, verbatim), its note and its GateSpec (one row per tier;
+                                   four criteria: the table against the flat and the box-tree frustum baselines)
+    estimate_labels_units, scale_seconds   the full-run estimate: pose x (group + 1) units of the labels, scaled from a quick run
     cell_of                        the table cell of a light position: the float32 mirror of the tool's CellOf
     build_table, one_cell_table    per cell, the union of the groups its training poses saw; the one-cell ablation
     write_table, read_table        the X146TBL1 file the tool's lookup reads (layout in cpp/src/x146_table.hpp)
@@ -44,7 +46,9 @@ GATE = ("for every size tier of idea 95 where a mesh applies (T100k, T250k, T500
         "group's box is tested against the light frustum, so the kept list is the table's answer AND the light frustum's; an "
         "empty cell or a pose outside the table runs the light-frustum test alone) / the same sum for light-frustum culling "
         "(every group's box tested exactly against the light's view frustum at the pose, the usual engine technique for "
-        "shadow casters) < 1, and the upper end of its 95 % bootstrap CI over whole light directions (10000 resamples, seed "
+        "shadow casters) < 1, and the same ratio against the box-tree light-frustum culling (the light frustum's test walked "
+        "over a bounding-volume hierarchy of the group boxes, built once per mesh, keeping the same groups as the flat test) "
+        "< 1, and the upper end of each ratio's 95 % bootstrap CI over whole light directions (10000 resamples, seed "
         "20261109), resampled jointly across the tier's meshes, < 1. The frame cost of a pose counts everything on both "
         "sides: the GPU time of one depth-only pass drawing the kept groups as merged ranges of one resident vertex buffer "
         "with one multi-draw call, plus the CPU time of the whole decision (the frustum planes, the table lookup, the box "
@@ -58,7 +62,8 @@ GATE = ("for every size tier of idea 95 where a mesh applies (T100k, T250k, T500
         "one-cell table (the same groups for every pose, tested against the light frustum) is at least as fast as the pose "
         "table. The light-visible groups the table drops on the held-out poses (holes), the table's hit rate, the kept "
         "shares, the oracle and the split of the frame cost are reported only, never a reason to stop the run.")
-DECLARED = ("Gate declared 2026-11-17 by the builder from the owner's brief for idea 109's fixed variant (keep list AND "
+DECLARED = ("DECLARED: confirmed by the owner 2026-11-18 (multiple choice): the table must beat the flat and the box-tree "
+            "frustum baselines. Gate first declared 2026-11-17 by the builder from the owner's brief for idea 109's fixed variant (keep list AND "
             "light frustum, a table over light poses, more light poses, every decision and hand-off cost counted, holes "
             "reported and not gated), before any run (plan_shadow_caster_table_frustum.md section 2)")
 
@@ -68,23 +73,28 @@ TABLE_MAGIC = b"X146TBL1"
 
 GATE_SPEC = GateSpec(
     quantifier="every", unit="tier",
-    criteria=(Criterion("median_ratio_vs_frustum", "<", 1.0), Criterion("ci_upper_vs_frustum", "<", 1.0)),
+    criteria=(Criterion("median_ratio_vs_frustum", "<", 1.0), Criterion("ci_upper_vs_frustum", "<", 1.0),
+              Criterion("median_ratio_vs_frustum_tree", "<", 1.0), Criterion("ci_upper_vs_frustum_tree", "<", 1.0)),
     quantifier_phrase="for every size tier",
     min_units=UNITS_EXPECTED,
     # The gated arm is a table of measured labels read natively; no trained model's prediction is scored (the miss path is
     # the light-frustum test itself). The table files' sha256 are still recorded in the verdict's provenance.
     model_scored=False,
-    baseline="exact light-frustum culling of every group's box at the light pose, field of view 30 degrees, with its own "
-             "decision and hand-off time counted (arm frustum, the same buffer, the same rounds, the same light poses)",
+    baseline="two baselines, both exact light-frustum culling at the light pose, field of view 30 degrees, with their own "
+             "decision and hand-off time counted, the same buffer, the same rounds, the same light poses: arm frustum (a flat "
+             "loop over every group's box) and arm frustum_tree (the same test walked over a box hierarchy built once per "
+             "mesh; the same kept groups as the flat loop, checked on every pose)",
     notes="one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's "
-          "worst-seed pooled ratio (pose table frame cost) / (light-frustum frame cost), frame cost = GPU pass + CPU "
+          "worst-seed pooled ratio (pose table frame cost) / (light-frustum frame cost), and the same against the box-tree "
+          "frustum (frustum_tree arm); frame cost = GPU pass + CPU "
           "decision + CPU hand-off per frame, with a percentile CI from resampling the shared light direction ids jointly "
           "across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control (full_b / full, "
           "the same statistic) is read before the gate; the room pre-check, the one-cell table, the oracle, the holes, the "
           "hit rate and the cost split are reported, never gated")
 
-ARMS_FIXED: Tuple[str, ...] = ("full", "full_b", "frustum", "oracle")
-ROOM_ARMS: Tuple[str, ...] = ("full", "full_b", "frustum", "oracle")
+ARMS_FIXED: Tuple[str, ...] = ("full", "full_b", "frustum", "frustum_tree", "oracle")
+ROOM_ARMS: Tuple[str, ...] = ("full", "full_b", "frustum", "frustum_tree", "oracle")
+TREE_ARM = "frustum_tree"
 CONST_ARM = "const_table"
 
 
@@ -317,6 +327,29 @@ def table_reasons(kept: Any, frustum: Any, hit: Any) -> List[str]:
     if not k.any():
         reasons.append("the table keeps no group on any pose")
     return reasons
+
+
+# -- the full-run estimate ------------------------------------------------------------------------------------------------------
+
+ESTIMATE_LABELS_MAX_MIN = 30.0   # above this the labels stage must say why it cannot be faster
+ESTIMATE_TOTAL_LOUD_H = 3.0      # above this the estimate is printed as a loud warning
+
+
+def estimate_labels_units(poses_per_mesh: Sequence[int], groups_per_mesh: Sequence[int]) -> int:
+    """The labels work of one run in pose x (group + 1) units: one depth prepass plus one samples-passed query and one
+    draw call per group, per light pose. ValueError on differing lengths or a negative count."""
+    p, g = list(map(int, poses_per_mesh)), list(map(int, groups_per_mesh))
+    if len(p) != len(g) or any(v < 0 for v in p + g):
+        raise ValueError("one non-negative pose count and group count per mesh")
+    return int(sum(a * (b + 1) for a, b in zip(p, g)))
+
+
+def scale_seconds(quick_seconds: float, quick_units: int, full_units: int) -> float:
+    """Full-run seconds for `full_units` of work at the rate the quick run measured (`quick_seconds` for `quick_units`).
+    ValueError unless the quick run measured positive work and time."""
+    if not (quick_seconds > 0.0) or quick_units <= 0 or full_units < 0:
+        raise ValueError("the quick run must have measured positive seconds and units")
+    return float(quick_seconds) * float(full_units) / float(quick_units)
 
 
 # -- frame cost and the room pre-check -----------------------------------------------------------------------------------------

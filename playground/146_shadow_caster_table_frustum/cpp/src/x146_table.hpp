@@ -7,6 +7,7 @@
 //   Planes, MakePlanes, BoxInside           the same six planes computed once per frame, then one test per box
 //   Table, ParseTable, CellOf               the pose table (file layout below) and its lookup: a few float operations
 //   PickFrustum                           the baseline's whole decision: planes, every group's box, merged buffer ranges
+//   BoxTree, BuildBoxTree, PickTree       the second baseline: the same planes walked over a box hierarchy (same kept set)
 //   PickTable                             ours: planes, lookup, the boxes of the groups the cell keeps, merged ranges;
 //                                           on a miss (pose outside the shells, or an empty cell) exactly PickFrustum
 //   PickMask                              a precomputed row of bytes (the oracle arm) merged into ranges
@@ -24,9 +25,11 @@
 // Cell of a light position: the shell bin of |d| / radius (d = light - rig), then the octahedral map of d onto a
 // dirBins x dirBins grid; cell = (shell * dirBins + iv) * dirBins + iu.
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -183,6 +186,136 @@ inline int PickFrustum(const Scene& s, const float* eye, int* first, int* count)
     for (int g = 0; g < s.groups; ++g) {
         if (BoxInside(p, s.boxes + 6 * g)) EmitGroup(s, g, prev, first, count, n);
     }
+    return n;
+}
+
+// ---- the box-tree baseline ----------------------------------------------------------------------------------------------
+
+// A bounding-volume hierarchy over the group boxes, built once per mesh: a binary tree, each node split at the median of
+// its groups' box centres along the axis of largest spread; a leaf holds at most kLeafGroups groups. A node's groups are
+// order[begin, end). A group whose box is inverted (lo above hi on an axis: an index with no triangles, or a bad box) is not
+// in the tree: its positive vertex need not lie in the union box, so it is tested alone in every frame (`loose`, normally
+// empty). Every other group lies inside its node's union box, which makes the node tests exact.
+inline constexpr int kLeafGroups = 4;
+
+struct BoxTree {
+    struct Node {
+        float box[6]{};    // the union of the node's groups' boxes
+        int begin = 0, end = 0;
+        int left = -1, right = -1; // children; -1 for a leaf
+    };
+    std::vector<Node> nodes; // nodes[0] is the root when any group is valid
+    std::vector<int> order;  // group indices, leaf order
+    std::vector<int> loose;  // groups tested alone (inverted or NaN boxes)
+};
+
+inline int BuildBoxNode(const float* boxes, BoxTree& t, int begin, int end) {
+    const float inf = std::numeric_limits<float>::infinity();
+    BoxTree::Node node;
+    node.begin = begin;
+    node.end = end;
+    float lo[3] = {inf, inf, inf}, hi[3] = {-inf, -inf, -inf};
+    for (int i = begin; i < end; ++i) {
+        const float* b = boxes + 6 * t.order[static_cast<std::size_t>(i)];
+        for (int k = 0; k < 3; ++k) {
+            lo[k] = std::min(lo[k], b[k]);
+            hi[k] = std::max(hi[k], b[3 + k]);
+        }
+    }
+    for (int k = 0; k < 3; ++k) {
+        node.box[k] = lo[k];
+        node.box[3 + k] = hi[k];
+    }
+    const int id = static_cast<int>(t.nodes.size());
+    t.nodes.push_back(node);
+    if (end - begin > kLeafGroups) {
+        float clo[3] = {inf, inf, inf}, chi[3] = {-inf, -inf, -inf};
+        for (int i = begin; i < end; ++i) {
+            const float* b = boxes + 6 * t.order[static_cast<std::size_t>(i)];
+            for (int k = 0; k < 3; ++k) {
+                const float c = 0.5f * (b[k] + b[3 + k]);
+                clo[k] = std::min(clo[k], c);
+                chi[k] = std::max(chi[k], c);
+            }
+        }
+        int axis = 0;
+        for (int k = 1; k < 3; ++k) {
+            if (chi[k] - clo[k] > chi[axis] - clo[axis]) axis = k;
+        }
+        const int mid = begin + (end - begin) / 2;
+        auto centre = [boxes, axis](int g) { return 0.5f * (boxes[6 * g + axis] + boxes[6 * g + 3 + axis]); };
+        std::nth_element(t.order.begin() + begin, t.order.begin() + mid, t.order.begin() + end,
+                         [&](int a, int b) { return centre(a) < centre(b); });
+        const int left = BuildBoxNode(boxes, t, begin, mid);
+        const int right = BuildBoxNode(boxes, t, mid, end);
+        t.nodes[static_cast<std::size_t>(id)].left = left;
+        t.nodes[static_cast<std::size_t>(id)].right = right;
+    }
+    return id;
+}
+
+// Builds the tree over `groups` boxes (six floats each). Clears `t` first.
+inline void BuildBoxTree(const float* boxes, int groups, BoxTree& t) {
+    t.nodes.clear();
+    t.order.clear();
+    t.loose.clear();
+    for (int g = 0; g < groups; ++g) {
+        const float* b = boxes + 6 * g;
+        if (b[0] <= b[3] && b[1] <= b[4] && b[2] <= b[5]) {
+            t.order.push_back(g);
+        } else {
+            t.loose.push_back(g);
+        }
+    }
+    if (!t.order.empty()) BuildBoxNode(boxes, t, 0, static_cast<int>(t.order.size()));
+}
+
+// True when the whole box lies inside every plane: its negative vertex (the corner opposite the positive one) passes each.
+// A NaN never passes, so such a node is simply walked on.
+inline bool BoxWithin(const Planes& p, const float* box) {
+    for (int k = 0; k < 6; ++k) {
+        const float nv[3] = {box[(p.sel[k][0] + 3) % 6], box[(p.sel[k][1] + 3) % 6], box[(p.sel[k][2] + 3) % 6]};
+        if (!(Dot3(p.n[k], nv) + p.d[k] >= 0.0f)) return false;
+    }
+    return true;
+}
+
+// The frustum decision walked over the tree: the same kept groups and the same ranges as PickFrustum. A node whose box is
+// outside a plane is dropped with its groups; a node inside every plane keeps all its groups with no test below it; other
+// leaves test their own boxes. `stack` and `kept` are scratch, reused across calls.
+inline int PickTree(const Scene& s, const BoxTree& t, const float* eye, int* first, int* count, std::vector<int>& stack,
+                    std::vector<int>& kept) {
+    Frustum f;
+    if (!MakeFrustum(eye, s.rig, s.fovyDeg, s.nearD, s.farD, f)) return 0;
+    Planes p;
+    MakePlanes(f, p);
+    kept.clear();
+    if (!t.nodes.empty()) {
+        stack.clear();
+        stack.push_back(0);
+        while (!stack.empty()) {
+            const BoxTree::Node& node = t.nodes[static_cast<std::size_t>(stack.back())];
+            stack.pop_back();
+            if (!BoxInside(p, node.box)) continue;
+            if (BoxWithin(p, node.box)) {
+                for (int i = node.begin; i < node.end; ++i) kept.push_back(t.order[static_cast<std::size_t>(i)]);
+            } else if (node.left < 0) {
+                for (int i = node.begin; i < node.end; ++i) {
+                    const int g = t.order[static_cast<std::size_t>(i)];
+                    if (BoxInside(p, s.boxes + 6 * g)) kept.push_back(g);
+                }
+            } else {
+                stack.push_back(node.left);
+                stack.push_back(node.right);
+            }
+        }
+    }
+    for (int g : t.loose) {
+        if (BoxInside(p, s.boxes + 6 * g)) kept.push_back(g);
+    }
+    std::sort(kept.begin(), kept.end());
+    int n = 0, prev = -2;
+    for (int g : kept) EmitGroup(s, g, prev, first, count, n);
     return n;
 }
 

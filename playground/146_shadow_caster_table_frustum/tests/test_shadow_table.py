@@ -60,14 +60,24 @@ class TestGate(unittest.TestCase):
     def test_gate_spec_is_consistent(self):
         self.assertEqual(spec_consistency_errors(T.GATE_SPEC.to_dict(), T.GATE), [])
 
-    def test_one_row_per_tier_and_both_criteria(self):
+    def test_one_row_per_tier_and_four_criteria(self):
         self.assertEqual(T.GATE_SPEC.min_units, 3)
-        self.assertEqual({c.metric for c in T.GATE_SPEC.criteria}, {"median_ratio_vs_frustum", "ci_upper_vs_frustum"})
-        ok = {"unit": "T100k", "median_ratio_vs_frustum": 0.9, "ci_upper_vs_frustum": 0.95}
-        bad = {"unit": "T250k", "median_ratio_vs_frustum": 0.97, "ci_upper_vs_frustum": 1.001}
+        self.assertEqual({c.metric for c in T.GATE_SPEC.criteria},
+                         {"median_ratio_vs_frustum", "ci_upper_vs_frustum", "median_ratio_vs_frustum_tree",
+                          "ci_upper_vs_frustum_tree"})
+        ok = {"unit": "T100k", "median_ratio_vs_frustum": 0.9, "ci_upper_vs_frustum": 0.95,
+              "median_ratio_vs_frustum_tree": 0.92, "ci_upper_vs_frustum_tree": 0.97}
+        bad = dict(ok, unit="T250k", median_ratio_vs_frustum_tree=1.01)  # beats the flat frustum, not the box tree
         self.assertEqual(T.GATE_SPEC.evaluate([ok, dict(ok, unit="T250k"), dict(ok, unit="T500k")], expected=3).verdict, "PASS")
         self.assertEqual(T.GATE_SPEC.evaluate([ok, bad, dict(ok, unit="T500k")], expected=3).verdict, "FAIL")
+        self.assertEqual(T.GATE_SPEC.evaluate([ok, dict(ok, unit="T250k", ci_upper_vs_frustum_tree=1.0)],
+                                              expected=3).verdict, "FAIL")
         self.assertEqual(T.GATE_SPEC.evaluate([ok, dict(ok, unit="T250k")], expected=3).verdict, "FAIL")
+
+    def test_the_gate_names_both_baselines_and_the_owners_confirmation(self):
+        self.assertIn("box-tree light-frustum culling", T.GATE)
+        self.assertIn("the table must beat the flat and the box-tree frustum baselines", T.DECLARED)
+        self.assertIn("DECLARED: confirmed by the owner 2026-11-18 (multiple choice)", T.DECLARED)
 
     def test_the_table_is_not_declared_as_a_trained_model(self):
         self.assertFalse(T.GATE_SPEC.model_scored)
@@ -392,15 +402,15 @@ class TestCsv(unittest.TestCase):
 
 class TestFlowAndTool(unittest.TestCase):
     def test_arm_names(self):
-        self.assertEqual(T.arm_names([4242, 7]), ["full", "full_b", "frustum", "oracle", "table_seed4242", "table_seed7",
-                                                  "const_table"])
+        self.assertEqual(T.arm_names([4242, 7]), ["full", "full_b", "frustum", "frustum_tree", "oracle", "table_seed4242",
+                                                  "table_seed7", "const_table"])
 
     def test_stage_list_puts_the_room_pre_check_before_the_long_stages(self):
         text = RUN_FLOW.read_text(encoding="utf-8")
         line = next(l for l in text.splitlines() if l.startswith("STAGES = ["))
         tail = text[text.index(line):].split("]")[0]
         names = [part.split("_stage")[0].strip() for part in tail.replace("STAGES = [", "").split(",")]
-        self.assertEqual(names, ["source", "tool", "room", "poses", "labels", "table", "draw", "score", "summary"])
+        self.assertEqual(names, ["source", "tool", "room", "estimate", "poses", "labels", "table", "draw", "score", "summary"])
 
     def test_no_function_or_call_named_decide(self):
         for path in (RUN_FLOW, CORE):
@@ -447,6 +457,58 @@ class TestFlowAndTool(unittest.TestCase):
         text = (IDEA / "run_all.bat").read_text(encoding="utf-8")
         self.assertLess(text.index("check_integrity.bat"), text.index("scripts\\run_flow.py\" %*"))
         self.assertIn("exit /b %errorlevel%", text)
+
+
+class TestEstimateAndTree(unittest.TestCase):
+    def test_labels_units_and_scaling(self):
+        self.assertEqual(T.estimate_labels_units([2, 3], [4, 0]), 2 * 5 + 3 * 1)
+        self.assertEqual(T.scale_seconds(1.0, 8, 16), 2.0)
+        with self.assertRaises(ValueError):
+            T.estimate_labels_units([1], [1, 2])
+        with self.assertRaises(ValueError):
+            T.scale_seconds(0.0, 8, 16)
+
+    def test_full_run_estimate_is_the_audit_scale(self):
+        # 9 meshes, 3 seeds of 8192 training poses, 128 held-out poses each, idea 109's group counts.
+        groups = [1372, 1464, 1902, 3177, 3284, 3315, 6308, 6318, 6889]
+        poses = [128 + 3 * 8192] * 9
+        units = T.estimate_labels_units(poses, groups)
+        self.assertEqual(units, sum(p * (g + 1) for p, g in zip(poses, groups)))
+        self.assertGreater(units, 800_000_000)   # the labels' work in group queries: the reason the stage is long
+
+    def test_the_tree_is_built_once_before_the_timed_loop(self):
+        text = TOOL_SRC.read_text(encoding="utf-8")
+        self.assertLess(text.index("BuildBoxTree(scene.boxes"), text.index("if (timed) timer.Begin(slot);"))
+        self.assertIn("ArmKind::FrustumTree", text)
+        self.assertIn("\"frustum_tree\"", text)
+
+    def test_tree_stays_exact_by_construction_and_by_the_self_check(self):
+        text = TABLE_HPP.read_text(encoding="utf-8")
+        self.assertIn("inline int PickTree(", text)
+        self.assertIn("BoxWithin(p, node.box)", text)
+        self.assertIn("loose", text)
+        self.assertIn("the box tree", TOOL_SRC.read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(TOOL.is_file(), "the tool is not built")
+    def test_tree_walk_equals_the_flat_loop_on_the_quick_meshs_held_out_poses(self):
+        run = CFG["source_runs"]["quick"]
+        state_path = REPO / run["root"] / "state.json"
+        if not state_path.is_file():
+            self.skipTest("idea 109's quick state is absent")
+        st = json.loads(state_path.read_text(encoding="utf-8"))["stages"]
+        src = st["source"]["outputs"]["meshes"]["quick_pair"]
+        tree_out = st["tree"]["outputs"]["groups"]["quick_pair"]
+        lights = st["poses"]["outputs"]["poses"]["quick_pair"]["lights"]["heldout"]
+        obj = [a for a in src["mesh_args"] if str(a).lower().endswith(".obj")][0]
+        near = CFG["light_poses"]["near_factor"] * float(tree_out["radius"])
+        far = CFG["light_poses"]["far_factor"] * float(tree_out["radius"])
+        args = [str(TOOL), "--mode", "trees", "--mesh", obj, "--group-of", str(REPO / run["root"] / tree_out["group_of"]),
+                "--lights", str(REPO / run["root"] / lights), "--rig", ",".join(repr(float(v)) for v in src["rig_centre"]),
+                "--fovy", str(CFG["light_poses"]["fovy"]), "--map", str(CFG["light_poses"]["map_size"]),
+                "--near", repr(near), "--far", repr(far), "--out", str(IDEA / "_unused")]
+        proc = subprocess.run(args, capture_output=True, text=True, timeout=120)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("equals the flat loop on 128 poses, differs on 0", proc.stdout)
 
 
 if __name__ == "__main__":
