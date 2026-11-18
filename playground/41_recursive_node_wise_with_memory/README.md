@@ -22,7 +22,7 @@ Decided by `GateSpec`: **every** `seed`, minimum 3 unit(s).
 
 Baseline: idea 09's architecture, retrained at depth 3.
 
-Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every seed: pooled M2 (parent prediction + geometric residual) cost / pooled M0 (hidden state only) cost at depth 3 on the held-out views <= 0.99. Pre-check: If M3 (measured residual) does not reach 0.99, the flow ends FAIL, because no deployable arm can do better than the upper bound.
+Note: Planned gate, in the plan and README before any result; the thresholds were proposed by an agent and accepted as run by the owner (round 25, 2026-11-10): for every seed: pooled M2 (parent prediction + geometric residual) cost / pooled M0 (hidden state only) cost at depth 3 on the held-out views <= 0.99. Pre-check: If M3 (measured residual) does not reach 0.99, the flow ends FAIL, because no deployable arm can do better than the upper bound. Near-miss audit 2026-11-17 (read-only agent, owner_decisions item 117): cause no_headroom; DROP. idea 09's recursive MLP (64-wide) + memory lanes, Python + ONNX Runtime CPU, nothing timed.
 
 - **Folder:** [`playground/41_recursive_node_wise_with_memory/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

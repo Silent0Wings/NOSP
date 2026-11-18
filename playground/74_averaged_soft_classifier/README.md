@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `mesh`, minimum 8 unit(s).
 
 Baseline: default SAH tree, counted on the same cap views and rays; the panel members are the third criterion.
 
-Note: Declared by the owner on 2026-11-09 (owner_decisions.md, round 15) before any code or run: round 14's win bar, on idea 72's nine meshes. Counted cost only; nothing is timed.
+Note: Declared by the owner on 2026-11-09 (owner_decisions.md, round 15) before any code or run: round 14's win bar, on idea 72's nine meshes. Counted cost only; nothing is timed. Near-miss audit 2026-11-17 (read-only agent, owner_decisions item 117): cause no_headroom; DROP. per-mesh MLP (10 features, 2x40, 153 cells) + constant prior, ONNX Runtime CPU 1 thread, counted cost only.
 
 - **Folder:** [`playground/74_averaged_soft_classifier/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

@@ -58,7 +58,7 @@ Last update: 2026-11-17 22:40 (queue ended; builders for 146-148 working; 125 an
 
 ## 6. End of queue (goal steps 4, 6, 7)
 
-- [ ] near-miss audits: 66, 102, 65, 67, 04, 21, 46, 76, 74, 73, 41, 42, 58, 120 (todo: near-miss-failure-audit)
+- [x] near-miss audits: 14 ideas, all DROP (item 117; todo: near-miss-failure-audit)
 - [ ] closing checks: build_ideas_docs --check, build_idea_lineage --check, test_ideas_docs, test_idea_lineage, test_todo_tick_consistency, test_winning_ideas, critical-path --check
 - [ ] final plain-language report
 
