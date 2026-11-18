@@ -391,16 +391,6 @@ class TestEstimate(unittest.TestCase):
         self.assertAlmostEqual(Q.scale_seconds(10.0, 100.0, 250.0), 25.0)
         self.assertTrue(np.isnan(Q.scale_seconds(10.0, 0.0, 250.0)))
 
-    def test_reference_is_idea_124s_recorded_run(self):
-        state = REPO / "playground" / "_output" / "124_occlusion_visible_part_lod" / "full" / "state.json"
-        if not state.is_file():
-            self.skipTest("idea 124's full run is not on this machine")
-        stages = json.loads(state.read_text(encoding="utf-8"))["stages"]
-        ref = CFG["reference_124"]
-        self.assertAlmostEqual(float(stages["labels"]["seconds"]), ref["labels_seconds"], places=1)
-        self.assertAlmostEqual(float(stages["draw"]["seconds"]), ref["draw_seconds"], places=1)
-
-
 class TestConfigAndFlow(unittest.TestCase):
     def test_config(self):
         self.assertEqual(CFG["psnr_min_db"], 40.0)
@@ -488,3 +478,68 @@ class CpuNetworkRuleTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestQuickMode(unittest.TestCase):
+    """Quick mode times ONE real tier mesh (quick_mesh) with the full run's draws per timed query; the full estimate is
+    scaled from a completed quick run only, and the best-case and decision-time headlines are printed."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = RUN_FLOW.read_text(encoding="utf-8")
+
+    def test_quick_mesh_and_one_source_run(self):
+        self.assertEqual(CFG["quick_mesh"], "T100k_1")
+        self.assertIn('quick=dict(mesh_names=[CFG["quick_mesh"]], units=[CFG["quick_mesh"]], expected_units=1', self.text)
+        self.assertEqual(list(CFG["source_runs"]), ["full"])
+        self.assertIn('run = CFG["source_runs"]["full"]', self.text)
+        self.assertEqual(sum(1 for rel in CFG["source_runs"]["full"]["group_pins"] if "/T100k_1/" in rel), 1)
+
+    def test_quick_mesh_inputs_exist(self):
+        for rel in CFG["source_runs"]["full"]["group_pins"]:
+            if "/T100k_1/" in rel:
+                self.assertTrue((REPO / rel).is_file(), rel)
+
+    def test_draws_are_the_full_runs(self):
+        self.assertNotIn("quick_draws", CFG)
+        self.assertIn('str(int(CFG["draws"]))', self.text)
+
+    def test_quick_steps_and_minimum(self):
+        self.assertGreaterEqual(CFG["quick_max_steps"], 1000)
+        self.assertLessEqual(CFG["min_steps"], CFG["quick_max_steps"])
+        self.assertIn("training_problems", self.text)
+
+    def test_quick_basis_and_refusal(self):
+        names = ["labels", "best_case", "train", "calibrate", "draw"]
+        stages = {n: {"seconds": 2.0} for n in names}
+        stages["estimate"] = {"outputs": {"estimate_work": {n: {"work": 10.0, "network_rows": 1.0} for n in names}}}
+        stages["train"]["outputs"] = {"train_network_rows": 77}
+        work, seconds = Q.quick_basis(stages, names)
+        self.assertEqual(work["train"]["work"], 77.0)
+        self.assertEqual(seconds["draw"], 2.0)
+        del stages["draw"]
+        with self.assertRaises(ValueError):
+            Q.quick_basis(stages, names)
+        with self.assertRaises(ValueError):
+            Q.quick_basis({}, names)
+
+    def test_no_quick_run_means_no_number(self):
+        self.assertIn("NO COMPLETED QUICK RUN", Q.NO_QUICK_RUN)
+        self.assertIn("raise Incomplete(Q.NO_QUICK_RUN)", self.text)
+        self.assertNotIn("reference_124", self.text)
+
+    def test_training_refuses_a_network_at_its_initial_weights(self):
+        self.assertEqual(len(Q.training_problems([{"seed": 1, "best_step": 0, "steps_run": 500}], 300)), 1)
+        self.assertEqual(len(Q.training_problems([{"seed": 1, "best_step": 5, "steps_run": 120}], 300)), 1)
+        self.assertEqual(Q.training_problems([{"seed": 1, "best_step": 40, "steps_run": 400}], 300), [])
+
+    def test_planning_rows_say_they_are_planned(self):
+        names = ["labels", "best_case", "train", "calibrate", "draw"]
+        work = {n: {"work": 1.0, "network_rows": 2.0} for n in names}
+        rows = Q.planning_rows(work, {n: 3.0 for n in names}, {"train": "GPU"})
+        self.assertEqual([r["seconds"] for r in rows], [3.0] * 5)
+        self.assertIn("planned", rows[0]["basis"])
+
+    def test_headlines_are_printed_for_the_quick_run(self):
+        self.assertIn('print(f"  HEADLINE {tier}: best-case views under the 40 dB floor', self.text)
+        self.assertIn('print(f"  HEADLINE {unit}: decision p50 network', self.text)

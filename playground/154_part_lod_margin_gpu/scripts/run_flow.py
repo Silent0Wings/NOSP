@@ -15,7 +15,9 @@ nothing of theirs is edited. Used: idea 87's gpu_core (G), idea 93's pooled_core
     source      the pins and the recorded outputs of idea 96 (inputs, check) and idea 95 (prepare, costs), read, not re-run
     tool        this idea's tool at its pin, then --self-check and --gpu-check (the shaders against the CPU reference)
     poses       per mesh: more training camera positions (a lattice on every shell, never near a held-out direction)
-    estimate    network rows and seconds per stage, scaled from this idea's quick run (else from idea 124's full run)
+    estimate    quick: the planned seconds of this quick run, printed before anything runs (planning rates in the config).
+                full: the seconds of a completed quick run scaled to the full sizes; with no completed quick run no number
+                is printed and the full run stops here with a message
     labels      per mesh: the tool's labels mode on the training poses, the extra poses and the cap views; the margin labels
                 (a visible group is never dropped); the distance rule fitted on idea 95's training views; the best-case
                 levels of the cap views (their own margin labels)
@@ -111,7 +113,7 @@ def _rel(ctx: Context, path: Path) -> str:
 
 
 def source95_root(ctx: Context) -> Path:
-    return fc.REPO / CFG["source_runs"][ctx.mode]["idea95_root"]
+    return fc.REPO / CFG["source_runs"]["full"]["idea95_root"]
 
 
 def bind(ctx: Context) -> None:
@@ -211,7 +213,7 @@ def source_stage() -> Stage:
         problem = Q.margin_problem(float(CFG["label_psnr_db"]), float(CFG["calib_psnr_db"]))
         if problem:
             raise fc.StepFailed(problem)
-        run = CFG["source_runs"][ctx.mode]
+        run = CFG["source_runs"]["full"]  # both modes read the full run; quick uses only quick_mesh of it
         state96, state95 = f"{run['root']}/state.json", f"{run['idea95_root']}/state.json"
         pins = {**CFG["pins"], **F96.CFG["pins"], **F95.CFG["pins"], state96: run["state_sha256"],
                 state95: run["idea95_state_sha256"], **run["group_pins"]}
@@ -221,13 +223,13 @@ def source_stage() -> Stage:
         missing = [s for s in ("inputs", "check") if s not in st96] + [s for s in ("prepare", "costs") if s not in st95]
         if missing:
             raise Incomplete(f"idea 96's or idea 95's {ctx.mode} run lacks the stages {missing}")
-        order = list(st96["inputs"]["outputs"]["order"])
+        order = [m for m in st96["inputs"]["outputs"]["order"] if m in ctx.p["mesh_names"]]
         if sorted(order) != sorted(ctx.p["mesh_names"]):
             raise fc.StepFailed(f"idea 96 drew {sorted(order)}, expected {sorted(ctx.p['mesh_names'])}")
         inputs96 = st96["inputs"]["outputs"]["meshes"]
         prep95 = st95["prepare"]["outputs"]["meshes"]
         expected = {(source95_root(ctx) / prep95[m]["dir"] / "groups.csv").relative_to(fc.REPO).as_posix() for m in order}
-        if set(run["group_pins"]) != expected:
+        if not expected <= set(run["group_pins"]) or (ctx.mode == "full" and set(run["group_pins"]) != expected):
             raise fc.StepFailed(f"the config's group_pins do not name idea 95's groups.csv files: expected {sorted(expected)}")
         meshes: Dict[str, Any] = {}
         for m in order:
@@ -296,22 +298,32 @@ def poses_stage() -> Stage:
     return Stage("poses", guarded(fn), "per mesh: more training camera positions, never near a held-out direction")
 
 
-def _quick_reference(ctx: Context) -> Dict[str, Any]:
-    """Seconds and work of this idea's finished quick run, per stage, when there is one (the full run scales from it)."""
-    path = ctx.root.parent / "quick" / "state.json"
-    if ctx.mode != "full" or not path.is_file():
-        return {}
-    stages = json.loads(path.read_text(encoding="utf-8")).get("stages", {})
-    work = stages.get("estimate", {}).get("outputs", {}).get("estimate", {}).get("work", {})
-    return {name: {"seconds": float(stages[name]["seconds"]), "work": float(work[name])}
-            for name in ("labels", "best_case", "train", "calibrate", "draw") if name in stages and name in work}
+def _group_count(rel: str) -> int:
+    return int(len(read_groups(fc.REPO / rel)[1]))
+
+
+def _planned(ctx: Context, work: Dict[str, float], rows: Dict[str, int]) -> Dict[str, float]:
+    """The quick run's planned seconds per stage: its sizes x the config's quick_planning rates (never measured).
+    A frame costs frame_triangle_s per triangle; a timed query draws CFG draws frames; the work of best_case and draw
+    counts views x timed units x rounds."""
+    rates = CFG["quick_planning"]
+    order = ctx.out["order"]
+    seeds = len(ctx.p["seeds"])
+    triangles = sum(int(ctx.out["meshes"][m]["triangles"]) for m in order)
+    groups = sum(_group_count(ctx.out["meshes"][m]["groups"]) for m in order)
+    per_unit = float(rates["frame_triangle_s"]) * triangles * int(CFG["draws"])
+    return {"labels": work["labels"] * groups * float(rates["query_s"]),
+            "best_case": work["best_case"] * per_unit,
+            "train": float(len(order) * seeds * int(ctx.p["max_steps"]) * float(rates["model_step_s"])),
+            "calibrate": float(rows["calibrate"]) * float(rates["row_s"]),
+            "draw": work["draw"] * per_unit}
 
 
 def estimate_stage() -> Stage:
-    """Network rows and seconds per stage, before any heavy stage. Work units: labels = views rendered; best_case and
-    draw = cap views x timed units x rounds; train and calibrate = network rows. Seconds are scaled from this idea's
-    quick run when it exists; else the labels and draw stages from idea 124's recorded full run (config reference_124)
-    and the network stages are left unknown. Above the limit the run is BLOCKED here."""
+    """Rule 14. Quick run: the planned seconds of every stage (the quick sizes x quick_planning), printed before anything
+    runs. Full run: the seconds of a completed quick run's stages scaled to the full sizes; with no completed quick run no
+    number is printed and the run stops here. Above the limits (30 min for a network stage, 6 h in all) a full run is
+    BLOCKED here."""
     def fn(ctx: Context):
         seeds = len(ctx.p["seeds"])
         order = ctx.out["order"]
@@ -322,52 +334,53 @@ def estimate_stage() -> Stage:
         cal = float(CFG["cal_fraction"])
         val = float(CFG["val_fraction"])
         rows = Q.network_rows(fit_poses=int(round(train_poses * (1.0 - cal - val))), steps=int(ctx.p["max_steps"]),
-                              calib_poses=int(round(train_poses * cal)), cap_views=cap_views, meshes=1, seeds=seeds,
+                              calib_poses=int(round(train_poses * cal)), cap_views=cap_views, meshes=len(order), seeds=seeds,
                               draws=int(CFG["draws"]), rounds=rounds)
         units_best = 5                # full, full_b, distance, best_case, the distance rule's decision alone
         units_draw = 4 + 2 * seeds + 1  # full, full_b, distance, constant, per seed the arm and its decision, the rule's
         work = {"labels": float(train_poses + cap_views), "best_case": float(cap_views * units_best * rounds),
                 "train": float(rows["train"]), "calibrate": float(rows["calibrate"]),
                 "draw": float(cap_views * units_draw * rounds)}
-        ref = _quick_reference(ctx)
-        r124 = CFG["reference_124"]
-        seconds: Dict[str, float] = {}
-        basis: Dict[str, str] = {}
-        for name in work:
-            if name in ref:
-                seconds[name] = Q.scale_seconds(ref[name]["seconds"], ref[name]["work"], work[name])
-                basis[name] = "this idea's quick run"
-            elif name == "labels":
-                seconds[name] = Q.scale_seconds(float(r124["labels_seconds"]), float(r124["label_views"]), work[name])
-                basis[name] = "idea 124's full run (its labels stage)"
-            elif name in ("best_case", "draw"):
-                seconds[name] = Q.scale_seconds(float(r124["draw_seconds"]), float(r124["draw_view_units_rounds"]), work[name])
-                basis[name] = "idea 124's full run (its draw stage; this tool's frame is not the same)"
-            else:
-                seconds[name] = float("nan")
-                basis[name] = "unknown until this idea's quick run"
+        path = ctx.stage_dir / "estimate.json"
+        if ctx.mode == "quick":
+            seconds = _planned(ctx, work, rows)
+            basis = {n: "planned from the quick sizes (planning rates; not measured yet)" for n in work}
+        else:
+            quick_state = ctx.root.parent / "quick" / "state.json"
+            if not quick_state.is_file():
+                raise Incomplete(Q.NO_QUICK_RUN)
+            try:
+                quick_work, quick_seconds = Q.quick_basis(json.loads(quick_state.read_text(encoding="utf-8"))["stages"],
+                                                          list(work))
+            except ValueError as exc:
+                raise Incomplete(f"{Q.NO_QUICK_RUN} ({exc})")
+            seconds = {n: Q.scale_seconds(quick_seconds[n], quick_work[n]["work"], work[n]) for n in work}
+            basis = {n: f"this quick run's recorded {quick_seconds[n]:.1f} s, scaled to the full sizes" for n in work}
         known = [s for s in seconds.values() if np.isfinite(s)]
         hours = float(sum(known)) / 3600.0
-        estimate = {"work": work, "network_rows": rows, "seconds": seconds, "basis": basis, "hours_known": hours,
-                    "limit_hours": float(CFG["hours_limit"]), "device": {"train": "GPU (CUDA)", "calibrate": "GPU (CUDA)",
-                                                                         "draw": "GPU (compute shaders)"}}
+        estimate = {"mode": ctx.mode, "work": work, "network_rows": rows, "seconds": seconds, "basis": basis,
+                    "hours_known": hours, "limit_hours": float(CFG["hours_limit"]),
+                    "device": {"train": "GPU (CUDA)", "calibrate": "GPU (CUDA)", "draw": "GPU (compute shaders)"}}
         ctx.metrics["estimated_hours_known"] = round(hours, 3)
         print("  stage      | network rows | seconds (estimate) | basis")
         for name in work:
             nr = rows.get(name, 0)
             s = seconds[name]
             print(f"  {name:10s} | {nr:12d} | {(f'{s:.0f}' if np.isfinite(s) else 'unknown'):>18s} | {basis[name]}")
-        print(f"  known total {hours:.2f} h; limit {float(CFG['hours_limit']):g} h")
-        over = [n for n, s in seconds.items() if np.isfinite(s) and s > float(CFG["stage_minutes_limit"]) * 60.0
-                and n in ("train", "calibrate")]
-        if over:
-            raise Incomplete(f"BLOCKED: the network stage(s) {over} are estimated above {float(CFG['stage_minutes_limit']):g} "
-                             "min each; fix them before the run (rule section 14)")
-        if hours > float(CFG["hours_limit"]):
-            raise Incomplete(f"BLOCKED: the estimated time {hours:.1f} h is above the {float(CFG['hours_limit']):g} h limit")
-        return {"estimate": estimate}
-    return Stage("estimate", guarded(fn), "network rows and seconds per stage, scaled from the quick run; above the limit "
-                                          "the run is BLOCKED")
+        print(f"  total {hours:.2f} h" + ("; PLANNED, the quick run has not run" if ctx.mode == "quick" else "")
+              + f"; limit {float(CFG['hours_limit']):g} h for a full run")
+        path.write_text(json.dumps({"estimate": estimate}, indent=1, default=float), encoding="utf-8")
+        if ctx.mode == "full":
+            over = [n for n, s in seconds.items() if np.isfinite(s) and s > float(CFG["stage_minutes_limit"]) * 60.0
+                    and n in ("train", "calibrate")]
+            if over:
+                raise Incomplete(f"BLOCKED: the network stage(s) {over} are estimated above {float(CFG['stage_minutes_limit']):g} "
+                                 "min each; fix them before the run (rule section 14)")
+            if hours > float(CFG["hours_limit"]):
+                raise Incomplete(f"BLOCKED: the estimated time {hours:.1f} h is above the {float(CFG['hours_limit']):g} h limit")
+        return {"estimate": estimate, "estimate_work": work}
+    return Stage("estimate", guarded(fn), "quick: the planned seconds before the run; full: the quick run's stage seconds "
+                                          "scaled to the full sizes; no completed quick run stops a full run")
 
 
 def _tool_labels(ctx: Context, m: str, info: Dict[str, Any], poses_csv: Path, rows: np.ndarray, tag: str, folder: Path,
@@ -586,6 +599,9 @@ def best_case_stage() -> Stage:
         path = ctx.stage_dir / "best_case.json"
         path.write_text(json.dumps({"tiers": tiers, "per_mesh": per_mesh, "findings": findings}, indent=1, default=float),
                         encoding="utf-8")
+        for tier, t in tiers.items():
+            print(f"  HEADLINE {tier}: best-case views under the 40 dB floor {100.0 * t['floored_share']:.1f} % "
+                  f"(limit {100.0 * float(CFG['best_case_floored_max']):.0f} %; above it a full run stops with FAIL here)")
         for line in findings:
             print(f"  FINDING: {line}")
         if ctx.mode == "full":
@@ -615,6 +631,7 @@ def train_stage() -> Stage:
         cfg = {"hidden": [int(w) for w in CFG["hidden"]], "learning_rate": float(CFG["learning_rate"]),
                "max_steps": int(ctx.p["max_steps"]), "patience": int(CFG["patience"]), "eval_every": int(CFG["eval_every"])}
         trained: Dict[str, Any] = {}
+        total_rows = 0
         for m in ctx.out["order"]:
             lab = ctx.out["labels"][m]
             groups, poses = int(lab["groups"]), int(lab["poses"])
@@ -626,6 +643,10 @@ def train_stage() -> Stage:
             for seed in ctx.p["seeds"]:
                 fit, held, cal = Q.split_poses(poses, int(seed), float(CFG["val_fraction"]), float(CFG["cal_fraction"]))
                 res = Q.train_level_net(feats, levels, fit, held, seed=int(seed), cfg=cfg)
+                problems = Q.training_problems([{"seed": seed, **res}], int(CFG["min_steps"]))
+                if problems:
+                    raise fc.StepFailed(f"{m}: " + "; ".join(problems))
+                total_rows += int(res["network_rows"])
                 path = ctx.stage_dir / m / f"seed{int(seed)}" / "level_net.bin"
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(Q.pack_weights(res["layers"]))
@@ -639,7 +660,7 @@ def train_stage() -> Stage:
                       f"{res['val_loss']:.4f} at step {res['best_step']} of {res['steps_run']}), {res['seconds']:.1f} s on "
                       f"{res['device_name']}")
             trained[m] = per_seed
-        return {"trained": trained}
+        return {"trained": trained, "train_network_rows": total_rows}
     return Stage("train", guarded(fn), "per mesh and seed: the level network trained on the GPU; the tool's weight file")
 
 
@@ -812,8 +833,10 @@ def score_stage() -> Stage:
             ctx.metrics[f"aa_pooled_ratio_{unit}"] = round(float(control["median"]), 9)
             ctx.metrics[f"decide_ns_p50_{unit}"] = round(float(units[unit]["decide_ns"]["learned"]["p50"]), 3)
             print(f"  {unit}: network / distance {_f(gate['median'])} (CI upper {_f(gate['ci_upper'])}), network / full "
-                  f"{_f(vs_full['median'])}, A/A {_f(control['median'])}; decision p50 "
-                  f"{units[unit]['decide_ns']['learned']['p50'] / 1000.0:.1f} us")
+                  f"{_f(vs_full['median'])}, A/A {_f(control['median'])}")
+            print(f"  HEADLINE {unit}: decision p50 network {units[unit]['decide_ns']['learned']['p50'] / 1000.0:.1f} us "
+                  f"(p95 {units[unit]['decide_ns']['learned']['p95'] / 1000.0:.1f}) against the distance rule "
+                  f"{units[unit]['decide_ns']['distance']['p50'] / 1000.0:.2f} us (p50)")
             if control["fails"]:
                 problems.append(f"{unit}: pooled A/A control failed, median {_f(control['median'])}, half-width "
                                 f"{100.0 * control['half_width']:.3f} %")
@@ -893,14 +916,24 @@ def summary_stage() -> Stage:
                          f"{h['pooled']:.4f} / {h['worst_view']:.4f} | {_f(s['worst_seed_ratio'])} | "
                          + ", ".join(f"{fits[str(x)]['tau']:g} / {fits[str(x)]['tau_drop']:g}" for x in seeds) + " |")
         est = ctx.out["estimate"]
+        head = ["", "## Headline (reported, never gated; the figures the owner asked for)", ""]
+        for unit, u in units.items():
+            net, dist = u["decide_ns"]["learned"]["p50"], u["decide_ns"]["distance"]["p50"]
+            head.append(f"- {unit}: decision p50 network {net / 1000.0:.1f} us, distance rule {dist / 1000.0:.2f} us "
+                        f"(p95 network {u['decide_ns']['learned']['p95'] / 1000.0:.1f} us)")
+        for tier, t in best["tiers"].items():
+            head.append(f"- {tier}: best-case views under the 40 dB floor {100.0 * t['floored_share']:.1f} % (limit "
+                        f"{100.0 * float(CFG['best_case_floored_max']):.0f} %; above the limit the full run stops with FAIL "
+                        "at the best_case stage)")
+        lines += head + [""]
         lines += ["", "## What this does not say", "",
                   "- One view is timed 512 frames back to back; one draw per frame per mesh; one laptop's GPU (RTX 3080 Laptop).",
                   "- The best-case arm and the constant map upload their levels before the timing: they are not methods.",
                   "- Levels 1 and 2 are idea 124's vertex clustering; the distance rule's box is the group's centre.",
                   f"- Estimated time before the run: {est['hours_known']:.2f} h of the stages with a reference "
                   f"(limit {est['limit_hours']:g} h).",
-                  f"- Quick runs use idea 96's quick pair, one seed and {CFG['quick_repeats']} timed rounds, and are never a "
-                  "verdict.", ""]
+                  f"- Quick runs time one real tier mesh ({CFG['quick_mesh']}), one seed and {CFG['quick_repeats']} timed "
+                  "rounds, and are never a verdict.", ""]
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
         print("\n".join(lines[:8]))
@@ -915,7 +948,7 @@ PARAMS = Params(
     full=dict(mesh_names=Z.group_names(), units=Z.group_names(), expected_units=Q.UNITS_EXPECTED,
               seeds=[int(s) for s in CFG["seeds"]], repeats=int(CFG["repeats"]), max_steps=int(CFG["max_steps"]),
               extra_per_shell=int(CFG["extra_per_shell"])),
-    quick=dict(mesh_names=Z.group_names(quick=True), units=Z.group_names(quick=True), expected_units=1,
+    quick=dict(mesh_names=[CFG["quick_mesh"]], units=[CFG["quick_mesh"]], expected_units=1,
                seeds=[int(s) for s in CFG["quick_seeds"]], repeats=int(CFG["quick_repeats"]),
                max_steps=int(CFG["quick_max_steps"]), extra_per_shell=int(CFG["quick_extra_per_shell"])),
 )

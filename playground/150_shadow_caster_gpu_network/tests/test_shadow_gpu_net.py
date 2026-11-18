@@ -515,3 +515,76 @@ class CpuNetworkRuleTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestQuickMode(unittest.TestCase):
+    """Quick mode times ONE real tier mesh (quick_mesh), with the same draws per timed query as the full run, and the
+    full estimate is scaled from a completed quick run only (no number otherwise)."""
+    KW = dict(train_poses=512, heldout_poses=128, seeds=1, ladder=1, max_steps=1000, held_fraction=0.1, arms_room=5,
+              arms_draw=7, rounds_room=4, rounds_draw=8, draws=64)
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = RUN_FLOW.read_text(encoding="utf-8")
+
+    def test_quick_mode_uses_one_real_tier_mesh(self):
+        self.assertEqual(CFG["quick_mesh"], "T100k_1")
+        self.assertIn('quick=dict(mesh_names=[CFG["quick_mesh"]], expected_units=1', self.text)
+        self.assertNotIn("Z.group_names(quick=True)", self.text)
+        meshes = [rel for rel in CFG["source_runs"]["full"]["file_pins"] if "/T100k_1/" in rel]
+        self.assertEqual(len(meshes), 4)
+        for rel in meshes:
+            self.assertTrue((REPO / rel).is_file(), rel)
+        state = REPO / CFG["source_runs"]["full"]["root"] / "state.json"
+        if state.is_file():
+            src = json.loads(state.read_text(encoding="utf-8"))["stages"]["source"]["outputs"]["meshes"]["T100k_1"]
+            self.assertEqual(src["triangles"], 92507)
+            self.assertTrue(Path(str(src["mesh_args"][-1])).is_file() or Path(str(src["mesh_args"][1])).is_file())
+
+    def test_quick_mode_has_no_second_source_run(self):
+        self.assertEqual(list(CFG["source_runs"]), ["full"])
+        self.assertIn('run = CFG["source_runs"]["full"]', self.text)
+
+    def test_quick_steps_are_enough_to_leave_the_initial_weights(self):
+        self.assertGreaterEqual(CFG["network"]["quick_max_steps"], 1000)
+        self.assertLessEqual(CFG["min_steps"], CFG["network"]["quick_max_steps"])
+
+    def test_draws_per_timed_query_are_the_full_runs(self):
+        self.assertNotIn("quick_draws", CFG["draw"])
+        self.assertIn('"--draws", str(int(DRAW["draws"]))', self.text)
+
+    def test_quick_basis_reads_recorded_seconds_and_real_training_rows(self):
+        work = N.stage_work([29], [2000], **self.KW)
+        stages = {s: {"seconds": 2.0} for s in N.ESTIMATED_STAGES}
+        stages["estimate"] = {"outputs": {"estimate_work": work}}
+        stages["train"]["outputs"] = {"train_network_rows": 123.0}
+        got_work, got_seconds = N.quick_basis(stages)
+        self.assertEqual(got_work["train"]["work"], 123.0)
+        self.assertEqual(got_seconds["draw"], 2.0)
+        self.assertEqual(got_work["draw"], work["draw"])
+
+    def test_quick_basis_refuses_an_unfinished_quick_run(self):
+        with self.assertRaises(ValueError):
+            N.quick_basis({})
+        work = N.stage_work([29], [2000], **self.KW)
+        stages = {s: {"seconds": 2.0} for s in N.ESTIMATED_STAGES if s != "draw"}
+        stages["estimate"] = {"outputs": {"estimate_work": work}}
+        with self.assertRaises(ValueError):
+            N.quick_basis(stages)
+
+    def test_full_run_without_a_quick_run_prints_no_number(self):
+        self.assertIn("NO COMPLETED QUICK RUN", N.NO_QUICK_RUN)
+        self.assertIn("raise Incomplete(N.NO_QUICK_RUN)", self.text)
+
+    def test_planning_rows_carry_the_planned_seconds(self):
+        work = N.stage_work([29], [2000], **self.KW)
+        planned = {s: 3.0 for s in N.ESTIMATED_STAGES}
+        rows = N.planning_rows(work, planned, {"train": "GPU"})
+        self.assertEqual([r["seconds"] for r in rows], [3.0] * len(N.ESTIMATED_STAGES))
+        self.assertIn("planned", rows[0]["basis"])
+
+    def test_a_network_still_at_its_initial_weights_is_refused(self):
+        self.assertTrue(N.training_problems([{"seed": 1, "best_step": 0, "steps_run": 500}], 300)[0].startswith("seed 1:"))
+        self.assertEqual(len(N.training_problems([{"seed": 1, "best_step": 0, "steps_run": 500}], 300)), 1)
+        self.assertEqual(len(N.training_problems([{"seed": 1, "best_step": 10, "steps_run": 100}], 300)), 1)
+        self.assertEqual(N.training_problems([{"seed": 1, "best_step": 40, "steps_run": 400}], 300), [])

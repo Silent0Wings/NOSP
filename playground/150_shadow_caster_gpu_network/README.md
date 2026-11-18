@@ -93,7 +93,7 @@ Decided by `GateSpec`: every `tier`, at least 3 units, `median_ratio_vs_frustum 
 |---|---|---|
 | 1 | source | checks the pins, reads idea 109's meshes, groups, held-out light poses and labels |
 | 2 | tool | the tool at its pin, `--self-check`, `--gpu-self-check` |
-| 3 | estimate | network rows, device and seconds per stage, scaled from the quick run; over 30 min for a network stage, or no quick run, ends a full run INCOMPLETE |
+| 3 | estimate | quick: the planned seconds of the quick run, printed before it starts. Full: the seconds of a completed quick run scaled to the full sizes (meshes x seeds x arms x views x rounds x draws, training steps); with no completed quick run the run stops with a message and prints no number; over 30 min for a network stage ends a full run INCOMPLETE |
 | 4 | room | PRE-CHECK: the exact visible set (oracle) against the frustum, in frame cost; under 2 % of room ends a full run INCOMPLETE |
 | 5 | poses | the training light poses, one pool per mesh |
 | 6 | labels | which groups own a shadow texel per training pose; held-out labels re-made and compared with idea 109's |
@@ -106,12 +106,24 @@ Decided by `GateSpec`: every `tier`, at least 3 units, `median_ratio_vs_frustum 
 Arms of the draw: `full`, `full_b` (A/A control), `frustum` (CPU baseline), `frustum_gpu` (GPU baseline), `oracle`
 (reported), `net_seed<S>` (gated), `const_gpu` (a constant keep list on the GPU, reported; a PASS it matches is UNEARNED).
 
+## Quick mode (what it times, and why)
+
+The first quick run used idea 109's tiny 1,160-triangle pair, where a frame takes 1 to 2 microseconds: the pooled A/A control
+could not meet its limits and the ratios meant nothing. The quick run now times `quick_mesh` (T100k_1, 92,507 triangles,
+1,464 groups, about 13 microseconds per frame), read from the same full run of idea 109 as the full mode (the 4 files of
+that mesh are pinned). Its training gets 1,000 optimiser steps at most; a network that is still at its initial weights
+(no improving step) or that ran fewer than `min_steps` (300) stops the run. The timed draws per query are the full run's
+(64). The quick estimate is printed before the run; a full run takes its seconds from the quick run's recorded stages
+and stops with a message when there is no completed quick run.
+
+A quick run is never a verdict; its A/A and ratio figures are the wiring check on a real mesh.
+
 ## Files
 
 - `scripts/gpu_net_core.py` - the gate, features, weight file, CPU reference, threshold, keep rule, checks, estimate, CSV readers. Pure functions.
 - `scripts/train_net.py` - training and batched inference on the GPU.
 - `scripts/run_flow.py` - the flow (shared pipeline engine).
-- `configs/shadow_gpu_net.json` - settings, 45 sha256 pins (idea 109's files and the tool).
+- `configs/shadow_gpu_net.json` - settings, 40 sha256 pins (idea 109's files and the tool).
 - `cpp/shaders/mlp.comp`, `cull.comp` - the network layer and the cull pass.
 - `cpp/src/x150_decide.hpp` - frustum, CPU arms, weight file, CPU reference; header-only, no GL.
 - `cpp/src/x150_gl.hpp`, `x150_gl.cpp` - GL helpers: timer queries, the resident vertex buffer, compute programs, storage buffers, indirect draw.
@@ -122,7 +134,7 @@ Arms of the draw: `full`, `full_b` (A/A control), `frustum` (CPU baseline), `fru
 
 ```
 cpp\build_tool.bat          build the tool (then re-pin tool_sha256 if the exe changed)
-run_all.bat --quick         idea 109's quick pair, one seed: wiring, and the rates the estimate needs; never a verdict
+run_all.bat --quick         ONE real tier mesh (T100k_1, 92,507 triangles), one seed, 256 directions per shell for training, 1000 steps max (at least 300 and an improving step, else the run stops), 2+2 room rounds, 5+3 draw rounds, 64 draws per timed query (as the full run). Target under 5 min; the planned seconds print first. Never a verdict
 run_all.bat                 the full run (9 meshes, 3 seeds); the estimate stage prints the time first
 ```
 

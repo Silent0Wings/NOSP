@@ -460,7 +460,7 @@ class ConfigTests(unittest.TestCase):
             pins[f"{run['root']}/state.json"] = run["state_sha256"]
             pins[f"{run['idea95_root']}/state.json"] = run["idea95_state_sha256"]
             pins[f"{run['idea100_root']}/state.json"] = run["idea100_state_sha256"]
-        self.assertGreater(len(pins), 100)
+        self.assertGreater(len(pins), 90)  # the full run's pins (quick reads the same files)
         for rel, want in pins.items():
             self.assertRegex(want, r"^[0-9a-f]{64}$", rel)
         present = [rel for rel in pins if (REPO / rel).is_file()]
@@ -650,3 +650,39 @@ class ToolTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestQuickMode(unittest.TestCase):
+    """Quick mode times ONE real tier mesh (quick_mesh) from the full run's files; its estimate is planned before the run,
+    and a full estimate needs a completed quick run (no number otherwise)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = (IDEA / "scripts" / "run_flow.py").read_text(encoding="utf-8")
+
+    def test_quick_mesh_and_one_source_run(self):
+        self.assertEqual(CFG["quick_mesh"], "T100k_1")
+        self.assertEqual(list(CFG["source_runs"]), ["full"])
+        self.assertIn('quick=dict(mesh_names=[CFG["quick_mesh"]], units=[CFG["quick_mesh"]], expected_units=1', self.text)
+        self.assertIn('return CFG["source_runs"]["full"]', self.text)
+        for rel in CFG["source_runs"]["full"]["group_pins"]:
+            if "/T100k_1/" in rel:
+                self.assertTrue((REPO / rel).is_file(), rel)
+
+    def test_quick_frames_are_fewer_and_the_draws_are_the_full_runs(self):
+        self.assertLess(CFG["quick_frames"], CFG["frames"])
+        self.assertEqual(CFG["draws"], 64)
+        self.assertEqual(self.text.count('int(CFG["frames"])'), 1)   # only the full mode's PARAMS entry
+
+    def test_planned_seconds_are_printed_and_the_full_run_needs_a_quick_run(self):
+        self.assertIn('PLANNED before the run', self.text)
+        self.assertIn("NO COMPLETED QUICK RUN", self.text)
+        self.assertIn("raise Incomplete(\"no finished quick run", self.text)
+        rates = CFG["quick_planning"]
+        for key in ("iteration_fixed_s", "frame_triangle_s", "pool_fixed_s", "row_s"):
+            self.assertGreater(float(rates[key]), 0.0, key)
+
+    def test_the_readme_has_the_corrected_draw_range_count(self):
+        readme = (IDEA / "README.md").read_text(encoding="utf-8")
+        self.assertNotIn("60-495 draw ranges per frame", readme)
+        self.assertIn("about 2 draw ranges (max 4)", readme)

@@ -11,6 +11,16 @@
   2024,
   7
  ],
+ "quick_mesh": "T100k_1",
+ "quick_frames": 120,
+ "quick_minutes_max": 5,
+ "_quick_comment": "Quick mode times ONE real tier mesh (quick_mesh, 92,507 triangles) with the full run's draws per query (order seed, draws, warm-up and repeats are the full run's, the repeats are fewer). quick_frames: 120 camera frames per path instead of 240 (8 paths kept). quick_planning: the seconds the quick run PRINTS before it starts (planned, not measured). iteration_fixed_s = 9.6 us per timed iteration (idea 155's old quick run: 48.1 s for 4.9 M iterations of 1,160 triangles = 9.8 us); frame_triangle_s = 1.4e-10 s per triangle per iteration (13 us per frame at 92,507 triangles, idea 145's recorded view cost); pool_fixed_s = 7.5 s (the old quick pool stage on 700 rows, start-up dominated); row_s = 1e-7 s per network row (planning). The quick run's recorded stage seconds replace them in a full run's estimate.",
+ "quick_planning": {
+  "iteration_fixed_s": 9.6e-06,
+  "frame_triangle_s": 1.4e-10,
+  "pool_fixed_s": 7.5,
+  "row_s": 1e-07
+ },
  "quick_seeds": [
   1337
  ],
@@ -145,32 +155,6 @@
     "playground/_output/125_occlusion_live_cache_rebuilt/full/05_tree/T500k_1/constant_mask.bin": "b3455fd8c6810d43f1c20346ec432746efad50b6b62862897d60a6243793e938",
     "playground/_output/125_occlusion_live_cache_rebuilt/full/05_tree/T500k_2/constant_mask.bin": "0f3ed2e77f5d4e3805eab5de4109edfa4c0b53d4bd11a6afb7d755b04f60d14f",
     "playground/_output/125_occlusion_live_cache_rebuilt/full/05_tree/T500k_3/constant_mask.bin": "c8e15dd98853e82de8a4a1c4d0b36e184c0826ebdfdabe49428266cf18d3f75c"
-   }
-  },
-  "quick": {
-   "root": "playground/_output/96_occlusion_size_tiers_all_meshes/quick",
-   "idea95_root": "playground/_output/95_occlusion_mesh_size_tiers/quick",
-   "idea100_root": "playground/_output/136_occlusion_node_pruning_cap_usable/quick",
-   "state_sha256": "600e3c1d470dd521273cfcc97a5641eacea729a02d8e172c07cd9763756df1c1",
-   "idea95_state_sha256": "bdfe4c78e7baa62c43aa3917b3d7fb5456f80aa7c5009d05b98a4c9e9c34711d",
-   "idea100_state_sha256": "ed0597a59eb3323c6acc77a1b31ffef8b68917ae26b141243749ecb4d70e69c1",
-   "group_pins": {
-    "playground/_output/95_occlusion_mesh_size_tiers/quick/07_prepare/quick_pair/groups.csv": "be0097399eeb5cbab4aae071fb0dba298f2dc958ccb95ece01a850b37486b161"
-   },
-   "idea100_pins": {
-    "playground/_output/136_occlusion_node_pruning_cap_usable/quick/05_train/quick_pair/seed1337/node_net_seed1337.onnx": "f075c9c3905dc3d0c4f4ce52bc418ea2f0091b36c60e097f3fc84c079ce791d1"
-   },
-   "label_pins": {
-    "playground/_output/136_occlusion_node_pruning_cap_usable/quick/04_labels/quick_pair/train_rows.txt": "6a8b58c4875dddd3acc7d9f0b4e19705e61e27b6ef6668a0c660575e5e10d8b2",
-    "playground/_output/136_occlusion_node_pruning_cap_usable/quick/04_labels/quick_pair/labels_train_visible.bin": "1ec3d9556652ee2a4a1ce761026ac87ebb52f50d8e5bc2512eb8d4c8910864d3",
-    "playground/_output/136_occlusion_node_pruning_cap_usable/quick/04_labels/quick_pair/cap_rows.txt": "59c417441932d80fe1e76f1ab9cf0b16bb333035b2ac9ca2b03b363a31ab87a5",
-    "playground/_output/136_occlusion_node_pruning_cap_usable/quick/04_labels/quick_pair/labels_cap_visible.bin": "a6314348e29a62173cc408919738c3241fafd979ee055caaff2a37a2d4d96876"
-   },
-   "pose_pins": {
-    "playground/_output/95_occlusion_mesh_size_tiers/quick/05_costs/quick_pair/poses.csv": "f39d919be6ef60aac72c62f87ef242086335f29fc27bb99382662cafb1c06377"
-   },
-   "idea125_fixed_pins": {
-    "playground/_output/125_occlusion_live_cache_rebuilt/quick/05_tree/quick_pair/constant_mask.bin": "2a7d2e314fb5b69789cbac5b0f56d8f975641f13c4e12f30d591355aedf31f28"
    }
   }
  },

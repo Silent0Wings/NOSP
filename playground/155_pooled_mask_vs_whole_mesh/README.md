@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the whole mesh, one draw call, the GPU's hardware back-face culling, on the same camera paths, timed in the same rounds (the A/A pair's first upload).
 
-Note: Gate PROPOSED (owner confirms), not model-scored: per tier, worst-seed median of the pooled arm's frame cost / the whole mesh < 1 with CI upper < 1. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Self-check and GL check ok, 42 tests. Pre-check on recorded files: winner 125's fixed mask draws 8-28 % of the triangles but hides 21-84 % of the visible groups; the pooled mask draws 44-100 % and hides at most 0.13 %: this idea adds no speed over the fixed mask. T100k_1's pool removes nothing. Risk: 60-495 draw ranges per frame may make it CPU-bound. Full run estimated at 2.2-2.7 h.
+Note: Gate PROPOSED (owner confirms), not model-scored: per tier, worst-seed median of the pooled arm's frame cost / the whole mesh < 1 with CI upper < 1. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Self-check and GL check ok, 42 tests. Pre-check on recorded files: winner 125's fixed mask draws 8-28 % of the triangles but hides 21-84 % of the visible groups; the pooled mask draws 44-100 % and hides at most 0.13 %: this idea adds no speed over the fixed mask. T100k_1's pool removes nothing. Risk: per frame the pooled arm issues about 2 draw ranges (max 4), not 60-495 (audit correction, 2026-11-18), so the CPU side of one multi-draw is small; the timed run decides. The full run's time is estimated only from a completed quick run.
 
 - **Folder:** [`playground/155_pooled_mask_vs_whole_mesh/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -104,9 +104,17 @@ rule and network reader (copied; 125 is a frozen winner, its recorded masks are 
 (compiled by path), ideas 96, 95, 100, 99 flow helpers (loaded by path), the recorded runs of ideas 96, 95 and 136 (pinned).
 
     cpp\build_tool.bat          build the tool into build-variants\x155 (then re-pin tool_sha256)
-    run_all.bat --quick         idea 96's quick pair, one seed, 3 timed rounds: wiring only; also the scale of the estimate
+    run_all.bat --quick         ONE real tier mesh (T100k_1, 92,507 triangles), one seed, 3 timed rounds, 120 frames per path
+                                (8 paths): wiring on a real mesh; the planned seconds print first; target under 5 min; never a verdict
     run_all.bat                 the full run (9 meshes, 3 seeds, 8 paths of 240 frames; about 2 to 3 h expected, the
-                                estimate stage gives the scaled figure and stops the run above 6 h)
+                                the estimate stage needs a finished quick run: without one it prints no number and stops)
+
+## Quick mode (what it times, and why)
+
+The first quick run used idea 96's tiny 1,160-triangle pair; its pooled A/A control could not meet its limits there (a
+frame takes 1 to 2 microseconds). The quick run now draws `quick_mesh` (T100k_1, the same idea 96 and idea 95 files as the
+full run, pinned) with the full run's draw count per timed query (64 frames), one seed, 3 timed rounds and 120 frames per path
+instead of 240. The network stage (pool) is one batch per mesh and seed. The planned seconds print before the run.
 
 ## Not verified yet (needs a run)
 
