@@ -261,8 +261,21 @@ runs on the GPU when:
 - the inference is live (during the run): always;
 - the inference is expensive.
 
-A CPU path may remain only for a cheap network that is not live and whose
-answer is used on the CPU. It is declared in the idea's config as
+Global rule (owner, 2026-11-18, his words: "if work is done by cpu then
+inference is at cpu , unless the network is too large then we infere form
+gpu"): inference runs where its answer is used. Work done on the CPU (tree
+building, ray walks, structure choice): the network runs on the CPU, in
+native code, counted in the gate. It moves to the GPU only when the GPU
+wins drastically with everything counted: GPU inference + the wait for the
+answer + the hand-off overhead must be clearly below the CPU inference time
+(owner: "if [ gpu inference + wait + overhead ] is faster than cpu
+inference then we go with gpu for a cpu intended work"; "gpu inference is
+for when it drastically wins or when the work is already being done in
+gpu"). When in doubt, measure both paths and record the two numbers. Work
+done on the GPU: the network runs on the GPU as above. Training is on the
+GPU in every case.
+
+A CPU inference path is declared in the idea's config as
 `"cpu_network_work": [{"where": ..., "why": ...}]` and in its README, and the
 owner confirms it. Both sides of a gate use the same device path, and every
 cost of the method is inside the gated time.
@@ -279,3 +292,9 @@ No CPU training, ever (owner, 2026-11-18). Three guards enforce it:
 
 An idea with no room to win is put to rest, not run (owner, 2026-11-18): the
 pre-check states the room in %; under about 2 % it is not queued.
+
+Quick runs first (owner, 2026-11-18). No full run starts before the quick run
+of that idea has been run and audited: wiring, time per stage, the estimate
+for the full run, CPU network work, cache hit rates, the room to win. When
+several ideas wait, all their quick runs are done and audited first, and the
+owner gets one table before any long run is spent.

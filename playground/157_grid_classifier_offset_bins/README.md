@@ -48,6 +48,8 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 | The decision per view (features + network + decode) | **CPU**, native C++ (`nosp_x157_infer`: AVX2 + FMA, scalar fallback), one thread, batch 1 | run time, once per view rebuild; timed in stage `latency` |
 | Checks and scoring (validation and held-out rows) | CPU, ONNX Runtime, one batched call per stage | stages `export_onnx`, `guard`, `predict`; not timed |
 
+Accepted by the owner, multiple choice, 2026-11-18 (owner_decisions item 125): by his rule the GPU is for answers used on the GPU, live inference, or expensive inference; this is none of the three. Training stays GPU-only. Stages `export_onnx`, `guard`, `latency` and `predict` each check their declared CPU use (`scripts/cpu_network_rule.py` `require_declared_cpu_inference`): a stage with no `cpu_network_work` entry ends BLOCKED.
+
 Why the decision stays on the CPU (declared in `configs/offset_bins.json` as `cpu_network_work`): its answer, the root split plane, is read by the CPU BVH builder, once per view rebuild. It is not a draw input and not per frame. It is cheap: idea 130 measured 2.4 us for the same network body. A GPU dispatch plus the read-back the CPU builder would need costs more than the decision, and a read-back in a timed path is not allowed. The owner's todo entry asks to keep the native AVX2 path. If the owner reads "live" differently, this is the point to change.
 
 ## Gate (PROPOSED; the owner confirms before any run)
@@ -114,7 +116,7 @@ Stage `estimate` prints network rows and seconds per network stage. Full run: 2 
 
 1. **The loss.** The todo entry says "expected regret over the 525 measured costs"; the build brief also asks for cross-entropy with label smoothing. Both are in, each with its own weight in the config.
 2. **The fourth gate criterion** (p99 < 20 us) is proposed here from "a tighter latency limit declared in the config".
-3. **CPU decision path**, as explained above.
+3. **CPU decision path**, as explained above; accepted by the owner 2026-11-18 (owner_decisions item 125).
 4. **The kept epoch** is chosen by the decoded regret on the validation views, not by the validation loss.
 
 ## Run

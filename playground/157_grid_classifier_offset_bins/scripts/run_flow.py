@@ -51,7 +51,7 @@ import native_infer as NI  # noqa: E402  (this idea's weights file, tool I/O, la
 import offset_bins_core as G  # noqa: E402  (this idea's network, decode, guard, cost summaries)
 import stages as S  # noqa: E402
 from pipeline import Context, Incomplete, Params, Pipeline, Stage  # noqa: E402
-from cpu_network_rule import cpu_network_guard, refuse_cpu_inference, refuse_cpu_training_env  # noqa: E402
+from cpu_network_rule import cpu_network_guard, require_declared_cpu_inference, refuse_cpu_training_env  # noqa: E402
 
 CFG: Dict[str, Any] = json.loads((IDEA / "configs" / "offset_bins.json").read_text(encoding="utf-8"))
 BUNNY = fc.REPO / "external" / "3d" / "bunny.obj.txt"
@@ -389,7 +389,7 @@ def stage_train_bins(ctx: Context) -> Dict[str, Any]:
 def stage_export_onnx(ctx: Context) -> Dict[str, Any]:
     """ONNX under _output only, stamped with the dataset provenance; the native weights file (X157MLP1) of the
     gated arm, checked against the ONNX on the validation views in one batched call, and its sha256."""
-    refuse_cpu_inference("export_onnx", "the ONNX export check (ONNX Runtime, CPU)")  # owner rule 2026-11-18
+    require_declared_cpu_inference("export_onnx", "the ONNX export check (ONNX Runtime, CPU)")  # declared in cpu_network_work (owner item 125)
     import predict_onnx as po
     import torch
     from onnx_provenance import provenance_for_dataset, stamp_onnx
@@ -437,7 +437,7 @@ def stage_export_onnx(ctx: Context) -> Dict[str, Any]:
 def stage_guard(ctx: Context) -> Dict[str, Any]:
     """Network-must-decide on the VALIDATION views. REPORTED ONLY (owner 2026-11-15): one normal can be the best
     answer from every view; the always-most-common-class ablation decides whether a PASS is earned."""
-    refuse_cpu_inference("guard", "the network-must-decide check (ONNX Runtime, CPU)")  # owner rule 2026-11-18
+    require_declared_cpu_inference("guard", "the network-must-decide check (ONNX Runtime, CPU)")  # declared in cpu_network_work (owner item 125)
     import predict_onnx as po
     lab = _labels(ctx)
     split = _split(ctx)
@@ -529,7 +529,7 @@ def stage_latency(ctx: Context) -> Dict[str, Any]:
     every held-out row. Confirm pass: the gated backend twice (A/A) with another seed; the first run is gated:
     mean and p99 of feature + network. If the CPU has no AVX2 + FMA the gated backend runs the scalar fallback,
     which is recorded (inference_fallback_used)."""
-    refuse_cpu_inference("latency", "the native decision of each view (CPU)")  # owner rule 2026-11-18
+    require_declared_cpu_inference("latency", "the native decision of each view (CPU)")  # declared in cpu_network_work (owner item 125)
     import predict_onnx as po
     lat = CFG["latency"]
     lab = _labels(ctx)
@@ -608,7 +608,7 @@ def stage_latency(ctx: Context) -> Dict[str, Any]:
 @guarded
 def stage_predict(ctx: Context) -> Dict[str, Any]:
     """Held-out (test) views: the ONNX of each arm -> CSV v1; the always-most-common-class ablation -> CSV v1."""
-    refuse_cpu_inference("predict", "the test-view predictions (ONNX Runtime, CPU)")  # owner rule 2026-11-18
+    require_declared_cpu_inference("predict", "the test-view predictions (ONNX Runtime, CPU)")  # declared in cpu_network_work (owner item 125)
     import predict_onnx as po
     lab = _labels(ctx)
     split = _split(ctx)

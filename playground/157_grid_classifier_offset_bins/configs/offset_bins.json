@@ -85,11 +85,11 @@
  "cpu_network_work": [
   {
    "where": "stage latency and the run-time decision: nosp_x157_infer, one native call per view (AVX2 + FMA, scalar fallback), CPU, batch 1",
-   "why": "The answer (root split normal and offset) is read by the CPU BVH builder, once per view rebuild, not by a draw and not per frame. One decision reads about 26 k weights; idea 130 measured 2.4 us for the same body. A GPU dispatch plus the read-back the CPU builder would need costs more than the decision itself, and a read-back in the timed path is not allowed. So: cheap, used on the CPU, not live. The owner's todo entry asks to keep the native AVX2 path."
+   "why": "The answer (root split normal and offset) is read by the CPU BVH builder, once per view rebuild, not by a draw and not per frame. One decision reads about 26 k weights; idea 130 measured 2.4 us for the same body. A GPU dispatch plus the read-back the CPU builder would need costs more than the decision itself, and a read-back in the timed path is not allowed. So: cheap, used on the CPU, not live. The owner's todo entry asks to keep the native AVX2 path. Accepted by the owner, multiple choice, 2026-11-18 (owner_decisions item 125): by his rule the GPU is for answers used on the GPU, live inference, or expensive inference; this is none of the three. Training stays GPU-only."
   },
   {
    "where": "stages export_onnx, guard and predict: ONNX Runtime on the CPU, one batched call each (100 validation rows, 600 held-out rows, per arm; 1500 network rows in all)",
-   "why": "Under 0.3 s in idea 130's full run (export 0.3 s, guard 0.1 s, predict 0.1 s). The shared predict_onnx records the prediction provenance the integrity check reads. Not timed, not gated."
+   "why": "Under 0.3 s in idea 130's full run (export 0.3 s, guard 0.1 s, predict 0.1 s). The shared predict_onnx records the prediction provenance the integrity check reads. Not timed, not gated. Accepted by the owner, multiple choice, 2026-11-18 (owner_decisions item 125): by his rule the GPU is for answers used on the GPU, live inference, or expensive inference; this is none of the three. Training stays GPU-only."
   }
  ]
 }

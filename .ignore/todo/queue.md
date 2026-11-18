@@ -13,22 +13,23 @@ Last update: 2026-11-18 (build wave: 149, 150, 153-157 built and tested, 126 / 1
 
 ## 1. Running now
 
-- [~] **[->current<-]** build wave merged by the main session (catalog, rules, owner_decisions item 124); idea 158 still building; then the owner's decisions; then idea 149's quiet pre-check and run FIRST
+- [~] **[->current<-]** quick runs of every waiting idea, then their audit (owner's order); no full run before the owner has the table
+- AT REST (owner, multiple choice, 2026-11-18: "Rest both, no variants"): idea 153 (no room; idea 148 stays queued) and idea 126 (its prediction is usable on about 0.2 % of frames; covered by idea 149's V1) (todo: gpu-infer-rerun-140, rest-126-free-view)
 - AT REST (owner 2026-11-18 12:20, removed from the queue): the GPU re-run variants of 120 and 102 (no room to win even with free inference); also not to be queued: 128 (pre-check: no room on 2 of 3 meshes)
+- GLOBAL RULE (owner, 2026-11-18): inference runs where its answer is used: CPU work -> inference on the CPU (unless the network is too large, then the GPU); GPU work -> the model on the GPU. Training always on the GPU. For CPU work the GPU is used only when GPU inference + wait + overhead clearly beats the CPU inference.
 - ABSOLUTE (owner, 2026-11-18 12:25): NO CPU TRAINING, EVER. The queue itself is to refuse any idea that trains or runs a network on the CPU (todo: queue-refuses-cpu-network-work); until that is built, each idea is scanned by hand before it is queued.
 - SECOND WAVE (owner 2026-11-18 12:50: "check the queue for other queued work that isnt runs ... and launch sub agents for it"; 7 haiku workers): idea 158 (onion low-latency on the GPU, with the anchored-onion variant of 125), Vercel preparation, the queue's own guard against CPU network work, idea 123's CPU inference removed, options for the impostor plan, two read-only audits of today's builds (150, 153, 156, 157, 131)
-- HOLD (owner, 2026-11-18 12:10: "no runs until all are done"): no run, no pre-check measurement and no training by the main session until ALL workers of the build wave have reported and their work is built, tested, merged and committed.
-- ORDER AFTER THE BUILD WAVE (owner, 2026-11-18 11:20: "i prefer if you build it immediately after the current run ends and run it first, adjust queue md"):
-  1. main session builds and tests centrally, merges catalog / todo, commits and pushes
-  2. BUILD NOW: all-gpu-learned-visibility (new folder; the owner's architecture; four variants in one build; pre-check numbers written down) (todo: all-gpu-learned-visibility)
-  3. RUN IT FIRST: its pre-check, quick run, then full run, before anything else in the queue
-  4. then: 148, 147, 146 (table ideas)
-  5. then: 126 and 131 again with GPU-side run-time inference (todo: runtime-onnx-inference-on-gpu)
-  6. then: the five staged fix -> re-run variants (109, 120, 102, 140, 124) and the other builds below
+- OWNER'S ANSWERS after the wave (multiple choice, 2026-11-18): idea 131: quick run only, then decide; idea 157: its small CPU decision path is accepted (used on the CPU, about 2.4 us per view; training stays on the GPU); ideas 153 and 126: the owner asked what can be learned / whether there is room: answered, decision pending
+- HOLD LIFTED: every worker of the build wave has reported and the work is tested and committed (the owner's condition "no runs until all are done")
+- ORDER NOW (owner, 2026-11-18: "before running any timed run, run all the quick runs and audit them before we run the full run, because i am sick of how slow things have been"):
+  1. QUICK runs of every waiting idea, one after another: 149, 150, 154, 155, 156, 157, 131, 146, 147, 148, 129 (todo: quick-runs-first-then-audit)
+  2. audit every quick run (wiring, time per stage, full-run estimate, CPU network work, hit rates, room to win)
+  3. one table to the owner: quick result, estimated full-run time, room, recommendation
+  4. full runs the owner approves, idea 149 first (after he fixes its gate), then the shortest and most promising
+  - at rest, not run: 126, 153, 128, the variants of 120 and 102; blocked: 158 (missing map), 143 and 133 (wait for idea 156's result)
 - [x] rule: the CPU-inference pre-check covers every stage that runs a network, timed or not, with a time estimate per stage before a run is queued (todo: precheck-covers-preparation-stages)
 - [ ] STAGED by the owner 2026-11-18 for fix -> re-run with GPU-side inference (new variant folder each, pre-check, quick, then full):
   - [ ] idea 150 (109 with a GPU network): BUILT, not run; owner confirms the gate (todo: gpu-infer-rerun-109)
-  - [ ] idea 153 (140 with a GPU network): BUILT, not run; its own arithmetic says no room: owner decides rest or run (todo: gpu-infer-rerun-140)
   - [ ] idea 154 (124 with quality margin and a GPU network): BUILT, not run; owner confirms the gate (todo: gpu-infer-rerun-124)
 - [x] sweep done: GPU inference alone flips none; maybe 140, 109, 121, 124; 120 and 102 have no room (todo: gpu-inference-benefit-sweep)
 - [x] run-time inference on the GPU for 126 and 131 (built, not run) and the rule in section 14; (owner 2026-11-18; not covered by the training fix) (todo: runtime-onnx-inference-on-gpu)
@@ -59,9 +60,10 @@ Last update: 2026-11-18 (build wave: 149, 150, 153-157 built and tested, 126 / 1
 - [x] in that rework: each page says plainly whether and when a network is used (145 = a network's answers cached ahead of time, no network at run time) (todo: babylon-pages-say-where-the-network-is)
 - [ ] NEW IDEA (owner 2026-11-18): one GPU-side network for occlusion + frustum + back-face, with onion caching, gated on the summed cost of the live GPU culls; CPU only starts the frame; variants V1-V4; pre-check first, build only (todo: all-gpu-learned-visibility)
   - owner 2026-11-18 11:05: all four variants in one build; pre-check first, gate fixed after its numbers; owner's pasted architecture is the design input (plan file to write at the next pause); owner: "this is the direction"
-- [ ] the onion as an advanced low-latency inference solution (owner, 2026-11-18): new folder, native hit path, non-blocking miss path, p50 / p95 / p99 measured, pre-check first, build only (todo: onion-low-latency-inference)
+- [ ] workflow map file in `doc/workflow/` (todo: workflow-map-file)
+- [ ] idea 158 (the onion as a low-latency layer on the GPU, with the anchored-onion variant of 125): BUILT IN PART, blocked at its timing stage (a missing triangle-to-group map); owner decides: complete it or rest;: new folder, native hit path, non-blocking miss path, p50 / p95 / p99 measured, pre-check first, build only (todo: onion-low-latency-inference)
   - design added 2026-11-18: GPU inference + cache, both on the GPU (hit: GPU lookup; miss: GPU network writes into the GPU cache; live refill)
-- [ ] variant of 125 with idea 131's anchored onion: CONFIRMED, build only, pre-check first (new folder; 125 untouched) (todo: live-cache-anchored-onion-variant)
+- [x] variant of 125 with idea 131's anchored onion: one build with idea 158; (new folder; 125 untouched) (todo: live-cache-anchored-onion-variant)
 - [ ] idea 155 (122's pooled mask alone): BUILT, not run; owner confirms the gate (todo: pooled-masks-whole-mesh-variant)
 - [x] pre-check of 128, 129, 143: 128 do not run (no room on 2 of 3 meshes); 129 can be queued, low odds; 143 waits for structure-time-check (todo: precheck-128-129-143)
 - [x] verify only: ViewpointMetricProfiler.cpp:206: not a bug, no verdict changes (todo: viewpoint-profiler-estimate-check)
@@ -84,7 +86,7 @@ Last update: 2026-11-18 (build wave: 149, 150, 153-157 built and tested, 126 / 1
 
 - [x] 124_occlusion_visible_part_lod: FAIL 1/3 (items 120, 121; cause training_data)
 - [ ] 131_onion_anchor_gating (quick ERROR fixed: integrity false alarm)
-- [ ] 126_free_view_predictive_masks (quick ERROR fixed: three wiring bugs)
+- [x] 126_free_view_predictive_masks: at rest (owner 2026-11-18)
 - [x] 128, 129, 143 pre-checked 2026-11-18: 128 at rest (no room on 2 of 3 meshes); 129 may be queued (low odds; no network); 143 waits for the structure time check
 - [ ] 146_shadow_caster_table_frustum (109 fixed), quick then full (1-2 h)
 - [ ] 147_one_mesh_table_normal_bins (121 fixed), quick then full (1-1.5 h)

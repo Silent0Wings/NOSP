@@ -6,6 +6,7 @@ checks of the config and the flow. No flow run, no GPU, no tool.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -354,5 +355,38 @@ def test_flow_refuses_cpu_network_work():
         CR.refuse_cpu_training_env({"NOSP_ALLOW_CPU_TRAIN": "1"})
     CR.refuse_cpu_training_env({"NOSP_ALLOW_CPU_TRAIN": "0"})
     CR.refuse_cpu_training_env({})
-    with pytest.raises(Incomplete, match="CPU network work"):
-        CR.refuse_cpu_inference("guard", "the test")
+    # CPU training is still refused: the device check and the env refusal above; the training stage calls the guard.
+    with pytest.raises(Incomplete, match="BLOCKED"):
+        CR.cpu_network_guard({"device": "cpu", "cpu_fallback": False}, "train_bins")
+
+
+def test_declared_cpu_inference_stages_are_allowed():
+    import cpu_network_rule as CR  # type: ignore
+    for stage in ("export_onnx", "guard", "latency", "predict"):
+        CR.require_declared_cpu_inference(stage, "the test")          # no raise: each has a cpu_network_work entry
+
+
+def test_undeclared_cpu_inference_is_blocked(tmp_path):
+    import cpu_network_rule as CR  # type: ignore
+    from pipeline import Incomplete  # type: ignore
+    with pytest.raises(Incomplete, match="BLOCKED.*sneaky_stage"):
+        CR.require_declared_cpu_inference("sneaky_stage", "the test")
+    # a stage name must match a whole word: 'lat' is not 'latency'; an empty declaration blocks every stage
+    short = tmp_path / "c.json"
+    short.write_text(json.dumps({"cpu_network_work": [{"where": "stage latency", "why": "x"}]}), encoding="utf-8")
+    CR.require_declared_cpu_inference("latency", "the test", config=short)
+    with pytest.raises(Incomplete, match="BLOCKED"):
+        CR.require_declared_cpu_inference("lat", "the test", config=short)
+    empty = tmp_path / "e.json"
+    empty.write_text(json.dumps({}), encoding="utf-8")
+    with pytest.raises(Incomplete, match="BLOCKED"):
+        CR.require_declared_cpu_inference("guard", "the test", config=empty)
+
+
+def test_every_cpu_inference_call_in_the_flow_is_declared():
+    import cpu_network_rule as CR  # type: ignore
+    flow = (IDEA / "scripts" / "run_flow.py").read_text(encoding="utf-8")
+    calls = re.findall(r'require_declared_cpu_inference\("([a-z_]+)"', flow)
+    assert sorted(calls) == ["export_onnx", "guard", "latency", "predict"]
+    for stage in calls:
+        CR.require_declared_cpu_inference(stage, "the flow")

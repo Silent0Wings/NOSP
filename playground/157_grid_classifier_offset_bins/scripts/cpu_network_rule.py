@@ -3,10 +3,12 @@
 switch). run_flow.py and the unit tests import this module; nothing runs at import."""
 from __future__ import annotations
 
+import json
 import os
+import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, Optional, Mapping
+from typing import Any, Dict, List, Optional, Mapping
 
 _SHARED = Path(__file__).resolve().parents[2] / "_shared"
 if str(_SHARED) not in sys.path:
@@ -45,6 +47,20 @@ def network_device(stage: str) -> Dict[str, Any]:
     return cpu_network_guard(rec, stage)
 
 
-def refuse_cpu_inference(stage: str, what: str) -> None:
-    """A stage whose network inference is on the CPU (ONNX Runtime, native CPU call) ends the flow BLOCKED."""
-    raise Incomplete(f"BLOCKED: {stage}: {CPU_RULE}: {what} runs on the CPU; move it to the GPU before a verdict")
+CONFIG = Path(__file__).resolve().parents[1] / "configs" / "offset_bins.json"
+
+
+def declared_cpu_network_work(config: Optional[Path] = None) -> List[Dict[str, Any]]:
+    """The `cpu_network_work` entries of the idea's config (each has `where` and `why`)."""
+    data = json.loads((CONFIG if config is None else Path(config)).read_text(encoding="utf-8-sig"))
+    return list(data.get("cpu_network_work") or [])
+
+
+def require_declared_cpu_inference(stage: str, what: str, config: Optional[Path] = None) -> None:
+    """A stage whose network inference runs on the CPU (ONNX Runtime, native CPU call) is allowed only when a
+    `cpu_network_work` entry of the config names that stage (accepted by the owner, 2026-11-18, item 125). An
+    undeclared CPU use ends the flow BLOCKED."""
+    entries = declared_cpu_network_work(config)
+    if not any(re.search(rf"\b{re.escape(stage)}\b", str(e.get("where", ""))) for e in entries):
+        raise Incomplete(f"BLOCKED: {stage}: {CPU_RULE}: {what} runs on the CPU and no cpu_network_work entry "
+                         f"declares stage {stage!r}; declare it in configs/offset_bins.json or move it to the GPU")

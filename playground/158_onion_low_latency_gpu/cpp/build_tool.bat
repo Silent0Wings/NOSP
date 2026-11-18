@@ -1,0 +1,25 @@
+@echo off
+rem Idea 158: configure and build nosp_x158_onion_low_latency into build-variants\x158 (Release, MSVC + Ninja).
+rem Standalone: nothing here touches the root CMakeLists.txt, build\ or winning_ideas\. Exit 0 on success, 2 on a missing
+rem toolchain piece, else 1. The tool is built here, then its sha256 is pinned in the config.
+setlocal
+set "VCVARS=C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
+set "VSCMAKE=C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake"
+set "CMAKE_EXE=%VSCMAKE%\CMake\bin\cmake.exe"
+set "NINJA_EXE=%VSCMAKE%\Ninja\ninja.exe"
+for %%I in ("%~dp0..\..\..") do set "REPO=%%~fI"
+set "SRC=%~dp0."
+set "BIN=%REPO%\build-variants\x158"
+
+if not exist "%VCVARS%" echo build_tool: %VCVARS% not found & exit /b 2
+if not exist "%CMAKE_EXE%" echo build_tool: %CMAKE_EXE% not found & exit /b 2
+if not exist "%NINJA_EXE%" echo build_tool: %NINJA_EXE% not found & exit /b 2
+
+call "%VCVARS%" >nul
+if errorlevel 1 echo build_tool: vcvars64.bat failed & exit /b 2
+
+"%CMAKE_EXE%" -S "%SRC%" -B "%BIN%" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_MAKE_PROGRAM="%NINJA_EXE%" -DCMAKE_CXX_COMPILER=cl
+if errorlevel 1 exit /b 1
+"%CMAKE_EXE%" --build "%BIN%" --target nosp_x158_onion_low_latency
+if errorlevel 1 exit /b 1
+exit /b 0
