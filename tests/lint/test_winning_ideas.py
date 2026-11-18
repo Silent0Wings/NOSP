@@ -22,7 +22,7 @@ import graduate_idea  # noqa: E402
 
 
 def graduated():
-    return sorted(p.name for p in WINNERS.iterdir() if p.is_dir() and re.match(r"\d\d_", p.name)) if WINNERS.is_dir() else []
+    return sorted(p.name for p in WINNERS.iterdir() if p.is_dir() and re.match(r"\d\d+_", p.name)) if WINNERS.is_dir() else []
 
 
 class Snapshots(unittest.TestCase):
@@ -70,6 +70,33 @@ class Graduate(unittest.TestCase):
     def run_graduate(self, root: Path, summary: str = "OK: all checks pass"):
         return graduate_idea.graduate(root, "99_fake", "fake evidence", confirms="98_other",
                                       integrity=lambda _r, _i: summary, commit=lambda _r: "abc123", today="2026-11-08")
+
+    def test_broken_integrity_needs_the_owner_override(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.fake_repo(Path(tmp))
+            with self.assertRaises(SystemExit):
+                self.run_graduate(root, summary="BROKEN: x")
+            graduate_idea.graduate(root, "99_fake", "fake evidence", integrity=lambda _r, _i: "BROKEN: x",
+                                   commit=lambda _r: "abc123", today="2026-11-17", owner_override="owner said so")
+            record = (root / "winning_ideas" / "99_fake" / "GRADUATION.md").read_text(encoding="utf-8")
+            self.assertIn("Owner override", record)
+            self.assertIn("owner said so", record)
+
+    def test_skipped_output_folder_is_listed_not_copied(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.fake_repo(Path(tmp))
+            big = root / "playground" / "_output" / "99_fake" / "full" / "06_weights"
+            big.mkdir()
+            (big / "w.bin").write_bytes(b"123")
+            graduate_idea.graduate(root, "99_fake", "fake evidence", integrity=lambda _r, _i: "OK",
+                                   commit=lambda _r: "abc123", today="2026-11-17", skip_output=["06_weights"])
+            winners = root / "winning_ideas"
+            self.assertFalse((winners / "_output" / "99_fake" / "full" / "06_weights").exists())
+            skipped = (winners / "99_fake" / "SKIPPED.sha256").read_text(encoding="utf-8")
+            self.assertIn("playground/_output/99_fake/full/06_weights/w.bin", skipped)
+            manifest = (winners / "99_fake" / "MANIFEST.sha256").read_text(encoding="utf-8")
+            self.assertIn("99_fake/SKIPPED.sha256", manifest)
+            self.assertNotIn("06_weights", manifest)
 
     def test_copies_records_and_marks(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -31,6 +31,7 @@ REPO = Path(__file__).resolve().parents[2]
 SKIP_NAMES = {"__pycache__", ".pytest_cache"}
 SKIP_SUFFIXES = {".pyc"}
 MANIFEST = "MANIFEST.sha256"
+SKIPPED = "SKIPPED.sha256"
 
 
 def sha256_of(path: Path) -> str:
@@ -71,7 +72,11 @@ def git_head(repo: Path) -> str:
 def graduate(repo: Path, idea: str, evidence: str, confirms: Optional[str] = None,
              confirmed_by: Optional[str] = None, depends_on: Optional[List[str]] = None,
              integrity: Callable[[Path, str], str] = integrity_summary,
-             commit: Callable[[Path], str] = git_head, today: Optional[str] = None) -> Path:
+             commit: Callable[[Path], str] = git_head, today: Optional[str] = None,
+             owner_override: Optional[str] = None, skip_output: Optional[List[str]] = None) -> Path:
+    """owner_override: the owner's recorded reason to graduate although integrity is BROKEN (written into the record).
+    skip_output: top-level folders of the full run that are NOT copied (large weights); their files' sha256 go into
+    SKIPPED.sha256 and they stay in playground/_output only."""
     source = repo / "playground" / idea
     run = repo / "playground" / "_output" / idea / "full"
     winners = repo / "winning_ideas"
@@ -82,14 +87,27 @@ def graduate(repo: Path, idea: str, evidence: str, confirms: Optional[str] = Non
     if verdict.get("verdict") != "PASS":
         raise SystemExit(f"{idea}: only a full-run PASS graduates, this one is {verdict.get('verdict')}")
     summary = integrity(repo, idea)
-    if summary.startswith("BROKEN"):
+    if summary.startswith("BROKEN") and not owner_override:
         raise SystemExit(f"{idea}: integrity is {summary}; re-run before graduating")
+    skip_output = sorted(set(skip_output or []))
+    for name in skip_output:
+        if not (run / name).is_dir():
+            raise SystemExit(f"{idea}: --skip-output {name!r} is not a folder of the full run")
     if (winners / idea).exists() or (winners / "_output" / idea).exists():
         raise SystemExit(f"{idea}: already graduated; a graduated copy is frozen")
 
     ignore = shutil.ignore_patterns(*SKIP_NAMES, *(f"*{s}" for s in SKIP_SUFFIXES))
     shutil.copytree(source, winners / idea, ignore=ignore)
-    shutil.copytree(run, winners / "_output" / idea / "full", ignore=ignore)
+    def ignore_run(folder: str, names: List[str]) -> set:
+        dropped = set(ignore(folder, names))
+        if Path(folder) == run:
+            dropped.update(n for n in names if n in skip_output)
+        return dropped
+    shutil.copytree(run, winners / "_output" / idea / "full", ignore=ignore_run)
+    skipped_lines = [f"{sha256_of(q)}  playground/_output/{idea}/full/{q.relative_to(run).as_posix()}"
+                     for name in skip_output for q in copied_files(run / name)]
+    if skip_output:
+        write_lf(winners / idea / SKIPPED, skipped_lines + [""])
 
     today = today or dt.date.today().isoformat()
     sha = commit(repo)
@@ -103,6 +121,10 @@ def graduate(repo: Path, idea: str, evidence: str, confirms: Optional[str] = Non
         f"full run finished {verdict.get('finished_utc')}",
         f"- **verdict.json sha256:** `{sha256_of(verdict_path)}`",
         f"- **Integrity at graduation:** {summary}",
+        *([f"- **Owner override:** graduated although integrity is BROKEN: {owner_override}"] if owner_override else []),
+        *([f"- **Not copied:** {', '.join(f'`{n}/`' for n in skip_output)} of the full run ({len(skipped_lines)} files); "
+           f"they stay in `playground/_output/{idea}/full/` on the machine that ran it, their sha256 are in `{SKIPPED}`"]
+          if skip_output else []),
         *relation,
         f"- **Evidence:** {evidence}",
         f"- **Runs with:** {depends} (tools or outputs this idea reads; they stay in playground/)", "",
@@ -134,8 +156,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--confirms", help="the idea this one confirms")
     ap.add_argument("--confirmed-by", help="the idea that confirms this one")
     ap.add_argument("--depends-on", nargs="*", default=[], help="ideas whose tools or outputs this one reads")
+    ap.add_argument("--owner-override", help="the owner's reason to graduate although integrity is BROKEN "
+                                             "(written into GRADUATION.md); the owner's decision only")
+    ap.add_argument("--skip-output", nargs="*", default=[],
+                    help="top-level folders of the full run that are not copied (large weights); hashes go to SKIPPED.sha256")
     a = ap.parse_args(argv)
-    out = graduate(REPO, a.idea, a.evidence, a.confirms, a.confirmed_by, a.depends_on)
+    out = graduate(REPO, a.idea, a.evidence, a.confirms, a.confirmed_by, a.depends_on,
+                   owner_override=a.owner_override, skip_output=a.skip_output)
     print(f"graduated: {out.relative_to(REPO).as_posix()}")
     return 0
 
