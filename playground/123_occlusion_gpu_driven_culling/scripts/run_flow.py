@@ -12,7 +12,7 @@ How the reuse works. Idea 96's flow is loaded by path under a private name (it l
 89, 92 and 93); nothing of theirs is rebound or edited. Used from them: idea 87's gpu_core (G: tool arguments, CSV header
 split, header and row checks, series), idea 93's direction_sums and pooled_core (P), idea 56's bootstrap draws (K), idea
 73's CI constants (BAR), idea 95's mesh source (MS, bound to idea 95's output root of this mode) and size_core (Z).
-Idea 100's node_core (tree, camera features, walk, tau) and train_nodes (held-out split, ONNX inference) are loaded by path;
+Idea 100's node_core (tree, camera features, walk, tau) and train_nodes (held-out split) are loaded by path;
 its trained networks, label files and config are read from its finished run, never retrained here.
 
     source      the pins (idea 96's, idea 95's and idea 100's code, configs and state.json, the groups.csv files, the labels and
@@ -21,13 +21,16 @@ its trained networks, label files and config are read from its finished run, nev
     tool        this idea's tool at its pin, then --self-check
     tree        per mesh: the binary tree over idea 79's group centroids (node_core.build_tree), the ancestor lists and the
                 removable flags as the shader reads them
+    estimate    per stage: the network rows and the device (CUDA) of each network stage; the seconds once a quick run has
+                measured them (configs gpu_seconds_per_row); the owner's pre-check (PLAYGROUND_RULES section 14)
     weights     per mesh and seed: idea 100's ONNX MLP exported to the float32 layout of gpu_core.export_weights, and the
-                onnxruntime keep probabilities of the first cap view (the reference the tool's readback is checked against)
-    masks       per mesh and seed: idea 100's tau (node_core.choose_tau on its held-out far poses), the CPU mask of the cap
-                views (idea 100's walk, cross-checked against gpu_core.cell_mask_reference), the constant mask and the
-                distance rule (both reported ablations), the holes against idea 100's cap labels (reported only)
+                CUDA batch's keep probabilities of the first cap view (the reference the tool's readback is checked against)
+    masks       per mesh and seed: one CUDA batch for idea 100's held-out far poses (tau, node_core.choose_tau) and the cap
+                views; the CPU mask of the cap views (idea 100's walk on the GPU probabilities, cross-checked against
+                gpu_core.cell_mask_reference), the constant mask and the distance rule (both reported ablations), the holes
+                against idea 100's cap labels (reported only)
     draw        per mesh: the tool with all arms (--draws 64); the header, bytes, upload per frame and rows checked; the GPU
-                readback compared with onnxruntime (max abs difference) and with the CPU mask (mismatches), reported
+                readback compared with the CUDA batch (max abs difference) and with the CPU mask (mismatches), reported
     score       per tier: the pooled A/A control (full_b / full), the pooled worst-seed median of the GPU pass over the full draw
                 with its joint CI (idea 93's pooled_core), the memory and upload criteria, the degeneracy guard, the reported
                 ablations
@@ -57,6 +60,7 @@ for _p in (_playground / "_shared", _scripts):
         sys.path.insert(0, str(_p))
 
 import gpu_core as Q  # noqa: E402  (this idea's gate, layouts, references, rules and arm names)
+import gpu_net as GN  # noqa: E402  (this idea's network evaluation on the GPU, one batch per mesh and seed)
 import flow_common as fc  # type: ignore # noqa: E402
 from pipeline import Context, Incomplete, Params, Pipeline, Stage  # type: ignore # noqa: E402
 
@@ -82,7 +86,7 @@ P, K, BAR = F93.P, F92.K, F92.BAR
 MS = F95.MS  # idea 95's mesh source (bound to idea 95's output root by bind())
 CFG95 = F95.CFG  # idea 95's configs/size_tiers.json: the draw geometry, as idea 96 drew with it
 NODE = _load("idea100_node_core", CFG["idea100_node_core"])  # idea 100's tree, camera features, walk and tau
-TN = _load("idea100_train_nodes", CFG["idea100_train_nodes"])  # idea 100's held-out split and ONNX inference
+TN = _load("idea100_train_nodes", CFG["idea100_train_nodes"])  # idea 100's held-out split (its ONNX code is not used here)
 
 GATE = Q.GATE
 DECLARED = Q.DECLARED
@@ -393,11 +397,52 @@ def tree_stage() -> Stage:
     return Stage("tree", guarded(fn), "per mesh: the binary tree over idea 79's group centroids, the ancestor lists, the flags")
 
 
-def weights_stage() -> Stage:
-    """Per mesh and seed: idea 100's ONNX MLP exported to the shader's float32 layout (gpu_core.export_weights), and the
-    onnxruntime keep probabilities of the first cap view (idea 100's inference, the reference of the tool's readback)."""
+def estimate_stage() -> Stage:
+    """Before the network stages run (owner rule, PLAYGROUND_RULES section 14): per mesh, the network rows of the weights
+    stage (one view per seed) and of the masks stage (the calibration poses, an upper bound before the far filter, and the
+    cap views, per seed), the device, and the seconds once configs gpu_seconds_per_row holds a rate measured by a quick run
+    (null until then, so the seconds are not guessed). Written to estimate.json and printed."""
     def fn(ctx: Context):
         bind(ctx)
+        dev = GN.device_info()
+        cfg100 = json.loads((fc.REPO / CFG["idea100_config"]).read_text(encoding="utf-8"))
+        val = float(cfg100["val_fraction"])
+        rate = CFG.get("gpu_seconds_per_row")
+        seeds = [int(s) for s in ctx.p["seeds"]]
+        per_mesh: Dict[str, Any] = {}
+        total_rows = 0
+        for m in ctx.out["order"]:
+            info, rec = ctx.out["meshes"][m], ctx.out["idea100"][m]
+            rows = read_rows(fc.REPO / rec["rows_train"])
+            cap = len(info["cap_far_rows"])
+            weights_rows = len(seeds)
+            masks_rows = 0
+            for s in seeds:
+                _, held = TN.split_holdout(rows.size, train_seed_of(rec["seeds"][str(s)], s), val)
+                masks_rows += int(held.size) + cap
+            per_mesh[m] = {"weights_rows": weights_rows, "masks_rows": masks_rows}
+            total_rows += weights_rows + masks_rows
+        report = {"device": dev["device_name"], "torch_build": dev["torch_build"], "seeds": seeds,
+                  "gpu_seconds_per_row": rate, "meshes": per_mesh,
+                  "network_rows_total": int(total_rows),
+                  "seconds_estimate": (None if rate is None else float(total_rows * float(rate)))}
+        (ctx.stage_dir / "estimate.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+        print(f"  device {dev['device_name']}; network rows {total_rows} (weights {sum(v['weights_rows'] for v in per_mesh.values())}, "
+              f"masks {sum(v['masks_rows'] for v in per_mesh.values())}, masks = calibration upper bound + cap views)")
+        print("  seconds: " + ("not estimated (configs gpu_seconds_per_row is null: copy the quick run's rate first)"
+                               if rate is None else f"about {report['seconds_estimate']:.0f} s"))
+        return {"estimate": report}
+    return Stage("estimate", guarded(fn), "per stage: network rows and device (CUDA) before the network stages; seconds once "
+                                          "a quick run has set the rate")
+
+
+def weights_stage() -> Stage:
+    """Per mesh and seed: idea 100's ONNX MLP (its initialisers, gpu_core.onnx_layers) exported to the shader's float32 layout
+    (gpu_core.pack_layers), and the CUDA batch's keep probabilities of the first cap view (gpu_net.predict_keep_gpu), the
+    reference of the tool's readback. One device call per mesh and seed."""
+    def fn(ctx: Context):
+        bind(ctx)
+        dev = GN.device_info()
         out: Dict[str, Any] = {}
         for m in ctx.out["order"]:
             info, rec = ctx.out["meshes"][m], ctx.out["idea100"][m]
@@ -409,28 +454,35 @@ def weights_stage() -> Stage:
             out[m] = {}
             for s in ctx.p["seeds"]:
                 onnx = fc.REPO / rec["seeds"][str(s)]["onnx"]
-                blob = Q.export_weights(onnx)
+                layers = Q.onnx_layers(onnx)
+                blob = Q.pack_layers(layers)
                 wpath = folder / f"net_seed{int(s)}.bin"
                 wpath.write_bytes(blob)
                 ref = folder / f"ref_keep_seed{int(s)}.bin"
-                probs0 = TN.predict_keep(onnx, feats0)[0]
+                t0 = time.perf_counter()
+                probs0 = GN.predict_keep_gpu(layers, feats0, dev)[0]
+                seconds = time.perf_counter() - t0
                 ref.write_bytes(np.asarray(probs0, "<f4").tobytes())
                 out[m][str(s)] = {"bin": _rel(ctx, wpath), "bytes": int(len(blob)),
                                   "data_bytes": int(Q.weights_data_bytes(blob)), "ref": _rel(ctx, ref),
-                                  "nodes": int(probs0.shape[0])}
-                print(f"  {m} seed {s}: weights {len(blob)} bytes, {probs0.shape[0]} nodes")
-        return {"weights": out}
-    return Stage("weights", guarded(fn), "per mesh and seed: idea 100's ONNX MLP as the shader's float32 layout; the reference")
+                                  "nodes": int(probs0.shape[0]), "network_rows": 1, "network_seconds": float(seconds),
+                                  "device": dev["device_name"]}
+                print(f"  {m} seed {s}: weights {len(blob)} bytes, {probs0.shape[0]} nodes, CUDA batch of 1 view")
+        return {"weights": out, "device": dev["device_name"], "torch_build": dev["torch_build"]}
+    return Stage("weights", guarded(fn), "per mesh and seed: idea 100's ONNX MLP as the shader's float32 layout; the CUDA "
+                                         "reference")
 
 
 def masks_stage() -> Stage:
     """Per mesh and seed: idea 100's network (pinned) and tau from idea 100's own rule (node_core.choose_tau on its held-out
-    tenth of the training poses, far shells only); then per held-out far cap view the timed network call and idea 100's walk
-    (node_core.walk_batch). The walk is cross-checked against gpu_core.cell_mask_reference, the GPU pass's CPU rule. Cells that
+    tenth of the training poses, far shells only); then the held-out far cap views and idea 100's walk (node_core.walk_batch). The walk is cross-checked against gpu_core.cell_mask_reference, the GPU pass's CPU rule. Cells that
     are not removable are always drawn. Also the constant mask (the same row for every view) and the distance rule with the
-    same count of removable cells kept per view, both reported ablations. The holes against idea 100's cap labels are reported."""
+    same count of removable cells kept per view, both reported ablations. The holes against idea 100's cap labels are reported.
+    The network runs once per mesh and seed as one CUDA batch (gpu_net.predict_keep_gpu) over the calibration poses and the
+    cap views; the walk, the tau rule and the holes are numpy on those probabilities (no network work on the CPU)."""
     def fn(ctx: Context):
         bind(ctx)
+        dev = GN.device_info()
         cfg100 = json.loads((fc.REPO / CFG["idea100_config"]).read_text(encoding="utf-8"))
         val, budget = float(cfg100["val_fraction"]), float(cfg100["hole_budget"])
         far_shells = np.asarray(CFG95["far_shell_indices"])
@@ -464,7 +516,13 @@ def masks_stage() -> Stage:
                 far = np.isin(shell_id[rows[held]], far_shells)
                 if far.any():
                     held = held[far]
-                held_probs = TN.predict_keep(onnx, feats[held])
+                layers = Q.onnx_layers(onnx)
+                # One CUDA batch: the calibration poses and the cap views of this network (one device call per seed).
+                batch = np.concatenate([feats[held], feats_cap])
+                t0 = time.perf_counter()
+                all_probs = GN.predict_keep_gpu(layers, batch, dev)
+                net_seconds = time.perf_counter() - t0
+                held_probs, probs = all_probs[:held.size], all_probs[held.size:]
                 tau = NODE.choose_tau(held_probs, visible[held], tree, budget, removable)
                 # The tau must be the one idea 100 recorded for this network (same rule, same poses): a mismatch is a failed step.
                 tau100 = float(ctx.out["idea100"][m]["seeds"][str(s)]["tau100"])
@@ -474,14 +532,6 @@ def masks_stage() -> Stage:
                 # cap views (so the held-out views are not read for the ablation).
                 held_kept, _ = NODE.walk_batch(held_probs, tau, tree)
                 keep_count = int(round(float((held_kept & removable[None, :]).sum(axis=1).mean())))
-                rows_p, times = [], []
-                TN.predict_keep(onnx, feats_cap[:1])  # warm-up: session construction is not timed (as idea 100)
-                for i in range(cap.size):
-                    t0 = time.perf_counter()
-                    p = TN.predict_keep(onnx, feats_cap[i:i + 1])
-                    times.append(time.perf_counter() - t0)
-                    rows_p.append(p[0])
-                probs = np.stack(rows_p)
                 kept, tested = NODE.walk_batch(probs, tau, tree)
                 cpu = np.asarray(kept | ~removable[None, :]).astype(np.uint8)
                 reference = Q.cell_mask_reference(probs, tree, tau, removable)
@@ -501,14 +551,14 @@ def masks_stage() -> Stage:
                 out[m]["seeds"][str(s)] = {"cpu_mask": _rel(ctx, cpu_file), "distance_mask": _rel(ctx, dist_file),
                                            "tau": float(tau), "keep_count": keep_count,
                                            "calibration_rows": int(held.size), "views": int(cap.size), "groups": groups,
-                                           "inference_us_median": float(np.median(times)) * 1e6,
-                                           "inference_us_mean": float(np.mean(times)) * 1e6,
+                                           "network_rows": int(batch.shape[0]), "network_seconds": float(net_seconds),
+                                           "network_us_per_view": float(net_seconds) * 1e6 / cap.size,
+                                           "device": dev["device_name"],
                                            "share_drawn": float(cpu.mean()),
                                            "groups_drawn_mean": float(cpu.sum(axis=1).mean()),
                                            "nodes_tested_mean": float(tested.mean()),
                                            "hole_share_pooled": pooled, "hole_share_worst_view": worst}
-                print(f"  {m} seed {s}: tau {tau:.6g}, {out[m]['seeds'][str(s)]['inference_us_median']:.1f} us per view "
-                      f"(median), drawn {out[m]['seeds'][str(s)]['share_drawn']:.3f}, hole share {pooled:.5f}")
+                print(f"  {m} seed {s}: tau {tau:.6g}, CUDA batch of {batch.shape[0]} rows in {net_seconds:.3f} s, drawn {out[m]['seeds'][str(s)]['share_drawn']:.3f}, hole share {pooled:.5f}")
         return {"masks": out}
     return Stage("masks", guarded(fn), "per mesh and seed: idea 100's tau and walk (cross-checked), the CPU mask, the constant "
                                        "mask and the distance rule, the holes")
@@ -517,7 +567,7 @@ def masks_stage() -> Stage:
 def draw_stage() -> Stage:
     """Per mesh: the tool on idea 96's cap views with all arms (gpu_net, cpu_mask, compute, distance_rule per seed, the
     constant mask, the full mesh twice, backface_point), --draws 64. The header, the bytes, the upload per frame and the rows
-    are checked; the GPU readback is compared with onnxruntime (max abs difference) and with the CPU mask (mismatches)."""
+    are checked; the GPU readback is compared with the CUDA batch (max abs difference) and with the CPU mask (mismatches)."""
     def fn(ctx: Context):
         bind(ctx)
         seeds = [int(s) for s in ctx.p["seeds"]]
@@ -587,7 +637,7 @@ def draw_stage() -> Stage:
                   f"max |keep| diff {max(a['keep_max_abs_diff'] for a in agree.values()):.3g}")
         return {"timed": timed}
     return Stage("draw", guarded(fn), "per mesh: the tool on idea 96's cap views with all arms; header, bytes, upload, rows, "
-                                      "and the readback against onnxruntime and the CPU mask")
+                                      "and the readback against the CUDA batch and the CPU mask")
 
 
 def score_stage() -> Stage:
@@ -777,7 +827,7 @@ def summary_stage() -> Stage:
                          f"{_f(r['constant_mask']['median'])} | {_f(r['backface_point']['median'])} | "
                          f"{_f(r['cpu_mask_vs_backface']['median'])} |")
         lines += ["", "## Masks, inference and holes per mesh and seed (reported, never gated)", "",
-                  "| mesh | seed | tau | calibration poses | CPU ONNX inference us per view (median) | cells drawn (share) | "
+                  "| mesh | seed | tau | calibration poses | CUDA batch us per view | cells drawn (share) | "
                   "nodes tested (mean) | keep count (removable) | hole share (pooled / worst view) |",
                   "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
         for unit, u in units.items():
@@ -786,12 +836,12 @@ def summary_stage() -> Stage:
                     mk = ctx.out["masks"][m]["seeds"][str(x)]
                     hp = mk["hole_share_pooled"]
                     lines.append(f"| {m} | {x} | {mk['tau']:.6g} | {mk['calibration_rows']} | "
-                                 f"{mk['inference_us_median']:.1f} | {mk['share_drawn']:.3f} | "
+                                 f"{mk['network_us_per_view']:.1f} | {mk['share_drawn']:.3f} | "
                                  f"{mk['nodes_tested_mean']:.1f} | {mk['keep_count']} | "
                                  f"{hp:.5f} / {mk['hole_share_worst_view']:.5f} |")
         lines += ["", "## What this does not say", "",
                   "- The timed pass is one isolated view at a time, hot caches, one mesh resident; it is not a frame.",
-                  "- The CPU ONNX inference time is reported beside the GPU pass; the GPU pass is timed on its own.",
+                  "- The network's CUDA batch time (one call per seed, untimed by the gate) is reported beside the GPU pass; the GPU pass is timed on its own.",
                   "- Holes are a guard, not a criterion: a pooled share above the guard factor times idea 100's hole budget ends "
                   "the run INCOMPLETE. Cells that are not removable are always drawn.",
                   "- The GPU-driven arm does not apply the per-triangle back-face test; it draws kept cells only. It is gated "
@@ -839,8 +889,8 @@ PARAMS = Params(
                seeds=list(CFG["quick_seeds"]), repeats=int(CFG["quick_repeats"])),
 )
 
-STAGES = [source_stage(), tool_stage(), tree_stage(), weights_stage(), masks_stage(), draw_stage(), score_stage(),
-          summary_stage()]
+STAGES = [source_stage(), tool_stage(), tree_stage(), estimate_stage(), weights_stage(), masks_stage(), draw_stage(),
+          score_stage(), summary_stage()]
 
 PIPE = Pipeline(IDEA, gate=GATE, params=PARAMS, stages=STAGES, gate_spec=GATE_SPEC)
 

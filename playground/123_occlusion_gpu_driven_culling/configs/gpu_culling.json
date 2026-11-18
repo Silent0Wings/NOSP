@@ -19,6 +19,7 @@
  "repeats": 20,
  "quick_repeats": 3,
  "draws": 64,
+ "gpu_seconds_per_row": null,
  "constant_share": 0.999,
  "hole_guard_factor": 10,
  "aa_half_width_max": 0.005,
@@ -131,10 +132,10 @@
   }
  },
  "pins": {
-  "playground/123_occlusion_gpu_driven_culling/scripts/gpu_core.py": "7c6a4a0e834e24bf2f91eacc3b9afb2e68060b945a33415727ed978cc1fcc0c6",
-  "playground/123_occlusion_gpu_driven_culling/scripts/run_flow.py": "6ab34e5939992f243359f3a9c5b5f84fbaf7bd8e1cc2ad7004be79013c393864",
+  "playground/123_occlusion_gpu_driven_culling/scripts/gpu_core.py": "fa62d0a0b10b0cbbf109cef5198ba21b24e269f49c35eaa4a89bb1ff1ca4e8cb",
+  "playground/123_occlusion_gpu_driven_culling/scripts/run_flow.py": "1dc59cbb8d1207ba254bb4e0d9c228cb9c7a48f90bc7b31f65ea59d13c0ba736",
   "playground/100_occlusion_node_pruning/scripts/node_core.py": "3d4302f454f872363e9b6228b53ac12cf174216667e7b59b40b6e6099a417e34",
-  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": "01e62ad6474bfa40f9f89d5cc0af209b5b8599fed944e0abc4696ceea59c700e",
-  "playground/100_occlusion_node_pruning/configs/node_pruning.json": "1575f422daad9f57c54875d4699e9b4597b3995406c22c26366cb24318ef2cd4"
+  "playground/100_occlusion_node_pruning/scripts/train_nodes.py": "281fbd23296d26a91c4e09df0fb32c8477d5899ddadf49a74422f5e84ac865cb",
+  "playground/100_occlusion_node_pruning/configs/node_pruning.json": "efd15112bc9e821ebf0cbd042e99ed6d0b082ff1bdcdb5845c20980424ba6c78"
  }
 }

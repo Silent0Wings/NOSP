@@ -2,8 +2,8 @@
 
 // Idea 126 (free-view predictive cell masks): the pure CPU core of the timing tool. Vectors and poses, cells with their
 // bounding sphere and back-face normal cone, the range builder over tree-ordered cells, the bucket table and its nearest
-// lookup, motion extrapolation and the tolerance rule, the lock-free triple slot that hands values between two threads, and
-// the readers of the flow's tables. Plan: .ignore/implementation/plan_free_view_predictive_masks.md, sections 3 and 4.
+// lookup, motion extrapolation and the tolerance rule, and the readers of the flow's tables. (The mask network itself runs
+// on the GPU: x126_gpu.hpp. There is no second thread any more.) Plan: .ignore/implementation/plan_free_view_predictive_masks.md, sections 3 and 4.
 //
 // Table formats (written by the flow, read here; little-endian, no header beyond what is listed):
 //   bucket_centres.csv  columns bucket,x,y,z,dx,dy,dz (bucket space: (position - rig) / unit radius, unit view direction).
@@ -16,7 +16,6 @@
 
 #include <algorithm>
 #include <array>
-#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstddef>
@@ -234,64 +233,5 @@ bool ReadUint32Array(const std::string& path, std::size_t count, std::vector<std
 /// blank lines are skipped. Fails on a missing column, a non-number, or a short row.
 bool ReadCsvColumns(const std::string& path, const std::vector<std::string>& columns, std::vector<double>& rowMajor,
                     std::size_t& rows, std::string& err);
-
-// ---- hand-over between two threads -----------------------------------------------------------------------------
-
-/// A lock-free single-slot hand-over with three buffers (the triple-buffer scheme). One writer thread and one reader thread.
-/// The writer fills Writable() and calls Publish(); the reader calls Acquire(), which returns the newest published value (or
-/// nullptr before the first publish). Neither side waits for the other. Intermediate values may be skipped (latest wins).
-template <class T>
-class TripleSlot {
-public:
-    explicit TripleSlot(const T& proto) : buf_{ proto, proto, proto } {}
-
-    /// Writer: the buffer to fill next. Never the buffer the reader holds or the one published last.
-    [[nodiscard]] T& Writable() noexcept { return buf_[write_]; }
-
-    /// Writer: publishes the buffer last returned by Writable().
-    void Publish() noexcept {
-        const std::uint32_t old = back_.exchange(write_ | kDirty, std::memory_order_acq_rel);
-        write_ = old & kIndexMask;
-    }
-
-    /// Reader: the newest published value. \p fresh is true when something was published since the last call. The pointer
-    /// stays valid until the next call.
-    [[nodiscard]] const T* Acquire(bool& fresh) noexcept {
-        fresh = false;
-        if ((back_.load(std::memory_order_acquire) & kDirty) != 0) {
-            const std::uint32_t old = back_.exchange(read_, std::memory_order_acq_rel);
-            read_ = old & kIndexMask;
-            fresh = true;
-            seen_ = true;
-        }
-        return seen_ ? &buf_[read_] : nullptr;
-    }
-
-private:
-    static constexpr std::uint32_t kDirty = 4u;
-    static constexpr std::uint32_t kIndexMask = 3u;
-
-    std::array<T, 3> buf_;
-    std::atomic<std::uint32_t> back_{ 1u };
-    std::uint32_t write_ = 0u;
-    std::uint32_t read_ = 2u;
-    bool seen_ = false;
-};
-
-/// Request from the render thread to the mask worker: the pose predicted for \p targetFrame.
-struct MaskRequest {
-    std::uint32_t epoch = 0;
-    std::uint32_t targetFrame = 0;
-    Pose predicted{};
-};
-
-/// Mask published by the worker: the cells the network keeps at \p predicted (tau applied, non-removable cells always kept).
-struct MaskMessage {
-    std::uint32_t epoch = 0;
-    std::uint32_t targetFrame = 0;
-    std::uint64_t inferNs = 0;   ///< worker time for the network and the threshold
-    Pose predicted{};
-    std::vector<std::uint8_t> keep; ///< one byte per cell, sized once
-};
 
 } // namespace nosp::x126

@@ -6,7 +6,7 @@ rem   run_all.bat               full run (stages not yet implemented end it INCO
 rem   run_all.bat --quick       smoke run: wiring only, never a verdict
 rem   run_all.bat --list        list the stages
 rem Needs the networks' finished runs (pinned in configs/onion_anchor.json), idea 96's finished run, this idea's C++ tool
-rem (cpp/build_tool.bat, not written yet) and the RTX 3080 laptop on AC power. The gate is PROPOSED 2026-11-15
+rem (cpp/build_tool.bat; it runs the network on the GPU) and the RTX 3080 laptop on AC power. The gate is PROPOSED 2026-11-15
 rem ([ambigious] [need revision]); the owner confirms before any run.
 setlocal
 

@@ -28,6 +28,13 @@ the last --stable-window-min (5) minutes is within +-0.1 C/min (--stable-slope);
 A quick run is skipped when the idea's code hash (scripts, configs, cpp, run_all.bat, playground/_shared/*.py,
 the configs' tool binaries) equals the one of its last quick run.
 
+CPU guard (owner rule 2026-11-18: no CPU training and no CPU network inference, ever), before any box of any idea:
+the scanner of tests/lint/test_no_cpu_network_work.py (loaded by path) blocks an idea with a CPU network hit that no
+cpu_network_work exemption in its configs covers, so none of its boxes start (BLOCKED line per hit, at most 10). The
+lint's baseline excuses nothing here. NOSP_ALLOW_CPU_TRAIN set (non-empty, not 0) refuses to start at all.
+--allow-cpu-network IDEA lets one named idea through, logged as OWNER OVERRIDE. A missing scanner blocks every idea.
+--plan reports the same blocks as WOULD BLOCK lines.
+
 Queue file: one idea per line, '#' starts a comment. Flags per line:
     --no-quick  --no-full  --quick-only  --no-build  --no-tests  --force-quick  --untimed=source,tool,tree
 --plan prints what would run and what would be skipped, and runs nothing. This tool never runs git.
@@ -62,6 +69,9 @@ BELOW_NORMAL_PRIORITY_CLASS = 0x00004000
 BUILD_JOBS_ENV = "CMAKE_BUILD_PARALLEL_LEVEL"
 OK_QUICK_EXITS = (0, 3, 4)       # PASS / INCOMPLETE / FAIL: the wiring ran; 1 ERROR and 2 env missing do not count
 SKIP_DIRS = {"__pycache__", ".pytest_cache", "build", "out"}
+CPU_SCANNER = REPO / "tests" / "lint" / "test_no_cpu_network_work.py"
+ALLOW_CPU_TRAIN_ENV = "NOSP_ALLOW_CPU_TRAIN"   # unit tests only; the queue refuses to start with it set
+CPU_BLOCK_LINES = 10                          # BLOCKED lines per idea before a count
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -292,6 +302,9 @@ class Config:
     audit_pause: bool = True
     audit_pending: Path = HERE / "state" / "AUDIT_PENDING.json"
     audit_beat_s: float = 600.0
+    # owner rule (2026-11-18): the CPU network guard; --allow-cpu-network IDEA lets one named idea through
+    cpu_scanner: Path = CPU_SCANNER
+    allow_cpu_network: Tuple[str, ...] = ()
 
 
 def boxes_for(item: QueueItem, cfg: Config) -> Tuple[List[Box], List[Box]]:
@@ -347,6 +360,27 @@ def temp_slope(history: List[Tuple[float, float]], now: float, window_s: float) 
 def _failure_audit():
     """tools/runq/failure_audit.py, loaded by path (lanes.py runs as a script)."""
     spec = importlib.util.spec_from_file_location("failure_audit", HERE / "failure_audit.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    return mod
+
+
+def env_refusal(environ: Optional[Dict[str, str]] = None) -> Optional[str]:
+    """The refusal text when NOSP_ALLOW_CPU_TRAIN is set (non-empty, not "0") in the queue's environment, else None."""
+    env = os.environ if environ is None else environ
+    v = env.get(ALLOW_CPU_TRAIN_ENV, "")
+    if v and v != "0":
+        return (f"REFUSED: {ALLOW_CPU_TRAIN_ENV}={v!r} is set in the environment. That variable exists for unit tests "
+                "only; the run queue does not start with it (owner rule 2026-11-18: no CPU training, no CPU network "
+                "inference). Unset it and queue again.")
+    return None
+
+
+def load_cpu_scanner(path: Path):
+    """tests/lint/test_no_cpu_network_work.py, loaded by path: the lint's own scanner functions, not a copy of them."""
+    if not path.is_file():
+        raise OSError("file not found")
+    spec = importlib.util.spec_from_file_location("runq_cpu_scanner", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)  # type: ignore[union-attr]
     return mod
@@ -743,13 +777,78 @@ class Lanes:
         self.log(f"AUDIT RESUME {idea} after {self.sys.now() - t0:.0f} s")
         self.cool_clock = self.sys.now()
 
+    # CPU network guard (owner rule 2026-11-18) -----------------------------------------------------------------
+    def cpu_hits(self, scanner, idea_dir: Path) -> Tuple[List[Tuple[str, str]], List[Tuple[str, str, str]]]:
+        """(open hits, exempted hits) of one idea folder: open hits are (file, pattern); exempted ones add the reason.
+        Uses the lint's own scan_idea, exemptions and covers; the lint's baseline is never read."""
+        hits: List[Tuple[str, str]] = []
+        exempt: List[Tuple[str, str, str]] = []
+        entries, problems = scanner.exemptions(idea_dir)
+        for p in problems:
+            self.log(f"CPU GUARD {idea_dir.name}: malformed exemption ignored: {p}")
+        for rel, names in sorted(scanner.scan_idea(idea_dir).items()):
+            text = (idea_dir / rel).read_text(encoding="utf-8", errors="replace") if entries else ""
+            cover = next((e for e in entries if scanner.covers(e["where"], rel, text)), None)
+            for name in sorted(names):
+                if cover:
+                    exempt.append((rel, name, f"configs/{cover['config']}: {cover['why']}"))
+                else:
+                    hits.append((rel, name))
+        return hits, exempt
+
+    def cpu_guard(self) -> None:
+        """Before any box of any idea: an idea with CPU network work that no written cpu_network_work exemption
+        covers is blocked, so none of its boxes start. --allow-cpu-network IDEA lets one idea through (OWNER OVERRIDE).
+        A missing or broken scanner blocks every idea, and an override does not reach that case."""
+        word = "WOULD BLOCK" if self.plan else "BLOCKED"
+        try:
+            scanner = load_cpu_scanner(self.cfg.cpu_scanner)
+        except Exception as e:   # the check cannot run, so nothing runs
+            for it in self.items:
+                if it.idea not in self.blocked:
+                    self.blocked[it.idea] = f"CPU network scanner unusable: {e}"
+                    self.log(f"{word} {it.idea}: CPU network scanner unusable ({self.cfg.cpu_scanner}: {e}); "
+                             "nothing runs without it")
+            return
+        for it in self.items:
+            if it.idea in self.blocked:
+                continue
+            try:
+                hits, exempt = self.cpu_hits(scanner, self.cfg.repo / "playground" / it.idea)
+            except Exception as e:
+                self.blocked[it.idea] = f"CPU network scan failed: {e}"
+                self.log(f"{word} {it.idea}: CPU network scan failed ({e}); its runs are skipped")
+                continue
+            for rel, name, why in exempt:
+                self.log(f"CPU EXEMPT {it.idea}: {rel}: {name} exempted: {why}")
+            if not hits:
+                self.log(f"CPU guard {it.idea}: no CPU network work")
+                continue
+            if it.idea in self.cfg.allow_cpu_network:
+                for rel, name in hits:
+                    self.log(f"OWNER OVERRIDE {it.idea}: CPU network work let through by --allow-cpu-network: "
+                             f"{rel}: {name}")
+                continue
+            for rel, name in hits[:CPU_BLOCK_LINES]:
+                self.log(f"{word} {it.idea}: CPU network work: {rel}: {name}")
+            if len(hits) > CPU_BLOCK_LINES:
+                self.log(f"... and {len(hits) - CPU_BLOCK_LINES} more CPU network hit(s) in {it.idea}")
+            self.blocked[it.idea] = f"CPU network work ({len(hits)} hit(s); first {hits[0][0]}: {hits[0][1]})"
+            self.log(f"{word} {it.idea}: none of its boxes start (exempt a hit in its config with cpu_network_work, "
+                     "or the owner can let it through with --allow-cpu-network)")
+
     # main loop ------------------------------------------------------------------------------------------------
     def run(self) -> int:
+        refusal = env_refusal()
+        if refusal:
+            self.log(refusal)
+            return 2
         self.log(f"{'PLAN' if self.plan else 'RUN'} {len(self.items)} idea(s): {', '.join(i.idea for i in self.items)}")
         for it in self.items:
             if not (self.cfg.repo / "playground" / it.idea).is_dir():
                 self.blocked[it.idea] = "no such playground folder"
                 self.log(f"BLOCKED {it.idea}: no such playground folder")
+        self.cpu_guard()
         for it in self.items:
             if it.idea in self.blocked:
                 continue
@@ -824,6 +923,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--stable-window-min", type=float, default=5.0)
     ap.add_argument("--no-audit-pause", action="store_true",
                     help="write the failure audit report but never pause for the agent audit")
+    ap.add_argument("--allow-cpu-network", action="append", default=[], metavar="IDEA",
+                    help="let ONE named idea through the CPU network guard (logged as OWNER OVERRIDE); repeatable")
     a = ap.parse_args(argv)
     try:
         items = parse_queue(a.queue.read_text(encoding="utf-8"))
@@ -836,7 +937,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                  below_normal=not a.normal_priority, cooling_build_jobs=a.cooling_build_jobs,
                  heavy_slot_s=a.heavy_slot_min * 60, stable_start=a.stable_start, stable_max_c=a.stable_max_c,
                  stable_slope_c_per_min=a.stable_slope, stable_window_s=a.stable_window_min * 60,
-                 audit_pause=not a.no_audit_pause, audit_pending=a.log.parent / "AUDIT_PENDING.json")
+                 audit_pause=not a.no_audit_pause, audit_pending=a.log.parent / "AUDIT_PENDING.json",
+                 allow_cpu_network=tuple(a.allow_cpu_network))
     return Lanes(items, cfg, plan=a.plan).run()
 
 

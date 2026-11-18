@@ -47,6 +47,11 @@ def no_pin_tool(monkeypatch):
     monkeypatch.setattr(lanes, "pin_problems", lambda cfg_path, pin_tool=None: [])
 
 
+@pytest.fixture(autouse=True)
+def no_cpu_train_env(monkeypatch):
+    monkeypatch.delenv(lanes.ALLOW_CPU_TRAIN_ENV, raising=False)
+
+
 def config(repo: Path, tmp_path: Path, **kw) -> lanes.Config:
     base = dict(repo=repo, state=tmp_path / "state" / "hashes.json", log=tmp_path / "state" / "lanes.log",
                 poll_s=60.0, cooldown_max_s=3000.0, heartbeat_s=1e9, stall_s=1e9, python=Path("py.exe"),
@@ -483,3 +488,143 @@ def test_a_timed_window_waits_while_on_battery(repo, tmp_path):
     assert "WAIT battery" in log and "AC back after" in log
     start = [r for r in fs.ran if r[2] == "full"][0][3]
     assert start - fs.t0 > 1800
+
+
+# ------------------------------------------------------------------------------------------------ CPU network guard (2026-11-18)
+
+CPU_TEXT = "import onnxruntime as ort\ns = ort.InferenceSession(p, providers=['CPUExecutionProvider'])\n"
+
+
+def make_cpu_idea(repo: Path, name: str, exempt: list | None = None) -> Path:
+    d = make_idea(repo, name)
+    (d / "scripts" / "run_flow.py").write_text(CPU_TEXT, encoding="utf-8")
+    if exempt is not None:
+        (d / "configs" / "c.json").write_text(json.dumps({"x": 1, "cpu_network_work": exempt}), encoding="utf-8")
+    return d
+
+
+def test_cpu_idea_is_blocked_and_no_box_starts(repo, tmp_path):
+    make_cpu_idea(repo, "160_cpu")
+    make_idea(repo, "161_clean")
+    cfg = config(repo, tmp_path)
+    fake = FakeSystem()
+    lz = lanes.Lanes(lanes.parse_queue("160_cpu\n161_clean"), cfg, fake)
+    assert lz.run() == 1
+    assert not [r for r in fake.ran if r[1] == "160_cpu"]               # no pins, tests, quick or full
+    assert [r[2] for r in fake.ran if r[0] == "A" and r[1] == "161_clean"] == ["quick", "full"]
+    log = cfg.log.read_text(encoding="utf-8")
+    assert "BLOCKED 160_cpu: CPU network work: scripts/run_flow.py: CPUExecutionProvider" in log
+    assert "BLOCKED 160_cpu: CPU network work: scripts/run_flow.py: InferenceSession" in log
+    assert "SUMMARY blocked 160_cpu" in log and "CPU guard 161_clean: no CPU network work" in log
+
+
+def test_cpu_guard_lines_are_capped_at_ten(repo, tmp_path):
+    d = make_idea(repo, "162_many")
+    for i in range(12):                      # one hit per file (the scanner counts one per pattern and file)
+        (d / "scripts" / f"step_{i:02d}.py").write_text("s = ort.InferenceSession(p)\n", encoding="utf-8")
+    cfg = config(repo, tmp_path)
+    lz = lanes.Lanes(lanes.parse_queue("162_many"), cfg, FakeSystem())
+    lz.run()
+    assert sum(ln.count("BLOCKED 162_many: CPU network work:") for ln in lz.lines) == 10
+    assert any("... and 2 more CPU network hit(s) in 162_many" in ln for ln in lz.lines)
+
+
+def test_exempted_cpu_work_runs_and_the_reason_is_logged(repo, tmp_path):
+    make_cpu_idea(repo, "163_ex", exempt=[{"where": "scripts/run_flow.py", "why": "export check, 8 rows"}])
+    cfg = config(repo, tmp_path)
+    fake = FakeSystem()
+    lz = lanes.Lanes(lanes.parse_queue("163_ex"), cfg, fake)
+    assert lz.run() == 0
+    assert [r[2] for r in fake.ran if r[0] == "A" and r[1] == "163_ex"] == ["quick", "full"]
+    log = cfg.log.read_text(encoding="utf-8")
+    assert ("CPU EXEMPT 163_ex: scripts/run_flow.py: CPUExecutionProvider exempted: configs/c.json: "
+            "export check, 8 rows") in log
+    assert "BLOCKED 163_ex" not in log
+
+
+def test_exemption_without_a_reason_does_not_exempt(repo, tmp_path):
+    make_cpu_idea(repo, "164_noreason", exempt=[{"where": "scripts/run_flow.py", "why": " "}])
+    fake = FakeSystem()
+    lz = lanes.Lanes(lanes.parse_queue("164_noreason"), config(repo, tmp_path), fake)
+    assert lz.run() == 1 and not [r for r in fake.ran if r[1] == "164_noreason"]
+
+
+def test_env_variable_refuses_to_start(repo, tmp_path, monkeypatch):
+    make_idea(repo, "165_ok")
+    fake = FakeSystem()
+    cfg = config(repo, tmp_path)
+    monkeypatch.setenv(lanes.ALLOW_CPU_TRAIN_ENV, "1")
+    lz = lanes.Lanes(lanes.parse_queue("165_ok"), cfg, fake)
+    assert lz.run() == 2
+    assert fake.ran == []
+    assert any("REFUSED" in ln and "NOSP_ALLOW_CPU_TRAIN" in ln for ln in lz.lines)
+    assert "REFUSED" in cfg.log.read_text(encoding="utf-8")
+    monkeypatch.setenv(lanes.ALLOW_CPU_TRAIN_ENV, "0")               # "0" does not count
+    assert lanes.Lanes(lanes.parse_queue("165_ok"), config(repo, tmp_path / "2"), FakeSystem()).run() == 0
+
+
+def test_env_refusal_values():
+    assert lanes.env_refusal({}) is None
+    assert lanes.env_refusal({lanes.ALLOW_CPU_TRAIN_ENV: ""}) is None
+    assert lanes.env_refusal({lanes.ALLOW_CPU_TRAIN_ENV: "0"}) is None
+    assert "REFUSED" in lanes.env_refusal({lanes.ALLOW_CPU_TRAIN_ENV: "yes"})
+
+
+def test_override_flag_lets_one_named_idea_through(repo, tmp_path):
+    make_cpu_idea(repo, "166_ov")
+    make_cpu_idea(repo, "167_other")
+    cfg = config(repo, tmp_path, allow_cpu_network=("166_ov",))
+    fake = FakeSystem()
+    lz = lanes.Lanes(lanes.parse_queue("166_ov\n167_other --no-quick"), cfg, fake)
+    assert lz.run() == 1
+    assert [r[2] for r in fake.ran if r[0] == "A" and r[1] == "166_ov"] == ["quick", "full"]
+    assert not [r for r in fake.ran if r[1] == "167_other"]
+    log = cfg.log.read_text(encoding="utf-8")
+    assert "OWNER OVERRIDE 166_ov: CPU network work let through by --allow-cpu-network: scripts/run_flow.py: " in log
+    assert "BLOCKED 167_other: CPU network work" in log
+
+
+def test_allow_cpu_network_flag_is_repeatable(tmp_path, monkeypatch):
+    q = tmp_path / "q.txt"
+    q.write_text("168_a\n", encoding="utf-8")
+    seen = {}
+
+    class Stub:
+        def __init__(self, items, cfg, system=None, plan=False):
+            seen["cfg"] = cfg
+
+        def run(self):
+            return 0
+
+    monkeypatch.setattr(lanes, "Lanes", Stub)
+    assert lanes.main([str(q), "--allow-cpu-network", "168_a", "--allow-cpu-network", "169_b"]) == 0
+    assert seen["cfg"].allow_cpu_network == ("168_a", "169_b")
+    assert lanes.main([str(q)]) == 0 and seen["cfg"].allow_cpu_network == ()
+
+
+def test_missing_scanner_blocks_every_idea_and_no_override_reaches_it(repo, tmp_path):
+    make_idea(repo, "170_m")
+    make_idea(repo, "171_m")
+    cfg = config(repo, tmp_path, cpu_scanner=tmp_path / "missing_scanner.py", allow_cpu_network=("170_m",))
+    fake = FakeSystem()
+    lz = lanes.Lanes(lanes.parse_queue("170_m\n171_m"), cfg, fake)
+    assert lz.run() == 1
+    assert fake.ran == []
+    log = cfg.log.read_text(encoding="utf-8")
+    assert "BLOCKED 170_m: CPU network scanner unusable" in log and "BLOCKED 171_m: CPU network scanner unusable" in log
+    assert "nothing runs without it" in log
+
+
+def test_plan_mode_reports_the_blocks_and_runs_nothing(repo, tmp_path):
+    make_cpu_idea(repo, "172_p")
+    make_idea(repo, "173_c")
+    cfg = config(repo, tmp_path)
+    fake = FakeSystem()
+    lz = lanes.Lanes(lanes.parse_queue("172_p\n173_c --no-quick --no-tests --no-build"), cfg, fake, plan=True)
+    lz.run()
+    text = "\n".join(lz.lines)
+    assert fake.ran == [] and fake.captured == []
+    assert "WOULD BLOCK 172_p: CPU network work: scripts/run_flow.py: CPUExecutionProvider" in text
+    assert "WOULD RUN (measured window) A 172_p" not in text and "WOULD RUN B 172_p" not in text
+    assert "WOULD RUN (measured window) A 173_c full" in text
+    assert not cfg.log.exists()

@@ -7,7 +7,7 @@ a miss runs the network and prefetches the anchor next along the camera's motion
 This module is pure: geometry (anchor lattice, azimuth bins, lookup), the probe rays and their first-failure radii, the
 conformal lower bound (the engine's ConformalLowerBound rule, mirrored: src/neural/AnisotropicRadiusMap.cpp:85), the envelope
 of an anchor, the serve decision, the degenerate guard, the held-out and calibration paths, the bootstrap, the A/A control,
-the unearned rule, the answer decode (the tool's rule) and the gate rows. No GPU, no tool, no network, no torch. Random draws
+the unearned rule, the answer decode (the tool's rule), the tool's files, the time estimate and the gate rows. No GPU, no tool, no network, no torch. Random draws
 happen only in functions named split_* (rule 9).
 
     GATE, DECLARED, GATE_SPEC         the gate sentence (plan section 2 with the owner's rewording), its note, its GateSpec
@@ -20,7 +20,10 @@ happen only in functions named split_* (rule 9).
     decode_answers, fnv1a64           the answer decode the tool also applies (argmax, threshold, tree), and its hash
     lookup_tables, locate_fast,       the build-time constants of the per-frame lookup and the fast lookup / test the tool
       serves_fast, azimuth_bin_fast   runs (no log, division, acos or atan2 per frame; 2026-11-16)
-    pick_threads, cost_breakdown      the measured ONNX Runtime thread pick; the per-frame lookup + miss inference line
+    pack_network, pack_byte_table     the files of the GPU run-time path (network layers, stored answers, build reference)
+    cost_breakdown, quantiles_ns      the per-decision cost line (lookup, network passes, p50 / p95 / p99)
+    build_check                       the untimed count of answers that differ between the tool's GPU and the build answers
+    stage_rows, estimate_seconds      network rows per stage and the time estimate scaled from the quick run
     split_camera_paths                held-out and calibration paths (orbit and rotation walk, pitch varying along the path)
     split_bootstrap_indices           path resamples for the joint bootstrap
     network_gate, aa_control          per network: the worst-seed pooled ratio, its CI, fidelity share, A/A
@@ -46,6 +49,8 @@ from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
 # The gate. The plan's section 2 sentence with the owner's two decisions applied (2026-11-15, items 36 and 39): one camera speed
 # (not three), and for idea 56 "the same split picked" in place of the report's rho. [ambigious] [need revision]: the owner
 # confirms the wording and the numbers before any run.
+# PROPOSED rewording, the owner confirms: "in C++ with a reused ONNX session" -> "in a GPU compute pass (the network evaluated on the
+# GPU, its answer kept there)". The declared gate below is NOT changed by this note; the owner decides.
 GATE_PLAN = ("for each of the three networks (idea 56's classifier on its three meshes, idea 100's network on idea 96's 9 merged "
              "meshes, idea 106's network on its 9 meshes), on held-out camera paths (8 per mesh, idea 99's orbit paths with idea "
              "126's rotation walk, 240 frames; three speeds, the gate uses the middle one), taking each mesh's worst of 3 seeds: "
@@ -740,33 +745,137 @@ def replay_decisions_reference(env: Mapping[str, Any], poses: np.ndarray) -> Tup
     return anchor, hit
 
 
-# -- thread pick, fallback shares and the reported per-frame cost (2026-11-16, owner request) ----------------------------------
+# -- the files of the GPU run-time path (2026-11-18): the network's layers, the stored answers, the CPU reference -------------
 
-def pick_threads(median_ns_by_threads: Mapping[int, float]) -> int:
-    """The ONNX Runtime intra-op thread count with the lowest measured every-frame inference time; a tie keeps the fewer
-    threads. The flow measures the candidates (configs: thread_candidates) on each network's first job and logs them."""
-    items = [(float(v), int(k)) for k, v in median_ns_by_threads.items() if math.isfinite(float(v))]
-    if not items:
-        raise ValueError("no finite thread timing to pick from")
-    return min(items)[1]
+NETWORK_MAGIC = b"X131NET1"    # layout: cpp/src/nosp_x131_onion_anchor.cpp, ReadNet
+ANSWERS_MAGIC = b"X131ANS1"    # the anchors' stored answers (ReadByteTable)
+REFERENCE_MAGIC = b"X131REF1"  # the CPU path's every-frame answers (ReadByteTable)
 
+
+def pack_network(layers: Sequence[Tuple[np.ndarray, np.ndarray]], sigmoid: bool) -> bytes:
+    """The network file the tool uploads to the GPU: magic, u32 L, u32 sigmoid; u32 (in, out) per layer; then per layer
+    f32 W[out][in] (row-major) and f32 b[out]. layers: [(W (out, in), b (out,))], hidden layers are ReLU."""
+    if not 1 <= len(layers) <= 15:
+        raise ValueError("1 to 15 layers expected")
+    dims: List[int] = []
+    body: List[bytes] = []
+    width = None
+    for w, b in layers:
+        w = np.asarray(w)
+        b = np.asarray(b)
+        if w.ndim != 2 or b.shape != (w.shape[0],) or (width is not None and w.shape[1] != width):
+            raise ValueError("layer shapes do not chain")
+        width = int(w.shape[0])
+        dims += [int(w.shape[1]), int(w.shape[0])]
+        body += [np.ascontiguousarray(w, "<f4").tobytes(), np.ascontiguousarray(b, "<f4").tobytes()]
+    return NETWORK_MAGIC + np.array([len(layers), 1 if sigmoid else 0] + dims, "<u4").tobytes() + b"".join(body)
+
+
+def pack_byte_table(magic: bytes, table: np.ndarray) -> bytes:
+    """A (count, width) uint8 table for the tool: magic, u32 count, u32 width, the bytes."""
+    t = np.ascontiguousarray(table, np.uint8)
+    if t.ndim != 2 or len(magic) != 8:
+        raise ValueError("a byte table is (count, width) with an 8-byte magic")
+    return magic + np.array([t.shape[0], t.shape[1]], "<u4").tobytes() + t.tobytes()
+
+
+def quantiles_ns(values: Sequence[float]) -> Dict[str, float]:
+    """p50 / p95 / p99 of the time per decision (nearest rank, as the tool's phases file)."""
+    v = np.sort(np.asarray(list(values), np.float64))
+    if v.size == 0:
+        raise ValueError("no values")
+    out: Dict[str, float] = {}
+    for name, q in (("p50", 0.50), ("p95", 0.95), ("p99", 0.99)):
+        out[name] = float(v[min(v.size - 1, max(0, int(math.ceil(q * v.size)) - 1))])
+    return out
+
+
+def build_check(tool_rows: Sequence[Mapping[str, Any]], arm: str) -> Dict[str, Any]:
+    """The untimed count of one arm's answers of the GPU tool against the build stages' answers (diff_vs_build = answer cells
+    that differ from the --ref answer at that frame; cells = the answer's cells): frames and cells that differ, and shares.
+    2026-11-18 part 2: both sides are the GPU's (the CPU path is only a sampled report, see onion_host_answers.cpu_sample_check)."""
+    rows = [r for r in tool_rows if r["arm"] == arm]
+    if not rows:
+        raise ValueError(f"no rows for arm {arm!r}")
+    diff = np.asarray([int(r["diff_vs_build"]) for r in rows], np.int64)
+    cells = np.asarray([int(r["cells"]) for r in rows], np.int64)
+    if (diff < 0).any():
+        raise ValueError("the tool ran without the build reference (--ref)")
+    return {"frames": int(diff.shape[0]), "frames_differ": int((diff > 0).sum()),
+            "frames_differ_share": float((diff > 0).mean()), "cells": int(cells.sum()), "cells_differ": int(diff.sum()),
+            "cells_differ_share": float(diff.sum() / max(1, int(cells.sum())))}
+
+
+# -- the time estimate (2026-11-18): network rows per stage, and seconds scaled from the quick run's records -----------------
+
+ESTIMATE_STAGES = ("anchors", "envelopes", "reference", "guard", "timing")
+
+
+def stage_rows(jobs: Sequence[Mapping[str, Any]], cfg: Mapping[str, Any], frames: int, paths: int, cal_paths: int,
+               repeats: int, warmup: int, inner: int, arms: int) -> Dict[str, Dict[str, Dict[str, int]]]:
+    """Per network-work stage and network: jobs, poses and network feature rows (poses x rows per pose). timing counts the
+    decisions sent to the GPU: frames x arms x (rounds x inner + 1 verification), an upper bound of the network rows (a hit
+    and a fixed-interval skip run no network)."""
+    out: Dict[str, Dict[str, Dict[str, int]]] = {s: {} for s in ESTIMATE_STAGES}
+    per_anchor = 2 * int(cfg["rays_per_bin"]) * BINS * int(cfg["probe_steps"])
+    for job in jobs:
+        rows = int(job["rows"])
+        anchors = len(job["shells"]) * DIRECTIONS
+        poses = {"anchors": anchors, "envelopes": anchors * per_anchor, "reference": int(paths) * int(frames),
+                 "guard": int(cal_paths) * int(frames),
+                 "timing": int(paths) * int(frames) * int(arms) * ((int(repeats) + int(warmup)) * int(inner) + 1)}
+        for stage, n in poses.items():
+            slot = out[stage].setdefault(job["net"], {"jobs": 0, "poses": 0, "feature_rows": 0})
+            slot["jobs"] += 1
+            slot["poses"] += n
+            slot["feature_rows"] += n * rows
+    return out
+
+
+def job_rate(seconds: float, feature_rows: int, work_seconds: float) -> Dict[str, float]:
+    """One recorded job as a rate: seconds per network feature row (the measured work) and the fixed seconds of the job
+    (opening the host, files)."""
+    if feature_rows <= 0:
+        raise ValueError("a recorded job has no feature rows")
+    work = min(max(float(work_seconds), 0.0), float(seconds))
+    return {"per_row_s": work / float(feature_rows), "per_job_s": float(seconds) - work}
+
+
+def estimate_seconds(rows: Mapping[str, Mapping[str, Mapping[str, int]]],
+                     rates: Mapping[str, Mapping[str, Mapping[str, float]]]) -> Dict[str, Any]:
+    """Seconds per stage and network: jobs x per_job_s + feature_rows x per_row_s, with the rate of the same stage and
+    network from the quick run. None where the quick run recorded no rate (never a guess)."""
+    out: Dict[str, Any] = {"stages": {}, "total_s": 0.0, "unknown": []}
+    for stage, nets in rows.items():
+        out["stages"][stage] = {}
+        for net, n in nets.items():
+            rate = rates.get(stage, {}).get(net)
+            sec = None if rate is None else n["jobs"] * rate["per_job_s"] + n["feature_rows"] * rate["per_row_s"]
+            out["stages"][stage][net] = dict(n, seconds=sec)
+            if sec is None:
+                out["unknown"].append(f"{stage}/{net}")
+            else:
+                out["total_s"] += sec
+    return out
+
+
+# -- fallback shares and the reported per-decision cost (2026-11-16, owner request; GPU path 2026-11-18) ----------------------
 
 def cost_breakdown(rows: Sequence[Mapping[str, Any]], arm: str, every: str = "every") -> Dict[str, Any]:
-    """The line reported beside the gate: per frame, the lookup (anchor and envelope test) plus the inference on miss frames,
-    against the every-frame inference; and the fallback shares (hit = served the anchor's answer, miss = the network ran).
-    rows carry arm, check_ns, infer_ns and recompute (the timing stage's frames.csv)."""
+    """The line reported beside the gate: per frame, the decision time of the arm (ns, the gated time), the lookup alone
+    (check_ns, its own window) and the rest (the network passes, empty on a hit), against the every-frame decision time; and
+    the fallback shares (hit = served the anchor's answer, miss = the network ran). rows: the timing stage's frames.csv."""
     a = [r for r in rows if r["arm"] == arm]
     e = [r for r in rows if r["arm"] == every]
     if not a or not e:
         raise ValueError(f"no frames for arm {arm!r} or {every!r}")
     n = float(len(a))
     lookup = sum(float(r["check_ns"]) for r in a) / n
-    miss_infer = sum(float(r["infer_ns"]) for r in a) / n
-    every_ns = sum(float(r["infer_ns"]) + float(r["check_ns"]) for r in e) / float(len(e))
+    total = sum(float(r["ns"]) for r in a) / n
+    every_ns = sum(float(r["ns"]) for r in e) / float(len(e))
     misses = sum(int(r["recompute"]) for r in a)
-    total = lookup + miss_infer
-    return {"arm": arm, "frames": int(n), "lookup_ns_per_frame": lookup, "miss_inference_ns_per_frame": miss_infer,
+    return {"arm": arm, "frames": int(n), "lookup_ns_per_frame": lookup, "miss_inference_ns_per_frame": total - lookup,
             "total_ns_per_frame": total, "every_ns_per_frame": every_ns,
             "ratio_vs_every": total / every_ns if every_ns > 0 else float("nan"),
             "lookup_share_of_every": lookup / every_ns if every_ns > 0 else float("nan"),
-            "hit_share": 1.0 - misses / n, "miss_share": misses / n}
+            "hit_share": 1.0 - misses / n, "miss_share": misses / n, **quantiles_ns([float(r["ns"]) for r in a])}

@@ -4,7 +4,7 @@
 
 **Abstract:** Ideas 121-123 and 125 decide a cell mask for a camera that always looks at the rig centre. Here a network trained on free-view poses (position and rotation) predicts which cells of one shared mesh to draw; 64 view buckets keep precomputed range lists on the GPU so the nearest bucket can always be drawn at once, and the camera's velocity predicts its pose a few frames ahead so a worker computes and uploads the exact mask before it is needed. The frame never waits for inference. Gated per size tier on the frame cost against back-face culling with the baseline's own cull and upload timed, with an oracle arm, a per-phase breakdown and the network guard before timing.
 
-**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
+**Current status:** No full run. Quick smoke run only: PASS (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -23,7 +23,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: back-face culling at the camera with its own per-frame cull and index upload, timed the same way (arm backface, and its A/A twin backface_b).
 
-Note: Declared 2026-11-15 (owner_decisions item 40b: the A/A half-width limit is 1 % for this idea, not 0.5 %); coded by two haiku workers applying the 2026-11-15 failure audit; 62 pure tests pass; not built or run.
+Note: Declared 2026-11-15 (owner_decisions item 40b: the A/A half-width limit is 1 % for this idea, not 0.5 %); coded by two haiku workers applying the 2026-11-15 failure audit; 62 pure tests pass; not built or run. 2026-11-18 (owner_decisions items 123, 124): training on the GPU; run-time network on the GPU (compute shader, mask kept on the GPU, merged indirect draws), changed in place; two old tool bugs fixed (it used the newest mask instead of the one predicted for the current frame, and read group-order outputs as tree-order); its stopped full run of 2026-11-18 left no verdict; built, not run. The predicted pose is within tolerance on about 0.2 % of frames; the full run is estimated at 6.7 h against its 6 h budget.
 
 - **Folder:** [`playground/126_free_view_predictive_masks/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -34,37 +34,75 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** coded, not built, not run. Gate declared 2026-11-15 (owner_decisions item 40): the A/A half-width limit is 1 % (was 0.5 %).
+**Status:** built; no full-run verdict. Changed in place 2026-11-18 (owner item 123): the run-time network moved from ONNX
+Runtime on the CPU to a compute shader on the GPU. The 2026-11-17 full run was stopped and is not a result. Gate declared
+2026-11-15 (owner_decisions item 40): the A/A half-width limit is 1 % (was 0.5 %).
 **Latest result:** none.
-**Plan:** `.ignore/implementation/plan_free_view_predictive_masks.md`. **Backlog:** `free-view-predictive-masks`.
+**Plan:** `.ignore/implementation/plan_free_view_predictive_masks.md`. **Backlog:** `free-view-predictive-masks`,
+`runtime-onnx-inference-on-gpu`.
 
 ## Idea
 
 A free-moving camera (any position and rotation) over one mesh split into cells. A small network reads the camera pose and
-predicts a keep mask per cell. Three parts keep the GPU from waiting:
+predicts a keep mask per cell. Three parts keep the frame from waiting:
 
-1. **Bucket fallback:** K = 64 view buckets, each with a precomputed range list (tree order), resident on the GPU.
-2. **Motion prediction:** the pose H = 4 frames ahead, from the last three poses; the network's mask for that pose is prepared
-   ahead of time, if the predicted pose is within 0.05 unit radii and 3 degrees of the real pose.
-3. **The frame draws** the predicted mask when it is ready and close enough, else the nearest bucket's range list.
+1. **Bucket fallback:** K = 64 view buckets, each with a precomputed range list (tree order).
+2. **Motion prediction:** the pose H = 4 frames ahead, from the last three poses. Each frame the network is run for that
+   predicted pose and its mask is stored in the target frame's slot.
+3. **The frame draws** its own slot's mask when the pose predicted for it is within 0.05 unit radii and 3 degrees of the
+   real pose, else the nearest bucket's range list.
 
 Gate: per size tier of idea 95, the predictive arm's pooled per-frame cost (max of render-thread CPU and GPU) against
 back-face culling at the camera timed the same way.
 
+## Where and when the network runs
+
+- **Training:** on the GPU (CUDA, `playground/_shared/gpu_train.py`), in the flow's `train` stage. It writes the ONNX file,
+  the weights file `mask_net_seed<seed>.bin` (the same numbers) and the calibration probabilities.
+- **Build-time checks (tau, the guard):** the trained torch model's probabilities on the calibration poses, no gate time.
+- **Run time (the timed frame):** ON THE GPU, every frame. The tool uploads the weights file into a GPU buffer and evaluates
+  the network in one compute pass (`cpp/src/x126_gpu.cpp`). The thresholded mask stays in a GPU buffer; on a hit frame a
+  second compute pass turns it (minus the cone-culled cells) into merged indirect draw commands and the draw reads them and
+  their count from the GPU (`glMultiDrawElementsIndirectCount`). No ONNX Runtime and no read-back in the timed path.
+- **Inside the gate:** the GPU time of a predictive frame is its compute passes (the inference every frame, plus the
+  draw-list pass on a hit) plus its draw; the CPU time holds the submission of all of it.
+- **CPU inference that remains:** ONNX Runtime in the tool's `netcheck` mode only. It is not live, runs once per network
+  on the calibration poses, and its answer is compared on the CPU and never drawn: the flow's `guard` stage uses it to
+  show that the GPU shader gives the ONNX file's and torch's probabilities (tolerance 1e-4) and counts the mask cells that
+  differ.
+
+Measured on the RTX 3080 Laptop by the tool's `--self-check` (a synthetic 9-128-128 network, back-to-back passes): about
+10 us of GPU time per inference at 1372 cells and about 27 us at 8192 cells; the GPU output equals a plain CPU pass within
+3e-7 and the masks are identical.
+
+Known from the stopped 2026-11-17 run and the recorded paths: the pose predicted 4 frames ahead is within the tolerance
+on about 0.2 % of the frames (median position error about 0.45 unit radii against 0.05), so the predictive arm draws the
+bucket fallback on almost every frame and pays the inference on top. The paths and the tolerance are the declared ones and
+were not changed.
+
 ## Files
 
 - `scripts/run_flow.py`: the Pipeline (source, tool, tree, poses, labels, buckets, train, guard, estimate, timing, score, summary).
-- `scripts/free_view_core.py`: the gate, the poses and paths, buckets, masks and ranges, tau, guard, costs, readers and checks.
-- `configs/free_view.json`: settings and pins (every sha256 is empty until the main session fills it).
-- `tests/test_free_view.py`: unit tests and text checks; no tool. The training tests need torch (the GPU fit needs CUDA).
-- `cpp/`: the tool (written separately; `cpp/build_tool.bat` builds `build-variants/x126/bin/nosp_x126_free_view.exe`).
+- `scripts/free_view_core.py`: the gate, the poses and paths, buckets, masks and ranges, tau, guard, the weights file, costs,
+  the estimate, readers and checks.
+- `configs/free_view.json`: settings and pins.
+- `tests/test_free_view.py`: unit tests and text checks. With the tool built, it also runs the tool's `netcheck` (GPU shader
+  against torch, ONNX Runtime and a numpy pass), its `--self-check`, and a tiny time-mode wiring check on the quick run's mesh.
+- `cpp/`: the tool (`cpp/build_tool.bat` builds `build-variants/x126/bin/nosp_x126_free_view.exe`; it builds its own raylib
+  at OpenGL 4.3 for the compute shaders, as idea 123 does).
 
 Reused by path, never edited: idea 96's tiers_core, idea 93's pooled_core, idea 100's node_core (build_tree only).
 
-## Before the first build
+## The estimate
 
-1. The tool's `--mode tree`, `labels`, `time` and `--self-check` must match the flags in `scripts/run_flow.py` (see the
-   `[ambigious]` marks there and in the core).
-2. Fill the empty pins in `configs/free_view.json` (source states, the 9 + 1 groups files, this idea's code, the reused modules,
-   then `tool_sha256` after the build).
-3. Run `tests/test_free_view.py`; run `run_all.bat --quick` before any full run (the full estimate reads the quick run's seconds).
+The `estimate` stage of a full run probes the tool on every mesh (the same arms and networks, 12 frames of every path, one
+kept round and the profile pass) and scales the probe by the timed units: arms x paths x frames x rounds, where the rounds
+are the warm-up rounds, the kept rounds and the profile pass. It prints the minutes per mesh and stops the run above 6 h.
+The earlier estimate scaled the quick run's seconds by units alone (0.71 h on 2026-11-17, while the first mesh took 14
+minutes): the quick mesh has 1160 triangles and a timed unit costs more on a large mesh.
+
+## After a change
+
+1. Rebuild the tool (`cpp/build_tool.bat`), then re-fill the pins: `python .ignore/context/tools/pin_config.py
+   playground/126_free_view_predictive_masks/configs/free_view.json`.
+2. Run `tests/test_free_view.py`; run `run_all.bat --quick` before any full run.

@@ -5,8 +5,9 @@ rem   network that predicts a keep mask per cell for the motion-predicted pose, 
 rem   run_all.bat               full run: idea 96's 9 merged meshes, 8 free-view paths each, one pooled gate row per tier
 rem   run_all.bat --quick       smoke run: idea 96's quick pair, one seed, 3 timed rounds, wiring only, never a verdict
 rem   run_all.bat --list        list the stages
-rem Needs idea 96's, 95's finished runs (pinned), idea 126's tool (cpp/build_tool.bat, pinned), the RTX 3080 laptop on AC power,
-rem and a full run needs the quick run first (its measured seconds feed the estimate). The gate is declared 2026-11-15
+rem Needs idea 96's, 95's finished runs (pinned), idea 126's tool (cpp/build_tool.bat, pinned) and the RTX 3080 laptop on AC
+rem power. The mask network runs on the GPU at draw time (compute shader). A full run estimates its timing stage first with a
+rem short probe of the tool on every mesh (printed per mesh; over 6 h is INCOMPLETE). The gate is declared 2026-11-15
 rem (owner_decisions item 40; the A/A half-width limit is 1 %).
 setlocal
 

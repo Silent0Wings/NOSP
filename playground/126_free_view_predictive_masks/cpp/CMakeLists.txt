@@ -1,10 +1,17 @@
 # Playground idea 126 (free-view predictive cell masks with a bucket fallback): the GPU timing and labels tool, as a STANDALONE
 # project. Plan: .ignore/implementation/plan_free_view_predictive_masks.md, sections 3 and 4. It is idea 121's one-mesh tool with
-# its own GL helpers (x126_gl), the bucket and predictive arms, the ONNX worker (x126_net) and the phases profile.
+# its own GL helpers (x126_gl), the bucket and predictive arms, the mask network on the GPU (x126_gpu: compute shaders, the
+# weights in a storage buffer, indirect draws), its CPU references (x126_net) and the phases profile.
 #
 # It is never add_subdirectory'd from the root CMakeLists.txt and never writes to build/bin. It is configured and built by
-# cpp/build_tool.bat into build-variants/x126, and links the engine's already-built libraries (build/nosp_core.lib, raylib,
-# onnxruntime) in place. Engine code is not copied. Idea 79's topology sources (closed-component flags) are compiled BY PATH
+# cpp/build_tool.bat into build-variants/x126, and links the engine's already-built libraries (build/nosp_core.lib,
+# onnxruntime) in place.
+#
+# raylib: the engine's raylib.lib is built for OpenGL 3.3, and the compute passes need GL 4.3. So raylib's source (fetched by
+# the engine into build/_deps/raylib-src, read only) is built HERE, at OPENGL_VERSION 4.3, into build-variants/x126/raylib43
+# (as idea 123 does). Only this tool links it; nosp_core.lib's raylib calls resolve to it.
+#
+# ONNX Runtime stays linked for the netcheck mode only (the GPU network against the ONNX file, on the CPU, untimed). Engine code is not copied. Idea 79's topology sources (closed-component flags) are compiled BY PATH
 # from playground/79_view_culled_imposter_buckets/cpp/src, as idea 121 does. src/tools/PowerStatusWin.cpp is compiled in place
 # by path for the AC-power check.
 #
@@ -37,13 +44,22 @@ set(NOSP_BUILD "${NOSP_ROOT}/build")
 set(X79_SRC "${NOSP_ROOT}/playground/79_view_culled_imposter_buckets/cpp/src")
 
 set(NOSP_CORE_LIB "${NOSP_BUILD}/nosp_core.lib")
-set(NOSP_RAYLIB_LIB "${NOSP_BUILD}/_deps/raylib-build/raylib/raylib.lib")
 set(NOSP_ORT_LIB "${NOSP_ROOT}/external/onnxruntime/lib/onnxruntime.lib")
-foreach(_lib "${NOSP_CORE_LIB}" "${NOSP_RAYLIB_LIB}" "${NOSP_ORT_LIB}")
+foreach(_lib "${NOSP_CORE_LIB}" "${NOSP_ORT_LIB}")
     if(NOT EXISTS "${_lib}")
         message(FATAL_ERROR "missing ${_lib}; build the engine first (cmake --build build --target nosp_structsel)")
     endif()
 endforeach()
+
+# raylib at OpenGL 4.3, from the engine's fetched source (read only). OPENGL_VERSION is raylib's option; it sets
+# GRAPHICS_API_OPENGL_43 and asks GLFW for a 4.3 core context. The build tree is this tool's own (no engine file is written).
+set(NOSP_RAYLIB_SRC "${NOSP_BUILD}/_deps/raylib-src")
+if(NOT EXISTS "${NOSP_RAYLIB_SRC}/CMakeLists.txt")
+    message(FATAL_ERROR "missing ${NOSP_RAYLIB_SRC}; configure the engine first so raylib is fetched")
+endif()
+set(OPENGL_VERSION "4.3" CACHE STRING "raylib OpenGL version of this tool (compute passes need 4.3)" FORCE)
+set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+add_subdirectory("${NOSP_RAYLIB_SRC}" "${CMAKE_BINARY_DIR}/raylib43" EXCLUDE_FROM_ALL)
 
 # Idea 79's bucket sources, compiled by path (never copied), as idea 121 does: the topology is what this tool uses.
 set(X79_SOURCES
@@ -61,12 +77,13 @@ add_executable(nosp_x126_free_view
     src/nosp_x126_free_view.cpp
     src/x126_core.cpp
     src/x126_gl.cpp
+    src/x126_gpu.cpp
     src/x126_net.cpp
     ${X79_SOURCES}
     "${NOSP_ROOT}/src/tools/PowerStatusWin.cpp")
 
 target_compile_definitions(nosp_x126_free_view PRIVATE
-    GRAPHICS_API_OPENGL_33
+    GRAPHICS_API_OPENGL_43
     NOSP_ENABLE_ONNXRUNTIME=1
     PLATFORM_DESKTOP
     NOSP_X126_DISCRETE_EXPORTS=${NOSP_X126_DISCRETE_EXPORTS_VALUE}
@@ -87,7 +104,7 @@ target_include_directories(nosp_x126_free_view SYSTEM PRIVATE
     "${NOSP_ROOT}/external/onnxruntime/include")
 
 target_link_libraries(nosp_x126_free_view PRIVATE
-    "${NOSP_CORE_LIB}" "${NOSP_RAYLIB_LIB}" "${NOSP_ORT_LIB}"
+    "${NOSP_CORE_LIB}" raylib "${NOSP_ORT_LIB}"
     opengl32.lib glu32.lib winmm.lib
     kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib)
 target_link_options(nosp_x126_free_view PRIVATE /INCREMENTAL:NO /SUBSYSTEM:CONSOLE)

@@ -1,0 +1,434 @@
+"""
+Idea 149 (owner design 2026-11-18): GPU-resident visibility. A network that answers visibility per mesh part, evaluated in
+a compute shader, with caches on the GPU, against the three culls computed live on the GPU. Four variants as arms of one
+tool. Numbers in, numbers out: numpy only at import; torch only inside the train_* and torch_* functions.
+Plan: .ignore/implementation/plan_gpu_resident_visibility.md.
+
+    GATE, DECLARED, GATE_SPEC     the PROPOSED gate (not declared yet) and its GateSpec, one row per size tier
+    VARIANTS, arm_name, arm_specs the arms of a run and the tool's --arm values
+    TIME_COLUMNS, read_time_csv   the tool's PREFIX_time.csv
+    path_cost                     ns per frame of the whole camera path (cold pass + warm pass)
+    zone_key, inside_ball, path_eyes, expected_net_runs   the cache keys and the camera path, as the tool computes them
+    PART_DTYPE, read_parts        the tool's PREFIX_parts.bin
+    features                      the network's 15 geometric inputs per (pose, part), as cull.comp computes them
+    pack_weights, unpack_weights  the X149NET1 weights file (FP32)
+    labels_for                    training targets and loss weights from the exact pixel counts and the exact tests
+    train_visibility_net          one network on the GPU (playground/_shared/gpu_train.py)
+    torch_logits                  the trained network's logits in torch (the round-trip reference of the shader)
+    pct                           a ratio as "x % faster / slower"
+"""
+from __future__ import annotations
+
+import csv
+import struct
+import sys
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+
+import numpy as np
+
+_SHARED = Path(__file__).resolve().parents[2] / "_shared"
+if str(_SHARED) not in sys.path:
+    sys.path.insert(0, str(_SHARED))
+
+from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
+
+GATE = ("PROPOSED, not yet declared by the owner (he fixes it after the pre-check numbers): for every size tier of idea "
+        "95 (T100k, T250k, T500k), on idea 96's 9 merged meshes and the held-out far cap views ideas 125 and 145 use, each "
+        "view walked as a camera path (out and back, cold pass then warm pass), taking each mesh's worst of 3 seeds: the "
+        "median over the tier's meshes of the pooled sum over views of the whole frame time (decision + draw, GPU timer "
+        "query) of the gated arm v4 (frustum and back-face exact on the GPU, occlusion from a GPU cache filled by a GPU "
+        "network) / the same sum for the live baseline (frustum, back-face cone and depth-pyramid occlusion per part in a "
+        "compute pass, one indirect multi-draw, the pyramid of the frame) < 1, and the upper end of its 95 % bootstrap CI "
+        "over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Every "
+        "cost is inside the query on both sides; nothing is read back. Per tier, a pooled A/A control (the live baseline "
+        "run twice) must be within the configured limits, else INCOMPLETE; also INCOMPLETE if the renderer is not the RTX "
+        "3080 or the network hides nothing. Reported, never gated: v1, v2 and v3 against the same baseline, every arm "
+        "against the whole mesh drawn with one call, network runs, and holes (wrongly hidden parts and their pixels; "
+        "holes are not a pass/fail criterion).")
+DECLARED = ("Gate PROPOSED 2026-11-18 by the worker that built the idea, from the owner's design note; NOT declared: the "
+            "owner fixes it after the pre-check numbers (plan_gpu_resident_visibility.md section 9)")
+
+UNITS_EXPECTED = 3
+GATED_VARIANT = "v4"
+VARIANTS: Tuple[str, ...] = ("v1", "v2", "v3", "v4")
+NET_OF: Dict[str, str] = {"v1": "all", "v2": "all", "v3": "all", "v4": "occ"}
+FIXED_ARMS: Tuple[str, ...] = ("whole", "live", "live_b")
+
+# The gated arm's decision comes from a trained network: model_scored is True, and the flow records the weights it
+# timed (prediction_provenance) so the integrity check can tie the verdict to them.
+GATE_SPEC = GateSpec(
+    quantifier="every", unit="tier",
+    criteria=(Criterion("median_ratio_vs_live", "<", 1.0), Criterion("ci_upper_vs_live", "<", 1.0)),
+    quantifier_phrase="for every size tier",
+    min_units=UNITS_EXPECTED,
+    model_scored=True,
+    baseline="the three culls live on the GPU per part (frustum, back-face cone, depth pyramid), one indirect multi-draw "
+             "and the frame's pyramid build, on the same camera paths, timed in the same rounds",
+    notes="PROPOSED gate, not declared; one row per size tier: the median over the tier's meshes of each mesh's "
+          "worst-seed pooled ratio (v4 path cost) / (live path cost), percentile CI from resampling the shared cap "
+          "direction ids jointly across the tier's meshes; v1, v2, v3, the whole-mesh draw and holes are reported")
+
+TIME_COLUMNS: Tuple[str, ...] = (
+    "view", "arm", "cold_ns", "warm_ns", "cold_min_ns", "warm_min_ns", "cpu_cold_ns", "cpu_warm_ns", "net_runs_cold",
+    "net_runs_warm", "pyr_builds_cold", "pyr_builds_warm", "audited_frames", "kept_parts", "visible_parts", "visible_px",
+    "holes_cold", "holes_warm", "hole_px_cold", "hole_px_warm", "false_keeps", "verify_model_false_culls",
+    "verify_checked", "verify_stale_exact")
+N_GEO = 15  # geometric inputs of the network; the per-part embedding follows
+
+
+def arm_name(variant: str, seed: Any) -> str:
+    return f"{variant}_seed{int(seed)}"
+
+
+def arm_names(seeds: Sequence[Any]) -> List[str]:
+    """Every arm of a timing run: the reference, the baseline twice (A/A), then the four variants per seed."""
+    return [*FIXED_ARMS, *[arm_name(v, s) for s in seeds for v in VARIANTS]]
+
+
+def arm_specs(seeds: Sequence[Any], weights: Mapping[str, Mapping[str, Any]]) -> List[str]:
+    """The tool's --arm values. `weights[str(seed)][kind]` is the weights file of the 'all' or the 'occ' network."""
+    out = ["whole=whole", "live=live", "live_b=live"]
+    for s in seeds:
+        for v in VARIANTS:
+            out.append(f"{arm_name(v, s)}={v}:{weights[str(int(s))][NET_OF[v]]}")
+    return out
+
+
+def read_time_csv(path: Path) -> Tuple[Dict[str, str], Dict[str, Dict[str, str]], List[Dict[str, Any]]]:
+    """(header, arms, rows) of PREFIX_time.csv. '# key=value' lines are the header; '# arm NAME k=v ...' lines describe
+    the arms. ValueError when the columns are not TIME_COLUMNS or a row does not parse."""
+    header: Dict[str, str] = {}
+    arms: Dict[str, Dict[str, str]] = {}
+    body: List[str] = []
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.startswith("# arm "):
+            parts = line[6:].split()
+            arms[parts[0]] = dict(p.split("=", 1) for p in parts[1:])
+        elif line.startswith("#"):
+            key, _, value = line[1:].strip().partition("=")
+            header[key] = value
+        elif line.strip():
+            body.append(line)
+    reader = csv.DictReader(body)
+    if tuple(reader.fieldnames or ()) != TIME_COLUMNS:
+        raise ValueError(f"{path}: columns {list(reader.fieldnames or [])} are not the expected ones")
+    rows: List[Dict[str, Any]] = []
+    for r in reader:
+        row: Dict[str, Any] = {"view": int(r["view"]), "arm": r["arm"]}
+        for k in TIME_COLUMNS[2:]:
+            row[k] = float(r[k])
+        rows.append(row)
+    return header, arms, rows
+
+
+def column(rows: Sequence[Mapping[str, Any]], arm: str, views: Sequence[int], key: str) -> np.ndarray:
+    """float64 `key` of one arm on each view, in the order of `views`. ValueError when a view has no row of the arm."""
+    by_view = {r["view"]: r[key] for r in rows if r["arm"] == arm}
+    missing = [v for v in views if v not in by_view]
+    if missing:
+        raise ValueError(f"arm {arm!r} has no row for views {missing[:5]}")
+    return np.asarray([by_view[v] for v in views], np.float64)
+
+
+def path_cost(cold_ns: Any, warm_ns: Any, arm: str = "") -> np.ndarray:
+    """ns per frame of the whole camera path of a view: the cold pass (caches empty) and the warm pass count equally, so
+    the cost of filling a cache is in. ValueError on a shape mismatch or a time that is not finite and positive."""
+    c = np.asarray(cold_ns, np.float64)
+    w = np.asarray(warm_ns, np.float64)
+    if c.shape != w.shape:
+        raise ValueError(f"arm {arm!r}: cold {c.shape} and warm {w.shape} differ")
+    total = 0.5 * (c + w)
+    if not (np.isfinite(total).all() and (c > 0.0).all() and (w > 0.0).all()):
+        raise ValueError(f"arm {arm!r}: a pass time is not finite and positive")
+    return total
+
+
+def pct(ratio: float) -> str:
+    """0.80 -> '20.0 % faster', 1.05 -> '5.0 % slower' (ratio = ours / baseline)."""
+    if not np.isfinite(ratio):
+        return "n/a"
+    d = (1.0 - float(ratio)) * 100.0
+    return f"{abs(d):.1f} % {'faster' if d >= 0 else 'slower'}"
+
+
+# -- cache keys and the camera path (mirrors of cpp/src/x149_math.hpp) ------------------------------------------------
+
+def zone_key(eye: Any, rig: Any, unit: float, zone_deg: float, shells_per_octave: float) -> Tuple[int, int, int]:
+    """(shell, band, cell) of a camera position: elevation band, azimuth cell (fewer cells near the poles) and distance
+    shell. The tool packs the same three numbers into its 64-bit key."""
+    d = np.asarray(eye, np.float32) - np.asarray(rig, np.float32)
+    dist = max(float(np.float32(np.sqrt(np.float32(d @ d)))), 1.0e-12)
+    el = float(np.degrees(np.arcsin(np.clip(d[1] / dist, -1.0, 1.0))))
+    az = float(np.degrees(np.arctan2(d[2], d[0])))
+    if az < 0.0:
+        az += 360.0
+    bands = max(1, int(round(180.0 / zone_deg)))
+    band = min(bands - 1, int((el + 90.0) / 180.0 * bands))
+    mid = (band + 0.5) / bands * 180.0 - 90.0
+    cells = max(1, int(round(360.0 * np.cos(np.radians(mid)) / zone_deg)))
+    cell = min(cells - 1, int(az / 360.0 * cells))
+    shell = int(np.floor(np.log2(dist / unit) * shells_per_octave))
+    return shell, band, cell
+
+
+def inside_ball(eye: Any, stored: Any, rig: Any, zone_deg: float, shells_per_octave: float) -> bool:
+    """V2's validity ball: within zone_deg / 2 of the stored direction and within half a distance shell."""
+    a = np.asarray(eye, np.float64) - np.asarray(rig, np.float64)
+    b = np.asarray(stored, np.float64) - np.asarray(rig, np.float64)
+    la, lb = max(np.linalg.norm(a), 1e-12), max(np.linalg.norm(b), 1e-12)
+    ang = np.degrees(np.arccos(np.clip(a @ b / (la * lb), -1.0, 1.0)))
+    return bool(ang <= 0.5 * zone_deg and abs(np.log2(la / lb)) <= 0.5 / shells_per_octave)
+
+
+def path_offset_deg(k: int, n: int, amplitude: float) -> float:
+    """Offset of frame k of an n-frame pass: 0 out to `amplitude` and back (a triangle wave)."""
+    if n <= 1:
+        return 0.0
+    return float(amplitude * (1.0 - abs(2.0 * k / n - 1.0)))
+
+
+def path_eyes(eye: Any, target: Any, up: Any, frames: int, amplitude: float) -> np.ndarray:
+    """(frames, 3) camera positions of one view's path: the pose turned about its own up axis through the target."""
+    e, t, u = (np.asarray(v, np.float64) for v in (eye, target, up))
+    fwd = (t - e) / np.linalg.norm(t - e)
+    right = np.cross(fwd, u)
+    if np.linalg.norm(right) < 1e-6:
+        right = np.cross(fwd, np.array([1.0, 0.0, 0.0]))
+    right /= np.linalg.norm(right)
+    axis = np.cross(right, fwd)
+    out = np.empty((frames, 3))
+    v = e - t
+    for k in range(frames):
+        a = np.radians(path_offset_deg(k, frames, amplitude))
+        out[k] = t + v * np.cos(a) + np.cross(axis, v) * np.sin(a) + axis * (axis @ v) * (1.0 - np.cos(a))
+    return out
+
+
+def expected_net_runs(eyes: np.ndarray, rig: Any, unit: float, zone_deg: float, shells_per_octave: float) -> Dict[str, List[int]]:
+    """Network runs of the cold and the warm pass over `eyes`, per variant, from the cache rules alone (no slot
+    collisions assumed): v1 every frame, v2 on leaving the ball, v3 and v4 on a new cell."""
+    n = len(eyes)
+    out: Dict[str, List[int]] = {"v1": [n, n]}
+    runs, stored = [0, 0], None
+    for p in range(2):
+        for e in eyes:
+            if stored is None or not inside_ball(e, stored, rig, zone_deg, shells_per_octave):
+                stored = e
+                runs[p] += 1
+    out["v2"] = runs
+    seen: set = set()
+    cells = [0, 0]
+    for p in range(2):
+        for e in eyes:
+            k = zone_key(e, rig, unit, zone_deg, shells_per_octave)
+            if k not in seen:
+                seen.add(k)
+                cells[p] += 1
+    out["v3"] = list(cells)
+    out["v4"] = list(cells)
+    return out
+
+
+# -- parts, features, weights -----------------------------------------------------------------------------------------
+
+PART_DTYPE = np.dtype([("sphere", np.float32, 4), ("cone", np.float32, 4), ("first", np.uint32), ("count", np.uint32),
+                       ("sin_a", np.float32), ("pad", np.float32)])
+
+
+def read_parts(path: Path) -> np.ndarray:
+    """PREFIX_parts.bin: one 48-byte record per part (the layout of cull.comp's Part)."""
+    return np.fromfile(path, PART_DTYPE)
+
+
+def features(parts: np.ndarray, eye: Any, fwd: Any, rig: Any, unit: float) -> np.ndarray:
+    """(parts, 15) float32: the geometric inputs of the network for one camera, exactly as cull.comp computes them."""
+    c = parts["sphere"][:, :3].astype(np.float32)
+    r = parts["sphere"][:, 3].astype(np.float32)
+    axis = parts["cone"][:, :3].astype(np.float32)
+    eye, fwd, rig = (np.asarray(v, np.float32) for v in (eye, fwd, rig))
+    v = c - eye
+    dist = np.maximum(np.linalg.norm(v, axis=1), 1e-12).astype(np.float32)
+    direction = v / dist[:, None]
+    ce = eye - rig
+    cd = max(float(np.linalg.norm(ce)), 1e-12)
+    x = np.empty((len(parts), N_GEO), np.float32)
+    x[:, 0:3] = ce / cd
+    x[:, 3] = np.log2(cd / unit) / 3.0
+    x[:, 4] = (direction * axis).sum(1)
+    x[:, 5] = np.maximum(parts["cone"][:, 3], -1.0)
+    x[:, 6] = np.minimum(r / dist * 16.0, 4.0)
+    x[:, 7:10] = (c - rig) / unit
+    x[:, 10:13] = axis
+    x[:, 13] = direction @ fwd
+    x[:, 14] = (dist - cd) / unit
+    return x
+
+
+MAGIC = b"X149NET1"
+
+
+def pack_weights(w1: Any, b1: Any, w2: Any, b2: Any, w3: Any, b3: Any, emb: Any, hide_threshold: float) -> bytes:
+    """The X149NET1 file: magic, uint32 nIn, h1, h2, emb, parts, float32 hide threshold, then float32 W1 (h1 x nIn), b1,
+    W2 (h2 x h1), b2, W3 (h2), b3, then the embedding (parts x emb). FP32, little endian."""
+    w1, w2, emb = (np.asarray(a, np.float32) for a in (w1, w2, emb))
+    h1, n_in = w1.shape
+    h2 = w2.shape[0]
+    parts, e = emb.shape
+    if n_in != N_GEO + e or w2.shape[1] != h1 or np.asarray(w3).size != h2 or np.asarray(b3).size != 1:
+        raise ValueError("layer shapes do not chain")
+    if not 0.0 < hide_threshold < 1.0:
+        raise ValueError("hide threshold must be in (0, 1)")
+    body = np.concatenate([w1.reshape(-1), np.asarray(b1, np.float32).reshape(-1), w2.reshape(-1),
+                           np.asarray(b2, np.float32).reshape(-1), np.asarray(w3, np.float32).reshape(-1),
+                           np.asarray(b3, np.float32).reshape(-1), emb.reshape(-1)]).astype("<f4")
+    if not np.isfinite(body).all():
+        raise ValueError("a weight is not finite")
+    return MAGIC + struct.pack("<5If", n_in, h1, h2, e, parts, float(hide_threshold)) + body.tobytes()
+
+
+def unpack_weights(blob: bytes) -> Dict[str, Any]:
+    if blob[:8] != MAGIC:
+        raise ValueError("not an X149NET1 file")
+    n_in, h1, h2, e, parts, thr = struct.unpack("<5If", blob[8:32])
+    body = np.frombuffer(blob, "<f4", offset=32)
+    sizes = [h1 * n_in, h1, h2 * h1, h2, h2, 1, parts * e]
+    if body.size != sum(sizes):
+        raise ValueError("size does not match the header")
+    cuts = np.cumsum([0, *sizes])
+    a = [body[cuts[i]:cuts[i + 1]] for i in range(7)]
+    return {"w1": a[0].reshape(h1, n_in), "b1": a[1], "w2": a[2].reshape(h2, h1), "b2": a[3], "w3": a[4], "b3": a[5],
+            "emb": a[6].reshape(parts, e), "hide_threshold": thr}
+
+
+def numpy_logits(net: Mapping[str, Any], geo: np.ndarray) -> np.ndarray:
+    """The network on (parts, 15) geometric features, float32 numpy (tests and small checks)."""
+    x = np.concatenate([geo.astype(np.float32), net["emb"]], axis=1)
+    h = np.maximum(x @ net["w1"].T + net["b1"], 0.0)
+    h = np.maximum(h @ net["w2"].T + net["b2"], 0.0)
+    return (h @ net["w3"] + net["b3"][0]).astype(np.float32)
+
+
+def labels_for(kind: str, counts: np.ndarray, flags: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """(target, weight) per (pose, part) from the exact pixel counts and the exact test flags (1 frustum pass, 2 back-face
+    pass). 'all': target = the part has pixels, every row counts. 'occ' (V4): the same target, but rows the exact frustum
+    or back-face test already removes get weight 0, because V4 never asks the network about them."""
+    target = (np.asarray(counts) > 0).astype(np.float32)
+    if kind == "all":
+        return target, np.ones_like(target)
+    if kind == "occ":
+        return target, ((np.asarray(flags) & 3) == 3).astype(np.float32)
+    raise ValueError(f"unknown network kind {kind!r}")
+
+
+def train_visibility_net(parts: np.ndarray, eyes: np.ndarray, fwds: np.ndarray, target: np.ndarray, weight: np.ndarray,
+                         rig: Any, unit: float, *, seed: int, hidden: Sequence[int], emb: int, epochs: int,
+                         poses_per_step: int, lr: float, wrong_hidden_weight: float, held_fraction: float,
+                         hide_threshold: float) -> Dict[str, Any]:
+    """One network on the GPU. Rows are (pose, part); a step takes `poses_per_step` poses with all their parts. Loss: BCE
+    on 'visible' with a visible row weighted `wrong_hidden_weight` times (a wrong 'hidden' is the dear error). The last
+    `held_fraction` of a seeded shuffle of the poses is held out; the weights of the lowest held loss are kept.
+    Returns {"blob": X149NET1 bytes, "record": device, seconds, losses, rows}."""
+    import torch
+    import gpu_train  # type: ignore
+
+    dev = gpu_train.resolve_device()
+    device = torch.device(dev["device"])
+    if len(hidden) != 2:
+        raise ValueError("the shader network has exactly two hidden layers")
+    t0 = time.perf_counter()
+    with gpu_train.numeric_mode(device.type):
+        gpu_train.train_seed_everything(int(seed))
+        n_pose, n_part = target.shape
+        geo = torch.from_numpy(np.stack([features(parts, eyes[i], fwds[i], rig, unit) for i in range(n_pose)])).to(device)
+        y = torch.from_numpy(target).to(device)
+        wt = torch.from_numpy(weight).to(device)
+        mlp = gpu_train.build_mlp(N_GEO + emb, list(hidden), 1, device)
+        table = torch.nn.Parameter(torch.zeros(n_part, emb, device=device).normal_(0.0, 0.1))
+        opt = torch.optim.Adam([*mlp.parameters(), table], lr=lr)
+        order = torch.randperm(n_pose, device=device)
+        held_n = max(1, int(round(held_fraction * n_pose)))
+        held, fit = order[:held_n], order[held_n:]
+        if fit.numel() == 0:
+            raise ValueError("no pose left to fit on")
+
+        def loss_of(idx: Any) -> Any:
+            x = torch.cat([geo[idx], table.unsqueeze(0).expand(idx.numel(), -1, -1)], dim=2)
+            z = mlp(x).squeeze(-1)
+            w = wt[idx] * (1.0 + (wrong_hidden_weight - 1.0) * y[idx])
+            per = torch.nn.functional.binary_cross_entropy_with_logits(z, y[idx], reduction="none")
+            return (per * w).sum() / w.sum().clamp_min(1.0)
+
+        best, best_state, history = float("inf"), None, []
+        for epoch in range(int(epochs)):
+            perm = fit[torch.randperm(fit.numel(), device=device)]
+            for s in range(0, perm.numel(), int(poses_per_step)):
+                opt.zero_grad(set_to_none=True)
+                loss = loss_of(perm[s:s + int(poses_per_step)])
+                loss.backward()
+                opt.step()
+            with torch.no_grad():
+                h = float(loss_of(held))
+            history.append(h)
+            if h < best:
+                best = h
+                best_state = ([p.detach().clone() for p in mlp.parameters()], table.detach().clone())
+        assert best_state is not None
+        w1, b1, w2, b2, w3, b3 = [p.cpu().numpy() for p in best_state[0]]
+        emb_out = best_state[1].cpu().numpy()
+        if device.type == "cuda":
+            torch.cuda.synchronize()
+    seconds = time.perf_counter() - t0
+    blob = pack_weights(w1, b1, w2, b2, w3, b3, emb_out, hide_threshold)
+    record = {"device": dev["device"], "gpu": dev.get("device_name", ""), "seconds": round(seconds, 3),
+              "seed": int(seed), "fit_poses": int(fit.numel()), "held_poses": int(held_n), "parts": int(n_part),
+              "network_rows": int(fit.numel()) * int(n_part) * int(epochs), "best_held_loss": best,
+              "held_loss_per_epoch": history, "precision": "fp32", "cpu_fallback": bool(dev.get("cpu_fallback", False))}
+    return {"blob": blob, "record": record}
+
+
+def torch_logits(blob: bytes, parts: np.ndarray, eyes: np.ndarray, fwds: np.ndarray, rig: Any, unit: float) -> np.ndarray:
+    """(poses, parts) logits of a packed network, evaluated by torch on the training device: the reference the compute
+    shader's output is compared with."""
+    import torch
+    import gpu_train  # type: ignore
+
+    device = torch.device(gpu_train.resolve_device()["device"])
+    net = unpack_weights(blob)
+    t = {k: torch.from_numpy(np.array(v)).to(device) for k, v in net.items() if k != "hide_threshold"}
+    out = []
+    with torch.no_grad():
+        for i in range(len(eyes)):
+            x = torch.cat([torch.from_numpy(features(parts, eyes[i], fwds[i], rig, unit)).to(device), t["emb"]], dim=1)
+            h = torch.relu(x @ t["w1"].T + t["b1"])
+            h = torch.relu(h @ t["w2"].T + t["b2"])
+            out.append((h @ t["w3"] + t["b3"][0]).cpu().numpy())
+    return np.stack(out).astype(np.float32)
+
+
+def zcut(hide_threshold: float) -> float:
+    """The logit below which the network hides a part: logit(1 - threshold)."""
+    return float(np.log((1.0 - hide_threshold) / hide_threshold))
+
+
+def split_training_directions(count: int, cap_dirs: np.ndarray, margin_deg: float, dist_lo: float, dist_hi: float,
+                              seed: int) -> Tuple[np.ndarray, np.ndarray]:
+    """(unit directions, distances) of `count` training cameras: uniform directions on the sphere that stay at least
+    `margin_deg` away from every held-out direction of `cap_dirs` (unit vectors), log-uniform distances in
+    [dist_lo, dist_hi]. Rule 9 keeps random draws in functions named split*: these pick where cameras stand, and every
+    label is then measured there by the tool."""
+    rng = np.random.default_rng(seed)
+    cap = np.asarray(cap_dirs, np.float64)
+    limit = np.cos(np.radians(margin_deg))
+    dirs: List[np.ndarray] = []
+    kept = 0
+    while kept < count:
+        d = rng.normal(size=(4 * count, 3))
+        d /= np.linalg.norm(d, axis=1, keepdims=True)
+        ok = d[(d @ cap.T).max(axis=1) < limit]
+        dirs.append(ok)
+        kept += len(ok)
+    directions = np.concatenate(dirs)[:count]
+    distances = np.exp(rng.uniform(np.log(dist_lo), np.log(dist_hi), size=count))
+    return directions, distances

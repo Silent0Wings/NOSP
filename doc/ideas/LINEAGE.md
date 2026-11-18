@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 146 ideas, 51 roots, 105 variant edges, 94 builds-on edges.
+Counts: 154 ideas, 51 roots, 117 variant edges, 95 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -200,6 +200,14 @@ graph LR
   n146["146 shadow caster table frustum"]:::notrun
   n147["147 one mesh table normal bins"]:::notrun
   n148["148 tiled lights binned baseline"]:::notrun
+  n149["149 gpu resident visibility"]:::notrun
+  n150["150 shadow caster gpu network"]:::notrun
+  n153["153 tiled lights gpu network"]:::notrun
+  n154["154 part lod margin gpu"]:::notrun
+  n155["155 pooled mask vs whole mesh"]:::notrun
+  n156["156 structure walk time check"]:::notrun
+  n157["157 grid classifier offset bins"]:::notrun
+  n158["158 onion low latency gpu"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -305,6 +313,18 @@ graph LR
   n121 --> n147
   n145 --> n147
   n140 --> n148
+  n123 --> n149
+  n125 --> n149
+  n145 --> n149
+  n109 --> n150
+  n140 --> n153
+  n148 --> n153
+  n124 --> n154
+  n122 --> n155
+  n55 --> n156
+  n130 --> n157
+  n131 --> n158
+  n125 --> n158
 ```
 
 ## Nodes
@@ -365,7 +385,7 @@ graph LR
 | 52 frustum cell node wise | gradient | FAIL | 9 | - | Let each frustum cell choose its own split depth, if overhead leaves any room. Applies idea 09's recursion to the frustum cells of ideas 12 and 25, so each cell can choose its own split depth. |
 | 53 path segment swap with selector | path | FAIL | 26 | - | Idea 26's cached trees, with a per-view selector deciding when a swap pays off. Pairs idea 26's cached path trees with a per-view selector. |
 | 54 uncertainty ensemble vote | predictors | FAIL | 9 | - | Small node-level ensembles vote on each split; disagreement calls an exact sweep. Runs several small copies of idea 09's recursive model, and at each node takes the majority axis and the mean offset of the agreeing members. |
-| 55 speed quality pareto policy | gradient | FAIL | root | - | Keep a build-versus-traversal Pareto set per view and pick by a runtime budget. Measures build time and traversal cost for each structure and keeps, per view, the structures that are not beaten on both. |
+| 55 speed quality pareto policy | gradient | FAIL | root | 156 | Keep a build-versus-traversal Pareto set per view and pick by a runtime budget. Measures build time and traversal cost for each structure and keeps, per view, the structures that are not beaten on both. |
 | 56 classifier vs sah | splits | PASS | 51 | 58, 62, 66, 69, 74 | Test idea 51's plain classifier directly against SAH on unseen directions. Idea 51's gate tested a surrogate, so nothing decided the plain classifier it reported as a control. |
 | 57 bucket table vs sah | path | FAIL | root | 65, 73 | The bunny bucket-table lead, rerun untuned on three meshes it never saw and gated against SAH and the best single tree. The bucket-table lead caches a few axis-plane trees and switches between them by camera direction, with no inference and no rebuild. |
 | 58 classifier wall clock | splits | FAIL | 56 | - | Time idea 56's classifier trees, SAH and the best constant tree in wall-clock traversal, not the proxy. Idea 56's classifier beat SAH and the best constant cell on the proxy cost, by 0.2-0.5 %, on directions it never trained on. |
@@ -419,7 +439,7 @@ graph LR
 | 106 tiled light lists | culling | PASS | root | 140 | A learned light list per screen tile from the camera position. Tiled and clustered shading (Forward+ and similar) test every light against every screen tile to build a per-tile light list. |
 | 107 clustered depth slices | culling | BLOCKED (before any run) | root | - | Learned depth slicing of the camera-aligned light clusters. Clustered shading cuts the view frustum into tiles on screen and slices in depth, and lists the lights that touch each cluster. |
 | 108 adaptive froxels | culling | PASS (unearned) | 100 | - | Adaptive froxel resolution per region from the camera position. Engines light fog and volumetric light in a froxel grid: a 3D grid in screen space (x, y) and view depth (z), filled by injecting light per froxel and then integrating along depth. |
-| 109 shadow caster culling | culling | FAIL | root | 146 | Shadow-caster culling learned from the light view. A shadow map is rendered once per light and per frame from the light's point of view. |
+| 109 shadow caster culling | culling | FAIL | root | 146, 150 | Shadow-caster culling learned from the light view. A shadow map is rendered once per light and per frame from the light's point of view. |
 | 110 learned node batching | culling | BLOCKED (before any run) | root | - | Learned batching of tree nodes per camera region. Each draw call costs CPU time in the driver and a state change on the GPU. |
 | 111 instance culling | culling | PASS (unearned) | 37 | 139 | Instance culling. When one mesh is drawn many times (trees, rocks, crowds), the engine either sends every instance to the GPU or runs a CPU bounding-sphere test on each instance against the view frustum every frame. |
 | 112 state sort order | culling | FAIL | root | - | A material and state sort learned together with the draw order. A renderer sorts its draws to cut state switches (shader and texture binds) and overdraw (a pixel shaded twice, once by a far group and once by a near one). |
@@ -432,28 +452,36 @@ graph LR
 | 119 reflection probe choice | culling | PASS | root | - | Learned reflection probe choice per region from the camera position. A reflective material samples a reflection probe (a pre-captured cubemap) per fragment. |
 | 120 frustum early stop | culling | FAIL | root | - | A frustum test that stops early on tree nodes fully inside the view. A hierarchical frustum walk tests every reached node's box against the six view planes (Ericson, *Real-Time Collision Detection*, ch. 7). |
 | 121 occlusion cell mask one mesh | culling | FAIL | 96 | 126, 147 | One mesh on the GPU, its triangles ordered by cell; a network predicts a 1/0 mask per cell and the frame multi-draws the kept cells. Ideas 96-98 keep a trimmed mesh copy per camera region on the GPU (2.24 GB for idea 98's scan against about 24 MB). |
-| 122 occlusion pooled masks async | culling | FAIL | 99 | - | Idea 99 iterated: pooled region masks drawn at once, the exact mask inferred on a second thread for the next frame, one mesh on the GPU. Idea 99 failed because a cache miss stalled the frame for 5-28 ms. |
-| 123 occlusion gpu driven culling | culling | not run | 100 | - | Learned culling fully on the GPU: the camera in, a compute-shader network, a cell mask and an indirect multi-draw; nothing else crosses the bus. Idea 100's network decides which tree nodes to drop but runs on the CPU. |
-| 124 occlusion visible part lod | culling | FAIL | 102 | - | A level of detail per mesh part, chosen from what is visible. Idea 102 tied the distance rule because on far views both chose one level for the whole mesh. |
-| 125 occlusion live cache rebuilt | culling | PASS (unearned) | 99 | - | Idea 99 rebuilt so a cache miss is cheap: one camera-network inference writes a per-cell mask on one shared mesh. Idea 99 failed because a cache miss rebuilt the whole mesh inside the frame (97 % of the frame cost, audit 2026-11-14_052023). |
+| 122 occlusion pooled masks async | culling | FAIL | 99 | 155 | Idea 99 iterated: pooled region masks drawn at once, the exact mask inferred on a second thread for the next frame, one mesh on the GPU. Idea 99 failed because a cache miss stalled the frame for 5-28 ms. |
+| 123 occlusion gpu driven culling | culling | not run | 100 | 149 | Learned culling fully on the GPU: the camera in, a compute-shader network, a cell mask and an indirect multi-draw; nothing else crosses the bus. Idea 100's network decides which tree nodes to drop but runs on the CPU. |
+| 124 occlusion visible part lod | culling | FAIL | 102 | 154 | A level of detail per mesh part, chosen from what is visible. Idea 102 tied the distance rule because on far views both chose one level for the whole mesh. |
+| 125 occlusion live cache rebuilt | culling | PASS (unearned) | 99 | 149, 158 | Idea 99 rebuilt so a cache miss is cheap: one camera-network inference writes a per-cell mask on one shared mesh. Idea 99 failed because a cache miss rebuilt the whole mesh inside the frame (97 % of the frame cost, audit 2026-11-14_052023). |
 | 126 free view predictive masks | culling | not run | 121 | - | A free camera's position and rotation predict a per-cell mask; bucketed views give an instant fallback and motion prediction uploads the exact mask ahead of time. Ideas 121-123 and 125 decide a cell mask for a camera that always looks at the rig centre. |
 | 127 onion inference hysteresis | knn | INCOMPLETE | 32 | - | Idea 32's onion rebuilt as inference hysteresis: the last network answer is reused while the camera stays inside a validity envelope. The onion keeps the answer of a network (ideas 56, 100 and 106) while the camera moves inside a per-direction validity envelope calibrated on training paths, and runs the network again only when the camera leaves it. |
 | 128 direction keyed structure swap | gradient | not run | 71, 65 | - | Idea 71 with idea 65's direction-cell keying instead of k-means on camera position. Idea 71 picks one of several prebuilt structures per view by k-means on camera position and failed 1 of 3; the verified architecture audit found that keying by view direction cells would pass the same gate. |
 | 129 hdc offset nonparametric | hdc | not run | 21 | - | Idea 21's Model 1 offset on hdc with a train-chosen constant, kNN and boosted-tree offset arms. Idea 21's ResMLP predicts the axis-split offset; the audit found a constant chosen on training views could match it. |
-| 130 view param grid classifier | predictors | FAIL | 16 | - | Idea 16's view-conditioned predictor recast as a 21-way normal classifier. Instead of regressing an oriented split normal and snapping it, a classifier picks one of 21 grid normals per view with a cost-aware loss; the most-common-class ablation is reported, and idea 16's gate is kept. |
-| 131 onion anchor gating | knn | not run | 32 | - | Idea 32's onion as the report's anchored validity gate: 192 anchors on six shells serve stored answers inside measured envelopes. The report's onion solution: anchors on six concentric shells store the network's answer with a 16-bin anisotropic validity envelope each; a pose inside an envelope is served with no inference, a miss runs the network and prefetches the next anchor. |
+| 130 view param grid classifier | predictors | FAIL | 16 | 157 | Idea 16's view-conditioned predictor recast as a 21-way normal classifier. Instead of regressing an oriented split normal and snapping it, a classifier picks one of 21 grid normals per view with a cost-aware loss; the most-common-class ablation is reported, and idea 16's gate is kept. |
+| 131 onion anchor gating | knn | not run | 32 | 158 | Idea 32's onion as the report's anchored validity gate: 192 anchors on six shells serve stored answers inside measured envelopes. The report's onion solution: anchors on six concentric shells store the network's answer with a 16-bin anisotropic validity envelope each; a pose inside an envelope is served with no inference, a miss runs the network and prefetches the next anchor. |
 | 132 bucket answer table | gradient | INCOMPLETE | 73 | 145 | Idea 73's direction-distance table used as an answer cache in front of the networks, no inference at frame time. Direction x distance-band buckets each store one answer chosen on training views from the network of ideas 56, 100 or 106; at frame time a constant-time lookup serves it. |
 | 133 structure bucket onion | splits | not run | 71 | - | Idea 71 rebuilt: one mesh, a bucket of spatial partitioning families; k-means view buckets on direction and distance learn which family is best per view, inference is view -> bucket index, and an onion envelope decides when to switch. Every family (SAH BVH, LBVH, octree, uniform grid, k-d tree, sparse hash, root-split BVH) is built once for the mesh and kept resident. |
 | 134 occlusion node pruning usable | culling | PASS | 100 | 135 | Idea 100 rebuilt with a usable-network rule: a seed whose network decides nothing is retrained with the next seed, logged. Idea 100's seed-1337 network on T100k_1 keeps every cell, which blocked ideas 121 and 122. |
 | 135 occlusion node pruning far usable | culling | PASS | 134, 100 | 136 | Idea 134 rebuilt so the usable-network test also runs on far training views, where idea 100's seed-1337 network keeps every node. Idea 134's retry rule tested each network on its own validation views, where idea 100's seed-1337 network on T100k_1 decides; on the held-out far cap views it keeps every node, so 134 never retrained it. |
 | 136 occlusion node pruning cap usable | culling | PASS | 135, 100 | - | Idea 135 with the usable-network test also on the held-out far cap views, where idea 100's seed-1337 network on T100k_1 keeps every node. Ideas 134 and 135 tested each network on its validation views and on the training split's far views; both passed T100k_1 seed 1337, which keeps every node on the held-out far cap views and blocked ideas 114, 115, 121 and 122. |
 | 139 instance culling table | culling | PASS (unearned) | 111 | - | Idea 111's instance culling with the network replaced by a camera-cell keep table, lookup inside the timed pass. Idea 111's per-instance culling network saved cull time only while its inference was left out. |
-| 140 tiled light lists counted | culling | PASS | 106 | 148 | Idea 106's learned tiled light lists with the network's inference counted. Idea 106's learned light list build was 59-62 % faster than the exact per-tile test while its inference was left out. |
+| 140 tiled light lists counted | culling | PASS | 106 | 148, 153 | Idea 106's learned tiled light lists with the network's inference counted. Idea 106's learned light list build was 59-62 % faster than the exact per-tile test while its inference was left out. |
 | 141 selection calibrated fallback | gradient | FAIL | 40 | - | Idea 40's per-view structure selection with a calibrated fallback chain and the decision time counted. Idea 40 picked an acceleration structure per view with a kNN fallback; its selector alone reached 0.944 of the global best. |
 | 142 selection regret vs single | gradient | PASS | 46 | - | Idea 46's regret-loss selector gated against the best single structure, with counted native inference, a table and a fallback. Idea 46 trained a per-view structure selector with a regret loss. |
 | 143 structure table more meshes | gradient | not run | 65 | - | Idea 65's structure bucket table on more meshes, with a table sized by density and a headroom-aware gate. Idea 65 chose an acceleration structure from a table over view-direction cells on few meshes. |
 | 144 structure kmeans density | gradient | FAIL | 71 | - | Idea 71's k-means structure table with clusters sized by density and an abstain rule. Idea 71 swapped idea 65's fixed cells for k-means clusters. |
-| 145 table vs live occlusion | culling | PASS | 132 | 147 | Idea 132's bucket table of hidden groups, read each frame, against live GPU occlusion culling; whole frame, hardware back-face culling on both sides. Idea 132 compared its table with the every-frame network, never with live occlusion culling, which was the owner's goal. |
+| 145 table vs live occlusion | culling | PASS | 132 | 147, 149 | Idea 132's bucket table of hidden groups, read each frame, against live GPU occlusion culling; whole frame, hardware back-face culling on both sides. Idea 132 compared its table with the every-frame network, never with live occlusion culling, which was the owner's goal. |
 | 146 shadow caster table frustum | culling | not run | 109 | - | Idea 109's shadow-caster culling rebuilt as a light-pose table intersected with the light frustum, with decision and hand-off time counted. Idea 109's network lost: its keep list ignored the light frustum, it had 512 light poses, and its Python inference was not counted. |
 | 147 one mesh table normal bins | culling | not run | 121, 145 | - | Idea 121's one-mesh mask draw fixed with idea 145's table lookup and per-group normal-bin ranges that skip wholly back-facing bins, against the whole mesh with hardware back-face culling. Idea 121 failed against a baseline whose CPU back-face removal was untimed, sent back-facing triangles of kept cells, and paid 60-115 us of network inference. |
-| 148 tiled lights binned baseline | culling | not run | 140 | - | Idea 140's tiled light lists against a binned baseline, with a camera-pose table that covers the views. Idea 140 loses with inference counted and used a brute-force baseline. |
+| 148 tiled lights binned baseline | culling | not run | 140 | 153 | Idea 140's tiled light lists against a binned baseline, with a camera-pose table that covers the views. Idea 140 loses with inference counted and used a brute-force baseline. |
+| 149 gpu resident visibility | culling | not run | 123, 125, 145 | - | The owner's GPU-resident visibility: a network and a cache that live on the GPU answer which mesh parts to draw (occlusion, frustum, back-face), four variants in one tool against the live GPU culls and the whole-mesh draw; follows ideas 123, 125 and 145. Idea 123 showed an idea's own tool can cull and draw on the GPU with compute passes and indirect draws; ideas 125 and 145 win by caching a network's answers. |
+| 150 shadow caster gpu network | culling | not run | 109 | - | Idea 109's shadow-caster culling with its live network evaluated on the GPU: a compute shader runs a 5-128-128 keep network per frame, the kept list (network AND light frustum) stays on the GPU and feeds an indirect draw. Idea 109 failed: its keep list was poor (it kept 31-76 % of groups and drew outside the light frustum) and its network ran from Python on the CPU. |
+| 153 tiled lights gpu network | culling | not run | 140, 148 | - | Idea 140's tiled light lists with the network evaluated on the GPU in a compute pass, inference inside the gate, against idea 148's binned assignment and the exact pass on the GPU. Idea 140 passed only with its inference left out of the gate. |
+| 154 part lod margin gpu | culling | not run | 124 | - | Idea 124 fixed: part level of detail with quality-margin labels, no visible part dropped, the finer level when unsure, a best-case arm first, and the network evaluated on the GPU inside the gated frame. Idea 124 failed 1 of 3 tiers: its levels fell under the 40 dB floor on 50-78 % of views of the larger meshes, and its inference (0.79 ms on the CPU) was outside the gate. |
+| 155 pooled mask vs whole mesh | culling | not run | 122 | - | Idea 122's pooled region mask alone, no network at run time, against the whole mesh drawn with hardware back-face culling. Idea 122 failed against an untimed CPU back-face baseline, but its pooled-only arm was 14 % / 13 % / 18 % faster than the whole mesh. |
+| 156 structure walk time check | predictors | not run | 55 | - | Measures the real walk time per acceleration structure beside the counted operations, per view; a measurement for idea 55 and the structure-selection ideas, no model. The structure-selection ideas (14, 141-144 and others) gate on counted operations. |
+| 157 grid classifier offset bins | predictors | not run | 130 | - | Idea 130's grid classifier with the offset as 21 x 25 bin logits, decoded to a measured grid offset, features and network timed natively. Idea 130's offset head (a per-class sigmoid trained with SmoothL1, never snapped) cost 1.24 % against the best bin. |
+| 158 onion low latency gpu | culling | not run | 131, 125 | - | The onion as a low-latency inference layer on the GPU: idea 131's pre-measured anchors with winner idea 125's live-cache rule, the network, the cache and the draw all on the GPU. The owner asked for the onion as an advanced low-latency inference solution, and for a variant of idea 125 with idea 131's anchored onion; one build serves both. |

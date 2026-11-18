@@ -7,9 +7,20 @@
 //         --out PREFIX --width W --height H --fovy F [mesh args]
 //   nosp_x126_free_view --mode time --groups groups.csv --tree tree.csv --tri-order TRI.bin --buckets buckets.bin
 //         --bucket-ranges bucket_ranges.bin --bucket-centres bucket_centres.csv --constant constant.bin --paths paths.csv
-//         --arms LIST [--net seedS=net.onnx:TAU]... --draws N --warmup W --repeats R --order-seed S --horizon H
-//         --tol-pos P --tol-deg D --target x,y,z --unit-radius U --width W --height H --fovy F --out PREFIX
+//         --arms LIST [--net seedS=weights.bin:TAU]... --draws N --compute-reps C --warmup W --repeats R --order-seed S
+//         --horizon H --tol-pos P --tol-deg D --target x,y,z --unit-radius U --width W --height H --fovy F --out PREFIX
 //         [--no-discrete] [--allow-battery] [mesh args]
+//   nosp_x126_free_view --mode netcheck --weights weights.bin [--onnx net.onnx] --poses poses.csv --tau TAU
+//         --target x,y,z --unit-radius U --out PREFIX [--max-diff 1e-4]
+//
+// Where the network runs. In time mode the mask network of a predictive arm is evaluated ON THE GPU (compute shaders, the
+// weights in a storage buffer: x126_gpu.hpp); its thresholded mask stays in a GPU buffer and the draw reads GPU-built
+// indirect commands. Nothing of the timed frame reads a buffer back. Each frame the network is run for the pose predicted
+// `horizon` frames ahead and its mask goes into that target frame's slot; the frame draws its own slot's mask when the pose
+// predicted for it is within the tolerance of the real pose, else the nearest bucket's ranges. The GPU time of a predictive
+// frame is its compute passes (the inference every frame, plus the draw-list pass on a hit) plus its draw.
+// netcheck mode compares the GPU network with a plain CPU forward pass and, with --onnx, with ONNX Runtime on the CPU
+// (untimed, never drawn): PREFIX_netcheck.txt (key=value) and PREFIX_gpu_probs.bin (float32, poses x cells, group order).
 // Mesh args: --mesh OBJ (default: the canonical bunny, SHA-checked, as idea 79's tool).
 //
 // Cells. A cell is an idea 79 group in tree order: position p in the tree's depth-first leaf order (x79 BuildGroups with
@@ -25,12 +36,12 @@
 //   buckets.bin       K x groups bytes (group order); checked for its size only
 //   tri_order.bin     uint32 per triangle, the triangles in tree order (written by --mode tree)
 //   --arms            comma list of: backface, backface_b, bucket_only, predictive_<seed>, constant, oracle.
-//                     predictive_gpu_<seed> is not built in this tool: it is reported in the header and skipped.
+//   weights.bin       the flow's weights file of one network (x126_net.hpp states the layout)
 //
 // Outputs: tree mode PREFIX_tri_order.bin; labels mode PREFIX_labels.bin (uint8 per pose and group, row-major) and
 // PREFIX_labels_header.txt; time mode PREFIX_frames.csv and PREFIX_phases.csv, both with '#' header lines.
 //
-// Exit codes: 0 ok, 1 write failure or failed self-check or worker failure, 2 usage or input error, 3 not on AC power
+// Exit codes: 0 ok, 1 write failure, failed self-check or failed netcheck, 2 usage or input error, 3 not on AC power
 // without --allow-battery.
 //
 // --no-discrete only records the request: the NvOptimusEnablement and AmdPowerXpressRequestHighPerformance exports are read by
@@ -40,6 +51,7 @@
 
 #include "x126_core.hpp"
 #include "x126_gl.hpp"
+#include "x126_gpu.hpp"
 #include "x126_net.hpp"
 
 #include "PowerStatus.hpp"
@@ -61,6 +73,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <iterator>
 #include <limits>
 #include <map>
@@ -126,7 +139,12 @@ struct Args {
     std::string constantPath;
     std::string armsList;
     std::string out;
+    std::string weights;   ///< netcheck
+    std::string onnx;      ///< netcheck (optional)
     std::vector<NetSpec> nets;
+    std::uint32_t computeReps = 16;
+    float tau = 0.5f;      ///< netcheck
+    float maxDiff = 1e-4f; ///< netcheck: the largest allowed probability difference
     std::uint32_t width = 1024;
     std::uint32_t height = 1024;
     std::uint32_t draws = 512;
@@ -150,9 +168,12 @@ void Usage() {
                  "                           --width W --height H --fovy F [--mesh OBJ]\n"
                  "       nosp_x126_free_view --mode time --groups CSV --tree CSV --tri-order BIN --buckets BIN\n"
                  "                           --bucket-ranges BIN --bucket-centres CSV --constant BIN --paths CSV --arms LIST\n"
-                 "                           [--net seedS=net.onnx:TAU]... --draws N --warmup W --repeats R --order-seed S\n"
-                 "                           --horizon H --tol-pos P --tol-deg D --target x,y,z --unit-radius U\n"
-                 "                           --width W --height H --fovy F --out PREFIX [--no-discrete] [--allow-battery]\n"
+                 "                           [--net seedS=weights.bin:TAU]... --draws N --compute-reps C --warmup W\n"
+                 "                           --repeats R --order-seed S --horizon H --tol-pos P --tol-deg D --target x,y,z\n"
+                 "                           --unit-radius U --width W --height H --fovy F --out PREFIX [--no-discrete]\n"
+                 "                           [--allow-battery]\n"
+                 "       nosp_x126_free_view --mode netcheck --weights BIN [--onnx ONNX] --poses CSV --tau TAU --target x,y,z\n"
+                 "                           --unit-radius U --out PREFIX [--max-diff D]\n"
                  "exit codes: 0 ok, 1 write failure or failed self-check, 2 usage or input error, 3 not on AC power\n");
 }
 
@@ -202,7 +223,8 @@ bool ParseArgs(int argc, char** argv, Args& a) {
         "--mode",     "--mesh",         "--groups",    "--tree",        "--tri-order",   "--poses",     "--paths",
         "--buckets",  "--bucket-ranges", "--bucket-centres", "--constant", "--arms",    "--out",       "--width",
         "--height",   "--fovy",         "--draws",     "--warmup",      "--repeats",     "--order-seed", "--horizon",
-        "--tol-pos",  "--tol-deg",      "--unit-radius", "--target",    "--max-group",   "--net"};
+        "--tol-pos",  "--tol-deg",      "--unit-radius", "--target",    "--max-group",   "--net",       "--weights",
+        "--onnx",     "--tau",          "--compute-reps", "--max-diff"};
     std::map<std::string, std::string> values;
     for (int i = 1; i < argc; ++i) {
         const std::string flag = argv[i];
@@ -266,6 +288,8 @@ bool ParseArgs(int argc, char** argv, Args& a) {
     str("--constant", a.constantPath);
     str("--arms", a.armsList);
     str("--out", a.out);
+    str("--weights", a.weights);
+    str("--onnx", a.onnx);
     if (values.count("--target") && !ParseVec3(values["--target"], a.target)) {
         std::fprintf(stderr, "%s --target needs x,y,z\n", kTag);
         return false;
@@ -273,7 +297,8 @@ bool ParseArgs(int argc, char** argv, Args& a) {
     return u32("--width", a.width) && u32("--height", a.height) && u32("--draws", a.draws) && u32("--warmup", a.warmup) &&
            u32("--repeats", a.repeats) && u32("--order-seed", a.orderSeed) && u32("--horizon", a.horizon) &&
            u32("--max-group", a.maxGroup) && f32("--fovy", a.fovy) && f32("--tol-pos", a.tolPos) &&
-           f32("--tol-deg", a.tolDeg) && f32("--unit-radius", a.unitRadius);
+           f32("--tol-deg", a.tolDeg) && f32("--unit-radius", a.unitRadius) && u32("--compute-reps", a.computeReps) &&
+           f32("--tau", a.tau) && f32("--max-diff", a.maxDiff);
 }
 
 // ---- scene (mesh, cells, tree order) -----------------------------------------------------------------------------
@@ -742,7 +767,9 @@ struct PhaseSums {
     std::uint64_t decide = 0;
     std::uint64_t upload = 0;
     std::uint64_t sync = 0;
+    std::uint64_t submit = 0;
     std::uint64_t gpuDraw = 0;
+    std::uint64_t gpuCompute = 0;
     std::uint64_t cpuTotal = 0;
     std::uint64_t gpuTotal = 0;
     std::uint64_t draws = 0;
@@ -757,7 +784,9 @@ struct PhaseSums {
         decide += o.decide;
         upload += o.upload;
         sync += o.sync;
+        submit += o.submit;
         gpuDraw += o.gpuDraw;
+        gpuCompute += o.gpuCompute;
         cpuTotal += o.cpuTotal;
         gpuTotal += o.gpuTotal;
         draws += o.draws;
@@ -795,11 +824,20 @@ struct FrameMeta {
     std::uint8_t source = 0;
 };
 
-/// Everything one arm owns: its worker (predictive), its ranges, its back-face staging, and its per-frame results.
+/// The pose a predictive arm predicted for one target frame (CPU side: the mask itself stays on the GPU).
+struct PredEntry {
+    std::uint32_t epoch = 0;
+    std::uint32_t targetFrame = 0;
+    Pose predicted{};
+};
+
+/// Everything one arm owns: its GPU network (predictive), its ranges, its back-face staging, and its per-frame results.
 struct ArmRun {
     ArmSpec spec;
     std::string seed = "-";
-    std::unique_ptr<MaskWorker> worker;
+    std::unique_ptr<GpuMaskNet> net;   ///< predictive: the network, its mask slots and its draw list, all on the GPU
+    std::vector<PredEntry> ring;       ///< predictive: one entry per mask slot (horizon + 1)
+    std::vector<std::uint32_t> flagsRead; ///< predictive: the untimed read-back of the drawn cells of a hit frame
     std::vector<std::uint8_t> drawn;   ///< per cell (tree position), the cells this frame draws
     RangeList ranges;                  ///< bucket and predictive arms: this frame's list
     std::vector<std::uint32_t> stage;  ///< back-face arm: kept indices of this frame
@@ -809,7 +847,6 @@ struct ArmRun {
     std::vector<std::uint64_t> cpu;    ///< per flat frame x collected round
     std::vector<std::uint64_t> gpu;    ///< per flat frame x collected round, GPU ns per draw
     PhaseSums sums[kEvents];
-    std::uint64_t inferUnit = 0;       ///< inferences of the profile pass of this arm
     std::uint64_t residentBytes = 0;
 };
 
@@ -819,6 +856,7 @@ struct Ctx {
     const ViewRenderer* view = nullptr;
     MeshBuffers* timed = nullptr;
     GpuTimer* timer = nullptr;
+    GpuTimer* computeTimer = nullptr;
     const Scene* scene = nullptr;
     const std::vector<Pose>* poses = nullptr;
     const std::vector<PathInfo>* paths = nullptr;
@@ -840,6 +878,7 @@ struct Ctx {
     float zNear = 0.01f;
     float zFar = 100.0f;
     std::uint32_t draws = 512;
+    std::uint32_t computeReps = 16;
     std::size_t repeats = 1;
 };
 
@@ -852,6 +891,7 @@ struct StepOut {
     std::uint8_t source = 0;
     std::uint8_t predHit = 0;
     std::int32_t predAge = 0;
+    float feat[kNetInputs] = {}; ///< predictive: the features of this frame's inference (the GPU block repeats it)
 };
 
 const RangeList* ListFor(const Ctx& c, const ArmRun& arm, std::size_t flat) {
@@ -921,36 +961,45 @@ void StepFrame(const Ctx& c, ArmRun& arm, std::size_t flat, std::uint32_t frameI
             break;
         }
         case ArmKind::Predictive: {
+            // The network runs on the GPU for the pose predicted `horizon` frames ahead; its mask goes into that frame's slot.
             const Pose predicted = Extrapolate(pose, older, static_cast<float>(c.horizon));
+            PoseFeatures(predicted, c.rig, c.unitRadius, o.feat);
             o.ph.features += clk.Lap();
-            arm.worker->Post(epoch, frameIdx + c.horizon, predicted);
-            o.ph.upload += clk.Lap(); // the hand-over to the worker
-            bool fresh = false;
-            const MaskMessage* m = arm.worker->Latest(fresh);
-            bool hit = false;
-            std::int32_t age = 0;
-            if (m != nullptr && m->epoch == epoch) {
-                hit = WithinTolerance(m->predicted, pose, c.tolPos, c.unitRadius, c.tolDeg);
-                age = static_cast<std::int32_t>(frameIdx) - static_cast<std::int32_t>(m->targetFrame);
-            }
+            const std::uint32_t slots = c.horizon + 1;
+            const std::uint32_t target = frameIdx + c.horizon;
+            arm.net->Infer(o.feat, target % slots);
+            PredEntry& made = arm.ring[target % slots];
+            made.epoch = epoch;
+            made.targetFrame = target;
+            made.predicted = predicted;
+            o.ph.infer += clk.Lap(); // CPU side of the inference: uniforms, binds, one dispatch
+            // This frame's own slot: usable when a pose was predicted for it and that pose is close to the real one.
+            const PredEntry& mine = arm.ring[frameIdx % slots];
+            const bool predictedForMe = mine.epoch == epoch && mine.targetFrame == frameIdx;
+            const bool hit = predictedForMe && WithinTolerance(mine.predicted, pose, c.tolPos, c.unitRadius, c.tolDeg);
+            o.predAge = predictedForMe ? static_cast<std::int32_t>(c.horizon) : 0;
             o.ph.decide += clk.Lap();
             if (hit) {
-                o.ph.infer += m->inferNs;
-                o.kept = static_cast<std::uint32_t>(BuildFromMask(m->keep, s.cells, eye, true, arm.drawn, arm.ranges));
+                arm.net->BuildDrawList(frameIdx % slots, eye); // GPU: mask and cone test into merged indirect commands
+                o.ph.traverse += clk.Lap();
                 o.source = kSourceExact;
                 o.event = 1;
                 o.predHit = 1;
+                c.view->UseProgram();
+                c.gl->glBindVertexArray(c.timed->Vao(0));
+                arm.net->Draw();
+                o.ph.draws = 1;
             } else {
                 const std::size_t k = NearestBucket(*c.buckets, pose, c.rig, c.unitRadius);
                 o.ph.lookup += clk.Lap();
                 o.kept = static_cast<std::uint32_t>(
                     BuildFromSpans(c.buckets->spans[k], s.cells, eye, true, arm.drawn, arm.ranges));
+                o.ph.traverse += clk.Lap();
                 o.source = kSourceBucket;
                 o.event = 2;
+                c.view->UseProgram(); // the compute pass selected its own program
+                list = &arm.ranges;
             }
-            o.ph.traverse += clk.Lap();
-            o.predAge = age;
-            list = &arm.ranges;
             break;
         }
         case ArmKind::Constant:
@@ -966,15 +1015,19 @@ void StepFrame(const Ctx& c, ArmRun& arm, std::size_t flat, std::uint32_t frameI
     }
 
     if (arm.spec.kind != ArmKind::Backface && list != nullptr && !list->counts.empty()) {
+        c.gl->glBindVertexArray(c.timed->Vao(0)); // the static index buffer (the last arm may have left a ring slot bound)
         c.view->DrawRanges(list->counts.data(), list->offsets.data(), static_cast<int>(list->counts.size()));
         o.ph.draws = 1;
     }
+    o.ph.submit += clk.Lap(); // the draw submission (every arm)
     o.cpuNs = NowNs() - t0;
 }
 
 /// The draw used by the GPU block (one repetition of the frame's draw).
-void DrawOnce(const Ctx& c, const ArmRun& arm, const RangeList* list, std::size_t kept) {
-    if (arm.spec.kind == ArmKind::Backface) {
+void DrawOnce(const Ctx& c, const ArmRun& arm, const RangeList* list, std::size_t kept, bool gpuList) {
+    if (gpuList) {
+        arm.net->Draw();
+    } else if (arm.spec.kind == ArmKind::Backface) {
         if (kept > 0) c.view->DrawElements(static_cast<GLsizei>(3 * kept));
     } else if (list != nullptr && !list->counts.empty()) {
         c.view->DrawRanges(list->counts.data(), list->offsets.data(), static_cast<int>(list->counts.size()));
@@ -985,6 +1038,8 @@ void DrawOnce(const Ctx& c, const ArmRun& arm, const RangeList* list, std::size_
 void PostFrame(const Ctx& c, ArmRun& arm, std::size_t flat, const StepOut& o) {
     const Scene& s = *c.scene;
     const std::size_t C = c.cells;
+    std::uint32_t hitKept = 0;
+    std::uint32_t hitRanges = 0;
     switch (arm.spec.kind) {
         case ArmKind::Backface:
             for (std::size_t q = 0; q < C; ++q) {
@@ -1003,8 +1058,18 @@ void PostFrame(const Ctx& c, ArmRun& arm, std::size_t flat, const StepOut& o) {
             std::copy(c.truth->begin() + static_cast<std::ptrdiff_t>(flat * C),
                       c.truth->begin() + static_cast<std::ptrdiff_t>((flat + 1) * C), arm.drawn.begin());
             break;
-        case ArmKind::Bucket:
         case ArmKind::Predictive:
+            if (o.predHit != 0) {
+                // Untimed read-back (after the frame's glFinish): the cells the GPU list drew, for the holes and the row.
+                arm.net->ReadFlags(arm.flagsRead);
+                hitRanges = arm.net->ReadRunCount();
+                for (std::size_t q = 0; q < C; ++q) {
+                    arm.drawn[q] = arm.flagsRead[q] != 0 ? 1 : 0;
+                    if (arm.drawn[q] != 0) hitKept += s.cells[q].triangles;
+                }
+            }
+            break; // on a fallback frame the range builder already set the drawn cells
+        case ArmKind::Bucket:
             break; // the range builder already set the drawn cells
     }
     std::uint32_t cellsDrawn = 0;
@@ -1023,17 +1088,22 @@ void PostFrame(const Ctx& c, ArmRun& arm, std::size_t flat, const StepOut& o) {
     }
     m.cellsDrawn = cellsDrawn;
     m.triangles = o.kept;
+    if (o.predHit != 0) {
+        m.ranges = hitRanges;
+        m.triangles = hitKept;
+    }
     m.holes = holes;
     m.predAge = o.predAge;
     m.predHit = o.predHit;
     m.source = o.source;
 }
 
-void AddPhases(ArmRun& arm, const StepOut& o, std::uint64_t gpuPerDraw, std::uint64_t gpuTotal) {
+void AddPhases(ArmRun& arm, const StepOut& o, std::uint64_t gpuPerDraw, std::uint64_t gpuCompute, std::uint64_t gpuTotal) {
     PhaseSums p = o.ph;
     p.n = 1;
     p.cpuTotal = o.cpuNs;
     p.gpuDraw = gpuPerDraw;
+    p.gpuCompute = gpuCompute;
     p.gpuTotal = gpuTotal;
     arm.sums[0].Add(p);
     if (o.event != 0) arm.sums[o.event].Add(p);
@@ -1053,7 +1123,21 @@ void RunArm(const Ctx& c, ArmRun& arm, bool collect, std::size_t round, bool pro
             StepOut o;
             StepFrame(c, arm, flat, f, epoch, profile, o);
 
-            // GPU block, outside the timed frame: the draw repeated `draws` times inside one query, then a finish.
+            // GPU block, outside the timed frame. A predictive arm first repeats its compute passes `computeReps` times
+            // inside one query (the inference of this frame, and the draw-list pass on a hit: the same inputs, so the
+            // buffers end as the frame left them). Then every arm repeats its draw `draws` times inside one query. The
+            // frame's GPU time is compute per repeat + draw per repeat.
+            const bool gpuList = o.predHit != 0;
+            if (arm.net) {
+                const std::uint32_t slots = c.horizon + 1;
+                c.computeTimer->Begin();
+                for (std::uint32_t r = 0; r < c.computeReps; ++r) {
+                    arm.net->Infer(o.feat, (f + c.horizon) % slots);
+                    if (gpuList) arm.net->BuildDrawList(f % slots, pose.pos);
+                }
+                c.computeTimer->End();
+                c.view->UseProgram();
+            }
             c.view->Clear();
             if (arm.spec.kind == ArmKind::Backface) {
                 c.gl->glBindVertexArray(c.timed->Vao(1 + (f & 1u)));
@@ -1062,19 +1146,21 @@ void RunArm(const Ctx& c, ArmRun& arm, bool collect, std::size_t round, bool pro
             }
             const RangeList* list = ListFor(c, arm, flat);
             c.timer->Begin();
-            for (std::uint32_t d = 0; d < c.draws; ++d) DrawOnce(c, arm, list, arm.kept);
+            for (std::uint32_t d = 0; d < c.draws; ++d) DrawOnce(c, arm, list, arm.kept, gpuList);
             c.timer->End();
             GlFinish();
-            const std::uint64_t gpuTotal = c.timer->Elapsed();
-            const std::uint64_t gpuPerDraw = c.draws > 0 ? gpuTotal / c.draws : 0;
+            const std::uint64_t drawTotal = c.timer->Elapsed();
+            const std::uint64_t computeTotal = arm.net ? c.computeTimer->Elapsed() : 0;
+            const std::uint64_t gpuPerDraw = c.draws > 0 ? drawTotal / c.draws : 0;
+            const std::uint64_t gpuCompute = c.computeReps > 0 ? computeTotal / c.computeReps : 0;
             if (arm.spec.kind == ArmKind::Backface) c.timed->FenceSet(f & 1u);
 
             PostFrame(c, arm, flat, o);
             if (collect) {
                 arm.cpu[flat * c.repeats + round] = o.cpuNs;
-                arm.gpu[flat * c.repeats + round] = gpuPerDraw;
+                arm.gpu[flat * c.repeats + round] = gpuPerDraw + gpuCompute; // the inference is inside the gated GPU time
             }
-            if (profile) AddPhases(arm, o, gpuPerDraw, gpuTotal);
+            if (profile) AddPhases(arm, o, gpuPerDraw, gpuCompute, drawTotal + computeTotal);
         }
     }
 }
@@ -1142,8 +1228,11 @@ bool WritePhases(const std::string& path, const std::vector<ArmRun>& arms, const
     std::ofstream f(path);
     if (!f) return false;
     f << header;
-    f << "mesh,seed,arm,event,n_events,lookup_ns,traverse_ns,features_ns,infer_ns,decide_ns,upload_ns,sync_ns,gpu_draw_ns,"
-         "gpu_compute_ns,cpu_total_ns,gpu_total_ns,n_infer_calls,n_draw_calls,bytes_uploaded,alloc_count\n";
+    // Every time column is a mean per frame of the profile pass (ns). The eight CPU phases (lookup .. submit) add up to
+    // cpu_total_ns less the clock reads. gpu_compute_ns: the compute passes of one frame (the inference, plus the draw-list
+    // pass on a hit); gpu_draw_ns: one draw; gpu_total_ns: both query totals (compute_reps and draws repeats).
+    f << "mesh,seed,arm,event,n_events,lookup_ns,traverse_ns,features_ns,infer_ns,decide_ns,upload_ns,sync_ns,submit_ns,"
+         "gpu_draw_ns,gpu_compute_ns,cpu_total_ns,gpu_total_ns,n_infer_calls,n_draw_calls,bytes_uploaded,alloc_count\n";
     static const char* kEventNames[kEvents] = { "all", "hit", "fallback" };
     for (const ArmRun& arm : arms) {
         const bool predictive = arm.spec.kind == ArmKind::Predictive;
@@ -1154,11 +1243,11 @@ bool WritePhases(const std::string& path, const std::vector<ArmRun>& arms, const
             const double n = s.n > 0 ? static_cast<double>(s.n) : 1.0;
             char buf[512];
             std::snprintf(buf, sizeof buf,
-                          "%s,%s,%s,%s,%llu,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.3f,%.3f,%.1f,0\n",
+                          "%s,%s,%s,%s,%llu,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.3f,%.3f,%.1f,0\n",
                           BaseName(mesh).c_str(), arm.seed.c_str(), arm.spec.name.c_str(), kEventNames[ev],
                           static_cast<unsigned long long>(s.n), s.lookup / n, s.traverse / n, s.features / n, s.infer / n,
-                          s.decide / n, s.upload / n, s.sync / n, s.gpuDraw / n, 0.0, s.cpuTotal / n, s.gpuTotal / n,
-                          static_cast<double>(arm.inferUnit) / n, s.draws / n, s.bytes / n);
+                          s.decide / n, s.upload / n, s.sync / n, s.submit / n, s.gpuDraw / n, s.gpuCompute / n,
+                          s.cpuTotal / n, s.gpuTotal / n, predictive ? 1.0 : 0.0, s.draws / n, s.bytes / n);
             f << buf;
         }
     }
@@ -1173,8 +1262,8 @@ int RunTime(const Args& a) {
                      kTag);
         return 2;
     }
-    if (a.repeats == 0 || a.draws == 0) {
-        std::fprintf(stderr, "%s --repeats and --draws must be at least 1\n", kTag);
+    if (a.repeats == 0 || a.draws == 0 || a.computeReps == 0) {
+        std::fprintf(stderr, "%s --repeats, --draws and --compute-reps must be at least 1\n", kTag);
         return 2;
     }
     const int powerStart = nosp::tools::AcLineStatus();
@@ -1225,7 +1314,6 @@ int RunTime(const Args& a) {
 
     // Arms: names, and the nets they need.
     std::vector<ArmSpec> specs;
-    std::vector<std::string> notBuilt;
     {
         const std::string list = a.armsList;
         std::size_t at = 0;
@@ -1244,9 +1332,6 @@ int RunTime(const Args& a) {
                 s.kind = ArmKind::Constant;
             } else if (name == "oracle") {
                 s.kind = ArmKind::Oracle;
-            } else if (name.rfind("predictive_gpu_", 0) == 0) {
-                notBuilt.push_back(name);
-                continue;
             } else if (name.rfind("predictive_", 0) == 0) {
                 const std::string seed = name.substr(std::string("predictive_").size());
                 std::size_t found = a.nets.size();
@@ -1288,13 +1373,18 @@ int RunTime(const Args& a) {
     MeshBuffers timed;
     MeshBuffers labels;
     GpuTimer timer;
+    GpuTimer computeTimer;
     if (!timed.Create(gl, scene.timedVerts, scene.weldedIndices, 3 * T, err) ||
-        !labels.Create(gl, scene.labelVerts, scene.labelIndices, 0, err) || !timer.Create(gl, err)) {
+        !labels.Create(gl, scene.labelVerts, scene.labelIndices, 0, err) || !timer.Create(gl, err) ||
+        !computeTimer.Create(gl, err)) {
         std::fprintf(stderr, "%s %s\n", kTag, err.c_str());
         return 2;
     }
     const std::string renderer = GlString(0x1F01);
+    const std::string glVersion = GlString(0x1F02);
     const std::string cpu = CpuBrand();
+    const double loadSeconds = static_cast<double>(NowNs() - wallStart) * 1e-9;
+    const std::uint64_t labelStart = NowNs();
 
     // Label pass for every timed frame (untimed): the visible cells, the holes reference and the oracle mask.
     const std::size_t flatCount = poses.size();
@@ -1314,13 +1404,12 @@ int RunTime(const Args& a) {
         }
     }
     view.BeginPass(false);
+    const double labelSeconds = static_cast<double>(NowNs() - labelStart) * 1e-9;
 
-    // Networks and workers (one per predictive arm), created before any timing.
-    Ort::Env env(ORT_LOGGING_LEVEL_WARNING, "nosp_x126_free_view");
+    // The networks (one per predictive arm) go to the GPU before any timing: weights, mask slots, draw list.
+    bool indirectCount = true;
     std::vector<ArmRun> arms;
     arms.reserve(specs.size());
-    std::vector<std::uint8_t> removable(cells, 0);
-    for (std::size_t q = 0; q < cells; ++q) removable[q] = scene.cells[q].removable;
     const std::uint64_t vertexBytes = 4ull * sizeof(float) * (scene.timedVerts.size() / 4);
     const std::uint64_t indexBytes = 4ull * scene.weldedIndices.size();
     for (const ArmSpec& s : specs) {
@@ -1342,23 +1431,31 @@ int RunTime(const Args& a) {
         if (s.kind == ArmKind::Predictive) {
             const NetSpec& n = a.nets[s.net];
             arm.seed = n.seed;
-            try {
-                auto runner = std::make_unique<NetRunner>(env, n.path, cells);
-                arm.worker = std::make_unique<MaskWorker>(std::move(runner), removable, n.tau, a.target, a.unitRadius);
-            } catch (const std::exception& e) {
-                std::fprintf(stderr, "%s network %s: %s\n", kTag, n.seed.c_str(), e.what());
+            NetWeights weights;
+            arm.net = std::make_unique<GpuMaskNet>();
+            if (!ReadNetWeights(n.path, weights, err) ||
+                !arm.net->Create(gl, weights, scene.order, scene.cells, n.tau, a.horizon + 1, err)) {
+                std::fprintf(stderr, "%s network %s: %s\n", kTag, n.seed.c_str(), err.c_str());
                 return 2;
             }
+            arm.ring.assign(a.horizon + 1, PredEntry{});
+            arm.flagsRead.assign(cells, 0);
+            arm.residentBytes += arm.net->ResidentBytes();
+            indirectCount = indirectCount && arm.net->IndirectCount();
         }
         if (s.kind == ArmKind::Constant) arm.drawn = constDrawn;
         arms.push_back(std::move(arm));
     }
+
+    view.UseProgram(); // creating the compute programs changed the current program
 
     Ctx c;
     c.gl = &gl;
     c.view = &view;
     c.timed = &timed;
     c.timer = &timer;
+    c.computeTimer = &computeTimer;
+    c.computeReps = a.computeReps;
     c.scene = &scene;
     c.poses = &poses;
     c.paths = &paths;
@@ -1383,6 +1480,7 @@ int RunTime(const Args& a) {
     c.repeats = a.repeats;
 
     // Gated rounds: warmup rounds are not kept. One unit per arm per round, in a shuffled order.
+    const std::uint64_t loopStart = NowNs();
     std::mt19937 rng(a.orderSeed);
     std::uint32_t epochCounter = 0;
     int previous = kNoUnit;
@@ -1395,17 +1493,8 @@ int RunTime(const Args& a) {
         }
     }
     // Profile pass after the gated rounds: phase sums per arm, one pass each.
-    for (ArmRun& arm : arms) {
-        const std::uint64_t before = arm.worker ? arm.worker->InferCalls() : 0;
-        RunArm(c, arm, false, 0, true, epochCounter);
-        arm.inferUnit = arm.worker ? arm.worker->InferCalls() - before : 0;
-    }
-    for (ArmRun& arm : arms) {
-        if (arm.worker && arm.worker->Failed()) {
-            std::fprintf(stderr, "%s worker of %s failed: %s\n", kTag, arm.spec.name.c_str(), arm.worker->Error().c_str());
-            return 1;
-        }
-    }
+    for (ArmRun& arm : arms) RunArm(c, arm, false, 0, true, epochCounter);
+    const double loopSeconds = static_cast<double>(NowNs() - loopStart) * 1e-9;
     view.EndPass();
     timed.Release();
     labels.Release();
@@ -1423,6 +1512,14 @@ int RunTime(const Args& a) {
     header += Hdr("warmup", std::to_string(a.warmup));
     header += Hdr("repeats", std::to_string(a.repeats));
     header += Hdr("draws", std::to_string(a.draws));
+    header += Hdr("compute_reps", std::to_string(a.computeReps));
+    header += Hdr("inference", "gpu_compute");
+    header += Hdr("draw_list", indirectCount ? "indirect_count" : "zero_count");
+    header += Hdr("gl_version", glVersion);
+    header += Hdr("rounds_run", std::to_string(a.warmup + a.repeats + 1)); // warmup, kept, and the profile pass
+    header += Hdr("load_seconds", std::to_string(loadSeconds));
+    header += Hdr("label_seconds", std::to_string(labelSeconds));
+    header += Hdr("loop_seconds", std::to_string(loopSeconds));
     header += Hdr("horizon", std::to_string(a.horizon));
     header += Hdr("tol_pos", std::to_string(a.tolPos));
     header += Hdr("tol_deg", std::to_string(a.tolDeg));
@@ -1432,7 +1529,6 @@ int RunTime(const Args& a) {
     header += Hdr("buffers", timed.Persistent() ? "persistent" : "subdata_fenced");
     header += Hdr("discrete_exports", std::to_string(kDiscreteExportsCompiled));
     header += Hdr("allow_battery", a.allowBattery ? "1" : "0");
-    for (const std::string& n : notBuilt) header += Hdr("not_built", n);
     std::fprintf(stderr, "%s time: %zu arms, %zu paths, %zu frames, %u rounds kept\n", kTag, arms.size(), paths.size(),
                  flatCount, a.repeats);
 
@@ -1445,6 +1541,350 @@ int RunTime(const Args& a) {
         return 1;
     }
     return 0;
+}
+
+// ---- netcheck mode and the GPU checks -------------------------------------------------------------------------------
+
+constexpr std::uint32_t kTimingReps = 256;
+
+/// GPU nanoseconds of one inference (one compute pass), from one query over kTimingReps repeats; \p cpuNs gets the CPU
+/// nanoseconds to submit one. Untimed helper of netcheck and the self-check.
+std::uint64_t TimeInference(const GpuMaskNet& net, const GpuTimer& timer, const float* feat, std::uint64_t& cpuNs) {
+    for (std::uint32_t r = 0; r < 16; ++r) net.Infer(feat, 0); // warm
+    GlFinish();
+    timer.Begin();
+    const std::uint64_t t0 = NowNs();
+    for (std::uint32_t r = 0; r < kTimingReps; ++r) net.Infer(feat, 0);
+    cpuNs = (NowNs() - t0) / kTimingReps;
+    timer.End();
+    GlFinish();
+    return timer.Elapsed() / kTimingReps;
+}
+
+/// Placeholder cells for a network checked without a mesh: all removable, one triangle each.
+std::vector<Cell> PlainCells(std::size_t n) {
+    std::vector<Cell> cells(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        cells[i].firstTriangle = static_cast<std::uint32_t>(i);
+        cells[i].triangles = 1;
+        cells[i].firstIndex = static_cast<std::uint32_t>(3 * i);
+        cells[i].indexCount = 3;
+        cells[i].removable = 1;
+    }
+    return cells;
+}
+
+int RunNetCheck(const Args& a) {
+    if (a.weights.empty() || a.poses.empty() || a.out.empty()) {
+        std::fprintf(stderr, "%s netcheck needs --weights, --poses and --out\n", kTag);
+        return 2;
+    }
+    std::string err;
+    NetWeights w;
+    std::vector<Pose> poses;
+    if (!ReadNetWeights(a.weights, w, err) || !ReadPosesOnly(a.poses, poses, err)) {
+        std::fprintf(stderr, "%s %s\n", kTag, err.empty() ? "no poses" : err.c_str());
+        return 2;
+    }
+    const std::size_t cells = w.cells;
+    RaylibWindow window(kTool);
+    GlApi gl;
+    if (!LoadGlApi(gl, err)) {
+        std::fprintf(stderr, "%s %s\n", kTag, err.c_str());
+        return 2;
+    }
+    const std::vector<Cell> plain = PlainCells(cells);
+    GpuMaskNet net;
+    GpuTimer timer;
+    if (!net.Create(gl, w, {}, plain, a.tau, 1, err) || !timer.Create(gl, err)) {
+        std::fprintf(stderr, "%s %s\n", kTag, err.c_str());
+        return 2;
+    }
+    std::unique_ptr<Ort::Env> env;
+    std::unique_ptr<NetRunner> onnx;
+    if (!a.onnx.empty()) {
+        try {
+            env = std::make_unique<Ort::Env>(ORT_LOGGING_LEVEL_WARNING, "nosp_x126_free_view");
+            onnx = std::make_unique<NetRunner>(*env, a.onnx, cells);
+        } catch (const std::exception& e) {
+            std::fprintf(stderr, "%s %s\n", kTag, e.what());
+            return 2;
+        }
+    }
+
+    std::vector<float> gpu(cells);
+    std::vector<float> ref(cells);
+    std::vector<std::uint32_t> mask(cells);
+    std::vector<float> all(poses.size() * cells);
+    double maxRef = 0.0;
+    double maxOnnx = 0.0;
+    std::uint64_t maskRef = 0;
+    std::uint64_t maskOnnx = 0;
+    float feat[kNetInputs] = {};
+    for (std::size_t i = 0; i < poses.size(); ++i) {
+        PoseFeatures(poses[i], a.target, a.unitRadius, feat);
+        net.Infer(feat, 0);
+        GlFinish();
+        net.ReadProbs(gpu);
+        net.ReadMask(0, mask);
+        CpuForward(w, feat, ref);
+        if (onnx) onnx->Infer(feat);
+        for (std::size_t c = 0; c < cells; ++c) {
+            all[i * cells + c] = gpu[c];
+            maxRef = std::max(maxRef, static_cast<double>(std::fabs(gpu[c] - ref[c])));
+            if ((mask[c] != 0) != (ref[c] >= a.tau)) ++maskRef;
+            if (onnx) {
+                const float o = onnx->Probs()[c];
+                maxOnnx = std::max(maxOnnx, static_cast<double>(std::fabs(gpu[c] - o)));
+                if ((mask[c] != 0) != (o >= a.tau)) ++maskOnnx;
+            }
+        }
+    }
+    std::uint64_t cpuNs = 0;
+    const std::uint64_t gpuNs = TimeInference(net, timer, feat, cpuNs);
+    const std::string renderer = GlString(0x1F01);
+    const std::string glVersion = GlString(0x1F02);
+
+    bool ok = true;
+    {
+        std::ofstream f(a.out + "_gpu_probs.bin", std::ios::binary);
+        f.write(reinterpret_cast<const char*>(all.data()), static_cast<std::streamsize>(all.size() * sizeof(float)));
+        ok = ok && static_cast<bool>(f);
+    }
+    {
+        std::ofstream f(a.out + "_netcheck.txt");
+        char buf[1024];
+        std::snprintf(buf, sizeof buf,
+                      "tool=%s\nmode=netcheck\nrenderer=%s\ngl_version=%s\nposes=%zu\ncells=%zu\ntau=%.9g\ntolerance=%.9g\n"
+                      "max_abs_diff_cpu_ref=%.9g\nmask_cells_differ_cpu_ref=%llu\nonnx=%d\nmax_abs_diff_onnx=%.9g\n"
+                      "mask_cells_differ_onnx=%llu\nmask_cells_total=%llu\ngpu_infer_ns=%llu\ncpu_submit_ns=%llu\n"
+                      "timing_reps=%u\n",
+                      kTool, renderer.c_str(), glVersion.c_str(), poses.size(), cells, static_cast<double>(a.tau),
+                      static_cast<double>(a.maxDiff), maxRef, static_cast<unsigned long long>(maskRef), onnx ? 1 : 0, maxOnnx,
+                      static_cast<unsigned long long>(maskOnnx), static_cast<unsigned long long>(poses.size() * cells),
+                      static_cast<unsigned long long>(gpuNs), static_cast<unsigned long long>(cpuNs), kTimingReps);
+        f << buf;
+        ok = ok && static_cast<bool>(f);
+    }
+    std::fprintf(stderr,
+                 "%s netcheck: %zu poses x %zu cells; GPU against the CPU pass: largest difference %.3g, %llu mask cells differ; "
+                 "against ONNX: %s%.3g, %llu mask cells differ; GPU inference %llu ns, CPU submit %llu ns\n",
+                 kTag, poses.size(), cells, maxRef, static_cast<unsigned long long>(maskRef), onnx ? "" : "(no --onnx) ", maxOnnx,
+                 static_cast<unsigned long long>(maskOnnx), static_cast<unsigned long long>(gpuNs),
+                 static_cast<unsigned long long>(cpuNs));
+    if (!ok) {
+        std::fprintf(stderr, "%s could not write %s_netcheck.txt or %s_gpu_probs.bin\n", kTag, a.out.c_str(), a.out.c_str());
+        return 1;
+    }
+    return (maxRef <= a.maxDiff && maxOnnx <= a.maxDiff) ? 0 : 1;
+}
+
+/// A network with fixed pseudo-random weights (a small LCG; no file): the self-check's GPU test subject.
+NetWeights SyntheticNet(std::uint32_t h, std::uint32_t cells) {
+    NetWeights w;
+    w.inputs = static_cast<std::uint32_t>(kNetInputs);
+    w.h1 = h;
+    w.h2 = h;
+    w.cells = cells;
+    std::uint32_t state = 126u;
+    auto fill = [&](std::vector<float>& v, std::size_t n, float scale) {
+        v.resize(n);
+        for (float& x : v) {
+            state = state * 1664525u + 1013904223u;
+            x = (static_cast<float>(state >> 8) / 16777216.0f - 0.5f) * 2.0f * scale;
+        }
+    };
+    fill(w.w1, static_cast<std::size_t>(h) * kNetInputs, 0.5f);
+    fill(w.b1, h, 0.1f);
+    fill(w.w2, static_cast<std::size_t>(h) * h, 0.15f);
+    fill(w.b2, h, 0.1f);
+    fill(w.w3, static_cast<std::size_t>(cells) * h, 0.15f);
+    fill(w.b3, cells, 0.5f);
+    return w;
+}
+
+/// The GPU part of the self-check: the compute network against the plain CPU pass, the mask against the threshold, the draw
+/// list against the CPU range rule, the indirect draw against what it must put on screen, and the inference time.
+void SelfCheckGpu(const std::function<void(bool, const char*)>& expect) {
+    RaylibWindow window(kTool);
+    GlApi gl;
+    std::string err;
+    const bool loaded = LoadGlApi(gl, err);
+    expect(loaded, "gpu: the GL entry points load");
+    if (!loaded) return;
+    expect(GlVersionAtLeast(gl, 4, 3), "gpu: the context is OpenGL 4.3 or newer");
+    if (!GlVersionAtLeast(gl, 4, 3)) return;
+    GpuTimer timer;
+    if (!timer.Create(gl, err)) {
+        expect(false, "gpu: a timer query is created");
+        return;
+    }
+    const float tol = 1e-4f;
+    const float tau = 0.3f;
+    const float poseFeat[4][kNetInputs] = {
+        { 0.5f, 1.2f, -2.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f },
+        { -1.5f, 0.4f, 0.8f, 0.6f, 0.0f, -0.8f, 0.0f, 1.0f, 0.0f },
+        { 2.5f, 2.0f, 2.5f, -0.577f, -0.577f, -0.577f, -0.408f, 0.816f, -0.408f },
+        { 0.0f, 3.0f, 0.1f, 0.0f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f },
+    };
+
+    // 1. Network outputs. Cells on a sphere with outward normal cones; the tree order is the reverse of the group order.
+    for (const std::uint32_t n : { 1372u, 8192u }) {
+        const NetWeights w = SyntheticNet(128, n);
+        std::vector<Cell> cells = PlainCells(n);
+        std::vector<std::uint32_t> order(n);
+        for (std::uint32_t p = 0; p < n; ++p) {
+            order[p] = n - 1 - p;
+            const float u = (static_cast<float>(p) + 0.5f) / static_cast<float>(n);
+            const float th = std::acos(1.0f - 2.0f * u);
+            const float ph = 2.399963f * static_cast<float>(p);
+            const V3 d{ std::sin(th) * std::cos(ph), std::cos(th), std::sin(th) * std::sin(ph) };
+            cells[p].center = d;
+            cells[p].radius = 0.05f;
+            cells[p].axis = d;
+            cells[p].cosCone = std::cos(0.35f);
+            cells[p].sinCone = std::sin(0.35f);
+            cells[p].removable = (p % 7u) != 0u ? 1 : 0;
+        }
+        GpuMaskNet net;
+        if (!net.Create(gl, w, order, cells, tau, 5, err)) {
+            std::fprintf(stderr, "%s %s\n", kTag, err.c_str());
+            expect(false, "gpu: the network is created");
+            return;
+        }
+        std::vector<float> gpu(n);
+        std::vector<float> ref(n);
+        std::vector<std::uint32_t> mask(n);
+        std::vector<std::uint32_t> flags(n);
+        std::vector<std::uint8_t> keep(n);
+        std::vector<std::uint8_t> drawn(n);
+        RangeList list;
+        list.Reserve(n);
+        double maxDiff = 0.0;
+        std::size_t maskOwn = 0;
+        std::size_t maskRef = 0;
+        std::size_t flagDiff = 0;
+        std::size_t runDiff = 0;
+        std::size_t keptSome = 0;
+        for (std::uint32_t k = 0; k < 4; ++k) {
+            const std::uint32_t slot = k + 1;
+            net.Infer(poseFeat[k], slot);
+            const V3 eye{ 3.0f * poseFeat[k][3] + 0.2f, 3.0f * poseFeat[k][4], 3.0f * poseFeat[k][5] - 0.1f };
+            net.BuildDrawList(slot, eye);
+            GlFinish();
+            net.ReadProbs(gpu);
+            net.ReadMask(slot, mask);
+            net.ReadFlags(flags);
+            CpuForward(w, poseFeat[k], ref);
+            for (std::uint32_t p = 0; p < n; ++p) {
+                const float r = ref[order[p]];
+                maxDiff = std::max(maxDiff, static_cast<double>(std::fabs(gpu[p] - r)));
+                const bool own = gpu[p] >= tau || cells[p].removable == 0;
+                if ((mask[p] != 0) != own) ++maskOwn;
+                if ((mask[p] != 0) != (r >= tau || cells[p].removable == 0)) ++maskRef;
+                keep[p] = mask[p] != 0 ? 1 : 0;
+                keptSome += keep[p];
+            }
+            // The draw list against the CPU rule on the same mask: same cells, and the runs split as the shader splits them.
+            BuildFromMask(keep, cells, eye, true, drawn, list);
+            std::uint32_t runs = 0;
+            for (std::uint32_t p = 0; p < n; ++p) {
+                if ((flags[p] != 0) != (drawn[p] != 0)) ++flagDiff;
+                if (flags[p] != 0 && (p == 0 || p % kRunCap == 0 || flags[p - 1] == 0)) ++runs;
+            }
+            if (runs != net.ReadRunCount()) ++runDiff;
+        }
+        std::uint64_t cpuNs = 0;
+        const std::uint64_t gpuNs = TimeInference(net, timer, poseFeat[0], cpuNs);
+        std::fprintf(stderr,
+                     "%s self-check gpu: %u cells, hidden 128: largest |GPU - CPU pass| %.3g (tolerance %.3g); mask against its "
+                     "own probabilities %zu differ, against the CPU pass %zu of %u differ; draw list %zu cells differ; GPU "
+                     "inference %llu ns per frame, CPU submit %llu ns; draw count on the GPU: %s\n",
+                     kTag, n, maxDiff, static_cast<double>(tol), maskOwn, maskRef, 4 * n, flagDiff,
+                     static_cast<unsigned long long>(gpuNs), static_cast<unsigned long long>(cpuNs),
+                     net.IndirectCount() ? "yes" : "no (zero-count commands)");
+        expect(maxDiff <= tol, "gpu: the compute network equals the CPU pass within 1e-4");
+        expect(maskOwn == 0, "gpu: the mask is the threshold of the GPU's own probabilities");
+        expect(maskRef <= 4u * n / 1000u, "gpu: at most 0.1 % of the mask cells differ from the CPU pass");
+        expect(keptSome > 0 && keptSome < 4u * n, "gpu: the test network keeps some cells and drops some");
+        expect(flagDiff <= 4u * n / 1000u, "gpu: the draw list keeps the cells of the CPU rule (mask and cone)");
+        expect(runDiff == 0, "gpu: the run count is the number of run starts");
+        expect(gpuNs > 0, "gpu: the inference takes GPU time");
+    }
+
+    // 2. The indirect draw, end to end: a 16 x 16 grid of quads, one cell each, drawn through the GPU list with cell-id
+    // colours; a cell is on screen exactly when its flag is set.
+    {
+        const std::uint32_t side = 16;
+        const std::uint32_t n = side * side;
+        const NetWeights w = SyntheticNet(32, n);
+        std::vector<Cell> cells(n);
+        std::vector<float> verts;
+        std::vector<std::uint32_t> indices;
+        for (std::uint32_t q = 0; q < n; ++q) {
+            const float x0 = -1.0f + 2.0f * static_cast<float>(q % side) / static_cast<float>(side);
+            const float y0 = -1.0f + 2.0f * static_cast<float>(q / side) / static_cast<float>(side);
+            const float x1 = x0 + 2.0f / static_cast<float>(side);
+            const float y1 = y0 + 2.0f / static_cast<float>(side);
+            const float quad[6][2] = { { x0, y0 }, { x1, y0 }, { x1, y1 }, { x0, y0 }, { x1, y1 }, { x0, y1 } };
+            for (const auto& v : quad) {
+                verts.insert(verts.end(), { v[0], v[1], 0.0f, static_cast<float>(q) });
+                indices.push_back(static_cast<std::uint32_t>(indices.size()));
+            }
+            cells[q].firstTriangle = 2 * q;
+            cells[q].triangles = 2;
+            cells[q].firstIndex = 6 * q;
+            cells[q].indexCount = 6;
+            cells[q].center = { 0.5f * (x0 + x1), 0.5f * (y0 + y1), 0.0f };
+            cells[q].radius = 0.2f;
+            cells[q].axis = { 0.0f, 0.0f, 1.0f };
+            cells[q].removable = (q % 5u) != 0u ? 1 : 0;
+        }
+        ViewRenderer view;
+        MeshBuffers mesh;
+        GpuMaskNet net;
+        if (!view.Init(gl, 64, 64, err) || !mesh.Create(gl, verts, indices, 0, err) ||
+            !net.Create(gl, w, {}, cells, 0.5f, 1, err)) {
+            std::fprintf(stderr, "%s %s\n", kTag, err.c_str());
+            expect(false, "gpu: the draw test is set up");
+            return;
+        }
+        Pose pose;
+        pose.pos = { 0.0f, 0.0f, 5.0f };
+        pose.fwd = { 0.0f, 0.0f, -1.0f };
+        pose.up = { 0.0f, 1.0f, 0.0f };
+        float mvp[16];
+        BuildViewProj(pose, 2.0f * std::atan(0.2f) * 180.0f / kPi, 1.0f, 0.1f, 100.0f, mvp);
+        net.Infer(poseFeat[1], 0);
+        net.BuildDrawList(0, pose.pos);
+        view.BeginPass(true);
+        view.SetViewProj(mvp);
+        view.Clear();
+        gl.glBindVertexArray(mesh.Vao(0));
+        net.Draw();
+        GlFinish();
+        std::vector<std::uint8_t> rgba;
+        view.ReadColor(rgba);
+        view.EndPass();
+        std::vector<std::uint32_t> flags(n);
+        net.ReadFlags(flags);
+        std::vector<std::uint8_t> seen(n, 0);
+        for (std::size_t i = 0; i < rgba.size() / 4; ++i) {
+            const std::uint32_t code = static_cast<std::uint32_t>(rgba[4 * i]) + 256u * rgba[4 * i + 1] + 65536u * rgba[4 * i + 2];
+            if (code != 0 && code - 1u < n) seen[code - 1u] = 1;
+        }
+        std::size_t wrong = 0;
+        std::size_t on = 0;
+        for (std::uint32_t q = 0; q < n; ++q) {
+            on += flags[q] != 0 ? 1 : 0;
+            if ((flags[q] != 0) != (seen[q] != 0)) ++wrong;
+        }
+        std::fprintf(stderr, "%s self-check gpu: indirect draw of %zu of %u cells, %zu cells wrong on screen\n", kTag, on, n,
+                     wrong);
+        expect(on > 0 && on < n, "gpu: the draw test keeps some cells and drops some");
+        expect(wrong == 0, "gpu: the indirect draw puts exactly the kept cells on screen");
+        mesh.Release();
+    }
 }
 
 // ---- self-check --------------------------------------------------------------------------------------------------
@@ -1540,25 +1980,6 @@ bool SelfCheck() {
         expect(!WithinTolerance(pred, actual, 0.05f, 1.0f, 3.0f), "tolerance: an 11 degree turn is outside 3 degrees");
     }
 
-    // Triple slot: no value before the first publish, latest wins, fresh only once per publish.
-    {
-        TripleSlot<int> s(0);
-        bool fresh = true;
-        expect(s.Acquire(fresh) == nullptr && !fresh, "slot: nothing before the first publish");
-        s.Writable() = 5;
-        s.Publish();
-        const int* v = s.Acquire(fresh);
-        expect(v != nullptr && *v == 5 && fresh, "slot: first value is fresh");
-        v = s.Acquire(fresh);
-        expect(v != nullptr && *v == 5 && !fresh, "slot: no new value, not fresh");
-        s.Writable() = 6;
-        s.Publish();
-        s.Writable() = 7;
-        s.Publish();
-        v = s.Acquire(fresh);
-        expect(v != nullptr && *v == 7 && fresh, "slot: the latest of two publishes is read");
-    }
-
     // View-projection: a point on the optical axis projects to the centre of the image with w > 0.
     {
         Pose p;
@@ -1575,6 +1996,20 @@ bool SelfCheck() {
         const float cw = m[3] * x + m[7] * y + m[11] * z + m[15];
         expect(std::fabs(cx) < 1e-4f && std::fabs(cy) < 1e-4f && cw > 0.0f, "view: the point on the axis projects to the centre");
     }
+
+    // Weights file: the reader refuses a wrong magic and a wrong size (no file is written here: the flow's test covers a
+    // real file); the features are the flow's nine numbers.
+    {
+        Pose p;
+        p.pos = { 3.0f, 1.0f, 1.0f };
+        p.fwd = { 0.0f, 0.0f, -1.0f };
+        float feat[kNetInputs];
+        PoseFeatures(p, V3{ 1.0f, 1.0f, 1.0f }, 2.0f, feat);
+        expect(std::fabs(feat[0] - 1.0f) < 1e-6f && std::fabs(feat[5] + 1.0f) < 1e-6f && std::fabs(feat[7] - 1.0f) < 1e-6f,
+               "features: (position - rig) / unit radius, forward, up");
+    }
+
+    SelfCheckGpu(expect);
 
     std::fprintf(stderr, "%s self-check: %d of %d checks passed\n", kTag, checks - failures, checks);
     return failures == 0;
@@ -1595,6 +2030,7 @@ int main(int argc, char** argv) {
     if (a.mode == "tree") return RunTree(a);
     if (a.mode == "labels") return RunLabels(a);
     if (a.mode == "time") return RunTime(a);
+    if (a.mode == "netcheck") return RunNetCheck(a);
     Usage();
     return 2;
 }

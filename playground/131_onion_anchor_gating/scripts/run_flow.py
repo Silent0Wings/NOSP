@@ -2,13 +2,15 @@
 Idea 131 - onion anchor gating: the report's onion solution (192 anchors on six concentric shells store the network's answer,
 each with a measured 16-bin anisotropic validity envelope) in front of the networks of ideas 56, 100 and 106. A pose inside its
 anchor's envelope is served the stored answer with no inference; a miss runs the network and (reported only) prefetches the
-anchor next along the camera's motion. Judged on the decision time removed (per frame, C++ tool, one thread, a reused ONNX
-session) and on fidelity to the network's every-frame answer.
+anchor next along the camera's motion. Judged on the decision time removed (per frame, C++ tool; since 2026-11-18 the network,
+the lookup and the hit / miss choice run on the GPU as compute passes, the every-frame arm included) and on fidelity to the
+network's every-frame answer.
 Plan: .ignore/implementation/plan_onion_anchor_gating.md (sections 1 to 4). The gate is PROPOSED [ambigious] [need revision].
 
 Stages (plan section 3):
     source     the hosts' state files (pinned), each host's rig centre and unit radius, its tau and its tree; the jobs
-    tool       this idea's C++ replay tool at its pin, then --self-check
+    estimate   network rows and seconds per stage, scaled from the quick run's records (reported, never gated)
+    tool       this idea's C++ replay tool at its pin, then --self-check (the GPU path against the plain C++ path too)
     export     idea 106's torch state dict as ONNX (onion_host_answers.export_tiled_onnx, checked against torch)
     anchors    the host's answer at each anchor of each job (untimed); anchors.npz
     envelopes  per anchor: the probe rays (rays per 16 azimuth bins), the radius and angle marches, the first-failure radii,
@@ -16,9 +18,9 @@ Stages (plan section 3):
     paths      held-out paths (seed = the host model seed) and calibration paths (seed + cal_seed_offset); poses_*.f64
     reference  the host's every-frame answers and features along the held-out paths (untimed); feats_*.f32, ref_*.npz
     guard      the degenerate-layer guard on the calibration paths, every job collected before any timing
-    timing     the tool per job: arms every, every_b (A/A), anchors, anchors_iso, nearest, fixed8; its recompute flags are
-               checked against the Python replay and its answer hashes against the reference. First, per network, the tool's
-               ONNX Runtime thread count is picked by measurement (thread_candidates, every-frame arm only; logged)
+    timing     the tool per job, on the GPU: arms every, every_b (A/A), anchors, anchors_iso, nearest, fixed8. Timed windows
+               read nothing back. Then the tool's untimed verification pass: the GPU decisions against the Python replay,
+               the every-frame answers against the build stages' answers (GPU, counted: tool_build_check.json), the stored answer of a hit
     score      per network (its own seeds): the pooled ratio, its path-bootstrap CI, fidelity, A/A, unearned marks
     summary    the gate (GateSpec, one row per network), gate_summary.md with the failure breakdown (the only decider)
 
@@ -31,9 +33,24 @@ division, acos or atan2 per frame); the untimed stages run batched with build_th
 count is measured; the summary reports "lookup + miss inference per frame" and the hit / miss shares beside the gate.
 
 2026-11-18 (owner order: network work on the GPU): the untimed stages (anchors, envelopes, reference, guard) run the host
-network in torch on CUDA (onion_host_answers.Host.answers / mismatch_vs), with answers equal to the CPU session's; no CUDA
-ends the stage as an error unless NOSP_ALLOW_CPU_TRAIN=1. Each of these stages records the device, the GPU name and the
-seconds per job. The timed tool and its decisions are unchanged.
+network in torch on CUDA (onion_host_answers.Host.answers / mismatch_vs), with the timed tool's rule (2026-11-18 part 2: no
+CPU recheck; the CPU path is a sampled equality report in the reference stage). No CUDA ends the stage as an error unless
+NOSP_ALLOW_CPU_TRAIN=1. Each of these stages records the device, the GPU name and the seconds per job.
+
+2026-11-18 (owner's rule: live inference runs on the GPU and its answer stays there): the timed tool evaluates the host
+network on the GPU (compute shaders, weights in a GPU buffer, idea 106's 256 tile rows as one batch), keeps the anchors, their
+envelopes and stored answers in GPU buffers, takes the hit / miss choice on the GPU (it writes the indirect dispatch arguments
+of the network passes) and leaves the answer on the GPU; no ONNX Runtime and no read-back in the timed windows, for the onion
+arms and the every-frame arms alike. The build answers are the untimed reference (how many tool answers differ is reported). The
+time of one decision is the wall time of a window of `inner` decisions ended by glFinish, less the window overhead (the
+median of 200 empty windows per job, subtracted and reported), per decision; p50 / p95 / p99 are reported. The GPU's own timer
+runs in a separate window. The `estimate` stage gives the network rows and seconds of every stage before any network work.
+
+2026-11-18 part 2 (owner items: the build stages agree with the GPU tool; no needless CPU network inference): the build
+stages' answers are the GPU's, with the timed tool's rule (threshold = the value before the Sigmoid against logit(tau)); the
+CPU recheck of rows near a threshold is removed. The stored answers and the envelope probes are compared at run time with the
+tool's GPU answers only. The CPU path (ONNX Runtime) is kept for an untimed sampled equality report of the reference frames
+(cpu_sample_poses per job, reported, never gated), declared in the config as cpu_network_work.
 """
 from __future__ import annotations
 
@@ -69,8 +86,9 @@ ARMS = (EVERY, EVERY_B, ONION, "anchors_iso", "nearest", "fixed8")
 BUCKET, FIXED = "nearest", "fixed8"
 FIXED_K = 8
 FRAME_HEADER = ("network", "mesh", "seed", "path", "frame", "arm", "ns", "match", "check_ns", "infer_ns", "recompute")
-BUILD_THREADS = int(CFG["build_threads"])          # untimed stages (anchors, envelopes, reference, guard); recorded
-COST_ARMS = (ONION, "anchors_iso", BUCKET, FIXED)  # the arms whose lookup + miss inference line is reported beside the gate
+BUILD_THREADS = int(CFG["build_threads"])          # ONNX Runtime threads of the CPU sample check (untimed); recorded
+CPU_SAMPLE = int(CFG["cpu_sample_poses"])          # held-out poses per job whose build answers are checked on the CPU
+COST_ARMS = (EVERY, ONION, "anchors_iso", BUCKET, FIXED)  # the arms whose per-decision cost line is reported beside the gate
 
 
 def _rel(ctx: Context, path: Any) -> str:
@@ -139,12 +157,12 @@ def _open(ctx: Context, job: Dict[str, Any]) -> OH.Host:
 
 
 def _host_note(host: OH.Host, seconds: float) -> Dict[str, Any]:
-    """One job's build-time record: seconds, and what the device path did (poses, rows redone on the CPU, time per part)."""
+    """One job's build-time record: seconds, and what the device path did (poses, feature rows, time per part)."""
     st = host.stats
     return {"seconds": round(float(seconds), 3), "poses": int(st.get("poses", 0)),
-            "feature_rows": int(st.get("feature_rows", 0)), "cpu_recheck_rows": int(st.get("recheck_rows", 0)),
+            "feature_rows": int(st.get("feature_rows", 0)), "cut": st.get("cut"),
             "featurise_s": round(float(st.get("featurise_s", 0.0)), 3), "network_s": round(float(st.get("network_s", 0.0)), 3),
-            "decode_s": round(float(st.get("decode_s", 0.0)), 3), "cpu_recheck_s": round(float(st.get("recheck_s", 0.0)), 3)}
+            "decode_s": round(float(st.get("decode_s", 0.0)), 3)}
 
 
 def _job_dir(ctx: Context, job: Dict[str, Any]) -> Path:
@@ -214,6 +232,76 @@ def source_stage() -> Stage:
             print(f"  {net}: {len(nc['meshes'])} meshes x {len(nc['seeds'])} seeds")
         return {"jobs": jobs, "networks": networks, "expected_units": Q.UNITS_EXPECTED}
     return Stage("source", guarded(fn), "the hosts' state files (pinned), each job's rig centre, R0 (unit radius), tau and tree")
+
+
+def _quick_rates(state_path: Path) -> Dict[str, Dict[str, Dict[str, float]]]:
+    """Seconds per network feature row and per job, per stage and network, from the quick run's state file: the records each
+    network stage wrote (seconds, feature rows, seconds of the measured work). A stage or network the quick run did not
+    record (not run yet, or run by an older code) is left out: no rate, no estimate."""
+    if not state_path.is_file():
+        return {}
+    stages = json.loads(state_path.read_text(encoding="utf-8")).get("stages", {})
+
+    def notes_of(stage: str) -> Dict[str, Dict[str, Any]]:
+        out = stages.get(stage, {}).get("outputs", {})
+        if stage == "anchors":
+            return dict(out.get("anchors_build", {}))
+        if stage == "timing":
+            return dict(out.get("timing_build", {}))
+        key = {"envelopes": "envelopes", "reference": "reference", "guard": "guard"}[stage]
+        return {k: v["build"] for k, v in out.get(key, {}).items() if isinstance(v, dict) and "build" in v}
+
+    rates: Dict[str, Dict[str, Dict[str, float]]] = {}
+    for stage in Q.ESTIMATE_STAGES:
+        per_net: Dict[str, List[Dict[str, Any]]] = {}
+        for key, note in notes_of(stage).items():
+            if int(note.get("feature_rows", 0)) > 0:
+                per_net.setdefault(key.split("|")[0], []).append(note)
+        for net, notes in per_net.items():
+            seconds = sum(float(x["seconds"]) for x in notes)
+            rows = sum(int(x["feature_rows"]) for x in notes)
+            # The timing stage records the tool's rounds and verification as work; the host stages record their parts.
+            work = sum(float(x.get("work_s", 0.0)) for x in notes) if stage == "timing" else sum(float(x.get("featurise_s", 0.0)) + float(x.get("network_s", 0.0))
+                                                         + float(x.get("decode_s", 0.0)) for x in notes)
+            rate = Q.job_rate(seconds, rows, work)
+            rates.setdefault(stage, {})[net] = {"per_row_s": rate["per_row_s"], "per_job_s": rate["per_job_s"] / len(notes)}
+    return rates
+
+
+def estimate_stage() -> Stage:
+    """Before any network work: the poses and network feature rows of every network stage of this run, and the seconds they
+    should take, scaled from the quick run's own records (seconds per feature row and per job, same stage, same network,
+    same device). Where the quick run recorded nothing the estimate says 'unknown' (never a guess). Reported, never gated."""
+    def fn(ctx: Context):
+        inner = int(CFG["inner"]) if ctx.mode == "full" else int(CFG["quick_inner"])
+        rows = Q.stage_rows(ctx.out["jobs"], CFG, frames=int(ctx.p["frames"]), paths=int(ctx.p["paths"]),
+                            cal_paths=int(ctx.p["cal_paths"]), repeats=int(ctx.p["repeats"]),
+                            warmup=int(ctx.p.get("warmup", CFG["warmup"])), inner=inner, arms=len(ARMS))
+        quick_state = ctx.root.parent / "quick" / "state.json"
+        est = Q.estimate_seconds(rows, _quick_rates(quick_state))
+        est["rates_from"] = _rel(ctx, quick_state) if quick_state.is_file() else None
+        est["budget_hours"] = float(CFG["budget_hours"])
+        est["over_budget"] = bool(est["total_s"] > 3600.0 * float(CFG["budget_hours"]))
+        lines = [f"# {IDEA.name} - time estimate ({ctx.mode} run)", "",
+                 "Network feature rows per stage and the seconds they should take, scaled from the quick run's records "
+                 f"({est['rates_from'] or 'no quick run found'}). 'unknown' = the quick run recorded no rate for that stage.", "",
+                 "| stage | network | device | jobs | poses | network feature rows | seconds |", "|---|---|---|---:|---:|---:|---:|"]
+        for stage, nets in est["stages"].items():
+            device = "GPU compute shaders (tool)" if stage == "timing" else "GPU (torch, CUDA)"
+            for net, e in nets.items():
+                sec = "unknown" if e["seconds"] is None else f"{e['seconds']:.0f}"
+                lines.append(f"| {stage} | {net} | {device} | {e['jobs']} | {e['poses']} | {e['feature_rows']} | {sec} |")
+                print(f"  estimate {stage:<10} {net:<14} jobs {e['jobs']:>3}  rows {e['feature_rows']:>14}  seconds {sec}")
+        known = f"{est['total_s'] / 3600.0:.2f} h for the stages with a rate"
+        lines += ["", f"Total: {known}; unknown: {', '.join(est['unknown']) or 'none'}; budget {est['budget_hours']} h"
+                      f"{' (OVER the budget)' if est['over_budget'] else ''}.", ""]
+        print(f"  estimate total: {known}; unknown: {len(est['unknown'])} stage x network pairs"
+              f"{'; OVER the budget of ' + str(est['budget_hours']) + ' h' if est['over_budget'] else ''}", flush=True)
+        (ctx.stage_dir / "estimate.json").write_text(json.dumps(est, indent=2), encoding="utf-8")
+        (ctx.stage_dir / "estimate.md").write_text("\n".join(lines), encoding="utf-8")
+        return {"estimate": _rel(ctx, ctx.stage_dir / "estimate.md"), "estimate_total_s": est["total_s"],
+                "estimate_unknown": est["unknown"], "estimate_over_budget": est["over_budget"]}
+    return Stage("estimate", guarded(fn), "network rows and seconds per stage, scaled from the quick run (reported, never gated)")
 
 
 def tool_stage() -> Stage:
@@ -377,7 +465,10 @@ def reference_stage() -> Stage:
             pos = z["held_pos"].reshape(-1, 3)
             view = z["held_view"].reshape(-1, 3)
             feats = host.featurise(pos, view).astype(np.float32)          # (frames, rows, in_dim)
-            answers = host.answers(pos, view)                             # on the device, equal to the CPU session's
+            answers = host.answers(pos, view)                             # on the device: the reference of the timed tool
+            # Untimed, reported, never gated: the same poses (evenly spaced) through the CPU path (ONNX Runtime).
+            pick = np.unique(np.linspace(0, pos.shape[0] - 1, min(CPU_SAMPLE, pos.shape[0])).round().astype(np.int64))
+            cpu_sample = host.cpu_sample_check(pos[pick], view[pick], answers[pick])
             hashes = np.asarray([Q.fnv1a64(a) for a in answers], np.uint64)
             folder = _job_dir(ctx, job)
             poses = np.concatenate([pos, view], axis=1).astype("<f8")
@@ -386,9 +477,10 @@ def reference_stage() -> Stage:
             np.savez(folder / "ref_held.npz", answers=answers, hashes=hashes)
             out[job["key"]] = {"poses": _rel(ctx, folder / "poses_held.f64"), "feats": _rel(ctx, folder / "feats_held.f32"),
                                "ref": _rel(ctx, folder / "ref_held.npz"), "frames": int(pos.shape[0]),
-                               "build": _host_note(host, time.perf_counter() - t0)}
-        return {"reference": out, "build_threads": BUILD_THREADS, "build_device": device}
-    return Stage("reference", guarded(fn), "the host's features and every-frame answers along the held-out paths (untimed)")
+                               "build": _host_note(host, time.perf_counter() - t0), "cpu_sample": cpu_sample}
+        return {"reference": out, "build_threads": BUILD_THREADS, "build_device": device, "cpu_sample_poses": CPU_SAMPLE}
+    return Stage("reference", guarded(fn), "the host's features and every-frame answers along the held-out paths (torch on the "
+                                            "GPU, untimed; a sample checked on the CPU, reported)")
 
 
 def guard_stage() -> Stage:
@@ -424,15 +516,6 @@ def guard_stage() -> Stage:
     return Stage("guard", guarded(fn), "degenerate-layer guard on the calibration paths, every job before any timing")
 
 
-def _phase_infer_sum(path: Path, arm: str) -> float:
-    """The arm's summed per-frame inference time from the tool's phases.csv (the thread pick reads it)."""
-    with path.open(newline="", encoding="utf-8") as fh:
-        for r in csv.DictReader(ln for ln in fh if not ln.startswith("#")):
-            if r["arm"] == arm:
-                return float(r["infer_ns_sum"])
-    raise fc.StepFailed(f"{path.name} has no row for arm {arm}")
-
-
 def _write_tree_file(ctx: Context, job: Dict[str, Any]) -> Path:
     """Idea 100's tree (left, right, group, removable) packed for the tool."""
     z = np.load(fc.REPO / job["info"]["tree"])
@@ -441,25 +524,40 @@ def _write_tree_file(ctx: Context, job: Dict[str, Any]) -> Path:
     return path
 
 
+def _tool_header(frames_csv: Path) -> Dict[str, str]:
+    """The settings of the tool's run, from the first line of its frames file (key=value tokens)."""
+    with frames_csv.open(encoding="utf-8") as fh:
+        first = fh.readline()
+    if not first.startswith("#"):
+        raise fc.StepFailed(f"{frames_csv.name} has no settings line")
+    return dict(tok.split("=", 1) for tok in first[1:].split() if "=" in tok)
+
+
 def timing_stage() -> Stage:
-    """Per job: the tool's replay, then the checks: the recompute flags of the anchors, anchors_iso and nearest arms against
-    the Python replay, the out_hash of every served answer against the reference, and the fidelity match per frame."""
+    """Per job: the tool's replay on the GPU (the network, the lookup and the hit / miss choice are compute passes; nothing is
+    read back in the timed windows), then its untimed verification rows: the GPU decisions against the Python replay, the
+    stored answer a hit serves (exact), the every-frame answers against the build answers (counted and reported, never
+    hidden), and the fidelity match per frame against the every-frame arm's answer (the gate's fidelity)."""
     def fn(ctx: Context):
         if "guard" not in ctx.out:
             raise Incomplete("the guard stage has not run")
         rows_out: List[Dict[str, Any]] = []
         phases: Dict[str, str] = {}
-        threads_by_net: Dict[str, int] = {}
-        thread_log: Dict[str, Dict[str, float]] = {}
+        checks: Dict[str, Any] = {}
+        notes: Dict[str, Any] = {}
+        renderers: Dict[str, str] = {}
+        overhead: Dict[str, float] = {}
         repeats = int(ctx.p["repeats"])
+        warmup = int(ctx.p.get("warmup", CFG["warmup"]))
         inner = int(CFG["inner"]) if ctx.mode == "full" else int(CFG["quick_inner"])
         frames = int(ctx.p["frames"])
+        differ_max = float(CFG["tool_vs_build_differ_max"])
+        tol = float(CFG["mismatch_max"])
         for job in ctx.out["jobs"]:
             k = job["key"]
             folder = _job_dir(ctx, job)
             ref_z = _load_npz(ctx, ctx.out["reference"][k]["ref"])
             ref = ref_z["answers"]
-            ref_hash = ref_z["hashes"].astype(np.uint64)
             env_z = _load_npz(ctx, ctx.out["envelopes"][k]["npz"])
             anc = _load_npz(ctx, ctx.out["anchors"][k])
             env = {"centre": env_z["centre"], "r0": float(env_z["r0"]), "shells": env_z["shells"], "dirs": env_z["dirs"],
@@ -468,7 +566,7 @@ def timing_stage() -> Stage:
             env_iso = dict(env, r=env_z["r_iso"], beta=env_z["beta_iso"], calibrated=env_z["cal_iso"])
             poses = np.fromfile(ctx.root / ctx.out["reference"][k]["poses"], "<f8").reshape(-1, 6)
             n = poses.shape[0]
-            anchor_hit, hit_flags = Q.replay_decisions(env, poses)          # (anchor, hit) of the envelope arm
+            anchor_hit, hit_flags = Q.replay_decisions(env, poses)          # (anchor, hit) of the envelope arm, on the CPU
             iso_anchor, iso_hit = Q.replay_decisions(env_iso, poses)
             tree_args: List[str] = []
             if job["net"] == "occlusion_100":
@@ -480,108 +578,99 @@ def timing_stage() -> Stage:
                 decode = f"threshold:{float(np.float32(tau)):.9g}"
             else:
                 decode = f"tree:{float(np.float32(tau)):.9g}"
+            # The tool's GPU inputs: the network's layers (read from the host's ONNX file), the anchors' stored answers and
+            # the build stages' every-frame answers (the reference stage's, GPU) for the untimed check.
             onnx = (ctx.root / ctx.out["exports"][k]) if job["net"] == "tiled_106" else (fc.REPO / job["onnx"])
+            layers, sigmoid = OH.read_mlp(onnx)
+            (folder / "net.bin").write_bytes(Q.pack_network(layers, sigmoid))
+            (folder / "answers.bin").write_bytes(Q.pack_byte_table(Q.ANSWERS_MAGIC, anc["answers"]))
+            (folder / "ref.bin").write_bytes(Q.pack_byte_table(Q.REFERENCE_MAGIC, ref))
             log = folder / "tool.log"
             prefix = folder / "timing"
-            base_cmd = [TOOL, "--onnx", onnx, "--features", ctx.root / ctx.out["reference"][k]["feats"],
-                        "--poses", ctx.root / ctx.out["reference"][k]["poses"], "--rows", str(job["rows"]),
-                        "--in-dim", str(job["in_dim"]), "--out-dim", str(job["out_dim"] or ref.shape[1] // job["rows"]),
-                        "--path-frames", str(frames), "--order-seed", str(CFG["order_seed"]), "--decode", decode] + tree_args
-            if job["net"] not in threads_by_net:
-                # The tool's ONNX Runtime thread count, picked by measurement on the network's first job (every-frame arm
-                # only, a short run); the same count then serves every arm of every job of the network (A/A included).
-                measured: Dict[int, float] = {}
-                for th in CFG["thread_candidates"]:
-                    pick_prefix = folder / f"threads{int(th)}"
-                    fc.run(base_cmd + ["--threads", str(int(th)), "--warmup", str(int(CFG["warmup"])),
-                                       "--repeats", str(int(CFG["thread_pick_repeats"])), "--inner", "1",
-                                       "--out", str(pick_prefix), "--arm", f"{EVERY}=every"],
-                           log=folder / f"threads{int(th)}.log")
-                    measured[int(th)] = _phase_infer_sum(Path(f"{pick_prefix}_phases.csv"), EVERY)
-                threads_by_net[job["net"]] = Q.pick_threads(measured)
-                thread_log[job["net"]] = {str(t): v for t, v in measured.items()}
-                print(f"  {job['net']}: tool threads {threads_by_net[job['net']]} (every-frame inference ns: {measured})")
             specs = {EVERY: "every", EVERY_B: "every", ONION: f"anchors:{ctx.root / ctx.out['envelopes'][k]['env']}",
                      "anchors_iso": f"anchors:{ctx.root / ctx.out['envelopes'][k]['env_iso']}",
                      BUCKET: f"nearest:{ctx.root / ctx.out['envelopes'][k]['env']}", FIXED: f"fixed:{FIXED_K}"}
-            cmd = base_cmd + ["--threads", str(threads_by_net[job["net"]]),
-                              "--warmup", str(int(ctx.p.get("warmup", CFG["warmup"]))), "--repeats", str(repeats),
-                              "--inner", str(inner), "--out", str(prefix)]
+            cmd = [TOOL, "--net", folder / "net.bin", "--features", ctx.root / ctx.out["reference"][k]["feats"],
+                   "--poses", ctx.root / ctx.out["reference"][k]["poses"], "--answers", folder / "answers.bin",
+                   "--ref", folder / "ref.bin", "--rows", str(job["rows"]), "--in-dim", str(job["in_dim"]),
+                   "--out-dim", str(job["out_dim"] or ref.shape[1] // job["rows"]), "--path-frames", str(frames),
+                   "--order-seed", str(CFG["order_seed"]), "--decode", decode] + tree_args + [
+                   "--warmup", str(warmup), "--repeats", str(repeats), "--inner", str(inner), "--out", str(prefix)]
             for name, spec in specs.items():
                 cmd += ["--arm", f"{name}={spec}"]
+            t0 = time.perf_counter()
             fc.run(cmd, log=log)
+            seconds = time.perf_counter() - t0
             frames_csv = Path(f"{prefix}_frames.csv")
             if not frames_csv.is_file():
                 raise fc.StepFailed(f"{k}: the tool wrote no frames.csv")
+            header = _tool_header(frames_csv)
+            renderers[k] = header.get("renderer", "")
+            if header.get("inference") != "gpu_compute":
+                raise fc.StepFailed(f"{k}: the tool did not run the network on the GPU ({header.get('inference')!r})")
+            if CFG["gpu_required"].replace(" ", "_") not in renderers[k]:
+                raise fc.StepFailed(f"{k}: the tool ran on {renderers[k]!r}, not on the {CFG['gpu_required']}")
             phases[k] = _rel(ctx, f"{prefix}_phases.csv")
-            tool_rows = []
             with frames_csv.open(newline="", encoding="utf-8") as fh:
-                lines = [ln for ln in fh if not ln.startswith("#")]
-            for r in csv.DictReader(lines):
-                tool_rows.append(r)
+                tool_rows = list(csv.DictReader(ln for ln in fh if not ln.startswith("#")))
             if len(tool_rows) != n * len(specs):
                 raise fc.StepFailed(f"{k}: the tool wrote {len(tool_rows)} rows, expected {n * len(specs)}")
             by_arm: Dict[str, List[Dict[str, Any]]] = {name: [] for name in specs}
             for r in tool_rows:
                 by_arm[r["arm"]].append(r)
-            # Replay checks per arm.
-            flags = {EVERY: None, EVERY_B: None,
-                     ONION: (~hit_flags).astype(int), "anchors_iso": (~iso_hit).astype(int),
+            for name in specs:
+                by_arm[name].sort(key=lambda r: (int(r["path"]), int(r["frame"])))
+            check: Dict[str, Any] = {"frames": int(n), "decisions_differ": {}, "answers_vs_build": {}}
+            # The GPU's hit / miss decisions against the Python replay (CPU, double): counted; a large share is a wiring
+            # error (tool_vs_build_differ_max), a boundary flip is reported.
+            flags = {ONION: (~hit_flags).astype(int), "anchors_iso": (~iso_hit).astype(int),
                      BUCKET: (anchor_hit < 0).astype(int)}
             for name, want in flags.items():
-                if want is None:
-                    continue
-                got = np.asarray([int(r["recompute"]) for r in sorted(by_arm[name], key=lambda r: (int(r["path"]), int(r["frame"])))])
-                if not np.array_equal(got, want):
-                    raise fc.StepFailed(f"{k}: arm {name} recompute flags differ from the Python replay on "
-                                        f"{int(np.sum(got != want))} frames")
-            # Every-frame arms: the served answer is the reference answer.
+                got = np.asarray([int(r["recompute"]) for r in by_arm[name]])
+                differ = int(np.sum(got != want))
+                check["decisions_differ"][name] = differ
+                if differ > differ_max * n:
+                    raise fc.StepFailed(f"{k}: arm {name}: the GPU's hit / miss decision differs from the Python replay on "
+                                        f"{differ} of {n} frames (more than tool_vs_build_differ_max {differ_max})")
+            # The every-frame answers of the GPU tool against the build stages' answers (both GPU; the same rule): counted.
             for name in (EVERY, EVERY_B):
-                for i, r in enumerate(sorted(by_arm[name], key=lambda r: (int(r["path"]), int(r["frame"])))):
-                    if int(r["out_hash"], 16) != int(ref_hash[i]):
-                        raise fc.StepFailed(f"{k}: arm {name} frame {i} hash differs from the reference")
-            # Fixed-interval arm: recompute on frames with global index % K == 0; others serve the last recompute.
-            fixed_rows = sorted(by_arm[FIXED], key=lambda r: (int(r["path"]), int(r["frame"])))
-            last = -1
-            fixed_served = np.zeros(n, np.int64)
-            for i, r in enumerate(fixed_rows):
-                if i % FIXED_K == 0:
-                    last = i
-                fixed_served[i] = last
+                check["answers_vs_build"][name] = Q.build_check(tool_rows, name)
+                if check["answers_vs_build"][name]["cells_differ_share"] > differ_max:
+                    raise fc.StepFailed(f"{k}: arm {name}: {check['answers_vs_build'][name]['cells_differ']} answer cells differ "
+                                        f"between the tool and the build answers (more than tool_vs_build_differ_max {differ_max})")
+            check["every_b_differs_from_every_frames"] = int(sum(int(r["diff_vs_every"]) > 0 for r in by_arm[EVERY_B]))
+            # Fixed-interval arm: recompute on frames with global index % K == 0 (the schedule is the CPU's frame counter).
+            for i, r in enumerate(by_arm[FIXED]):
                 if int(r["recompute"]) != int(i % FIXED_K == 0):
                     raise fc.StepFailed(f"{k}: fixed arm recompute flags differ from the schedule at frame {i}")
-            # Onion, iso and nearest: a hit serves the anchor's stored answer (its hash checked).
+            # Onion, iso and nearest: a hit serves the anchor's stored row of the GPU store, byte for byte (its hash).
             hash_env = env_z["hashes"].astype(np.uint64)
-            for name, anchors_of in ((ONION, anchor_hit), ("anchors_iso", iso_anchor), (BUCKET, anchor_hit)):
-                for i, r in enumerate(sorted(by_arm[name], key=lambda r: (int(r["path"]), int(r["frame"])))):
-                    if int(r["recompute"]) == 0:
-                        if int(r["out_hash"], 16) != int(hash_env[anchors_of[i]]):
-                            raise fc.StepFailed(f"{k}: arm {name} frame {i} served a hash that is not its anchor's")
-                    elif int(r["out_hash"], 16) != int(ref_hash[i]):
-                        raise fc.StepFailed(f"{k}: arm {name} frame {i} recomputed answer differs from the reference")
-            # Fidelity (match per frame) and the per-frame time.
-            tol = float(CFG["mismatch_max"])
+            for name in (ONION, "anchors_iso", BUCKET):
+                for i, r in enumerate(by_arm[name]):
+                    if int(r["recompute"]) == 0 and int(r["out_hash"], 16) != int(hash_env[int(r["anchor"])]):
+                        raise fc.StepFailed(f"{k}: arm {name} frame {i} served a hash that is not its anchor's")
+            # Fidelity (match per frame: the served answer against the every-frame arm's answer, both on the GPU) and the
+            # gated time of the decision.
             for name in specs:
-                srt = sorted(by_arm[name], key=lambda r: (int(r["path"]), int(r["frame"])))
-                for i, r in enumerate(srt):
-                    ns = float(r["check_ns"]) + float(r["infer_ns"])
-                    if name in (EVERY, EVERY_B):
-                        match = 1
-                    elif name == FIXED:
-                        served = ref[fixed_served[i]]
-                        match = int(Q.mismatch_share(served[None, :], ref[i][None, :])[0] <= tol)
-                    else:
-                        anchors_of = {ONION: anchor_hit, "anchors_iso": iso_anchor, BUCKET: anchor_hit}[name]
-                        if int(r["recompute"]) == 1:
-                            match = 1
-                        else:
-                            served = anc["answers"][anchors_of[i]]
-                            match = int(Q.mismatch_share(served[None, :], ref[i][None, :])[0] <= tol)
+                for r in by_arm[name]:
+                    match = int(int(r["diff_vs_every"]) <= tol * int(r["cells"]))
                     rows_out.append({"network": job["net"], "mesh": job["mesh"], "seed": job["seed"],
-                                     "path": int(r["path"]), "frame": int(r["frame"]), "arm": name, "ns": ns, "match": match,
-                                     "check_ns": float(r["check_ns"]), "infer_ns": float(r["infer_ns"]),
+                                     "path": int(r["path"]), "frame": int(r["frame"]), "arm": name, "ns": float(r["ns"]),
+                                     "match": match, "check_ns": float(r["check_ns"]), "infer_ns": float(r["infer_ns"]),
                                      "recompute": int(r["recompute"])})
-            print(f"  {k}: {n} frames, {len(specs)} arms, checks OK")
+            checks[k] = check
+            # Per window the timed rounds send inner decisions (the GPU timer's separate window sends them again).
+            decisions = n * len(specs) * ((repeats + warmup) * inner + 1)
+            # work_s: the tool's own seconds in the timed rounds and the verification (the part that grows with the run).
+            notes[k] = {"seconds": round(seconds, 3), "decisions": int(decisions),
+                        "feature_rows": int(decisions * int(job["rows"])),
+                        "work_s": round(float(header.get("rounds_s", 0.0)) + float(header.get("verify_s", 0.0)), 3)}
+            check["window_overhead_ns"] = float(header.get("window_overhead_ns", "nan"))
+            overhead[k] = check["window_overhead_ns"]
+            build = check["answers_vs_build"][EVERY]
+            print(f"  {k}: {n} frames, {len(specs)} arms, {seconds:.1f} s on {renderers[k]}; tool against build answers: "
+                  f"{build['frames_differ']} of {build['frames']} frames, {build['cells_differ']} of {build['cells']} cells differ; "
+                  f"decisions differ {check['decisions_differ']}; window overhead {check['window_overhead_ns']:.0f} ns", flush=True)
         frames_path = ctx.stage_dir / "frames.csv"
         with frames_path.open("w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
@@ -589,11 +678,13 @@ def timing_stage() -> Stage:
             for r in rows_out:
                 w.writerow([r["network"], r["mesh"], r["seed"], r["path"], r["frame"], r["arm"], f"{r['ns']:.17g}", r["match"],
                             f"{r['check_ns']:.17g}", f"{r['infer_ns']:.17g}", r["recompute"]])
-        pick = ctx.stage_dir / "thread_pick.json"
-        pick.write_text(json.dumps({"picked": threads_by_net, "every_infer_ns_sum": thread_log}, indent=2), encoding="utf-8")
-        return {"frames": _rel(ctx, frames_path), "phases": phases, "tool_threads": threads_by_net,
-                "thread_pick": _rel(ctx, pick)}
-    return Stage("timing", guarded(fn), "the tool per job (every, every_b, anchors, anchors_iso, nearest, fixed8) with the checks")
+        check_path = ctx.stage_dir / "tool_build_check.json"
+        check_path.write_text(json.dumps(checks, indent=2), encoding="utf-8")
+        return {"frames": _rel(ctx, frames_path), "phases": phases, "tool_build_check": _rel(ctx, check_path),
+                "tool_build": checks, "timing_build": notes, "timing_renderer": renderers, "timing_inner": inner,
+                "window_overhead_ns": overhead}
+    return Stage("timing", guarded(fn), "the tool per job on the GPU (every, every_b, anchors, anchors_iso, nearest, fixed8) "
+                                        "and its untimed check against the build answers")
 
 
 def _read_frames(path: Path) -> List[Dict[str, Any]]:
@@ -649,6 +740,26 @@ def score_stage() -> Stage:
     return Stage("score", guarded(fn), "per network: the pooled ratio, its path-bootstrap CI, fidelity, A/A and unearned marks")
 
 
+def breakdown_costs(ctx: Context) -> List[float]:
+    """The mean decision time per frame of every arm reported beside the gate (ns; empty when there is no breakdown)."""
+    return [float(c["total_ns_per_frame"]) for b in ctx.out.get("breakdown", {}).values() for c in b.get("cost", {}).values()]
+
+
+def window_overhead_lines(ctx: Context, costs: List[float]) -> List[str]:
+    """The window overhead (ns per window, per job, subtracted from every window) and its size against the cheapest arm's
+    decision: what it would have been per decision before the correction, as a share of that decision."""
+    over = {k: float(v) for k, v in (ctx.out.get("window_overhead_ns") or {}).items()}
+    inner = int(ctx.out.get("timing_inner") or 1)
+    if not over or not costs:
+        return ["Window overhead: not recorded (no timing)."]
+    worst, best = max(over.values()), min(costs)
+    share = (worst / inner) / best if best > 0 else float("nan")
+    return [f"Window overhead: the median of 200 empty windows per job, {min(over.values()):.0f} to {worst:.0f} ns per window, "
+            f"subtracted from every gated and lookup window. Before the correction it would have added {worst:.0f} / {inner} = "
+            f"{worst / inner:.0f} ns to each decision, {100.0 * share:.1f} % of the cheapest arm's mean decision ({best:.0f} ns); "
+            "the correction removes it (target < 2 %)."]
+
+
 def summary_stage() -> Stage:
     def fn(ctx: Context):
         if "units" not in ctx.out:
@@ -693,24 +804,48 @@ def summary_stage() -> Stage:
                          f"{'ok' if u['ci_upper_vs_every'] < 0.5 else 'FAIL'} | "
                          f"{'ok' if u['fidelity_share'] >= Q.FIDELITY_MIN else 'FAIL'} | "
                          f"{'ok' if aa[net]['ok'] else 'FAIL'} | {', '.join(g_status)} |")
-        lines += ["", "## Lookup + miss inference per frame (reported beside the gate)", "",
-                  f"Tool ONNX Runtime threads (measured pick): {ctx.out.get('tool_threads', {})}; untimed stages: "
-                  f"{BUILD_THREADS} threads, batched.", "",
-                  "| network | arm | lookup ns / frame | miss inference ns / frame | total ns / frame | every-frame ns | "
-                  "total / every | hit share | miss share (network ran) |", "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
+        lines += ["", "## Time per decision on the GPU (reported beside the gate)", "",
+                  f"Run-time inference: GPU compute passes ({sorted(set(ctx.out.get('timing_renderer', {}).values()))}); one "
+                  f"decision = the arm's GPU commands of one frame, wall time of a window of {ctx.out.get('timing_inner')} "
+                  "decisions ended by glFinish, less the window overhead, per decision; nothing is read back. Lookup = its own "
+                  "window; network passes = the rest (empty on a hit). The GPU's own timer is a separate window (not in these "
+                  "numbers).", "",
+                  *window_overhead_lines(ctx, breakdown_costs(ctx)), "",
+                  "| network | arm | p50 ns | p95 ns | p99 ns | mean ns | lookup ns | network passes ns | every-frame mean ns | "
+                  "mean / every | hit share | miss share (network ran) |", "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
         for net, b in ctx.out.get("breakdown", {}).items():
             for arm, c in b.get("cost", {}).items():
-                lines.append(f"| {net} | {arm} | {c['lookup_ns_per_frame']:.1f} | {c['miss_inference_ns_per_frame']:.1f} | "
-                             f"{c['total_ns_per_frame']:.1f} | {c['every_ns_per_frame']:.1f} | {f(c['ratio_vs_every'])} | "
-                             f"{f(c['hit_share'])} | {f(c['miss_share'])} |")
+                lines.append(f"| {net} | {arm} | {c['p50']:.1f} | {c['p95']:.1f} | {c['p99']:.1f} | "
+                             f"{c['total_ns_per_frame']:.1f} | {c['lookup_ns_per_frame']:.1f} | "
+                             f"{c['miss_inference_ns_per_frame']:.1f} | {c['every_ns_per_frame']:.1f} | "
+                             f"{f(c['ratio_vs_every'])} | {f(c['hit_share'])} | {f(c['miss_share'])} |")
+        lines += ["", "## Tool against build answers (GPU against GPU, untimed check, reported)", "",
+                  "The every-frame arm's answers of the GPU tool against the build stages' answers (torch on the GPU, the same rule) "
+                  "at the same frames, read back after the timed rounds; and the frames where the tool's hit / miss decision "
+                  "differs from the Python replay. A cell that differs sits at its threshold (FP32 on two kernels).", "",
+                  "| job | frames | frames that differ | cells | cells that differ | share of cells | decisions that differ |",
+                  "|---|---:|---:|---:|---:|---:|---|"]
+        for key, c in ctx.out.get("tool_build", {}).items():
+            e = c["answers_vs_build"][EVERY]
+            lines.append(f"| {key} | {e['frames']} | {e['frames_differ']} | {e['cells']} | {e['cells_differ']} | "
+                         f"{100.0 * e['cells_differ_share']:.5f} % | {c['decisions_differ']} |")
+        lines += ["", "## Build answers against the CPU path (ONNX Runtime, a sample per job, untimed, reported, never gated)", "",
+                  "| job | sampled poses | poses that differ | cells | cells that differ |", "|---|---:|---:|---:|---:|"]
+        for key, rec in ((k, v["cpu_sample"]) for k, v in ctx.out.get("reference", {}).items()):
+            c = rec
+            lines.append(f"| {key} | {c['poses']} | {c['poses_differ']} | {c['cells']} | {c['cells_differ']} |")
         lines += ["", "## Reported, never gated", ""]
         for net, b in ctx.out.get("breakdown", {}).items():
             lines.append(f"- {net}: mean match of the anchors arm {f(b['mean_match'])}, lowest mesh x seed fidelity {f(b['fidelity_share'])}.")
         lines += ["", "What this does not say", "",
                   "- The gate is PROPOSED and [ambigious] [need revision]; the owner confirms it before any run.",
-                  "- Fidelity is to the host's own answer on the held-out paths; quality against the oracle is not gated.",
+                  "- Fidelity is the served answer against the every-frame arm's answer of the GPU tool (diff_vs_every, both on the "
+                  "GPU), on the held-out paths; quality against the oracle is not gated.",
                   "- One camera speed; calibration paths are separate from the held-out paths.",
                   "- A hit rate and the report's 82 % skip claim are reported, not assumed.",
+                  "- The gate sentence still says 'a reused ONNX session' (PROPOSED rewording, the owner confirms: 'the network "
+                  "evaluated on the GPU in a compute pass'; since 2026-11-18 both arms run on the GPU). Not applied.",
+                  "- The decision time is GPU commands to glFinish; the draw that would use the answer is not part of it.",
                   f"- Quick runs are a wiring smoke test, never a verdict ({CFG['quick_repeats']} timed rounds).", ""]
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
@@ -747,7 +882,7 @@ PARAMS = Params(
                cal_paths=int(CFG["quick_cal_paths"]), warmup=int(CFG["warmup"]), expected_units=Q.UNITS_EXPECTED),
 )
 
-STAGES = [source_stage(), tool_stage(), export_stage(), anchors_stage(), envelopes_stage(), paths_stage(), reference_stage(),
+STAGES = [source_stage(), estimate_stage(), tool_stage(), export_stage(), anchors_stage(), envelopes_stage(), paths_stage(), reference_stage(),
           guard_stage(), timing_stage(), score_stage(), summary_stage()]
 
 PIPE = Pipeline(IDEA, gate=GATE, params=PARAMS, stages=STAGES, gate_spec=GATE_SPEC)

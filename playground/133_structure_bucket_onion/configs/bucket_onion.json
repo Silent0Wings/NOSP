@@ -5,7 +5,7 @@
  "panel_module": "playground/72_baseline_panel/scripts/baseline_panel.py",
  "structsel": "build/bin/nosp_structsel.exe",
  "panel_tool": "build-variants/x72/bin/nosp_x72_lbvh.exe",
- "tool_sha256": "",
+ "tool_sha256": "267fe83933bd76aef44fbe95090e0d6315c174ca29779e00dc7739d000c968f2",
  "records": {
   "_comment": "Idea 85's finished full run: its 48 measured meshes (one folder each, with poses.csv) and the manifest they came from. Read, never re-run.",
   "run": "playground/_output/85_root_bvh_scene_type/full",
@@ -14,10 +14,10 @@
   "mesh_dir": "external/downloads/objaverse/meshes"
  },
  "pins": {
-  "playground/72_baseline_panel/scripts/baseline_panel.py": "",
-  "build/bin/nosp_structsel.exe": "",
-  "external/downloads/objaverse/manifest.json": "",
-  "playground/_output/85_root_bvh_scene_type/full/state.json": ""
+  "playground/72_baseline_panel/scripts/baseline_panel.py": "bd82332af41efdb0f1b1589b57901b2658748c50f5d547a08ee112347e809a65",
+  "build/bin/nosp_structsel.exe": "bbe89e9d701482a2df6dacf2fc2f985325047d174460b1bc3b00c6fe04f523b1",
+  "external/downloads/objaverse/manifest.json": "3036f669059d57b5ea0661f7eed616a4a09f88bdbb352c0ae1d9d2c47d04cc65",
+  "playground/_output/85_root_bvh_scene_type/full/state.json": "354640ae932dbfd5a3f509644612e58566e225aebfa608831eafca07fdfcca8d"
  },
  "families": [
   "default-sah",

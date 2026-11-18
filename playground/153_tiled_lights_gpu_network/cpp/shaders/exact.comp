@@ -1,0 +1,15 @@
+// Idea 153, arm `exact`: the plain tiled light culling pass. One invocation per tile tests every light against the tile's
+// four side planes and writes the tile's list. One dispatch per frame.
+layout(local_size_x = 64) in;
+
+void main() {
+    uint t = gl_GlobalInvocationID.x;
+    if (t >= uint(X_TILES)) return;
+    uint i = t % uint(X_ACROSS), j = t / uint(X_ACROSS);
+    uint slot = t * uint(X_LIGHTS), n = 0u;
+    for (uint l = 0u; l < uint(X_LIGHTS); ++l) {
+        if (inTile(i, j, l)) idx[slot + n++] = l;
+    }
+    grid[2u * t] = slot;
+    grid[2u * t + 1u] = n;
+}

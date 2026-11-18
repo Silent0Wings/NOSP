@@ -1,0 +1,99 @@
+{
+ "_comment": "Idea 156 (owner item 80, todo structure-time-check, 2026-11-18). CODED, NOT RUN. A measurement idea: no network, nothing learned, CPU walks on one pinned core. Fixed before any run; do not change after the first full run.",
+ "gate_status": "PROPOSED, not declared: the owner confirms (plan_structure_walk_time_check.md section 3)",
+ "gate": "for every mesh x config unit (bunny at config A and at config B, dragon_res4 and dragon_res3 at config B): every one of the 7 structures is timed on every chosen view with the hits of the counted walk, and the A/A copy's pooled time is within 1 % of its reference",
+ "aa_max_abs_error": 0.01,
+ "headroom_min_gain": 0.01,
+ "_headroom_comment": "Reported only, never gated: a per-view choice 'has time headroom' on a unit when picking per view by measured time (split-half) is at least this much faster than the one fastest structure.",
+ "tool": "build-variants/x156/bin/nosp_x156_walk_time.exe",
+ "meshes": {
+  "bunny": null,
+  "dragon_res4": {
+   "path": "external/3d/dragon_res4.obj.txt",
+   "sha256": "11a9ab798e58bed0fca93b9f64968fde9fc98961293a8c33762cc8f026456313"
+  },
+  "dragon_res3": {
+   "path": "external/3d/dragon_res3.obj.txt",
+   "sha256": "125311bc4a43e5c7c0ff1693e692727283674d8d06af5a72c11d54507baf9eed"
+  }
+ },
+ "configs": {
+  "A": {
+   "bucket": 8,
+   "depth": 12,
+   "bins": 16
+  },
+  "B": {
+   "bucket": 4,
+   "depth": 48,
+   "bins": 16
+  }
+ },
+ "_configs_comment": "Idea 72's two PartitionConfigs. A is nosp_structsel's default (ideas 14, 40, 46, 141, 142 on the bunny); B is the panel's (ideas 65, 71, 76, 143, 144).",
+ "units": [
+  {
+   "unit": "bunny/A",
+   "mesh": "bunny",
+   "config": "A"
+  },
+  {
+   "unit": "bunny/B",
+   "mesh": "bunny",
+   "config": "B"
+  },
+  {
+   "unit": "dragon_res4/B",
+   "mesh": "dragon_res4",
+   "config": "B"
+  },
+  {
+   "unit": "dragon_res3/B",
+   "mesh": "dragon_res3",
+   "config": "B"
+  }
+ ],
+ "members": [
+  "bvh-index",
+  "tinybvh",
+  "flatbvh-sah",
+  "rtree",
+  "pca-oriented",
+  "uniform-grid",
+  "lbvh"
+ ],
+ "_members_comment": "The structures the selection ideas count: nosp_structsel's Ok entrants plus idea 72's LBVH. At config B, flatbvh-sah is idea 72's 'default-sah'. octree and kdtree have no counted form in the engine (nosp_structsel records them as Uncounted), so those ideas never counted them and they are not timed. bruteforce (the linear scan) is the cost ceiling and is not timed.",
+ "aa_of": "tinybvh",
+ "shells": "0.4,0.6,1,2,4,8",
+ "datagen_seed": 1337,
+ "directions": 240,
+ "rays": 64,
+ "ct": 1.0,
+ "ci": 1.2,
+ "views_per_split": 150,
+ "warmup": 2,
+ "repeats": 15,
+ "min_sample_ms": 2.0,
+ "core": 2,
+ "order_seed": 20261118,
+ "resamples": 2000,
+ "bootstrap_seed": 156,
+ "budget_hours": 2.0,
+ "quick": {
+  "directions": 10,
+  "rays": 64,
+  "views_per_split": 6,
+  "repeats": 3
+ },
+ "reference_prices": {
+  "_comment": "Idea 55's one recorded price per structure (bunny), printed beside the measured per-view prices when the file exists. Reported only.",
+  "verdict": "playground/_output/55_speed_quality_pareto_policy/full/verdict.json",
+  "key_format": "ms_per_composite_unit_{entrant}"
+ },
+ "pins": {
+  "playground/72_baseline_panel/cpp/src/nosp_x72_lbvh.cpp": "479ab308d4fd4b53baca6f396eea525c61f6eb193f2fca3acd7071f6d7847e9d",
+  "src/tools/StructSelectMain.cpp": "034a202a168c139b9d7fb6a4adb3325b57c4a5abf3fee7082c785cf9b6c2aa10",
+  "playground/46_per_view_selection_regret_loss/scripts/selector_core.py": "bc07c09aa1c724d2f489397cc33a105febe79c06139361b1302cf61ac87bf547"
+ },
+ "_pins_comment": "The sources this idea copied from or mirrors (the LBVH builder, nosp_structsel's build and ray set-up, the two fold definitions). A changed pin means the copy must be re-checked. Filled with .ignore/context/tools/pin_config.py.",
+ "tool_sha256": "b8cc6ebc48ab70e67594b28d9f1425c0fd68f8dc77e0754ecf84066264251735"
+}

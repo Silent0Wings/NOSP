@@ -46,6 +46,8 @@ package "predictors" {
   rectangle "67 model tree bucket table\n<size:9>FAIL</size>" as n67 #C62828
   rectangle "68 model tree onion cache\n<size:9>FAIL</size>" as n68 #C62828
   rectangle "130 view param grid classifier\n<size:9>FAIL</size>" as n130 #C62828
+  rectangle "156 structure walk time check\n<size:9>not run</size>" as n156 #FFFFFF
+  rectangle "157 grid classifier offset bins\n<size:9>not run</size>" as n157 #FFFFFF
 }
 package "gradient" {
   rectangle "10 partitioner gradient whole view\n<size:9>FAIL</size>" as n10 #C62828
@@ -157,6 +159,12 @@ package "culling" {
   rectangle "146 shadow caster table frustum\n<size:9>not run</size>" as n146 #FFFFFF
   rectangle "147 one mesh table normal bins\n<size:9>not run</size>" as n147 #FFFFFF
   rectangle "148 tiled lights binned baseline\n<size:9>not run</size>" as n148 #FFFFFF
+  rectangle "149 gpu resident visibility\n<size:9>not run</size>" as n149 #FFFFFF
+  rectangle "150 shadow caster gpu network\n<size:9>not run</size>" as n150 #FFFFFF
+  rectangle "153 tiled lights gpu network\n<size:9>not run</size>" as n153 #FFFFFF
+  rectangle "154 part lod margin gpu\n<size:9>not run</size>" as n154 #FFFFFF
+  rectangle "155 pooled mask vs whole mesh\n<size:9>not run</size>" as n155 #FFFFFF
+  rectangle "158 onion low latency gpu\n<size:9>not run</size>" as n158 #FFFFFF
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -368,4 +376,17 @@ n121 --> n147
 n145 --> n147
 n132 ..> n147
 n140 --> n148
+n123 --> n149
+n125 --> n149
+n145 --> n149
+n109 --> n150
+n146 ..> n150
+n140 --> n153
+n148 --> n153
+n124 --> n154
+n122 --> n155
+n55 --> n156
+n130 --> n157
+n131 --> n158
+n125 --> n158
 @enduml

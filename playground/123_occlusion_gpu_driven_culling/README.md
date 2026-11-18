@@ -25,7 +25,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: exact back-face culling at the camera point (backface_point) on the same cap views, timed in the same rounds, and the full mesh's resident GPU bytes (memory).
 
-Note: PROPOSED 2026-11-13 (owner request), not declared; not coded yet.
+Note: PROPOSED 2026-11-13 (owner request), not declared; not coded yet. 2026-11-18 (item 124): pins re-filled; the flow's CPU network inference replaced by one GPU batch per mesh and seed, changed in place; not run.
 
 - **Folder:** [`playground/123_occlusion_gpu_driven_culling/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -55,13 +55,20 @@ Idea 96's flow is loaded by path, as idea 101 does, and so is idea 100's `node_c
 | `source` | pins of idea 96, 95 and 100 (code, configs, state, groups, labels, networks), then their recorded outputs |
 | `tool` | this idea's tool at its pin (`cpp/`, built by `cpp/build_tool.bat`), then `--self-check` |
 | `tree` | per mesh, the binary tree over idea 79's group centroids, its ancestor lists and the removable flags as the shader reads them |
-| `weights` | per mesh and seed, idea 100's ONNX MLP exported to float32 (`gpu_core.export_weights`), and the onnxruntime keep probabilities of the first cap view as the reference |
-| `masks` | per mesh and seed, idea 100's tau on its held-out far poses, the CPU mask of the cap views (idea 100's walk, cross-checked against the path rule), the constant mask and the distance rule (ablations), the holes (reported only) |
-| `draw` | per mesh, the tool with all arms, `--draws 64`; the GPU readback compared with onnxruntime and with the CPU mask (reported) |
+| `estimate` | per stage, the network rows and the device (CUDA) before the network stages; the seconds once `gpu_seconds_per_row` in the config holds a quick run's rate (null until then) |
+| `weights` | per mesh and seed, idea 100's ONNX MLP exported to float32 (`gpu_core.export_weights`), and the CUDA batch's keep probabilities of the first cap view as the reference (`gpu_net.predict_keep_gpu`) |
+| `masks` | per mesh and seed, one CUDA batch over idea 100's held-out far poses and the cap views: tau (idea 100's rule), the CPU mask of the cap views (idea 100's walk on the GPU probabilities, cross-checked against the path rule), the constant mask and the distance rule (ablations), the holes (reported only) |
+| `draw` | per mesh, the tool with all arms, `--draws 64`; the GPU readback compared with the CUDA batch and with the CPU mask (reported) |
 | `score` | per tier, the pooled A/A control, the pooled worst-seed median of the GPU-driven pass over exact back-face culling at the camera point (`backface_point`) with its joint CI (idea 93's pooled core), the memory and upload criteria, the degeneracy and hole guards, and the unearned mark (a PASS where the distance rule or the constant mask is at least as fast as the gated arm is blocked) |
 | `summary` | the gate (one row per tier) and `gate_summary.md` |
 
-Files: `scripts/gpu_core.py` (gate, weight and ancestor layouts, CPU reference of the mask pass, ablations, degeneracy guard, upload and memory rules, arm names), `scripts/run_flow.py` (the stages), `configs/gpu_culling.json` (pins empty, order seed 20261323, 64 draws), `tests/test_gpu_culling.py` (pure tests), `run_all.bat`.
+Files: `scripts/gpu_core.py` (gate, weight and ancestor layouts, CPU reference of the mask pass, ablations, degeneracy guard, upload and memory rules, arm names), `scripts/gpu_net.py` (the network on the GPU: one CUDA batch per call), `scripts/run_flow.py` (the stages), `configs/gpu_culling.json` (order seed 20261323, 64 draws, pins), `tests/test_gpu_culling.py` (pure tests), `tests/test_gpu_net.py` (the CUDA batch against ONNX Runtime on a tiny synthetic network), `run_all.bat`.
+
+## Where the network runs
+
+- In the tool: idea 100's network is a compute shader, on the GPU, inside the timed pass. No CPU inference is in the timed path.
+- In the flow: one CUDA batch per mesh and seed (torch, TF32 off, the device from `playground/_shared/gpu_train.py` `resolve_device()`, refused on a CPU). Its answers are the reference of the tool's readback and the tau calibration. The earlier per-view ONNX Runtime calls on the CPU are removed. ONNX Runtime is used only by `tests/test_gpu_net.py`.
+- The CPU mask arm (`cpu_mask_seedS`, idea 121's): the tree walk (numpy, not network work) over the GPU's keep probabilities, uploaded to the tool as data. It is reported, never gated, and it is not a baseline of the gate (the gate's baseline is `backface_point`), so no `cpu_network_work` exemption is declared. The flow declares no CPU network work.
 
 ## Gate (verbatim from the plan, DECLARED 2026-11-13, [ambigious] [need revision])
 
@@ -78,7 +85,8 @@ Reported, never gated: the GPU pass against the full mesh, the CPU mask uploaded
 - Owner: the gate's time ratio is against backface_point; the GPU arm draws kept cells without a per-triangle back-face test, so it can pass only where cell removal beats the back-face savings. Confirm or change (plan section 2, [need revision]).
 - Build the tool with `cpp/build_tool.bat` (it builds raylib at OPENGL_VERSION 4.3 into `build-variants/x123`). Check that the window opens at GL 4.3 on the RTX 3080 laptop; otherwise the tool exits 5 and the run is BLOCKED.
 - Pins (`configs/gpu_culling.json`) and `tool_sha256` are empty until the tool is built and the source files are final.
-- Idea 100's ONNX export is assumed to be Gemm, Relu, ..., Gemm, Sigmoid (torch's default for `nn.Linear`); confirm on a finished file.
+- Idea 100's ONNX export is assumed to be Gemm, Relu, ..., Gemm, Sigmoid (torch's default for `nn.Linear`); the flow refuses any other graph (`gpu_core.onnx_layers`). Confirm on a finished file.
+- `gpu_seconds_per_row` (configs) is null: the estimate stage prints no seconds until a quick run's rate is copied in.
 - The constant mask keeps the groups that carry all but the least-visible `1 - share` of the training visibility (`constant_share` 0.999); the distance rule keeps the same count of removable cells per view as the CPU mask on the calibration poses. Both are this idea's choices, to confirm with the owner.
 - Tool name `nosp_x123_gpu_culling.exe` and `build-variants/x123/` are fixed by `cpp/build_tool.bat`.
 
