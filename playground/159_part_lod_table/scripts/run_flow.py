@@ -780,7 +780,7 @@ def score_stage() -> Stage:
                               "floored": floored, "floored_share": {a: floored[a] / views for a in names},
                               "holes": {a: Q.hole_shares(visible, chosen[a]) for a in [RULE_ARM, BEST_ARM, *tables]},
                               "level_shares": {a: Q.level_shares(chosen[a]) for a in [RULE_ARM, BEST_ARM, *tables]},
-                              "frame_sum_ns": {a: float(np.sum([float(r["frame_sum_ns"]) for r in rows if r["arm"] == a]))
+                              "frame_sum_ns": {a: float(np.sum([float(r["frame_sum_ns"]) for r in current if r["arm"] == a]))
                                                for a in names},
                               "worst_seed_ratio": max(float(sums[mesh][a].sum() / sums[mesh][RULE_ARM].sum()) for a in tables),
                               "table": ctx.out["tables"][mesh]["seeds"]}

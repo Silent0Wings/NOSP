@@ -4,7 +4,7 @@
  "idea109_core": "playground/109_shadow_caster_culling/scripts/shadow_caster_culling_core.py",
  "idea109_config": "playground/109_shadow_caster_culling/configs/shadow_caster_culling.json",
  "tool": "build-variants/x146/bin/nosp_x146_shadow_table.exe",
- "tool_sha256": "64cd7f6b24cc487b3fa36d92df286a32396426dc8f1f0989a06aafa6cbc42847",
+ "tool_sha256": "6b094e9b3a4664efc638546b127e2f969de29e3e509b57573299c48ff428a6df",
  "gate_status": "DECLARED: confirmed by the owner 2026-11-18 (multiple choice): the table must beat the flat and the box-tree frustum baselines. Four criteria per tier: median_ratio_vs_frustum < 1, ci_upper_vs_frustum < 1, median_ratio_vs_frustum_tree < 1, ci_upper_vs_frustum_tree < 1 (scripts/shadow_table_core.py GATE_SPEC; the gate sentence is verbatim in the plan and the README).",
  "renderer_required": "RTX 3080",
  "allow_battery": false,
@@ -21,6 +21,15 @@
  "quick_seeds": [
   1337
  ],
+ "_quick_comment": "Quick mode times ONE real tier mesh (quick_mesh = T100k_1, idea 109's full run, the same OBJ, group map, boxes, held-out labels as the full run), the first quick_directions_heldout directions of each shell (32 held-out poses), quick_repeats timed rounds after warm-up, the same 64 frames per timed slot as the full run. The A/A pair is timed side by side, its order alternating (idea 148's paired order). Never a verdict.",
+ "quick_mesh": "T100k_1",
+ "quick_directions_heldout": 16,
+ "quick_planning": {
+  "_comment": "PLANNED rates only, printed before the quick run starts; the quick run measures its own stage seconds. draw_frame_triangle_s: per triangle per frame (a planning rate, above idea 145's 1.4e-10 so the plan is not optimistic); label_unit_s: one depth prepass + one query + one draw call per group, per light pose (a planning rate; idea 109's full labels took 172.6 s, not split per unit here); table_pose_s: the CPU merge per pose.",
+  "draw_frame_triangle_s": 1e-09,
+  "label_unit_s": 1.2e-05,
+  "table_pose_s": 0.0002
+ },
  "_guard_keep_max_by_shell_comment": "Idea 109's baseline guard, unchanged (owner decision item 40e): the light-frustum culling must keep at most 90 % of the groups per shell, 95 % on shell 1.75. Checked in the room stage on the tool's own frustum mask.",
  "guard_keep_max_by_shell": {
   "1.75": 0.95
@@ -69,16 +78,6 @@
     "playground/_output/109_shadow_caster_culling/full/04_poses/T500k_2/heldout_lights.csv": "6aa6faa31b22ddb6bd74f9d8fa0504cfe12f5b46ab98a316a4e398cf71cc3401",
     "playground/_output/109_shadow_caster_culling/full/05_labels/T500k_2/labels_heldout_visible.bin": "afb3fbef599dfc7fad0d492ef15e6fe71da53fcbf7466d18e448d24d8a4907c7"
    }
-  },
-  "quick": {
-   "root": "playground/_output/109_shadow_caster_culling/quick",
-   "state_sha256": "9e3dfaffd83ca635f03bf1c0b0387ef7f27deeef8d3013dbb526a403d33e8220",
-   "file_pins": {
-    "playground/_output/109_shadow_caster_culling/quick/03_tree/quick_pair/groups_group_of.bin": "cae4f74035b0f9f2efa7bc73e5bb158fe66747957541f97aa50c2341b3e49e61",
-    "playground/_output/109_shadow_caster_culling/quick/03_tree/quick_pair/groups_boxes.bin": "7de603e5822d26164629ffb2a90b5095ac299561bbda6f7b18e99fa29480ca17",
-    "playground/_output/109_shadow_caster_culling/quick/04_poses/quick_pair/heldout_lights.csv": "78b8e4c39307c0a7feb75659b74b92f35437ee9e7b5fdaf4c265f7ccf17afa3b",
-    "playground/_output/109_shadow_caster_culling/quick/05_labels/quick_pair/labels_heldout_visible.bin": "895d12328a01fc6dfdca51f3e9e2d74b2a2f3aba3286ecb26ca3297778a602eb"
-   }
   }
  },
  "pins": {
@@ -117,10 +116,12 @@
   "draws": 64,
   "warmup": 5,
   "repeats": 20,
-  "quick_repeats": 3,
+  "quick_repeats": 12,
   "room_repeats": 5,
   "quick_room_repeats": 2,
   "room_warmup": 2,
-  "order_seed": 20261309
- }
+  "order_seed": 20261309,
+  "_quick_comment": "Quick: 12 timed rounds after the 5 warm-up rounds (the full run keeps 20), the same 64 frames per slot."
+ },
+ "quick_max_min": 5
 }

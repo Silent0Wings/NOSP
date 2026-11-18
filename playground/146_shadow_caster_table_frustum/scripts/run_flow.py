@@ -145,6 +145,38 @@ def _mask_of(path: Path, rows: int, groups: int) -> np.ndarray:
     return data.reshape(rows, groups).astype(bool)
 
 
+def _repo_path(path: Path) -> str:
+    """The path relative to the repository when it lies inside it, else absolute (fc.REPO / x works for both)."""
+    try:
+        return Path(path).relative_to(fc.REPO).as_posix()
+    except ValueError:
+        return Path(path).as_posix()
+
+
+def _quick_subset(ctx: Context, mesh: str, info: Dict[str, Any]) -> Dict[str, Any]:
+    """Quick mode: the first heldout_dirs directions of each shell of idea 109's held-out poses, with their visible labels.
+    Idea 109 writes its poses shell by shell, so the rows are chosen by direction id; the kept rows keep their text and get
+    new pose ids 0, 1, ... The subset is written into this stage's folder; the full run's files are only read."""
+    keep = int(ctx.p["heldout_dirs"])
+    lines = (fc.REPO / info["heldout_lights"]).read_text(encoding="utf-8").splitlines()
+    header, body = lines[0], lines[1:]
+    chosen = [i for i, text in enumerate(body) if int(text.split(",")[3]) < keep]
+    if len(chosen) != keep * len(LP["shells"]):
+        raise fc.StepFailed(f"{mesh}: {len(chosen)} held-out poses below direction {keep}, expected {keep} x "
+                            f"{len(LP['shells'])} shells")
+    visible = _mask_of(fc.REPO / info["heldout_visible"], len(body), int(info["groups"]))
+    folder = ctx.stage_dir / mesh
+    folder.mkdir(parents=True, exist_ok=True)
+    lights = folder / "heldout_lights_quick.csv"
+    kept = [header] + [str(new) + body[i][body[i].index(",") :] for new, i in enumerate(chosen)]
+    lights.write_text("\n".join(kept) + "\n", encoding="utf-8")
+    seen = folder / "heldout_visible_quick.bin"
+    seen.write_bytes(visible[chosen].astype(np.uint8).tobytes())
+    # repo-relative, like the full run's paths (every consumer joins them with fc.REPO); absolute only outside the repo
+    return {**info, "heldout_lights": _repo_path(lights), "heldout_visible": _repo_path(seen), "heldout_poses": len(chosen),
+            "heldout_lights_full": info["heldout_lights"], "heldout_visible_full": info["heldout_visible"]}
+
+
 def _seeds(ctx: Context) -> List[int]:
     return [int(s) for s in ctx.p["seeds"]]
 
@@ -267,7 +299,8 @@ def source_stage() -> Stage:
     """Idea 109's finished run of the same mode, read: every pinned file checked, then its recorded meshes, groups,
     held-out light poses and held-out labels taken as they are. Nothing of idea 109 is run."""
     def fn(ctx: Context):
-        run = CFG["source_runs"][ctx.mode]
+        # both modes read idea 109's full run; quick mode keeps only quick_mesh of it and a subset of its held-out poses
+        run = CFG["source_runs"]["full"]
         state_rel = f"{run['root']}/state.json"
         _pin_check({**CFG["pins"], **F96.CFG["pins"], **F95.CFG["pins"], state_rel: run["state_sha256"], **run["file_pins"]})
         lp109 = json.loads((fc.REPO / CFG["idea109_config"]).read_text(encoding="utf-8"))["light_poses"]
@@ -303,11 +336,16 @@ def source_stage() -> Stage:
             meshes[m] = {"triangles": int(e["triangles"]), "tier": e["tier"],
                          "rig_centre": [float(v) for v in e["rig_centre"]], "mesh_args": [str(a) for a in e["mesh_args"]],
                          "groups": int(g["groups"]), "radius": float(g["radius"]), "heldout_poses": held, **files}
-        if set(run["file_pins"]) != expected_pins:
+        if ctx.mode == "full" and set(run["file_pins"]) != expected_pins:
             raise fc.StepFailed("configs/shadow_table.json file_pins do not name the files idea 109's state records: "
                                 f"{sorted(expected_pins ^ set(run['file_pins']))[:4]}")
-        print(f"  idea 109's {ctx.mode} run read: {len(order)} mesh(es), {sum(v['groups'] for v in meshes.values())} groups, "
-              f"{LP['directions_heldout']} held-out directions x {len(LP['shells'])} shells each")
+        if not expected_pins <= set(run["file_pins"]):
+            raise fc.StepFailed("configs/shadow_table.json file_pins miss a file of idea 109's run that this run reads")
+        if ctx.mode == "quick":
+            meshes = {m: _quick_subset(ctx, m, meshes[m]) for m in order}
+        print(f"  idea 109's {ctx.mode} run read: {len(order)} mesh(es) {order}, "
+              f"{sum(v['groups'] for v in meshes.values())} groups, {int(ctx.p['heldout_dirs'])} held-out directions x "
+              f"{len(LP['shells'])} shells, {sum(v['heldout_poses'] for v in meshes.values())} held-out poses in all")
         return {"meshes": meshes, "order": order}
     return Stage("source", guarded(fn), "the pins, then idea 109's recorded meshes, groups, held-out poses and labels, read")
 
@@ -348,7 +386,7 @@ def room_stage() -> Stage:
     tree's room is reported too. A full run with under room_min of room in any tier ends INCOMPLETE here, and so does a
     frustum that does not cull (idea 109's guard)."""
     def fn(ctx: Context):
-        n_dirs = int(LP["directions_heldout"])
+        n_dirs = int(ctx.p["heldout_dirs"])
         print("  baseline guard (idea 109's; numpy light frustum, the tool's own mask is checked after the draw):")
         for mesh in ctx.out["order"]:
             info = ctx.out["meshes"][mesh]
@@ -444,6 +482,41 @@ def room_stage() -> Stage:
                                       "run INCOMPLETE before the long stages")
 
 
+def _quick_plan(ctx: Context) -> Dict[str, Any]:
+    """Quick mode: the planned seconds of the labels, table, room and draw stages, from the quick sizes and CFG
+    quick_planning. Planning rates only: the quick run's own stage seconds are what it measured."""
+    rate = CFG["quick_planning"]
+    seeds = _seeds(ctx)
+    order = list(ctx.out["order"])
+    draws, warm = int(DRAW["draws"]), int(DRAW["warmup"])
+    train = int(ctx.p["directions_train"]) * len(LP["shells"])            # training poses per seed
+    arms = len(T.arm_names(seeds))
+    room_arms = len(T.ROOM_ARMS)
+    stages: Dict[str, Dict[str, float]] = {"labels": {"work": 0.0, "s": 0.0}, "table": {"work": 0.0, "s": 0.0},
+                                           "room": {"work": 0.0, "s": 0.0}, "draw": {"work": 0.0, "s": 0.0}}
+    for m in order:
+        info = ctx.out["meshes"][m]
+        held, groups, tris = int(info["heldout_poses"]), int(info["groups"]), int(info["triangles"])
+        units = (held + train * len(seeds)) * (groups + 1)
+        stages["labels"]["work"] += units
+        stages["labels"]["s"] += units * float(rate["label_unit_s"])
+        stages["table"]["work"] += train * len(seeds)
+        stages["table"]["s"] += train * len(seeds) * float(rate["table_pose_s"])
+        frames = draws * held * arms * (warm + int(ctx.p["repeats"]))
+        stages["draw"]["work"] += frames
+        stages["draw"]["s"] += frames * tris * float(rate["draw_frame_triangle_s"])
+        room = draws * held * room_arms * (int(DRAW["room_warmup"]) + int(ctx.p["room_repeats"]))
+        stages["room"]["work"] += room
+        stages["room"]["s"] += room * tris * float(rate["draw_frame_triangle_s"])
+    total = sum(v["s"] for v in stages.values())
+    lines = [f"{name}: {v['work']:,.0f} {'units' if name == 'labels' else 'frames'}, {v['s']:.1f} s planned"
+             for name, v in stages.items()]
+    lines.append(f"total: {total:.1f} s planned ({total / 60.0:.1f} min); {len(order)} mesh(es), {sum(int(ctx.out['meshes'][m]['heldout_poses']) for m in order)} "
+                 f"held-out poses, {len(seeds)} seed(s), {arms} draw arms, {int(ctx.p['repeats'])} timed rounds after {warm} warm-up")
+    return {"mode": ctx.mode, "estimated": False, "planned": True, "stages": stages, "total_s": total, "lines": lines,
+            "why": "quick run: the planned seconds (planning rates); the full estimate comes only from a finished quick run"}
+
+
 def estimate_stage() -> Stage:
     """Full run only: the labels and draw time, scaled from the quick run's own timed loops (the tool prints loop_seconds for
     its labels and draw modes; the quick run's state keeps them). Labels: seconds per unit, a unit being one light pose x
@@ -455,11 +528,15 @@ def estimate_stage() -> Stage:
         order = list(ctx.out["order"])
         path = ctx.stage_dir / "estimate.json"
         if ctx.mode != "full":
-            out = {"mode": ctx.mode, "estimated": False,
-                   "why": "quick run: nothing is estimated here (the full run's estimate is scaled from a finished quick run)"}
-            path.write_text(json.dumps(out, indent=1), encoding="utf-8")
-            print("  " + out["why"])
-            return {"estimate": _rel(ctx, path)}
+            # quick: the PLANNED seconds per stage, printed before anything runs (planning rates, not measurements)
+            plan = _quick_plan(ctx)
+            path.write_text(json.dumps(plan, indent=1, default=float), encoding="utf-8")
+            print("  quick plan (PLANNED seconds; the run measures its own stage seconds):")
+            for line in plan["lines"]:
+                print("  " + line)
+            if plan["total_s"] > float(CFG["quick_max_min"]) * 60.0:
+                print(f"  WARNING: the planned quick run is {plan['total_s'] / 60.0:.1f} min, over {CFG['quick_max_min']:g} min")
+            return {"estimate": _rel(ctx, path), "quick_planned_min": round(plan["total_s"] / 60.0, 3)}
         per_seed = int(ctx.p["directions_train"]) * len(LP["shells"])
         held = {m: int(ctx.out["meshes"][m]["heldout_poses"]) for m in order}
         poses = [held[m] + len(seeds) * per_seed for m in order]
@@ -725,7 +802,7 @@ def score_stage() -> Stage:
     def fn(ctx: Context):
         seeds = _seeds(ctx)
         order = list(ctx.out["order"])
-        n_dirs = int(LP["directions_heldout"])
+        n_dirs = int(ctx.p["heldout_dirs"])
         half, limit = float(CFG["aa_half_width_max"]), float(CFG["aa_ratio_max"])
         tabs = [T.table_arm(s) for s in seeds]
         arms = T.arm_names(seeds)
@@ -895,8 +972,9 @@ def summary_stage() -> Stage:
                   "- Each timed slot repeats one light pose 64 times, hot caches; a light that jumps between cells every "
                   "frame would pay more for the lookup than measured.",
                   "- The pass is timed alone: one light, the same buffer bound, no other GL state between passes.",
-                  f"- Quick runs use idea 109's quick pair, one seed and {DRAW['quick_repeats']} timed rounds, and are never "
-                  "a verdict.", ""]
+                  f"- Quick runs time one real tier mesh ({CFG['quick_mesh']}, idea 109's full run), "
+                  f"{int(CFG['quick_directions_heldout']) * len(LP['shells'])} held-out poses, one seed and "
+                  f"{DRAW['quick_repeats']} timed rounds, and are never a verdict.", ""]
         unearned: List[str] = []
         for unit, u in units.items():
             const = u["reported"]["const_vs_frustum"]["median"]
@@ -929,11 +1007,14 @@ PARAMS = Params(
     # Full: idea 96's 9 merged meshes, three seeds (three tables per mesh), 20 timed rounds of 64 frames per slot.
     full=dict(mesh_names=Z.group_names(), expected_units=T.UNITS_EXPECTED, seeds=list(CFG["seeds"]),
               repeats=int(DRAW["repeats"]), room_repeats=int(DRAW["room_repeats"]),
-              directions_train=int(LP["directions_train"]), dir_bins=int(TAB["dir_bins"])),
-    # Quick: idea 109's quick pair, one seed, a small table, 3 timed rounds. It proves the wiring and is never a verdict.
-    quick=dict(mesh_names=Z.group_names(quick=True), expected_units=1, seeds=list(CFG["quick_seeds"]),
+              directions_train=int(LP["directions_train"]), dir_bins=int(TAB["dir_bins"]),
+              heldout_dirs=int(LP["directions_heldout"])),
+    # Quick: ONE real tier mesh (T100k_1 of idea 109's full run), a subset of its held-out poses, one seed, a small table,
+    # fewer timed rounds. It proves the wiring and is never a verdict.
+    quick=dict(mesh_names=[CFG["quick_mesh"]], expected_units=1, seeds=list(CFG["quick_seeds"]),
                repeats=int(DRAW["quick_repeats"]), room_repeats=int(DRAW["quick_room_repeats"]),
-               directions_train=int(LP["quick_directions_train"]), dir_bins=int(TAB["quick_dir_bins"])),
+               directions_train=int(LP["quick_directions_train"]), dir_bins=int(TAB["quick_dir_bins"]),
+               heldout_dirs=int(CFG["quick_directions_heldout"])),
 )
 
 STAGES = [source_stage(), tool_stage(), room_stage(), estimate_stage(), poses_stage(), labels_stage(), table_stage(),

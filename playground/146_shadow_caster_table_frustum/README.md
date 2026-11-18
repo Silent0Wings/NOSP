@@ -113,7 +113,7 @@ ablation, reported; a PASS it matches is recorded UNEARNED).
 
 ```
 cpp\build_tool.bat          build the tool (then set tool_sha256 in the config if the exe changed)
-run_all.bat --quick         idea 109's quick pair, one seed: wiring only, never a verdict
+run_all.bat --quick         T100k_1 of idea 109's full run, 32 held-out poses, one seed: wiring and the planned time, never a verdict
 run_all.bat                 the full run (9 meshes, 3 seeds); the estimate stage prints its figure before the long stages
 ```
 
