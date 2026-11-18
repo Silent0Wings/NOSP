@@ -9,7 +9,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-18 (build wave: 149, 150, 153-157 built and tested, 126 / 131 / 123 changed in place; 158 building; nothing run; no timed run active).
+Last update: 2026-11-18 13:10 (quick runs of the 11 waiting ideas in progress; workflow handbook being written; no full run before the owner has the audit table).
 
 ## 1. Running now
 
@@ -60,7 +60,8 @@ Last update: 2026-11-18 (build wave: 149, 150, 153-157 built and tested, 126 / 1
 - [x] in that rework: each page says plainly whether and when a network is used (145 = a network's answers cached ahead of time, no network at run time) (todo: babylon-pages-say-where-the-network-is)
 - [ ] NEW IDEA (owner 2026-11-18): one GPU-side network for occlusion + frustum + back-face, with onion caching, gated on the summed cost of the live GPU culls; CPU only starts the frame; variants V1-V4; pre-check first, build only (todo: all-gpu-learned-visibility)
   - owner 2026-11-18 11:05: all four variants in one build; pre-check first, gate fixed after its numbers; owner's pasted architecture is the design input (plan file to write at the next pause); owner: "this is the direction"
-- [ ] workflow map file in `doc/workflow/` (todo: workflow-map-file)
+- [ ] handbook gaps: spoken rules now written (rules section 15); ten enforcement gaps for the owner to choose (todo: handbook-gaps-enforcement)
+- [ ] workflow map file in `doc/workflow/` (todo: workflow-map-file); first version written; being extended: temperature controls, audit flow, CPU and GPU checks, graduation, system requirements, how we converse; plus ten exhaustive chapters in `doc/workflow/chapters/` (owner: no detail is too much detail)
 - [ ] idea 158 (the onion as a low-latency layer on the GPU, with the anchored-onion variant of 125): BUILT IN PART, blocked at its timing stage (a missing triangle-to-group map); owner decides: complete it or rest;: new folder, native hit path, non-blocking miss path, p50 / p95 / p99 measured, pre-check first, build only (todo: onion-low-latency-inference)
   - design added 2026-11-18: GPU inference + cache, both on the GPU (hit: GPU lookup; miss: GPU network writes into the GPU cache; live refill)
 - [x] variant of 125 with idea 131's anchored onion: one build with idea 158; (new folder; 125 untouched) (todo: live-cache-anchored-onion-variant)

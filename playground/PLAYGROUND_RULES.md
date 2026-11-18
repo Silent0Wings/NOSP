@@ -298,3 +298,44 @@ of that idea has been run and audited: wiring, time per stage, the estimate
 for the full run, CPU network work, cache hit rates, the room to win. When
 several ideas wait, all their quick runs are done and audited first, and the
 owner gets one table before any long run is spent.
+
+## 15. Working rules that were only spoken until 2026-11-18
+
+The workflow handbook (`doc/workflow/`) found these rules in use but written
+in no file of the repository. They are rules.
+
+- Stop means stop. When the owner says stop, all work stops and his question
+  is answered before anything else. Work cut off by a stop is listed and
+  re-queued afterwards, not silently dropped.
+- Record in the same turn. What the owner says is written into
+  `.ignore/todo/todo.md` and `.ignore/todo/queue.md` in the turn he says it.
+  Every task is a todo entry and a queue line with the same id.
+- Strong baseline. A gate compares against the strongest reasonable baseline,
+  timed the same way and on the same device path as the method (same warm-up,
+  views and timer). A weak or untimed baseline makes a PASS unearned.
+- Every cost inside the gate: inference, lookup, cache upkeep, hand-off, draw.
+- Holes (wrongly hidden parts) are counted and reported, never a pass or fail
+  criterion.
+- Commit rules. Title only: no body, no co-author line. Never during a timed
+  run. Commit and push after each recorded verdict and after each merged
+  build wave. No file over 100 MB in a commit. Only the main session commits;
+  workers run no git command that changes anything.
+- Timed-run quiet. While a run is timing: no session turns, commits, workers
+  or file changes, except small edits to the todo and queue files with no git
+  command. The preview server is stopped first. A silent watcher reports the
+  end, an audit pause or a stall.
+- An INVALID hardware record never yields a clean PASS; such a PASS is
+  reported to the owner first (section 11).
+- The owner's own: the power plan, GPU clocks and driver settings (recorded,
+  never changed); logins, deploys and publishing; changing a winner;
+  declaring a gate; accepting a CPU inference path; resting or reviving an
+  idea.
+- Questions go to the owner by multiple choice, the recommended option first.
+  No answer means the recommended option, except for anything that touches a
+  winner, where no answer is not a yes.
+- Workers: one worker per folder, never shared code, the engine, winners,
+  the catalog, the todo or the queue. A worker's report is a claim: the main
+  session re-runs the tests and checks the numbers before merging.
+
+Enforcement today: the commit, quiet and stop rules are manual; the handbook's
+open points list which rules still have no guard.

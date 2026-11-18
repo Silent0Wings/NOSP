@@ -11,7 +11,7 @@ Option (a). This folder becomes the project root, so `vercel.json` in it is used
 1. Install Node.js LTS if you do not have it.
 2. Install the CLI: `npm i -g vercel`
 3. Open a terminal in this folder:
-   `cd C:\Users\Gica\Github_Clones\NOSP-\.dsh\artifacts`
+   `cd <repo>\.dsh\artifacts`
 4. Log in: `vercel login` (you do this in the browser).
 5. Test deploy: `vercel` (accept the defaults; the settings come from `vercel.json`).
 6. Public deploy: `vercel --prod`
