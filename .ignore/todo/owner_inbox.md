@@ -37,6 +37,19 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
   (c) only fix the four harness faults so the record is honest, build nothing. Recommendation: (c) now, (b) only
   if you want this family pursued: the structure-selection family has had under 2 % of room elsewhere.
 
+- [ ] **adaptive-onion-after-precheck** (2026-11-18): the pre-check of your adaptive onion idea, from stored data
+  only (2 paths x 60 frames per network: a small sample). Your premise is right: how far an answer stays valid
+  varies 10 to 30 times from place to place. But spheres sized in one place did not carry over to another path:
+  wrong answers 47 % of the time behind idea 56's network, no hits behind idea 100's, and behind idea 106's only
+  at a loose 5 % tolerance with 15-67 % wrong. Winner 125's spheres use one fixed formula for the radius (not
+  measured, not adaptive) and its wrong answers were never measured. The most an adaptive cache could gain over
+  winner 125's live cache is 4.7-7.3 % of the full draw; nothing against the fixed mask. Nothing was built.
+  Options: (a) rest it; (b) a better pre-check on the natural host, the slow-changing cell mask that winner 125
+  serves: more camera paths, spheres sized by measured fault rate, wrong answers counted (GPU work of some
+  minutes in a new folder; winner 125 only read); build only if that shows more than about 2 %; (c) build it
+  anyway behind idea 56's network alone. Recommendation: (b): the sample was small and the natural host was not
+  tested, and it is your idea; the cost is minutes.
+
 ## Answered
 
 - [x] **rest-or-keep-150-154** (2026-11-18): quick re-runs on the real mesh T100k_1, quiet machine, valid hardware

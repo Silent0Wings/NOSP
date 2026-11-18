@@ -55,3 +55,9 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Audit of idea 129's fail:** its nearest-neighbour method is close on one test and short on the other (0.41 against 0.51); the tree method picks unusable answers on 28 % of views; the run's 8 seeds were one measurement repeated. Whether to drop the family or try one more variant is parked in the inbox.
 
 **Running now:** no run. Eight workers still building and fixing.
+
+## 2026-11-18 16:00
+
+**Adaptive onion, pre-check from stored data:** the idea's premise holds (how far an answer stays valid varies 10 to 30 times from place to place), but spheres sized on one camera path gave wrong answers on another (47 % wrong behind one network, no hits behind the other two at tight tolerances). The sample was small (2 paths of 60 frames). Nothing was built. Parked in the inbox with a recommendation: a better pre-check on the slow-changing kind of answer winner 125 serves.
+
+**Running now:** no run. Seven workers still building.
