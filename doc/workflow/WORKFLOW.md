@@ -17,6 +17,52 @@ Contents: 1 Overview, 2 Structure, 3 Data flow, 4 Control flow, 5 Inside one flo
 
 ## 1. Overview: the whole life of an idea
 
+### 1a. The spine, three gates and every exit
+
+This diagram is the source of the overview shown to the owner on 2026-11-18 (third version, after two rounds of
+his review). Change it here; any other rendering is drawn from this text.
+
+```mermaid
+flowchart TD
+  IDEA["Idea<br/>todo and queue entry"] --> PRE["Plan and pre-check<br/>possible gain, CPU or GPU"]
+  PRE -->|"gain 2 percent or more"| BUILD["Build<br/>workers in isolated folders"]
+  BUILD --> TESTS["Tests and guards<br/>unit tests, integrity, CPU work"]
+  TESTS --> QUICK[["Quick run<br/>wiring check, minutes"]]
+  QUICK --> QAUD{"Quick audit<br/>one table to the owner"}
+  QAUD -->|"owner: go"| FULL[["Full run<br/>timed, quiet machine"]]
+  FULL --> VERD{"Verdict<br/>recorded, committed"}
+  VERD -->|"clean"| GRAD(["Graduate<br/>frozen, feeds new variants"])
+  VERD -->|"not clean"| OWN{"Owner decides<br/>accept or reject"}
+  VERD -->|"no pass: fail, incomplete or error"| AUD["Audit<br/>cause, then a decision"]
+  OWN -->|"accept"| GRAD
+  OWN -->|"reject"| AUD
+  PRE -->|"Gate 1: gain under 2 percent"| REST(["At rest<br/>only the owner revives"])
+  QAUD -->|"Gate 2: owner: stop"| REST
+  AUD -->|"drop"| REST
+  AUD -.->|"re-run: noise, same code"| QUICK
+  AUD -.->|"fix in place: bug, no verdict yet"| BUILD
+  AUD -.->|"new variant: cause found"| IDEA
+  GRAD -.->|"new work on a winner is a variant"| IDEA
+  REST -.->|"owner revives"| IDEA
+```
+
+Gates: gate 1 is the pre-check (`playground/PLAYGROUND_RULES.md` section 14, last paragraphs: no room, rest);
+gate 2 is the audit of the quick run with the owner's go or stop (section 14, "Quick runs first"); gate 3 is the
+verdict, and for a pass that is not clean it includes the owner's decision (section 11).
+
+| Term | Meaning | Source |
+|---|---|---|
+| Possible gain (room to win) | How much faster a perfect version of the idea could be, in %. Under about 2 % the idea rests and is not run. | `playground/PLAYGROUND_RULES.md` section 14; owner_decisions items 114, 124 |
+| Integrity | The check that a verdict came from today's code, real data and the declared gate: OK, REVIEW or BROKEN. | `playground/_shared/integrity.py`; rules section 10 |
+| Clean pass | A PASS with a valid hardware record, every cost of the method inside the gated time, integrity not BROKEN, and no reported variant faster than the gated one. It graduates at once. | rules section 11 |
+| Not clean | A PASS that misses one of those conditions. It goes to the owner before anything else. | rules section 11 |
+| No pass | FAIL, INCOMPLETE (also written BLOCKED) or ERROR. It goes to the audit. | `tools/runq/failure_audit.py`; `.ignore/implementation/failure_audit_flow.md` |
+| Re-run | The audit found noise or an outside cause; the code is unchanged, so the idea re-enters at the quick run. | failure_audit_flow.md section 2 (RE-RUN ONLY) |
+| Fix in place | A bug in an idea that has no full-run verdict yet; it re-enters at build, so its tests run again. | practice of 2026-11-18 (ideas 148, 149, 150, 154, 155, 156) |
+| New variant | A changed design, or any new work on a winner: a new idea in its own folder. | rules sections 4 and 13 |
+| At rest | Kept in the repository, not queued. Only the owner revives it. | owner_decisions items 124, 125 |
+
+### 1b. Detail: from the owner's request to the queue
 One diagram, from proposal to docs. Sources: `playground/PLAYGROUND_RULES.md` (sections 4 to 14), `.agents/parallel_prompt.md`, `.ignore/todo/queue.md`, `tools/runq/lanes.py`.
 
 ```mermaid
