@@ -93,14 +93,30 @@ could win, at the price of holes.
 - `scripts/run_flow.py`: the pipeline (source, tool, labels, train, export, guard, estimate, timing, score, summary).
 - `scripts/precheck.py`: the pre-check (not a flow stage, never a verdict).
 - `cpp/`: the tool `nosp_x149_gpu_visibility` (modes selfcheck, labels, infer, precheck, time).
-- `tests/`: 25 unit tests; the last one runs the tool on a real mesh with a tiny network.
+- `tests/`: 31 unit tests; the last ones run the tool on a real mesh (a tiny network; a 2-cycle warm pass).
 - Plan: `.ignore/implementation/plan_gpu_resident_visibility.md`.
 
     cpp\build_tool.bat          build the tool into build-variants\x149 (then re-pin tool_sha256)
     run_all.bat --quick         one mesh, one seed, 6 views: wiring only; writes the rates the full run's estimate needs
     run_all.bat                 the full run: 9 meshes, 3 seeds, 108 views each
 
+## Fix wave 2026-11-18 (after the quick run ended INCOMPLETE: "the network decides nothing")
+
+- The hide cut is calibrated per network after training: on the held training poses (never the gate's views) the cut
+  hides as many parts as possible while at most 1 % (`training.max_wrongly_hidden_share`) of the visible part-views
+  are hidden. The threshold is written into the weights file; the tool and the flow use that value. The fixed 0.98 is
+  gone. Recorded per network: cut, hidden share and wrongly hidden share (calibration poses and held views).
+- Quick training 20 epochs (was 3): at 3 to 12 epochs some synthetic networks did not beat the base rate.
+- Loss weight 4 (was 20): on a synthetic scene it hides more at the same wrong share (see the plan, section 14).
+- "NOT trained" (held loss not below the base rate) and "trained but hides nothing" are reported as separate guard
+  problems. A per-part prior (hide the parts never visible in training) is reported; a network that does not beat it
+  is flagged in the summary.
+- The estimate limit is per network (30 min per mesh and seed) and in total (120 min); without a completed quick run the
+  estimate says "unknown" and stops the full run.
+- Timing: warmup 5 and repeats 20 as idea 145; the warm pass is 8 path cycles (512 frames) inside one timer query.
+
 ## Not verified yet
 
-No stage has run inside the pipeline. Unknown until a run: whether the trained network hides anything at the 0.98
-threshold, how many holes it makes, and how long the full run takes.
+No stage has run inside the pipeline (the fix wave was built and unit-tested only). Unknown until a run: whether the
+calibrated networks hide enough and beat the per-part prior on the held views, how many holes they make, whether the
+A/A spread falls under the limits, and how long the full run takes (the timing estimate is rough, see the plan).

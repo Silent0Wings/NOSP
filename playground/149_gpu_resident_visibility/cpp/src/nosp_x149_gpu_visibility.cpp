@@ -7,7 +7,8 @@
 //   --mode infer   (as labels) --weights FILE
 //   --mode time    (as labels) --arm NAME=KIND[:WEIGHTS]... --frames N --path-amp DEG --warmup W --repeats R
 //                  --order-seed S [--zone-deg D] [--shells-per-octave K] [--slots S] [--verify-every K]
-//                  [--verify-mod M] [--fallback-limit L] [--hide-threshold T] [--audit-stride A] [--allow-battery]
+//                  [--verify-mod M] [--fallback-limit L] [--audit-stride A] [--warm-cycles K] [--allow-battery]
+//                  (--hide-threshold is only a default for an arm with no network; a network's own threshold wins)
 //   --mode precheck  the same as time with the pre-check arm list (no network needed)
 //   common: [--width W] [--height H] [--hiz-base B] [--hiz-levels L]
 //
@@ -632,7 +633,8 @@ struct Runner {
         const Net* n = NetOf(a);
         gl.BindBufferBase(kStorageBuffer, 3, n != nullptr ? n->wBuf : dummy);
         gl.BindBufferBase(kStorageBuffer, 4, n != nullptr ? n->eBuf : dummy);
-        const float t = sc.s.hideThreshold > 0.0f ? sc.s.hideThreshold : (n != nullptr ? n->hideThreshold : 0.98f);
+        // A network's own threshold (calibrated per network, written in its weights file) is the one used.
+        const float t = n != nullptr ? n->hideThreshold : (sc.s.hideThreshold > 0.0f ? sc.s.hideThreshold : 0.98f);
         gl.UseProgram(p.id);
         gl.Uniform1f(p.zcut, Zcut(t));
     }
@@ -828,7 +830,7 @@ Args ParseArgs(int argc, char** argv) {
     static const std::set<std::string> known = {
         "mode", "mesh", "max-group", "poses", "rows", "rig", "unit", "out", "weights", "frames", "path-amp", "warmup",
         "repeats", "order-seed", "zone-deg", "shells-per-octave", "slots", "verify-every", "verify-mod", "fallback-limit",
-        "hide-threshold", "audit-stride", "width", "height", "hiz-base", "hiz-levels" };
+        "hide-threshold", "audit-stride", "warm-cycles", "width", "height", "hiz-base", "hiz-levels" };
     Args a;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -1009,11 +1011,15 @@ struct Audit {
     std::uint32_t stats[4] = { 0, 0, 0, 0 };
 };
 
-/// Times a pass of \p frames frames of one arm inside one timer query. Returns the CPU submit time in ns.
-double TimedPass(Runner& run, Arm& arm, const std::vector<CamState>& path, std::uint32_t frameBase, GLuint query) {
+/// Times a pass of \p frames frames of one arm inside one timer query; \p cycles repeats of the path inside that query
+/// (the warm pass uses K, the cold pass 1). Returns the CPU submit time in ns.
+double TimedPass(Runner& run, Arm& arm, const std::vector<CamState>& path, std::uint32_t frameBase, GLuint query,
+                 int cycles) {
     const auto t0 = std::chrono::steady_clock::now();
     gl.BeginQuery(kTimeElapsed, query);
-    for (std::size_t k = 0; k < path.size(); ++k) run.Frame(arm, path[k], frameBase + static_cast<std::uint32_t>(k));
+    const std::uint32_t n = static_cast<std::uint32_t>(path.size());
+    for (int c = 0; c < cycles; ++c)
+        for (std::uint32_t k = 0; k < n; ++k) run.Frame(arm, path[k], frameBase + static_cast<std::uint32_t>(c) * n + k);
     gl.EndQuery(kTimeElapsed);
     return std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count();
 }
@@ -1045,9 +1051,11 @@ int RunTime(const Args& a, Scene& sc, const Window& win, bool precheck) {
     const int frames = static_cast<int>(a.Need("frames"));
     const float amp = static_cast<float>(a.Need("path-amp"));
     const int warmup = static_cast<int>(a.Need("warmup")), repeats = static_cast<int>(a.Need("repeats"));
+    const int warmCycles = static_cast<int>(a.Num("warm-cycles", 1));
     const std::uint32_t orderSeed = static_cast<std::uint32_t>(a.Need("order-seed"));
     const int stride = static_cast<int>(a.Num("audit-stride", 4));
     if (frames < 1 || repeats < 1 || warmup < 0) Fail("bad --frames, --repeats or --warmup");
+    if (warmCycles < 1) Fail("bad --warm-cycles (at least 1)");
 
     std::vector<std::string> specs = a.armSpecs;
     if (precheck && specs.empty()) {
@@ -1099,7 +1107,7 @@ int RunTime(const Args& a, Scene& sc, const Window& win, bool precheck) {
          << "\n# power=" << (power == 1 ? "ac" : "battery") << "\n# net_precision=fp32\n# net_device=gpu_compute_shader"
          << "\n# parts=" << sc.partCount << "\n# triangles=" << sc.triCount << "\n# width=" << sc.s.width << "\n# height="
          << sc.s.height << "\n# frames=" << frames << "\n# path_amp_deg=" << amp << "\n# warmup=" << warmup
-         << "\n# repeats=" << repeats << "\n# order_seed=" << orderSeed << "\n# zone_deg=" << sc.s.zone.zoneDeg
+         << "\n# repeats=" << repeats << "\n# warm_cycles=" << warmCycles << "\n# order_seed=" << orderSeed << "\n# zone_deg=" << sc.s.zone.zoneDeg
          << "\n# shells_per_octave=" << sc.s.zone.shellsPerOctave << "\n# slots=" << sc.s.slots << "\n# verify_every="
          << sc.s.verifyEvery << "\n# verify_mod=" << sc.s.verifyMod << "\n# fallback_limit=" << sc.s.fallbackLimit
          << "\n# hiz_base=" << sc.s.hizBase << "\n# hiz_levels=" << sc.s.hizLevels << "\n# audit_stride=" << stride
@@ -1136,10 +1144,10 @@ int RunTime(const Args& a, Scene& sc, const Window& win, bool precheck) {
                 Arm& arm = arms[i];
                 run.Init(arm, path[0]);
                 gl.Finish();
-                cpu[2 * i] = TimedPass(run, arm, path, 0, queries[2 * i]);
+                cpu[2 * i] = TimedPass(run, arm, path, 0, queries[2 * i], 1);
                 countCold[i] = arm.count;
                 arm.count = {};
-                cpu[2 * i + 1] = TimedPass(run, arm, path, static_cast<std::uint32_t>(frames), queries[2 * i + 1]);
+                cpu[2 * i + 1] = TimedPass(run, arm, path, static_cast<std::uint32_t>(frames), queries[2 * i + 1], warmCycles);
                 countWarm[i] = arm.count;
             }
             for (std::size_t i = 0; i < A; ++i) {
@@ -1148,10 +1156,11 @@ int RunTime(const Args& a, Scene& sc, const Window& win, bool precheck) {
                 gl.GetQueryObjectui64v(queries[2 * i + 1], kQueryResult, &w);
                 if (round < warmup) continue;
                 const double n = static_cast<double>(frames);
+                const double nw = n * static_cast<double>(warmCycles);
                 cold[i].push_back(static_cast<double>(c) / n);
-                warm[i].push_back(static_cast<double>(w) / n);
+                warm[i].push_back(static_cast<double>(w) / nw);
                 cpuCold[i].push_back(cpu[2 * i] / n);
-                cpuWarm[i].push_back(cpu[2 * i + 1] / n);
+                cpuWarm[i].push_back(cpu[2 * i + 1] / nw);
                 samples << rows[v] << ',' << arms[i].name << ',' << (round - warmup) << ',' << cold[i].back() << ','
                         << warm[i].back() << '\n';
             }
@@ -1200,7 +1209,8 @@ int RunTime(const Args& a, Scene& sc, const Window& win, bool precheck) {
             csv << rows[v] << ',' << arms[i].name << ',' << Median(cold[i]) << ',' << Median(warm[i]) << ','
                 << *std::min_element(cold[i].begin(), cold[i].end()) << ',' << *std::min_element(warm[i].begin(), warm[i].end())
                 << ',' << Median(cpuCold[i]) << ',' << Median(cpuWarm[i]) << ',' << countCold[i].netRuns << ','
-                << countWarm[i].netRuns << ',' << countCold[i].pyrBuilds << ',' << countWarm[i].pyrBuilds << ',' << au.frames
+                << static_cast<double>(countWarm[i].netRuns) / warmCycles << ',' << countCold[i].pyrBuilds << ','
+                << static_cast<double>(countWarm[i].pyrBuilds) / warmCycles << ',' << au.frames
                 << ',' << au.kept << ',' << au.visible << ',' << au.visiblePx << ',' << au.holes[0] << ',' << au.holes[1] << ','
                 << au.holePx[0] << ',' << au.holePx[1] << ',' << au.falseKeeps << ',' << au.stats[0] << ',' << au.stats[1] << ','
                 << au.stats[2] << '\n';

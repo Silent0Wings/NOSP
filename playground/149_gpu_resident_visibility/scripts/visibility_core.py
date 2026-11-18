@@ -325,11 +325,14 @@ def labels_for(kind: str, counts: np.ndarray, flags: np.ndarray) -> Tuple[np.nda
 def train_visibility_net(parts: np.ndarray, eyes: np.ndarray, fwds: np.ndarray, target: np.ndarray, weight: np.ndarray,
                          rig: Any, unit: float, *, seed: int, hidden: Sequence[int], emb: int, epochs: int,
                          poses_per_step: int, lr: float, wrong_hidden_weight: float, held_fraction: float,
-                         hide_threshold: float) -> Dict[str, Any]:
+                         max_wrong_share: float) -> Dict[str, Any]:
     """One network on the GPU. Rows are (pose, part); a step takes `poses_per_step` poses with all their parts. Loss: BCE
     on 'visible' with a visible row weighted `wrong_hidden_weight` times (a wrong 'hidden' is the dear error). The last
     `held_fraction` of a seeded shuffle of the poses is held out; the weights of the lowest held loss are kept.
-    Returns {"blob": X149NET1 bytes, "record": device, seconds, losses, rows}."""
+    The hide cut is CALIBRATED after training on the held training poses (never on the gate's views): the cut hides
+    as many parts as possible while at most `max_wrong_share` of the visible part-views are hidden. The 'trained'
+    flag says whether the held loss beat the constant base-rate loss.
+    Returns {"blob": X149NET1 bytes (with the calibrated threshold), "record": device, seconds, calibration, ...}."""
     import torch
     import gpu_train  # type: ignore
 
@@ -377,15 +380,95 @@ def train_visibility_net(parts: np.ndarray, eyes: np.ndarray, fwds: np.ndarray, 
         assert best_state is not None
         w1, b1, w2, b2, w3, b3 = [p.cpu().numpy() for p in best_state[0]]
         emb_out = best_state[1].cpu().numpy()
+        # The constant base-rate loss on the same held rows (the best constant, weighted like the training loss).
+        fit_np, held_np = fit.cpu().numpy(), held.cpu().numpy()
+        base_rate_loss, base_logit = base_rate_held_loss(target, weight, fit_np, held_np, wrong_hidden_weight)
+        trained = bool(best < base_rate_loss)
+        # The calibration: held training poses only, with the best weights, in numpy (the flow's guard uses the gate's views).
+        net_np = {"w1": w1, "b1": b1, "w2": w2, "b2": b2, "w3": w3.reshape(-1), "b3": b3, "emb": emb_out}
+        geo_held = geo[held].cpu().numpy()
+        logits_held = np.stack([numpy_logits(net_np, geo_held[i]) for i in range(geo_held.shape[0])])
         if device.type == "cuda":
             torch.cuda.synchronize()
     seconds = time.perf_counter() - t0
-    blob = pack_weights(w1, b1, w2, b2, w3, b3, emb_out, hide_threshold)
+    cal = calibrate_cut(logits_held, target[held_np] > 0.5, weight[held_np] > 0.0, max_wrong_share)
+    blob = pack_weights(w1, b1, w2, b2, w3, b3, emb_out, cal["threshold"])
     record = {"device": dev["device"], "gpu": dev.get("device_name", ""), "seconds": round(seconds, 3),
               "seed": int(seed), "fit_poses": int(fit.numel()), "held_poses": int(held_n), "parts": int(n_part),
               "network_rows": int(fit.numel()) * int(n_part) * int(epochs), "best_held_loss": best,
-              "held_loss_per_epoch": history, "precision": "fp32", "cpu_fallback": bool(dev.get("cpu_fallback", False))}
+              "base_rate_held_loss": base_rate_loss, "base_rate_logit": base_logit, "trained": trained,
+              "held_loss_per_epoch": history, "precision": "fp32", "cpu_fallback": bool(dev.get("cpu_fallback", False)),
+              "calibration": {**cal, "max_wrong_share": float(max_wrong_share), "poses": int(held_n)}}
     return {"blob": blob, "record": record}
+
+
+def weighted_bce(z: np.ndarray, y: np.ndarray, w: np.ndarray) -> float:
+    """The training loss in numpy: BCE with logits, each row weighted, divided by the weight sum (at least 1)."""
+    per = np.maximum(z, 0.0) - z * y + np.log1p(np.exp(-np.abs(z)))
+    return float((per * w).sum() / max(float(w.sum()), 1.0))
+
+
+def base_rate_held_loss(target: np.ndarray, weight: np.ndarray, fit: np.ndarray, held: np.ndarray,
+                        wrong_hidden_weight: float) -> Tuple[float, float]:
+    """(held loss of the best constant predictor fitted on the fit poses, its logit). A network that has not beaten this
+    has learned nothing about the parts: 'not trained'."""
+    yf = target[fit].astype(np.float64)
+    wf = weight[fit].astype(np.float64) * (1.0 + (wrong_hidden_weight - 1.0) * yf)
+    p = float(np.clip((wf * yf).sum() / max(wf.sum(), 1e-12), 1e-6, 1.0 - 1e-6))
+    z0 = float(np.log(p / (1.0 - p)))
+    yh = target[held].astype(np.float64)
+    wh = weight[held].astype(np.float64) * (1.0 + (wrong_hidden_weight - 1.0) * yh)
+    return weighted_bce(np.full_like(yh, z0), yh, wh), z0
+
+
+def share_stats(logits: np.ndarray, visible: np.ndarray, asked: np.ndarray, cut: float) -> Dict[str, float]:
+    """Hidden share of the asked rows and the wrongly hidden share (visible part-views hidden / visible asked rows)."""
+    hidden = (np.asarray(logits, np.float64) < cut) & asked
+    vis = np.asarray(visible, bool) & asked
+    return {"hidden_share": float(hidden.sum() / max(int(asked.sum()), 1)),
+            "wrong_hidden_share": float((hidden & vis).sum() / max(int(vis.sum()), 1)),
+            "visible_asked": int(vis.sum()), "asked": int(asked.sum())}
+
+
+def calibrate_cut(logits: np.ndarray, visible: np.ndarray, asked: np.ndarray, max_wrong_share: float) -> Dict[str, Any]:
+    """The calibrated hide cut of one network on calibration poses. logits, visible, asked: (poses, parts). The cut is the
+    logit of the (m+1)-th smallest visible logit, m = floor(max_wrong_share x visible asked rows): at most m visible rows
+    fall below it, and no other cut hides more asked rows at that wrongly hidden share. Returns the threshold t (hide when
+    P(visible) < t, the weights file's value), the cut it implies, and the shares on these poses."""
+    if not 0.0 <= max_wrong_share < 1.0:
+        raise ValueError("max_wrong_share must be in [0, 1)")
+    z = np.asarray(logits, np.float64)[asked]
+    v = np.asarray(visible, bool)[asked]
+    n_vis = int(v.sum())
+    if n_vis == 0:
+        raise ValueError("no visible part-view on the calibration poses")
+    m = int(np.floor(max_wrong_share * n_vis + 1e-9))
+    if m >= n_vis:
+        raise ValueError("the wrongly hidden target allows every visible part to be hidden")
+    srt = np.sort(z[v])
+    # Midway between the m-th and (m+1)-th smallest visible logit: the float32 threshold round trip cannot move a row
+    # across the cut, and ties at the boundary are not hidden.
+    lower = float(srt[m - 1]) if m > 0 else float(srt[0]) - 1.0
+    cut0 = 0.5 * (lower + float(srt[m]))
+    t = float(np.clip(np.float32(1.0 / (1.0 + np.exp(cut0))), 1e-6, 1.0 - 1e-6))
+    cut = float(zcut(t))  # the cut the stored threshold gives (float32 round trip)
+    stats = share_stats(logits, visible, asked, cut)
+    return {"threshold": t, "cut": cut, "cut_logit_target": cut0, **stats}
+
+
+def never_visible(train_visible: np.ndarray) -> np.ndarray:
+    """(parts,) bool: the part was visible in none of the training poses (the per-part prior's hide list)."""
+    return ~np.asarray(train_visible, bool).any(axis=0)
+
+
+def prior_stats(never: np.ndarray, visible: np.ndarray, asked: np.ndarray) -> Dict[str, float]:
+    """The trivial per-part rule on other poses (the held views): hide the parts in `never`. Its hidden and wrongly
+    hidden shares, the same definitions as share_stats."""
+    hide = np.broadcast_to(np.asarray(never, bool)[None, :], np.asarray(visible).shape) & asked
+    vis = np.asarray(visible, bool) & asked
+    return {"hidden_share": float(hide.sum() / max(int(asked.sum()), 1)),
+            "wrong_hidden_share": float((hide & vis).sum() / max(int(vis.sum()), 1)),
+            "never_visible_part_share": float(np.asarray(never, bool).mean())}
 
 
 def torch_logits(blob: bytes, parts: np.ndarray, eyes: np.ndarray, fwds: np.ndarray, rig: Any, unit: float) -> np.ndarray:
