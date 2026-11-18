@@ -50,6 +50,16 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
   anyway behind idea 56's network alone. Recommendation: (b): the sample was small and the natural host was not
   tested, and it is your idea; the cost is minutes.
 
+- [ ] **gate-part-lod-table** (2026-11-18): the table variant of idea 154 (level of detail per part from a table,
+  no network per frame). Pre-check: about 26 %, 31 % and 16 % faster than the distance rule at the three mesh
+  sizes (inferred from idea 124's recorded times; one mesh measured). The risk is quality: the test views lie
+  where almost no training views lie, so a plain table falls under the 40 dB floor on 24-72 % of them. With the
+  rule "never drop a part that any training view sees" the estimate is about 9 % (limit 10 %) and still about
+  23 % fewer triangles than the distance rule. It is being built with that rule; its quick run will show the real
+  share. Its gate keeps the 40 dB floor (a view under it is charged the whole mesh's time), which the standard
+  gate does not contain. Options: (a) declare: standard gate plus the 40 dB floor as in ideas 124 and 154;
+  (b) standard gate only, quality reported; (c) wait for the quick run, then decide. Recommendation: (a).
+
 ## Answered
 
 - [x] **rest-or-keep-150-154** (2026-11-18): quick re-runs on the real mesh T100k_1, quiet machine, valid hardware
