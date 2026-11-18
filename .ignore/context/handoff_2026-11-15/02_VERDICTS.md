@@ -33,6 +33,7 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 144 structure kmeans density | FAIL 1/3 | eye_gap_bunny 4.994e-09, eye_gap_dragon_res4 4.998e-09, eye_gap_dragon_res3 4.999e-09, views_per_mesh 6000, ceiling_vs_single_train_bunny_interleaved 0.9418, ceiling_vs_single_heldout_bunny_interleaved 0.9416 | VALID |  | 79 |
 | 145 table vs live occlusion | PASS 3/3 | 0.0105 / 0.0102 / 0.0097 | VALID | median_ratio_vs_live at T100k / T250k / T500k | 90 |
 | 121 cell mask one mesh | BLOCKED | | VALID | idea 100's seed-1337 network | earlier |
+| 122 occlusion pooled masks async | FAIL 0/3 | 1.6292 / 1.2885 / 1.1682 | VALID | median_ratio_vs_backface at T100k / T250k / T500k | 110 |
 | 122 pooled masks async | BLOCKED | | INVALID end sample | same network | earlier |
 | 125 occlusion live cache rebuilt | PASS 3/3 | 0.8431 / 0.8708 / 0.7471 | VALID | median_ratio_vs_full at T100k / T250k / T500k | 101 |
 | 127 onion inference hysteresis | INCOMPLETE | numbers unknown | VALID | degenerate envelopes, timing not run: node_100|T100k_3|1337 DEGENERATE_NEVER_REUSES | 92 |

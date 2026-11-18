@@ -57,3 +57,5 @@ Idea 121's full run (2026-11-17): FAIL 0/3; median_ratio_vs_backface 1.0897 at T
 Idea 125's full run (2026-11-17): PASS 3/3; median_ratio_vs_full 0.8431 at T100k, 0.8708 at T250k, 0.7471 at T500k; ci_upper_vs_full 0.8588 at T100k, 0.8843 at T250k, 0.7580 at T500k; pooled A/A ratio 1.0000-1.0002, half-width 1.911e-05-0.0001273; hardware record VALID (owner_decisions item 101).
 
 Idea 109's full run (2026-11-17): FAIL 0/3; median_ratio_vs_lightfrustum 1.3346 at T100k, 0.9884 at T250k, 1.1852 at T500k; ci_upper_vs_lightfrustum 1.3898 at T100k, 1.0224 at T250k, 1.2424 at T500k; pooled A/A ratio 1.0000-1.0001, half-width 0.0001149-0.0002238; hardware record VALID (owner_decisions item 108).
+
+Idea 122's full run (2026-11-17): FAIL 0/3; median_ratio_vs_backface 1.6292 at T100k, 1.2885 at T250k, 1.1682 at T500k; ci_upper_vs_backface 1.7437 at T100k, 1.3851 at T250k, 1.2006 at T500k; pooled A/A ratio 0.9999-1.0002, half-width 2.86e-05-6.984e-05; hardware record VALID (owner_decisions item 110).

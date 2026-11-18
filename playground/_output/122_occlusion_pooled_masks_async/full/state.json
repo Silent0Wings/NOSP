@@ -1,5 +1,6 @@
 {
-  "fingerprint": "76ffab54f4679bfd",
+  "fingerprint": "ba9f1fc78eb77e63",
+  "config_fingerprint": "27902d4e4b73f94a",
   "stages": {
     "source": {
       "outputs": {
@@ -246,127 +247,127 @@
         "trained": {
           "T100k_3": {
             "1337": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_3/seed1337/node_net_seed1337.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_3/seed1337/node_net_seed1337.onnx",
               "tau": 0.0022661983966827393
             },
             "2024": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_3/seed2024/node_net_seed2024.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_3/seed2024/node_net_seed2024.onnx",
               "tau": 0.002994328737258911
             },
             "7": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_3/seed7/node_net_seed7.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_3/seed7/node_net_seed7.onnx",
               "tau": 0.0001977682113647461
             }
           },
           "T100k_1": {
             "1337": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_1/seed1337/node_net_seed1337.onnx",
-              "tau": 2.592802047729492e-06
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_1/seed1337/node_net_seed1337.onnx",
+              "tau": 1.564621925354004e-05
             },
             "2024": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_1/seed2024/node_net_seed2024.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_1/seed2024/node_net_seed2024.onnx",
               "tau": 2.104043960571289e-05
             },
             "7": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_1/seed7/node_net_seed7.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_1/seed7/node_net_seed7.onnx",
               "tau": 9.804964065551758e-05
             }
           },
           "T100k_2": {
             "1337": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_2/seed1337/node_net_seed1337.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_2/seed1337/node_net_seed1337.onnx",
               "tau": 0.008554279804229736
             },
             "2024": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_2/seed2024/node_net_seed2024.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_2/seed2024/node_net_seed2024.onnx",
               "tau": 0.006426632404327393
             },
             "7": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T100k_2/seed7/node_net_seed7.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T100k_2/seed7/node_net_seed7.onnx",
               "tau": 0.00393223762512207
             }
           },
           "T250k_3": {
             "1337": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_3/seed1337/node_net_seed1337.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_3/seed1337/node_net_seed1337.onnx",
               "tau": 0.0030353665351867676
             },
             "2024": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_3/seed2024/node_net_seed2024.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_3/seed2024/node_net_seed2024.onnx",
               "tau": 0.004088640213012695
             },
             "7": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_3/seed7/node_net_seed7.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_3/seed7/node_net_seed7.onnx",
               "tau": 0.002373993396759033
             }
           },
           "T250k_2": {
             "1337": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_2/seed1337/node_net_seed1337.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_2/seed1337/node_net_seed1337.onnx",
               "tau": 0.005285471677780151
             },
             "2024": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_2/seed2024/node_net_seed2024.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_2/seed2024/node_net_seed2024.onnx",
               "tau": 0.0023972392082214355
             },
             "7": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_2/seed7/node_net_seed7.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_2/seed7/node_net_seed7.onnx",
               "tau": 0.00735887885093689
             }
           },
           "T250k_1": {
             "1337": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_1/seed1337/node_net_seed1337.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_1/seed1337/node_net_seed1337.onnx",
               "tau": 0.007939070463180542
             },
             "2024": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_1/seed2024/node_net_seed2024.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_1/seed2024/node_net_seed2024.onnx",
               "tau": 0.008501827716827393
             },
             "7": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T250k_1/seed7/node_net_seed7.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T250k_1/seed7/node_net_seed7.onnx",
               "tau": 0.005791991949081421
             }
           },
           "T500k_3": {
             "1337": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_3/seed1337/node_net_seed1337.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_3/seed1337/node_net_seed1337.onnx",
               "tau": 0.007510483264923096
             },
             "2024": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_3/seed2024/node_net_seed2024.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_3/seed2024/node_net_seed2024.onnx",
               "tau": 0.0045472681522369385
             },
             "7": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_3/seed7/node_net_seed7.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_3/seed7/node_net_seed7.onnx",
               "tau": 0.007127612829208374
             }
           },
           "T500k_1": {
             "1337": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_1/seed1337/node_net_seed1337.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_1/seed1337/node_net_seed1337.onnx",
               "tau": 0.0020250678062438965
             },
             "2024": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_1/seed2024/node_net_seed2024.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_1/seed2024/node_net_seed2024.onnx",
               "tau": 0.0021860897541046143
             },
             "7": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_1/seed7/node_net_seed7.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_1/seed7/node_net_seed7.onnx",
               "tau": 0.0026874840259552
             }
           },
           "T500k_2": {
             "1337": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_2/seed1337/node_net_seed1337.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_2/seed1337/node_net_seed1337.onnx",
               "tau": 0.002525806427001953
             },
             "2024": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_2/seed2024/node_net_seed2024.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_2/seed2024/node_net_seed2024.onnx",
               "tau": 0.004179716110229492
             },
             "7": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/full/05_train/T500k_2/seed7/node_net_seed7.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/full/05_train/T500k_2/seed7/node_net_seed7.onnx",
               "tau": 0.003323197364807129
             }
           }
@@ -374,9 +375,11 @@
       },
       "seconds": 0.2,
       "metrics": {},
-      "code_sha256": "6bff1ca4cc9e1ae16d3a569929b6e165babbfed99179a10c247a29781d4dae6c",
-      "finished_utc": "2026-11-14T20:46:37+00:00",
-      "binaries": []
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:49:09+00:00",
+      "binaries": [],
+      "paused_s": 0.0
     },
     "tool": {
       "outputs": {
@@ -385,15 +388,17 @@
       },
       "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "6bff1ca4cc9e1ae16d3a569929b6e165babbfed99179a10c247a29781d4dae6c",
-      "finished_utc": "2026-11-14T20:46:37+00:00",
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:49:09+00:00",
       "binaries": [
         {
           "path": "build-variants/x122/bin/nosp_x122_pooled_async.exe",
           "sha256": "adb737ed12b1b5e5e8d06769f2194a04d027bcf50500f8ee05d748df963e2897",
           "stage": "tool"
         }
-      ]
+      ],
+      "paused_s": 0.0
     },
     "tree": {
       "outputs": {
@@ -483,9 +488,11 @@
       },
       "seconds": 0.9,
       "metrics": {},
-      "code_sha256": "6bff1ca4cc9e1ae16d3a569929b6e165babbfed99179a10c247a29781d4dae6c",
-      "finished_utc": "2026-11-14T20:46:38+00:00",
-      "binaries": []
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:49:10+00:00",
+      "binaries": [],
+      "paused_s": 0.0
     },
     "pool": {
       "outputs": {
@@ -735,11 +742,13 @@
           }
         }
       },
-      "seconds": 3.7,
+      "seconds": 3.4,
       "metrics": {},
-      "code_sha256": "6bff1ca4cc9e1ae16d3a569929b6e165babbfed99179a10c247a29781d4dae6c",
-      "finished_utc": "2026-11-14T20:46:42+00:00",
-      "binaries": []
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:49:14+00:00",
+      "binaries": [],
+      "paused_s": 0.0
     },
     "paths": {
       "outputs": {
@@ -784,9 +793,11 @@
       },
       "seconds": 0.3,
       "metrics": {},
-      "code_sha256": "6bff1ca4cc9e1ae16d3a569929b6e165babbfed99179a10c247a29781d4dae6c",
-      "finished_utc": "2026-11-14T20:46:42+00:00",
-      "binaries": []
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:49:14+00:00",
+      "binaries": [],
+      "paused_s": 0.0
     },
     "timing": {
       "outputs": {
@@ -820,7 +831,7 @@
               "tree_nodes": "2743",
               "pool_centres": "100",
               "async_threads": "3",
-              "seconds": "300.121",
+              "seconds": "286.526",
               "pool_bytes": "416400",
               "tree_bytes": "98752",
               "full_mesh_bytes": "1565208",
@@ -888,7 +899,7 @@
               "tree_nodes": "2927",
               "pool_centres": "100",
               "async_threads": "3",
-              "seconds": "595.257",
+              "seconds": "572.999",
               "pool_bytes": "444000",
               "tree_bytes": "105376",
               "full_mesh_bytes": "1669428",
@@ -956,7 +967,7 @@
               "tree_nodes": "3803",
               "pool_centres": "100",
               "async_threads": "3",
-              "seconds": "616.006",
+              "seconds": "593.220",
               "pool_bytes": "575400",
               "tree_bytes": "136912",
               "full_mesh_bytes": "2172264",
@@ -1024,7 +1035,7 @@
               "tree_nodes": "6353",
               "pool_centres": "100",
               "async_threads": "3",
-              "seconds": "1097.308",
+              "seconds": "1058.078",
               "pool_bytes": "957900",
               "tree_bytes": "228712",
               "full_mesh_bytes": "3658920",
@@ -1092,7 +1103,7 @@
               "tree_nodes": "6567",
               "pool_centres": "100",
               "async_threads": "3",
-              "seconds": "1119.041",
+              "seconds": "1074.851",
               "pool_bytes": "990000",
               "tree_bytes": "236416",
               "full_mesh_bytes": "3763380",
@@ -1160,7 +1171,7 @@
               "tree_nodes": "6629",
               "pool_centres": "100",
               "async_threads": "3",
-              "seconds": "1172.416",
+              "seconds": "1121.114",
               "pool_bytes": "999300",
               "tree_bytes": "238648",
               "full_mesh_bytes": "3798972",
@@ -1228,7 +1239,7 @@
               "tree_nodes": "12615",
               "pool_centres": "100",
               "async_threads": "3",
-              "seconds": "1849.176",
+              "seconds": "1735.755",
               "pool_bytes": "1897200",
               "tree_bytes": "454144",
               "full_mesh_bytes": "7271448",
@@ -1296,7 +1307,7 @@
               "tree_nodes": "12635",
               "pool_centres": "100",
               "async_threads": "3",
-              "seconds": "2210.764",
+              "seconds": "2088.535",
               "pool_bytes": "1900200",
               "tree_bytes": "454864",
               "full_mesh_bytes": "7280676",
@@ -1364,7 +1375,7 @@
               "tree_nodes": "13777",
               "pool_centres": "100",
               "async_threads": "3",
-              "seconds": "2578.895",
+              "seconds": "2420.636",
               "pool_bytes": "2071500",
               "tree_bytes": "495976",
               "full_mesh_bytes": "7938024",
@@ -1405,17 +1416,62 @@
           }
         }
       },
-      "seconds": 11562.4,
+      "seconds": 10966.3,
       "metrics": {},
-      "code_sha256": "6bff1ca4cc9e1ae16d3a569929b6e165babbfed99179a10c247a29781d4dae6c",
-      "finished_utc": "2026-11-14T23:59:25+00:00",
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-18T02:52:00+00:00",
       "binaries": [
         {
           "path": "build-variants/x122/bin/nosp_x122_pooled_async.exe",
           "sha256": "adb737ed12b1b5e5e8d06769f2194a04d027bcf50500f8ee05d748df963e2897",
           "stage": "timing"
         }
-      ]
+      ],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "tier_scores": "07_score/scores.json"
+      },
+      "seconds": 3.0,
+      "metrics": {
+        "median_ratio_vs_backface_T100k": 1.629177699,
+        "ci_upper_vs_backface_T100k": 1.743652706,
+        "aa_pooled_ratio_T100k": 1.000210568,
+        "aa_pooled_half_width_T100k": 6.1609e-05,
+        "median_ratio_vs_backface_T250k": 1.2885462,
+        "ci_upper_vs_backface_T250k": 1.385125587,
+        "aa_pooled_ratio_T250k": 0.999873471,
+        "aa_pooled_half_width_T250k": 6.9844e-05,
+        "median_ratio_vs_backface_T500k": 1.168164102,
+        "ci_upper_vs_backface_T500k": 1.200621223,
+        "aa_pooled_ratio_T500k": 0.999991571,
+        "aa_pooled_half_width_T500k": 2.8598e-05
+      },
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-18T02:52:03+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 3,
+          "report": "08_summary/gate_summary.md",
+          "detail": "every tier must satisfy median_ratio_vs_backface < 1 and ci_upper_vs_backface < 1: 0/3 pass; REDESIGNED 2026-11-13, owner round 51 items 5 and 6 (main-session reading); [ambigious] [need revision] (plan_occlusion_pooled_masks_async.md section 2)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-18T02:52:03+00:00",
+      "binaries": [],
+      "paused_s": 0.0
     }
   }
 }

@@ -105,3 +105,7 @@ At the completion of the batch loop, execute `scripts/play_sound.bat 1` to signa
 - **Never edit by hand:** `doc/ideas/README.md`, the idea cards, and the idea path list in `.agents/AGENTS.md` are generated.
 
 **In this prompt:** apply this to every entry in the batch: check the todo in Stages 1-2, and update the documentation in Stage 5 before starting the next entry.
+
+# ===============================================================================
+# [REPO RULE] WINNING IDEAS ARE FROZEN (owner rule, 2026-11-17): never change a winning idea (anything under winning_ideas/, a graduated idea's playground folder, or an idea recorded as a win, e.g. 125, 145): no edit, rebuild, re-pin or re-run of its code, config, tool or recorded output, unless the owner confirms through a multiple-choice question: "Are you sure you want to change winning idea <id>?" with the options [yes] [no] [create a variant winning idea instead] [other]. No answer is NOT a yes. Improvements go in a new variant folder. Reading and copying from a winner are allowed. Subagents get this rule in their brief.
+# ===============================================================================

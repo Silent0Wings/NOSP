@@ -106,3 +106,7 @@ verify zero performance or allocation regressions, and update the task backlog.
 - **Never edit by hand:** `doc/ideas/README.md`, the idea cards, and the idea path list in `.agents/AGENTS.md` are generated.
 
 **In this prompt:** this section adds `doc/ideas/catalog.json`, the generated documentation and the idea's README to the write access above, for fixes that touch an idea. A fix to flow code, `playground/_shared/` or a binary a flow runs can make that idea's recorded verdict stale, so check `playground/check_integrity.bat` and add any re-run the fix requires to `.agents/todo.md`.
+
+# ===============================================================================
+# [REPO RULE] WINNING IDEAS ARE FROZEN (owner rule, 2026-11-17): never change a winning idea (anything under winning_ideas/, a graduated idea's playground folder, or an idea recorded as a win, e.g. 125, 145): no edit, rebuild, re-pin or re-run of its code, config, tool or recorded output, unless the owner confirms through a multiple-choice question: "Are you sure you want to change winning idea <id>?" with the options [yes] [no] [create a variant winning idea instead] [other]. No answer is NOT a yes. Improvements go in a new variant folder. Reading and copying from a winner are allowed. Subagents get this rule in their brief.
+# ===============================================================================
