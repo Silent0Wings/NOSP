@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 124 failed 1 of 3 tiers: its levels fell under the 40 dB floor on 50-78 % of views of the larger meshes, and its inference (0.79 ms on the CPU) was outside the gate. This variant fits labels to a 43-46 dB margin, never drops a part visible from the pose, biases to the finer level when unsure, uses 3.7 times the poses, draws the labels themselves first as a best-case arm (the flow stops if the best case cannot win), and evaluates the network in a compute pass whose levels select what is drawn through indirect draws. The distance rule runs on the same GPU path.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: FAIL (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -24,7 +24,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the per-group distance rule, evaluated on the GPU by the same select pass and drawn by the same indirect multi-draw (thresholds fitted on idea 95's training views at the 40 dB budget, as idea 124's); and the whole mesh in one draw call.
 
-Note: Gate PROPOSED (owner confirms): per tier, worst of 3 seeds, the network's frame time (GPU inference + level select + indirect draw) / the distance rule's < 1 with CI upper < 1, and below the whole mesh; a view under 40 dB is charged the whole mesh's time. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Self-check and GPU check ok (2436 shader decisions equal the CPU reference), 54 tests. Room per frame from 124's run: 8 / 28 / 40 us left for inference at T100k / T250k / T500k; T100k is the likeliest to fail. The full run's time is estimated only from a completed quick run (none yet). The network is live on the GPU (the first todo text asked for a cached table).
+Note: Gate PROPOSED (owner confirms): per tier, worst of 3 seeds, the network's frame time (GPU inference + level select + indirect draw) / the distance rule's < 1 with CI upper < 1, and below the whole mesh; a view under 40 dB is charged the whole mesh's time. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Self-check and GPU check ok (2436 shader decisions equal the CPU reference), 54 tests. Room per frame from 124's run: 8 / 28 / 40 us left for inference at T100k / T250k / T500k; T100k is the likeliest to fail. Full run estimated at 3.8 h. The network is live on the GPU (the first todo text asked for a cached table).
 
 - **Folder:** [`playground/154_part_lod_margin_gpu/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

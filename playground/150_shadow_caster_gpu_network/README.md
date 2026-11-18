@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 109 failed: its keep list was poor (it kept 31-76 % of groups and drew outside the light frustum) and its network ran from Python on the CPU. Idea 146 is the table fix; this variant keeps the live network. The network is right-sized (5-128-128, one output per group, no tree walk), trained on the GPU on 8 times the poses, evaluated in a compute pass with its weights in a GPU buffer, combined with the light frustum on the GPU, and the list feeds an indirect draw. Inference is inside the gated frame cost. Baselines: light-frustum culling on the CPU and on the GPU.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: FAIL (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
