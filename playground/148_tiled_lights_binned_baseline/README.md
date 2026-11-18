@@ -6,6 +6,8 @@
 
 **Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
 
+**Quick-run pre-check fix (2026-11-18, not re-run):** the first quick run ended INCOMPLETE at the pre-check: pooled A/A control median 0.9970, half-width 0.825 % (limit 0.5 %). Cause: quick mode timed 3 rounds per unit (`quick_repeats`), so each view's median rests on 3 samples; the per-view binned / binned_b ratio spread was 3.4 % (sd), and 108 views pooled gave the 0.825 % half-width. Each sample is already 256 calls, about 0.74 ms (timer resolution is not the cause). Fix: `quick_repeats` 3 -> 20 (equal to full mode); expected quick half-width about 0.32 % (0.825 x sqrt(3/20)), expected full-mode half-width per tier about 0.2 % (324 views per tier). The limits are unchanged. The two control arms (binned, binned_b) now form one block per round in alternating order, the other units shuffled around it, so neither copy follows the other more often (the same design as idea 156; the first quick run showed a 0.3 % bias in the ratio). Self-check covers the paired order. Not measured on the GPU yet: the quick run is still to be done by the owner's queue. No probe was run: the machine was not idle (other sessions' processes).
+
 **Integrity check (2026-11-09):** not checked
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.

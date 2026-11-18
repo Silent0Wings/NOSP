@@ -3,8 +3,8 @@
  "idea106_flow": "playground/106_tiled_light_lists/scripts/run_flow.py",
  "source_runs": {
   "full": {
-   "root140": "playground/_output/140_tiled_light_lists_counted/full",
-   "root106": "playground/_output/106_tiled_light_lists/full",
+   "root": "playground/_output/140_tiled_light_lists_counted/full",
+   "idea106_root": "playground/_output/106_tiled_light_lists/full",
    "state_sha256": "c8e8cfc262e9ddb67adb639a80f907ab19769eb32278083d75034e53f4bd0c19",
    "input_pins": {
     "playground/_output/106_tiled_light_lists/full/02_scene/T100k_3/lights.csv": "c6c1834e477cc02728fd42bc6b77b7bf7d190501135b2031073c51987dee91aa",
@@ -82,8 +82,8 @@
    }
   },
   "quick": {
-   "root140": "playground/_output/140_tiled_light_lists_counted/quick",
-   "root106": "playground/_output/106_tiled_light_lists/quick",
+   "root": "playground/_output/140_tiled_light_lists_counted/quick",
+   "idea106_root": "playground/_output/106_tiled_light_lists/quick",
    "state_sha256": "0940c183826020b2bde8554918a000ec891df92fdaff4194344be76a7a4b11c0",
    "input_pins": {
     "playground/_output/106_tiled_light_lists/quick/02_scene/quick_pair/lights.csv": "d288bd2bd8538096bdba2c92748ba37d3fd77bd17df571dc28c0cc2e411da5ec",
@@ -108,7 +108,7 @@
   "src/tools/PowerStatusWin.cpp": "6ec50e738b29056bd9db03f91ffb8c1b9a093ccd3e2cf2b5078eff223736964f"
  },
  "tool": "build-variants/x148/bin/nosp_x148_binned_light_lists.exe",
- "tool_sha256": "5a16e4d023a8dd226ef1281ca1cd50a7de3a2dc7acc88513b0e1a2ca8b5d7c8f",
+ "tool_sha256": "3049eafe57102bda55cac38c09422f4da1d6e31ba66f23e66d53fd74349d2c6a",
  "image": {
   "width": 1024,
   "height": 1024,
@@ -159,7 +159,7 @@
  "profile_reps": 16,
  "warmup": 5,
  "repeats": 20,
- "quick_repeats": 3,
+ "quick_repeats": 20,
  "order_seed": 20261117,
  "aa_half_width_max": 0.005,
  "aa_ratio_max": 0.0025,

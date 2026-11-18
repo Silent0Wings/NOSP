@@ -1,6 +1,6 @@
 {
  "_comment": "Idea 156 (owner item 80, todo structure-time-check, 2026-11-18). CODED, NOT RUN. A measurement idea: no network, nothing learned, CPU walks on one pinned core. Fixed before any run; do not change after the first full run.",
- "gate_status": "PROPOSED, not declared: the owner confirms (plan_structure_walk_time_check.md section 3)",
+ "gate_status": "DECLARED: confirmed by the owner 2026-11-18 (multiple choice) (plan_structure_walk_time_check.md section 3)",
  "gate": "for every mesh x config unit (bunny at config A and at config B, dragon_res4 and dragon_res3 at config B): every one of the 7 structures is timed on every chosen view with the hits of the counted walk, and the A/A copy's pooled time is within 1 % of its reference",
  "aa_max_abs_error": 0.01,
  "headroom_min_gain": 0.01,
@@ -83,7 +83,7 @@
   "directions": 10,
   "rays": 64,
   "views_per_split": 6,
-  "repeats": 3
+  "repeats": 15
  },
  "reference_prices": {
   "_comment": "Idea 55's one recorded price per structure (bunny), printed beside the measured per-view prices when the file exists. Reported only.",
@@ -96,5 +96,5 @@
   "playground/46_per_view_selection_regret_loss/scripts/selector_core.py": "bc07c09aa1c724d2f489397cc33a105febe79c06139361b1302cf61ac87bf547"
  },
  "_pins_comment": "The sources this idea copied from or mirrors (the LBVH builder, nosp_structsel's build and ray set-up, the two fold definitions). A changed pin means the copy must be re-checked. Filled with .ignore/context/tools/pin_config.py.",
- "tool_sha256": "d7e761895197abbe09c5f9e7c1b1dcb5ecccddad881908d3c9b6334a1e601e6b"
+ "tool_sha256": "1f1de1796f7d24d9d2b550bcf14ddb39b13fd445d5dc1784a706f0bbe8716265"
 }

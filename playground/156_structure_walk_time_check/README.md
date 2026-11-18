@@ -25,7 +25,7 @@ Decided by `GateSpec`: **every** `mesh x config`, minimum 4 unit(s).
 
 Baseline: none: a measurement check. The A/A copy (the same tree in other memory, timed in the same shuffled rounds) is the noise control.
 
-Note: Gate PROPOSED (owner confirms), a measurement, not model-scored: every unit has all 7 structures timed with hits equal to the counted walk, and the A/A copy within 1 %. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Self-check ok (331 checks), 26 tests. Its run unblocks 128, 133, 143, the 142 re-run and the 141 / 144 decisions.
+Note: Gate DECLARED, confirmed by the owner 2026-11-18 (multiple choice); a measurement, not model-scored: every unit has all 7 structures timed with hits equal to the counted walk, and the A/A copy within 1 %. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Self-check ok (331 checks), 26 tests. Its run unblocks 128, 133, 143, the 142 re-run and the 141 / 144 decisions.
 
 - **Folder:** [`playground/156_structure_walk_time_check/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -55,7 +55,7 @@ Ideas 14, 40, 46, 65, 71, 76 and 141 to 144 pick a structure per view and gate o
 - **Views:** the poses of idea 72 (240 directions x 6 shells, seed 1337). Timed: the held-out views of the two folds (interleaved, cap_holdout), thinned evenly to 150 per fold.
 - **Rays:** the same 64 x 64 grid per view as the counted runs.
 - **The walk:** the one common kernel the counts come from, with the counters compiled out (`TraverseCountedTree<false>`; the uniform grid: `TraverseCountedGrid<false>`). It is not a library's native traversal.
-- **Timing:** per view, 2 warm-up rounds, then 15 timed rounds. Each round visits the structures in a fresh shuffled order. One sample lasts at least 2 ms. The median of the 15 is the view's time. An **A/A copy** (tinybvh again, in its own memory) is timed as one more structure.
+- **Timing:** per view, 2 warm-up rounds, then 15 timed rounds. Each round visits the structures in a fresh shuffled order; the A/A copy and its reference form one block per round, in alternating order (a copy that runs right after its reference reads faster: the walk's nodes are cached). One sample lasts at least 2 ms. The median of the 15 is the view's time. An **A/A copy** (tinybvh again, in its own memory) is timed as one more structure.
 - **Checked on every view:** the timed walk returns the same hits as the counted walk.
 
 ## What the flow reports
@@ -94,6 +94,28 @@ The flow also prints an `estimate` line (network rows 0; measure seconds scaled 
     playground\156_structure_walk_time_check\run_all.bat
 
 Timed runs go through the queue (`playground\run_measured.bat`), on a quiet machine.
+
+## Quick run of 2026-11-18: the unit over 1 % (dragon_res3/B)
+
+- **Which and how far:** the A/A copy against tinybvh on dragon_res3/B: pooled ratio 0.9863 (95 % CI 0.9748 to 1.0016), so
+  |error| = 1.37 % (limit 1 %). Per-view error p95 3.1 %. The other three units were within 0.4 % (bunny/A 0.39 %, bunny/B 0.10 %,
+  dragon_res4/B 0.42 %).
+- **Not the cause:** the sample length (each sample lasts at least 2 ms, far above timer resolution); the per-ray time is 130 to
+  150 ns on the bunny and 460 ns on dragon_res3, not tens of nanoseconds; the first unit's warm-up (bunny/A, the first unit, is fine).
+- **Cause (most likely):** the round order. In the quick run the copy was timed after its reference in 16 of 36 rounds, and
+  when it followed the reference it read 2.4 % faster (0.976 against 1.000); 8 of the 12 per-view ratios were below 1. Three
+  timed rounds and a random order left that split unbalanced. The noise of 3 rounds per view adds to it.
+- **Change (tool and config, the limit unchanged):** (1) the A/A copy and its reference form one block in every round, in
+  alternating order, so neither copy follows the other more often (`cpp/src/nosp_x156_walk_time.cpp`, MeasureView); the selfcheck
+  checks the split (repeats 4, the copy after its reference in exactly 2 rounds). (2) quick `repeats` 3 -> 15, the full run's value.
+- **Probe, not an idle machine:** on dragon_res3, the same 12 views, the old binary (3 rounds) gave 0.28 % and the new one (15 rounds)
+  gave 0.17 % and 0.79 % in two runs. Other sessions were using the CPU (about 15 to 30 %), and the first new run showed 15 to 25 %
+  spread on several views, so these numbers do not show the before / after; the owner's quick run on the queue is the test.
+  Expected: the block removes the order split; 15 rounds cut the per-view noise by about sqrt(5).
+- **Structure-count finding (quick run before this change, 12 views per unit, reported only):** the counted-best structure is the
+  fastest on 58.3 % (bunny/A), 25.0 % (bunny/B), 66.7 % (dragon_res4/B) and 41.7 % (dragon_res3/B) of the views; the time lost by
+  choosing the counted-best: 19.41 %, 21.08 %, 14.63 % and 9.19 % (95 % CI 0.25 to 39.41, 2.38 to 40.11, 0.00 to 32.05, 0.06 to 23.38).
+  These numbers come from the 3-round run and will change with the 15-round run.
 
 ## Limits
 

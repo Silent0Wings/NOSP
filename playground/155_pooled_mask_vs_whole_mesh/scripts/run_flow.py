@@ -949,7 +949,7 @@ PARAMS = Params(
     # Full: idea 96's 9 merged meshes, all three seeds, 20 timed rounds per arm.
     full=dict(mesh_names=Z.group_names(), units=Z.group_names(), expected_units=Q.UNITS_EXPECTED,
               seeds=list(CFG["seeds"]), repeats=int(CFG["repeats"]), frames=int(CFG["frames"])),
-    # Quick: ONE real tier mesh (quick_mesh, T100k_1), one seed, 3 timed rounds, 120 frames per path. It proves the wiring
+    # Quick: ONE real tier mesh (quick_mesh, T100k_3), one seed, 3 timed rounds, 120 frames per path. It proves the wiring
     # and is never a verdict.
     quick=dict(mesh_names=[CFG["quick_mesh"]], units=[CFG["quick_mesh"]], expected_units=1,
                seeds=list(CFG["quick_seeds"]), repeats=int(CFG["quick_repeats"]), frames=int(CFG["quick_frames"])),

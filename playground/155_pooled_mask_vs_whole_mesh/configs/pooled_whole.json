@@ -11,10 +11,10 @@
   2024,
   7
  ],
- "quick_mesh": "T100k_1",
+ "quick_mesh": "T100k_3",
  "quick_frames": 120,
  "quick_minutes_max": 5,
- "_quick_comment": "Quick mode times ONE real tier mesh (quick_mesh, 92,507 triangles) with the full run's draws per query (order seed, draws, warm-up and repeats are the full run's, the repeats are fewer). quick_frames: 120 camera frames per path instead of 240 (8 paths kept). quick_planning: the seconds the quick run PRINTS before it starts (planned, not measured). iteration_fixed_s = 9.6 us per timed iteration (idea 155's old quick run: 48.1 s for 4.9 M iterations of 1,160 triangles = 9.8 us); frame_triangle_s = 1.4e-10 s per triangle per iteration (13 us per frame at 92,507 triangles, idea 145's recorded view cost); pool_fixed_s = 7.5 s (the old quick pool stage on 700 rows, start-up dominated); row_s = 1e-7 s per network row (planning). The quick run's recorded stage seconds replace them in a full run's estimate.",
+ "_quick_comment": "Quick mode times ONE real tier mesh (quick_mesh = T100k_3, 86,431 triangles; chosen 2026-11-18 after the owner decided one quick run on another mesh: the T100k mesh where idea 122's pooled-only arm draws the smallest share, 46.3 %, i.e. removes 53.7 % of the triangles; T100k_1 (the first quick mesh, 92,507 triangles) removes 0.2 %, its quick ratio 1.0000 is recorded in the README) with the full run's draws per query (order seed, draws, warm-up and repeats are the full run's, the repeats are fewer). quick_frames: 120 camera frames per path instead of 240 (8 paths kept). quick_planning: the seconds the quick run PRINTS before it starts (planned, not measured). iteration_fixed_s = 9.6 us per timed iteration (idea 155's old quick run: 48.1 s for 4.9 M iterations of 1,160 triangles = 9.8 us); frame_triangle_s = 1.4e-10 s per triangle per iteration (13 us per frame at 92,507 triangles, idea 145's recorded view cost); pool_fixed_s = 7.5 s (the old quick pool stage on 700 rows, start-up dominated); row_s = 1e-7 s per network row (planning). The quick run's recorded stage seconds replace them in a full run's estimate.",
  "quick_planning": {
   "iteration_fixed_s": 9.6e-06,
   "frame_triangle_s": 1.4e-10,
