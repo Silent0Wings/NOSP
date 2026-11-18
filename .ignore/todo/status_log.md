@@ -49,3 +49,9 @@ baseline for 146, the adaptive-onion pre-check); then quick runs and audits; the
 onion pre-check, the table variant of 154 (pre-check), completing 158, the run-queue guards, the pages clean-up.
 
 **Waits for the owner:** graduate 147? graduate 157? (inbox).
+
+## 2026-11-18 15:50
+
+**Audit of idea 129's fail:** its nearest-neighbour method is close on one test and short on the other (0.41 against 0.51); the tree method picks unusable answers on 28 % of views; the run's 8 seeds were one measurement repeated. Whether to drop the family or try one more variant is parked in the inbox.
+
+**Running now:** no run. Eight workers still building and fixing.

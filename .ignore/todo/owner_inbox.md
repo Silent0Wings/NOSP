@@ -28,6 +28,15 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
   Recommendation: (b).
 
 
+- [ ] **after-fail-129** (2026-11-18): idea 129 (split offset by nearest neighbours and by trees; CPU, no network)
+  FAILED 0 of 2. The audit: the nearest-neighbour method passes the first test (0.914 against 0.85, better than
+  the old network's 0.85-0.88) and reaches 0.415 against 0.514 on the second; it would need about a tenth of the
+  15 % headroom there. The tree method predicts unusable offsets on 253 of 900 views. The run's 8 seeds are one
+  measurement repeated. Options: (a) drop this family; (b) a new variant that predicts each view's cost curve
+  over usable offsets and takes the lowest (minutes to run, CPU, no network; the auditor's confidence is low);
+  (c) only fix the four harness faults so the record is honest, build nothing. Recommendation: (c) now, (b) only
+  if you want this family pursued: the structure-selection family has had under 2 % of room elsewhere.
+
 ## Answered
 
 - [x] **rest-or-keep-150-154** (2026-11-18): quick re-runs on the real mesh T100k_1, quiet machine, valid hardware
