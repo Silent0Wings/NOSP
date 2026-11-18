@@ -247,13 +247,17 @@ def train_stage() -> Stage:
                         parts, eyes, fwds, target, weight, rig, info["unit_radius"], seed=int(s), hidden=TR["hidden"],
                         emb=int(TR["embedding"]), epochs=int(ctx.p["epochs"]), poses_per_step=int(TR["poses_per_step"]),
                         lr=float(TR["learning_rate"]), wrong_hidden_weight=float(TR["wrong_hidden_weight"]),
-                        held_fraction=float(TR["held_fraction"]), hide_threshold=float(CFG["hide_threshold"]))
+                        held_fraction=float(TR["held_fraction"]), max_wrong_share=float(TR["max_wrongly_hidden_share"]))
                     cpu_network_guard(fit["record"], "train")  # CUDA only, quick and full (owner rule 2026-11-18)
                     raw = folder / f"seed{int(s)}_{kind}.raw"
                     raw.write_bytes(fit["blob"])
                     out[m][str(int(s))][kind] = {"raw": _rel(ctx, raw), **fit["record"]}
+                    cal = fit["record"]["calibration"]
                     print(f"  {m} seed {s} {kind}: {fit['record']['seconds']} s on {fit['record']['device']}, held loss "
-                          f"{fit['record']['best_held_loss']:.4f}")
+                          f"{fit['record']['best_held_loss']:.4f} (base rate {fit['record']['base_rate_held_loss']:.4f}, "
+                          f"{'trained' if fit['record']['trained'] else 'NOT trained'}); calibrated cut "
+                          f"{cal['cut']:.3f} hides {100 * cal['hidden_share']:.2f} % of calibration rows, wrongly "
+                          f"{100 * cal['wrong_hidden_share']:.2f} %")
         return {"trained": out}
     return Stage("train", guarded(fn), "per mesh, seed and kind, on the GPU: the 'all' network (v1, v2, v3) and the 'occ' "
                                        "network (v4)")
@@ -285,7 +289,6 @@ def guard_stage() -> Stage:
     def fn(ctx: Context):
         network_device("guard")  # the torch reference runs on the same device
         g = CFG["guard"]
-        cut = V.zcut(float(CFG["hide_threshold"]))
         report: Dict[str, Any] = {}
         provenance: List[Dict[str, Any]] = []
         problems: List[str] = []
@@ -296,13 +299,18 @@ def guard_stage() -> Stage:
             n = len(info["views"])
             counts = np.fromfile(src / "held_counts.bin", np.uint32).reshape(n, len(parts))
             flags = np.fromfile(src / "held_flags.bin", np.uint8).reshape(n, len(parts))
+            visible = counts > 0
+            asked_of = {"all": np.ones_like(visible, bool), "occ": (flags & 3) == 3}
+            # The per-part prior: hide the parts never visible on the training poses (the trivial rule to beat).
+            train_counts = np.fromfile(src / "train_counts.bin", np.uint32).reshape(-1, len(parts))
+            never = V.never_visible(train_counts > 0)
             poses = _poses(m)[info["views"]]
             eyes = poses[:, 1:4]
             fwds = poses[:, 4:7] - eyes
             fwds /= np.linalg.norm(fwds, axis=1, keepdims=True)
             folder = ctx.stage_dir / m
             folder.mkdir(parents=True, exist_ok=True)
-            report[m] = {}
+            report[m] = {"prior": {k: V.prior_stats(never, visible, asked_of[k]) for k in KINDS}}
             for s, kinds in ctx.out["weights"][m].items():
                 report[m][s] = {}
                 for kind, w in kinds.items():
@@ -314,31 +322,46 @@ def guard_stage() -> Stage:
                     rec = _tool_json(proc)
                     logits = np.fromfile(f"{prefix}_logits.bin", np.float32).reshape(n, len(parts))
                     k = min(int(g["roundtrip_poses"]), n)
-                    ref = V.torch_logits((ctx.root / w["weights"]).read_bytes(), parts, eyes[:k], fwds[:k],
-                                         info["rig_centre"], info["unit_radius"])
+                    blob = (ctx.root / w["weights"]).read_bytes()
+                    ref = V.torch_logits(blob, parts, eyes[:k], fwds[:k], info["rig_centre"], info["unit_radius"])
                     worst = float(np.abs(ref - logits[:k]).max())
                     if worst > float(g["roundtrip_tolerance"]):
                         raise fc.StepFailed(f"{m} seed {s} {kind}: the shader's logits differ from torch by {worst:.5f} "
                                             f"(limit {g['roundtrip_tolerance']})")
-                    asked = np.ones_like(logits, bool) if kind == "all" else (flags & 3) == 3
-                    hidden = (logits < cut) & asked
-                    visible = (counts > 0) & asked
-                    share = float(hidden.sum() / max(asked.sum(), 1))
+                    # The cut is the one the weights file carries: the calibrated threshold of this network.
+                    thr = float(V.unpack_weights(blob)["hide_threshold"])
+                    cut = V.zcut(thr)
+                    asked = asked_of[kind]
+                    st = V.share_stats(logits, visible, asked, cut)
+                    prior = report[m]["prior"][kind]
+                    trained_rec = ctx.out["trained"][m][s][kind]
+                    beats = st["hidden_share"] > prior["hidden_share"] and st["wrong_hidden_share"] <= prior["wrong_hidden_share"]
                     report[m][s][kind] = {
-                        "hidden_share": share, "roundtrip_max_abs": worst, "infer_seconds": rec["seconds"],
-                        "device": "gpu (compute shader)", "held_hole_share": float((hidden & visible).sum() / max(visible.sum(), 1)),
-                        "held_truly_hidden_share": float(1.0 - visible.sum() / max(asked.sum(), 1))}
+                        "hidden_share": st["hidden_share"], "roundtrip_max_abs": worst, "infer_seconds": rec["seconds"],
+                        "device": "gpu (compute shader)", "threshold": thr, "cut": cut,
+                        "held_hole_share": st["wrong_hidden_share"], "held_truly_hidden_share": float(1.0 - st["visible_asked"] / max(st["asked"], 1)),
+                        "calibration": trained_rec["calibration"], "trained": trained_rec["trained"],
+                        "prior_hidden_share": prior["hidden_share"], "prior_wrong_hidden_share": prior["wrong_hidden_share"],
+                        "beats_prior": bool(beats)}
                     provenance.append({"model_sha256": w["sha256"], "model": w["weights"], "mesh": m, "seed": int(s),
                                        "kind": kind, "predictions": _rel(ctx, Path(f"{prefix}_logits.bin")),
                                        "predictions_sha256": fc.sha256_file(Path(f"{prefix}_logits.bin"))})
-                    if not float(g["min_hidden_share"]) <= share <= float(g["max_hidden_share"]):
-                        problems.append(f"{m} seed {s} {kind} hides {100 * share:.2f} % of the parts it is asked about")
-                    print(f"  {m} seed {s} {kind}: hides {100 * share:.1f} % (truly hidden "
-                          f"{100 * report[m][s][kind]['held_truly_hidden_share']:.1f} %), shader vs torch {worst:.2e}")
+                    share = st["hidden_share"]
+                    if not trained_rec["trained"]:
+                        problems.append(f"{m} seed {s} {kind} NOT TRAINED: held loss {trained_rec['best_held_loss']:.4f} is "
+                                        f"not below the constant base rate {trained_rec['base_rate_held_loss']:.4f} "
+                                        f"after {len(trained_rec['held_loss_per_epoch'])} epochs")
+                    elif not float(g["min_hidden_share"]) <= share <= float(g["max_hidden_share"]):
+                        problems.append(f"{m} seed {s} {kind} trained but hides {100 * share:.2f} % of the parts it is asked "
+                                        f"about on the held views (calibrated cut {cut:.3f})")
+                    print(f"  {m} seed {s} {kind}: hides {100 * share:.2f} % on the held views, wrongly hidden "
+                          f"{100 * st['wrong_hidden_share']:.2f} %; prior hides {100 * prior['hidden_share']:.2f} % "
+                          f"(wrong {100 * prior['wrong_hidden_share']:.2f} %); "
+                          f"{'beats the prior' if beats else 'DOES NOT BEAT the prior'}; shader vs torch {worst:.2e}")
         path = ctx.stage_dir / "guard.json"
         path.write_text(json.dumps(report, indent=1), encoding="utf-8")
         if problems:
-            raise Incomplete("BLOCKED: the network decides nothing: " + "; ".join(problems[:6]))
+            raise Incomplete("BLOCKED: " + "; ".join(problems[:6]))
         return {"guard": _rel(ctx, path), "prediction_provenance": provenance}
     return Stage("guard", guarded(fn), "the shader's logits against torch on a sample; the network must hide something")
 
@@ -356,34 +379,45 @@ def estimate_stage() -> Stage:
             (ctx.stage_dir / "estimate.json").write_text(json.dumps(note, indent=1), encoding="utf-8")
             return {"estimate": _rel(ctx, ctx.stage_dir / "estimate.json")}
         rates_path = fc.output_root(IDEA, "quick") / "quick_rates.json"
-        if not rates_path.is_file():
-            raise Incomplete("no quick run to scale the time estimate from (rule 14): run run_all.bat --quick first")
-        r = json.loads(rates_path.read_text(encoding="utf-8"))
-        views = sum(len(ctx.out["meshes"][m]["views"]) for m in ctx.out["order"])
-        parts = sum(ctx.out["labels"][m]["parts"] for m in ctx.out["order"])
+        r = json.loads(rates_path.read_text(encoding="utf-8")) if rates_path.is_file() else {}
+        if not (r.get("complete") is True and float(r.get("train_s_per_row", 0.0)) > 0.0):
+            raise Incomplete("unknown: no completed quick run to scale the time estimate from (rule 14); run "
+                             "run_all.bat --quick first. Nothing is estimated, so the full run stops here")
+        views = {m: len(ctx.out["meshes"][m]["views"]) for m in ctx.out["order"]}
         fit = int(round(int(TR["train_poses"]) * (1.0 - float(TR["held_fraction"]))))
-        train_rows = parts * fit * int(TR["epochs"]) * len(CFG["seeds"]) * len(KINDS)
-        timing_frames = views * arms * rounds * 2 * int(CFG["frames"])
+        n_nets = len(CFG["seeds"]) * len(KINDS)
+        per_net = {m: ctx.out["labels"][m]["parts"] * fit * int(TR["epochs"]) * float(r["train_s_per_row"]) / 60.0
+                   for m in ctx.out["order"]}  # minutes of one network (one mesh, one seed, one kind)
+        train_total = sum(per_net[m] * n_nets for m in ctx.out["order"])
+        guard_total = len(ctx.out["order"]) * n_nets * float(r["guard_s_per_network"]) / 60.0
+        frames_per_mesh = {m: views[m] * arms * rounds * int(CFG["frames"]) * (1 + int(CFG["warm_cycles"])) for m in views}
+        timing_frames = sum(frames_per_mesh.values())
+        timing_minutes = (timing_frames * float(r["timing_s_per_frame"]) + len(ctx.out["order"]) * float(r["tool_start_s"])) / 60.0
+        network_total = train_total + guard_total
         est = {
             "formula": formula, "scaled_from": str(rates_path),
-            "train": {"device": "cuda", "network_rows": train_rows, "minutes": round(train_rows * r["train_s_per_row"] / 60.0, 1),
-                      "trainings": len(ctx.out["order"]) * len(CFG["seeds"]) * len(KINDS)},
+            "per_network": {"unit": "one mesh, one seed, one kind", "minutes_by_mesh": {m: round(v, 2) for m, v in per_net.items()},
+                            "limit_minutes": float(CFG["max_network_stage_minutes"])},
+            "train": {"device": "cuda", "minutes_total": round(train_total, 1), "trainings": len(ctx.out["order"]) * n_nets},
+            "guard": {"device": "gpu", "minutes_total": round(guard_total, 1)},
+            "network_total": {"minutes": round(network_total, 1), "limit_minutes": float(CFG["max_network_total_minutes"])},
             "labels": {"device": "gpu", "minutes": round(sum(x["records"]["train"]["wall_seconds"] + x["records"]["held"]["wall_seconds"]
                                                              for x in ctx.out["labels"].values()) / 60.0, 2), "measured": True},
-            "guard": {"device": "gpu", "minutes": round(len(ctx.out["order"]) * len(CFG["seeds"]) * len(KINDS) *
-                                                        r["guard_s_per_network"] / 60.0, 1)},
-            "timing": {"device": "gpu", "frames": timing_frames,
-                       "minutes": round((timing_frames * r["timing_s_per_frame"] + len(ctx.out["order"]) * r["tool_start_s"]) / 60.0, 1),
+            "timing": {"device": "gpu", "frames": timing_frames, "minutes": round(timing_minutes, 1),
                        "note": "scaled from the quick mesh (the smallest tier); larger tiers draw longer: a lower bound"},
         }
         path = ctx.stage_dir / "estimate.json"
         path.write_text(json.dumps(est, indent=1), encoding="utf-8")
-        print(f"  estimate: train {est['train']['minutes']} min, guard {est['guard']['minutes']} min, timing at least "
-              f"{est['timing']['minutes']} min")
-        limit = float(CFG["max_network_stage_minutes"])
-        long = [k for k in ("train", "guard") if est[k]["minutes"] > limit]
+        per_limit = float(CFG["max_network_stage_minutes"])
+        total_limit = float(CFG["max_network_total_minutes"])
+        print(f"  estimate: one network at most {max(per_net.values()):.1f} min (limit {per_limit:.0f} per mesh and seed); "
+              f"all networks {network_total:.1f} min (limit {total_limit:.0f}); timing at least {timing_minutes:.1f} min")
+        long = [m for m in per_net if per_net[m] > per_limit]
         if long:
-            raise Incomplete(f"network stage(s) {long} are estimated over {limit:.0f} min; fix before the run (rule 14)")
+            raise Incomplete(f"a network is estimated over {per_limit:.0f} min per mesh and seed: {long}; fix before the run (rule 14)")
+        if network_total > total_limit:
+            raise Incomplete(f"all network stages are estimated at {network_total:.0f} min, over {total_limit:.0f} min in total "
+                             "(max_network_total_minutes); fix before the run (rule 14)")
         return {"estimate": _rel(ctx, path)}
     return Stage("estimate", guarded(fn), "the time estimate of the network stages and the timing, scaled from the quick run")
 
@@ -413,8 +447,8 @@ def timing_stage() -> Stage:
                     "--order-seed", str(int(CFG["order_seed"])), "--zone-deg", str(CFG["zone_deg"]),
                     "--shells-per-octave", str(CFG["shells_per_octave"]), "--slots", str(int(CFG["slots"])),
                     "--verify-every", str(int(CFG["verify_every"])), "--verify-mod", str(int(CFG["verify_mod"])),
-                    "--fallback-limit", str(int(CFG["fallback_limit"])), "--hide-threshold", str(CFG["hide_threshold"]),
-                    "--audit-stride", str(int(CFG["audit_stride"])), *arms]
+                    "--fallback-limit", str(int(CFG["fallback_limit"])), "--warm-cycles", str(int(CFG["warm_cycles"])),
+                    "--audit-stride", str(int(CFG["audit_stride"])), *arms]  # no --hide-threshold: each network's own cut
             if CFG["allow_battery"]:
                 args.append("--allow-battery")
             t0 = time.perf_counter()
@@ -429,6 +463,7 @@ def timing_stage() -> Stage:
             if problem:
                 raise Incomplete(f"{m}: {problem}; the GPU must be the RTX 3080")
             want = {"frames": int(CFG["frames"]), "warmup": int(CFG["warmup"]), "repeats": int(ctx.p["repeats"]),
+                    "warm_cycles": int(CFG["warm_cycles"]),
                     "order_seed": int(CFG["order_seed"]), "slots": int(CFG["slots"]), "verify_every": int(CFG["verify_every"]),
                     "net_precision": "fp32", "net_device": "gpu_compute_shader", "parts": ctx.out["labels"][m]["parts"]}
             bad = [f"{k} is {header.get(k)!r}, expected {v}" for k, v in want.items() if header.get(k) != str(v)]
@@ -541,15 +576,19 @@ def _write_quick_rates(ctx: Context) -> None:
     """The quick run's measured rates, for the full run's estimate stage."""
     train = [r for m in ctx.out["trained"].values() for kinds in m.values() for r in kinds.values()]
     rounds = int(CFG["warmup"]) + int(ctx.p["repeats"])
-    frames = sum(len(ctx.out["meshes"][m]["views"]) for m in ctx.out["order"]) * len(V.arm_names(ctx.p["seeds"])) * rounds * 2 * int(CFG["frames"])
+    frames = sum(len(ctx.out["meshes"][m]["views"]) for m in ctx.out["order"]) * len(V.arm_names(ctx.p["seeds"])) * rounds \
+        * int(CFG["frames"]) * (1 + int(CFG["warm_cycles"]))
     wall = sum(t["wall_seconds"] for t in ctx.out["timed"].values())
     guard = json.loads((ctx.root / ctx.out["guard"]).read_text(encoding="utf-8"))
-    infer = [k["infer_seconds"] for m in guard.values() for s in m.values() for k in s.values()]
-    rates = {"train_s_per_row": sum(r["seconds"] for r in train) / max(sum(r["network_rows"] for r in train), 1),
+    infer = [k["infer_seconds"] for m in guard.values() for s in m.values() if isinstance(s, dict)
+             for k in s.values() if isinstance(k, dict) and "infer_seconds" in k]
+    rates = {"complete": True,
+             "train_s_per_row": sum(r["seconds"] for r in train) / max(sum(r["network_rows"] for r in train), 1),
              "guard_s_per_network": float(np.mean(infer)) + 3.0, "tool_start_s": 3.0,
              "timing_s_per_frame": max(wall - 3.0 * len(ctx.out["timed"]), 0.0) / max(frames, 1),
              "quick_mesh_parts": {m: ctx.out["labels"][m]["parts"] for m in ctx.out["order"]},
-             "note": "timing_s_per_frame includes the hole audit; measured on the quick mesh only"}
+             "quick_epochs": int(ctx.p["epochs"]), "quick_networks": len(train),
+             "note": "timing_s_per_frame includes the hole audit and the warm cycles; measured on the quick mesh only"}
     (ctx.root / "quick_rates.json").write_text(json.dumps(rates, indent=1), encoding="utf-8")
 
 
@@ -602,6 +641,24 @@ def summary_stage() -> Stage:
                 lines.append(f"| {m} | {s['parts']} | {100.0 * s['truly_visible_part_share']:.1f} % | {a} | "
                              f"{r['us_per_frame']:.1f} ({r['cold_us']:.1f}, {r['warm_us']:.1f}) | "
                              f"{r['net_runs_per_frame_cold']:.3f}, {r['net_runs_per_frame_warm']:.3f} | {drawn} | {holes} | {hole_px} |")
+        guard = json.loads((ctx.root / ctx.out["guard"]).read_text(encoding="utf-8"))
+        lines += ["", "## Networks against the per-part prior (guard, held views; holes reported, never gated)", "",
+                  "| mesh | seed | kind | trained | cut | calibrated wrong share | hides | wrongly hidden | prior hides | "
+                  "prior wrongly hidden | beats prior |", "|---|---|---|---|---:|---:|---:|---:|---:|---:|---|"]
+        not_beating = []
+        for m, seeds_of in guard.items():
+            for s, kinds in seeds_of.items():
+                if s == "prior":
+                    continue
+                for kind, g in kinds.items():
+                    cal = g["calibration"]
+                    lines.append(f"| {m} | {s} | {kind} | {'yes' if g['trained'] else 'NO'} | {g['cut']:.3f} | "
+                                 f"{100 * cal['wrong_hidden_share']:.2f} % | {100 * g['hidden_share']:.2f} % | "
+                                 f"{100 * g['held_hole_share']:.2f} % | {100 * g['prior_hidden_share']:.2f} % | "
+                                 f"{100 * g['prior_wrong_hidden_share']:.2f} % | {'yes' if g['beats_prior'] else 'NO (flagged)'} |")
+                    if not g["beats_prior"]:
+                        not_beating.append(f"{m} seed {s} {kind}")
+        lines += ["", "Networks that do not beat the per-part prior: " + (", ".join(not_beating) if not_beating else "none") + ".", ""]
         lines += ["", "## What this does not say", "",
                   "- A frame here is one mesh on an offscreen 1024 x 1024 target, flat shading; not a game frame.",
                   "- The path cost of a view is the mean of a cold pass (caches empty) and a warm pass over the same path.",

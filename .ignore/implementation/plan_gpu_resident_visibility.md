@@ -112,18 +112,27 @@ trusted), parts culled exactly at fill time stored as "unknown" (drawn, never hi
   per part, weights read from a storage buffer.
 - Kinds: `all` (v1, v2, v3): target = the part has pixels. `occ` (v4): same target, rows the exact frustum or
   back-face test already removes have weight 0.
-- Loss: BCE on "visible"; a visible row weighs 20 times (a wrong "hidden" is the dear error). Adam, 12 epochs, 32
-  poses per step, 10 % of the poses held for model choice.
-- Threshold: hide when P(hidden) > 0.98, i.e. logit < -3.89.
+- Loss: BCE on "visible"; a visible row weighs `wrong_hidden_weight` times (fix wave: 4, was 20; see section 14).
+  Adam, 12 epochs (quick: 20), 32 poses per step, 10 % of the poses held for model choice.
+- Threshold (fix wave): CALIBRATED per network, not fixed. After training, on the held training poses (never the
+  gate's views), the cut is the logit between the m-th and (m+1)-th smallest visible logit, m = floor(0.01 x visible
+  part-views): the most parts hidden while at most `max_wrongly_hidden_share` (1 %) of the visible ones are hidden.
+  The threshold t = P(visible) at that cut is written into the weights file; the tool reads it and the flow uses it.
+  Hide when P(visible) < t.
 - Training on the GPU through `playground/_shared/gpu_train.py` (CUDA or a loud error). Labels on the GPU (the tool:
   the mesh drawn with part ids, pixels counted per part by a compute pass). Guard inference on the GPU (the shader).
 
 ## 8. What is counted
 
-Every arm: one `GL_TIME_ELAPSED` query around the 64 frames of a pass; inside it every dispatch, barrier, clear, draw
-and pyramid build of the arm. Nothing is read back inside a query. Path cost of a view = mean of the cold and the warm
-pass, so filling a cache is paid. Untimed: start-up, the priming of the frame before the path, the hole audit.
-Reported beside it: the CPU time to submit the pass.
+Every arm: one `GL_TIME_ELAPSED` query around a pass; inside it every dispatch, barrier, clear, draw and pyramid build
+of the arm. Nothing is read back inside a query. Path cost of a view = mean of the cold and the warm pass, so filling
+a cache is paid. Untimed: start-up, the priming of the frame before the path, the hole audit. Reported beside it: the
+CPU time to submit the pass.
+
+Query length (fix wave 2026-11-18): the cold pass is one 64-frame path (its caches start empty and cannot be repeated
+inside one query). The warm pass is the same path repeated `warm_cycles` = 8 times inside ONE query, so a warm query
+covers 512 frames, as idea 145's one-call arms cover 512 draws per query. The counts of the warm pass are written per
+cycle; the per-frame times are divided by the frames of the whole query. Warmup 5 and repeats 20 rounds, as idea 145.
 
 ## 9. Gate (PROPOSED, not declared)
 
@@ -192,3 +201,51 @@ One mesh per tier, 12 views, 3 runs, microseconds per frame:
    network hides under 1 % of the parts.
 9. A/A limits (0.25 % and 0.5 %) are idea 145's; the pre-check spread was up to 2.9 % on T100k.
 10. v4's verification: every 16th frame, one part in 8.
+11. The wrongly hidden target (fix wave: 1 % of the visible part-views on the calibration poses, `max_wrongly_hidden_share`).
+    A tuning target, never a gate: is 1 % right, or should the owner set another?
+12. The A/A limits (0.25 % ratio, 0.5 % half-width) are idea 145's and unchanged (the owner fixes the gate). The
+    pre-check spread was up to 2.9 %; the timing changes of section 14 are meant to shrink it, not to pass it.
+13. Whether the verdict arm must also beat the whole mesh drawn with one call (item 2 above).
+
+## 14. Fix wave 2026-11-18 (after the quick run ended INCOMPLETE: "the network decides nothing")
+
+The quick run trained 9 steps (3 epochs at 32 poses) and hid 0.00 % of the parts asked. Changes, each in the file named:
+
+1. Quick epochs 3 -> 20 (`configs`, `training.quick_epochs`). Unit test on synthetic data (96 poses, 30 parts, the
+   same training call as the quick run): with 3, 6 and 12 epochs one or two of three seeds are not trained (held loss
+   above the base rate); at 20 all three are. Full stays at 12 (not tested by a run: the guard reports "NOT TRAINED"
+   if a full network does not beat the base rate).
+2. Not trained vs trained but hides nothing: `train_visibility_net` returns `base_rate_held_loss` (the best constant
+   on the fit rows, weighted like the loss, scored on the held rows) and `trained` = held loss < that. The guard's
+   BLOCKED message names each case separately.
+3. Calibrated cut (`visibility_core.calibrate_cut`, `train_visibility_net`): see section 7. The fixed 0.98 is gone
+   from the config and from the flow; the timing stage no longer passes `--hide-threshold`; the tool uses the
+   network's own threshold from its weights file (`cpp` BindNet). The guard reads the cut from each weights file.
+   Per network the record holds: cut, threshold, hidden share and wrongly hidden share on the calibration poses; the
+   guard report holds the same on the held views.
+4. Loss weight 20 -> 4 (`training.wrong_hidden_weight`). Probe on the same synthetic scene, 3 seeds, calibrated at 1 %:
+   at 20 epochs weight 20 hides 23 % to 29 % of the not-visible rows, weight 4 hides 33 % to 47 %, both with the wrongly
+   hidden share at 0.65 % to 0.70 %; at 30 epochs 40 % to 46 % against 46 % to 50 %. So the moderate weight hides more
+   at the same wrong share on this scene. Only synthetic evidence: the owner's real run decides.
+5. Per-part prior (`visibility_core.never_visible`, `prior_stats`; guard report `prior`, summary table "Networks
+   against the per-part prior"): hide the parts never visible on the training poses. The summary lists each network
+   that hides no more than the prior or wrongly hides more than it ("does not beat the prior"); flagged, not a stop.
+6. Estimate (`run_flow.estimate_stage`): the 30-minute limit now applies per network (one mesh, one seed, one kind);
+   `max_network_total_minutes` = 120 bounds all network stages together; both are printed. Without a completed quick
+   run (`quick_rates.json` with `complete: true`) the estimate says "unknown: no completed quick run" and stops the
+   full run; nothing is printed as 0. The quick run writes `complete` only from its summary stage.
+7. Timing (`cpp/src/nosp_x149_gpu_visibility.cpp`, `--warm-cycles`; `configs` warmup, repeats, warm_cycles):
+   side by side with idea 145 (winner, read only):
+
+   | | idea 145 | idea 149 before | idea 149 now |
+   |---|---|---|---|
+   | warmup rounds | 5 | 3 | 5 |
+   | repeats (rounds kept) | 20 | 12 | 20 |
+   | draws per timer query, one-call arms | 512 | 1 pass = 64 frames | warm query 512 frames (8 x 64); cold query 64 frames |
+   | live arm per query | 16 draws | 64 frames | warm 512 frames, cold 64 frames |
+
+   Cost: the timing stage runs about 8 times more warm frames. Rough, from the pre-check per-frame means (not measured
+   in a run): the full timing near 140 min at warm_cycles 8, near 30 min at 1 (the estimate stage prints the figure
+   from the quick run). The owner can lower warm_cycles to trade time for noise.
+8. Tests: 31 unit tests (the tool's warm-cycles path, calibration, base rate, prior, quick training on synthetic data,
+   the config). Tool rebuilt into `build-variants/x149`; self-check ok; `tool_sha256` re-pinned.

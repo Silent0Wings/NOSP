@@ -183,6 +183,80 @@ def test_training_cameras_stay_away_from_the_held_out_cap():
     assert np.array_equal(dirs, again)
 
 
+# -- calibrated cut, base rate, per-part prior ------------------------------------------------------------------------
+
+def test_calibrated_cut_meets_the_wrongly_hidden_target():
+    rng = np.random.default_rng(4)
+    visible = rng.random((50, 40)) < 0.3
+    logits = np.where(visible, rng.normal(1.0, 1.5, visible.shape), rng.normal(-1.0, 1.5, visible.shape))
+    asked = np.ones_like(visible)
+    cal = V.calibrate_cut(logits, visible, asked, 0.01)
+    assert cal["wrong_hidden_share"] <= 0.01 + 1e-12          # the target holds on the calibration rows
+    assert cal["hidden_share"] > 0.04                          # and it hides part of what is not visible (about 6 % here)
+    assert 0.0 < cal["threshold"] < 1.0 and V.zcut(cal["threshold"]) == pytest.approx(cal["cut"])
+    assert V.share_stats(logits, visible, asked, cal["cut"] + 0.3)["wrong_hidden_share"] > 0.01  # a looser cut breaks it
+    with pytest.raises(ValueError):
+        V.calibrate_cut(logits, np.zeros_like(visible), asked, 0.01)  # nothing visible to calibrate on
+
+
+def test_base_rate_loss_is_the_best_constant():
+    target = np.array([[1, 0, 0, 1], [0, 0, 1, 0], [1, 1, 0, 0], [0, 0, 0, 1]], np.float32)
+    weight = np.ones_like(target)
+    base, z0 = V.base_rate_held_loss(target, weight, np.arange(3), np.arange(3, 4), 20.0)
+    # the best constant on the fit rows (weighted like the loss), then its loss on the held row
+    yf = target[:3].astype(float).ravel()
+    wf = 1.0 + 19.0 * yf
+    grid = np.linspace(-6.0, 6.0, 2401)
+    fit_best = min(grid, key=lambda z: V.weighted_bce(np.full(yf.shape, z), yf, wf))
+    assert z0 == pytest.approx(fit_best, abs=0.01)
+    y = target[3].astype(float)
+    assert base == pytest.approx(V.weighted_bce(np.full(y.shape, z0), y, 1.0 + 19.0 * y), abs=1e-6)
+
+
+def test_per_part_prior_and_shares():
+    never = V.never_visible(np.array([[1, 0, 0], [1, 0, 1]], bool))
+    assert never.tolist() == [False, True, False]
+    st = V.prior_stats(never, np.array([[0, 0, 1], [1, 0, 0]], bool), np.ones((2, 3), bool))
+    assert st["hidden_share"] == pytest.approx(2 / 6) and st["wrong_hidden_share"] == pytest.approx(0.0)
+
+
+def synthetic_scene(n_pose, n_part=30, seed=11):
+    """Parts that face the camera are visible: a learnable rule from the geometric inputs. Returns (parts, eyes, fwds,
+    target) for n_pose random cameras at distance 4 from RIG."""
+    parts = make_parts(n_part, seed)
+    rng = np.random.default_rng(seed + 1)
+    d = rng.normal(size=(n_pose, 3))
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    eyes = RIG + d * 4.0
+    fwds = RIG - eyes
+    fwds /= np.linalg.norm(fwds, axis=1, keepdims=True)
+    centre = parts["sphere"][:, :3].astype(float)
+    axis = parts["cone"][:, :3].astype(float)
+    v = centre[None, :, :] - eyes[:, None, :]
+    target = ((v * axis[None]).sum(-1) < 0.0).astype(np.float32)
+    return parts, eyes, fwds, target
+
+
+def test_quick_network_fits_and_hides_at_the_target_share(monkeypatch):
+    """The quick configuration (quick train poses, quick epochs) on a synthetic scene: the held loss beats the base rate
+    (trained) and the calibrated cut hides something while wrongly hiding at most the target share."""
+    torch = pytest.importorskip("torch")
+    if not torch.cuda.is_available():
+        monkeypatch.setenv("NOSP_ALLOW_CPU_TRAIN", "1")
+    tr = CFG["training"]
+    parts, eyes, fwds, target = synthetic_scene(int(tr["quick_train_poses"]))
+    fit = V.train_visibility_net(parts, eyes, fwds, target, np.ones_like(target), RIG, 1.0, seed=7, hidden=tr["hidden"],
+                                 emb=int(tr["embedding"]), epochs=int(tr["quick_epochs"]), poses_per_step=int(tr["poses_per_step"]),
+                                 lr=float(tr["learning_rate"]), wrong_hidden_weight=float(tr["wrong_hidden_weight"]),
+                                 held_fraction=float(tr["held_fraction"]), max_wrong_share=float(tr["max_wrongly_hidden_share"]))
+    rec = fit["record"]
+    assert rec["trained"] and rec["best_held_loss"] < rec["base_rate_held_loss"], (rec["best_held_loss"], rec["base_rate_held_loss"])
+    cal = rec["calibration"]
+    assert cal["wrong_hidden_share"] <= float(tr["max_wrongly_hidden_share"]) + 1e-9
+    assert cal["hidden_share"] > 0.05, cal
+    assert V.unpack_weights(fit["blob"])["hide_threshold"] == pytest.approx(cal["threshold"], rel=1e-6)
+
+
 # -- timing table, cost, gate -----------------------------------------------------------------------------------------
 
 def write_time_csv(path, rows):
@@ -244,8 +318,10 @@ def test_config_gate_is_proposed_not_declared():
     assert CFG["gate"]["status"] == "PROPOSED" and CFG["gate"]["declared"] is False
     assert CFG["gate"]["gated_variant"] == V.GATED_VARIANT
     assert len(CFG["seeds"]) == 3 and CFG["hiz_levels"] in (4, 8) and CFG["hiz_base"] * 2 == CFG["width"] == CFG["height"]
-    assert len(CFG["training"]["hidden"]) == 2 and 0.5 < CFG["hide_threshold"] < 1.0
-    assert CFG["training"]["wrong_hidden_weight"] > 1.0
+    assert len(CFG["training"]["hidden"]) == 2 and "hide_threshold" not in CFG  # the cut is calibrated per network
+    assert 0.0 < CFG["training"]["max_wrongly_hidden_share"] <= 0.05
+    assert CFG["training"]["wrong_hidden_weight"] > 1.0 and CFG["warm_cycles"] >= 1
+    assert CFG["training"]["quick_epochs"] >= 12  # the quick network must fit (audit of 2026-11-18)
 
 
 def test_config_pins_match_the_files():
@@ -326,8 +402,9 @@ def test_real_mesh_labels_network_round_trip_and_arms(tmp_path, monkeypatch):
         target, weight = V.labels_for(kind, counts, flags)
         fit = V.train_visibility_net(parts, eyes, fwds, target, weight, info["rig_centre"], info["unit_radius"], seed=5,
                                      hidden=CFG["training"]["hidden"], emb=CFG["training"]["embedding"], epochs=2,
-                                     poses_per_step=4, lr=0.003, wrong_hidden_weight=20.0, held_fraction=0.2,
-                                     hide_threshold=0.5)
+                                     poses_per_step=4, lr=0.003, wrong_hidden_weight=CFG["training"]["wrong_hidden_weight"],
+                                     held_fraction=0.2,
+                                     max_wrong_share=0.01)
         assert fit["record"]["network_rows"] == 8 * len(parts) * 2 and fit["record"]["precision"] == "fp32"
         files[kind] = tmp_path / f"{kind}.x149net"
         files[kind].write_bytes(fit["blob"])
@@ -366,6 +443,29 @@ def test_real_mesh_labels_network_round_trip_and_arms(tmp_path, monkeypatch):
         assert abs(col("v2_seed5", "net_runs_cold")[i] - want["v2"][0]) <= 1
         if arm_info["v4_seed5"]["miss_path"] == "model":
             assert abs(col("v4_seed5", "net_runs_cold")[i] - want["v4"][0]) <= 1
+
+
+@needs_tool
+def test_warm_cycles_repeat_the_warm_pass_inside_one_query(tmp_path):
+    """--warm-cycles 2: the warm pass is the path twice in one timer query; the counts and the per-frame time are per
+    cycle (checked on the header and the row count; no speed claim)."""
+    state = json.loads((REPO / CFG["source"]["idea101_root"] / "state.json").read_text(encoding="utf-8"))
+    info = state["stages"]["source"]["outputs"]["meshes"]["T100k_1"]
+    poses_csv = REPO / CFG["source"]["idea95_root"] / "05_costs" / "T100k_1" / "poses.csv"
+    views = tmp_path / "views.txt"
+    views.write_text("924\n", encoding="utf-8")
+    common = [*info["mesh_args"], "--max-group", str(CFG["max_group"]), "--rig", ",".join(str(v) for v in info["rig_centre"]),
+              "--unit", str(info["unit_radius"]), "--poses", str(poses_csv)]
+    proc = subprocess.run([str(TOOL), "--mode", "time", *common, "--rows", str(views), "--out", str(tmp_path / "wc"),
+                           "--frames", "8", "--path-amp", "4", "--warmup", "0", "--repeats", "1", "--order-seed", "1",
+                           "--warm-cycles", "2", "--allow-battery", "--arm", "whole=whole", "--arm", "live=live"],
+                          capture_output=True, text=True)
+    if proc.returncode == 5:
+        pytest.skip("no GL 4.3 context with the indirect count draw")
+    assert proc.returncode == 0, proc.stderr
+    header, _, rows = V.read_time_csv(tmp_path / "wc_time.csv")
+    assert header["warm_cycles"] == "2" and header["frames"] == "8"
+    assert len(rows) == 2 and all(r["warm_ns"] > 0 and r["cold_ns"] > 0 for r in rows)
 
 
 def test_flow_refuses_cpu_network_work():
