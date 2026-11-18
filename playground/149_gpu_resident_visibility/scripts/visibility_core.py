@@ -4,7 +4,8 @@ a compute shader, with caches on the GPU, against the three culls computed live 
 tool. Numbers in, numbers out: numpy only at import; torch only inside the train_* and torch_* functions.
 Plan: .ignore/implementation/plan_gpu_resident_visibility.md.
 
-    GATE, DECLARED, GATE_SPEC     the PROPOSED gate (not declared yet) and its GateSpec, one row per size tier
+    GATE, DECLARED, GATE_SPEC     the declared gate (best of V1..V4 per tier) and its GateSpec, one row per tier
+    frames_per_sample, best_variant   the timing setting (fast / middle / careful) and the best variant of a tier
     VARIANTS, arm_name, arm_specs the arms of a run and the tool's --arm values
     TIME_COLUMNS, read_time_csv   the tool's PREFIX_time.csv
     path_cost                     ns per frame of the whole camera path (cold pass + warm pass)
@@ -34,41 +35,67 @@ if str(_SHARED) not in sys.path:
 
 from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
 
-GATE = ("PROPOSED, not yet declared by the owner (he fixes it after the pre-check numbers): for every size tier of idea "
-        "95 (T100k, T250k, T500k), on idea 96's 9 merged meshes and the held-out far cap views ideas 125 and 145 use, each "
-        "view walked as a camera path (out and back, cold pass then warm pass), taking each mesh's worst of 3 seeds: the "
-        "median over the tier's meshes of the pooled sum over views of the whole frame time (decision + draw, GPU timer "
-        "query) of the gated arm v4 (frustum and back-face exact on the GPU, occlusion from a GPU cache filled by a GPU "
-        "network) / the same sum for the live baseline (frustum, back-face cone and depth-pyramid occlusion per part in a "
-        "compute pass, one indirect multi-draw, the pyramid of the frame) < 1, and the upper end of its 95 % bootstrap CI "
-        "over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Every "
-        "cost is inside the query on both sides; nothing is read back. Per tier, a pooled A/A control (the live baseline "
-        "run twice) must be within the configured limits, else INCOMPLETE; also INCOMPLETE if the renderer is not the RTX "
-        "3080 or the network hides nothing. Reported, never gated: v1, v2 and v3 against the same baseline, every arm "
-        "against the whole mesh drawn with one call, network runs, and holes (wrongly hidden parts and their pixels; "
-        "holes are not a pass/fail criterion).")
-DECLARED = ("Gate PROPOSED 2026-11-18 by the worker that built the idea, from the owner's design note; NOT declared: the "
-            "owner fixes it after the pre-check numbers (plan_gpu_resident_visibility.md section 9)")
+GATE = ("DECLARED by the owner on 2026-11-18 (multiple choice): the verdict is on the BEST of the four variants V1, V2, V3 and "
+        "V4. Best = the lowest worst-seed median frame-time ratio against the live baseline, per tier, chosen on the same data "
+        "it is judged on (the other three are reported beside it, so the selection is visible). The verdict, for every size tier (T100k, "
+        "T250k, T500k), on idea 96's 9 merged meshes and the held-out far cap views ideas 125 and 145 use, each view walked as "
+        "a camera path (cold pass then warm pass), taking each mesh's worst of 3 seeds: the median over the tier's meshes of "
+        "the pooled sum over views of the best variant's whole frame time (decision + draw, GPU timer query, every cost "
+        "inside the query) is below the three live GPU culls (frustum, back-face cone and depth pyramid per part, one "
+        "indirect multi-draw, the pyramid of the frame) AND below the plain whole-mesh draw, and the upper end of the 95 % "
+        "bootstrap CI over whole directions (10000 resamples, seed 20261109, resampled jointly across the tier's meshes) is "
+        "below 1 against each of the two baselines. Per tier, a pooled A/A control (the live baseline run twice) must be "
+        "within the limits (ratio within 0.25 % of 1, CI half-width at most 0.5 %), else INCOMPLETE; also INCOMPLETE if the "
+        "renderer is not the RTX 3080. Holes (visible parts a variant did not draw) are reported only, never pass or fail. "
+        "The verdict names the best variant of each tier; a PASS where the best differs between tiers says so per tier.")
+DECLARED = ("Gate declared 2026-11-18 by the owner (multiple choice: best of V1 to V4 on the same data it is judged on; "
+            "plan_gpu_resident_visibility.md section 9)")
 
 UNITS_EXPECTED = 3
-GATED_VARIANT = "v4"
 VARIANTS: Tuple[str, ...] = ("v1", "v2", "v3", "v4")
 NET_OF: Dict[str, str] = {"v1": "all", "v2": "all", "v3": "all", "v4": "occ"}
 FIXED_ARMS: Tuple[str, ...] = ("whole", "live", "live_b")
 
-# The gated arm's decision comes from a trained network: model_scored is True, and the flow records the weights it
-# timed (prediction_provenance) so the integrity check can tie the verdict to them.
+# Timing settings: the frames inside one warm timer query (a sample). The cold pass is always one path (64 frames),
+# because its caches start empty. The owner chose "fast" to start; "middle" only as the confirmation.
+FRAMES_PER_SAMPLE: Dict[str, int] = {"fast": 64, "middle": 256, "careful": 512}
+
+
+def frames_per_sample(cfg: Mapping[str, Any]) -> Tuple[str, int, int]:
+    """(setting name, frames per warm sample, path cycles per warm query) from the config. ValueError for an unknown
+    setting, or a sample that is not a whole number of path cycles."""
+    name = str(cfg.get("frames_per_sample", "fast"))
+    if name not in FRAMES_PER_SAMPLE:
+        raise ValueError(f"frames_per_sample {name!r} is not one of {sorted(FRAMES_PER_SAMPLE)}")
+    frames = int(cfg["frames"])
+    sample = FRAMES_PER_SAMPLE[name]
+    if sample % frames != 0:
+        raise ValueError(f"{name}: {sample} frames per sample is not a whole number of {frames}-frame paths")
+    return name, sample, sample // frames
+
+
+def best_variant(medians: Mapping[str, float]) -> str:
+    """The variant with the lowest worst-seed median ratio against the live baseline (ties: the first in VARIANTS).
+    ValueError when a variant has no finite ratio: no best is chosen from missing numbers."""
+    bad = [v for v in VARIANTS if v not in medians or not np.isfinite(float(medians[v]))]
+    if bad:
+        raise ValueError(f"no finite ratio for {bad}; no best variant can be chosen")
+    return min(VARIANTS, key=lambda v: (float(medians[v]), VARIANTS.index(v)))
+
+
+# The gate as declared: the best variant's median and CI upper end against the live baseline AND the whole mesh.
 GATE_SPEC = GateSpec(
     quantifier="every", unit="tier",
-    criteria=(Criterion("median_ratio_vs_live", "<", 1.0), Criterion("ci_upper_vs_live", "<", 1.0)),
+    criteria=(Criterion("median_ratio_vs_live", "<", 1.0), Criterion("ci_upper_vs_live", "<", 1.0),
+              Criterion("median_ratio_vs_whole", "<", 1.0), Criterion("ci_upper_vs_whole", "<", 1.0)),
     quantifier_phrase="for every size tier",
     min_units=UNITS_EXPECTED,
     model_scored=True,
-    baseline="the three culls live on the GPU per part (frustum, back-face cone, depth pyramid), one indirect multi-draw "
-             "and the frame's pyramid build, on the same camera paths, timed in the same rounds",
-    notes="PROPOSED gate, not declared; one row per size tier: the median over the tier's meshes of each mesh's "
-          "worst-seed pooled ratio (v4 path cost) / (live path cost), percentile CI from resampling the shared cap "
-          "direction ids jointly across the tier's meshes; v1, v2, v3, the whole-mesh draw and holes are reported")
+    baseline="the three live GPU culls (the live arm, run twice for the A/A control) AND the plain whole-mesh draw, on the "
+             "same camera paths, timed in the same rounds; the best variant of each tier is the one judged",
+    notes="one row per size tier: the best variant (lowest worst-seed median ratio against live, on the same data), its "
+          "median and CI upper end against live and against the whole mesh; percentile CI from resampling the shared cap "
+          "direction ids jointly across the tier's meshes; the other variants and holes are reported, not gated")
 
 TIME_COLUMNS: Tuple[str, ...] = (
     "view", "arm", "cold_ns", "warm_ns", "cold_min_ns", "warm_min_ns", "cpu_cold_ns", "cpu_warm_ns", "net_runs_cold",

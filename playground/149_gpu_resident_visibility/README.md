@@ -38,8 +38,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 and it runs ON the GPU. Its answer stays on the GPU and feeds the indirect draw. The CPU only submits the frame.
 Judged on the whole frame (decision + draw) against the three culls computed live on the GPU.
 
-**Current status:** built 2026-11-18, **not run** (no quick run, no full run). The gate is **PROPOSED, not
-declared**: the owner fixes it after the pre-check. Until then a run writes its report and ends INCOMPLETE.
+**Current status:** built 2026-11-18, **not run** (no quick run, no full run). The gate is **declared** by the owner
+(2026-11-18, multiple choice): the verdict is on the best of V1 to V4 per tier. Timing setting `fast` (64 frames per
+sample). The A/A control was fixed and probed on T100k_1 (see "Fix wave 3"); no flow run since.
 
 **Lineage:** a root idea. It reads the meshes and held-out views of ideas 95 and 101 (the ones winners 125 and 145
 use) and follows idea 123's tool (compute passes, storage buffers, indirect draw). Winners are not touched.
@@ -61,15 +62,20 @@ the CPU at run time, no ONNX Runtime call, no read-back inside a timed pass.
 Training is on the GPU too (`playground/_shared/gpu_train.py`), and so are the labels (the tool draws the mesh with
 part ids and counts pixels per part) and the guard's inference (the shader itself).
 
-## Gate (PROPOSED 2026-11-18, not declared)
+## Gate (DECLARED by the owner, 2026-11-18)
 
-> for every size tier (T100k, T250k, T500k), each mesh's worst of 3 seeds: the pooled whole-frame time of `v4` / the
-> live baseline < 1, and the upper end of its 95 % bootstrap CI < 1. A/A control (the baseline twice), renderer RTX
-> 3080, and the network must hide something, else INCOMPLETE. `v1`, `v2`, `v3`, the whole mesh and holes are reported.
-> Holes are never pass/fail.
+> The verdict is on the BEST of the four variants V1 to V4. Best = the lowest worst-seed median frame-time ratio against
+> the live baseline, per tier, chosen on the same data it is judged on (the other three are reported beside it, so the
+> selection is visible). For every size tier (T100k, T250k, T500k), each mesh's worst of 3 seeds: the best variant's
+> whole frame time is below the three live GPU culls AND below the plain whole-mesh draw, and the upper end of its 95 %
+> bootstrap CI is below 1 against each of the two baselines. Every cost is inside the timed number. A/A control (the
+> live baseline run twice) within the limits (ratio within 0.25 % of 1, half-width at most 0.5 %), renderer RTX 3080,
+> else INCOMPLETE. Holes (visible parts a variant did not draw) are reported only, never pass or fail. The verdict names
+> the best variant of each tier; a PASS where the best differs between tiers says so per tier.
 
 The full sentence is `GATE` in `scripts/visibility_core.py`; `configs/gpu_resident_visibility.json` holds
-`gate.declared = false`.
+`gate.declared = true`, `gate.selection = "best"`. The quick run never gives a verdict (it ends INCOMPLETE after its
+rates are written).
 
 ## Pre-check (indicative, `precheck/precheck.md`)
 
@@ -88,16 +94,17 @@ could win, at the price of holes.
 
 ## Files
 
-- `configs/gpu_resident_visibility.json`: settings, the proposed gate, the tool's sha256, 19 input pins.
+- `configs/gpu_resident_visibility.json`: settings, the declared gate, the timing setting, the tool's sha256, 19 input pins.
 - `scripts/visibility_core.py`: gate, arms, cache keys, features, weights format, training.
 - `scripts/run_flow.py`: the pipeline (source, tool, labels, train, export, guard, estimate, timing, score, summary).
 - `scripts/precheck.py`: the pre-check (not a flow stage, never a verdict).
 - `cpp/`: the tool `nosp_x149_gpu_visibility` (modes selfcheck, labels, infer, precheck, time).
-- `tests/`: 31 unit tests; the last ones run the tool on a real mesh (a tiny network; a 2-cycle warm pass).
+- `tests/`: the unit tests (gate, best variant, timing settings, config pins); the last ones run the tool on a real mesh.
 - Plan: `.ignore/implementation/plan_gpu_resident_visibility.md`.
 
     cpp\build_tool.bat          build the tool into build-variants\x149 (then re-pin tool_sha256)
-    run_all.bat --quick         one mesh, one seed, 6 views: wiring only; writes the rates the full run's estimate needs
+    run_all.bat --quick         one mesh, one seed, all 108 held-out views (36 directions), 20 rounds: wiring and rates
+                                only, never a verdict; writes the rates the full run's estimate needs
     run_all.bat                 the full run: 9 meshes, 3 seeds, 108 views each
 
 ## Fix wave 2026-11-18 (after the quick run ended INCOMPLETE: "the network decides nothing")
@@ -113,7 +120,32 @@ could win, at the price of holes.
   is flagged in the summary.
 - The estimate limit is per network (30 min per mesh and seed) and in total (120 min); without a completed quick run the
   estimate says "unknown" and stops the full run.
-- Timing: warmup 5 and repeats 20 as idea 145; the warm pass is 8 path cycles (512 frames) inside one timer query.
+- Timing: warmup 5 and repeats 20 as idea 145. The timing setting `frames_per_sample` (owner: start with `fast`):
+  `fast` 64 frames per warm sample, `middle` 256, `careful` 512 (`frames_per_sample_values`). The cold pass is one
+  64-frame path in every setting (its caches start empty). The estimate stage prints the timing duration for the setting.
+
+## Fix wave 3 (2026-11-18): the A/A control and the declared gate
+
+Control (quick run ended INCOMPLETE: "T100k: pooled A/A control failed, median 0.9992, half-width 0.820 %"):
+
+- Cause, measured: the quick run had 6 units (6 directions, one view each) and 3 timed rounds per view, so the bootstrap
+  half-width was large. The live pair's per-round ratio varied by 8.6 % (cold) and 6.9 % (warm) on 108 views; the two
+  live arms were shuffled among all arms of a round, so they were often far apart in time.
+- Changed (`cpp/src/nosp_x149_gpu_visibility.cpp`, `RoundOrder`, `position` column of `_samples.csv`): the control pair
+  `live` and `live_b` stays adjacent in each round, its order drawn at random; the other arms are shuffled around it.
+- Changed (`configs/`): quick uses all 108 held-out views (36 directions, the gate's units) and 20 rounds, as the full run.
+- Probe (T100k_1, all 108 views, 20 rounds, fast; scratch analysis with idea 93's `pooled_core`): before (old tool,
+  arms apart) half-width 0.549 %, median 0.99488, fails; after (paired) 0.199 %, median 1.00093, passes. One pair only,
+  run once each on a machine with other sessions' load: a single measurement, not a proof. The 6-unit quick-size
+  probes stayed noisy (0.2 % to 1.7 %), so the unit count and rounds are what the quick run must raise.
+
+Gate: declared (see the Gate section). The verdict is the best of V1 to V4 per tier, judged on the same data; all four
+variants and the three others are in the report's table. Quick mode never gives a verdict.
+
+Timing estimate at `fast` (rough, from the probe's wall time per frame, about 60 microseconds with the untimed hole
+audit inside): about 45 minutes for the full timing (9 meshes, 3 seeds, 108 views, 15 arms, 20 rounds); T500k draws
+longer, so the figure may be low. The quick run's estimate stage prints the exact figure. `middle` (256 frames per
+sample) is the confirmation setting if `fast` passes.
 
 ## Not verified yet
 
