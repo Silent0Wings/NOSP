@@ -327,3 +327,32 @@ into the cull compute shader. The camera eye goes in a uniform; the stored eye a
 decision to run the network is written into the indirect command count. V3's miss would still be a host decision (which
 list to fill) unless the table fill is also GPU-side, which is a redesign (a miss list read by the next frame) and is
 not part of this fix. Each step then needs its own host count again.
+
+
+## Back-face snapping margin (2026-11-18 labels fix)
+
+Symptom: the full run stopped in the labels stage on T100k_2: "an exact test hides 2 (pose, part) rows that have
+pixels". Rows (pose 143, part 1693) and (pose 911, part 1863), one pixel each; the frustum and pyramid tests passed,
+the back-face test failed. Idea 160 uses the same tool and stopped the same way.
+
+Cause (found with the labels mode, a temporary diagnostic, removed afterwards):
+- Pose 143, part 1693: the part holds zero-area triangles (cross product exactly 0). The normal cone left them out
+  (no normal), and the GPU rasterizes them with an undefined screen facing after vertex snapping.
+- Pose 911, part 1863: no triangle faces the camera by its own normal in double precision. Two thin triangles
+  (sin of the angle 0.0014, screen area about 0.01 px^2) are 1.5 degrees past edge-on; the rasterizer's 1/256 px
+  vertex grid flips their screen facing.
+
+Rule (conservative by construction, no tuned epsilon): a part is back-face culled only if every triangle faces away by
+more than the snapping error. With f the focal length in pixels, perimeter P and area A of a triangle, and d its
+distance from the eye, the facing cosine must exceed sqrt(2)/512 * P * d / (A * f): a vertex moves at most one 1/256 px
+step per coordinate (truncation, the worst case), so the screen area is off by at most P * sqrt(2)/512 px.
+
+Implementation: each part stores K = max perimeter / area over its triangles (field `perimPerArea`, formerly `pad`).
+A part with a zero-area triangle has no usable cone (cone.w = -2): never culled. The test is
+`least > margin * K * (dist + r)^2`, least = the least n.(x - eye) over the part's sphere, margin = sqrt(2)/512 / f,
+f = min(P00 W/2, P11 H/2) (uniform `bfMargin`, set per camera). One function in cull.comp and one in x149_math.hpp:
+the live baseline, V4's exact path, its verification sample, the labels and the self-check all use it.
+
+Effect (labels on the nine meshes, training and held-out views): rows where an exact test hides a part with pixels: 0
+on every mesh. The baseline keeps more parts (all three exact tests): T100k_1 held-out 77.9 % -> 92.8 %, T100k_2 held-out
+71.0 % -> 78.5 %. Thin and degenerate parts are now kept. Not timed: no timed run in this wave.

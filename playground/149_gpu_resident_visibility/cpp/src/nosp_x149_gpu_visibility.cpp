@@ -292,21 +292,32 @@ MeshCpu BuildMesh(const std::vector<Triangle>& tris, const std::vector<std::uint
         const V3 c = (blo + bhi) * 0.5f;
         float r = 0;
         float minCos = 1.0f;
+        float perimPerArea = 0.0f;  // the largest perimeter / area: a thin triangle is seen with snapping error
+        bool sliver = false;        // a zero-area triangle has no normal and no screen facing: never culled
         const bool flat = Len(mean) <= 0.0f;
         const V3 axis = Norm(mean);
         for (std::uint32_t d = start[g]; d < start[g] + counts[g]; ++d) {
             const Triangle& t = tris[order[d]];
             for (const Vector3& v : { t.v0, t.v1, t.v2 }) r = std::max(r, Len(ToV3(v) - c));
             const V3 n = Cross(ToV3(t.v1) - ToV3(t.v0), ToV3(t.v2) - ToV3(t.v0));
-            if (Len(n) > 0.0f) minCos = std::min(minCos, Dot(Norm(n), axis));
+            const float twiceArea = Len(n);
+            if (twiceArea > 0.0f) {
+                minCos = std::min(minCos, Dot(Norm(n), axis));
+                const float perimeter = Len(ToV3(t.v1) - ToV3(t.v0)) + Len(ToV3(t.v2) - ToV3(t.v1)) +
+                                        Len(ToV3(t.v0) - ToV3(t.v2));
+                perimPerArea = std::max(perimPerArea, 2.0f * perimeter / twiceArea);
+            } else {
+                sliver = true;
+            }
         }
         // A small margin keeps the cone conservative against float rounding.
         const float half = std::acos(std::clamp(minCos, -1.0f, 1.0f)) + 2.0e-3f;
         p.sphere[0] = c.x; p.sphere[1] = c.y; p.sphere[2] = c.z; p.sphere[3] = r * 1.0001f + 1.0e-7f;
         p.cone[0] = axis.x; p.cone[1] = axis.y; p.cone[2] = axis.z;
-        const bool usable = !flat && half < 1.5f;
+        const bool usable = !flat && !sliver && half < 1.5f;
         p.cone[3] = usable ? std::cos(half) : -2.0f;
         p.sinA = usable ? std::sin(half) : 1.0f;
+        p.perimPerArea = usable ? perimPerArea : 0.0f;
     }
     return m;
 }
@@ -354,7 +365,7 @@ struct CamState {
 struct CullProg {
     GLuint id = 0;
     GLint cmdBase = -1, counterSlot = -1, view = -1, planes = -1, eye = -1, fwd = -1, proj = -1, zcut = -1,
-          cacheBase = -1, keyTag = -1, v4Flags = -1, frameIdx = -1;
+          cacheBase = -1, keyTag = -1, v4Flags = -1, frameIdx = -1, bfMargin = -1;
 };
 
 struct Settings {
@@ -454,8 +465,13 @@ struct Scene {
         p.cmdBase = loc("cmdBase"); p.counterSlot = loc("counterSlot"); p.view = loc("view");
         p.planes = loc("planes[0]"); p.eye = loc("eye"); p.fwd = loc("fwd"); p.proj = loc("proj");
         p.zcut = loc("zcut"); p.cacheBase = loc("cacheBase"); p.keyTag = loc("keyTag");
-        p.v4Flags = loc("v4Flags"); p.frameIdx = loc("frameIdx");
+        p.v4Flags = loc("v4Flags"); p.frameIdx = loc("frameIdx"); p.bfMargin = loc("bfMargin");
         return cullProgs.emplace(defines, p).first->second;
+    }
+
+    /// The rasterizer margin of the back-face test for this camera (see kSnapPx), from the target's focal length.
+    [[nodiscard]] float Margin(const CamState& c) const {
+        return BackfaceMargin(std::min(c.proj[0] * static_cast<float>(s.width), c.proj[5] * static_cast<float>(s.height)) * 0.5f);
     }
 
     [[nodiscard]] CamState MakeCam(Cam cam) const {
@@ -530,6 +546,7 @@ struct Scene {
         gl.Uniform3f(p.eye, c.cam.eye.x, c.cam.eye.y, c.cam.eye.z);
         gl.Uniform3f(p.fwd, c.fwd.x, c.fwd.y, c.fwd.z);
         gl.Uniform4f(p.proj, c.proj[0], c.proj[5], c.cam.nearZ, c.cam.farZ);
+        gl.Uniform1f(p.bfMargin, Margin(c));
         gl.ActiveTexture(kTexture0);
         gl.BindTexture(kTexture2D, pyrTex);
         gl.DispatchCompute((partCount + 63) / 64, 1, 1);
@@ -1434,12 +1451,23 @@ int RunSelfCheck() {
     expect(!FrustumPass(planes, { 9, 0, 0 }, 0.5f), "a point far to the side is outside");
     expect(FrustumPass(planes, { 2.2f, 0, 0 }, 0.5f), "a sphere that crosses the side plane is kept");
     PartGpu facing{ { 0, 0, 0, 0.1f }, { 0, 0, 1, std::cos(0.2f) }, 0, 3, std::sin(0.2f), 0 };
-    expect(!BackfaceCulled(facing, { 0, 0, 5 }), "a part facing the camera is not culled");
-    expect(BackfaceCulled(facing, { 0, 0, -5 }), "a part facing away is culled");
-    expect(!BackfaceCulled(facing, { 5, 0, -0.5f }), "a part seen almost edge-on is kept");
+    expect(!BackfaceCulled(facing, { 0, 0, 5 }, 0.0f), "a part facing the camera is not culled");
+    expect(BackfaceCulled(facing, { 0, 0, -5 }, 0.0f), "a part facing away is culled");
+    expect(!BackfaceCulled(facing, { 5, 0, -0.5f }, 0.0f), "a part seen almost edge-on is kept");
     PartGpu never = facing;
     never.cone[3] = -2.0f;
-    expect(!BackfaceCulled(never, { 0, 0, -5 }), "a part with no usable cone is never culled");
+    expect(!BackfaceCulled(never, { 0, 0, -5 }, 0.0f), "a part with no usable cone is never culled");
+    // The snapping margin (regression: a thin triangle 1.5 degrees past edge-on, 35 units away, flipped on the GPU
+    // and hid a part with one pixel; the cone alone called it back-facing).
+    const float margin = BackfaceMargin(1000.0f);
+    PartGpu thin{ { 0, 0, 35.5f, 0.48f }, { 0.99966f, 0, 0.0262f, std::cos(0.002f) }, 0, 3, std::sin(0.002f), 4676.0f };
+    expect(!BackfaceCulled(thin, { 0, 0, 0 }, margin), "a thin triangle seen edge-on is kept (snapping margin)");
+    PartGpu fat{ { 0, 0, 35.5f, 0.48f }, { 0, 0, 1, std::cos(0.002f) }, 0, 3, std::sin(0.002f), 100.0f };
+    expect(BackfaceCulled(fat, { 0, 0, 0 }, margin), "a part of normal triangles facing away is still culled");
+    // A zero-area triangle has no normal and no screen facing: its part is never culled.
+    std::vector<Triangle> degTris{ Triangle{ { 0, 0, 5 }, { 1, 0, 5 }, { 2, 0, 5 } } };
+    const MeshCpu degMesh = BuildMesh(degTris, { 0 }, 1);
+    expect(!BackfaceCulled(degMesh.parts[0], { 0, 0, -50 }, margin), "a part with a zero-area triangle is never culled");
     ZoneParams zp;
     const V3 rig{ 1, 0.5f, 0.5f };
     const V3 e1 = rig + V3{ 3, 1, 2 };
@@ -1507,7 +1535,7 @@ int RunSelfCheck() {
         for (std::uint32_t i = 0; i < P; ++i) {
             const PartGpu& p = sc.mesh.parts[i];
             const bool f = FrustumPass(cs.planes, { p.sphere[0], p.sphere[1], p.sphere[2] }, p.sphere[3]);
-            const bool b = !BackfaceCulled(p, c.eye);
+            const bool b = !BackfaceCulled(p, c.eye, sc.Margin(cs));
             if (((flags[i] & 1u) != 0) != f || ((flags[i] & 2u) != 0) != b) ++mismatches;
             if (counts[i] != 0 && flags[i] != 7u) ++exactHides;
         }

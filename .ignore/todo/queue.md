@@ -9,11 +9,11 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-18 18:04 by the machine's clock (step ended: fixes of 146 (quick on a real mesh) and 159 (two scoring bugs) verified and committed; 159's quick numbers: 10.5 % faster than the distance rule but 11 % slower than the whole mesh: parked for the owner; one worker left: idea 149's exact-test fix; then quick runs of 149, 160, 146).
+Last update: 2026-11-18 18:10 by the machine's clock (step ended: idea 149's exact test fixed and checked on all 9 meshes, 149 and 160 re-pinned, committed; all workers done; quick runs of 149, 160, 146 started).
 
 ## 1. Running now
 
-- [~] **[->current<-]** fixes by workers (no run timing): idea 149's exact test that is not conservative on T100k_2 (then 149 and 160 run again); idea 146's quick mode on a real mesh; idea 159's scoring crash; the pre-check of idea 161.
+- [~] **[->current<-]** QUICK RUNS on a quiet machine (no workers), started 18:10: 149 and 160 (after the exact-test fix: 0 wrong rows on all 9 meshes; the live baseline now keeps more parts), 146 (quick on the real mesh T100k_1); then the main session reads them; then the full runs of 149, 160 and 146 if each quick run is ready and its estimate is 3 hours or less. Fixed since the last runs: idea 159's scoring (parked for the owner: 10.5 % faster than the distance rule, 11 % slower than the whole mesh at T100k); idea 161's pre-check (not enough room, not built)
 - FULL RUNS of 16:58-17:40 (quiet machine, valid records): 156 FAIL 3 of 4 on its measurement gate (one noisy control), finding: no room in time for a per-view structure choice (item 131; parked for the owner); 148 INCOMPLETE: its table serves 33 % of the test views, under its own 50 % guard (item 132; parked for the owner); 149 ERROR after 35 s: an exact test hid 2 visible cases on T100k_2 (being fixed); 160 the same error (same tool)
 - QUICK RUNS of 16:13-16:53 (quiet machine, all hardware records VALID), read by the main session:
   - 149: ran to the end; control 0.07 % (limit 0.5 %); at T100k V3 is 26.9 % and V2 6.6 % faster than the whole mesh, V1 and V4 slower than it (236 % and 166 %); ready: full run started
