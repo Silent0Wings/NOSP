@@ -9,11 +9,11 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-18 13:10 (quick runs of the 11 waiting ideas in progress; workflow handbook being written; no full run before the owner has the audit table).
+Last update: 2026-11-18 14:00 (quick runs done and audited; waiting for the owner's decisions; no run active).
 
 ## 1. Running now
 
-- [~] **[->current<-]** quick runs of every waiting idea, then their audit (owner's order); no full run before the owner has the table
+- [~] **[->current<-]** quick runs done and audited (11 ideas); the table is with the owner; fixes of 156 and 148 in work; no full run before his answer
 - AT REST (owner, multiple choice, 2026-11-18: "Rest both, no variants"): idea 153 (no room; idea 148 stays queued) and idea 126 (its prediction is usable on about 0.2 % of frames; covered by idea 149's V1) (todo: gpu-infer-rerun-140, rest-126-free-view)
 - AT REST (owner 2026-11-18 12:20, removed from the queue): the GPU re-run variants of 120 and 102 (no room to win even with free inference); also not to be queued: 128 (pre-check: no room on 2 of 3 meshes)
 - GLOBAL RULE (owner, 2026-11-18): inference runs where its answer is used: CPU work -> inference on the CPU (unless the network is too large, then the GPU); GPU work -> the model on the GPU. Training always on the GPU. For CPU work the GPU is used only when GPU inference + wait + overhead clearly beats the CPU inference.
