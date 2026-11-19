@@ -9,7 +9,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-18 21:51 by the machine's clock (step ended: on the owner's order the 149 run was stopped at 21:46, the todo files pushed (f84e2bd4); then decisions 138-140, rules section 17, handbook section 17, catalog, idea graph written; 160 graduated; committed and pushed; idea 149's confirmation run RESTARTED from the beginning).
+Last update: 2026-11-18 21:58 by the machine's clock (step ended: change tree cleared on the owner's choice: run records committed, heavy run data ignored, nothing deleted (620594c6, 65af7267); only the scratch folder .plan/ is left untracked, for the owner; idea 149's confirmation run restarted 21:58).
 
 ## 1. Running now
 
