@@ -6768,8 +6768,8 @@
               "v4_seed1337": {
                 "kind": "v4",
                 "miss_path": "model",
-                "calib_model_ns": "59600",
-                "calib_exact_ns": "65824"
+                "calib_model_ns": "60752",
+                "calib_exact_ns": "66608"
               },
               "v1_seed2024": {
                 "kind": "v1"
@@ -6783,8 +6783,8 @@
               "v4_seed2024": {
                 "kind": "v4",
                 "miss_path": "model",
-                "calib_model_ns": "60576",
-                "calib_exact_ns": "64496"
+                "calib_model_ns": "59952",
+                "calib_exact_ns": "66912"
               },
               "v1_seed7": {
                 "kind": "v1"
@@ -6798,11 +6798,11 @@
               "v4_seed7": {
                 "kind": "v4",
                 "miss_path": "model",
-                "calib_model_ns": "60144",
-                "calib_exact_ns": "66752"
+                "calib_model_ns": "58992",
+                "calib_exact_ns": "66592"
               }
             },
-            "wall_seconds": 389.52,
+            "wall_seconds": 376.25,
             "device": "gpu"
           },
           "T100k_2": {
@@ -6860,8 +6860,8 @@
               "v4_seed1337": {
                 "kind": "v4",
                 "miss_path": "model",
-                "calib_model_ns": "45200",
-                "calib_exact_ns": "46064"
+                "calib_model_ns": "45264",
+                "calib_exact_ns": "46384"
               },
               "v1_seed2024": {
                 "kind": "v1"
@@ -6875,8 +6875,8 @@
               "v4_seed2024": {
                 "kind": "v4",
                 "miss_path": "model",
-                "calib_model_ns": "45360",
-                "calib_exact_ns": "45968"
+                "calib_model_ns": "45632",
+                "calib_exact_ns": "46112"
               },
               "v1_seed7": {
                 "kind": "v1"
@@ -6890,11 +6890,11 @@
               "v4_seed7": {
                 "kind": "v4",
                 "miss_path": "model",
-                "calib_model_ns": "45152",
-                "calib_exact_ns": "46208"
+                "calib_model_ns": "45376",
+                "calib_exact_ns": "45616"
               }
             },
-            "wall_seconds": 421.77,
+            "wall_seconds": 421.96,
             "device": "gpu"
           },
           "T100k_3": {
@@ -6952,8 +6952,8 @@
               "v4_seed1337": {
                 "kind": "v4",
                 "miss_path": "exact",
-                "calib_model_ns": "41008",
-                "calib_exact_ns": "36784"
+                "calib_model_ns": "40384",
+                "calib_exact_ns": "36480"
               },
               "v1_seed2024": {
                 "kind": "v1"
@@ -6967,8 +6967,8 @@
               "v4_seed2024": {
                 "kind": "v4",
                 "miss_path": "exact",
-                "calib_model_ns": "40848",
-                "calib_exact_ns": "36848"
+                "calib_model_ns": "40912",
+                "calib_exact_ns": "36464"
               },
               "v1_seed7": {
                 "kind": "v1"
@@ -6982,11 +6982,11 @@
               "v4_seed7": {
                 "kind": "v4",
                 "miss_path": "exact",
-                "calib_model_ns": "41536",
-                "calib_exact_ns": "36752"
+                "calib_model_ns": "41280",
+                "calib_exact_ns": "36416"
               }
             },
-            "wall_seconds": 316.51,
+            "wall_seconds": 314.7,
             "device": "gpu"
           },
           "T250k_1": {
@@ -7044,8 +7044,8 @@
               "v4_seed1337": {
                 "kind": "v4",
                 "miss_path": "model",
-                "calib_model_ns": "52448",
-                "calib_exact_ns": "57584"
+                "calib_model_ns": "57744",
+                "calib_exact_ns": "59376"
               },
               "v1_seed2024": {
                 "kind": "v1"
@@ -7059,8 +7059,8 @@
               "v4_seed2024": {
                 "kind": "v4",
                 "miss_path": "exact",
-                "calib_model_ns": "71936",
-                "calib_exact_ns": "58288"
+                "calib_model_ns": "71520",
+                "calib_exact_ns": "59776"
               },
               "v1_seed7": {
                 "kind": "v1"
@@ -7074,11 +7074,11 @@
               "v4_seed7": {
                 "kind": "v4",
                 "miss_path": "exact",
-                "calib_model_ns": "59824",
-                "calib_exact_ns": "58704"
+                "calib_model_ns": "61104",
+                "calib_exact_ns": "59600"
               }
             },
-            "wall_seconds": 558.58,
+            "wall_seconds": 559.94,
             "device": "gpu"
           },
           "T250k_2": {
@@ -7136,8 +7136,8 @@
               "v4_seed1337": {
                 "kind": "v4",
                 "miss_path": "exact",
-                "calib_model_ns": "54736",
-                "calib_exact_ns": "54240"
+                "calib_model_ns": "56272",
+                "calib_exact_ns": "55440"
               },
               "v1_seed2024": {
                 "kind": "v1"
@@ -7151,8 +7151,8 @@
               "v4_seed2024": {
                 "kind": "v4",
                 "miss_path": "exact",
-                "calib_model_ns": "55024",
-                "calib_exact_ns": "54736"
+                "calib_model_ns": "57104",
+                "calib_exact_ns": "55616"
               },
               "v1_seed7": {
                 "kind": "v1"
@@ -7166,11 +7166,11 @@
               "v4_seed7": {
                 "kind": "v4",
                 "miss_path": "model",
-                "calib_model_ns": "54592",
-                "calib_exact_ns": "54992"
+                "calib_model_ns": "55600",
+                "calib_exact_ns": "55648"
               }
             },
-            "wall_seconds": 532.04,
+            "wall_seconds": 531.67,
             "device": "gpu"
           },
           "T250k_3": {
@@ -7227,9 +7227,9 @@
               },
               "v4_seed1337": {
                 "kind": "v4",
-                "miss_path": "exact",
-                "calib_model_ns": "57376",
-                "calib_exact_ns": "57072"
+                "miss_path": "model",
+                "calib_model_ns": "56656",
+                "calib_exact_ns": "56784"
               },
               "v1_seed2024": {
                 "kind": "v1"
@@ -7243,8 +7243,8 @@
               "v4_seed2024": {
                 "kind": "v4",
                 "miss_path": "exact",
-                "calib_model_ns": "58128",
-                "calib_exact_ns": "56928"
+                "calib_model_ns": "57504",
+                "calib_exact_ns": "56832"
               },
               "v1_seed7": {
                 "kind": "v1"
@@ -7258,11 +7258,11 @@
               "v4_seed7": {
                 "kind": "v4",
                 "miss_path": "exact",
-                "calib_model_ns": "58176",
-                "calib_exact_ns": "56912"
+                "calib_model_ns": "56624",
+                "calib_exact_ns": "56512"
               }
             },
-            "wall_seconds": 539.82,
+            "wall_seconds": 535.75,
             "device": "gpu"
           },
           "T500k_1": {
@@ -7320,8 +7320,8 @@
               "v4_seed1337": {
                 "kind": "v4",
                 "miss_path": "exact",
-                "calib_model_ns": "88320",
-                "calib_exact_ns": "84544"
+                "calib_model_ns": "87568",
+                "calib_exact_ns": "82416"
               },
               "v1_seed2024": {
                 "kind": "v1"
@@ -7335,8 +7335,8 @@
               "v4_seed2024": {
                 "kind": "v4",
                 "miss_path": "exact",
-                "calib_model_ns": "87776",
-                "calib_exact_ns": "84416"
+                "calib_model_ns": "87264",
+                "calib_exact_ns": "83056"
               },
               "v1_seed7": {
                 "kind": "v1"
@@ -7350,11 +7350,11 @@
               "v4_seed7": {
                 "kind": "v4",
                 "miss_path": "exact",
-                "calib_model_ns": "85072",
-                "calib_exact_ns": "83776"
+                "calib_model_ns": "85152",
+                "calib_exact_ns": "83280"
               }
             },
-            "wall_seconds": 828.05,
+            "wall_seconds": 826.48,
             "device": "gpu"
           },
           "T500k_2": {
@@ -7412,8 +7412,8 @@
               "v4_seed1337": {
                 "kind": "v4",
                 "miss_path": "exact",
-                "calib_model_ns": "97488",
-                "calib_exact_ns": "91648"
+                "calib_model_ns": "95584",
+                "calib_exact_ns": "89760"
               },
               "v1_seed2024": {
                 "kind": "v1"
@@ -7427,8 +7427,8 @@
               "v4_seed2024": {
                 "kind": "v4",
                 "miss_path": "exact",
-                "calib_model_ns": "98560",
-                "calib_exact_ns": "91968"
+                "calib_model_ns": "97552",
+                "calib_exact_ns": "90368"
               },
               "v1_seed7": {
                 "kind": "v1"
@@ -7442,11 +7442,11 @@
               "v4_seed7": {
                 "kind": "v4",
                 "miss_path": "exact",
-                "calib_model_ns": "97344",
-                "calib_exact_ns": "91216"
+                "calib_model_ns": "96832",
+                "calib_exact_ns": "85184"
               }
             },
-            "wall_seconds": 951.72,
+            "wall_seconds": 943.87,
             "device": "gpu"
           },
           "T500k_3": {
@@ -7504,8 +7504,8 @@
               "v4_seed1337": {
                 "kind": "v4",
                 "miss_path": "exact",
-                "calib_model_ns": "74096",
-                "calib_exact_ns": "71904"
+                "calib_model_ns": "75536",
+                "calib_exact_ns": "73552"
               },
               "v1_seed2024": {
                 "kind": "v1"
@@ -7519,8 +7519,8 @@
               "v4_seed2024": {
                 "kind": "v4",
                 "miss_path": "exact",
-                "calib_model_ns": "75664",
-                "calib_exact_ns": "71392"
+                "calib_model_ns": "80544",
+                "calib_exact_ns": "73232"
               },
               "v1_seed7": {
                 "kind": "v1"
@@ -7534,20 +7534,20 @@
               "v4_seed7": {
                 "kind": "v4",
                 "miss_path": "exact",
-                "calib_model_ns": "81520",
-                "calib_exact_ns": "71808"
+                "calib_model_ns": "83024",
+                "calib_exact_ns": "73056"
               }
             },
-            "wall_seconds": 747.62,
+            "wall_seconds": 747.14,
             "device": "gpu"
           }
         }
       },
-      "seconds": 5285.6,
+      "seconds": 5257.8,
       "metrics": {},
       "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
       "resume_sha256": "b6051478d02a5c703ddc76da8235866d00a3686902157c594b02fdda170bdb05",
-      "finished_utc": "2026-11-19T04:28:05+00:00",
+      "finished_utc": "2026-11-19T14:49:02+00:00",
       "binaries": [
         {
           "path": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
@@ -7561,30 +7561,30 @@
       "outputs": {
         "tier_scores": "09_score/scores.json"
       },
-      "seconds": 5.9,
+      "seconds": 5.7,
       "metrics": {
-        "v1_vs_live_T100k": 0.979686624,
-        "v2_vs_live_T100k": 0.227224245,
-        "v3_vs_live_T100k": 0.171403322,
-        "v4_vs_live_T100k": 0.75684416,
-        "whole_vs_live_T100k": 0.306455935,
-        "aa_pooled_ratio_T100k": 0.999676238,
-        "v1_vs_live_T250k": 0.943758726,
-        "v2_vs_live_T250k": 0.348583616,
-        "v3_vs_live_T250k": 0.312588467,
-        "v4_vs_live_T250k": 0.793410777,
-        "whole_vs_live_T250k": 0.484153062,
-        "aa_pooled_ratio_T250k": 0.999687998,
-        "v1_vs_live_T500k": 0.945163794,
-        "v2_vs_live_T500k": 0.376194535,
-        "v3_vs_live_T500k": 0.327337618,
-        "v4_vs_live_T500k": 0.846811751,
-        "whole_vs_live_T500k": 0.681745136,
-        "aa_pooled_ratio_T500k": 1.000169642
+        "v1_vs_live_T100k": 0.978898918,
+        "v2_vs_live_T100k": 0.227912119,
+        "v3_vs_live_T100k": 0.171365022,
+        "v4_vs_live_T100k": 0.744565387,
+        "whole_vs_live_T100k": 0.306672577,
+        "aa_pooled_ratio_T100k": 0.999829732,
+        "v1_vs_live_T250k": 0.946078112,
+        "v2_vs_live_T250k": 0.349246174,
+        "v3_vs_live_T250k": 0.312968187,
+        "v4_vs_live_T250k": 0.79767406,
+        "whole_vs_live_T250k": 0.486572225,
+        "aa_pooled_ratio_T250k": 0.999625636,
+        "v1_vs_live_T500k": 0.944393051,
+        "v2_vs_live_T500k": 0.375402788,
+        "v3_vs_live_T500k": 0.32696742,
+        "v4_vs_live_T500k": 0.846938606,
+        "whole_vs_live_T500k": 0.682470434,
+        "aa_pooled_ratio_T500k": 0.999906399
       },
       "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
       "resume_sha256": "b6051478d02a5c703ddc76da8235866d00a3686902157c594b02fdda170bdb05",
-      "finished_utc": "2026-11-19T04:28:11+00:00",
+      "finished_utc": "2026-11-19T14:49:08+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
@@ -7602,7 +7602,7 @@
       "metrics": {},
       "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
       "resume_sha256": "b6051478d02a5c703ddc76da8235866d00a3686902157c594b02fdda170bdb05",
-      "finished_utc": "2026-11-19T04:28:13+00:00",
+      "finished_utc": "2026-11-19T14:49:09+00:00",
       "binaries": [],
       "paused_s": 0.0
     }

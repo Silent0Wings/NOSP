@@ -1,0 +1,52 @@
+{
+ "formula": {
+  "meshes": 9,
+  "arms": 15,
+  "frames": 64,
+  "passes": 2,
+  "rounds": 25,
+  "views": "every held-out view (108 per mesh)"
+ },
+ "scaled_from": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\149_gpu_resident_visibility\\quick\\quick_rates.json",
+ "per_network": {
+  "unit": "one mesh, one seed, one kind",
+  "minutes_by_mesh": {
+   "T100k_1": 0.09,
+   "T100k_2": 0.12,
+   "T100k_3": 0.09,
+   "T250k_1": 0.21,
+   "T250k_2": 0.21,
+   "T250k_3": 0.2,
+   "T500k_1": 0.41,
+   "T500k_2": 0.44,
+   "T500k_3": 0.41
+  },
+  "limit_minutes": 30.0
+ },
+ "train": {
+  "device": "cuda",
+  "minutes_total": 13.1,
+  "trainings": 54
+ },
+ "guard": {
+  "device": "gpu",
+  "minutes_total": 2.7
+ },
+ "network_total": {
+  "minutes": 15.8,
+  "limit_minutes": 120.0
+ },
+ "labels": {
+  "device": "gpu",
+  "minutes": 0.39,
+  "measured": true
+ },
+ "timing": {
+  "device": "gpu",
+  "setting": "middle",
+  "frames_per_sample": 256,
+  "frames": 116640000,
+  "minutes": 62.4,
+  "note": "scaled from the quick mesh (the smallest tier); larger tiers draw longer: a lower bound"
+ }
+}

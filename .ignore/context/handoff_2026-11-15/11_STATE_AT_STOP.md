@@ -87,3 +87,5 @@ Idea 162's full run (2026-11-19): PASS 3/3; median_ratio_vs_frustum_tuned 0.6726
 Idea 163's full run (2026-11-19): PASS 3/3; aa_abs_error 0.0014 at T100k, 0.0012 at T250k, 0.000438 at T500k; hardware record VALID (owner_decisions item 147).
 
 Idea 157's full run (2026-11-19): PASS 3/3; pca_lambda_max 0.0024, estimate_rows_train_bins 6.48e+06, estimate_rows_export_onnx 1800, estimate_rows_guard 3600, estimate_rows_predict 3600, estimate_seconds_train_bins 190.3; hardware record VALID (owner_decisions item 150).
+
+Idea 149's full run (2026-11-19): PASS 3/3; pooled A/A ratio 0.9996-0.9999; hardware record VALID (owner_decisions item 152).

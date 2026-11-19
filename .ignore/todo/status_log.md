@@ -219,3 +219,14 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** idea 149's real re-timing at the middle setting, about 1.5 hours.
 
 **Waits for the owner (inbox):** graduate 165? graduate 149 (settled by this re-timing if it is valid)? compile and gate 164? which baseline for 155? 40 dB rule and run length of 159? 108 or 256 views? gates for 15 and 27? idea 63?
+
+## 2026-11-19 09:52 (machine clock)
+
+**Idea 149: re-timed on a quiet machine, PASS 3 of 3 with a valid record, GRADUATED.** V3 is 83 %, 69 % and 67 % faster than the live GPU culls and 37 %, 37 % and 52 % faster than the whole mesh. Its three timings agree within 0.5 %.
+- Read with it: the camera-speed measurement. The gain holds for a slow camera only.
+
+**New winners since the goal was set:** 146, 147, 160, 162, 157, 149. Waiting for the owner: 165 (passed, one disturbed load sample).
+
+**Running now:** no run. Small remaining work, then the closing checks and the final report.
+
+**Waits for the owner (inbox):** graduate 165? compile and gate 164? which baseline for 155? 40 dB rule and run length of 159? 108 or 256 views? gates for 15 and 27? idea 63? the tie-outcome change; the snapshot review sitting; RenderDoc.

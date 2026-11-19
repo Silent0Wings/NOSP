@@ -1,0 +1,9 @@
+# Graduated: 149_gpu_resident_visibility
+
+This idea graduated to the winning ideas on 2026-11-19 (commit `740fb3a2090b6e8ce31f0b26afda9fd8f7614d80`).
+
+- **Frozen copy:** [`winning_ideas/149_gpu_resident_visibility/`](../../winning_ideas/149_gpu_resident_visibility/GRADUATION.md), with its full-run data in `winning_ideas/_output/149_gpu_resident_visibility/full/`
+- **Verdict:** PASS 3/3; integrity REVIEW
+- **Evidence:** Full runs 2026-11-18 and 2026-11-19, PASS 3/3 each time on the gate the owner declared (best of V1 to V4 per tier must beat the three live GPU culls AND the plain whole-mesh draw; fast timing setting first, the middle setting as confirmation). Confirmation at the middle setting (256 frames per sample), timed 2026-11-19 08:19-09:49 on a quiet machine, hardware record VALID, A/A within 0.04 %: the best variant is V3 (a table of stored answers with the network on a miss) at every size: 82.9 % / 68.7 % / 67.3 % faster than the live GPU culls and 36.5 % / 37.2 % / 51.8 % faster than the whole mesh at T100k / T250k / T500k (CI upper against the whole mesh 0.664 / 0.640 / 0.494); V2 (network with the onion cache) 15.5 % / 29.9 % / 45.0 % faster than the whole mesh; V1 and V4 slower than the whole mesh. The fast-setting run of 2026-11-18 (valid record; output kept as full_fast_2026-11-18) gave 36.8 % / 37.1 % / 51.6 %; a middle-setting run under foreign load (kept as full_middle_invalid_2026-11-18) gave 36.5 % / 37.2 % / 51.8 %: the three timings agree within 0.5 %. 9 meshes, 108 views per mesh, 3 seeds, worst seed, host decision time counted. Holes about 1 % of visible parts, reported only. Limit to read with it (idea 163, measured): the gain holds for a slow camera; V3 loses to the whole mesh above about 0.3 / 0.7 / 1.8 degrees per frame at the three mesh sizes. Owner decisions items 125, 129, 134, 141, 142, 148.
+
+This folder stays the runnable one: re-run the idea here. Nothing was removed.
