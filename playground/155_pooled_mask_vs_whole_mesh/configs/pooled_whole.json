@@ -1,5 +1,5 @@
 {
- "_comment": "Idea 155 (owner 2026-11-18, 'Yes, pooled-only variant'; owner_decisions item 111): idea 122's pooled mask alone, no network at run time, against the whole mesh with hardware back-face culling. Fixed before any run: .ignore/implementation/plan_pooled_mask_vs_whole_mesh.md. The gate is PROPOSED; the owner confirms it. Read, never re-run: idea 96's finished runs (state.json, inputs), idea 95's (prepare), idea 136's (idea 100's networks with the usable-network rule: labels and train), and idea 125's recorded fixed masks (a graduated winner: read only, to check the rebuilt mask is byte-equal). Pool: idea 122's values (100 regions, seed 20261323, margin 0.05, 7 points), so the centres equal idea 122's. Paths: idea 99's, seed 20261299, as ideas 122 and 125. Order seed 20261550 (new). warmup 5, repeats 20, draws 64 and the A/A limits as idea 122. gpu_*: the pool stage's network runs on the GPU; rows within gpu_recheck_margin (pre-sigmoid) or gpu_recheck_prob_margin (probability) of the threshold are redone with the CPU session; gpu_check_rows other rows are compared with it. estimate_*: the limits of the estimate stage; estimate_ns_per_triangle 0.16 is the whole mesh's recorded draw cost per triangle in idea 122's full run (T500k_1: 62.8 us for 403068 triangles; T100k_1: 12.2 us for 92507 gives 0.13), used ONLY to size the timing stage before a run, never in a result.",
+ "_comment": "Idea 155 (owner 2026-11-18, 'Yes, pooled-only variant'; owner_decisions item 111): idea 122's pooled mask alone, no network at run time, against the whole mesh with hardware back-face culling. Fixed before any run: .ignore/implementation/plan_pooled_mask_vs_whole_mesh.md. The gate is DECLARED by the owner 2026-11-18 (owner_decisions item 138): the standard gate, against every real baseline (plan section 2). Read, never re-run: idea 96's finished runs (state.json, inputs), idea 95's (prepare), idea 136's (idea 100's networks with the usable-network rule: labels and train), and idea 125's recorded fixed masks (a graduated winner: read only, to check the rebuilt mask is byte-equal). Pool: idea 122's values (100 regions, seed 20261323, margin 0.05, 7 points), so the centres equal idea 122's. Paths: idea 99's, seed 20261299, as ideas 122 and 125. Order seed 20261550 (new). warmup 5, repeats 20, draws 64 and the A/A limits as idea 122. gpu_*: the pool stage's network runs on the GPU; rows within gpu_recheck_margin (pre-sigmoid) or gpu_recheck_prob_margin (probability) of the threshold are redone with the CPU session; gpu_check_rows other rows are compared with it. estimate_*: the limits of the estimate stage (estimate_full_max_h 3: a full run estimated over 3 h waits for the owner); estimate_ns_per_triangle 0.16 is the whole mesh's recorded draw cost per triangle in idea 122's full run (T500k_1: 62.8 us for 403068 triangles; T100k_1: 12.2 us for 92507 gives 0.13), used ONLY to size the timing stage before a run, never in a result.",
  "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
  "idea100_node_core": "playground/100_occlusion_node_pruning/scripts/node_core.py",
  "idea100_train_nodes": "playground/100_occlusion_node_pruning/scripts/train_nodes.py",
@@ -46,7 +46,14 @@
  "allow_battery": false,
  "min_free_gb": 5,
  "estimate_network_stage_max_min": 30,
- "estimate_timing_max_h": 6,
+ "gate": {
+  "declared": true,
+  "declared_on": "2026-11-18",
+  "declared_by": "owner, multiple choice (owner_decisions item 138): 'Standard gate, full run'",
+  "selection": "standard gate: every real baseline (whole mesh, fixed mask, GPU cull), every tier, worst of 3 seeds, CI upper < 1",
+  "status": "DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): the standard gate"
+ },
+ "estimate_full_max_h": 3,
  "estimate_ns_per_triangle": 0.16,
  "source_runs": {
   "full": {

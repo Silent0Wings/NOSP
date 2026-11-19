@@ -1,5 +1,5 @@
 """
-Idea 155 (idea 122's pooled mask alone, against the whole mesh): the gate sentence as PROPOSED, its GateSpec, the pool's
+Idea 155 (idea 122's pooled mask alone, against the whole mesh): the gate sentence as DECLARED (standard gate), its GateSpec, the pool's
 region centres and region masks (idea 122's, copied), the fixed mask (idea 125's, copied), the layers of idea 100's exported
 network (for the build-time inference on the GPU), the frame cost, the holes, the percentiles, the estimate, the arm names,
 the tool's arguments and the binary layouts the tool reads. Numbers in, numbers out; numpy only (and the shared gate_spec),
@@ -39,24 +39,25 @@ if str(_SHARED) not in sys.path:
 from gate_spec import Criterion, GateSpec  # type: ignore # noqa: E402
 
 # The sentence of plan section 2, verbatim (one string, split across literals only for line length).
-GATE = ("for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on 8 camera paths per mesh "
-        "of 240 frames (idea 99's split_camera_paths, seed 20261299), taking each mesh's worst of 3 seeds: the median over "
-        "the tier's meshes of the pooled sum over frames of the frame cost of the pooled arm (idea 122's pooled region "
-        "masks, 100 per mesh and seed, built ahead of time; per frame the lookup of the camera's region and one multi-draw "
-        "of that region's stored ranges of one resident index buffer; no network at run time; the lookup and the "
-        "submission run every frame inside the timed region) / the same sum for the whole mesh drawn with one call and "
-        "the GPU's hardware back-face culling < 1, and the upper end of its 95 % bootstrap CI over whole paths (10000 "
-        "resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Every arm uses the GPU's hardware "
-        "back-face culling; the frame cost is max(GPU time, CPU time on the render thread) per draw, every draw starting "
-        "with a depth clear. Per tier, a pooled A/A control (the whole mesh drawn from two uploads) must be within 0.25 % "
-        "of 1 with a CI half-width of at most 0.5 %, else INCOMPLETE; also INCOMPLETE if a tier has fewer than 3 meshes "
-        "or the renderer is not the RTX 3080. Reported only, never gated: the pooled arm against a live back-face and "
-        "frustum cull done on the GPU and against idea 125's fixed mask, both against the whole mesh, the triangles sent, "
-        "the time per decision (p50 / p95 / p99), a pool that hides nothing, and the holes of the pooled mask and of the "
-        "fixed mask on idea 96's held-out far cap views (holes are not a pass/fail criterion).")
-DECLARED = ("PROPOSED 2026-11-18 by the build worker from the owner's choice 'Yes, pooled-only variant' (todo "
-            "pooled-masks-whole-mesh-variant, owner_decisions item 111); NOT declared: the owner confirms it before any "
-            "run (plan_pooled_mask_vs_whole_mesh.md section 2)")
+GATE = ("for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on 8 camera paths per mesh of "
+            "240 frames (idea 99's split_camera_paths, seed 20261299), taking each mesh's worst of 3 seeds: the median over the "
+            "tier's meshes of the pooled sum over frames of the frame cost of the pooled arm (idea 122's pooled region masks, 100 "
+            "per mesh and seed, built ahead of time; per frame the lookup of the camera's region and one multi-draw of that "
+            "region's stored ranges of one resident index buffer; no network at run time; the lookup and the submission run every "
+            "frame inside the timed region) is below each of the same sums for (a) the whole mesh drawn with one call and the "
+            "GPU's hardware back-face culling, (b) idea 125's fixed mask, and (c) a live back-face and frustum cull done on the "
+            "GPU (its compute pass and indirect draw inside the timed region), each as its median over the tier's meshes, and the "
+            "upper end of each comparison's 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109), resampled "
+            "jointly across the tier's meshes, is below 1 as well: every ratio < 1 and every CI upper end < 1. Every arm uses the "
+            "GPU's hardware back-face culling; the frame cost is max(GPU time, CPU time on the render thread) per draw, every "
+            "draw starting with a depth clear. Per tier, a pooled A/A control (the whole mesh drawn from two uploads) must be "
+            "within 0.25 % of 1 with a CI half-width of at most 0.5 %, else INCOMPLETE; also INCOMPLETE if a tier has fewer than "
+            "3 meshes or the renderer is not the RTX 3080. Holes of the pooled mask and of the fixed mask on idea 96's held-out "
+            "far cap views are counted and reported only; holes are not a pass/fail criterion. Reported only, never gated: the "
+            "triangles sent, the time per decision (p50 / p95 / p99), and a pool that hides nothing.")
+DECLARED = ("DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): the standard gate. Built 2026-11-18 "
+            "from the owner's choice 'Yes, pooled-only variant' (owner_decisions item 111). The strongest baseline is the whole "
+            "mesh or idea 125's fixed mask or the live GPU cull, whichever is fastest: each is gated (plan section 2).")
 
 UNITS_EXPECTED = 3
 
@@ -65,17 +66,20 @@ UNITS_EXPECTED = 3
 # a model sha256). A network builds the masks ahead of time, on the GPU, in the pool stage; its files are pinned.
 GATE_SPEC = GateSpec(
     quantifier="every", unit="tier",
-    criteria=(Criterion("median_ratio_vs_full", "<", 1.0), Criterion("ci_upper_vs_full", "<", 1.0)),
+    criteria=(Criterion("median_ratio_vs_full", "<", 1.0), Criterion("ci_upper_vs_full", "<", 1.0),
+              Criterion("median_ratio_vs_fixed_mask", "<", 1.0), Criterion("ci_upper_vs_fixed_mask", "<", 1.0),
+              Criterion("median_ratio_vs_gpu_cull", "<", 1.0), Criterion("ci_upper_vs_gpu_cull", "<", 1.0)),
     quantifier_phrase="for every size tier",
     min_units=UNITS_EXPECTED,
     model_scored=False,
-    baseline="the whole mesh, one draw call, the GPU's hardware back-face culling, on the same camera paths, timed in the "
-             "same rounds (the A/A pair's first upload)",
-    notes="one row per size tier: the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio "
-          "(pooled arm frame cost) / (whole-mesh frame cost), with a percentile CI from resampling the 8 camera path ids "
-          "jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control "
-          "(full_b / full) is read before the gate; the gated arm is a stored mask and a lookup, not a model; the GPU cull "
-          "arm, idea 125's fixed mask, triangles sent, decision times and holes are reported")
+    baseline="every real baseline of the idea, each gated: the whole mesh (one draw call, the GPU's hardware back-face "
+             "culling, the A/A pair's first upload), idea 125's fixed mask, and the live GPU back-face and frustum cull; "
+             "same camera paths, timed in the same rounds",
+    notes="one row per size tier: the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio against "
+          "each baseline (pooled arm frame cost / baseline frame cost), with a percentile CI from resampling the 8 camera "
+          "path ids jointly across the tier's meshes (10000 resamples, seed 20261109); the tier's pooled A/A control "
+          "(full_b / full) is read before the gate; the gated arm is a stored mask and a lookup, not a model; triangles "
+          "sent, decision times and holes are reported only")
 
 # Region ball and pool (idea 122's values). A region's k points: its centre and k - 1 points on a sphere of REGION_SPREAD x
 # the radius around it, spread by a fixed Fibonacci lattice (no random draw).

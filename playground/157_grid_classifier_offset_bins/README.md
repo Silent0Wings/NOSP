@@ -20,6 +20,8 @@ Decided by `GateSpec`: **every** `run`, minimum 1 unit(s).
 |---|---|
 | `nosp_vs_aa_ratio` | `<= 1` |
 | `nosp_vs_pca_ratio` | `<= 1` |
+| `nosp_vs_aa_ci_upper` | `< 1` |
+| `nosp_vs_pca_ci_upper` | `< 1` |
 | `inference_latency_us` | `< 100` |
 | `inference_latency_p99_us` | `< 20` |
 
@@ -36,7 +38,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, not run.** Code, native tool (built, self-check passed), tests and pins are in place. No flow run, no training, no timing has been done. Results: none.
+**Status:** the one-seed full run of 2026-11-18 passed (verdict PASS, 1/1, hardware record VALID). Its folder is kept as `playground/_output/157_grid_classifier_offset_bins/full_1seed_2026-11-18/` and must not be overwritten. The code now runs 3 seeds in full mode; that confirmation run has not been done. Quick mode is a smoke test only.
 
 **Idea:** Idea 130 picks one of the 21 family-3 normals per view and reads the offset from a per-normal sigmoid head. That offset is never one of the 25 measured offsets, and it cost 1.24 % of the SAH cost: 130 failed its gate by 0.19 %. Here the offset is a class too: 21 x 25 offset-bin logits, one row of 25 per normal. The decision is the best normal, then the best bin of that normal's row; t is that bin's grid offset, always a measured candidate. Parent: idea 130 (read only). Todo: `grid-classifier-offset-bins`; owner_decisions item 84. Plan: `.ignore/implementation/plan_grid_classifier_offset_bins.md`.
 
@@ -44,28 +46,32 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 | Work | Where | When |
 |---|---|---|
-| Training (both arms) | **GPU**, through `playground/_shared/gpu_train.py` (CUDA or a loud error) | stage `train_bins`, once |
-| The decision per view (features + network + decode) | **CPU**, native C++ (`nosp_x157_infer`: AVX2 + FMA, scalar fallback), one thread, batch 1 | run time, once per view rebuild; timed in stage `latency` |
-| Checks and scoring (validation and held-out rows) | CPU, ONNX Runtime, one batched call per stage | stages `export_onnx`, `guard`, `predict`; not timed |
+| Training (both arms, every seed) | **GPU**, through `playground/_shared/gpu_train.py` (CUDA or a loud error) | stage `train_bins`, once per seed and arm |
+| The decision per view (features + network + decode) | **CPU**, native C++ (`nosp_x157_infer`: AVX2 + FMA, scalar fallback), one thread, batch 1 | run time, once per view rebuild; timed in stage `latency` (one pass set per seed) |
+| Checks and scoring (validation and held-out rows) | CPU, ONNX Runtime, one batched call per seed and arm | stages `export_onnx`, `guard`, `predict`; not timed |
 
 Accepted by the owner, multiple choice, 2026-11-18 (owner_decisions item 125): by his rule the GPU is for answers used on the GPU, live inference, or expensive inference; this is none of the three. Training stays GPU-only. Stages `export_onnx`, `guard`, `latency` and `predict` each check their declared CPU use (`scripts/cpu_network_rule.py` `require_declared_cpu_inference`): a stage with no `cpu_network_work` entry ends BLOCKED.
 
 Why the decision stays on the CPU (declared in `configs/offset_bins.json` as `cpu_network_work`): its answer, the root split plane, is read by the CPU BVH builder, once per view rebuild. It is not a draw input and not per frame. It is cheap: idea 130 measured 2.4 us for the same network body. A GPU dispatch plus the read-back the CPU builder would need costs more than the decision, and a read-back in a timed path is not allowed. The owner's todo entry asks to keep the native AVX2 path. If the owner reads "live" differently, this is the point to change.
 
-## Gate (PROPOSED; the owner confirms before any run)
+## Gate (DECLARED 2026-11-18; owner_decisions item 138)
 
 > NOSP-oriented beats AA-SAH and PCA (pooled cost ratio <= 1.00) on the bunny, with the predicted normal snapped to the 21 family-3 icosphere normals; inference latency < 0.1 ms; and view-smoothness regularized. Declared tighter before any run: feature building + network + decode, p99 per decision < 20 us on the native path.
 
-Decided by `GateSpec` on the `offset_bins` arm: every run, minimum 1 unit.
+ACCEPTED as proposed and DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138); confirmation on 3 seeds.
+
+Decided by `GateSpec` on the `offset_bins` arm: every run (one row per seed: 1337, 2024, 7), minimum 3 units. The worst seed decides.
 
 | Criterion | Must be | Note |
 |---|---|---|
 | `nosp_vs_aa_ratio` | `<= 1` | idea 16's gate |
 | `nosp_vs_pca_ratio` | `<= 1` | idea 16's gate |
-| `inference_latency_us` | `< 100` | idea 16's gate; here the mean of features + network + decode |
-| `inference_latency_p99_us` | `< 20` | the tighter limit of the todo entry, declared in the config |
+| `nosp_vs_aa_ci_upper` | `< 1` | 95 % delta-method range over the gated views (deterministic); the condition the owner's standard gate adds |
+| `nosp_vs_pca_ci_upper` | `< 1` | the same, against PCA |
+| `inference_latency_us` | `< 100` | idea 16's gate; here the mean of features + network + decode, worst seed |
+| `inference_latency_p99_us` | `< 20` | the tighter limit of the todo entry, declared in the config; worst seed |
 
-The first three are idea 16's gate, as idea 130 used it. The fourth is new and is the owner's to confirm. Baselines: AA-SAH (the tool's SAH cost) and the PCA family with the best offset per view. Holes do not exist in this task. A PASS that the always-most-common-class ablation matches is recorded as unearned.
+Baselines: AA-SAH (the tool's SAH cost) and the PCA family with the best offset per view. Holes do not exist in this task. A PASS that the always-most-common-class ablation matches on any seed is recorded as unearned.
 
 ## Method
 
@@ -74,6 +80,7 @@ The first three are idea 16's gate, as idea 130 used it. The fourth is new and i
 - **Labels:** the measured costs of all 21 x 25 candidates per view from the dataset's `.nospfam` sidecar. Nothing is priced by a formula.
 - **Loss:** idea 130's class terms (SAH-weighted cross-entropy, expected regret over the per-normal costs, view smoothness), plus two bin terms: cross-entropy of every normal's 25 bin logits against that normal's cheapest measured bin (label smoothing 0.05), and expected regret over the 21 x 25 measured costs under p(normal) x q(bin | normal).
 - **Kept epoch:** the one with the lowest measured regret of the decoded cell on the validation views.
+- **Seeds:** full mode trains both arms from scratch for each seed in `full.seeds` (1337, 2024, 7; the usual triple of ideas 147 and 148). Each seed has its own weights file and its own native latency passes. Quick mode uses seed 1337 only.
 - **Reported arms:** `grid_21x25` (one joint softmax, as in idea 130), the always-most-common-class ablation, the exhaustive oracle, PCA, and idea 130's finished run (read, not re-run).
 
 ## What the owner's review asked for, and where it is
@@ -81,19 +88,20 @@ The first three are idea 16's gate, as idea 130 used it. The fourth is new and i
 | Asked (todo entry) | Where |
 |---|---|
 | Feature building timed apart from the network | every timed call records `feature_ns` and `network_ns`; p50 / p95 / p99 of each and of their sum |
-| sha256 of the weights file, checked at load | recorded at export (`<arm>.x157w.sha256`, `state.json`); the tool refuses a file with another sha256; `latency.weights_sha256` in the config can freeze it |
+| sha256 of the weights file, checked at load | recorded at export (`<tag>.x157w.sha256`, `state.json`), one per seed; the tool refuses a file with another sha256; `latency.weights_sha256` (an object per seed) can freeze it |
 | A tested fallback, and a test that forces it | scalar C++ path, taken without AVX2 + FMA or with `--force-fallback`; timed in every run; `tests/test_native_infer.py` forces it |
 | A tighter latency limit declared before any run | `latency.declared_p99_limit_us` = 20, a gate criterion |
-| `breakdown.json` per run | cost lost to the direction vs the offset, gap to the oracle, feature time vs network time, idea 130 on the same views |
+| `breakdown.json` per run | cost lost to the direction vs the offset, gap to the oracle, feature time vs network time, idea 130 on the same views; per seed and for the worst seed |
 
 ## Layout
 
 ```
 run_all.bat                   A-to-Z entry point (integrity check, then the flow)
-configs/offset_bins.json      parameters, the gate text (PROPOSED), pins, cpu_network_work
+configs/offset_bins.json      parameters, the gate text (DECLARED), seeds, confidence, pins, cpu_network_work
 scripts/run_flow.py           source -> dataset -> pca_dataset -> split -> geometry_features -> estimate -> train_bins
                               -> export_onnx -> guard -> latency -> predict -> eval -> eval_baselines -> verdict
-scripts/offset_bins_core.py   gate, costs, decode, guard, breakdown, estimate, the network and its trainer
+scripts/offset_bins_core.py   gate (6 criteria, worst of 3 seeds), costs, decode, guard, breakdown, estimate,
+                              ratio_ci (the confidence range), the network and its trainer
 scripts/native_infer.py       weights file, tool inputs and outputs, latency statistics, checks against ONNX Runtime
 cpp/                          nosp_x157_infer (features + AVX2 / scalar MLP, per-call timing, --self-check);
                               build_tool.bat -> build-variants/x157
@@ -110,14 +118,13 @@ tests/                        test_offset_bins.py, test_native_infer.py
 
 ## Estimate (before a run is queued)
 
-Stage `estimate` prints network rows and seconds per network stage. Full run: 2 arms x 100 epochs x (2 x 4800 training rows + 2 x 600 validation rows) = 2.16 million rows in `train_bins`. Idea 130's recorded rate for the same body (31.9 s for 1.02 million rows) gives about 67 s plus start-up. A stage estimated above 30 min stops the run.
+Stage `estimate` prints network rows, seconds per stage and the FULL-RUN MINUTES for the seeds of the mode. The rate is this idea's quick run (`offset_bins_s*_train_summary.json`), an upper estimate because the quick run is start-up dominated. The fixed overhead and the latency and scoring time of one seed come from the kept one-seed full run (`full_1seed_2026-11-18/state.json`). Full mode stops, saying so, when the kept run or the quick rate is missing, when one seed's training is over `max_stage_seconds` (1800 s), or when the full run is over `max_full_run_minutes` (180, three hours).
 
-## Decisions taken without an answer from the owner
+Full run, 3 seeds: 2 arms x 100 epochs x (2 x 4800 + 2 x 600) rows per seed, 3 seeds = 6.48 million training rows in `train_bins`.
 
-1. **The loss.** The todo entry says "expected regret over the 525 measured costs"; the build brief also asks for cross-entropy with label smoothing. Both are in, each with its own weight in the config.
-2. **The fourth gate criterion** (p99 < 20 us) is proposed here from "a tighter latency limit declared in the config".
-3. **CPU decision path**, as explained above; accepted by the owner 2026-11-18 (owner_decisions item 125).
-4. **The kept epoch** is chosen by the decoded regret on the validation views, not by the validation loss.
+Recorded one-seed full run (2026-11-18, hardware record VALID): command wall time 91.3 s; stage seconds sum 76.8 s (`train_bins` 61.9 s, `eval` 11.8 s, `latency` 0.4 s).
+
+Estimate for 3 seeds from the quick-run rate: about 31 min (`train_bins` about 10 min per seed). The measured one-seed training (62 s) is far below that estimate, so the real run should be much shorter; the estimate is an upper bound.
 
 ## Run
 
@@ -126,4 +133,8 @@ playground\157_grid_classifier_offset_bins\run_all.bat --quick
 playground\157_grid_classifier_offset_bins\run_all.bat
 ```
 
-A quick run is a smoke test and never a verdict.
+A quick run is a smoke test and never a verdict. Before the full run, keep the one-seed result (copy, do not move):
+
+```
+cp -r playground/_output/157_grid_classifier_offset_bins/full playground/_output/157_grid_classifier_offset_bins/full_1seed_2026-11-18
+```

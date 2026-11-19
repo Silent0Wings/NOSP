@@ -215,31 +215,84 @@ def test_estimate_seconds_is_never_invented():
 
 # -- gate ------------------------------------------------------------------------------------------------------------------
 
-def _row(**kw):
-    base = {"unit": "run", "nosp_vs_aa_ratio": 0.99, "nosp_vs_pca_ratio": 0.96, "inference_latency_us": 3.0,
-            "inference_latency_p99_us": 5.0}
+def _row(seed=1337, **kw):
+    base = {"unit": f"seed {seed}", "nosp_vs_aa_ratio": 0.99, "nosp_vs_pca_ratio": 0.96,
+            "nosp_vs_aa_ci_upper": 0.995, "nosp_vs_pca_ci_upper": 0.99,
+            "inference_latency_us": 3.0, "inference_latency_p99_us": 5.0}
     base.update(kw)
     return base
 
 
-def test_gate_passes_only_when_all_four_criteria_hold():
-    assert G.GATE_SPEC.evaluate([_row()]).verdict == "PASS"
-    assert G.GATE_SPEC.evaluate([_row(nosp_vs_aa_ratio=1.0019)]).verdict == "FAIL"      # idea 130's number
-    assert G.GATE_SPEC.evaluate([_row(nosp_vs_pca_ratio=1.01)]).verdict == "FAIL"
-    assert G.GATE_SPEC.evaluate([_row(inference_latency_us=120.0)]).verdict == "FAIL"
-    assert G.GATE_SPEC.evaluate([_row(inference_latency_p99_us=20.0)]).verdict == "FAIL"   # strict <
+def _three(**kw):
+    """Three seeds, one of them carrying the overrides (the worst seed decides)."""
+    rows = [_row(seed=s) for s in (1337, 2024, 7)]
+    rows[1].update(kw)
+    return rows
+
+
+def _decide(rows, need=3):
+    return G.GATE_SPEC.evaluate([G.worst_seed_row(rows, need=need)], expected=1).verdict
+
+
+def test_gate_passes_only_when_all_six_criteria_hold_on_every_seed():
+    assert _decide(_three()) == "PASS"
+    assert _decide(_three(nosp_vs_aa_ratio=1.0019)) == "FAIL"      # idea 130's number
+    assert _decide(_three(nosp_vs_pca_ratio=1.01)) == "FAIL"
+    assert _decide(_three(nosp_vs_aa_ci_upper=1.0)) == "FAIL"      # strict <
+    assert _decide(_three(nosp_vs_pca_ci_upper=1.002)) == "FAIL"
+    assert _decide(_three(inference_latency_us=120.0)) == "FAIL"
+    assert _decide(_three(inference_latency_p99_us=20.0)) == "FAIL"   # strict <
+
+
+def test_worst_seed_decides_and_a_short_set_of_seeds_cannot_pass():
+    rows = _three(nosp_vs_aa_ratio=1.0005)              # one seed of three fails: the verdict is the worst seed
+    assert _decide(rows) == "FAIL"
+    worst = G.worst_seed_row(rows, need=3)
+    assert worst["nosp_vs_aa_ratio"] == pytest.approx(1.0005) and worst["nosp_vs_pca_ratio"] == pytest.approx(0.96)
+    assert _decide(_three()[:2]) == "FAIL"               # fewer seeds than the full mode needs never pass
+    assert G.GATE_SPEC.evaluate([_row()], expected=1).verdict == "PASS"   # a quick run: one seed, not a verdict
 
 
 def test_gate_text_quotes_the_quantifier_phrase_and_is_model_scored():
     assert G.GATE_SPEC.quantifier_phrase in G.GATE
     assert G.GATE_SPEC.model_scored is True
+    assert G.GATE_SPEC.min_units == 1 and G.GATE_SPEC.min_seeds_full == 3
     assert "p99 per decision < 20 us" in G.GATE
+    assert G.DECLARED.startswith("ACCEPTED as proposed and DECLARED by the owner 2026-11-18")
+    assert "owner_decisions item 138" in G.DECLARED and "confirmation on 3 seeds" in G.DECLARED
+
+
+def test_ratio_ci_brackets_the_point_ratio_and_is_deterministic():
+    rng = np.random.default_rng(3)
+    aa = 50000.0 + rng.random(600) * 1000.0
+    nosp = aa * 0.99 + rng.normal(0.0, 500.0, 600)
+    a = G.ratio_ci(nosp, aa, level=0.95)
+    assert a["low"] < a["ratio"] < a["high"]
+    assert a["ratio"] == pytest.approx(float(nosp.sum() / aa.sum()))
+    assert G.ratio_ci(nosp, aa, level=0.95) == a                      # no random draws: the same range every run
+    assert G.ratio_ci(nosp, aa, level=0.99)["high"] > a["high"]
+    # a ratio of 1.0 with views spread about it is not below 1 at the upper end
+    assert G.ratio_ci(aa.copy(), aa, level=0.95)["high"] == pytest.approx(1.0)
+    with pytest.raises(ValueError):
+        G.ratio_ci(nosp, aa * 0.0, level=0.95)
+    with pytest.raises(ValueError):
+        G.ratio_ci(nosp[:1], aa[:1], level=0.95)
+
+
+def test_run_tags_name_arm_and_seed():
+    assert G.run_tag(G.ARM_BINS, 1337) == "offset_bins_s1337"
+    assert G.run_tag(G.ARM_JOINT, 7) == "grid_21x25_s7"
+    assert G.estimate_rows(10, 2, 3, 1, arms=2, smooth=False, seeds=3)["train_bins"] == 3 * 2 * 14
 
 
 # -- config and flow text ------------------------------------------------------------------------------------------------------
 
 def test_config_agrees_with_the_code():
-    assert CFG["gate"] == G.GATE and CFG["gate_status"] == "PROPOSED"
+    assert CFG["gate"] == G.GATE and CFG["gate_status"] == "DECLARED"
+    assert CFG["gate_declared"] == G.DECLARED
+    assert CFG["full"]["seeds"] == [1337, 2024, 7] and len(CFG["full"]["seeds"]) == G.FULL_SEEDS
+    assert CFG["quick"]["seeds"] == [1337]
+    assert CFG["confidence"]["level"] == G.CONFIDENCE_LEVEL and CFG["confidence"]["method"] == "delta"
     assert float(CFG["latency"]["declared_p99_limit_us"]) == G.LATENCY_P99_LIMIT_US
     assert int(CFG["offset_count"]) == K
     assert CFG["train"]["device"] == "cuda"
@@ -261,8 +314,11 @@ def test_config_pins_name_existing_files():
 def test_views_are_idea_130s():
     parent = json.loads((REPO / "playground/130_view_param_grid_classifier/configs/grid_classifier.json")
                         .read_text(encoding="utf-8"))
-    for key in ("common", "full", "quick"):
+    for key in ("common", "quick"):
         assert CFG[key] == parent[key], key
+    # full mode runs 3 seeds (the confirmation); its views and epochs are idea 130's
+    assert {k: v for k, v in CFG["full"].items() if k not in ("seeds", "_comment")} == \
+        {k: v for k, v in parent["full"].items() if k != "seeds"}
 
 
 def test_flow_trains_through_the_shared_gpu_helper_and_writes_the_breakdown():
@@ -278,7 +334,15 @@ def test_flow_trains_through_the_shared_gpu_helper_and_writes_the_breakdown():
 
 def test_readme_says_where_the_network_runs():
     readme = (IDEA / "README.md").read_text(encoding="utf-8")
-    assert "cpu_network_work" in readme and "GPU" in readme and "PROPOSED" in readme
+    assert "cpu_network_work" in readme and "GPU" in readme and "DECLARED" in readme
+    assert "ACCEPTED as proposed and DECLARED by the owner 2026-11-18" in readme
+    assert "full_1seed_2026-11-18" in readme
+
+
+def test_flow_is_worst_of_three_seeds_and_prints_the_full_run_minutes():
+    flow = (IDEA / "scripts" / "run_flow.py").read_text(encoding="utf-8")
+    assert "full_run_minutes_estimate" in flow and "max_full_run_minutes" in flow
+    assert "worst_seed_row(rows, need=len(seeds))" in flow and "GATE_SPEC.evaluate" in flow
 
 
 # -- the trainer, small, on the CPU (NOSP_ALLOW_CPU_TRAIN=1; unit test only) ---------------------------------------------------

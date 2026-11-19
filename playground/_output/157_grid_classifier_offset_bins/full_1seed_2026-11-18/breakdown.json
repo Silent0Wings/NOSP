@@ -1,0 +1,121 @@
+{
+  "idea": "157_grid_classifier_offset_bins",
+  "mode": "full",
+  "gated_arm": "offset_bins",
+  "views": 600,
+  "cost": {
+    "views": 600,
+    "model_vs_aa": 0.9910017573748212,
+    "oracle_vs_aa": 0.9885807110696828,
+    "gap_to_oracle": 0.0024210463051384376,
+    "lost_to_direction": 0.0006811188109874229,
+    "lost_to_offset": 0.0017399274941510146,
+    "direction_hit_rate": 0.6666666666666666,
+    "offset_hit_rate": 0.44166666666666665,
+    "cell_hit_rate": 0.34,
+    "note": "shares of the pooled AA-SAH cost; lost_to_direction + lost_to_offset = gap_to_oracle"
+  },
+  "cost_parent_130": {
+    "available": true,
+    "idea": "130_view_param_grid_classifier",
+    "views": 600,
+    "predictions_sha256": "3d5e5ed5a33daa832781974cbc6b1b9ecef3b3c9e006e8fea99c914bc2a6084a",
+    "views_sha256": "75c14a0e0bae54d6288f1f55d7eecff0d0825b9d96539a420b1929bf369cfcfa",
+    "model_vs_aa": 1.0019008511859415,
+    "oracle_vs_aa": 0.9885807110696828,
+    "gap_to_oracle": 0.013320140116258747,
+    "lost_to_direction": 0.0009082240315529983,
+    "lost_to_offset": 0.012411916084705748,
+    "direction_hit_rate": 0.6683333333333333,
+    "offset_hit_rate": 0.14666666666666667,
+    "cell_hit_rate": 0.11666666666666667,
+    "verdict_nosp_vs_aa_ratio": 1.0019
+  },
+  "arms_vs_aa": {
+    "offset_bins": 0.9910017573748212,
+    "grid_21x25": 0.9903991955029997,
+    "constant_most_common": 1.0091149116384468,
+    "exhaustive_oracle": 0.9885807110696828,
+    "pca": 1.0309564084169534
+  },
+  "time_per_decision_us": {
+    "total": {
+      "mean_us": 1.2596039,
+      "p50_us": 1.2424000000000002,
+      "p95_us": 1.3025,
+      "p99_us": 1.5531,
+      "max_us": 7.444100000000001,
+      "calls": 2000
+    },
+    "feature": {
+      "mean_us": 0.0744062,
+      "p50_us": 0.0701,
+      "p95_us": 0.0902,
+      "p99_us": 0.1002,
+      "max_us": 0.6011,
+      "calls": 2000
+    },
+    "network": {
+      "mean_us": 1.1851977000000002,
+      "p50_us": 1.1722000000000001,
+      "p95_us": 1.2223,
+      "p99_us": 1.3531009999999994,
+      "max_us": 7.374,
+      "calls": 2000
+    },
+    "feature_share_of_mean": 0.05907110957658991,
+    "backend": "hand-written AVX2 + FMA MLP",
+    "fallback_used": false,
+    "scalar_fallback": {
+      "total": {
+        "mean_us": 13.78580645,
+        "p50_us": 13.6657,
+        "p95_us": 14.046700000000001,
+        "p99_us": 15.7802,
+        "max_us": 44.755199999999995,
+        "calls": 2000
+      },
+      "feature": {
+        "mean_us": 0.07338105000000002,
+        "p50_us": 0.0701,
+        "p95_us": 0.0902,
+        "p99_us": 0.1002,
+        "max_us": 0.6412,
+        "calls": 2000
+      },
+      "network": {
+        "mean_us": 13.7124254,
+        "p50_us": 13.585899999999999,
+        "p95_us": 13.9666,
+        "p99_us": 15.7,
+        "max_us": 44.675,
+        "calls": 2000
+      },
+      "feature_share_of_mean": 0.00532294213371899
+    },
+    "declared_p99_limit_us": 20.0
+  },
+  "training": {
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "seconds": {
+      "offset_bins": 35.919,
+      "grid_21x25": 24.192
+    },
+    "network_rows": {
+      "offset_bins": 1080000,
+      "grid_21x25": 1080000
+    },
+    "estimated_seconds_stage": 602.348833333333
+  },
+  "cpu_network_work": [
+    {
+      "where": "stage latency and the run-time decision: nosp_x157_infer, one native call per view (AVX2 + FMA, scalar fallback), CPU, batch 1",
+      "why": "The answer (root split normal and offset) is read by the CPU BVH builder, once per view rebuild, not by a draw and not per frame. One decision reads about 26 k weights; idea 130 measured 2.4 us for the same body. A GPU dispatch plus the read-back the CPU builder would need costs more than the decision itself, and a read-back in the timed path is not allowed. So: cheap, used on the CPU, not live. The owner's todo entry asks to keep the native AVX2 path. Accepted by the owner, multiple choice, 2026-11-18 (owner_decisions item 125): by his rule the GPU is for answers used on the GPU, live inference, or expensive inference; this is none of the three. Training stays GPU-only."
+    },
+    {
+      "where": "stages export_onnx, guard and predict: ONNX Runtime on the CPU, one batched call each (100 validation rows, 600 held-out rows, per arm; 1500 network rows in all)",
+      "why": "Under 0.3 s in idea 130's full run (export 0.3 s, guard 0.1 s, predict 0.1 s). The shared predict_onnx records the prediction provenance the integrity check reads. Not timed, not gated. Accepted by the owner, multiple choice, 2026-11-18 (owner_decisions item 125): by his rule the GPU is for answers used on the GPU, live inference, or expensive inference; this is none of the three. Training stays GPU-only."
+    }
+  ]
+}

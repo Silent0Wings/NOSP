@@ -153,3 +153,18 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** no run. Workers start on audits and pre-checks (146 baseline, 147, 148 wider table, the onion on 160, jumpy-camera hit rate for 149).
 
 **Waits for the owner:** graduate 149? the tie-outcome change in shared code; one snapshot review sitting; RenderDoc checklist.
+
+## 2026-11-18 23:54 (machine clock)
+
+**Worker wave 1 is read** (audits and pre-checks; nothing was timed):
+- Idea 147: audit confirmed its numbers; graduated and frozen. With GPU and CPU time added it is 29 % to 52 % slower than the whole mesh; it wins only under winner 145's frame rule.
+- Winner 146: its baseline is moderately weak. With a tuned baseline the win is estimated at 26 % to 45 % (recorded 49 % to 55 %). Idea 162 re-tests it.
+- Idea 148: its low coverage was a range cap. A wider table covers 94 % of views in 406 MB. Idea 164 builds it, with the cost of its longer lists timed.
+- Jumpy camera (simulated): idea 149's V3 keeps 42 % to 50 % at a slow camera and turns into a loss on small meshes at 2 degrees per frame. Idea 163 measures it.
+- Onion: room in a multi-anchor cache for a travelling camera (up to 17 %, 9 %, 6 % of the frame) and in a larger zone; stacked layers and adaptive zones under 2 %. Idea 165 builds the configurable onion.
+- Older topics: 5 successors closed, 2 at rest; 32 code-fix ideas closed; 16 and 31 at rest.
+- The page for winner 146 is built and checked in the browser. The 145 page holds no user name (my earlier flag was wrong).
+
+**Running now:** no run. Four build workers (162, 163, 164, 165) and one small fix.
+
+**Waits for the owner (inbox):** graduate 149? which baseline for 155? the 40 dB rule and run length of 159? 108 or 256 views? gates for 15 and 27? idea 63?

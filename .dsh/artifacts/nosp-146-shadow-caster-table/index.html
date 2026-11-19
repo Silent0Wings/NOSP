@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSP · idea 146 · a table of shadow casters</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <main class="side" id="side">
+    <div class="side-head">
+      <span class="tag">Idea 146 · shadow casters</span>
+      <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
+    </div>
+    <h1>When a light draws its shadows, a small table lists which groups can cast a shadow from there, so only those are tested and drawn.</h1>
+
+    <section class="tour" aria-live="polite">
+      <div class="tour-steps" id="tourDots"></div>
+      <h2 id="tourTitle"></h2>
+      <p id="tourText"></p>
+      <p class="tour-try" id="tourTry"></p>
+      <div class="tour-nav">
+        <button type="button" class="btn-big" id="backBtn" title="Previous step of the tour.">← Back</button>
+        <button type="button" class="btn-big btn-primary" id="nextBtn" title="Next step of the tour.">Next →</button>
+      </div>
+    </section>
+
+    <div class="headline">
+      <div class="headline-num">49 %</div>
+      <div class="headline-text" id="headlineText"></div>
+    </div>
+
+    <details class="details" id="details">
+      <summary title="Open or close the numbers, how they were made and the limits.">Details</summary>
+      <div id="detailsBody"></div>
+    </details>
+  </main>
+
+  <div class="stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="hud-count"><span class="hud-label">Tested</span> <span id="hudTested">-</span> <span class="hud-of">of <span id="hudTotal">-</span> groups</span></div>
+      <div class="hud-bar"><span id="hudFill"></span></div>
+      <div class="hud-count"><span class="hud-label">Drawn</span> <span id="hudDrawn">-</span> <span class="hud-of">of <span id="hudTotal2">-</span> groups</span></div>
+      <div class="hud-note" id="hudNote"></div>
+      <div class="legend" aria-label="Colours of the groups">
+        <div><span class="sw sw-drawn"></span>Drawn: kept and drawn</div>
+        <div><span class="sw sw-skip"></span>Inside the light, skipped by the table</div>
+        <div><span class="sw sw-out"></span>Outside the light frustum</div>
+      </div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-slide two">
+        <label class="slide-label" for="azSlider">Light around</label>
+        <input type="range" id="azSlider" min="0" max="359" value="40" title="Move the light around the mesh.">
+      </div>
+      <div class="dock-slide two">
+        <label class="slide-label" for="elSlider">Light height</label>
+        <input type="range" id="elSlider" min="15" max="70" value="40" title="Raise or lower the light.">
+      </div>
+      <div class="dock-row">
+        <button type="button" class="btn-big" id="playBtn" aria-pressed="false" title="Turn the light around the mesh by itself.">Play</button>
+        <div class="switch" role="group" aria-label="What is drawn">
+          <button type="button" id="modePlain" aria-pressed="true" title="Test every group against the light frustum and draw the ones inside.">Plain frustum culling</button>
+          <button type="button" id="modeTable" aria-pressed="false" title="Test only the groups the table lists, and draw the ones inside the frustum.">Table + frustum</button>
+        </div>
+      </div>
+      <div class="dock-hint" id="dockHint"></div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script src="../common/nav.js" defer></script>
+</body>
+</html>

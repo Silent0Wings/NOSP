@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out cap views at all of idea 95's distance shells, taking each mesh's worst of 3 seeds (the seed sets the phase of the label poses; there is no network): the median over the tier's meshes of the pooled sum over views of the frame time of the part-level table (per view the GPU time of the draw, or the CPU time of the draw without the lookup when that is longer, plus the CPU lookup of the camera's row; the row's levels drawn by one select pass and one indirect multi-draw; a view under 40 dB PSNR against the full-detail render counts at the whole mesh's time) / that of the per-group distance rule drawn the same way on the GPU (level by the camera's distance to the group's centre, no lookup) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1, and the same median against the whole mesh in one draw call, < 1.
+> for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out cap views at all of idea 95's distance shells, taking each mesh's worst of 3 seeds (the seed sets the phase of the label poses; there is no network): the median over the tier's meshes of the pooled sum over views of the frame time of the part-level table (per view the GPU time of the draw, or the CPU time of the draw without the lookup when that is longer, plus the CPU lookup of the camera's row; the row's levels drawn by one select pass and one indirect multi-draw) / that of the per-group distance rule drawn the same way on the GPU (level by the camera's distance to the group's centre, no lookup) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1, and the 40 dB picture-quality floor holds: at most 10 % of the tier's table views fall under 40 dB PSNR against the full-detail render (such a view counts at the whole mesh's time in the frame time above); the plain whole mesh is reported only, never gated. DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): gate against the distance rule only, 40 dB floor, whole mesh reported only.
 
 Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
@@ -20,9 +20,9 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 |---|---|
 | `median_ratio_vs_distance` | `< 1` |
 | `ci_upper_vs_distance` | `< 1` |
-| `median_ratio_vs_full` | `< 1` |
+| `floor_share` | `<= 0.1` |
 
-Baseline: the per-group distance rule drawn the same way on the GPU (no lookup), and the whole mesh in one draw call.
+Baseline: the per-group distance rule drawn the same way on the GPU (no lookup); the whole mesh is reported only.
 
 Note: Gate DECLARED by the owner 2026-11-18 (multiple choice, item 138): frame time below the distance rule at every mesh size, worst of 3 seeds, CI upper below 1, 40 dB quality floor; the whole mesh reported only. Gate PROPOSED, not declared: it keeps the 40 dB quality floor of ideas 124 and 154 (a view under it is charged the whole mesh's time), which the owner's standard gate does not contain, so the owner declares it; the flow ends INCOMPLETE until then. Built 2026-11-18 by a worker (21 tests, tool self-check and GPU check ok, integrity OK); NOT RUN. Pre-check (inferred from idea 124's recorded times): about 26 %, 31 % and 16 % faster than the distance rule; the risk is quality: the best case alone had 9.3 % of views under the floor against a limit of 10 %. Planned full run about 4.8 h at 20 rounds (over the 3-hour limit for unattended runs), about 2.7 h at 10 rounds.
 
@@ -43,8 +43,8 @@ and binds the row's word offset; the GPU select pass and one indirect multi-draw
 level any label pose of that row asks for, and a part that any label pose sees is never dropped (at most level 2). The
 label poses cover the whole sphere, the top cap included, and never come within 6 degrees of a held-out view.
 
-**Current status:** Built and self-checked 2026-11-18. No flow run. No number below is a result. The gate is PROPOSED and NOT
-declared: the flow ends INCOMPLETE "gate not declared" after its report.
+**Current status:** Built and self-checked 2026-11-18. No flow run. No number below is a result. The gate is DECLARED by the
+owner 2026-11-18 (item 138): DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): gate against the distance rule only, 40 dB floor, whole mesh reported only.
 
 **Network at run time: none.** No network runs at build time or at run time. The labels are the tool's exact error tables
 on the GPU; the merge into the table is numpy on the CPU; the run-time lookup is a 36-direction scan on the CPU, timed inside
@@ -85,12 +85,15 @@ cost inside the timed frame?
 - Label poses: the training poses of idea 95, plus per seed a lattice over the whole sphere (the top cap included), kept
   when at least 6 degrees from every held-out direction. The "seed" is the phase of that lattice; there is no network.
 
-## Gate (PROPOSED, NOT declared)
+## Gate (DECLARED)
 
-Standard gate shape (owner, 2026-11-18): per size tier, worst of 3 seeds, the table's frame time below the distance rule's,
-the 95 % CI upper end below 1, and below the whole mesh drawn in one call. A view under 40 dB PSNR is charged the whole
-mesh's time. Holes are reported only. The exact sentence is `table_core.GATE`; the status is in
-`configs/part_lod_table.json` (`gate.declared` is false). The owner declares it; the flow does not.
+DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): gate against the distance rule only, 40 dB floor, whole mesh reported only.
+
+Per size tier, worst of 3 seeds: the table's frame time below the distance rule's (median over the tier's meshes, the
+95 % CI upper end below 1), and the 40 dB floor holds (at most 10 % of the tier's table views under 40 dB; such a view is
+charged the whole mesh's time). The whole mesh ratio is computed and reported beside it, never gated. Holes are reported
+only. The exact sentence is `table_core.GATE`; the status is in `configs/part_lod_table.json` (`gate.declared` true).
+The A/A control and the RTX 3080 renderer check stay: when they fail the verdict is INCOMPLETE.
 
 ## Arms
 
@@ -118,14 +121,14 @@ next to it. Lookup p50 / p95 / p99 are reported over views (the per-view median 
 | `best_case` | the first measurement; no room is FAIL in a full run |
 | `draw` | the timed draw: table arms, distance rule, best case; the rows and levels checked |
 | `score` | per tier: frame time with the floor, A/A, pooled worst-seed medians, CI; sums, lookup, holes and PSNR reported |
-| `summary` | `gate_summary.md`, then INCOMPLETE "gate not declared" until the owner declares the gate |
+| `summary` | `gate_summary.md`, then the declared gate (`GATE_SPEC`) decides |
 
 ## Files
 
 - `scripts/table_core.py` - the pure rules: the lookup in numpy, the band edges, the label poses, the merge, the index file,
   the frame cost, the estimate, and the copied helpers of idea 154.
 - `scripts/run_flow.py` - the flow on the shared pipeline.
-- `configs/part_lod_table.json` - settings, pins (`.ignore/context/tools/pin_config.py`), `gate.declared` false.
+- `configs/part_lod_table.json` - settings, pins (`.ignore/context/tools/pin_config.py`), `gate.declared` true (owner, 2026-11-18).
 - `cpp/src/nosp_x159_part_lod_table.cpp` - the tool. `cpp/src/x159_table.hpp` - the index, packing, lookup and rule (CPU).
 - `cpp/shaders/select.comp` (the select pass; the word offset), `draw.vert`, `draw.frag`.
 - `cpp/build_tool.bat`, `cpp/CMakeLists.txt` - build into `build-variants/x159`.

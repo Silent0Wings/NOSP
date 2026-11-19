@@ -1,5 +1,5 @@
 {
- "_comment": "Idea 159: a level of detail per mesh part, answered from a TABLE built ahead of time (variant of idea 154; its live network is at rest). Plan: .ignore/implementation/plan_part_lod_table.md. The gate is PROPOSED, not declared: gate.declared stays false until the owner declares it, and the flow ends INCOMPLETE 'gate not declared' after its report. NO network runs at run time or build time: labels come from the tool's error tables (GPU), the table is merged on the CPU, the run-time lookup is on the CPU and timed in the frame. Idea 96's and idea 95's finished runs are read, never re-run (the pins of idea 154's config). Quick mode times ONE real tier mesh (quick_mesh).",
+ "_comment": "Idea 159: a level of detail per mesh part, answered from a TABLE built ahead of time (variant of idea 154; its live network is at rest). Plan: .ignore/implementation/plan_part_lod_table.md. The gate is DECLARED by the owner 2026-11-18 (owner_decisions item 138): gate against the distance rule only, the 40 dB floor as a hard condition, the whole mesh reported only. NO network runs at run time or build time: labels come from the tool's error tables (GPU), the table is merged on the CPU, the run-time lookup is on the CPU and timed in the frame. Idea 96's and idea 95's finished runs are read, never re-run (the pins of idea 154's config). Quick mode times ONE real tier mesh (quick_mesh).",
  "idea96_flow": "playground/96_occlusion_size_tiers_all_meshes/scripts/run_flow.py",
  "tool": "build-variants/x159/bin/nosp_x159_part_lod_table.exe",
  "tool_sha256": "ea4c7a900fcf6034b2e3a591f6c54bbd0f84fd406fade162d574ff23b4d33a64",
@@ -47,8 +47,20 @@
  "gpu_levels_mismatch_max": 0.001,
  "best_case_floored_max": 0.1,
  "gate": {
-  "declared": false,
-  "status": "PROPOSED 2026-11-18, NOT declared; the owner declares it (plan_part_lod_table.md section 5)"
+  "declared": true,
+  "note": "DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): gate against the distance rule only, 40 dB floor, whole mesh reported only",
+  "status": "DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): gate against the distance rule only, 40 dB floor, whole mesh reported only",
+  "gated": [
+   "median_ratio_vs_distance < 1 per tier",
+   "ci_upper_vs_distance < 1 per tier",
+   "views under 40 dB (worst seed) <= 10 % per tier"
+  ],
+  "reported_only": [
+   "median_ratio_vs_full (whole mesh)",
+   "lowest PSNR per tier",
+   "holes",
+   "table coverage"
+  ]
  },
  "network_at_run_time": "none",
  "cpu_network_work": [],
@@ -76,7 +88,7 @@
   "playground/96_occlusion_size_tiers_all_meshes/scripts/tiers_core.py": "21180bda9b682a402bb5ef7f65379d434ba65006de42154537005c61695e614d",
   "playground/96_occlusion_size_tiers_all_meshes/configs/all_meshes.json": "370bb07cdfe6ef6314439a52968b6031cf4b989d5a56e9a07f56977bc8e0da12",
   "playground/93_pooled_gpu_draw/scripts/pooled_core.py": "9a7cd466bdb498e73ccd6c833a2298d33baee53a923df3eef44435dbf9373288",
-  "playground/159_part_lod_table/scripts/table_core.py": "ebfaf01974812cea00555daa239db5d41a8969a54eab4b16b5299fa84cbc2910",
-  "playground/159_part_lod_table/scripts/run_flow.py": "e117218f37328ee86dbed4712d59a20d14a900ed239fcd2ec5f479259b09b33c"
+  "playground/159_part_lod_table/scripts/table_core.py": "3d8357e98564a816efb45569d717a0c9323b1a3159023992f358e85c49a9580f",
+  "playground/159_part_lod_table/scripts/run_flow.py": "78f9f0add7be553d97c27917d56058d281309ddf689a66ee830ed1a8eb1740d9"
  }
 }

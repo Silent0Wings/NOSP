@@ -1,7 +1,7 @@
 # Plan: part level of detail as a table (variant of idea 154) - pre-check
 
 Date: 2026-11-18. Todo: `part-lod-table-variant` (owner, multiple choice 2026-11-18 14:40: "Rest 150, table variant of 154").
-Status: BUILT 2026-11-18 (playground/159_part_lod_table, sections 9-14). Tool built and self-checked; NO flow run, NO timed run. The gate is PROPOSED, not declared. Scripts: `C:\Users\Gica\AppData\Local\Temp\claude\a6b8ec732ca27106\ee711c67-63be-4980-a173-79cb51cd70d4\scratchpad\lod_table\` (`final.py`, `room.py`, `extra.py`, `analyse.py`, `load.py`; outputs `precheck_mesh.json`, `precheck_time_124.json`, `room_124.json`).
+Status: BUILT 2026-11-18 (playground/159_part_lod_table, sections 9-14). Tool built and self-checked; NO flow run, NO timed run. The gate is DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): gate against the distance rule only, 40 dB floor, whole mesh reported only. Scripts: `C:\Users\Gica\AppData\Local\Temp\claude\a6b8ec732ca27106\ee711c67-63be-4980-a173-79cb51cd70d4\scratchpad\lod_table\` (`final.py`, `room.py`, `extra.py`, `analyse.py`, `load.py`; outputs `precheck_mesh.json`, `precheck_time_124.json`, `room_124.json`).
 
 Verified = read from a recorded file or reproduced exactly. Inferred = estimated by a model stated below.
 
@@ -109,7 +109,9 @@ Recommended granularity if built: 36 directions x 3 distance bands (108 keys). I
 5. Baselines in the same run: the distance rule on the same draw path (its levels computed on the GPU, as 154), and the whole mesh in one draw call. The best case (oracle labels) is reported as an arm.
 6. Floor: a view under 40 dB PSNR against the full-detail render is charged the whole mesh's time for that arm (as 124 and 154).
 
-## 5. Standard gate it would carry (if built)
+## 5. Gate (DECLARED 2026-11-18)
+
+DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): gate against the distance rule only, 40 dB floor, whole mesh reported only.
 
 Owner's standard gate (2026-11-18): the whole frame time below the strongest baseline (the distance rule) AND below the plain whole-mesh draw; every mesh size (T100k, T250k, T500k); worst of 3 seeds per mesh; the 95 % bootstrap CI upper end below 1 (10,000 resamples, whole directions, seed 20261109); every cost counted inside the timed number (lookup, distance band compute for T2, level upload if any); the baseline on the same device path; holes reported only.
 
@@ -156,7 +158,7 @@ Pooled A/A control per tier (two uploads of the full mesh): half-width at most 0
 - Self-check of the arms: the table arm's levels are read back after each view and compared with the table row on the CPU (a difference ends the run); the flow compares the tool's chosen row with the numpy lookup on every view.
 - Timing: 512 draws per timer query, warm-up 5, 20 rounds (quick: 3); frame = max(GPU time, CPU time without the lookup) + the lookup, corrected by one calibrated clock pair; the sum (GPU + CPU without lookup + lookup) is reported beside it (idea 147's habit).
 - Arms: full, full_b (A/A), the distance rule (GPU, no lookup), one table arm per seed, the best case (per-view labels, an oracle).
-- Gate: the standard shape (table / rule below 1, its CI upper below 1, table / whole mesh below 1), per tier, worst of the seeds, a view under 40 dB charged the whole mesh's time, holes reported only. `model_scored=False`. PROPOSED. The flow ends INCOMPLETE "gate not declared" after writing its report.
+- Gate: DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): gate against the distance rule only, 40 dB floor, whole mesh reported only. Per tier, worst of the seeds: table / distance rule below 1 (median over the tier's meshes), its CI upper below 1, and the 40 dB floor holds (at most 10 % of the tier's table views under 40 dB; a view under 40 dB is charged the whole mesh's time). The whole mesh ratio is reported beside it, never gated. Holes reported only. `model_scored=False`. The A/A control and the RTX 3080 check stay (INCOMPLETE when they fail).
 
 ## 11. What was copied, from where
 

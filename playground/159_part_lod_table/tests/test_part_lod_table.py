@@ -1,7 +1,7 @@
 """
 Idea 159: the table's rules (the row lookup, the bands, the never-drop rule, the empty rows, the index file), the label
 poses over the whole sphere and their cap guard, the frame cost (winner 145's rule and the sum), the estimate of a full run
-from a quick run only, the proposed gate and its GateSpec, the config (no network, gate not declared) and the flow's file.
+from a quick run only, the declared gate and its GateSpec, the config (no network, gate declared) and the flow's file.
 The tool's --self-check and --gpu-check run when the tool is built (cpp/build_tool.bat). No flow is run.
 Run: python -m pytest -q playground/159_part_lod_table/tests
 """
@@ -188,6 +188,59 @@ class FrameCost(unittest.TestCase):
             T.frame_ns(np.array([1.0, 2.0]), np.array([1.0]), np.array([0.0]), np.array([0.0]))
 
 
+def _tier(unit, ratio=0.8, ci=0.9, floor=0.02, db=41.0, full=0.6):
+    return T.tier_row(unit, ratio, ci, floor, db, full)
+
+
+class GateDecision(unittest.TestCase):
+    """The declared gate (owner, item 138) on rows shaped as the summary stage builds them."""
+
+    def decide(self, rows):
+        return T.GATE_SPEC.evaluate(rows, expected=T.UNITS_EXPECTED)
+
+    def test_pass_when_every_tier_is_faster_than_the_distance_rule_and_holds_the_floor(self):
+        res = self.decide([_tier("T100k"), _tier("T250k"), _tier("T500k")])
+        self.assertEqual((res.verdict, res.passed, res.total), ("PASS", 3, 3))
+
+    def test_fail_when_one_tier_is_not_faster_than_the_distance_rule(self):
+        res = self.decide([_tier("T100k"), _tier("T250k", ratio=1.01), _tier("T500k")])
+        self.assertEqual(res.verdict, "FAIL")
+        self.assertEqual(res.failing_units, ("T250k",))
+
+    def test_fail_when_the_median_is_exactly_one(self):
+        self.assertEqual(self.decide([_tier("T100k"), _tier("T250k", ratio=1.0), _tier("T500k")]).verdict, "FAIL")
+
+    def test_fail_when_the_floor_is_broken_on_more_than_ten_percent_of_views(self):
+        res = self.decide([_tier("T100k"), _tier("T250k", floor=0.2), _tier("T500k")])
+        self.assertEqual(res.verdict, "FAIL")
+        self.assertEqual(res.failing_units, ("T250k",))
+
+    def test_floor_limit_is_inclusive_at_ten_percent(self):
+        self.assertEqual(self.decide([_tier("T100k", floor=T.FLOOR_SHARE_MAX), _tier("T250k"), _tier("T500k")]).verdict,
+                         "PASS")
+        self.assertEqual(self.decide([_tier("T100k", floor=0.1001), _tier("T250k"), _tier("T500k")]).verdict, "FAIL")
+
+    def test_fail_when_the_confidence_range_spans_one(self):
+        res = self.decide([_tier("T100k", ci=1.02), _tier("T250k"), _tier("T500k")])
+        self.assertEqual(res.verdict, "FAIL")
+        self.assertEqual(res.failing_units, ("T100k",))
+
+    def test_whole_mesh_slower_still_passes_because_it_is_reported_only(self):
+        res = self.decide([_tier("T100k", full=1.3), _tier("T250k", full=1.2), _tier("T500k", full=1.1)])
+        self.assertEqual((res.verdict, res.passed), ("PASS", 3))
+
+    def test_a_missing_or_nan_value_never_passes(self):
+        nan_tier = _tier("T250k", ratio=float("nan"))
+        self.assertEqual(self.decide([_tier("T100k"), nan_tier, _tier("T500k")]).verdict, "FAIL")
+
+    def test_fewer_than_three_tiers_never_pass(self):
+        self.assertEqual(self.decide([_tier("T100k"), _tier("T250k")]).verdict, "FAIL")
+
+    def test_the_low_psnr_is_reported_not_gated(self):
+        res = self.decide([_tier("T100k", db=12.0), _tier("T250k"), _tier("T500k")])
+        self.assertEqual(res.verdict, "PASS")
+
+
 class EstimateAndGate(unittest.TestCase):
     def test_quick_basis_needs_the_recorded_stages(self):
         with self.assertRaises(ValueError):
@@ -205,12 +258,17 @@ class EstimateAndGate(unittest.TestCase):
         self.assertEqual(spec_consistency_errors(asdict(T.GATE_SPEC), T.GATE), [])
         self.assertFalse(T.GATE_SPEC.model_scored)
         self.assertEqual(len(T.GATE_SPEC.criteria), 3)
+        self.assertEqual({c.metric for c in T.GATE_SPEC.criteria},
+                         {"median_ratio_vs_distance", "ci_upper_vs_distance", "floor_share"})
+        self.assertNotIn("median_ratio_vs_full", {c.metric for c in T.GATE_SPEC.criteria})
         self.assertIn("for every size tier", T.GATE)
-        self.assertIn("NOT declared", T.DECLARED)
+        self.assertIn(T.NOTE, T.GATE)
+        self.assertTrue(T.DECLARED.startswith("DECLARED by the owner 2026-11-18"))
 
-    def test_gate_is_not_declared_in_the_config(self):
+    def test_gate_is_declared_in_the_config_with_the_owner_note(self):
         cfg = json.loads((IDEA / "configs" / "part_lod_table.json").read_text(encoding="utf-8"))
-        self.assertFalse(cfg["gate"]["declared"])
+        self.assertTrue(cfg["gate"]["declared"])
+        self.assertEqual(cfg["gate"]["note"], T.NOTE)
         self.assertEqual(cfg["network_at_run_time"], "none")
         self.assertEqual(cfg["cpu_network_work"], [])
         self.assertEqual(cfg["hours_limit"], 3.0)

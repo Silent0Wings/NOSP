@@ -147,3 +147,6 @@ bench_out/
 
 # Scratch of an older page build (owner, 2026-11-18: keep on disk, out of git)
 /.plan/
+
+# Scratch of read-only audits and pre-checks (helper scripts and data; kept on disk, out of git)
+/.ignore/audit/scratch_*/

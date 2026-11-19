@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on 8 camera paths per mesh of 240 frames (idea 99's split_camera_paths, seed 20261299), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over frames of the frame cost of the pooled arm (idea 122's pooled region masks, 100 per mesh and seed, built ahead of time; per frame the lookup of the camera's region and one multi-draw of that region's stored ranges of one resident index buffer; no network at run time; the lookup and the submission run every frame inside the timed region) / the same sum for the whole mesh drawn with one call and the GPU's hardware back-face culling < 1, and the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Every arm uses the GPU's hardware back-face culling; the frame cost is max(GPU time, CPU time on the render thread) per draw, every draw starting with a depth clear. Per tier, a pooled A/A control (the whole mesh drawn from two uploads) must be within 0.25 % of 1 with a CI half-width of at most 0.5 %, else INCOMPLETE; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the RTX 3080. Reported only, never gated: the pooled arm against a live back-face and frustum cull done on the GPU and against idea 125's fixed mask, both against the whole mesh, the triangles sent, the time per decision (p50 / p95 / p99), a pool that hides nothing, and the holes of the pooled mask and of the fixed mask on idea 96's held-out far cap views (holes are not a pass/fail criterion).
+> for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on 8 camera paths per mesh of 240 frames (idea 99's split_camera_paths, seed 20261299), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over frames of the frame cost of the pooled arm (idea 122's pooled region masks, 100 per mesh and seed, built ahead of time; per frame the lookup of the camera's region and one multi-draw of that region's stored ranges of one resident index buffer; no network at run time; the lookup and the submission run every frame inside the timed region) is below each of the same sums for (a) the whole mesh drawn with one call and the GPU's hardware back-face culling, (b) idea 125's fixed mask, and (c) a live back-face and frustum cull done on the GPU (its compute pass and indirect draw inside the timed region), each as its median over the tier's meshes, and the upper end of each comparison's 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, is below 1 as well: every ratio < 1 and every CI upper end < 1. Every arm uses the GPU's hardware back-face culling; the frame cost is max(GPU time, CPU time on the render thread) per draw, every draw starting with a depth clear. Per tier, a pooled A/A control (the whole mesh drawn from two uploads) must be within 0.25 % of 1 with a CI half-width of at most 0.5 %, else INCOMPLETE; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the RTX 3080. Holes of the pooled mask and of the fixed mask on idea 96's held-out far cap views are counted and reported only; holes are not a pass/fail criterion. Reported only, never gated: the triangles sent, the time per decision (p50 / p95 / p99), and a pool that hides nothing.
 
 Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
@@ -20,8 +20,12 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 |---|---|
 | `median_ratio_vs_full` | `< 1` |
 | `ci_upper_vs_full` | `< 1` |
+| `median_ratio_vs_fixed_mask` | `< 1` |
+| `ci_upper_vs_fixed_mask` | `< 1` |
+| `median_ratio_vs_gpu_cull` | `< 1` |
+| `ci_upper_vs_gpu_cull` | `< 1` |
 
-Baseline: the whole mesh, one draw call, the GPU's hardware back-face culling, on the same camera paths, timed in the same rounds (the A/A pair's first upload).
+Baseline: every real baseline of the idea, each gated: the whole mesh (one draw call, the GPU's hardware back-face culling, the A/A pair's first upload), idea 125's fixed mask, and the live GPU back-face and frustum cull; same camera paths, timed in the same rounds.
 
 Note: Gate DECLARED by the owner 2026-11-18 (multiple choice, item 138): the standard gate (below the whole mesh at every size, worst of 3 seeds, CI upper below 1, holes reported only). Gate PROPOSED (owner confirms), not model-scored: per tier, worst-seed median of the pooled arm's frame cost / the whole mesh < 1 with CI upper < 1. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Self-check and GL check ok, 42 tests. Pre-check on recorded files: winner 125's fixed mask draws 8-28 % of the triangles but hides 21-84 % of the visible groups; the pooled mask draws 44-100 % and hides at most 0.13 %: this idea adds no speed over the fixed mask. T100k_1's pool removes nothing. Its quick run on T100k_1 recorded about 2 draw ranges (max 4) per frame for the pooled arm (an earlier note here said 60 to 495, which was wrong) and a tie with the whole mesh (ratio 1.0000): on that mesh the pool removes 0.2 % of the triangles; the quick mesh is now T100k_3, where it removes 53.7 % (idea 122's full run). Gate conflict for the owner: against the whole mesh only (a pass would not be clean) or against the fixed mask (an expected fail). Full run estimated at 2.2-2.7 h. Quick run 2026-11-18 on T100k_3 (valid record): 51 % faster than the whole mesh (ratio 0.493, upper end 0.510); the gate waits for the owner.
 
@@ -38,8 +42,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 region, built ahead of time); a frame looks up the camera's region and draws that region's stored ranges with one
 multi-draw. Gated against the whole mesh drawn with one call and the GPU's hardware back-face culling, every cost counted.
 
-**Current status:** built 2026-11-18, **not run** (no quick run, no full run). The gate is **proposed**, not declared: the
-owner confirms it before any run. Status comes from `verdict.json` once a run exists.
+**Current status:** built 2026-11-18; the gate is **DECLARED** by the owner (the standard gate, owner_decisions item 138). No full run yet; the quick run on T100k_3 is recorded in the card (quick mode, never a verdict). Status comes from `verdict.json` once a full run exists.
 
 **Parent:** idea 122 (`122_occlusion_pooled_masks_async`, FAIL 0/3 against an untimed CPU back-face baseline; its
 pooled-only arm was 14 % / 13 % / 18 % faster than the whole mesh in its own run). Owner, 2026-11-18: "Yes, pooled-only
@@ -55,13 +58,13 @@ variant" (owner_decisions item 111).
 The CPU session (ONNX Runtime) remains only as the reference of the build-time check and for the few rows near the
 threshold: cheap, not live, used on the CPU.
 
-## Gate (PROPOSED 2026-11-18; not declared)
+## Gate (DECLARED 2026-11-18: the standard gate)
 
-> for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on 8 camera paths per mesh of 240 frames (idea 99's split_camera_paths, seed 20261299), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over frames of the frame cost of the pooled arm (idea 122's pooled region masks, 100 per mesh and seed, built ahead of time; per frame the lookup of the camera's region and one multi-draw of that region's stored ranges of one resident index buffer; no network at run time; the lookup and the submission run every frame inside the timed region) / the same sum for the whole mesh drawn with one call and the GPU's hardware back-face culling < 1, and the upper end of its 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Every arm uses the GPU's hardware back-face culling; the frame cost is max(GPU time, CPU time on the render thread) per draw, every draw starting with a depth clear. Per tier, a pooled A/A control (the whole mesh drawn from two uploads) must be within 0.25 % of 1 with a CI half-width of at most 0.5 %, else INCOMPLETE; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the RTX 3080. Reported only, never gated: the pooled arm against a live back-face and frustum cull done on the GPU and against idea 125's fixed mask, both against the whole mesh, the triangles sent, the time per decision (p50 / p95 / p99), a pool that hides nothing, and the holes of the pooled mask and of the fixed mask on idea 96's held-out far cap views (holes are not a pass/fail criterion).
+> for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on 8 camera paths per mesh of 240 frames (idea 99's split_camera_paths, seed 20261299), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over frames of the frame cost of the pooled arm (idea 122's pooled region masks, 100 per mesh and seed, built ahead of time; per frame the lookup of the camera's region and one multi-draw of that region's stored ranges of one resident index buffer; no network at run time; the lookup and the submission run every frame inside the timed region) is below each of the same sums for (a) the whole mesh drawn with one call and the GPU's hardware back-face culling, (b) idea 125's fixed mask, and (c) a live back-face and frustum cull done on the GPU (its compute pass and indirect draw inside the timed region), each as its median over the tier's meshes, and the upper end of each comparison's 95 % bootstrap CI over whole paths (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, is below 1 as well: every ratio < 1 and every CI upper end < 1. Every arm uses the GPU's hardware back-face culling; the frame cost is max(GPU time, CPU time on the render thread) per draw, every draw starting with a depth clear. Per tier, a pooled A/A control (the whole mesh drawn from two uploads) must be within 0.25 % of 1 with a CI half-width of at most 0.5 %, else INCOMPLETE; also INCOMPLETE if a tier has fewer than 3 meshes or the renderer is not the RTX 3080. Holes of the pooled mask and of the fixed mask on idea 96's held-out far cap views are counted and reported only; holes are not a pass/fail criterion. Reported only, never gated: the triangles sent, the time per decision (p50 / p95 / p99), and a pool that hides nothing.
 
-Decided by `GateSpec`: **every** `tier`, minimum 3 units; `median_ratio_vs_full < 1` and `ci_upper_vs_full < 1`; not
-model-scored (the gated arm is a stored mask and a lookup). Baseline: the whole mesh, one draw call, hardware back-face
-culling, on the same camera paths, timed in the same rounds.
+DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): the standard gate.
+
+Decided by `GateSpec`: **every** `tier`, minimum 3 units; six criteria, each `< 1`: `median_ratio_vs_full`, `ci_upper_vs_full`, `median_ratio_vs_fixed_mask`, `ci_upper_vs_fixed_mask`, `median_ratio_vs_gpu_cull`, `ci_upper_vs_gpu_cull`. Not model-scored (the gated arm is a stored mask and a lookup). Baselines: the whole mesh, idea 125's fixed mask and the live GPU cull, each gated, on the same camera paths and rounds.
 
 ## Arms
 
@@ -106,8 +109,9 @@ rule and network reader (copied; 125 is a frozen winner, its recorded masks are 
     cpp\build_tool.bat          build the tool into build-variants\x155 (then re-pin tool_sha256)
     run_all.bat --quick         ONE real tier mesh (T100k_3, 86,431 triangles), one seed, 3 timed rounds, 120 frames per path
                                 (8 paths): wiring on a real mesh; the planned seconds print first; target under 5 min; never a verdict
-    run_all.bat                 the full run (9 meshes, 3 seeds, 8 paths of 240 frames; about 2 to 3 h expected, the
-                                the estimate stage needs a finished quick run: without one it prints no number and stops)
+    run_all.bat                 the full run (9 meshes, 3 seeds, 8 paths of 240 frames). The estimate stage needs a finished
+                                quick run; it prints the full-run minutes, and a full run estimated over 3 hours stops and waits
+                                for the owner.
 
 ## Quick mesh choice (2026-11-18, owner: one quick run on another mesh, then decide)
 
@@ -138,17 +142,9 @@ labels (label_pins: train_rows, labels_train_visible, cap_rows, labels_cap_visib
 seeds 1337, 2024, 7; the quick run uses 1337), its poses (pose_pins), idea 125's fixed mask (idea125_fixed_pins). The
 source stage checks the idea 96 quick-mode order against `quick_mesh` as before. Nothing was run.
 
-## Gate conflict for the owner (gate stays PROPOSED, not declared)
+## Gate conflict (resolved 2026-11-18)
 
-The standard template requires the pooled arm to beat the strongest recorded baseline. Here that baseline is idea 125's
-fixed mask, which draws 8 to 28 % of the triangles; the pooled mask draws 46 % of the triangles on T100k_3 and 65 % to 100 %
-on the other meshes. So the pooled arm cannot beat the fixed mask in any tier. Two options:
-
-1. Gate against the whole mesh only (the PROPOSED gate as written above). A PASS then means "not clean": the pooled arm
-   beats the whole mesh but not the fixed mask, and the summary marks it as such.
-2. Gate against the fixed mask as the strongest baseline. Expected FAIL in every tier (an expected fail, recorded as such).
-
-The owner chooses. Until then the gate is PROPOSED and no run may declare it.
+The owner declared the standard gate (owner_decisions item 138): the pooled arm must beat the whole mesh, idea 125's fixed mask and the live GPU cull, on every tier, worst of 3 seeds, CI upper end below 1. The fixed mask draws 8 to 28 % of the triangles and the pooled mask 46 to 100 %, so the pooled arm is expected to fail against the fixed mask in every tier. The gate is not changed for that: a FAIL is the expected result and is reported as such.
 
 ## Quick mode (what it times, and why)
 

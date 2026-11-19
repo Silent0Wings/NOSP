@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import csv
 from pathlib import Path
+from statistics import NormalDist
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 
 import numpy as np
@@ -47,24 +48,69 @@ GATE = (
     "and view-smoothness regularized. Declared tighter before any run: feature building + network + "
     "decode, p99 per decision < 20 us on the native path."
 )
-DECLARED = ("PROPOSED 2026-11-18: idea 16's gate (as idea 130) plus the tighter latency limit of the todo entry; "
-            "the owner confirms before any run")
+DECLARED = ("ACCEPTED as proposed and DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138); "
+            "confirmation on 3 seeds")
+
+FULL_SEEDS = 3                   # full mode: the worst of these seeds decides (config full.seeds)
+CONFIDENCE_LEVEL = 0.95          # config confidence.level
 
 GATE_SPEC = GateSpec(
     quantifier="every", unit=RUN_UNIT,
     criteria=(Criterion("nosp_vs_aa_ratio", "<=", 1.0),
               Criterion("nosp_vs_pca_ratio", "<=", 1.0),
+              Criterion("nosp_vs_aa_ci_upper", "<", 1.0),
+              Criterion("nosp_vs_pca_ci_upper", "<", 1.0),
               Criterion("inference_latency_us", "<", 100.0),
               Criterion("inference_latency_p99_us", "<", LATENCY_P99_LIMIT_US)),
     quantifier_phrase="NOSP-oriented beats AA-SAH and PCA",
-    min_units=1, model_scored=True, min_seeds_full=1,
+    min_units=1, model_scored=True, min_seeds_full=FULL_SEEDS,
     baseline="AA-SAH (the tool's SAH cost) and the PCA family (3 principal axes x 25 offsets, "
              "best offset per view) on the same held-out views",
-    notes="nosp_vs_aa_ratio = sum(model cost) / sum(SAH cost), nosp_vs_pca_ratio = sum(model cost) / "
-          "sum(PCA cost), over the held-out views where the model plane and the PCA oracle are "
-          "non-degenerate; every cost is nosp_pred_eval's rebuild + ray trace. The model is the "
-          "offset_bins arm. inference_latency_us is the mean and inference_latency_p99_us the p99 of one "
-          "native decision: feature building + network + decode, all inside the timed region.")
+    notes="One row per seed (every seed trains both arms from scratch), reduced by worst_seed_row: each metric is "
+          "the largest of the seeds, so the gate holds only if EVERY seed holds; the verdict is the worst seed. "
+          "nosp_vs_aa_ratio = sum(model cost) / sum(SAH cost), nosp_vs_pca_ratio = sum(model cost) / sum(PCA cost), "
+          "over the held-out views where the model plane and the PCA oracle are non-degenerate (the same views for "
+          "every seed); every cost is nosp_pred_eval's rebuild + ray trace. nosp_vs_*_ci_upper is the upper end of "
+          "the 95 % range of each ratio (delta method over those views), which must be below 1. The model is the "
+          "offset_bins arm. inference_latency_us is the mean and inference_latency_p99_us the p99 of one native "
+          "decision: feature building + network + decode, all inside the timed region.")
+
+
+def run_tag(arm: str, seed: int) -> str:
+    """Name of one arm trained with one seed: every file, output key and CSV of a seed carries it."""
+    return f"{arm}_s{int(seed)}"
+
+
+def ratio_ci(num: np.ndarray, den: np.ndarray, *, level: float) -> Dict[str, float]:
+    """Two-sided range of the ratio of sums R = sum(num) / sum(den) over the views, by the delta method:
+    the view-wise linearisation (num_i - R den_i) / sum(den) has standard error sqrt(sum resid^2) / sum(den).
+    Deterministic (no resampling). The range is R +/- z(level) * se."""
+    num = np.asarray(num, dtype=np.float64)
+    den = np.asarray(den, dtype=np.float64)
+    if num.shape != den.shape or num.size < 2:
+        raise ValueError("ratio_ci needs two equal columns of at least two views")
+    if np.any(den <= 0.0):
+        raise ValueError("ratio_ci needs positive denominators (SAH or PCA costs)")
+    if not 0.0 < float(level) < 1.0:
+        raise ValueError("ratio_ci level must be between 0 and 1")
+    total = float(den.sum())
+    ratio = float(num.sum()) / total
+    resid = num - ratio * den
+    se = float(np.sqrt(np.sum(resid * resid))) / total
+    z = NormalDist().inv_cdf(0.5 + float(level) / 2.0)
+    return {"ratio": ratio, "low": ratio - z * se, "high": ratio + z * se, "se": se, "level": float(level),
+            "views": int(num.size), "method": "delta method, ratio of sums, linearised over the gated views"}
+
+
+def worst_seed_row(rows: Sequence[Dict[str, Any]], *, need: int) -> Dict[str, Any]:
+    """The one row the gate decides, from one row per seed. Every criterion is a bound that smaller values satisfy,
+    so "every seed passes" is the same as "the largest value of each metric passes": the worst seed is that largest
+    value. Fewer rows than `need` leave a metric out, and a missing metric never satisfies a criterion."""
+    keys = [c.metric for c in GATE_SPEC.criteria]
+    if len(rows) < int(need):
+        return {"unit": RUN_UNIT, "seeds_measured": len(rows)}
+    return {"unit": RUN_UNIT, "seeds_measured": len(rows),
+            **{k: max(float(r[k]) for r in rows) for k in keys}}
 
 
 # -- costs and weights from the measured labels -------------------------------------------------
@@ -277,15 +323,16 @@ def loss_breakdown(pred_cost: np.ndarray, class_best_cost: np.ndarray, oracle_co
 # -- the estimate (rule 14: network rows and seconds per stage, before a run is queued) -------------
 
 def estimate_rows(train_views: int, val_views: int, test_views: int, epochs: int, arms: int,
-                  smooth: bool) -> Dict[str, int]:
+                  smooth: bool, seeds: int = 1) -> Dict[str, int]:
     """Network rows per stage. Training: each epoch passes every training view once (twice with the
     smoothness term, which also runs each view's neighbour) and the validation views twice (loss and
-    decode), per arm."""
+    decode), per arm and per seed. Export checks the bins arm of every seed on the validation views."""
     per_epoch = train_views * (2 if smooth else 1) + 2 * val_views
-    return {"train_bins": int(arms * epochs * per_epoch),
-            "export_onnx": int(val_views),
-            "guard": int(arms * val_views),
-            "predict": int(arms * test_views)}
+    s = int(seeds)
+    return {"train_bins": int(s * arms * epochs * per_epoch),
+            "export_onnx": int(s * val_views),
+            "guard": int(s * arms * val_views),
+            "predict": int(s * arms * test_views)}
 
 
 def estimate_seconds(rows: Dict[str, int], seconds_per_row: Optional[float],

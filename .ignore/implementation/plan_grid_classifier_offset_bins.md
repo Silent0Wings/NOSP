@@ -3,7 +3,9 @@
 Folder: `playground/157_grid_classifier_offset_bins/`. Tool: `build-variants/x157/bin/nosp_x157_infer.exe`.
 Parent: idea 130 (`playground/130_view_param_grid_classifier/`, read only). Not a root: a variant of idea 130.
 Source: todo `grid-classifier-offset-bins`; owner_decisions item 84 (agent audit of idea 130: REITERATE, the offset head).
-Status: built 2026-11-18, tool built and self-checked, tests pass. **Not run.**
+Status: built 2026-11-18; full run on ONE seed PASSED 2026-11-18 (kept as `full_1seed_2026-11-18`). Gate ACCEPTED as
+proposed and DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138); confirmation on 3 seeds
+(`full` = seeds 1337, 2024, 7; the worst seed decides). The 3-seed run is not done yet.
 
 ## 1. What it is
 
@@ -27,23 +29,27 @@ Idea 157 changes one thing: the offset head becomes 21 x 25 offset-bin logits, o
 Reading note: the todo entry says "trained with expected regret over the 525 measured costs"; the build brief says
 cross-entropy with label smoothing. Both terms are in, each with a weight in the config (both 1.0).
 
-## 2. Gate, as PROPOSED (the owner confirms; not declared)
+## 2. Gate (DECLARED 2026-11-18; owner_decisions item 138)
 
 > NOSP-oriented beats AA-SAH and PCA (pooled cost ratio <= 1.00) on the bunny, with the predicted normal snapped to
 > the 21 family-3 icosphere normals; inference latency < 0.1 ms; and view-smoothness regularized. Declared tighter
 > before any run: feature building + network + decode, p99 per decision < 20 us on the native path.
 
-`GateSpec`, every run, 1 unit, model-scored, on arm `offset_bins`:
+ACCEPTED as proposed and DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138); confirmation
+on 3 seeds. `GateSpec`, model-scored, on arm `offset_bins`: one row per seed (1337, 2024, 7), reduced by
+`worst_seed_row` to the largest value of each metric, so every seed must pass; `min_seeds_full` 3.
 
 | Criterion | Must be | Origin |
 |---|---|---|
 | `nosp_vs_aa_ratio` | <= 1 | idea 16's gate (as 130) |
 | `nosp_vs_pca_ratio` | <= 1 | idea 16's gate (as 130) |
+| `nosp_vs_aa_ci_upper` | < 1 | added for the 3-seed confirmation: upper end of the 95 % delta-method range of the ratio over the 600 held-out views |
+| `nosp_vs_pca_ci_upper` | < 1 | the same, against PCA |
 | `inference_latency_us` (mean of one decision) | < 100 | idea 16's gate (as 130) |
-| `inference_latency_p99_us` | < 20 | new: the todo's "tighter latency limit declared in the config before any run" |
+| `inference_latency_p99_us` | < 20 | the todo's "tighter latency limit declared in the config before any run" |
 
-Open for the owner: (a) is the fourth criterion wanted as a gate criterion, or only as a reported limit; (b) is 20 us
-the right number (130 measured p99 2.9 us for the network alone; features and the fallback are not measured yet).
+The two confidence criteria come from the task that set the 3-seed confirmation ("the CI upper end below 1"). The
+range is the delta method (deterministic, no random draws), so the integrity check's rule-9 scan stays clean.
 
 A PASS that the always-most-common-class ablation matches on the same views is recorded unearned (as 130).
 
@@ -130,7 +136,8 @@ idea scores) and the dataset's measured candidate costs. Cost over AA-SAH:
 Honest limits:
 
 - The win, at best, is about 1 % of traversal cost. It is small.
-- One seed, 600 views, no confidence interval in the gate: a result near 1.00 would not be solid.
+- Three seeds now (confirmation): the verdict is the worst seed, and each ratio's 95 % range upper end must be below 1.
+  The 600 views are the same for every seed; the seeds vary the training only.
 - If the reported joint arm again beats or equals the gated arm, a PASS is not a clean PASS (PLAYGROUND_RULES
   section 11) and goes to the owner first.
 - The expected value in item 84 (about 0.992) is an estimate, not a measurement. Nothing here was run.
@@ -148,7 +155,11 @@ measured rate (this idea's quick run when present, else idea 130's recorded full
 | `predict` | 1 200 | CPU | under 1 s |
 | `latency` | 8 000 timed native decisions | CPU | under 5 s |
 
-A stage estimated above 30 min stops the run. 130's whole full run took 76 s.
+A stage estimated above 30 min stops the run (per seed: one training run of both arms). Full mode also prints the
+FULL-RUN MINUTES for its seeds and stops the run above 180 min. The one-seed full run of 2026-11-18 took 76.8 s of
+stage time (`train_bins` 61.9 s, `eval` 11.8 s, `latency` 0.4 s; command 91.3 s). Estimate for 3 seeds from the
+quick-run rate: about 31 min (training about 30 min at that upper-bound rate); the real cost should be far less.
+Full mode stops, saying so, when the kept one-seed record or a measured rate is missing.
 
 ## 9. Files
 
@@ -160,10 +171,15 @@ A stage estimated above 30 min stops the run. 130's whole full run took 76 s.
 
 ## 10. Not done
 
-- No quick run, no full run, no training on the real data, no timing. The flow's stages have not executed end to
-  end; the pieces they call are unit-tested, the tool was run on the real held-out poses for the feature check only.
-- Catalog entry, lineage graph, todo and queue lines: for the main session.
+- The 3-seed confirmation run: not run (quick first, then full; the main session starts them). The new code has not
+  executed end to end; its pieces are unit-tested (59 tests), and the estimate stage was dry-run on scratch inputs.
+- Before the full run: copy `full/` to `full_1seed_2026-11-18/` (the estimate reads it; see README "Run").
+- Catalog entry (README card text is updated here; `doc/ideas/catalog.json` is for the main session), lineage graph,
+  todo and queue lines: for the main session.
 
 ## Execution log
 
 - 2026-11-18 (tools/runq/record_verdict.py): full run PASS 1/1: pca_lambda_max 0.0024, estimate_rows_train_bins 2.16e+06, estimate_rows_export_onnx 600, estimate_rows_guard 1200, estimate_rows_predict 1200, estimate_seconds_train_bins 602.4. Hardware record VALID. owner_decisions item 126.
+- 2026-11-18 (confirm_157, worker): gate DECLARED (owner item 138, multiple choice "Confirm on 3 seeds first"); full mode
+  set to seeds 1337, 2024, 7 with per-seed training, export, latency, scoring; the verdict is the worst seed; the
+  delta-method range upper end below 1 added for both ratios; estimate prints the full-run minutes. Unit tests 59 pass.

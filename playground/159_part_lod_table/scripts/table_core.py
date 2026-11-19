@@ -11,7 +11,7 @@ Parent: idea 154 (its margin labels, its distance rule and its gate form). Copie
 fit_distance_rule, hole_shares, level_shares, psnr_floor_rows, best_case_findings, percentiles, mismatch_share,
 extra_directions, scale_seconds, poses_csv_text, clock.
 
-    GATE, DECLARED, GATE_SPEC       the gate sentence as PROPOSED (plan section 5), its status line and its GateSpec
+    GATE, DECLARED, GATE_SPEC       the gate sentence as DECLARED by the owner 2026-11-18 (item 138), its status line and its GateSpec
     TABLE_DIRECTIONS, TABLE_BANDS, TABLE_ROWS, TOP_CAP_Y   the table's shape and the top cap of the held-out views
     row_of_poses                    the table row of camera positions (the tool's CPU lookup, in numpy)
     band_edges                      the two distance edges of the bands, from the label poses
@@ -47,32 +47,47 @@ TABLE_ROWS = TABLE_DIRECTIONS * TABLE_BANDS
 NEVER_DROP_CAP = 2                 # a part any label pose sees is never level 3 (at most level 2 in every row)
 TOP_CAP_Y = 0.72                   # held-out views sit at direction height y above 0.723 (pre-check, plan section 2.3)
 UNITS_EXPECTED = 3
+FLOOR_SHARE_MAX = 0.10             # the 40 dB floor holds on a tier when at most this share of its table views is under 40 dB
+
+NOTE = ("DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): gate against the distance rule only, "
+        "40 dB floor, whole mesh reported only")
 
 GATE = ("for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 89's held-out cap views "
         "at all of idea 95's distance shells, taking each mesh's worst of 3 seeds (the seed sets the phase of the label poses; "
         "there is no network): the median over the tier's meshes of the pooled sum over views of the frame time of the "
         "part-level table (per view the GPU time of the draw, or the CPU time of the draw without the lookup when that is "
         "longer, plus the CPU lookup of the camera's row; the row's levels drawn by one select pass and one indirect "
-        "multi-draw; a view under 40 dB PSNR against the full-detail render counts at the whole mesh's time) / that of the "
-        "per-group distance rule drawn the same way on the GPU (level by the camera's distance to the group's centre, no "
-        "lookup) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), "
-        "resampled jointly across the tier's meshes, < 1, and the same median against the whole mesh in one draw call, < 1.")
-DECLARED = ("Gate PROPOSED 2026-11-18, NOT declared (plan_part_lod_table.md section 5). The owner declares it; until then "
-            "configs/part_lod_table.json keeps gate.declared false and the flow ends INCOMPLETE \"gate not declared\"")
+        "multi-draw) / that of the per-group distance rule drawn the same way on the GPU (level by the camera's distance to "
+        "the group's centre, no lookup) < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 "
+        "resamples, seed 20261109), resampled jointly across the tier's meshes, < 1, and the 40 dB picture-quality floor "
+        "holds: at most 10 % of the tier's table views fall under 40 dB PSNR against the full-detail render (such a view "
+        "counts at the whole mesh's time in the frame time above); the plain whole mesh is reported only, never gated. "
+        + NOTE + ".")
+DECLARED = NOTE
 
 GATE_SPEC = GateSpec(
     quantifier="every", unit="tier",
     criteria=(Criterion("median_ratio_vs_distance", "<", 1.0), Criterion("ci_upper_vs_distance", "<", 1.0),
-              Criterion("median_ratio_vs_full", "<", 1.0)),
+              Criterion("floor_share", "<=", FLOOR_SHARE_MAX)),
     quantifier_phrase="for every size tier of idea 95",
     min_units=UNITS_EXPECTED,
     model_scored=False,
-    baseline="the per-group distance rule drawn the same way on the GPU (no lookup), and the whole mesh in one draw call",
+    baseline="the per-group distance rule drawn the same way on the GPU (no lookup); the whole mesh is reported only",
     notes="a table lookup and a select pass, not a trained model's prediction: model_scored stays False; one row per size "
           "tier: the median over the tier's meshes of each mesh's worst-seed pooled ratio (table frame time) / (distance "
           "rule frame time), with a percentile CI from resampling the shared cap direction ids jointly across the tier's "
-          "meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control (full_b / full) is read first; "
-          "holes, the table's coverage and the sum of the frame parts are reported only")
+          "meshes (idea 56's draws, 10000, seed 20261109); the 40 dB floor is a hard condition: the share of the tier's "
+          "table views under 40 dB (worst seed) at most FLOOR_SHARE_MAX; the tier's pooled A/A control (full_b / full) is "
+          "read first; the whole mesh ratio, the lowest PSNR, holes and the table's coverage are reported only")
+
+
+def tier_row(unit: str, vs_distance: float, ci_upper: float, floor_share: float, floor_min_db: float,
+             vs_full: float) -> Dict[str, Any]:
+    """One gate row per tier. The first three values are gated (GATE_SPEC); the lowest PSNR and the whole mesh ratio
+    are reported beside them and never decide."""
+    return {"unit": str(unit), "median_ratio_vs_distance": float(vs_distance), "ci_upper_vs_distance": float(ci_upper),
+            "floor_share": float(floor_share), "floor_min_psnr_db": float(floor_min_db),
+            "median_ratio_vs_full": float(vs_full)}
 
 
 # -- copied from idea 154 (margin_core.py, pure helpers) ------------------------------------------------
