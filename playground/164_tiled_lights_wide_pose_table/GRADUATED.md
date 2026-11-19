@@ -1,0 +1,9 @@
+# Graduated: 164_tiled_lights_wide_pose_table
+
+This idea graduated to the winning ideas on 2026-11-19 (commit `6a3a58d55a08b82e5928609d1d264376b1f61288`).
+
+- **Frozen copy:** [`winning_ideas/164_tiled_lights_wide_pose_table/`](../../winning_ideas/164_tiled_lights_wide_pose_table/GRADUATION.md), with its full-run data in `winning_ideas/_output/164_tiled_lights_wide_pose_table/full/`
+- **Verdict:** PASS 3/3; integrity REVIEW
+- **Evidence:** Full run 2026-11-19 PASS 3/3 under the standard gate with a plain no-tiling arm as its whole-frame counterpart (hardware record VALID, quiet machine, A/A within 0.05 % of 1): the wide pose table for tile light lists is 43.8 % / 42.5 % / 42.0 % faster than the binned baseline (cost ratio 0.562 / 0.575 / 0.580, CI upper 0.610 / 0.621 / 0.632) and 87.0 % / 86.7 % / 86.5 % faster than the plain arm (ratio 0.130 / 0.133 / 0.135, CI upper 0.141 / 0.144 / 0.147) at T100k / T250k / T500k; 9 meshes, 108 held-out views per mesh, 3 seeds, worst seed; the table serves 98.5 % / 98.5 % / 97.8 % of the views (a miss falls back to the binned build); zero missed light-tile pairs; table 401 to 431 MiB per mesh (limit 512). The per-tile light loop is inside the timed work of every arm, so the cost of the table's longer lists is counted: its lists hold 3.6 to 3.8 times the exact pairs, and the flow's rule inherited from idea 148 marks the pass UNEARNED for that reason. No real reported arm is faster (reported_arms.json: the 16 x 4 x 4 layout is 6 % to 9 % slower, idea 148's narrow table 49 % to 53 % slower; the exact lists are a best case, not a method). No network anywhere. Graduated by the owner's decision of 2026-11-19 (multiple choice: 'Graduate it'); gate declared by him ('Add a plain arm'); owner_decisions items 159, 164.
+
+This folder stays the runnable one: re-run the idea here. Nothing was removed.

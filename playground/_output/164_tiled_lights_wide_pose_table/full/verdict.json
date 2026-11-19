@@ -1,27 +1,61 @@
 {
   "idea": "164_tiled_lights_wide_pose_table",
-  "verdict": "INCOMPLETE",
-  "exit_code": 3,
+  "verdict": "PASS",
+  "exit_code": 0,
   "gate": "the standard gate with the plain arm as its whole-frame counterpart: for every size tier (T100k, T250k, T500k), on each of idea 96's 9 merged meshes with idea 106's light set (128 point lights) and the held-out far cap views of idea 140's run (read from its recorded run and pinned), each mesh entering with its worst of the 3 draw-order seeds, the median over the tier's meshes of the method's whole cost (the table arm: the pose key of the view; on a hit the cell's conservative per-tile light lists copied out, on a miss the binned build; then the per-tile light loop over the lists; then the upload of the tile grid and the light index list to two GL buffers; every cost counted) is below 1 against the binned baseline (the view's boundary planes, every light tested against them, the per-tile lists from column and row bit sets, the same per-tile light loop, the same upload) AND below 1 against the plain arm (every tile's light loop over all lights of the scene, with no list build, no lookup and no hand-off upload), and the upper end of the 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109, resampled jointly across the tier's meshes) is below 1 against each of the two; the table arm misses no (tile, light) pair of the exact lists on any held-out view of the tier; and the table serves at least half of the tier's held-out views, else INCOMPLETE. The pooled A/A control (the binned build timed twice, alternating) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, and the renderer must be the RTX 3080; if one of these fails, the verdict is INCOMPLETE. A PASS is recorded unearned when a tier's table lists hold more than 10 % more pairs than the exact lists, or when its table arm, timed as single calls with the cell evicted from the CPU cache before each call, is not faster than the binned build timed as single calls. The 16 x 4 x 4 layout, the narrow table of idea 148, the exact lists (oracle), the table memory, the list growth and the cold calls are reported only.",
-  "passed": null,
-  "total": null,
-  "key_metrics": {},
+  "passed": 3,
+  "total": 3,
+  "key_metrics": {
+    "median_ratio_vs_binned_T100k": 0.561998867,
+    "ci_upper_vs_binned_T100k": 0.609750411,
+    "median_ratio_vs_plain_T100k": 0.129952115,
+    "ci_upper_vs_plain_T100k": 0.140952633,
+    "hit_share_T100k": 0.984567901,
+    "list_growth_T100k": 3.593753666,
+    "cold_ratio_T100k": 0.7950723,
+    "table_mib_T100k": 400.615346273,
+    "aa_pooled_ratio_T100k": 1.000021337,
+    "aa_pooled_half_width_T100k": 0.000565313,
+    "missed_pairs_T100k": 0,
+    "median_ratio_vs_binned_T250k": 0.575357903,
+    "ci_upper_vs_binned_T250k": 0.621318544,
+    "median_ratio_vs_plain_T250k": 0.133321167,
+    "ci_upper_vs_plain_T250k": 0.144276065,
+    "hit_share_T250k": 0.984567901,
+    "list_growth_T250k": 3.744753911,
+    "cold_ratio_T250k": 0.837686068,
+    "table_mib_T250k": 412.533522924,
+    "aa_pooled_ratio_T250k": 1.000521676,
+    "aa_pooled_half_width_T250k": 0.000726022,
+    "missed_pairs_T250k": 0,
+    "median_ratio_vs_binned_T500k": 0.579829187,
+    "ci_upper_vs_binned_T500k": 0.631694247,
+    "median_ratio_vs_plain_T500k": 0.135140544,
+    "ci_upper_vs_plain_T500k": 0.147034885,
+    "hit_share_T500k": 0.978395062,
+    "list_growth_T500k": 3.785119686,
+    "cold_ratio_T500k": 0.780325345,
+    "table_mib_T500k": 431.289829254,
+    "aa_pooled_ratio_T500k": 0.999719097,
+    "aa_pooled_half_width_T500k": 0.000615537,
+    "missed_pairs_T500k": 0
+  },
   "mode": "full",
   "dataset": null,
-  "report": null,
-  "detail": "NO COMPLETED QUICK RUN: the full run is not started (run the quick mode first, it writes estimate.json)",
-  "finished_utc": "2026-11-19T19:14:00+00:00",
+  "report": "08_summary/gate_summary.md",
+  "detail": "every tier must satisfy median_ratio_vs_binned < 1 and ci_upper_vs_binned < 1 and median_ratio_vs_plain < 1 and ci_upper_vs_plain < 1 and missed_pairs <= 0: 3/3 pass; DECLARED by the owner 2026-11-19 (multiple choice: 'Add a plain arm'; the standard gate, PLAYGROUND_RULES sections 16 and 17); PASS UNEARNED in T100k (the table lists hold 359.4 % more pairs than the exact lists); T250k (the table lists hold 374.5 % more pairs than the exact lists); T500k (the table lists hold 378.5 % more pairs than the exact lists)",
+  "finished_utc": "2026-11-19T21:36:16+00:00",
   "provenance": {
     "thermal": {
       "limit_c": 78.0,
       "resume_c": 47.0,
       "poll_s": 60.0,
       "max_wait_s": 14400.0,
-      "checks": 3,
+      "checks": 8,
       "paused_s": 0.0,
       "pauses": []
     },
-    "flow_sha256": "99662219beee0d2b2b39f132e41c365a20438d7c38647ca340d0f5635b462cee",
+    "flow_sha256": "cb419bde8e74336cd3af694907cfa08c9aa08c2e9417c039a767d6550ef14a3c",
     "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
     "imported_sha256": {},
     "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
@@ -34,7 +68,7 @@
       "stages.py",
       "thermal.py"
     ],
-    "git_commit": "e410c0afb34b113b0d21e59b54335b1548a6c20d",
+    "git_commit": "6a3a58d55a08b82e5928609d1d264376b1f61288",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -65,29 +99,69 @@
         "path": "build-variants/x164/bin/nosp_x164_wide_pose_table.exe",
         "sha256": "01af91be617bdf7183bef39c5a579fab116918d75c44d4361c0b665d442d344b",
         "stage": "tool"
+      },
+      {
+        "path": "build-variants/x164/bin/nosp_x164_wide_pose_table.exe",
+        "sha256": "01af91be617bdf7183bef39c5a579fab116918d75c44d4361c0b665d442d344b",
+        "stage": "time"
       }
     ],
     "stages": [
       {
         "name": "source",
         "status": "ran",
-        "code_sha256": "8e66cdc2424d6eb8865402a7cffeffbaf0efe3dcd36bf6c34f5c3790c723de8e",
-        "resume_sha256": "6bcaf25ba5c0f46d92bbe16c87b754ecca22627db160ba4a37bb416e141002c9",
-        "finished_utc": "2026-11-19T19:13:48+00:00"
+        "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+        "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+        "finished_utc": "2026-11-19T21:07:04+00:00"
       },
       {
         "name": "tool",
         "status": "ran",
-        "code_sha256": "8e66cdc2424d6eb8865402a7cffeffbaf0efe3dcd36bf6c34f5c3790c723de8e",
-        "resume_sha256": "6bcaf25ba5c0f46d92bbe16c87b754ecca22627db160ba4a37bb416e141002c9",
-        "finished_utc": "2026-11-19T19:13:49+00:00"
+        "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+        "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+        "finished_utc": "2026-11-19T21:07:05+00:00"
       },
       {
         "name": "guard",
         "status": "ran",
-        "code_sha256": "8e66cdc2424d6eb8865402a7cffeffbaf0efe3dcd36bf6c34f5c3790c723de8e",
-        "resume_sha256": "6bcaf25ba5c0f46d92bbe16c87b754ecca22627db160ba4a37bb416e141002c9",
-        "finished_utc": "2026-11-19T19:13:50+00:00"
+        "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+        "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+        "finished_utc": "2026-11-19T21:07:06+00:00"
+      },
+      {
+        "name": "time",
+        "status": "ran",
+        "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+        "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+        "finished_utc": "2026-11-19T21:36:04+00:00"
+      },
+      {
+        "name": "estimate",
+        "status": "ran",
+        "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+        "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+        "finished_utc": "2026-11-19T21:36:04+00:00"
+      },
+      {
+        "name": "verify",
+        "status": "ran",
+        "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+        "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+        "finished_utc": "2026-11-19T21:36:04+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+        "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+        "finished_utc": "2026-11-19T21:36:04+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "b0dc8c8de0a157d479423345bc2918b0787ee262678e688183ca4176dd0ee898",
+        "resume_sha256": "c75ee8d468e06dadefa5956a376b4f7e29a3ae374d756e7d5fb441934893008a",
+        "finished_utc": "2026-11-19T21:36:04+00:00"
       }
     ],
     "gate_spec": {

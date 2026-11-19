@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 148's pose table answered only 33 % of the held-out views. A pre-check found the cause: the table stops at a direction cap that 99.7 % of the held-out views lie above, and it skips pole cells. This variant lifts the cap, builds the pole cells with a face-based frame, and uses a 12 x 6 x 6 layout that should cover about 94 % of the views in about 406 MB per mesh. Idea 148's lists hold about 4 times the exact light-tile pairs and that cost was never timed, so here every arm also runs the per-tile light loop inside the timed work. Zero missed light-tile pairs stays a hard condition. No network.
 
-**Current status:** **INCOMPLETE** (full run 2026-11-19).
+**Current status:** **PASS** (3/3 units, full run 2026-11-19).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -26,9 +26,10 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: two baselines on the same held-out views, timed in the same rounds: the binned tile light list build (boundary planes, column and row bit sets, CPU, single thread, AVX2) with the same per-tile light loop and upload, and the plain arm (every tile's loop over all lights, no build, no lookup, no upload).
 
-Note: Gate DECLARED by the owner 2026-11-19 (multiple choice: "Add a plain arm"; owner_decisions item 159): the standard gate with a plain no-tiling arm as its whole-frame counterpart: per tier, worst of 3 seeds, the wide table's whole cost below the binned baseline AND below the plain arm, CI upper below 1 against each; zero missed light-tile pairs; at least 50 % of the held-out views served. Tool compiled 2026-11-19 on the owner's yes ("Yes, build 164"); a compile error and two self-check faults fixed by a worker; 40 tests, self-check ok, integrity OK; NOT RUN yet.
+Note: Gate DECLARED by the owner 2026-11-19 (multiple choice: "Add a plain arm"; owner_decisions item 159): the standard gate with a plain no-tiling arm as its whole-frame counterpart: per tier, worst of 3 seeds, the wide table's whole cost below the binned baseline AND below the plain arm, CI upper below 1 against each; zero missed light-tile pairs; at least 50 % of the held-out views served. Tool compiled 2026-11-19 on the owner's yes ("Yes, build 164"); a compile error and two self-check faults fixed by a worker; 40 tests, self-check ok, integrity OK; NOT RUN yet; PASS 2026-11-19 (full run, hardware record VALID), 3/3: median_ratio_vs_binned 0.5620 at T100k, 0.5754 at T250k, 0.5798 at T500k; ci_upper_vs_binned 0.6098 at T100k, 0.6213 at T250k, 0.6317 at T500k; median_ratio_vs_plain 0.1300 at T100k, 0.1333 at T250k, 0.1351 at T500k; ci_upper_vs_plain 0.1410 at T100k, 0.1443 at T250k, 0.1470 at T500k; missed_pairs 0 at T100k, 0 at T250k, 0 at T500k; pooled A/A ratio 0.9997-1.0005, half-width 0.0005653-0.000726 (owner_decisions item 164).
 
 - **Folder:** [`playground/164_tiled_lights_wide_pose_table/`](./)
+- **Graduated:** [`winning_ideas/164_tiled_lights_wide_pose_table/`](../../winning_ideas/164_tiled_lights_wide_pose_table/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_tiled_lights_wide_pose_table.md`](../../.ignore/implementation/plan_tiled_lights_wide_pose_table.md)
 - **Backlog:** `build-164-wide-pose-table` in `.ignore/todo/todo.md`

@@ -1,10 +1,10 @@
 {
  "idea": "164_tiled_lights_wide_pose_table",
  "mode": "full",
- "verdict": "INCOMPLETE",
- "passed": null,
- "total": null,
- "detail": "NO COMPLETED QUICK RUN: the full run is not started (run the quick mode first, it writes estimate.json)",
+ "verdict": "PASS",
+ "passed": 3,
+ "total": 3,
+ "detail": "every tier must satisfy median_ratio_vs_binned < 1 and ci_upper_vs_binned < 1 and median_ratio_vs_plain < 1 and ci_upper_vs_plain < 1 and missed_pairs <= 0: 3/3 pass; DECLARED by the owner 2026-11-19 (multiple choice: 'Add a plain arm'; the standard gate, PLAYGROUND_RULES sections 16 and 17); PASS UNEARNED in T100k (the table lists hold 359.4 % more pairs than the exact lists); T250k (the table lists hold 374.5 % more pairs than the exact lists); T500k (the table lists hold 378.5 % more pairs than the exact lists)",
  "stage_seconds": [
   {
    "stage": "source",
@@ -15,16 +15,49 @@
    "stage": "tool",
    "seconds": 0.4,
    "category": "build / structure / search"
+  },
+  {
+   "stage": "guard",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "time",
+   "seconds": 1737.8,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "estimate",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "verify",
+   "seconds": 0.1,
+   "category": "other"
+  },
+  {
+   "stage": "score",
+   "seconds": 0.3,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
   }
  ],
  "seconds_by_category": {
   "data / inputs": 0.0,
-  "build / structure / search": 0.4
+  "build / structure / search": 0.4,
+  "other": 0.1,
+  "timed work (draw / traversal / decision)": 1737.8,
+  "scoring / report": 0.3
  },
- "seconds_total": 0.4,
+ "seconds_total": 1738.6,
  "flags": [],
  "cause_first_guess": [],
- "needs_agent_audit": true,
+ "needs_agent_audit": false,
  "causes_vocabulary": [
   "inference",
   "search",

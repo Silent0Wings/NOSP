@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "gated": "table_wide",
+  "written_by": "flow",
+  "evidence": "08_summary/gate_summary.md",
+  "arms": [
+    {
+      "name": "binned",
+      "ratio_vs_gated": {
+        "T100k": 1.7815940981617664,
+        "T250k": 1.7386146875885466,
+        "T500k": 1.7179340976338435
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "the gated baseline (the binned build, the same whole cost)"
+    },
+    {
+      "name": "binned_b",
+      "ratio_vs_gated": {
+        "T100k": 1.7815444485698624,
+        "T250k": 1.7392408275945033,
+        "T500k": 1.7175849690342682
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "the A/A twin of the binned build: a control, not a method"
+    },
+    {
+      "name": "oracle",
+      "ratio_vs_gated": {
+        "T100k": 0.6245286183442817,
+        "T250k": 0.6155310661361073,
+        "T500k": 0.5985918207406774
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "the finished exact lists copied out: a lower bound, not a method"
+    },
+    {
+      "name": "plain",
+      "ratio_vs_gated": {
+        "T100k": 7.7487094203382565,
+        "T250k": 7.541979470653158,
+        "T500k": 7.415380368522118
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "no tiling: every tile's loop over all lights (no build, no lookup, no upload)"
+    },
+    {
+      "name": "table_16x4x4",
+      "ratio_vs_gated": {
+        "T100k": 1.083394903019098,
+        "T250k": 1.0561724587604997,
+        "T500k": 1.087525410567775
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "a reported table layout (16 per side, 4 bands, 4 x 4 cells)"
+    },
+    {
+      "name": "table_narrow148",
+      "ratio_vs_gated": {
+        "T100k": 1.527661564043037,
+        "T250k": 1.4878035649711905,
+        "T500k": 1.4922997557844653
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "idea 148's own narrow table layout (8 per side, 6 bands, 6 x 6, cap 0.7)"
+    }
+  ]
+}

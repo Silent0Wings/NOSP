@@ -213,7 +213,7 @@ graph LR
   n161["161 table normal bins gpu"]:::notrun
   n162["162 shadow caster table tuned baseline"]:::pass
   n163["163 gpu visibility jumpy camera"]:::pass
-  n164["164 tiled lights wide pose table"]:::blocked
+  n164["164 tiled lights wide pose table"]:::unearned
   n165["165 configurable onion cache"]:::pass
   n166["166 real scene harness"]:::notrun
   n1 --> n18
@@ -507,6 +507,6 @@ graph LR
 | 161 table normal bins gpu | culling | not run | 147 | - | Idea 147's table plus normal bins with the row lookup, the bin test and the draw commands all done on the GPU; the CPU only starts the frame. Idea 147 passed its full run against the whole mesh, but its per-frame normal-bin test runs on the CPU and was the limiting step on 67 % of its quick-run views; it passes when a frame counts as the longer of GPU and CPU time and would lose if the two were add… |
 | 162 shadow caster table tuned baseline | culling | PASS | 146 | - | Idea 146's light-pose table tested against a tuned flat light-frustum test (structure-of-arrays, AVX2) and the whole-mesh draw, on the same meshes and light poses. Winner 146 beat flat light-frustum culling by 49 % to 55 %. |
 | 163 gpu visibility jumpy camera | culling | PASS | 149 | - | Idea 149's caches under a jumpy camera: how the gain against the whole mesh shrinks with jump rate and turn speed (a measurement, no pass or fail). Idea 149's test walks smooth camera paths, which suits a cache: its network runs on under 7 % of frames. |
-| 164 tiled lights wide pose table | culling | INCOMPLETE | 148 | - | Idea 148's tile light lists with a wide pose table: the range cap lifted and the pole cells built, a per-tile light loop timed in every arm, no network. Idea 148's pose table answered only 33 % of the held-out views. |
+| 164 tiled lights wide pose table | culling | PASS (unearned) | 148 | - | Idea 148's tile light lists with a wide pose table: the range cap lifted and the pole cells built, a per-tile light loop timed in every arm, no network. Idea 148's pose table answered only 33 % of the held-out views. |
 | 165 configurable onion cache | culling | PASS | 160 | - | Idea 160's onion cache made configurable: K anchors, zone size, an outer layer, linear or bucketed search, per-view or tour protocol, tuned on views apart from the held-out ones. The owner's idea: the onion as a configurable, tuned solution with spatial buckets, so a camera in one layer and quadrant searches only that area. |
 | 166 real scene harness | culling | not run | 95 | - | A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. Every winner so far was measured on one object with mostly smooth cameras. |
