@@ -92,7 +92,7 @@ Room: the pre-check gives list-path numbers only (table-path list gain over binn
 
 ## 6. Quick and full runs (not started)
 
-- Quick: `run_all.bat --quick`. One real tier mesh (T100k_1), 12 views (the head of the held-out files), the full-run rounds
+- Quick: `run_all.bat --quick`. One real tier mesh (T100k_1), 36 views (the head of the held-out files), the full-run rounds
   (warm-up 5, 20 rounds, inner 512), the real layouts, all 7 arms (binned, binned_b, oracle, plain, table_wide, table_16x4x4,
   table_narrow148), one seed. Writes `quick/estimate.json`, `quick/reported_arms.json`, `quick/verdict.json`.
 - Estimate: taken from idea 148's COMPLETED full run (pinned state.json: measured seconds per mesh, its table fills), scaled by

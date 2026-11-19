@@ -1,0 +1,33 @@
+{
+ "estimate": {
+  "mode": "full",
+  "work": {
+   "labels": 794988.0,
+   "table": 132498.0,
+   "best_case": 132192.0,
+   "draw": 363528.0
+  },
+  "seconds": {
+   "labels": 2653.0721080446274,
+   "table": NaN,
+   "best_case": 1683.0,
+   "draw": 3396.0535714285716
+  },
+  "basis": {
+   "labels": "this quick run's recorded 34.1 s, scaled to the full sizes",
+   "table": "this quick run's recorded 0.0 s, scaled to the full sizes",
+   "best_case": "this quick run's recorded 88.0 s, scaled to the full sizes",
+   "draw": "this quick run's recorded 113.0 s, scaled to the full sizes"
+  },
+  "hours_known": 2.147812688742555,
+  "limit_hours": 3.0,
+  "triangles_mean": 240672.66666666666,
+  "network_at_run_time": "none",
+  "device": {
+   "labels": "GPU (error tables)",
+   "table": "CPU (numpy merge)",
+   "best_case": "GPU (compute + indirect draw)",
+   "draw": "GPU (compute + indirect draw); CPU lookup, timed"
+  }
+ }
+}

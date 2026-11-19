@@ -41,6 +41,7 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 156 structure walk time check | FAIL 3/4 | 0 / 0 / 0 / 0 | VALID | structures_not_timed at bunny_A / bunny_B / dragon_res4_B / dragon_res3_B | 131 |
 | 157 grid classifier offset bins | PASS 3/3 | pca_lambda_max 0.0024, estimate_rows_train_bins 6.48e+06, estimate_rows_export_onnx 1800, estimate_rows_guard 3600, estimate_rows_predict 3600, estimate_seconds_train_bins 190.3 | VALID |  | 150 |
 | 157 grid classifier offset bins | PASS 1/1 | pca_lambda_max 0.0024, estimate_rows_train_bins 2.16e+06, estimate_rows_export_onnx 600, estimate_rows_guard 1200, estimate_rows_predict 1200, estimate_seconds_train_bins 602.4 | VALID |  | 126 |
+| 159 part lod table | FAIL | 0.7267 / 0.7848 / 0.8668 | VALID | best_case_vs_distance at T100k / T250k / T500k | 161 |
 | 160 gpu visibility onion cache | PASS 3/3 | v1_vs_live_T100k 0.9713, v2_vs_live_T100k 0.2268, v3_vs_live_T100k 0.1696, v4_vs_live_T100k 0.7151, whole_vs_live_T100k 0.3080, aa_pooled_ratio_T100k 1.0002 | VALID |  | 135 |
 | 162 shadow caster table tuned baseline | PASS 3/3 | 0.6726 / 0.6132 / 0.5368 | VALID | median_ratio_vs_frustum_tuned at T100k / T250k / T500k | 146 |
 | 163 gpu visibility jumpy camera | PASS 3/3 | 0.0014 / 0.0012 / 0.000438 | VALID | aa_abs_error at T100k / T250k / T500k | 147 |

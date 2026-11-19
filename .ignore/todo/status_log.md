@@ -264,3 +264,14 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** no run. Four workers.
 
 **Waits for the owner:** his review of the shared-code patch when it is ready; the snapshot sitting; the RenderDoc checklist.
+
+## 2026-11-19 15:43 (machine clock)
+
+**Idea 159: FAIL** (82 minutes of an estimated 175; valid record). It stopped early on picture quality: even with the best possible labels, 25 %, 55 % and 47 % of views fall under the 40 dB floor (limit 10 %). The quick run on one mesh had shown 9 %.
+- The investigation the owner asked for is running: which part of the frame makes it slower than the whole mesh, and why the floor fails.
+
+**Idea 164: its full run did not start.** Its quick run's control read 0.27 % against 0.25 % on 12 views, so the quick run was incomplete and the flow refused the full run. Being fixed with more quick views, as the owner chose.
+
+**Running now:** no run. Three workers: the 159 investigation, the 164 fix, the rest of the scene harness (166).
+
+**Waits for the owner:** nothing blocks. The 159 report comes to him.

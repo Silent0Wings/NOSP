@@ -401,3 +401,7 @@ open points list which rules still have no guard.
 - **Load rule stays strict (owner, 2026-11-19).** Any load sample over the limit makes a hardware record invalid; such a pass waits for the owner or is re-run quietly.
 - **Shared code (owner, 2026-11-19).** A change to `playground/_shared` is prepared as a patch with tests under `.ignore/patches/` and shown to the owner before it is
   applied, one change at a time.
+- **Quick runs have a steady control (owner, 2026-11-19).** A quick run times enough views (about 36 on one real mesh) that its control meets the same limits as a full
+  run. A quick run always writes its measured rate and the full-run estimate when its timing stage finished; a full run refuses to start only when there is no measured
+  rate. A quick run whose control failed ends INCOMPLETE and the main session decides.
+- **Estimates go into the queue file.** A full run starts only with `--estimate-min N` on its line; the run queue refuses it over 180 minutes and stops it at 150 %.

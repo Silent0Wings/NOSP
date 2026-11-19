@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 154's live network was 7 times slower than the distance rule, while its best possible labels were 27 % faster. This variant stores fitted levels (full, about half, about a fifth, dropped) in a 108-row table (36 directions by 3 distance bands) built ahead of time: per row and part the finest level any label pose asks for, and a part that any training pose sees is never dropped. At run time a CPU lookup inside the frame picks the row and the GPU draws the row's levels through indirect draws; no network runs at all. Label poses cover the whole sphere, including the top where the held-out views lie. Baselines: the distance rule on the same GPU path and the whole mesh; the per-view best case is reported and drawn first.
 
-**Current status:** No full run. Quick smoke run only: PASS (wiring check, never a verdict).
+**Current status:** **FAIL** (full run 2026-11-19).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -24,12 +24,12 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the per-group distance rule drawn the same way on the GPU (no lookup); the whole mesh is reported only.
 
-Note: Gate DECLARED by the owner 2026-11-18 (multiple choice, item 138): frame time below the distance rule at every mesh size, worst of 3 seeds, CI upper below 1, 40 dB quality floor; the whole mesh reported only. Gate PROPOSED, not declared: it keeps the 40 dB quality floor of ideas 124 and 154 (a view under it is charged the whole mesh's time), which the owner's standard gate does not contain, so the owner declares it; the flow ends INCOMPLETE until then. Built 2026-11-18 by a worker (21 tests, tool self-check and GPU check ok, integrity OK); NOT RUN. Pre-check (inferred from idea 124's recorded times): about 26 %, 31 % and 16 % faster than the distance rule; the risk is quality: the best case alone had 9.3 % of views under the floor against a limit of 10 %. Planned full run about 4.8 h at 20 rounds (over the 3-hour limit for unattended runs), about 2.7 h at 10 rounds.
+Note: Gate DECLARED by the owner 2026-11-18 (multiple choice, item 138): frame time below the distance rule at every mesh size, worst of 3 seeds, CI upper below 1, 40 dB quality floor; the whole mesh reported only. Gate PROPOSED, not declared: it keeps the 40 dB quality floor of ideas 124 and 154 (a view under it is charged the whole mesh's time), which the owner's standard gate does not contain, so the owner declares it; the flow ends INCOMPLETE until then. Built 2026-11-18 by a worker (21 tests, tool self-check and GPU check ok, integrity OK); NOT RUN. Pre-check (inferred from idea 124's recorded times): about 26 %, 31 % and 16 % faster than the distance rule; the risk is quality: the best case alone had 9.3 % of views under the floor against a limit of 10 %. Planned full run about 4.8 h at 20 rounds (over the 3-hour limit for unattended runs), about 2.7 h at 10 rounds; FAIL 2026-11-19 (full run, hardware record VALID): best_case_vs_distance 0.7267 at T100k, 0.7848 at T250k, 0.8668 at T500k; best_case_floored_share 0.2546 at T100k, 0.5509 at T250k, 0.4660 at T500k (owner_decisions item 161).
 
 - **Folder:** [`playground/159_part_lod_table/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_part_lod_table.md`](../../.ignore/implementation/plan_part_lod_table.md)
-- **Backlog:** `part-lod-table-variant` in `.ignore/todo/todo.md`
+- **Backlog:** `run-159-12-rounds` in `.ignore/todo/todo.md`
 
 All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 

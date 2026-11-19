@@ -3438,12 +3438,12 @@
     "145_table_vs_live_occlusion"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "FAIL",
    "plans": [
     "plan_part_lod_table.md"
    ],
    "backlog": [
-    "part-lod-table-variant"
+    "run-159-12-rounds"
    ],
    "children": []
   },
@@ -3542,7 +3542,7 @@
     "148_tiled_lights_binned_baseline"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "INCOMPLETE",
    "plans": [
     "plan_tiled_lights_wide_pose_table.md"
    ],

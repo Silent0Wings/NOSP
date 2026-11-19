@@ -1,0 +1,40 @@
+{
+ "idea": "164_tiled_lights_wide_pose_table",
+ "mode": "full",
+ "verdict": "INCOMPLETE",
+ "passed": null,
+ "total": null,
+ "detail": "NO COMPLETED QUICK RUN: the full run is not started (run the quick mode first, it writes estimate.json)",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 0.4,
+   "category": "build / structure / search"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.0,
+  "build / structure / search": 0.4
+ },
+ "seconds_total": 0.4,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

@@ -192,3 +192,7 @@ Pooled A/A control per tier (two uploads of the full mesh): half-width at most 0
 - The planning rates in the config (`render_s`, `table_pose_s`, `frame_triangle_s`): the quick run's recorded seconds replace them.
 - The sphere label-pose counts and the kept share (guard 6 degrees).
 - The flow's CSV reading (`read_draw`) against a real draw run: never run.
+
+## Execution log
+
+- 2026-11-19 (tools/runq/record_verdict.py): full run FAIL: best_case_vs_distance 0.7267 at T100k, 0.7848 at T250k, 0.8668 at T500k; best_case_floored_share 0.2546 at T100k, 0.5509 at T250k, 0.4660 at T500k. Hardware record VALID. owner_decisions item 161.
