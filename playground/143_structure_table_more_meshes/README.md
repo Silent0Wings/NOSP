@@ -22,7 +22,7 @@ Decided by `GateSpec`: **every** `mesh x split`, minimum 18 unit(s).
 
 Baseline: the single structure with the lowest pooled composite on the same training views, scored on the same held-out views; the default SAH and the per-view ceiling reported beside it.
 
-Note: Gate: owner proposal accepted (owner_decisions item 64, 2026-11-16). Coded, not run: held until the structure-time-check (item 80).
+Note: AT REST 2026-11-18 (owner: "Rest the whole family"; item 138): structure selection per view has at most 0.34 % to gain in time (idea 156); never run. Gate: owner proposal accepted (owner_decisions item 64, 2026-11-16). Coded, not run: held until the structure-time-check (item 80).
 
 - **Folder:** [`playground/143_structure_table_more_meshes/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
