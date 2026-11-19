@@ -6,7 +6,7 @@ rem                             the estimate stage scales from it)
 rem   run_all.bat --quick       smoke run: idea 96's quick pair, one seed, 3 timed rounds, never a verdict
 rem   run_all.bat --list        list the stages
 rem Needs ideas 96, 95 and 136 finished runs (pinned), idea 155's tool (cpp/build_tool.bat, pinned), CUDA torch for the
-rem pool stage, the RTX 3080 laptop on AC power. The gate is PROPOSED: the owner confirms it before a run.
+rem pool stage, the RTX 3080 laptop on AC power. The gate is DECLARED by the owner 2026-11-18 (owner_decisions item 138).
 setlocal
 
 call "%~dp0..\_shared\env.bat"

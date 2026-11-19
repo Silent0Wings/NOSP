@@ -1,0 +1,12 @@
+[x147_table_normal_bins] --live-draws needs an integer > 0
+[x147_table_normal_bins] --bins needs 1, 6 or 8
+[x147_table_normal_bins] --bins needs 1, 6 or 8
+[x147_table_normal_bins] --bins-open-always needs 0 or 1
+[x147_table_normal_bins] --prep-repeats needs an integer > 0
+[x147_table_normal_bins] self-check: bins 1 open_always 1: 72 bins over 74 groups; eyes at 2 to 50 radii skip 37.1 % of the sphere's triangles, 59.9 % are back-facing
+[x147_table_normal_bins] self-check: bins 1 open_always 0: 73 bins over 74 groups; eyes at 2 to 50 radii skip 37.1 % of the sphere's triangles, 59.9 % are back-facing
+[x147_table_normal_bins] self-check: bins 6 open_always 1: 106 bins over 74 groups; eyes at 2 to 50 radii skip 42.8 % of the sphere's triangles, 59.9 % are back-facing
+[x147_table_normal_bins] self-check: bins 6 open_always 0: 107 bins over 74 groups; eyes at 2 to 50 radii skip 42.8 % of the sphere's triangles, 59.9 % are back-facing
+[x147_table_normal_bins] self-check: bins 8 open_always 1: 105 bins over 74 groups; eyes at 2 to 50 radii skip 41.7 % of the sphere's triangles, 59.9 % are back-facing
+[x147_table_normal_bins] self-check: bins 8 open_always 0: 106 bins over 74 groups; eyes at 2 to 50 radii skip 41.7 % of the sphere's triangles, 59.9 % are back-facing
+[x147_table_normal_bins] self-check ok

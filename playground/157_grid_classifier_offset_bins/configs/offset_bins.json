@@ -1,6 +1,7 @@
 {
- "_comment": "Idea 157 (PROPOSED 2026-11-18; todo grid-classifier-offset-bins, owner_decisions item 84). Plan: .ignore/implementation/plan_grid_classifier_offset_bins.md. The gate is PROPOSED; the owner confirms it before any run. The views are idea 16's / idea 130's datagen parameters (same cache, same interleaved split), so the held-out views are the 600 that idea 130 scored. An empty pin ends the run INCOMPLETE; a changed pinned file ends it ERROR.",
- "gate_status": "PROPOSED",
+ "_comment": "Idea 157 (todo grid-classifier-offset-bins, owner_decisions item 84). Plan: .ignore/implementation/plan_grid_classifier_offset_bins.md. Full mode runs 3 seeds (full.seeds); the verdict is the WORST of the 3 seeds, with the 95 % confidence range's upper end below 1 for both ratios (confidence block). The views are idea 16's / idea 130's datagen parameters (same cache, same interleaved split), so the held-out views are the 600 that idea 130 scored. An empty pin ends the run INCOMPLETE; a changed pinned file ends it ERROR.",
+ "gate_status": "DECLARED",
+ "gate_declared": "ACCEPTED as proposed and DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138); confirmation on 3 seeds",
  "gate": "NOSP-oriented beats AA-SAH and PCA (pooled cost ratio <= 1.00) on the bunny, with the predicted normal snapped to the 21 family-3 icosphere normals; inference latency < 0.1 ms; and view-smoothness regularized. Declared tighter before any run: feature building + network + decode, p99 per decision < 20 us on the native path.",
  "plan": ".ignore/implementation/plan_grid_classifier_offset_bins.md",
  "parent_plan": ".ignore/implementation/plan_view_param_grid_classifier.md",
@@ -23,12 +24,20 @@
   "split": "interleaved"
  },
  "full": {
+  "_comment": "Confirmation run: 3 seeds, the project's usual triple (ideas 147 and 148). Every seed trains both arms from scratch; the verdict is the worst seed.",
   "views": 1000,
   "rays": 64,
   "seeds": [
-   1337
+   1337,
+   2024,
+   7
   ],
   "epochs": 100
+ },
+ "confidence": {
+  "_comment": "Delta-method two-sided range of each pooled cost ratio (ratio of sums over the gated held-out views, linearised per view; deterministic, no resampling). The gate takes the upper end: it must be below 1 on every seed.",
+  "level": 0.95,
+  "method": "delta"
  },
  "quick": {
   "views": 40,
@@ -58,12 +67,14 @@
   "precision": "fp32"
  },
  "estimate": {
-  "_comment": "Rule 14: network rows and seconds per stage before the heavy stages. The rate is this idea's quick run when it exists, else idea 130's recorded full run (labelled). A stage estimated above max_stage_seconds stops the run.",
+  "_comment": "Rule 14: network rows and seconds per stage before the heavy stages. The rate is this idea's quick run when it exists, else idea 130's recorded full run (labelled). max_stage_seconds applies to ONE seed's training (both arms), since each seed is one training run; the estimate of all seeds is printed as the full-run minutes. A full run whose estimate is over max_full_run_minutes is not started (owner: 3 hours at most).",
   "max_stage_seconds": 1800,
+  "max_full_run_minutes": 180,
+  "one_seed_full_run_dir": "playground/_output/157_grid_classifier_offset_bins/full_1seed_2026-11-18",
   "fixed_train_seconds": 10
  },
  "latency": {
-  "_comment": "The gated latency is one native decision per view on the CPU, batch 1, one thread: nosp_x157_infer (cpp/, built by cpp/build_tool.bat into build-variants/x157). Feature building and the network are timed separately in every call; the gated figures are their sum. Select pass: every backend, each checked against ONNX Runtime on every held-out row. Confirm pass: the gated backend twice (A/A) with confirm_seed; the first run is gated. gated_backend avx2 falls back to the scalar path when the CPU has no AVX2 + FMA; the fallback is recorded. declared_p99_limit_us is the tighter limit declared before any run (it must equal offset_bins_core.LATENCY_P99_LIMIT_US). weights_sha256: null = the weights file is made by this run, its sha256 is recorded at export and checked by the tool at load; filled = the exported file must also equal it.",
+  "_comment": "The gated latency is one native decision per view on the CPU, batch 1, one thread: nosp_x157_infer (cpp/, built by cpp/build_tool.bat into build-variants/x157). Feature building and the network are timed separately in every call; the gated figures are their sum. Select pass: every backend, each checked against ONNX Runtime on every held-out row. Confirm pass: the gated backend twice (A/A) with confirm_seed; the first run is gated. gated_backend avx2 falls back to the scalar path when the CPU has no AVX2 + FMA; the fallback is recorded. declared_p99_limit_us is the tighter limit declared before any run (it must equal offset_bins_core.LATENCY_P99_LIMIT_US). weights_sha256: null = the weights file of each seed is made by this run, its sha256 is recorded at export and checked by the tool at load; a filled object {\"<seed>\": \"<sha256>\"} = that seed's exported file must also equal it. Full mode runs the latency passes once per seed (3 weights files).",
   "tool": "build-variants/x157/bin/nosp_x157_infer.exe",
   "tool_sha256": "e66f1482d3c7b68a975d602575a3175b4e71d44eeb9a876889427153a77a505c",
   "backends": [

@@ -30,8 +30,8 @@ nothing of theirs is edited. Used: idea 87's gpu_core (G), idea 93's pooled_core
                 row chosen on the GPU's lookup is checked against the numpy lookup; GPU levels checked against the numpy rule
     score       per tier: frame time per view (max(GPU, CPU without the lookup) + lookup), the 40 dB floor, the pooled A/A
                 control, the pooled worst-seed medians and the joint CI; the sum of the parts, holes and PSNR reported
-    summary     gate_summary.md, then the gate: it stays INCOMPLETE "gate not declared" until configs/part_lod_table.json
-                has gate.declared true (the owner declares it)
+    summary     gate_summary.md, then the gate: DECLARED by the owner 2026-11-18 (item 138; configs/part_lod_table.json gate.declared
+                true): the verdict is decided by GATE_SPEC; the whole mesh is reported only
 
   run_all.bat [--quick] [--from STAGE | --only STAGE] [--force] [--list] [--describe-gate]
 """
@@ -370,14 +370,20 @@ def estimate_stage() -> Stage:
         for name in work:
             s = seconds[name]
             print(f"  {name:10s} | {work[name]:12.0f} | {(f'{s:.0f}' if np.isfinite(s) else 'unknown'):>18s} | {basis[name]}")
+        minutes = 60.0 * hours
+        if ctx.mode == "quick":
+            print(f"  quick sizes: {minutes:.0f} min at the planning rates (not measured). The FULL-RUN minutes are scaled from "
+                  "this quick run's recorded seconds when the full run starts")
+        else:
+            print(f"  FULL-RUN ESTIMATE: {minutes:.0f} min ({hours:.2f} h), scaled from the completed quick run; "
+                  f"limit {60.0 * float(CFG['hours_limit']):.0f} min")
         print(f"  total {hours:.2f} h" + ("; PLANNED, the quick run has not run" if ctx.mode == "quick" else "")
               + f"; limit {float(CFG['hours_limit']):g} h for a full run")
         path.write_text(json.dumps({"estimate": estimate}, indent=1, default=float), encoding="utf-8")
         if ctx.mode == "full" and np.isfinite(hours) and hours > float(CFG["hours_limit"]):
-            raise Incomplete(f"BLOCKED: the estimated full run is {hours:.1f} h, above the {float(CFG['hours_limit']):g} h "
-                             "limit (owner rule 2026-11-18: a full run starts only at 3 h or less)")
-        if ctx.mode == "full" and np.isfinite(hours) and hours > 3.0:
-            print(f"  LOUD: the estimated full run is {hours:.1f} h (over 3 hours)")
+            print(f"  LOUD: the estimated full run is {minutes:.0f} min, OVER 3 HOURS: it is blocked")
+            raise Incomplete(f"BLOCKED: the estimated full run is {minutes:.0f} min ({hours:.1f} h), above the "
+                             f"{float(CFG['hours_limit']):g} h limit (owner rule 2026-11-18: a full run starts only at 3 h or less)")
         return {"estimate": estimate, "estimate_work": work}
     return Stage("estimate", guarded(fn), "quick: the planned seconds before the run; full: the quick run's stage seconds "
                                           "scaled to the full sizes; no completed quick run stops a full run")
@@ -791,16 +797,26 @@ def score_stage() -> Stage:
                                        BAR.CI_LEVEL, float(CFG["aa_ratio_max"]), float(CFG["aa_half_width_max"]))
             gate = _pooled(sums, tables, RULE_ARM, meshes, draws)
             vs_full = _pooled(sums, tables, "full", meshes, draws)
+            # the 40 dB floor as a hard condition: the share of the tier's table views under 40 dB, worst seed
+            # (the floored views are already charged the whole mesh's time in the frame sums above)
+            floor_by_arm = {a: sum(per_mesh[m]["floored"][a] for m in meshes) / sum(per_mesh[m]["views"] for m in meshes)
+                            for a in tables}
+            floor_share = max(floor_by_arm.values())
+            floor_min = min(per_mesh[m]["psnr_db_min"][a] for m in meshes for a in tables)
             units[unit] = {"meshes": meshes, "control": control, "gate": gate, "vs_full": vs_full,
+                           "floor_share": floor_share, "floor_share_by_seed": floor_by_arm, "floor_min_psnr_db": floor_min,
                            "reported": {a: _pooled(sums, [a], "full", meshes, draws) for a in [RULE_ARM, BEST_ARM, *tables]},
                            "table_over_best": _pooled(sums, tables, BEST_ARM, meshes, draws),
                            "lookup_ns": Q.percentiles([v for m in meshes for a in tables for v in lookups[m][a]])}
             ctx.metrics[f"median_ratio_vs_distance_{unit}"] = round(float(gate["median"]), 9)
             ctx.metrics[f"ci_upper_vs_distance_{unit}"] = round(float(gate["ci_upper"]), 9)
+            ctx.metrics[f"floor_share_{unit}"] = round(float(floor_share), 9)
+            ctx.metrics[f"floor_min_psnr_db_{unit}"] = round(float(floor_min), 6)
             ctx.metrics[f"median_ratio_vs_full_{unit}"] = round(float(vs_full["median"]), 9)
             ctx.metrics[f"aa_pooled_ratio_{unit}"] = round(float(control["median"]), 9)
-            print(f"  {unit}: table / distance {_f(gate['median'])} (CI upper {_f(gate['ci_upper'])}), table / full "
-                  f"{_f(vs_full['median'])}, A/A {_f(control['median'])}")
+            print(f"  {unit}: table / distance {_f(gate['median'])} (CI upper {_f(gate['ci_upper'])}), views under 40 dB "
+                  f"{100.0 * floor_share:.1f} % (lowest {floor_min:.2f} dB), table / full (reported) {_f(vs_full['median'])}, "
+                  f"A/A {_f(control['median'])}")
             if control["fails"]:
                 problems.append(f"{unit}: pooled A/A control failed, median {_f(control['median'])}, half-width "
                                 f"{100.0 * control['half_width']:.3f} %")
@@ -824,23 +840,25 @@ def summary_stage() -> Stage:
         best = json.loads((ctx.root / ctx.out["best_case"]["file"]).read_text(encoding="utf-8"))
         rows = []
         for unit, u in units.items():
-            values = (u["gate"]["median"], u["gate"]["ci_upper"], u["vs_full"]["median"])
+            values = (u["gate"]["median"], u["gate"]["ci_upper"], u["floor_share"], u["floor_min_psnr_db"], u["vs_full"]["median"])
             if not all(np.isfinite(v) for v in values):
                 raise fc.StepFailed(f"{unit}: a pooled statistic is not finite; no verdict is read from it")
-            rows.append({"unit": unit, "median_ratio_vs_distance": values[0], "ci_upper_vs_distance": values[1],
-                         "median_ratio_vs_full": values[2]})
+            rows.append(Q.tier_row(unit, values[0], values[1], values[2], values[3], values[4]))
         result = GATE_SPEC.evaluate(rows, expected=int(ctx.p["expected_units"]))
-        lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run) - PROPOSED, NOT DECLARED", "", f"gate: {GATE}", "", DECLARED + ".",
-                 "", f"Result against the proposed gate: {result.verdict}, {result.passed}/{result.total} tiers pass "
-                 f"({result.detail}). The owner declares the gate; until then this is not a verdict.", "",
-                 "| tier | meshes | table / distance (pooled, worst seed) | CI lower | CI upper | table / full | A/A | "
-                 "A/A half-width | proposed gate |", "|---|---:|---:|---:|---:|---:|---:|---:|---|"]
+        title = "DECLARED" if CFG["gate"]["declared"] else "NOT DECLARED"
+        lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run) - {title}", "", f"gate: {GATE}", "", f"{DECLARED}.",
+                 "", f"Result against the gate: {result.verdict}, {result.passed}/{result.total} tiers pass "
+                 f"({result.detail}).", "",
+                 "| tier | meshes | table / distance (pooled, worst seed) | CI upper | views under 40 dB (worst seed) | "
+                 "lowest PSNR | gate | reported: table / full | A/A | A/A half-width |",
+                 "|---|---:|---:|---:|---:|---:|---|---:|---:|---:|"]
         for row in rows:
             u = units[row["unit"]]
             g, c = u["gate"], u["control"]
-            lines.append(f"| {row['unit']} | {len(u['meshes'])} | {_f(g['median'])} | {_f(g['ci_lower'])} | "
-                         f"{_f(g['ci_upper'])} | {_f(u['vs_full']['median'])} | {_f(c['median'])} | "
-                         f"{100.0 * c['half_width']:.3f} % | {'pass' if GATE_SPEC.unit_passes(row) else 'fail'} |")
+            lines.append(f"| {row['unit']} | {len(u['meshes'])} | {_f(g['median'])} | {_f(g['ci_upper'])} | "
+                         f"{100.0 * u['floor_share']:.2f} % | {u['floor_min_psnr_db']:.2f} dB | "
+                         f"{'pass' if GATE_SPEC.unit_passes(row) else 'fail'} | {_f(u['vs_full']['median'])} | "
+                         f"{_f(c['median'])} | {100.0 * c['half_width']:.3f} % |")
         lines += ["", "## The lookup and the parts of the frame (reported)", "",
                   "| tier | lookup p50 (ns) | p95 | p99 (per view median of the per-frame lookup) | table / best case |",
                   "|---|---:|---:|---:|---:|"]
@@ -894,7 +912,7 @@ def summary_stage() -> Stage:
         print("\n".join(lines[:8]))
         if not CFG["gate"]["declared"]:
             raise Incomplete("gate not declared: the report is written (" + report.relative_to(ctx.root).as_posix() +
-                             "); the gate is PROPOSED and waits for the owner (configs/part_lod_table.json gate.declared)")
+                             "); the gate is not declared in configs/part_lod_table.json (gate.declared false)")
         return ctx.decide_gate(result, report=report.relative_to(ctx.root).as_posix(), note=DECLARED)
     return Stage("summary", guarded(fn), "gate_summary.md, then the gate: INCOMPLETE \"gate not declared\" until the owner declares it")
 

@@ -1,8 +1,7 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
 rem Idea 159 - a level of detail per mesh part, answered from a table built ahead of time (variant of idea 154).
-rem   No network runs at run time or at build time. The gate is PROPOSED, not declared: the flow ends INCOMPLETE
-rem   "gate not declared" after its report until the owner declares it (configs\part_lod_table.json gate.declared).
+rem   No network runs at run time or at build time. DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): gate against the distance rule only, 40 dB floor, whole mesh reported only.
 rem   run_all.bat               full run: idea 96's 9 merged meshes, three seeds, one pooled gate row per tier
 rem   run_all.bat --quick       smoke run: idea 96's quick pair (T100k_1), one seed, 3 timed rounds, wiring only, never a verdict
 rem   run_all.bat --list        list the stages

@@ -74,21 +74,49 @@ class GateTests(unittest.TestCase):
         self.assertEqual((spec.quantifier, spec.unit, spec.min_units), ("every", "tier", 3))
         self.assertIn(spec.quantifier_phrase, Q.GATE)
         self.assertEqual([(c.metric, c.op, c.threshold) for c in spec.criteria],
-                         [("median_ratio_vs_full", "<", 1.0), ("ci_upper_vs_full", "<", 1.0)])
+                         [("median_ratio_vs_full", "<", 1.0), ("ci_upper_vs_full", "<", 1.0),
+                          ("median_ratio_vs_fixed_mask", "<", 1.0), ("ci_upper_vs_fixed_mask", "<", 1.0),
+                          ("median_ratio_vs_gpu_cull", "<", 1.0), ("ci_upper_vs_gpu_cull", "<", 1.0)])
         self.assertIn("hardware back-face culling", spec.baseline)
+        self.assertIn("fixed mask", spec.baseline)
+        self.assertIn("live GPU", spec.baseline)
 
     def test_the_gate_sentence_says_what_is_gated_and_what_is_only_reported(self):
         for text in ("no network at run time", "inside the timed region", "hardware back-face culling", "depth clear",
                      "holes are not a pass/fail criterion", "p50 / p95 / p99", "idea 125's fixed mask",
                      "cull done on the GPU"):
             self.assertIn(text, Q.GATE)
-        self.assertIn("PROPOSED", Q.DECLARED)
-        self.assertIn("NOT declared", Q.DECLARED)
+        self.assertTrue(Q.DECLARED.startswith(
+            "DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): the standard gate"))
+        self.assertNotIn("PROPOSED", Q.DECLARED)
+
+    @staticmethod
+    def _row(unit, **over):
+        row = {"unit": unit}
+        for base in ("full", "fixed_mask", "gpu_cull"):
+            row[f"median_ratio_vs_{base}"] = 0.9
+            row[f"ci_upper_vs_{base}"] = 0.95
+        row.update(over)
+        return row
 
     def test_three_rows_decide_and_two_do_not(self):
-        rows = [{"unit": t, "median_ratio_vs_full": 0.9, "ci_upper_vs_full": 0.95} for t in ("T100k", "T250k", "T500k")]
+        rows = [self._row(t) for t in ("T100k", "T250k", "T500k")]
         self.assertEqual(Q.GATE_SPEC.evaluate(rows, expected=3).verdict, "PASS")
         rows[1]["ci_upper_vs_full"] = 1.01
+        self.assertEqual(Q.GATE_SPEC.evaluate(rows, expected=3).verdict, "FAIL")
+        self.assertEqual(Q.GATE_SPEC.evaluate(rows[:2], expected=3).verdict, "FAIL")
+
+    def test_the_whole_mesh_alone_is_not_enough(self):
+        # Beating the whole mesh but not idea 125's fixed mask, or not the live GPU cull, fails the declared gate.
+        rows = [self._row(t) for t in ("T100k", "T250k", "T500k")]
+        rows[0]["median_ratio_vs_fixed_mask"] = 1.02
+        self.assertEqual(Q.GATE_SPEC.evaluate(rows, expected=3).verdict, "FAIL")
+        rows = [self._row(t) for t in ("T100k", "T250k", "T500k")]
+        rows[2]["ci_upper_vs_gpu_cull"] = 1.0
+        self.assertEqual(Q.GATE_SPEC.evaluate(rows, expected=3).verdict, "FAIL")
+        rows = [self._row(t) for t in ("T100k", "T250k", "T500k")]
+        for r in rows:
+            del r["median_ratio_vs_gpu_cull"]
         self.assertEqual(Q.GATE_SPEC.evaluate(rows, expected=3).verdict, "FAIL")
 
     def test_the_plan_and_the_readme_quote_the_gate(self):
@@ -478,7 +506,15 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(CFG["region_points"], Q.REGION_POINTS)
         self.assertEqual(CFG["constant_keep_share"], Q.CONSTANT_KEEP_SHARE)
         self.assertFalse(CFG["allow_battery"])
-        self.assertTrue(0.0 < CFG["estimate_ns_per_triangle"] < 1.0 and CFG["estimate_timing_max_h"] > 0)
+        self.assertTrue(0.0 < CFG["estimate_ns_per_triangle"] < 1.0)
+        self.assertEqual(CFG["estimate_full_max_h"], 3)  # a full run estimated over 3 hours waits for the owner
+
+    def test_the_gate_is_declared_in_the_config(self):
+        gate = CFG["gate"]
+        self.assertIs(gate["declared"], True)
+        self.assertIn("item 138", gate["declared_by"])
+        self.assertIn("DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): the standard gate",
+                      gate["status"])
 
     def test_the_full_run_checks_the_fixed_mask_against_idea_125_on_every_mesh(self):
         full = CFG["source_runs"]["full"]
@@ -491,6 +527,36 @@ class ConfigTests(unittest.TestCase):
         if not TOOL.is_file():
             self.skipTest("the tool is not built")
         self.assertEqual(_sha(TOOL), CFG["tool_sha256"])
+
+
+class FullRunEstimateTests(unittest.TestCase):
+    """The full run's minutes are printed in both modes; over 3 hours a loud banner says it waits for the owner."""
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            import run_flow
+        except Exception as exc:
+            raise unittest.SkipTest(f"the flow cannot be imported here: {exc}")
+        cls.F = run_flow
+
+    def test_under_three_hours_no_banner(self):
+        lines = self.F._full_lines(600.0, 3600.0, "FULL RUN test")
+        self.assertEqual(len(lines), 1)
+        self.assertIn("total about 70 min (1.17 h)", lines[0])
+
+    def test_over_three_hours_is_loud(self):
+        lines = self.F._full_lines(60.0, 3 * 3600.0, "FULL RUN test")
+        self.assertTrue(any("FULL RUN OVER 3 HOURS" in x for x in lines))
+        self.assertTrue(any(x.startswith("!!!!") for x in lines))
+
+    def test_the_full_triangles_cover_the_nine_meshes(self):
+        state = REPO / CFG["source_runs"]["full"]["root"] / "state.json"
+        if not state.is_file():
+            self.skipTest("idea 96's full run is not on this machine")
+        tri = self.F._full_triangles()
+        self.assertEqual(len(tri), 9)
+        self.assertEqual(tri["T100k_3"], 86431)
 
 
 class FlowShapeTests(unittest.TestCase):
@@ -507,6 +573,10 @@ class FlowShapeTests(unittest.TestCase):
         self.assertEqual(names, ["source", "tool", "estimate", "tree", "pool", "fixed", "holes", "paths", "timing", "score",
                                  "summary"])
         self.assertIs(self.F.GATE_SPEC, Q.GATE_SPEC)
+        self.assertEqual(len(self.F.PARAMS.full["mesh_names"]), 9)
+        self.assertEqual(self.F.PARAMS.full["seeds"], [1337, 2024, 7])
+        self.assertEqual(self.F.PARAMS.quick["mesh_names"], ["T100k_3"])
+        self.assertEqual(self.F.PARAMS.quick["seeds"], [1337])
         self.assertEqual(self.F.GATE, Q.GATE)
         self.assertLess(names.index("estimate"), names.index("pool"))
         self.assertLess(names.index("holes"), names.index("timing"))  # the cheap answers come before the long stage
@@ -673,6 +743,12 @@ class TestQuickMode(unittest.TestCase):
         self.assertLess(CFG["quick_frames"], CFG["frames"])
         self.assertEqual(CFG["draws"], 64)
         self.assertEqual(self.text.count('int(CFG["frames"])'), 1)   # only the full mode's PARAMS entry
+
+    def test_the_full_run_minutes_are_printed_and_loud_over_three_hours(self):
+        self.assertIn("FULL RUN, planned from the planning rates", self.text)
+        self.assertIn("FULL RUN estimate (scaled from the completed quick run)", self.text)
+        self.assertIn("FULL RUN OVER {CFG['estimate_full_max_h']} HOURS", self.text)
+        self.assertIn('pool_s + timing_s > 3600.0 * float(CFG["estimate_full_max_h"])', self.text)
 
     def test_planned_seconds_are_printed_and_the_full_run_needs_a_quick_run(self):
         self.assertIn('PLANNED before the run', self.text)

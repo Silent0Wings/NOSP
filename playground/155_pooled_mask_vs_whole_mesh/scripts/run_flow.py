@@ -4,8 +4,8 @@ of drawing the pooled region mask of the camera's region (100 masks per mesh and
 network; a lookup and one multi-draw per frame; NO network at run time) against the whole mesh drawn with one call, both
 with the GPU's hardware back-face culling, on 8 camera paths per mesh. Reported beside it: a live back-face and frustum cull
 done on the GPU, idea 125's fixed mask, the time per decision, and the holes of the pooled and the fixed mask on held-out
-views. Plan: .ignore/implementation/plan_pooled_mask_vs_whole_mesh.md. The gate is PROPOSED; the owner confirms it before a
-run.
+views. Plan: .ignore/implementation/plan_pooled_mask_vs_whole_mesh.md. The gate is DECLARED by the owner 2026-11-18 (multiple
+choice, owner_decisions item 138): the standard gate, against every real baseline of the idea (whole mesh, fixed mask, GPU cull).
 
 Where a network runs: ONLY in the `pool` stage, ahead of time, on the GPU (scripts/gpu_pool.py), checked against the CPU
 session. The tool and every later stage run no network.
@@ -380,6 +380,28 @@ def _quick_stage_seconds(stage: str) -> Any:
     return float(sec) if isinstance(sec, (int, float)) else None
 
 
+def _full_triangles() -> Dict[str, int]:
+    """The full run's 9 meshes and their triangle counts, read from idea 96's recorded inputs (read only): the quick run's
+    planned full-run estimate needs the full sizes."""
+    run = CFG["source_runs"]["full"]
+    st = json.loads((fc.REPO / f"{run['root']}/state.json").read_text(encoding="utf-8"))["stages"]
+    em = st["inputs"]["outputs"]["meshes"]
+    return {m: int(em[m]["triangles"]) for m in Z.group_names()}
+
+
+def _full_lines(pool_s: float, timing_s: float, label: str) -> List[str]:
+    """The full run's minutes, and a loud banner when it is estimated over the limit (estimate_full_max_h, 3 hours)."""
+    total = pool_s + timing_s
+    lines = [f"{label}: pool about {pool_s / 60.0:.1f} min, timing about {timing_s / 60.0:.1f} min, total about "
+             f"{total / 60.0:.0f} min ({total / 3600.0:.2f} h)"]
+    if total > 3600.0 * float(CFG["estimate_full_max_h"]):
+        lines += ["!" * 110,
+                  f"!!! FULL RUN OVER {CFG['estimate_full_max_h']} HOURS: estimated about {total / 3600.0:.2f} h. A full run "
+                  "over the limit waits for the owner (PLAYGROUND_RULES section 17). !!!",
+                  "!" * 110]
+    return lines
+
+
 def estimate_stage() -> Stage:
     """Before anything heavy (PLAYGROUND_RULES section 14). Quick run: the planned seconds of the pool and timing stages
     from the quick sizes and the config's quick_planning rates, printed before the run. Full run: the seconds of a
@@ -415,6 +437,18 @@ def estimate_stage() -> Stage:
             lines += [f"PLANNED before the run (planning rates, not measured yet): pool about {pool_s:.0f} s, timing about "
                       f"{timing_s:.0f} s ({timing_s / 60.0:.1f} min) at {tri_per_iter:.0f} triangles per iteration",
                       f"quick run target: under {CFG['quick_minutes_max']} min"]
+            # The full run, planned from the same rates at the full sizes. The scaled estimate of a completed quick run
+            # replaces it. Over the limit it is printed loudly, and the full run waits for the owner.
+            full_tri = _full_triangles()
+            f_iters, f_tri = Q.timing_iterations([full_tri[m] for m in Z.group_names()],
+                                                 int(CFG["paths"]) * float(CFG["frames"]),
+                                                 int(CFG["warmup"]) + int(CFG["repeats"]), len(Q.arm_names(CFG["seeds"])),
+                                                 int(CFG["draws"]))
+            f_rows = Q.pool_network_rows(len(full_tri), len(CFG["seeds"]), regions, points)
+            f_pool = float(rates["pool_fixed_s"]) + f_rows * float(rates["row_s"])
+            f_timing = f_iters * float(rates["iteration_fixed_s"]) + f_tri * float(rates["frame_triangle_s"])
+            out.update({"full_planned_pool_seconds": f_pool, "full_planned_timing_seconds": f_timing})
+            lines += _full_lines(f_pool, f_timing, "FULL RUN, planned from the planning rates (not measured yet)")
         else:
             q_pool, q_timing = _quick_stage_seconds("pool"), _quick_stage_seconds("timing")
             q_state = fc.output_root(IDEA, "quick") / "state.json"
@@ -442,9 +476,13 @@ def estimate_stage() -> Stage:
             if pool_s > 60.0 * float(CFG["estimate_network_stage_max_min"]):
                 raise Incomplete(f"the pool stage is estimated at {pool_s / 60.0:.0f} min, over "
                                  f"{CFG['estimate_network_stage_max_min']} min: fix it before the run")
-            if timing_s > 3600.0 * float(CFG["estimate_timing_max_h"]):
-                raise Incomplete(f"the timing stage is estimated at {timing_s / 3600.0:.1f} h, over "
-                                 f"{CFG['estimate_timing_max_h']} h: lower the repeats or the draws before the run")
+            lines += _full_lines(pool_s, timing_s, "FULL RUN estimate (scaled from the completed quick run)")
+            out["full_total_seconds"] = pool_s + timing_s
+            if pool_s + timing_s > 3600.0 * float(CFG["estimate_full_max_h"]):
+                for x in lines:
+                    print("  " + x)
+                raise Incomplete(f"the full run is estimated at {(pool_s + timing_s) / 3600.0:.2f} h, over "
+                                 f"{CFG['estimate_full_max_h']} h: it waits for the owner (fewer repeats or draws first)")
         path.write_text(json.dumps({"mode": ctx.mode, "estimate": out, "lines": lines}, indent=1, default=float),
                         encoding="utf-8")
         (ctx.stage_dir / "estimate.md").write_text("\n".join(["# estimate", "", *[f"- {x}" for x in lines], ""]),
@@ -783,18 +821,26 @@ def score_stage() -> Stage:
         for unit, meshes in ((t, ms) for t, ms in by_tier.items() if ms):
             control = P.pooled_control({m: sums[m]["full_b"] for m in meshes}, {m: sums[m]["full"] for m in meshes},
                                        draws, level, limit, half)
-            gate = pooled(gated, "full", meshes)
+            # The declared gate: the pooled arm against each real baseline of the idea (whole mesh, fixed mask, GPU cull).
+            gate_vs = {"full": pooled(gated, "full", meshes),
+                       "fixed_mask": pooled(gated, Q.FIXED_ARM, meshes),
+                       "gpu_cull": pooled(gated, Q.GPU_CULL_ARM, meshes)}
+            gate = gate_vs["full"]
             reported = {"fixed_mask_vs_full": pooled([Q.FIXED_ARM], "full", meshes),
                         "gpu_cull_vs_full": pooled([Q.GPU_CULL_ARM], "full", meshes),
-                        "pooled_vs_gpu_cull": pooled(gated, Q.GPU_CULL_ARM, meshes),
-                        "pooled_vs_fixed_mask": pooled(gated, Q.FIXED_ARM, meshes)}
+                        "pooled_vs_gpu_cull": gate_vs["gpu_cull"],
+                        "pooled_vs_fixed_mask": gate_vs["fixed_mask"]}
             # Reported arms at least as fast as the gated one (PLAYGROUND_RULES section 11: such a PASS is not clean).
             faster = [name for name, key in ((Q.FIXED_ARM, "fixed_mask_vs_full"), (Q.GPU_CULL_ARM, "gpu_cull_vs_full"))
                       if float(reported[key]["median"]) <= float(gate["median"])]
-            units[unit] = {"meshes": meshes, "control": control, "gate": gate, "reported": reported,
+            units[unit] = {"meshes": meshes, "control": control, "gate": gate, "gate_vs": gate_vs, "reported": reported,
                            "reported_arms_at_least_as_fast": faster}
             ctx.metrics[f"median_ratio_vs_full_{unit}"] = round(float(gate["median"]), 9)
             ctx.metrics[f"ci_upper_vs_full_{unit}"] = round(float(gate["ci_upper"]), 9)
+            ctx.metrics[f"median_ratio_vs_fixed_mask_{unit}"] = round(float(gate_vs["fixed_mask"]["median"]), 9)
+            ctx.metrics[f"ci_upper_vs_fixed_mask_{unit}"] = round(float(gate_vs["fixed_mask"]["ci_upper"]), 9)
+            ctx.metrics[f"median_ratio_vs_gpu_cull_{unit}"] = round(float(gate_vs["gpu_cull"]["median"]), 9)
+            ctx.metrics[f"ci_upper_vs_gpu_cull_{unit}"] = round(float(gate_vs["gpu_cull"]["ci_upper"]), 9)
             ctx.metrics[f"aa_pooled_ratio_{unit}"] = round(float(control["median"]), 9)
             ctx.metrics[f"aa_pooled_half_width_{unit}"] = round(float(control["half_width"]), 9)
             ctx.metrics[f"fixed_mask_ratio_vs_full_{unit}"] = round(float(reported["fixed_mask_vs_full"]["median"]), 9)
@@ -827,11 +873,16 @@ def summary_stage() -> Stage:
         units, per_mesh = scores["units"], scores["per_mesh"]
         seeds = [int(s) for s in ctx.p["seeds"]]
         rows = []
+        base_keys = {"full": "vs_full", "fixed_mask": "vs_fixed_mask", "gpu_cull": "vs_gpu_cull"}
         for unit, u in units.items():
-            if not (np.isfinite(u["gate"]["median"]) and np.isfinite(u["gate"]["ci_upper"])):
-                raise fc.StepFailed(f"{unit}: the pooled statistic is not finite; no verdict is read from it")
-            rows.append({"unit": unit, "median_ratio_vs_full": u["gate"]["median"],
-                         "ci_upper_vs_full": u["gate"]["ci_upper"]})
+            row = {"unit": unit}
+            for base, key in base_keys.items():
+                g = u["gate_vs"][base]
+                if not (np.isfinite(g["median"]) and np.isfinite(g["ci_upper"])):
+                    raise fc.StepFailed(f"{unit}: the pooled statistic against {base} is not finite; no verdict is read from it")
+                row[f"median_ratio_{key}"] = g["median"]
+                row[f"ci_upper_{key}"] = g["ci_upper"]
+            rows.append(row)
         result = GATE_SPEC.evaluate(rows, expected=int(ctx.p["expected_units"]))
         faster = {unit: u["reported_arms_at_least_as_fast"] for unit, u in units.items() if u["reported_arms_at_least_as_fast"]}
         mark = ""
@@ -842,14 +893,16 @@ def summary_stage() -> Stage:
         net = ctx.out["pool_network"]
         lines = [f"# {IDEA.name} - gate summary ({ctx.mode} run)", "", f"gate: {GATE}", "", DECLARED + ".", "",
                  f"Decision: {result.verdict}, {result.passed}/{result.total} tiers pass ({result.detail}).{mark}", "",
-                 "| tier | meshes | pooled / whole mesh, pooled, worst seed | in plain words | CI lower | CI upper | A/A | A/A "
-                 "half-width | gate |", "|---|---:|---:|---|---:|---:|---:|---:|---|"]
+                 "| tier | meshes | pooled / whole mesh (median, CI upper) | pooled / fixed mask (median, CI upper) | pooled / "
+                 "GPU cull (median, CI upper) | A/A | A/A half-width | gate |", "|---|---:|---:|---:|---:|---:|---:|---|"]
         for row in rows:
             u = units[row["unit"]]
-            g, c = u["gate"], u["control"]
-            lines.append(f"| {row['unit']} | {len(u['meshes'])} | {_f(g['median'])} | {Q.pct_faster(float(g['median']))} | "
-                         f"{_f(g['ci_lower'])} | {_f(g['ci_upper'])} | {_f(c['median'])} | {100.0 * c['half_width']:.3f} % | "
-                         f"{'pass' if GATE_SPEC.unit_passes(row) else 'fail'} |")
+            c = u["control"]
+            v = u["gate_vs"]
+            lines.append(f"| {row['unit']} | {len(u['meshes'])} | {_f(v['full']['median'])}, {_f(v['full']['ci_upper'])} | "
+                         f"{_f(v['fixed_mask']['median'])}, {_f(v['fixed_mask']['ci_upper'])} | "
+                         f"{_f(v['gpu_cull']['median'])}, {_f(v['gpu_cull']['ci_upper'])} | {_f(c['median'])} | "
+                         f"{100.0 * c['half_width']:.3f} % | {'pass' if GATE_SPEC.unit_passes(row) else 'fail'} |")
         lines += ["", f"CI: 95 % percentile bootstrap, the {CFG['paths']} camera path ids resampled jointly across the tier's "
                   f"meshes ({BAR.CI_RESAMPLES} resamples, seed {BAR.CI_SEED}). Paths: seed {CFG['path_seed']}, "
                   f"{ctx.p['frames']} frames each; order seed {CFG['order_seed']}, {CFG['draws']} iterations per timer query, "
@@ -932,6 +985,9 @@ def summary_stage() -> Stage:
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
         print("\n".join(lines[:8]))
+        if not CFG["gate"]["declared"]:
+            raise Incomplete("gate not declared (configs/pooled_whole.json gate.declared): the report is written ("
+                             f"{_rel(ctx, report)}); no verdict is read from an undeclared gate")
         return ctx.decide_gate(result, report=_rel(ctx, report), note=DECLARED)
     return Stage("summary", guarded(fn), "gate_summary.md and the PASS/FAIL decision (GateSpec, one row per tier)")
 

@@ -26,6 +26,7 @@ Baseline: the whole mesh, one draw call, the GPU's hardware back-face culling, o
 Note: Declared 2026-11-17 before any run (owner's order, owner_decisions item 115); built by a worker, tool self-check ok, 20 tests pass, checked by the main session (item 119); NOT RUN. Reads idea 145 (a graduated winner) and copies its tool source; 145 itself is untouched. Open risk: the whole mesh costs 11-65 us per frame, so the per-frame bin test could become the limit; PASS 2026-11-18 (full run, hardware record VALID), 3/3: median_ratio_vs_full 0.8180 at T100k, 0.7760 at T250k, 0.6664 at T500k; ci_upper_vs_full 0.8318 at T100k, 0.7877 at T250k, 0.6710 at T500k; pooled A/A ratio 1.0000-1.0001, half-width 0.0001944-0.0002935 (owner_decisions item 128).
 
 - **Folder:** [`playground/147_one_mesh_table_normal_bins/`](./)
+- **Graduated:** [`winning_ideas/147_one_mesh_table_normal_bins/`](../../winning_ideas/147_one_mesh_table_normal_bins/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_one_mesh_table_normal_bins.md`](../../.ignore/implementation/plan_one_mesh_table_normal_bins.md)
 - **Backlog:** `one-mesh-table-normal-bins` in `.ignore/todo/todo.md`

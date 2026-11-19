@@ -1,0 +1,19 @@
+{
+  "offset_bins": {
+    "val_views": 600,
+    "distinct_classes": 6,
+    "top1": 0.6966666666666667,
+    "most_common_class": 3,
+    "most_common_top1": 0.44333333333333336,
+    "problems": [],
+    "distinct_bins": 18
+  },
+  "grid_21x25": {
+    "val_views": 600,
+    "distinct_classes": 51,
+    "top1": 0.355,
+    "most_common_class": 87,
+    "most_common_top1": 0.08333333333333333,
+    "problems": []
+  }
+}

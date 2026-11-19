@@ -14,21 +14,22 @@ configs/offset_bins.json `cpu_network_work`. Feature building and the network ar
   pca_dataset       the same views with --families pca (for the PCA baseline)
   split             F.splits_for (interleaved): train / val / test
   geometry_features bunny descriptors, then the 30-d view features of every view (idea 16's encoder)
-  estimate          network rows and seconds per stage, scaled from a measured rate; stops a stage that would take hours
-  train_bins        offset_bins and grid_21x25 on the measured labels, on the GPU
-  export_onnx       ONNX per arm + provenance; the native weights file and its sha256
-  guard             network-must-decide on the VALIDATION views (reported only)
-  latency           native decision per view: features and network timed apart, AVX2 and the scalar fallback, A/A
-  predict           test views: the ONNX of each arm -> CSV v1; the most-common-class ablation -> CSV v1
-  eval              nosp_pred_eval for every arm and for the PCA best-offset planes
-  eval_baselines    AA-SAH, PCA, exhaustive (oracle), each arm, idea 130's reference; breakdown.json
-  verdict           GateSpec on offset_bins
+  estimate          network rows, seconds per stage and the full-run minutes, scaled from a measured rate
+  train_bins        offset_bins and grid_21x25 on the measured labels, on the GPU, once per seed (full: 3 seeds)
+  export_onnx       ONNX per run + provenance; the native weights file and its sha256 per seed
+  guard             network-must-decide on the VALIDATION views, per run (reported only)
+  latency           native decision per view, per seed: features and network timed apart, AVX2 and the scalar fallback, A/A
+  predict           test views: the ONNX of each run -> CSV v1; the most-common-class ablation -> CSV v1
+  eval              nosp_pred_eval for every run and for the PCA best-offset planes
+  eval_baselines    AA-SAH, PCA, exhaustive (oracle), each run, the 95 % range of each ratio, idea 130's reference; breakdown.json
+  verdict           GateSpec on offset_bins: the worst seed decides (every seed must pass)
 
   run_all.bat [--quick] [--dataset P] [--from STAGE | --only STAGE] [--force] [--list] [--describe-gate]
 """
 
 from __future__ import annotations
 
+import dataclasses
 import functools
 import importlib.util
 import json
@@ -270,11 +271,14 @@ def stage_estimate(ctx: Context) -> Dict[str, Any]:
     never a guess. A stage estimated above estimate.max_stage_seconds stops the run here."""
     sizes = ctx.out["sizes"]
     est = CFG["estimate"]
+    seeds = [int(s) for s in ctx.p["seeds"]]
+    nseeds = len(seeds)
+    fixed = float(est["fixed_train_seconds"])
     rows = G.estimate_rows(int(sizes["train"]), int(sizes["val"]), int(sizes["test"]), int(ctx.p["epochs"]),
-                           arms=len(ARMS), smooth=float(CFG["network"]["lambda_smooth"]) > 0.0)
+                           arms=len(ARMS), smooth=float(CFG["network"]["lambda_smooth"]) > 0.0, seeds=nseeds)
     rate, source = None, "no measured rate yet (run --quick first)"
     quick_root = fc.output_root(ctx.idea, "quick")
-    own = sorted(quick_root.glob(f"*_train_bins/{G.ARM_BINS}_train_summary.json"))
+    own = sorted(quick_root.glob(f"*_train_bins/{G.ARM_BINS}_s*_train_summary.json"))
     summary = _read_json(own[0]) if own else None
     if summary and summary.get("seconds_per_network_row"):
         rate = float(summary["seconds_per_network_row"])
@@ -287,29 +291,73 @@ def stage_estimate(ctx: Context) -> Dict[str, Any]:
             rate = float(parent["train_seconds"]) / parent_rows
             source = (f"idea 130's full run ({parent_rows} rows in {parent['train_seconds']} s on "
                       f"{parent.get('device_name')}; same body, smaller heads)")
-    seconds = G.estimate_seconds(rows, rate, float(est["fixed_train_seconds"]))
-    report = {"mode": ctx.mode, "sizes": sizes, "epochs": int(ctx.p["epochs"]), "arms": list(ARMS),
+    seconds = G.estimate_seconds(rows, rate, fixed)
+    # One seed = one training run of both arms: its own estimate is what max_stage_seconds limits.
+    per_seed_train = G.estimate_seconds({"train_bins": rows["train_bins"] // nseeds}, rate, fixed)["train_bins"]
+
+    # Full-run minutes: the one-seed full run that was kept (state.json, stage seconds, measured on this machine)
+    # gives the fixed overhead and the latency + scoring time of one seed; the training of every seed comes from
+    # the quick-run rate above. The scoring is counted per seed, so this is an upper estimate.
+    recorded = _recorded_one_seed(est)
+    minutes = None
+    if recorded and per_seed_train is not None:
+        per_seed_other = recorded.get("latency", 0.0) + recorded.get("eval", 0.0) + recorded.get("eval_baselines", 0.0)
+        overhead = sum(recorded.values()) - recorded.get("train_bins", 0.0) - per_seed_other
+        minutes = (overhead + nseeds * (per_seed_train + per_seed_other)) / 60.0
+    report = {"mode": ctx.mode, "sizes": sizes, "epochs": int(ctx.p["epochs"]), "arms": list(ARMS), "seeds": seeds,
               "network_rows": rows, "seconds_per_network_row": rate, "rate_source": source,
-              "estimated_seconds": seconds, "max_stage_seconds": float(est["max_stage_seconds"]),
+              "estimated_seconds": seconds, "estimated_seconds_per_seed_train": per_seed_train,
+              "max_stage_seconds": float(est["max_stage_seconds"]),
+              "one_seed_recorded_stage_seconds": recorded,
+              "full_run_minutes_estimate": None if minutes is None else round(minutes, 1),
+              "max_full_run_minutes": float(est["max_full_run_minutes"]),
               "device": {"train_bins": "GPU (gpu_train.resolve_device)", "export_onnx": "CPU (ONNX Runtime, one batch)",
                          "guard": "CPU (ONNX Runtime, one batch)", "predict": "CPU (ONNX Runtime, one batch)",
                          "latency": "CPU (native tool; timed calls, not counted here)"},
-              "latency_calls": int(CFG["latency"]["iters"]) * (len(CFG["latency"]["backends"]) + 2)}
+              "latency_calls": int(CFG["latency"]["iters"]) * (len(CFG["latency"]["backends"]) + 2) * nseeds}
     path = _out(ctx) / "estimate.json"
     path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     for name, n in rows.items():
         s = seconds[name]
         print(f"  estimate: {name}: {n} network rows, " + ("unknown seconds" if s is None else f"about {s:.1f} s"))
     print(f"  estimate: rate from {source}")
+    if minutes is None:
+        print("  estimate: FULL-RUN MINUTES UNKNOWN: needs the quick-run rate and the kept one-seed full run "
+              f"({CFG['estimate']['one_seed_full_run_dir']})")
+    else:
+        print(f"  estimate: FULL RUN, {nseeds} seed(s): about {minutes:.1f} min "
+              f"(one seed: {sum(recorded.values()) / 60.0:.1f} min recorded)")
+        if minutes > float(est["max_full_run_minutes"]):
+            print(f"  estimate: !!! OVER {est['max_full_run_minutes'] / 60:.0f} HOURS: {minutes / 60:.2f} h, "
+                  "the full run is NOT started")
     slow = [f"{k} ({v:.0f} s)" for k, v in seconds.items() if v is not None and v > float(est["max_stage_seconds"])]
+    if per_seed_train is not None and per_seed_train > float(est["max_stage_seconds"]):
+        slow.append(f"train_bins per seed ({per_seed_train:.0f} s)")
     if slow:
         raise fc.StepFailed("estimated above the limit of " + str(est["max_stage_seconds"]) + " s: " + ", ".join(slow)
                             + "; fix the stage before the run")
+    if ctx.mode == "full":
+        if minutes is None:
+            raise fc.StepFailed("the full-run estimate needs a measured rate (run --quick first) and the kept one-seed "
+                                f"full run ({est['one_seed_full_run_dir']}); no full run without it")
+        if minutes > float(est["max_full_run_minutes"]):
+            raise fc.StepFailed(f"full run estimated at {minutes / 60:.2f} h, over the "
+                                f"{est['max_full_run_minutes'] / 60:.0f} h limit (owner: longer runs wait)")
     for name, n in rows.items():
         ctx.metrics[f"estimate_rows_{name}"] = float(n)
     if seconds["train_bins"] is not None:
         ctx.metrics["estimate_seconds_train_bins"] = round(float(seconds["train_bins"]), 2)
+    if minutes is not None:
+        ctx.metrics["estimate_full_run_minutes"] = round(minutes, 1)
     return {"estimate": _rel(ctx, path), "estimate_report": report}
+
+
+def _recorded_one_seed(est: Dict[str, Any]) -> Optional[Dict[str, float]]:
+    """Stage seconds of the kept one-seed full run (state.json). None when it is not on disk."""
+    state = _read_json(fc.REPO / est["one_seed_full_run_dir"] / "state.json")
+    if not state or not isinstance(state.get("stages"), dict):
+        return None
+    return {name: float((rec or {}).get("seconds") or 0.0) for name, rec in state["stages"].items()}
 
 
 @guarded
@@ -353,36 +401,37 @@ def stage_train_bins(ctx: Context) -> Dict[str, Any]:
     pair_of[train_idx] = OB.neighbour_pairs(dirs, shell, train_idx)
     net = CFG["network"]
     folder = _out(ctx)
-    seed = int(ctx.p["seeds"][0])
-    ckpts: Dict[str, str] = {}
-    summaries: Dict[str, Any] = {}
+    seeds = [int(s) for s in ctx.p["seeds"]]
+    runs: Dict[str, Dict[str, Any]] = {}
     # Classes of views outside the split are never indexed; the clip only keeps the tensors valid.
     targets = {G.ARM_BINS: (np.clip(lab.normal, 0, G.NORMALS - 1), reg_normal),
                G.ARM_JOINT: (np.clip(lab.best_index, 0, G.NORMALS * K - 1), reg_joint)}
-    for arm in ARMS:
-        cls_target, reg_cls = targets[arm]
-        model, summary = G.train_offset_bins_net(
-            arm, feats, cls_target, bin_target if arm == G.ARM_BINS else None, reg_cls, reg_joint, weight,
-            split["train"], split["val"], pair_of, offset_count=K, seed=seed, epochs=int(ctx.p["epochs"]),
-            hidden=int(net["hidden"]), batch=int(net["batch"]), lr=float(net["learning_rate"]),
-            lambda_cost=float(net["lambda_cost"]), lambda_smooth=float(net["lambda_smooth"]),
-            lambda_bin_ce=float(net["lambda_bin_ce"]), lambda_bin_regret=float(net["lambda_bin_regret"]),
-            bin_label_smoothing=float(net["bin_label_smoothing"]), device=device)
-        ckpt = folder / f"{arm}_model.pt"
-        torch.save({k: v.detach().cpu() for k, v in model.state_dict().items()}, ckpt)
-        (folder / f"{arm}_train_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-        ckpts[arm] = _rel(ctx, ckpt)
-        summaries[arm] = {k: v for k, v in summary.items() if k != "history"}
-        ctx.metrics[f"val_top1_{arm}"] = round(float(summary["val_top1"]), 4)
-        ctx.metrics[f"val_decoded_regret_{arm}"] = round(float(summary["best_val_decoded_regret"]), 6)
-        ctx.metrics[f"train_seconds_{arm}"] = float(summary["train_seconds"])
-        ctx.metrics[f"train_network_rows_{arm}"] = float(summary["network_rows"])
+    for seed in seeds:
+        for arm in ARMS:
+            tag = G.run_tag(arm, seed)
+            cls_target, reg_cls = targets[arm]
+            model, summary = G.train_offset_bins_net(
+                arm, feats, cls_target, bin_target if arm == G.ARM_BINS else None, reg_cls, reg_joint, weight,
+                split["train"], split["val"], pair_of, offset_count=K, seed=seed, epochs=int(ctx.p["epochs"]),
+                hidden=int(net["hidden"]), batch=int(net["batch"]), lr=float(net["learning_rate"]),
+                lambda_cost=float(net["lambda_cost"]), lambda_smooth=float(net["lambda_smooth"]),
+                lambda_bin_ce=float(net["lambda_bin_ce"]), lambda_bin_regret=float(net["lambda_bin_regret"]),
+                bin_label_smoothing=float(net["bin_label_smoothing"]), device=device)
+            ckpt = folder / f"{tag}_model.pt"
+            torch.save({k: v.detach().cpu() for k, v in model.state_dict().items()}, ckpt)
+            (folder / f"{tag}_train_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+            runs[tag] = {"arm": arm, "seed": seed, "checkpoint": _rel(ctx, ckpt),
+                         "summary": {k: v for k, v in summary.items() if k != "history"}}
+            ctx.metrics[f"val_top1_{tag}"] = round(float(summary["val_top1"]), 4)
+            ctx.metrics[f"val_decoded_regret_{tag}"] = round(float(summary["best_val_decoded_regret"]), 6)
+            ctx.metrics[f"train_seconds_{tag}"] = float(summary["train_seconds"])
+            ctx.metrics[f"train_network_rows_{tag}"] = float(summary["network_rows"])
     training = {k: device[k] for k in ("device", "device_name", "torch_build", "cpu_fallback", "device_reason")}
     training["precision"] = "fp32 (TF32 off)"
     ctx.metrics["train_cpu_fallback"] = 1.0 if device["cpu_fallback"] else 0.0
-    print(f"  training: {training['device']} ({training['device_name']}), {training['torch_build']}, "
-          f"{training['precision']}")
-    return {"checkpoints": ckpts, "seed": seed, "train_summary": summaries, "training": training}
+    print(f"  training: {len(seeds)} seed(s) {seeds}, {training['device']} ({training['device_name']}), "
+          f"{training['torch_build']}, {training['precision']}")
+    return {"runs": runs, "seeds": seeds, "training": training}
 
 
 @guarded
@@ -400,36 +449,43 @@ def stage_export_onnx(ctx: Context) -> Dict[str, Any]:
     lat = CFG["latency"]
     folder = _out(ctx)
     onnx_rel: Dict[str, str] = {}
-    weights_rel, weights_sha = None, None
-    for arm, ckpt_rel in ctx.out["checkpoints"].items():
-        ckpt = ctx.root / ckpt_rel
+    weights_rel: Dict[str, str] = {}      # seed -> the native weights file of that seed's bins arm
+    weights_sha: Dict[str, str] = {}      # seed -> its sha256
+    pins = lat["weights_sha256"] or {}    # null = not pinned; else {"<seed>": "<sha256>"}
+    val = np.asarray(_split(ctx)["val"], dtype=np.int64)
+    diffs: List[float] = []
+    for tag, run in ctx.out["runs"].items():
+        arm, seed = run["arm"], int(run["seed"])
+        ckpt = ctx.root / run["checkpoint"]
         model = G.build_net(arm, in_dim=feats_dim, hidden=int(net["hidden"]), offset_count=K)
         model.load_state_dict(torch.load(ckpt, map_location="cpu"))
-        path = folder / f"{arm}.onnx"
+        path = folder / f"{tag}.onnx"
         G.export_onnx(model, arm, feats_dim, path)
         stamp_onnx(path, provenance_for_dataset(Path(ctx.out["dataset"]), ckpt))
-        onnx_rel[arm] = _rel(ctx, path)
-        ctx.metrics[f"onnx_size_bytes_{arm}"] = path.stat().st_size
+        onnx_rel[tag] = _rel(ctx, path)
+        ctx.metrics[f"onnx_size_bytes_{tag}"] = path.stat().st_size
         if arm == G.ARM_BINS:
-            wpath = folder / f"{arm}.x157w"
+            wpath = folder / f"{tag}.x157w"
             dims = NI.write_weights({k: v.numpy() for k, v in model.state_dict().items()}, wpath, bins=K,
                                     t_lo=G.T_LO, t_hi=G.T_HI)
-            weights_sha = dims["sha256"]
-            if lat["weights_sha256"] and lat["weights_sha256"] != weights_sha:
-                raise fc.StepFailed(f"{wpath.name} is {weights_sha}, configs/offset_bins.json latency.weights_sha256 "
-                                    f"says {lat['weights_sha256']}")
-            val = np.asarray(_split(ctx)["val"], dtype=np.int64)
+            sha = dims["sha256"]
+            if pins.get(str(seed)) and pins[str(seed)] != sha:
+                raise fc.StepFailed(f"{wpath.name} is {sha}, configs/offset_bins.json latency.weights_sha256 "
+                                    f"says {pins[str(seed)]}")
             outputs = po.run_onnx(path, {G.INPUT_NAME: feats[val]})
-            logits, bins = NI.mlp_forward(NI.read_weights(wpath, weights_sha), feats[val])
+            logits, bins = NI.mlp_forward(NI.read_weights(wpath, sha), feats[val])
             diff = max(NI.max_abs_diff(logits, outputs["class_logits"]), NI.max_abs_diff(bins, outputs["bin_logits"]))
-            ctx.metrics["weights_file_vs_onnx_max_abs"] = diff
+            ctx.metrics[f"weights_file_vs_onnx_max_abs_{tag}"] = diff
+            diffs.append(diff)
             if diff > float(lat["check_tol"]):
                 raise fc.StepFailed(f"{wpath.name} differs from {path.name} by {diff:.3g} on the validation views "
                                     f"(tolerance {lat['check_tol']})")
-            (folder / f"{arm}.x157w.sha256").write_text(weights_sha + "\n", encoding="utf-8")
-            weights_rel = _rel(ctx, wpath)
-    if weights_rel is None:
-        raise fc.StepFailed(f"no {G.ARM_BINS} checkpoint; nothing for the native tool")
+            (folder / f"{tag}.x157w.sha256").write_text(sha + "\n", encoding="utf-8")
+            weights_rel[str(seed)] = _rel(ctx, wpath)
+            weights_sha[str(seed)] = sha
+    if set(weights_rel) != {str(int(s)) for s in ctx.p["seeds"]}:
+        raise fc.StepFailed(f"no {G.ARM_BINS} checkpoint for every seed; nothing for the native tool")
+    ctx.metrics["weights_file_vs_onnx_max_abs"] = max(diffs)
     return {"onnx": onnx_rel, "mlp_weights": weights_rel, "mlp_weights_sha256": weights_sha}
 
 
@@ -446,8 +502,9 @@ def stage_guard(ctx: Context) -> Dict[str, Any]:
     train = np.asarray(split["train"], dtype=np.int64)
     report: Dict[str, Any] = {}
     problems: List[str] = []
-    for arm in ARMS:
-        outputs = po.run_onnx(ctx.root / ctx.out["onnx"][arm], {G.INPUT_NAME: feats[val]})
+    for tag, run in ctx.out["runs"].items():
+        arm = run["arm"]
+        outputs = po.run_onnx(ctx.root / ctx.out["onnx"][tag], {G.INPUT_NAME: feats[val]})
         if arm == G.ARM_BINS:
             pred, truth_all, classes = np.argmax(outputs["class_logits"], axis=1), lab.normal, G.NORMALS
         else:
@@ -455,13 +512,13 @@ def stage_guard(ctx: Context) -> Dict[str, Any]:
         most = G.most_common_class(truth_all[train], classes)
         reasons = G.network_problems(pred, truth_all[val], most, classes=classes,
                                      share_max=float(CFG["guard_share_max"]))
-        report[arm] = {"val_views": int(len(val)), "distinct_classes": int(np.unique(pred).size),
+        report[tag] = {"val_views": int(len(val)), "distinct_classes": int(np.unique(pred).size),
                        "top1": float(np.mean(pred == truth_all[val])), "most_common_class": most,
                        "most_common_top1": float(np.mean(truth_all[val] == most)), "problems": reasons}
         if arm == G.ARM_BINS:
             _, k = G.decode_bins(outputs["class_logits"], outputs["bin_logits"], K)
-            report[arm]["distinct_bins"] = int(np.unique(k).size)
-        problems += [f"{arm}: {r}" for r in reasons]
+            report[tag]["distinct_bins"] = int(np.unique(k).size)
+        problems += [f"{tag}: {r}" for r in reasons]
     path = _out(ctx) / "guard_report.json"
     path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(f"  guard (reported only): {len(report)} arms on {len(val)} validation views, {len(problems)} note(s)")
@@ -470,7 +527,7 @@ def stage_guard(ctx: Context) -> Dict[str, Any]:
 
 def _native_pass(ctx: Context, name: str, backends: List[str], seed: int, scene: Path, views: Path, rows: int,
                  ref_native: Dict[str, np.ndarray], ref_python: Dict[str, np.ndarray],
-                 python_feats: np.ndarray) -> Dict[str, Any]:
+                 python_feats: np.ndarray, model_seed: int) -> Dict[str, Any]:
     """One nosp_x157_infer pass: per-variant statistics, and each variant's outputs checked against ONNX Runtime
     (a) on the tool's own native features (the network alone) and (b) on the Python features that the scored
     predictions use (end to end, features included). ref_native is filled on the first pass."""
@@ -478,24 +535,25 @@ def _native_pass(ctx: Context, name: str, backends: List[str], seed: int, scene:
     lat = CFG["latency"]
     folder = _out(ctx)
     prefix = folder / name
-    cmd = [fc.REPO / lat["tool"], "--weights", ctx.root / ctx.out["mlp_weights"],
-           "--weights-sha256", ctx.out["mlp_weights_sha256"], "--scene", scene, "--views", views, "--rows", str(rows),
+    w_rel, w_sha = ctx.out["mlp_weights"][str(model_seed)], ctx.out["mlp_weights_sha256"][str(model_seed)]
+    cmd = [fc.REPO / lat["tool"], "--weights", ctx.root / w_rel,
+           "--weights-sha256", w_sha, "--scene", scene, "--views", views, "--rows", str(rows),
            "--backends", ",".join(backends), "--iters", str(int(lat["iters"])), "--warmup", str(int(lat["warmup"])),
            "--rounds", str(int(lat["rounds"])), "--seed", str(int(seed)), "--out", prefix]
     if int(lat["pin_core"]) >= 0:
         cmd += ["--pin-core", str(int(lat["pin_core"]))]
     fc.run(cmd, log=folder / f"{name}.log")
     meta = json.loads(Path(f"{prefix}_meta.json").read_text(encoding="utf-8"))
-    if meta.get("weights_sha256") != ctx.out["mlp_weights_sha256"]:
-        raise fc.StepFailed(f"the tool loaded weights {meta.get('weights_sha256')}, exported "
-                            f"{ctx.out['mlp_weights_sha256']}")
+    if meta.get("weights_sha256") != w_sha:
+        raise fc.StepFailed(f"the tool loaded weights {meta.get('weights_sha256')}, exported {w_sha}")
     native_feats = NI.read_features_f32(Path(f"{prefix}_features.f32"), rows, python_feats.shape[1])
     feature_diff = NI.max_abs_diff(native_feats, python_feats)
     if feature_diff > float(lat["feature_tol"]):
         raise fc.StepFailed(f"native features differ from idea 16's Python features by {feature_diff:.3g} "
                             f"(tolerance {lat['feature_tol']})")
     if not ref_native:
-        ref_native.update(po.run_onnx(ctx.root / ctx.out["onnx"][G.ARM_BINS], {G.INPUT_NAME: native_feats}))
+        ref_native.update(po.run_onnx(ctx.root / ctx.out["onnx"][G.run_tag(G.ARM_BINS, model_seed)],
+                                      {G.INPUT_NAME: native_feats}))
     calls = NI.read_calls_csv(Path(f"{prefix}_calls.csv"))
     decisions = NI.read_decisions_csv(Path(f"{prefix}_decisions.csv"))
     tol = float(lat["check_tol"])
@@ -521,17 +579,9 @@ def _native_pass(ctx: Context, name: str, backends: List[str], seed: int, scene:
 
 @guarded
 def stage_latency(ctx: Context) -> Dict[str, Any]:
-    """The gate's inference latency: one native decision per view, features included.
-
-    Select pass: nosp_x157_infer times every configured backend (AVX2, and the scalar path that is the fallback),
-    one call per view at batch 1 over the held-out camera poses. Each call is timed in two parts: building the 30
-    features from the pose, then the network + decode. Each backend's outputs are checked against ONNX Runtime on
-    every held-out row. Confirm pass: the gated backend twice (A/A) with another seed; the first run is gated:
-    mean and p99 of feature + network. If the CPU has no AVX2 + FMA the gated backend runs the scalar fallback,
-    which is recorded (inference_fallback_used)."""
+    """The gate's inference latency, once per seed (every seed has its own weights file): one native decision per
+    view, features included. The gate takes the worst seed (the largest mean and the largest p99)."""
     require_declared_cpu_inference("latency", "the native decision of each view (CPU)")  # declared in cpu_network_work (owner item 125)
-    import predict_onnx as po
-    lat = CFG["latency"]
     lab = _labels(ctx)
     split = _split(ctx)
     feats = np.load(ctx.root / ctx.out["features"])
@@ -543,15 +593,34 @@ def stage_latency(ctx: Context) -> Dict[str, Any]:
                        covariance=geom.covariance, pca_axis=geom.pca_axis)
     pose = lab.records["pose"][test]
     rows = NI.write_views_f32(views_path, np.stack([pose["posX"], pose["posY"], pose["posZ"]], axis=1), pose["fov"])
-    ref_python = po.run_onnx(ctx.root / ctx.out["onnx"][G.ARM_BINS], {G.INPUT_NAME: feats[test]})
+    per_seed = {str(int(s)): _latency_one_seed(ctx, int(s), feats, test, scene_path, views_path, rows)
+                for s in ctx.p["seeds"]}
+    return _latency_outputs(ctx, per_seed)
+
+
+def _latency_one_seed(ctx: Context, model_seed: int, feats: np.ndarray, test: np.ndarray, scene_path: Path,
+                      views_path: Path, rows: int) -> Dict[str, Any]:
+    """One seed's native passes (its own weights file; the same scene and held-out poses for every seed).
+
+    Select pass: nosp_x157_infer times every configured backend (AVX2, and the scalar path that is the fallback),
+    one call per view at batch 1 over the held-out camera poses. Each call is timed in two parts: building the 30
+    features from the pose, then the network + decode. Each backend's outputs are checked against ONNX Runtime on
+    every held-out row. Confirm pass: the gated backend twice (A/A) with another seed; the first run is gated:
+    mean and p99 of feature + network. If the CPU has no AVX2 + FMA the gated backend runs the scalar fallback,
+    which is recorded (inference_fallback_used)."""
+    import predict_onnx as po
+    lat = CFG["latency"]
+    folder = _out(ctx)
+    ref_python = po.run_onnx(ctx.root / ctx.out["onnx"][G.run_tag(G.ARM_BINS, model_seed)],
+                             {G.INPUT_NAME: feats[test]})
     ref_native: Dict[str, np.ndarray] = {}
 
     backends = NI.parse_backends(lat["backends"])
-    sel = _native_pass(ctx, "select", backends, int(lat["seed"]), scene_path, views_path, rows, ref_native,
-                       ref_python, feats[test])
+    sel = _native_pass(ctx, f"select_s{model_seed}", backends, int(lat["seed"]), scene_path, views_path, rows,
+                       ref_native, ref_python, feats[test], model_seed)
     gated_backend = str(lat["gated_backend"])
-    conf = _native_pass(ctx, "confirm", [gated_backend, gated_backend], int(lat["confirm_seed"]), scene_path,
-                        views_path, rows, ref_native, ref_python, feats[test])
+    conf = _native_pass(ctx, f"confirm_s{model_seed}", [gated_backend, gated_backend], int(lat["confirm_seed"]),
+                        scene_path, views_path, rows, ref_native, ref_python, feats[test], model_seed)
     gated = NI.gated_variant(conf["meta"])
     labels = [v["label"] for v in conf["meta"]["variants"]]
     for label in labels:
@@ -577,32 +646,58 @@ def stage_latency(ctx: Context) -> Dict[str, Any]:
         "scalar_fallback_measured": scalar,
         "calls_csv": {"select": sel["calls_csv"], "confirm": conf["calls_csv"]},
     }
-    report = folder / "latency_report.json"
+    report = folder / f"latency_report_s{model_seed}.json"
     report.write_text(json.dumps(record, indent=2), encoding="utf-8")
-    ctx.metrics.update(
-        inference_latency_us=round(a["total"]["mean_us"], 3),
-        inference_latency_p50_us=round(a["total"]["p50_us"], 3),
-        inference_latency_p95_us=round(a["total"]["p95_us"], 3),
-        inference_latency_p99_us=round(a["total"]["p99_us"], 3),
-        feature_latency_mean_us=round(a["feature"]["mean_us"], 3),
-        feature_latency_p50_us=round(a["feature"]["p50_us"], 3),
-        feature_latency_p95_us=round(a["feature"]["p95_us"], 3),
-        feature_latency_p99_us=round(a["feature"]["p99_us"], 3),
-        network_latency_mean_us=round(a["network"]["mean_us"], 3),
-        network_latency_p50_us=round(a["network"]["p50_us"], 3),
-        network_latency_p95_us=round(a["network"]["p95_us"], 3),
-        network_latency_p99_us=round(a["network"]["p99_us"], 3),
-        feature_share_of_mean=round(a["feature_share_of_mean"], 4),
-        inference_latency_aa_p50_ratio=round(aa, 4),
-        inference_fallback_used=1.0 if gated["fallback"] else 0.0,
-        native_feature_max_abs_diff=record["feature_max_abs_diff"])
     if scalar is not None:
-        ctx.metrics["scalar_fallback_latency_p50_us"] = round(scalar["total"]["p50_us"], 3)
-        ctx.metrics["scalar_fallback_latency_p99_us"] = round(scalar["total"]["p99_us"], 3)
-    print(f"  latency ({record['backend']}): decision mean {a['total']['mean_us']:.2f} us, p50 "
+        ctx.metrics[f"scalar_fallback_latency_p50_us_s{model_seed}"] = round(scalar["total"]["p50_us"], 3)
+        ctx.metrics[f"scalar_fallback_latency_p99_us_s{model_seed}"] = round(scalar["total"]["p99_us"], 3)
+    print(f"  latency seed {model_seed} ({record['backend']}): decision mean {a['total']['mean_us']:.2f} us, p50 "
           f"{a['total']['p50_us']:.2f}, p95 {a['total']['p95_us']:.2f}, p99 {a['total']['p99_us']:.2f}; features p50 "
           f"{a['feature']['p50_us']:.2f}, network p50 {a['network']['p50_us']:.2f}; A/A {aa:.3f}")
-    return {"latency": {k: v for k, v in record.items() if k != "select"}, "latency_report": _rel(ctx, report)}
+    return {"record": {k: v for k, v in record.items() if k != "select"}, "a": a, "aa": aa,
+            "fallback": bool(gated["fallback"]), "report": _rel(ctx, report),
+            "feature_max_abs_diff": record["feature_max_abs_diff"], "scalar": scalar}
+
+
+def _latency_outputs(ctx: Context, per_seed: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+    """The gate's latency metrics take the WORST seed: the largest mean, p50, p95, p99 of one decision (features +
+    network + decode), the largest A/A ratio. `latency` keeps the worst seed's full record; each seed's own numbers
+    are under `per_seed` (the verdict reads them row by row)."""
+    stats = {s: p["a"] for s, p in per_seed.items()}
+    worst = max(stats, key=lambda s: stats[s]["total"]["mean_us"])
+    a = stats[worst]
+    def worst_of(fn):
+        return max(fn(v) for v in stats.values())
+    ctx.metrics.update(
+        inference_latency_us=round(worst_of(lambda v: v["total"]["mean_us"]), 3),
+        inference_latency_p50_us=round(worst_of(lambda v: v["total"]["p50_us"]), 3),
+        inference_latency_p95_us=round(worst_of(lambda v: v["total"]["p95_us"]), 3),
+        inference_latency_p99_us=round(worst_of(lambda v: v["total"]["p99_us"]), 3),
+        feature_latency_mean_us=round(worst_of(lambda v: v["feature"]["mean_us"]), 3),
+        feature_latency_p50_us=round(worst_of(lambda v: v["feature"]["p50_us"]), 3),
+        feature_latency_p95_us=round(worst_of(lambda v: v["feature"]["p95_us"]), 3),
+        feature_latency_p99_us=round(worst_of(lambda v: v["feature"]["p99_us"]), 3),
+        network_latency_mean_us=round(worst_of(lambda v: v["network"]["mean_us"]), 3),
+        network_latency_p50_us=round(worst_of(lambda v: v["network"]["p50_us"]), 3),
+        network_latency_p95_us=round(worst_of(lambda v: v["network"]["p95_us"]), 3),
+        network_latency_p99_us=round(worst_of(lambda v: v["network"]["p99_us"]), 3),
+        feature_share_of_mean=round(worst_of(lambda v: v["feature_share_of_mean"]), 4),
+        inference_latency_aa_p50_ratio=round(max(p["aa"] for p in per_seed.values()), 4),
+        inference_fallback_used=1.0 if any(p["fallback"] for p in per_seed.values()) else 0.0,
+        native_feature_max_abs_diff=max(p["feature_max_abs_diff"] for p in per_seed.values()))
+    worst_rec = per_seed[worst]
+    seeds_out = {s: {"mean_us": p["a"]["total"]["mean_us"], "p50_us": p["a"]["total"]["p50_us"],
+                     "p99_us": p["a"]["total"]["p99_us"], "aa_p50_ratio": p["aa"], "fallback": p["fallback"],
+                     "report": p["report"], "a": p["a"]} for s, p in per_seed.items()}
+    return {"latency": {**worst_seed_record(worst_rec), "worst_seed": int(worst), "per_seed": seeds_out},
+            "latency_report": {s: p["report"] for s, p in per_seed.items()}}
+
+
+def worst_seed_record(p: Dict[str, Any]) -> Dict[str, Any]:
+    """The record of one seed as the breakdown and the report show it (without the per-call data)."""
+    rec = dict(p["record"])
+    rec["confirm"] = {**rec["confirm"], "a": p["a"], "aa_p50_ratio": p["aa"]}
+    return rec
 
 
 @guarded
@@ -621,11 +716,11 @@ def stage_predict(ctx: Context) -> Dict[str, Any]:
     offsets = _offsets()
     decoders = {G.ARM_BINS: functools.partial(G.decode_bins_rows, offsets=offsets),
                 G.ARM_JOINT: functools.partial(G.decode_joint_rows, offsets=offsets)}
-    for arm, decode in decoders.items():
-        out = folder / f"pred_{arm}.csv"
-        prov = po.predict(ctx.root / ctx.out["onnx"][arm], {G.INPUT_NAME: feats[test]}, test, decode,
+    for tag, run in ctx.out["runs"].items():
+        out = folder / f"pred_{tag}.csv"
+        prov = po.predict(ctx.root / ctx.out["onnx"][tag], {G.INPUT_NAME: feats[test]}, test, decoders[run["arm"]],
                           mode="root", out=out, eval_dataset=dataset)
-        csvs[arm] = _rel(ctx, out)
+        csvs[tag] = _rel(ctx, out)
         provenance.append(prov.__dict__)
     train = np.asarray(split["train"], dtype=np.int64)
     cls = G.most_common_class(lab.normal[train])
@@ -681,38 +776,67 @@ def _cost_breakdown(lab: F.Labels, table: Dict[int, Dict[str, float]], classes: 
 
 @guarded
 def stage_eval_baselines(ctx: Context) -> Dict[str, Any]:
-    """AA-SAH, PCA, the exhaustive oracle, each arm, idea 130's reference; and breakdown.json: the cost lost to the
-    direction vs the offset, the gap to the oracle, feature time vs network time."""
+    """AA-SAH, PCA, the exhaustive oracle, every seed's arms, the always-most-common-class ablation, idea 130's
+    reference; the 95 % range of each cost ratio (delta method over the gated views); breakdown.json.
+    The gated views are the same for every seed: the held-out views where PCA and every seed's offset_bins plane
+    are non-degenerate."""
     lab = _labels(ctx)
     test = [int(v) for v in _split(ctx)["test"]]
-    tables = {arm: G.read_views_csv(ctx.root / rel) for arm, rel in ctx.out["views"].items()}
-    bins, joint, const, pca = (tables[G.ARM_BINS], tables[G.ARM_JOINT], tables[G.ARM_CONST], tables["pca"])
-    gated = G.common_views(test, [bins, pca])
+    seeds = [int(s) for s in ctx.p["seeds"]]
+    tables = {key: G.read_views_csv(ctx.root / rel) for key, rel in ctx.out["views"].items()}
+    pca, const = tables["pca"], tables[G.ARM_CONST]
+    bins_key = {s: G.run_tag(G.ARM_BINS, s) for s in seeds}
+    joint_key = {s: G.run_tag(G.ARM_JOINT, s) for s in seeds}
+    gated = G.common_views(test, [pca] + [tables[bins_key[s]] for s in seeds])
     if not gated:
-        raise Incomplete("no held-out view has a non-degenerate offset_bins plane and PCA plane")
-    joint_views = G.common_views(gated, [joint])
+        raise Incomplete("no held-out view has a non-degenerate offset_bins plane for every seed and a PCA plane")
     const_views = G.common_views(gated, [const])
-    bc_views = G.common_views(test, [bins, const])
-    if not joint_views or not const_views or not bc_views:
-        raise Incomplete("an arm has no non-degenerate held-out view to compare on")
+    if not const_views:
+        raise Incomplete("the ablation has no non-degenerate held-out view to compare on")
+    conf = CFG["confidence"]
 
     def column(table, views, name):
         return np.array([table[v][name] for v in views], dtype=np.float64)
 
-    costs = {"nosp": column(bins, gated, "pred_cost"), "aa_sah": column(bins, gated, "sah_cost_dataset"),
-             "exhaustive": column(bins, gated, "opt_cost"), "pca": column(pca, gated, "pred_cost")}
-    r_aa = G.ratio_table(costs, "aa_sah")
-    r_pca = G.ratio_table(costs, "pca")
-    means = {k: float(np.mean(v)) for k, v in costs.items()}
-    joint_ratio = G.ratio_table({"joint": column(joint, joint_views, "pred_cost"),
-                                 "aa": column(joint, joint_views, "sah_cost_dataset")}, "aa")["joint"]
-    const_ratio = G.ratio_table({"const": column(const, const_views, "pred_cost"),
-                                 "aa": column(const, const_views, "sah_cost_dataset")}, "aa")["const"]
-    bc = G.ratio_table({"nosp": column(bins, bc_views, "pred_cost"), "const": column(const, bc_views, "pred_cost"),
-                        "aa": column(bins, bc_views, "sah_cost_dataset")}, "aa")
+    per_seed: Dict[str, Dict[str, Any]] = {}
+    for s in seeds:
+        bins, joint = tables[bins_key[s]], tables[joint_key[s]]
+        joint_views = G.common_views(gated, [joint])
+        bc_views = G.common_views(test, [bins, const])
+        if not joint_views or not bc_views:
+            raise Incomplete(f"seed {s}: an arm has no non-degenerate held-out view to compare on")
+        costs = {"nosp": column(bins, gated, "pred_cost"), "aa_sah": column(bins, gated, "sah_cost_dataset"),
+                 "exhaustive": column(bins, gated, "opt_cost"), "pca": column(pca, gated, "pred_cost")}
+        r_aa = G.ratio_table(costs, "aa_sah")
+        r_pca = G.ratio_table(costs, "pca")
+        ci_kw = dict(level=float(conf["level"]))
+        ci_aa = G.ratio_ci(costs["nosp"], costs["aa_sah"], **ci_kw)
+        ci_pca = G.ratio_ci(costs["nosp"], costs["pca"], **ci_kw)
+        joint_ratio = G.ratio_table({"joint": column(joint, joint_views, "pred_cost"),
+                                     "aa": column(joint, joint_views, "sah_cost_dataset")}, "aa")["joint"]
+        const_ratio = G.ratio_table({"const": column(const, const_views, "pred_cost"),
+                                     "aa": column(const, const_views, "sah_cost_dataset")}, "aa")["const"]
+        bc = G.ratio_table({"nosp": column(bins, bc_views, "pred_cost"), "const": column(const, bc_views, "pred_cost"),
+                            "aa": column(bins, bc_views, "sah_cost_dataset")}, "aa")
+        cost_split = _cost_breakdown(lab, bins, _pred_classes(ctx.root / ctx.out["predictions"][bins_key[s]]), gated)
+        per_seed[str(s)] = {
+            "seed": s, "arm": bins_key[s], "means": {k: float(np.mean(v)) for k, v in costs.items()},
+            "nosp_vs_aa_ratio": float(r_aa["nosp"]), "nosp_vs_pca_ratio": float(r_pca["nosp"]),
+            "nosp_vs_aa_ci_upper": float(ci_aa["high"]), "nosp_vs_aa_ci_lower": float(ci_aa["low"]),
+            "nosp_vs_pca_ci_upper": float(ci_pca["high"]), "nosp_vs_pca_ci_lower": float(ci_pca["low"]),
+            "exhaustive_vs_aa_ratio": float(r_aa["exhaustive"]), "pca_vs_aa_ratio": float(r_aa["pca"]),
+            "grid_21x25_vs_aa_ratio": float(joint_ratio), "views_grid_21x25": len(joint_views),
+            "views_bins_and_constant": len(bc_views),
+            "unearned_nosp_vs_aa": float(bc["nosp"]), "unearned_constant_vs_aa": float(bc["const"]),
+            "cost_split": cost_split, "ci_aa": ci_aa, "ci_pca": ci_pca,
+        }
+    const_ratio = float(G.ratio_table({"const": column(const, const_views, "pred_cost"),
+                                       "aa": column(const, const_views, "sah_cost_dataset")}, "aa")["const"])
+    # The worst seed: the largest cost ratio against AA-SAH. Its cost split is the one the report quotes.
+    worst = max(seeds, key=lambda s: per_seed[str(s)]["nosp_vs_aa_ratio"])
+    w = per_seed[str(worst)]
 
-    # Cost breakdown of the gated arm, and of idea 130's recorded run on the same views (read only, reported).
-    cost_split = _cost_breakdown(lab, bins, _pred_classes(ctx.root / ctx.out["predictions"][G.ARM_BINS]), gated)
+    # Cost breakdown of idea 130's recorded run on the same views (read only, reported), against the worst seed.
     parent: Dict[str, Any] = {"available": False}
     ref = CFG["reference"]
     p_pred, p_views, p_verdict = (fc.REPO / ref[k] for k in ("parent_predictions", "parent_views", "parent_verdict"))
@@ -720,7 +844,7 @@ def stage_eval_baselines(ctx: Context) -> Dict[str, Any]:
         p_table, p_cls = G.read_views_csv(p_views), _pred_classes(p_pred)
         shared = [v for v in G.common_views(gated, [p_table]) if v in p_cls]
         same = shared and np.allclose([p_table[v]["sah_cost_dataset"] for v in shared],
-                                      [bins[v]["sah_cost_dataset"] for v in shared], rtol=1e-6)
+                                      [tables[bins_key[worst]][v]["sah_cost_dataset"] for v in shared], rtol=1e-6)
         if same:
             parent = {"available": True, "idea": "130_view_param_grid_classifier", "views": len(shared),
                       "predictions_sha256": fc.sha256_file(p_pred), "views_sha256": fc.sha256_file(p_views),
@@ -733,122 +857,169 @@ def stage_eval_baselines(ctx: Context) -> Dict[str, Any]:
         parent["reason"] = "quick run, or idea 130's full run is not on disk"
 
     lat = ctx.out["latency"]
-    conf = lat["confirm"]
-    a = conf["a"]
+    a = lat["confirm"]["a"]
     training = ctx.out["training"]
     est = ctx.out.get("estimate_report") or {}
-    summaries = ctx.out.get("train_summary") or {}
+    runs = ctx.out.get("runs") or {}
     breakdown = {
-        "idea": IDEA.name, "mode": ctx.mode, "gated_arm": G.ARM_BINS, "views": len(gated),
-        "cost": {**cost_split, "note": "shares of the pooled AA-SAH cost; lost_to_direction + lost_to_offset = "
-                                       "gap_to_oracle"},
+        "idea": IDEA.name, "mode": ctx.mode, "gated_arm": G.ARM_BINS, "seeds": seeds, "views": len(gated),
+        "worst_seed_cost": worst,
+        "cost": {**w["cost_split"], "note": "shares of the pooled AA-SAH cost of the worst seed; lost_to_direction + "
+                                             "lost_to_offset = gap_to_oracle"},
+        "cost_by_seed": {str(s): per_seed[str(s)]["cost_split"] for s in seeds},
         "cost_parent_130": parent,
-        "arms_vs_aa": {"offset_bins": r_aa["nosp"], "grid_21x25": joint_ratio, "constant_most_common": const_ratio,
-                       "exhaustive_oracle": r_aa["exhaustive"], "pca": r_aa["pca"]},
+        "arms_vs_aa_worst_seed": {"offset_bins": w["nosp_vs_aa_ratio"], "grid_21x25": w["grid_21x25_vs_aa_ratio"],
+                                  "constant_most_common": const_ratio, "exhaustive_oracle": w["exhaustive_vs_aa_ratio"],
+                                  "pca": w["pca_vs_aa_ratio"]},
+        "confidence": {**conf, "per_seed": {str(s): {"aa": [per_seed[str(s)]["nosp_vs_aa_ci_lower"],
+                                                              per_seed[str(s)]["nosp_vs_aa_ci_upper"]],
+                                                     "pca": [per_seed[str(s)]["nosp_vs_pca_ci_lower"],
+                                                             per_seed[str(s)]["nosp_vs_pca_ci_upper"]]}
+                                                for s in seeds}},
         "time_per_decision_us": {"total": a["total"], "feature": a["feature"], "network": a["network"],
                                  "feature_share_of_mean": a["feature_share_of_mean"],
                                  "backend": lat["backend"], "fallback_used": lat["fallback_used"],
                                  "scalar_fallback": lat.get("scalar_fallback_measured"),
-                                 "declared_p99_limit_us": lat["declared_p99_limit_us"]},
+                                 "declared_p99_limit_us": lat["declared_p99_limit_us"],
+                                 "worst_seed_latency": lat["worst_seed"]},
         "training": {"device": training["device"], "device_name": training["device_name"],
-                     "seconds": {arm: s.get("train_seconds") for arm, s in summaries.items()},
-                     "network_rows": {arm: s.get("network_rows") for arm, s in summaries.items()},
+                     "seconds": {tag: r["summary"].get("train_seconds") for tag, r in runs.items()},
+                     "network_rows": {tag: r["summary"].get("network_rows") for tag, r in runs.items()},
                      "estimated_seconds_stage": (est.get("estimated_seconds") or {}).get("train_bins")},
         "cpu_network_work": CFG["cpu_network_work"],
     }
     bpath = ctx.root / "breakdown.json"
     bpath.write_text(json.dumps(breakdown, indent=2), encoding="utf-8")
 
+    def worst_of(key):
+        return max(p[key] for p in per_seed.values())
+
     ctx.metrics.update(
         views_test=len(test), views_scored=len(gated),
-        views_grid_21x25=len(joint_views), views_constant_most_common=len(const_views),
-        views_bins_and_constant=len(bc_views),
-        mean_cost_aa_sah=round(means["aa_sah"], 3), mean_cost_pca=round(means["pca"], 3),
-        mean_cost_exhaustive=round(means["exhaustive"], 3), mean_cost_nosp=round(means["nosp"], 3),
-        nosp_vs_aa_ratio=round(r_aa["nosp"], 4), nosp_vs_pca_ratio=round(r_pca["nosp"], 4),
-        exhaustive_vs_aa_ratio=round(r_aa["exhaustive"], 4),
-        grid_21x25_vs_aa_ratio=round(joint_ratio, 4),
+        views_grid_21x25=min(p["views_grid_21x25"] for p in per_seed.values()), views_constant_most_common=len(const_views),
+        views_bins_and_constant=min(p["views_bins_and_constant"] for p in per_seed.values()),
+        mean_cost_aa_sah=round(w["means"]["aa_sah"], 3), mean_cost_pca=round(w["means"]["pca"], 3),
+        mean_cost_exhaustive=round(w["means"]["exhaustive"], 3), mean_cost_nosp=round(w["means"]["nosp"], 3),
+        nosp_vs_aa_ratio=round(worst_of("nosp_vs_aa_ratio"), 4), nosp_vs_pca_ratio=round(worst_of("nosp_vs_pca_ratio"), 4),
+        nosp_vs_aa_ci_upper=round(worst_of("nosp_vs_aa_ci_upper"), 4),
+        nosp_vs_pca_ci_upper=round(worst_of("nosp_vs_pca_ci_upper"), 4),
+        exhaustive_vs_aa_ratio=round(w["exhaustive_vs_aa_ratio"], 4),
+        grid_21x25_vs_aa_ratio=round(worst_of("grid_21x25_vs_aa_ratio"), 4),
         constant_most_common_vs_aa_ratio=round(const_ratio, 4),
-        unearned_nosp_vs_aa=round(bc["nosp"], 4), unearned_constant_vs_aa=round(bc["const"], 4),
-        gap_to_oracle=round(cost_split["gap_to_oracle"], 5),
-        lost_to_direction=round(cost_split["lost_to_direction"], 5),
-        lost_to_offset=round(cost_split["lost_to_offset"], 5),
-        cell_hit_rate=round(cost_split["cell_hit_rate"], 4))
+        unearned_nosp_vs_aa=round(worst_of("unearned_nosp_vs_aa"), 4),
+        unearned_constant_vs_aa=round(const_ratio, 4),
+        gap_to_oracle=round(w["cost_split"]["gap_to_oracle"], 5),
+        lost_to_direction=round(w["cost_split"]["lost_to_direction"], 5),
+        lost_to_offset=round(w["cost_split"]["lost_to_offset"], 5),
+        cell_hit_rate=round(w["cost_split"]["cell_hit_rate"], 4))
 
     p_line = (f"| idea 130 (its finished full run, per-class sigmoid offset; read, not re-run) | {parent['views']} | - | "
               f"{parent['model_vs_aa']:.4f} | - | reference |" if parent["available"] else
               f"| idea 130 (reference) | - | - | not available: {parent['reason']} | - | reference |")
     lines = [
         "# Idea 157: grid classifier with offset bins, baselines (bunny, measured)", "",
-        f"Gated set: {len(gated)} of {len(test)} held-out views (offset_bins and PCA both non-degenerate). "
-        "Every cost is nosp_pred_eval's rebuild + ray trace.",
+        f"Gated set: {len(gated)} of {len(test)} held-out views (PCA and every seed's offset_bins plane non-degenerate; "
+        "the same views for every seed). Every cost is nosp_pred_eval's rebuild + ray trace.",
         "",
-        "| Arm | Views | Mean traversal cost | cost / AA-SAH (own views) | cost / PCA | role |",
-        "|---|---:|---:|---:|---:|---|",
-        f"| AA-SAH (tool SAH baseline) | {len(gated)} | {means['aa_sah']:.3f} | 1.0000 | {means['aa_sah'] / means['pca']:.4f} | baseline |",
-        f"| PCA family (best offset per view) | {len(gated)} | {means['pca']:.3f} | {r_aa['pca']:.4f} | 1.0000 | baseline |",
-        f"| Exhaustive family-3 search (oracle) | {len(gated)} | {means['exhaustive']:.3f} | {r_aa['exhaustive']:.4f} | {r_pca['exhaustive']:.4f} | reported |",
-        f"| **offset_bins (21 normals + 21 x {K} offset bins)** | {len(gated)} | **{means['nosp']:.3f}** | **{r_aa['nosp']:.4f}** | **{r_pca['nosp']:.4f}** | gated |",
-        f"| grid_21x25 (one joint softmax) | {len(joint_views)} | - | {joint_ratio:.4f} | - | reported |",
-        f"| always most common class (ablation) | {len(const_views)} | - | {const_ratio:.4f} | - | reported |",
-        f"| offset_bins vs ablation on the same views | {len(bc_views)} | - | nosp {bc['nosp']:.4f}, ablation {bc['const']:.4f} | - | unearned check |",
+        "| Arm | Seed | Views | Mean traversal cost | cost / AA-SAH | 95 % range (AA) | cost / PCA | 95 % range (PCA) | role |",
+        "|---|---:|---:|---:|---:|---|---:|---|---|",
+        f"| AA-SAH (tool SAH baseline) | - | {len(gated)} | {w['means']['aa_sah']:.3f} | 1.0000 | - | "
+        f"{w['means']['aa_sah'] / w['means']['pca']:.4f} | - | baseline |",
+        f"| PCA family (best offset per view) | - | {len(gated)} | {w['means']['pca']:.3f} | {w['pca_vs_aa_ratio']:.4f} | "
+        f"- | 1.0000 | - | baseline |",
+        f"| Exhaustive family-3 search (oracle) | - | {len(gated)} | {w['means']['exhaustive']:.3f} | "
+        f"{w['exhaustive_vs_aa_ratio']:.4f} | - | - | - | reported |",
+    ]
+    for s in seeds:
+        p = per_seed[str(s)]
+        lines.append(
+            f"| **offset_bins (21 normals + 21 x {K} offset bins)** | {s} | {len(gated)} | {p['means']['nosp']:.3f} | "
+            f"**{p['nosp_vs_aa_ratio']:.4f}** | {p['ci_aa']['low']:.4f} to {p['ci_aa']['high']:.4f} | "
+            f"**{p['nosp_vs_pca_ratio']:.4f}** | {p['ci_pca']['low']:.4f} to {p['ci_pca']['high']:.4f} | gated |")
+    for s in seeds:
+        p = per_seed[str(s)]
+        lines.append(f"| grid_21x25 (one joint softmax) | {s} | {p['views_grid_21x25']} | - | "
+                     f"{p['grid_21x25_vs_aa_ratio']:.4f} | - | - | - | reported |")
+    lines += [
+        f"| always most common class (ablation) | - | {len(const_views)} | - | {const_ratio:.4f} | - | - | - | "
+        "reported |",
+    ]
+    for s in seeds:
+        p = per_seed[str(s)]
+        lines.append(f"| offset_bins vs ablation on the same views | {s} | {p['views_bins_and_constant']} | - | nosp "
+                     f"{p['unearned_nosp_vs_aa']:.4f}, ablation {p['unearned_constant_vs_aa']:.4f} | - | - | - | "
+                     "unearned check |")
+    lines += [
         p_line,
         "",
-        f"- Cost above the oracle (share of the AA-SAH cost): {100 * cost_split['gap_to_oracle']:.2f} %, of which "
-        f"direction {100 * cost_split['lost_to_direction']:.2f} % and offset {100 * cost_split['lost_to_offset']:.2f} %"
+        f"- Worst seed {worst}: cost above the oracle (share of the AA-SAH cost) {100 * w['cost_split']['gap_to_oracle']:.2f} %, "
+        f"of which direction {100 * w['cost_split']['lost_to_direction']:.2f} % and offset "
+        f"{100 * w['cost_split']['lost_to_offset']:.2f} %"
         + (f"; idea 130 on the same views: direction {100 * parent['lost_to_direction']:.2f} %, offset "
            f"{100 * parent['lost_to_offset']:.2f} %." if parent["available"] else "."),
-        f"- One native decision ({lat['backend']}, 1 thread, batch 1, fallback used: {lat['fallback_used']}): mean "
-        f"**{a['total']['mean_us']:.3f} us** (gated, < 100 us), p50 {a['total']['p50_us']:.3f}, p95 "
-        f"{a['total']['p95_us']:.3f}, p99 **{a['total']['p99_us']:.3f}** (gated, < {lat['declared_p99_limit_us']} us); "
-        f"A/A p50 ratio {conf['aa_p50_ratio']:.3f}.",
+        f"- One native decision ({lat['backend']}, 1 thread, batch 1, fallback used: {lat['fallback_used']}), worst "
+        f"seed {lat['worst_seed']}: mean **{a['total']['mean_us']:.3f} us** (gated, < 100 us), p50 "
+        f"{a['total']['p50_us']:.3f}, p95 {a['total']['p95_us']:.3f}, p99 **{a['total']['p99_us']:.3f}** (gated, < "
+        f"{lat['declared_p99_limit_us']} us); A/A p50 ratio {lat['confirm']['aa_p50_ratio']:.3f}.",
         f"- Of which feature building: p50 {a['feature']['p50_us']:.3f}, p95 {a['feature']['p95_us']:.3f}, p99 "
         f"{a['feature']['p99_us']:.3f} us; network + decode: p50 {a['network']['p50_us']:.3f}, p95 "
         f"{a['network']['p95_us']:.3f}, p99 {a['network']['p99_us']:.3f} us. Timed region: {lat['timed_region']}.",
         f"- Training device: {training['device']} ({training['device_name']}), {training['torch_build']}, "
-        f"{training['precision']}; CPU fallback: {training['cpu_fallback']}.",
-        "- Network on the CPU (declared in the config): " + "; ".join(w["where"] for w in CFG["cpu_network_work"]) + ".",
+        f"{training['precision']}; CPU fallback: {training['cpu_fallback']}; seeds {seeds}.",
+        "- Network on the CPU (declared in the config): " + "; ".join(x["where"] for x in CFG["cpu_network_work"]) + ".",
         f"- View smoothness (gate wording) is a training term, weight {CFG['network']['lambda_smooth']}: reported, "
         "not gated.",
     ]
     report = _out(ctx) / "baselines_report.md"
     report.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n" + "\n".join(lines) + "\n")
-    return {"report": _rel(ctx, report), "breakdown": _rel(ctx, bpath), "parent_reference": parent}
+    return {"report": _rel(ctx, report), "breakdown": _rel(ctx, bpath), "parent_reference": parent,
+            "per_seed": per_seed, "worst_seed": worst}
 
 
 def stage_verdict(ctx: Context) -> Dict[str, Any]:
-    """GateSpec decision on the offset_bins arm."""
-    keys = ("nosp_vs_aa_ratio", "nosp_vs_pca_ratio", "inference_latency_us", "inference_latency_p99_us")
-    row = {"unit": "run", **{k: ctx.metrics.get(k) for k in keys}}
-    if row["nosp_vs_pca_ratio"] is None:
-        raise Incomplete("the PCA baseline was not measured; no gate decision")
-    if row["inference_latency_us"] is None or row["inference_latency_p99_us"] is None:
-        raise Incomplete("the native latency was not measured; no gate decision")
-    result = G.GATE_SPEC.evaluate([row])
-    nosp_bc = ctx.metrics.get("unearned_nosp_vs_aa")
-    const_bc = ctx.metrics.get("unearned_constant_vs_aa")
-    unearned = nosp_bc is not None and const_bc is not None and const_bc <= nosp_bc
+    """GateSpec decision on the offset_bins arm: one row per seed. The spec's rule is "every" row, so the verdict is
+    the worst seed (PLAYGROUND_RULES section 16: worst of 3 seeds, the confidence range's upper end below 1)."""
+    seeds = [int(s) for s in ctx.p["seeds"]]
+    per = ctx.out["per_seed"]
+    lat = ctx.out["latency"]["per_seed"]
+    rows: List[Dict[str, Any]] = []
+    for s in seeds:
+        p, lt = per[str(s)], lat[str(s)]
+        rows.append({"unit": f"seed {s}", "nosp_vs_aa_ratio": p["nosp_vs_aa_ratio"],
+                     "nosp_vs_pca_ratio": p["nosp_vs_pca_ratio"], "nosp_vs_aa_ci_upper": p["nosp_vs_aa_ci_upper"],
+                     "nosp_vs_pca_ci_upper": p["nosp_vs_pca_ci_upper"], "inference_latency_us": lt["mean_us"],
+                     "inference_latency_p99_us": lt["p99_us"]})
+    # One decided row: the worst seed (each metric's largest value). Every seed must pass; the counts show the seeds.
+    result = G.GATE_SPEC.evaluate([G.worst_seed_row(rows, need=len(seeds))], expected=1)
+    seeds_ok = sum(1 for r in rows if G.GATE_SPEC.unit_passes(r))
+    result = dataclasses.replace(result, passed=seeds_ok, total=len(seeds),
+                                 detail=(f"every seed must satisfy "
+                                         f"{' and '.join(c.describe() for c in G.GATE_SPEC.criteria)}: "
+                                         f"{seeds_ok}/{len(seeds)} seeds pass (the worst seed decides)"))
+    unearned_seeds = [s for s in seeds if per[str(s)]["unearned_constant_vs_aa"] <= per[str(s)]["unearned_nosp_vs_aa"]]
+    unearned = bool(unearned_seeds)
     passed = result.verdict == "PASS"
-    lat = ctx.out.get("latency") or {}
     training = ctx.out.get("training") or {}
     ctx.metrics["pass_unearned"] = 1.0 if (passed and unearned) else 0.0
     if passed and unearned:
-        word = (f"UNEARNED PASS: the always-most-common-class ablation is at least as good on the same views "
-                f"(ablation {const_bc} <= offset_bins {nosp_bc})")
+        word = (f"UNEARNED PASS: the always-most-common-class ablation is at least as good on the same views for seed(s) "
+                f"{unearned_seeds}")
     elif passed:
-        word = f"PASS earned: offset_bins beats the ablation on the same views ({nosp_bc} < {const_bc})"
+        word = "PASS earned: offset_bins beats the ablation on the same views for every seed"
     elif unearned:
-        word = f"FAIL; the ablation is at least as good on the same views (ablation {const_bc} <= offset_bins {nosp_bc})"
+        word = f"FAIL; the ablation is at least as good on the same views for seed(s) {unearned_seeds}"
     else:
-        word = f"FAIL; offset_bins beats the ablation on the same views ({nosp_bc} vs {const_bc})"
+        word = "FAIL; offset_bins beats the ablation on the same views for every seed"
+    per_text = "; ".join(
+        f"seed {r['unit'][5:]}: aa {r['nosp_vs_aa_ratio']} (95 % upper {r['nosp_vs_aa_ci_upper']}), pca "
+        f"{r['nosp_vs_pca_ratio']} (upper {r['nosp_vs_pca_ci_upper']}), decision mean {r['inference_latency_us']} us, "
+        f"p99 {r['inference_latency_p99_us']} us" for r in rows)
     return ctx.decide_gate(
         result, report=ctx.out.get("report"),
-        note=(f"{G.DECLARED}; {word}; guard notes (reported only): {ctx.out.get('guard_notes') or 'none'}; "
-              f"nosp_vs_aa={row['nosp_vs_aa_ratio']}, nosp_vs_pca={row['nosp_vs_pca_ratio']}, decision mean "
-              f"{row['inference_latency_us']} us, p99 {row['inference_latency_p99_us']} us ({lat.get('backend')}, "
-              f"fallback used: {lat.get('fallback_used')}; features p50 {ctx.metrics.get('feature_latency_p50_us')} us, "
-              f"network p50 {ctx.metrics.get('network_latency_p50_us')} us); gap to the oracle "
+        note=(f"{G.DECLARED}; worst of {len(seeds)} seeds {seeds}: {per_text}; {word}; guard notes (reported only): "
+              f"{ctx.out.get('guard_notes') or 'none'}; latency backend {ctx.out['latency'].get('backend')}, fallback "
+              f"used: {ctx.out['latency'].get('fallback_used')}; gap to the oracle (worst seed) "
               f"{ctx.metrics.get('gap_to_oracle')} (direction {ctx.metrics.get('lost_to_direction')}, offset "
               f"{ctx.metrics.get('lost_to_offset')}); trained on {training.get('device')} "
               f"({training.get('device_name')}); CPU network work is declared in the config; view smoothness is a "
