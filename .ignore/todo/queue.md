@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 14:04 by the machine's clock (step ended: both workers reported; 164's quick path fixed (45 tests); idea 166's tool builds and passes its self-checks up to the per-object frustum arm (step 3 of 4; the depth-pyramid arm and the flow are still to build); committed, pushed; 164's quick run started 14:04.)
+Last update: 2026-11-19 14:10 by the machine's clock (step ended: 164's quick run read: the flow runs end to end; READY with one noted risk; FULL RUNS started 14:10: 164 (ESTIMATE 87 min, stop at 130) then 159 (ESTIMATE 175 min, stop at 262; under the 180-minute limit), each estimate given to the queue with --estimate-min; no workers, commits or file changes meanwhile.)
 
 ## 1. Running now
 
@@ -35,7 +35,8 @@ Last update: 2026-11-19 14:04 by the machine's clock (step ended: both workers r
 
 - [x] QUICK RUNS of 13:50-13:58 (valid records), read by the main session: 159: clean: 10.8 % faster than the distance rule (upper end 9.5 %), 8.3 % of views under 40 dB (limit 10 %), 11.2 % slower than the whole mesh (reported), control 0.22 %: READY, full run estimate 175 min; 164: ERROR after 30 s: "idea 140 has ['quick_pair'], expected ['T100k_1']": a leftover dependency on idea 140's quick output in a flow that has no network: TO FIX, then quick again (todo: run-159-12-rounds, gate-164-plain-arm)
 - [x] WORKERS reported 14:04: 164's source stage fixed; idea 166's tool: steps 1 to 3 of 4 build and pass (copy of 149's tool; scene mode with draw_all; per-object frustum with 0 differences on 200 poses; indicative on S10: draw_all about 281 us per frame, frustum about 100 us with 3.8 of 10 objects kept); STILL TO BUILD for 166: the depth-pyramid arm and its twin, the flow, the tool pin (todo: real-scene-test-answers)
-- [~] **[->current<-]** RUNNING: 164 quick run, started 14:04; then the main session audits it; then the full runs: 159 (--estimate-min 175) and 164 (--estimate-min 87) (todo: gate-164-plain-arm, run-159-12-rounds)
+- [x] 164 QUICK RUN 14:08-14:09 (valid record), read by the main session: the flow runs end to end on T100k_1 (12 views): the wide table is 43.5 % faster than the binned baseline and 86.5 % faster than the plain no-tiling arm; every quick view served; 0 missed light-tile pairs; lists 3.9 times the exact ones, their cost now inside the timed work; table 413 MiB (limit 512); control 0.27 % against a limit of 0.25 % on 12 views (so the quick verdict reads INCOMPLETE): READY, risk noted: the full run has 108 views per mesh; if its control fails, the result is recorded as incomplete (todo: gate-164-plain-arm)
+- [~] **[->current<-]** RUNNING: FULL RUNS, one at a time, started 14:10: 164 (estimate 87 min, from idea 148's full-run times; stop at 130 min) then 159 (estimate 175 min, from its 12 rounds; stop at 262 min); a clean pass graduates; a fail is audited (todo: gate-164-plain-arm, run-159-12-rounds)
 - DONE AND GRADUATED since the goal was set: 146, 147, 149, 157, 160, 162.
 - DONE, measurement recorded: 163 (camera speed), 156 (structure walk time).
 - AT REST: 124 (failed), 126, 128, 129, 131, 133, 143, 144, 150, 153, 154, 158, 161, the variants of 120 and 102, ideas 16, 31, 78, the successors 104b and 105b, and the 88 older entries closed in todo.md.

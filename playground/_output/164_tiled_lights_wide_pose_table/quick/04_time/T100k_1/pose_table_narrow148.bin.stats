@@ -1,0 +1,13 @@
+cells=82944
+filled=75936
+skipped_cap=6816
+skipped_degenerate=192
+pairs=73499530
+bytes=186541940
+delta_max=3.88625406
+delta_mean=0.360273232
+seconds=12.982
+too_large=0
+tiles=256
+lights=128
+simd=1
