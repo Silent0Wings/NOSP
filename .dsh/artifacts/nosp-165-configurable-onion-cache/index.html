@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSP · idea 165 · configurable onion cache</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <main class="side" id="side">
+    <div class="side-head">
+      <span class="tag">Idea 165 · configurable onion cache</span>
+      <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
+    </div>
+    <h1>The camera reuses a stored answer while it stays near the spot where that answer was made, so the network runs only when it leaves every zone.</h1>
+    <p class="net-line" id="netLine"><strong>Network at run time: on the graphics card, only on a miss.</strong> A hit reuses a stored answer.</p>
+
+    <section class="tour" aria-live="polite">
+      <div class="tour-steps" id="tourDots"></div>
+      <h2 id="tourTitle"></h2>
+      <p id="tourText"></p>
+      <p class="tour-try" id="tourTry"></p>
+      <div class="tour-nav">
+        <button type="button" class="btn-big" id="backBtn" title="Previous step of the tour.">← Back</button>
+        <button type="button" class="btn-big btn-primary" id="nextBtn" title="Next step of the tour.">Next →</button>
+      </div>
+    </section>
+
+    <div class="headline">
+      <div class="headline-num" id="headlineNum">-</div>
+      <div class="headline-text" id="headlineText"></div>
+    </div>
+    <p class="status" id="statusText"></p>
+
+    <div class="switch-row">
+      <span class="switch-label">Mesh size</span>
+      <div class="switch" id="sizeSwitch" role="group" aria-label="Mesh size of the recorded numbers"></div>
+    </div>
+    <div class="switch-row">
+      <span class="switch-label">Recorded case</span>
+      <div class="switch" id="protoSwitch" role="group" aria-label="Which recorded case the number is for"></div>
+    </div>
+
+    <details class="details" id="details">
+      <summary title="Open or close the numbers, how they were made and the limits.">Details</summary>
+      <div id="detailsBody"></div>
+    </details>
+  </main>
+
+  <div class="stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="hud-run">
+        <span class="hud-big" id="hudHits">-</span><span class="hud-unit"> % of the last 100 frames were hits</span>
+      </div>
+      <div class="hud-bar"><span id="hudFill"></span></div>
+      <div class="hud-frame" id="hudFrame"></div>
+      <div class="hud-count"><span class="hud-label">Hits</span> <span id="hudHitN">-</span> <span class="hud-label">Misses</span> <span id="hudMissN">-</span></div>
+      <div class="hud-count"><span class="hud-label">Stored answers</span> <span id="hudStored">-</span></div>
+      <div class="hud-count"><span class="hud-label">Drawn</span> <span id="hudDrawn">-</span> <span class="hud-of">of <span id="hudTotal">-</span> parts</span></div>
+      <div class="hud-note">Wrongly skipped, reported only: <span id="hudHoles">-</span></div>
+      <div class="legend" aria-label="Colours of the parts">
+        <div><span class="sw sw-cached"></span>Hit: drawn from a stored answer</div>
+        <div><span class="sw sw-fresh"></span>Miss: drawn from a fresh answer</div>
+        <div><span class="sw sw-skip"></span>Skipped</div>
+        <div><span class="sw sw-cone"></span>Zone of a stored answer</div>
+      </div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-slide">
+        <label class="slide-label" for="anchorSlider">Stored answers</label>
+        <input type="range" id="anchorSlider" min="1" max="16" step="1" value="4" title="How many camera spots the cache keeps. The oldest is dropped when a new one is needed.">
+        <span class="slide-value" id="anchorValue"></span>
+      </div>
+      <div class="dock-slide">
+        <label class="slide-label" for="zoneSlider">Zone size</label>
+        <input type="range" id="zoneSlider" min="1" max="8" step="1" value="4" title="The zone around each stored spot, in degrees. A camera inside it reuses that answer.">
+        <span class="slide-value" id="zoneValue"></span>
+      </div>
+      <div class="dock-slide">
+        <label class="slide-label" for="speedSlider">Camera speed</label>
+        <input type="range" id="speedSlider" min="0" max="2" step="0.05" value="0.3" title="How far the camera turns each frame. Drag to change; 0 holds the camera still.">
+        <span class="slide-value" id="speedValue"></span>
+      </div>
+      <div class="dock-row">
+        <button type="button" class="btn-big" id="playBtn" aria-pressed="true" title="Stop or restart the camera's own movement.">Pause camera</button>
+        <button type="button" class="btn-big" id="teleportBtn" title="Jump the camera to the next of four views.">Teleport</button>
+      </div>
+      <div class="dock-row">
+        <span class="switch-label">On a jump</span>
+        <div class="switch" role="group" aria-label="What happens to the stored answers when the camera jumps">
+          <button type="button" id="keepBtn" aria-pressed="false" title="Keep the stored answers when Teleport moves the camera.">Keep answers</button>
+          <button type="button" id="clearBtn" aria-pressed="true" title="Clear the stored answers when Teleport moves the camera.">Clear answers</button>
+        </div>
+      </div>
+      <div class="dock-hint">Drag the scene to look around. Hits and misses follow the camera.</div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script src="../common/nav.js" defer></script>
+</body>
+</html>

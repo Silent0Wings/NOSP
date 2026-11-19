@@ -1014,6 +1014,7 @@ Args ParseArgs(int argc, char** argv) {
         "repeats", "order-seed", "zone-deg", "shells-per-octave", "slots", "verify-every", "verify-mod", "fallback-limit",
         "hide-threshold", "audit-stride", "warm-cycles", "width", "height", "hiz-base", "hiz-levels",
         "scene", "path", "arms", "frames", "repeats", "warmup", "frames", "order-seed", "out", "allow-battery",
+        "meshes", "stats-out",
         "objects", "views", "kind", "ref-cam" };
     Args a;
     for (int i = 1; i < argc; ++i) {
@@ -1100,7 +1101,7 @@ struct Window {
     Window(int w, int h) {
         SetTraceLogLevel(LOG_WARNING);
         SetConfigFlags(FLAG_WINDOW_HIDDEN);
-        InitWindow(w, h, "nosp_x166_scene_harness");
+        InitWindow(w, h, "nosp_x167_scene_visibility_caches");
         if (!IsWindowReady()) Fail("cannot open the hidden window");
         std::string err;
         if (!LoadGl(err)) Fail(err);
@@ -2313,136 +2314,6 @@ void main() { colour = vec4(1.0); }
     }
 };
 
-/// The scene timing run. Arms in shuffled rounds (warm-up rounds first, not written). The twin pair runs adjacent in
-/// each round, its order alternating from round to round. One sample per round and arm: `frames` consecutive frames of
-/// the path, GPU time from one timer query, the decide (view-projection matrices) and submit times on the host. Frame
-/// time = max(GPU, submit) + decide, per frame, for every arm (the pyramid arms have no host readback in the timed path).
-int RunScene(const Args& a, const Window& win) {
-    const SceneDesc desc = ReadSceneFile(a.Str("scene"));
-    const std::vector<std::array<float, 6>> path = ReadScenePath(a.Str("path"));
-    const int frames = static_cast<int>(a.Need("frames"));
-    const int warmup = static_cast<int>(a.Need("warmup")), repeats = static_cast<int>(a.Need("repeats"));
-    const std::uint32_t orderSeed = static_cast<std::uint32_t>(a.Need("order-seed"));
-    if (frames < 1 || repeats < 1 || warmup < 0) Fail("bad --frames, --repeats or --warmup");
-    std::vector<std::string> arms;
-    const std::string list = a.Str("arms");
-    for (std::size_t p = 0; p <= list.size();) {
-        const std::size_t c = list.find(',', p);
-        const std::string name = list.substr(p, c == std::string::npos ? std::string::npos : c - p);
-        if (name != "draw_all" && name != "obj_frustum" && name != "obj_frustum_pyr" && name != "obj_frustum_pyr_b") {
-            Fail("unknown scene arm " + name);
-        }
-        arms.push_back(name);
-        if (c == std::string::npos) break;
-        p = c + 1;
-    }
-    SceneRig rig;
-    const int width = static_cast<int>(a.Num("width", 1024)), height = static_cast<int>(a.Num("height", 1024));
-    rig.Init(desc, width, height);
-    const bool needGpu = std::find_if(arms.begin(), arms.end(), [](const std::string& s) { return s.rfind("obj_frustum_pyr", 0) == 0; }) != arms.end();
-    GpuScene gpu;
-    std::map<std::string, GpuArm> pyr;
-    if (needGpu) {
-        gpu.Build(desc);
-        for (const std::string& n : arms) {
-            if (n.rfind("obj_frustum_pyr", 0) == 0) {
-                pyr[n].Init(static_cast<std::uint32_t>(rig.objects.size()), width, height);
-            }
-        }
-    }
-    GLuint q = 0;
-    gl.GenQueries(1, &q);
-    const int power = nosp::tools::AcLineStatus();
-    if (power != 1 && !a.allowBattery) {
-        std::fprintf(stderr, "%s not on AC power; plug in or pass --allow-battery\n", kTag);
-        return 3;
-    }
-    std::fprintf(stderr, "%s scene: %zu objects, %u triangles, %zu meshes\n", kTag, rig.objects.size(), rig.allTris,
-                 rig.geoms.size());
-
-    std::ofstream csv(a.Str("out"));
-    if (!csv) Fail("cannot write " + a.Str("out"));
-    csv << "# tool=nosp_x166_scene_harness mode=scene\n# renderer=" << win.renderer << "\n# gl_version=" << win.version
-        << "\n# scene=" << a.Str("scene") << "\n# path=" << a.Str("path") << "\n# frames_per_sample=" << frames
-        << "\n# objects=" << rig.objects.size() << "\n# triangles=" << rig.allTris << "\n";
-    csv << "round,phase,arm,frames,gpu_ns_per_frame,submit_ns_per_frame,decide_ns_per_frame,frame_ns,"
-           "triangles_per_frame,objects_per_frame\n";
-    std::mt19937 rng(orderSeed);
-    std::vector<std::uint32_t> kept;
-    std::vector<M4> vps(static_cast<std::size_t>(frames));
-    std::vector<Planes> planes(static_cast<std::size_t>(frames));
-    std::vector<std::vector<std::uint32_t>> keptOf(static_cast<std::size_t>(frames));
-    const bool twins = std::find(arms.begin(), arms.end(), "obj_frustum_pyr") != arms.end() &&
-                       std::find(arms.begin(), arms.end(), "obj_frustum_pyr_b") != arms.end();
-    for (int round = 0; round < warmup + repeats; ++round) {
-        std::vector<std::vector<std::string>> units;
-        for (const std::string& n : arms) {
-            if (twins && (n == "obj_frustum_pyr" || n == "obj_frustum_pyr_b")) continue;
-            units.push_back({ n });
-        }
-        if (twins) units.push_back(round % 2 == 0 ? std::vector<std::string>{ "obj_frustum_pyr", "obj_frustum_pyr_b" }
-                                                  : std::vector<std::string>{ "obj_frustum_pyr_b", "obj_frustum_pyr" });
-        std::shuffle(units.begin(), units.end(), rng);
-        std::vector<std::string> order;
-        for (const auto& u : units) order.insert(order.end(), u.begin(), u.end());
-        for (const std::string& arm : order) {
-            const std::size_t base = static_cast<std::size_t>(round) * static_cast<std::size_t>(frames);
-            const bool isPyr = arm.rfind("obj_frustum_pyr", 0) == 0;
-            std::uint64_t tris = 0, objs = 0, gpuNs = 0;
-            double decideNs = 0.0, submitNs = 0.0;
-            // Decide: the view-projection matrix (and, for the plain arms, the kept list) of every frame of the sample.
-            const auto d0 = std::chrono::steady_clock::now();
-            for (int i = 0; i < frames; ++i) {
-                const auto& f = path[(base + static_cast<std::size_t>(i)) % path.size()];
-                const std::size_t k = static_cast<std::size_t>(i);
-                vps[k] = SceneRig::ViewProj(f, width, height, planes[k]);
-                if (!isPyr) DecideKept(rig, arm, planes[k], keptOf[k]);
-            }
-            decideNs = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - d0).count();
-            if (isPyr) {
-                GpuArm& t = pyr[arm];
-                t.ClearAll();
-                const std::uint32_t zeros[2] = { 0u, 0u };
-                gl.BindBuffer(kStorageBuffer, t.stats);
-                gl.BufferSubData(kStorageBuffer, 0, 8, zeros);
-                const auto s0 = std::chrono::steady_clock::now();
-                gl.BeginQuery(kTimeElapsed, q);
-                for (int i = 0; i < frames; ++i) t.Frame(gpu, vps[static_cast<std::size_t>(i)]);
-                gl.EndQuery(kTimeElapsed);
-                submitNs = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - s0).count();
-                gl.GetQueryObjectui64v(q, kQueryResult, &gpuNs);
-                std::uint32_t st[2] = { 0u, 0u };
-                gl.BindBuffer(kStorageBuffer, t.stats);
-                gl.GetBufferSubData(kStorageBuffer, 0, 8, st);  // read after the query: not timed
-                objs = st[0];
-                tris = st[1];
-            } else {
-                rig.BeginFrame();
-                const auto s0 = std::chrono::steady_clock::now();
-                gl.BeginQuery(kTimeElapsed, q);
-                for (int i = 0; i < frames; ++i) {
-                    const std::size_t k = static_cast<std::size_t>(i);
-                    tris += rig.Draw(vps[k], keptOf[k]);
-                    objs += keptOf[k].size();
-                }
-                gl.EndQuery(kTimeElapsed);
-                submitNs = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - s0).count();
-                gl.GetQueryObjectui64v(q, kQueryResult, &gpuNs);
-            }
-            const double n = frames;
-            const double gpu = static_cast<double>(gpuNs) / n, submit = submitNs / n, decide = decideNs / n;
-            const double frame = std::max(gpu, submit) + decide;
-            csv << round << "," << (round < warmup ? "warm" : "timed") << "," << arm << "," << frames << "," << gpu << ","
-                << submit << "," << decide << "," << frame << ","
-                << static_cast<double>(tris) / n << "," << static_cast<double>(objs) / n << "\n";
-        }
-    }
-    csv.flush();
-    if (!csv) Fail("write failed: " + a.Str("out"));
-    std::fprintf(stderr, "%s wrote %s\n", kTag, a.Str("out").c_str());
-    return 0;
-}
-
 /// Step 4 selfcheck. For each frame of the path: an untimed reference (a depth prepass of everything, then one occlusion
 /// query per object at EQUAL depth: samples > 0 = the object has a visible pixel). The pyramid arm and its twin run the
 /// same frames; the arm's kept objects are read from its indirect commands (count > 0). Counts the object-frames the
@@ -2728,6 +2599,336 @@ std::unique_ptr<PartObject> MakePartObject(PartMesh& m, const std::string& kindT
     o->arms.push_back(std::move(arm));
     o->run = std::make_unique<Runner>(*m.sc, m.nets, o->arms);
     return o;
+}
+
+/// One line of the mesh table of a scene: index, path, max-group, rig centre, unit radius, the network's file.
+struct MeshSpec {
+    std::string path, weights;
+    std::uint32_t maxGroup = 64;
+    V3 rig;
+    float unit = 1.0f;
+};
+
+std::vector<MeshSpec> ReadMeshTable(const std::string& path) {
+    std::ifstream in(path);
+    if (!in) Fail("cannot read mesh table " + path);
+    std::vector<MeshSpec> out;
+    std::string line;
+    while (std::getline(in, line)) {
+        std::istringstream ss(line);
+        std::size_t k = 0;
+        MeshSpec m;
+        float rx = 0.0f, ry = 0.0f, rz = 0.0f;
+        if (!(ss >> k)) continue;  // blank or comment
+        if (!(ss >> m.path >> m.maxGroup >> rx >> ry >> rz >> m.unit >> m.weights)) Fail("bad mesh table line: " + line);
+        if (k != out.size()) Fail("mesh table indices must be 0, 1, 2 ... in order");
+        m.rig = { rx, ry, rz };
+        out.push_back(m);
+    }
+    if (out.empty()) Fail("mesh table has no meshes: " + path);
+    return out;
+}
+
+/// The 149 Scene of one mesh file (the same parts as the tool's LoadScene, with its own max-group and settings).
+Scene BuildMeshScene(const MeshSpec& sp, const Settings& s) {
+    const nosp::render::MeshLoadResult loaded = nosp::render::LoadObjMesh(sp.path);
+    if (!loaded.ok || loaded.mesh.Empty()) Fail("mesh has no usable triangles: " + sp.path);
+    const std::vector<Triangle>& tris = loaded.mesh.triangles;
+    const nosp::x79::Topology topo = nosp::x79::AnalyseTopology(tris);
+    const nosp::x79::Groups groups = nosp::x79::BuildGroups(tris, topo, sp.maxGroup);
+    Scene sc;
+    sc.Create(BuildMesh(tris, groups.groupOf, groups.desc.size()), s);
+    return sc;
+}
+
+/// The camera of one path frame (the same as SceneRig::ViewProj's): eye, view direction, up = y, near 0.1, far 4000.
+Cam PathCam(const std::array<float, 6>& f) {
+    Cam c;
+    c.eye = { f[0], f[1], f[2] };
+    c.target = c.eye + V3{ f[3], f[4], f[5] };
+    c.up = { 0, 1, 0 };
+    c.nearZ = 0.1f;
+    c.farZ = 4000.0f;
+    return c;
+}
+
+/// One cache arm of the scene: its own object state (one PartObject per scene object).
+struct CacheArm {
+    std::vector<std::unique_ptr<PartObject>> objs;
+};
+
+using MeshList = std::vector<std::unique_ptr<PartMesh>>;
+
+/// Per-frame buffers of a cache arm: the kept objects, and per object its object-frame camera and decision.
+struct FrameBufs {
+    std::vector<std::uint32_t> kept;
+    std::vector<CamState> cams;
+    std::vector<Decision> decs;
+};
+
+/// Host side of one frame of a cache arm: the world view-projection, the per-object frustum test (the same test as
+/// obj_frustum), then for each kept object the object-frame camera and the arm's decision. Returns the world vp.
+M4 DecideCacheFrame(const SceneRig& rig, const MeshList& meshes, CacheArm& arm, const std::array<float, 6>& f, int w,
+                    int h, std::uint32_t frame, FrameBufs& b) {
+    Planes planes;
+    const M4 vp = SceneRig::ViewProj(f, w, h, planes);
+    DecideKept(rig, "obj_frustum", planes, b.kept);
+    const Cam world = PathCam(f);
+    for (const std::uint32_t k : b.kept) {
+        PartObject& o = *arm.objs[k];
+        const PartMesh& m = *meshes[rig.objects[k].geom];
+        b.cams[k] = m.sc->MakeCam(ObjectCamOf(o.tf, world));
+        o.run->Decide(o.arms[0], b.cams[k], frame, b.decs[k]);
+    }
+    return vp;
+}
+
+/// GL side of one frame of a cache arm: for each kept object its network dispatch on a miss and its indirect draw.
+void SubmitCacheFrame(const SceneRig& rig, const MeshList& meshes, CacheArm& arm, const M4& vp, const FrameBufs& b) {
+    for (const std::uint32_t k : b.kept) {
+        PartObject& o = *arm.objs[k];
+        SubmitObject(o, *meshes[rig.objects[k].geom], b.cams[k], b.decs[k], vp);
+    }
+}
+
+/// Untimed read-back of one object's drawn list: the parts (flags), the triangles and the parts drawn.
+std::uint32_t ReadDrawnList(const Arm& a, const Scene& sc, std::vector<std::uint8_t>& drawn, std::uint64_t& tris,
+                            std::vector<std::uint32_t>& scratch) {
+    std::fill(drawn.begin(), drawn.end(), std::uint8_t{ 0 });
+    tris = 0;
+    std::uint32_t n = 0;
+    gl.BindBuffer(kStorageBuffer, a.counterBuf);
+    gl.GetBufferSubData(kStorageBuffer, static_cast<GLintptr>(4) * a.curSlot, 4, &n);
+    n = std::min(n, sc.partCount);
+    if (n == 0) return 0;
+    scratch.resize(std::size_t{ 5 } * n);
+    gl.BindBuffer(kStorageBuffer, a.cmdBuf);
+    gl.GetBufferSubData(kStorageBuffer, static_cast<GLintptr>(20) * a.curBase, static_cast<GLsizeiptr>(20) * n, scratch.data());
+    for (std::uint32_t k = 0; k < n; ++k) {
+        tris += scratch[5 * k] / 3;  // the command's index count, three per triangle
+        const std::uint32_t part = scratch[5 * k + 4];
+        if (part < sc.partCount) drawn[part] = 1;
+    }
+    return n;
+}
+
+/// The scene timing run (step e). Arms: draw_all and obj_frustum (and its A/A twin obj_frustum_b) draw whole objects;
+/// v3, v2 and onion4 cull each kept object into parts with its own cache and network (GPU). Shuffled rounds (warm-up
+/// rounds first, not written); the twin pair runs adjacent in each round, its order alternating. Each sample starts
+/// from empty caches and runs `frames` consecutive frames of the path. Timed: one GPU timer query over the sample,
+/// the host decide and submit times per frame. Frame time = max(GPU, submit) + decide, per frame.
+/// A second, untimed pass (stats file) gives per arm the objects, parts, triangles, network runs, hit rate and the
+/// wrongly hidden parts against the tool's exact per-object reference (reported only).
+int RunScene(const Args& a, const Window& win) {
+    const auto tStart = std::chrono::steady_clock::now();
+    static const std::set<std::string> known = { "draw_all", "obj_frustum", "obj_frustum_b", "v3", "v2", "onion4" };
+    const SceneDesc desc = ReadSceneFile(a.Str("scene"));
+    const std::vector<std::array<float, 6>> path = ReadScenePath(a.Str("path"));
+    const int frames = static_cast<int>(a.Need("frames"));
+    const int warmup = static_cast<int>(a.Need("warmup")), repeats = static_cast<int>(a.Need("repeats"));
+    const std::uint32_t orderSeed = static_cast<std::uint32_t>(a.Need("order-seed"));
+    if (frames < 1 || repeats < 1 || warmup < 0) Fail("bad --frames, --repeats or --warmup");
+    std::vector<std::string> arms;
+    const std::string list = a.Str("arms");
+    for (std::size_t p = 0; p <= list.size();) {
+        const std::size_t c = list.find(',', p);
+        const std::string name = list.substr(p, c == std::string::npos ? std::string::npos : c - p);
+        if (known.count(name) == 0) Fail("unknown scene arm " + name);
+        arms.push_back(name);
+        if (c == std::string::npos) break;
+        p = c + 1;
+    }
+    const std::vector<MeshSpec> specs = ReadMeshTable(a.Str("meshes"));
+    if (specs.size() != desc.meshPaths.size()) Fail("the mesh table and the scene file name different numbers of meshes");
+    for (std::size_t i = 0; i < specs.size(); ++i) {
+        if (specs[i].path != desc.meshPaths[i]) Fail("the mesh table and the scene file disagree on mesh " + std::to_string(i));
+    }
+    const int width = static_cast<int>(a.Num("width", 1024)), height = static_cast<int>(a.Num("height", 1024));
+    SceneRig rig;
+    rig.Init(desc, width, height);
+    const int power = nosp::tools::AcLineStatus();
+    if (power != 1 && !a.allowBattery) {
+        std::fprintf(stderr, "%s not on AC power; plug in or pass --allow-battery\n", kTag);
+        return 3;
+    }
+
+    // The cache arms' meshes: one 149 Scene and one network per mesh file (read only, shared by its objects).
+    const Settings base = ReadSettings(a);
+    auto isCache = [](const std::string& name) { return name == "v3" || name == "v2" || name == "onion4"; };
+    MeshList meshes;
+    std::vector<Settings> meshSettings;
+    if (std::any_of(arms.begin(), arms.end(), isCache)) {
+        for (const MeshSpec& sp : specs) {
+            Settings ms = base;
+            ms.width = width;
+            ms.height = height;
+            ms.rig = sp.rig;
+            ms.unit = sp.unit;
+            meshes.push_back(std::make_unique<PartMesh>(LoadPartMesh(BuildMeshScene(sp, ms), sp.weights)));
+            meshSettings.push_back(ms);
+        }
+    }
+    // Per cache arm, one object state per scene object (its own arm, cache and command lists).
+    std::map<std::string, CacheArm> cache;
+    for (const std::string& name : arms) {
+        if (!isCache(name)) continue;
+        CacheArm ca;
+        for (const SceneObject& o : rig.objects) {
+            ca.objs.push_back(MakePartObject(*meshes[o.geom], name, AffineFromModel(o.model), o.geom, meshSettings[o.geom]));
+        }
+        cache[name] = std::move(ca);
+    }
+    GLuint q = 0;
+    gl.GenQueries(1, &q);
+    std::fprintf(stderr, "%s scene: %zu objects, %u triangles, %zu meshes\n", kTag, rig.objects.size(), rig.allTris,
+                 rig.geoms.size());
+
+    std::ofstream csv(a.Str("out"));
+    if (!csv) Fail("cannot write " + a.Str("out"));
+    csv << "# tool=nosp_x167_scene_visibility_caches mode=scene\n# renderer=" << win.renderer << "\n# gl_version=" << win.version
+        << "\n# scene=" << a.Str("scene") << "\n# path=" << a.Str("path") << "\n# meshes=" << a.Str("meshes")
+        << "\n# frames_per_sample=" << frames << "\n# objects=" << rig.objects.size() << "\n# triangles=" << rig.allTris << "\n";
+    csv << "round,phase,arm,frames,gpu_ns_per_frame,submit_ns_per_frame,decide_ns_per_frame,frame_ns,frustum_kept_per_frame\n";
+
+    const auto tRounds = std::chrono::steady_clock::now();
+    std::mt19937 rng(orderSeed);
+    std::vector<M4> vps(static_cast<std::size_t>(frames));
+    std::vector<Planes> planes(static_cast<std::size_t>(frames));
+    std::vector<std::vector<std::uint32_t>> keptOf(static_cast<std::size_t>(frames));
+    FrameBufs fb;
+    fb.cams.resize(rig.objects.size());
+    fb.decs.resize(rig.objects.size());
+    const bool twins = std::find(arms.begin(), arms.end(), "obj_frustum") != arms.end() &&
+                       std::find(arms.begin(), arms.end(), "obj_frustum_b") != arms.end();
+    for (int round = 0; round < warmup + repeats; ++round) {
+        std::vector<std::vector<std::string>> units;
+        for (const std::string& n : arms) {
+            if (twins && (n == "obj_frustum" || n == "obj_frustum_b")) continue;
+            units.push_back({ n });
+        }
+        if (twins) units.push_back(round % 2 == 0 ? std::vector<std::string>{ "obj_frustum", "obj_frustum_b" }
+                                                  : std::vector<std::string>{ "obj_frustum_b", "obj_frustum" });
+        std::shuffle(units.begin(), units.end(), rng);
+        std::vector<std::string> order;
+        for (const auto& u : units) order.insert(order.end(), u.begin(), u.end());
+        for (const std::string& arm : order) {
+            const std::size_t start = static_cast<std::size_t>(round) * static_cast<std::size_t>(frames);
+            std::uint64_t tris = 0, objs = 0, gpuNs = 0;
+            double decideNs = 0.0, submitNs = 0.0;
+            if (!isCache(arm)) {
+                const std::string kind = arm == "draw_all" ? "draw_all" : "obj_frustum";
+                const auto d0 = std::chrono::steady_clock::now();
+                for (int i = 0; i < frames; ++i) {
+                    const auto& f = path[(start + static_cast<std::size_t>(i)) % path.size()];
+                    const std::size_t k = static_cast<std::size_t>(i);
+                    vps[k] = SceneRig::ViewProj(f, width, height, planes[k]);
+                    DecideKept(rig, kind, planes[k], keptOf[k]);
+                }
+                decideNs = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - d0).count();
+                rig.BeginFrame();
+                const auto s0 = std::chrono::steady_clock::now();
+                gl.BeginQuery(kTimeElapsed, q);
+                for (int i = 0; i < frames; ++i) {
+                    const std::size_t k = static_cast<std::size_t>(i);
+                    tris += rig.Draw(vps[k], keptOf[k]);
+                    objs += keptOf[k].size();
+                }
+                gl.EndQuery(kTimeElapsed);
+                submitNs = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - s0).count();
+                gl.GetQueryObjectui64v(q, kQueryResult, &gpuNs);
+            } else {
+                CacheArm& ca = cache[arm];
+                for (auto& op : ca.objs) op->run->Init(op->arms[0], CamState{});  // untimed: empty caches
+                rig.BeginFrame();
+                gl.BeginQuery(kTimeElapsed, q);
+                for (int i = 0; i < frames; ++i) {
+                    const auto t0 = std::chrono::steady_clock::now();
+                    const auto& f = path[(start + static_cast<std::size_t>(i)) % path.size()];
+                    const M4 vp = DecideCacheFrame(rig, meshes, ca, f, width, height, static_cast<std::uint32_t>(i), fb);
+                    const auto t1 = std::chrono::steady_clock::now();
+                    SubmitCacheFrame(rig, meshes, ca, vp, fb);
+                    const auto t2 = std::chrono::steady_clock::now();
+                    decideNs += std::chrono::duration<double, std::nano>(t1 - t0).count();
+                    submitNs += std::chrono::duration<double, std::nano>(t2 - t1).count();
+                    objs += fb.kept.size();
+                }
+                gl.EndQuery(kTimeElapsed);
+                gl.GetQueryObjectui64v(q, kQueryResult, &gpuNs);
+            }
+            const double n = frames;
+            const double gpu = static_cast<double>(gpuNs) / n, submit = submitNs / n, decide = decideNs / n;
+            const double frame = std::max(gpu, submit) + decide;
+            csv << round << "," << (round < warmup ? "warm" : "timed") << "," << arm << "," << frames << "," << gpu << ","
+                << submit << "," << decide << "," << frame << "," << static_cast<double>(objs) / n << "\n";
+        }
+    }
+    csv.flush();
+    if (!csv) Fail("write failed: " + a.Str("out"));
+
+    const auto tStats = std::chrono::steady_clock::now();
+    // Untimed stats pass: the first `frames` frames of the path from empty caches, per arm.
+    std::ofstream st(a.Str("stats-out"));
+    if (!st) Fail("cannot write " + a.Str("stats-out"));
+    st << "# tool=nosp_x167_scene_visibility_caches mode=scene stats\n# frames_per_sample=" << frames << "\n";
+    st << "arm,frames,frustum_kept_per_frame,objects_drawn_per_frame,parts_per_frame,triangles_per_frame,network_runs_per_frame,hit_rate,"
+          "reference_parts_per_frame,wrongly_hidden_parts_per_frame\n";
+    for (const std::string& arm : arms) {
+        double objs = 0, drawnObjs = 0, parts = 0, tris = 0, runs = 0, refParts = 0, hidden = 0;
+        if (!isCache(arm)) {
+            const std::string kind = arm == "draw_all" ? "draw_all" : "obj_frustum";
+            for (int i = 0; i < frames; ++i) {
+                Planes pl;
+                SceneRig::ViewProj(path[static_cast<std::size_t>(i) % path.size()], width, height, pl);
+                DecideKept(rig, kind, pl, keptOf[0]);
+                objs += static_cast<double>(keptOf[0].size());
+                for (const std::uint32_t k : keptOf[0]) tris += static_cast<double>(rig.objects[k].tris);
+            }
+            st << arm << "," << frames << "," << objs / frames << "," << objs / frames << ",-1," << tris / frames << ",-1,-1,-1,-1\n";
+            continue;
+        }
+        CacheArm& ca = cache[arm];
+        for (auto& op : ca.objs) op->run->Init(op->arms[0], CamState{});
+        std::vector<std::uint8_t> drawn;
+        std::vector<std::uint32_t> scratch, exact;
+        for (int i = 0; i < frames; ++i) {
+            const auto& f = path[static_cast<std::size_t>(i) % path.size()];
+            const M4 vp = DecideCacheFrame(rig, meshes, ca, f, width, height, static_cast<std::uint32_t>(i), fb);
+            rig.BeginFrame();
+            SubmitCacheFrame(rig, meshes, ca, vp, fb);
+            objs += static_cast<double>(fb.kept.size());
+            for (const std::uint32_t k : fb.kept) {
+                PartObject& o = *ca.objs[k];
+                const PartMesh& m = *meshes[rig.objects[k].geom];
+                drawn.assign(m.sc->partCount, 0);
+                std::uint64_t t = 0;
+                const std::uint32_t n = ReadDrawnList(o.arms[0], *m.sc, drawn, t, scratch);
+                drawnObjs += n > 0 ? 1.0 : 0.0;
+                parts += static_cast<double>(n);
+                tris += static_cast<double>(t);
+                exact.assign(m.sc->partCount, 0);
+                m.sc->ExactCounts(fb.cams[k], exact.data());
+                for (std::uint32_t p = 0; p < m.sc->partCount; ++p) {
+                    if (exact[p] == 0) continue;
+                    refParts += 1;
+                    if (drawn[p] == 0) hidden += 1;
+                }
+            }
+        }
+        for (const auto& op : ca.objs) runs += static_cast<double>(op->arms[0].count.netRuns);
+        const double hit = objs > 0 ? (objs - runs) / objs : 0.0;
+        st << arm << "," << frames << "," << objs / frames << "," << drawnObjs / frames << "," << parts / frames << "," << tris / frames << ","
+           << runs / frames << "," << hit << "," << refParts / frames << "," << hidden / frames << "\n";
+    }
+    st.flush();
+    if (!st) Fail("write failed: " + a.Str("stats-out"));
+    const auto tEnd = std::chrono::steady_clock::now();
+    auto ms = [](std::chrono::steady_clock::time_point x, std::chrono::steady_clock::time_point y) {
+        return std::chrono::duration<double, std::milli>(y - x).count();
+    };
+    // Measured by the tool (the flow's estimate reads this line): setup, the timed rounds, the stats pass.
+    std::fprintf(stderr, "SCENE_MS setup=%.1f rounds=%.1f stats=%.1f\n", ms(tStart, tRounds), ms(tRounds, tStats), ms(tStats, tEnd));
+    std::fprintf(stderr, "%s wrote %s and %s\n", kTag, a.Str("out").c_str(), a.Str("stats-out").c_str());
+    return 0;
 }
 
 /// The selfcheck of step b and c. For each view of the poses: the reference is idea 149's own arm (the same tool, the

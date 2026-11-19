@@ -1,10 +1,11 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
-rem Idea 167 - scene visibility caches: the flow is NOT built yet (build steps a to d are in cpp\: the tool and its
-rem selfchecks). Until scripts\run_flow.py exists this launcher writes a NOT_IMPLEMENTED verdict and exits 3.
-rem   run_all.bat               the flow (once built): every scene size, path set, path and seed
-rem   run_all.bat --quick       smoke run (once built): S10, the walk-through and slow sets, one seed; never a result
-rem Needs this idea's tool (cpp\build_tool.bat, pinned in configs\scene_visibility_caches.json) and the scene files of idea 166.
+rem Idea 167 - scene visibility caches: idea 149's per-mesh caches (v3, v2, onion4) per object of idea 166's scene.
+rem   run_all.bat               the full run (owner's declared gate; needs the quick run's measured rates first)
+rem   run_all.bat --quick       quick run: S10, the walk-through and slow sets, one seed; ends INCOMPLETE; never a result
+rem   run_all.bat --list        list the stages
+rem Needs this idea's tool (cpp\build_tool.bat, pinned in configs\scene_visibility_caches.json), idea 166's scene files
+rem (pinned), and idea 149's networks (pinned). The renderer must be the RTX 3080 laptop GPU.
 setlocal
 
 call "%~dp0..\_shared\env.bat"

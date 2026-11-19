@@ -69,6 +69,12 @@ hidden parts against the tool's exact reference; dispatches per frame (one per m
 
 ## What is not done
 
-The flow (stages: source, tool, estimate, timing, score, summary), the timed scene loop of this tool, the baselines'
-timing in this tool, the bootstrap, `reported_arms.json`, `breakdown.json`, the guards, the estimate with the 180 minute
-limit, the conditional table, the quick run. The failure sources and the room above are the only pre-check so far.
+Built in step e (2026-11-19): the timed scene mode of the tool (six arms), the flow (stages source, tool, estimate,
+timing, score, summary), the gate as declared by owner items 159 (o) and 161-167, the bootstrap, the A/A control,
+the conditional table, `reported_arms.json`, `breakdown.json`, the guard report, the estimate with the 150 minute target
+and the 180 minute refusal, the shrink order, 23 tests, the static integrity check (OK).
+
+Not done: the quick run and the full run (no timing in this step, so no measured projection yet); the holes check
+against idea 149's own hole numbers (the smoke shows 25 % to 38 % of visible parts hidden: unexplained, reported only);
+per-decision p50 / p95 / p99 (the flow gives per-frame percentiles); batched miss dispatch; a float64 object-frame
+transform; the catalog entry, the todo and queue lines (main session).

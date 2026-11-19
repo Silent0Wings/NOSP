@@ -4,7 +4,7 @@
 
 **Abstract:** The three visibility caches that won on one object are tested in the owner's real scene: 10, 40 and 160 instanced objects. Each object decides its visible parts with the camera moved into its own frame; the mesh's network and table are shared and read only (idea 149's trained files), the cache state is per object, and a miss runs the network on the GPU. Each arm is judged apart against per-object frustum culling and against drawing everything, on the walk-through mix; slow, fast and in-place paths are reported beside it in a table of conditional results. No winner is changed: this is a new tool copied from the harness.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
 
 **Integrity check (2026-11-09):** not checked
 
@@ -12,12 +12,23 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-No gate is declared in code.
+> DECLARED by the owner's scene-test answers (owner_decisions items 159 (o) and 161-167). At least one cache arm passes; each cache arm (v3, v2, onion4) judged apart: an arm passes when, at S10, S40 and S160, on the walk-through mix, its whole frame time is below obj_frustum AND below draw_all (median over paths below 1 and the 95 % bootstrap upper end below 1 against each, worst of the 3 seeds 1337, 2024, 7). The A/A twin must be within 0.25 % of 1 with a half-width of at most 0.5 % at every size, else INCOMPLETE. The renderer must be the RTX 3080, else ERROR. Holes (wrongly hidden parts) are reported only.
 
-Note: Gate from the owner's scene-test answers (owner_decisions item 159 (o), 161-167): per arm, whole frame time below per-object frustum culling AND below draw-everything at S10, S40 and S160 on the walk-through mix, worst of 3 seeds, CI upper below 1; holes reported only; a pass on one path set only is a conditional result for the owner. BUILT IN PART 2026-11-19: tool and self-checks (object-frame camera gives the same part lists as idea 149's arm: 0 differing frames); the timed scene loop and the flow are still to build; NOT RUN.
+Decided by `GateSpec`: **any** `cache arm`, minimum 3 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `med_draw_all` | `< 1` |
+| `hi_draw_all` | `< 1` |
+| `med_obj_frustum` | `< 1` |
+| `hi_obj_frustum` | `< 1` |
+
+Baseline: per-object frustum culling (obj_frustum, the strongest of the baselines at every size) and draw everything (draw_all), same tool, same device path, every cost of the cache inside the timed frame.
+
+Note: Gate from the owner's scene-test answers (owner_decisions item 159 (o), 161-167): per arm, whole frame time below per-object frustum culling AND below draw-everything at S10, S40 and S160 on the walk-through mix, worst of 3 seeds, CI upper below 1; holes reported only; a pass on one path set only is a conditional result for the owner. BUILT 2026-11-19 by two workers, checked by the main session (23 tests, integrity OK, tool self-checks: object-frame camera gives the same part lists as idea 149's arm, 0 differing frames; 27 networks of idea 149 pinned, nine meshes x 3 seeds); NOT RUN.
 
 - **Folder:** [`playground/167_scene_visibility_caches/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_scene_visibility_caches.md`](../../.ignore/implementation/plan_scene_visibility_caches.md)
 - **Backlog:** `build-167-scene-caches` in `.ignore/todo/todo.md`
 
@@ -25,101 +36,107 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status (2026-11-19): BUILT IN PART, NOT RUN.** Built and checked: the tool (steps a to d of the build: the copied
-harness tool, one object, per-object state, the table arm `v3` and the tuned onion `onion4`). NOT built: the timed scene
-loop, the flow (`scripts/run_flow.py`), the gate, `reported_arms.json`, `breakdown.json`, the estimate and the quick
-run. `run_all.bat` therefore ends INCOMPLETE (the harness launcher's stub path). No flow run, no timed benchmark, no
-training has been done. The gate is PROPOSED, not declared (the owner confirms it).
+**Status (2026-11-19, build step e): BUILT, NOT RUN.** The tool has its timed scene mode, the flow is written, the
+gate is the owner's declared gate (owner_decisions item 159 (o), 161-167), and the tests and the static integrity
+check pass. No quick run, no full run, no timed benchmark has been done. The card above is generated from the
+catalog (not edited here); the main session should regenerate it and set the catalog's status line.
 
 **Plan:** `.ignore/implementation/plan_scene_visibility_caches.md`. **Parents:** idea 149 (V3 table), idea 160 (V2
-onion), idea 165 (tuned onion), the scene harness 166.
+onion), idea 165 (tuned onion), the scene harness 166 (scene files and paths, read only).
+
+## What it measures
+
+Six arms in one scene run, shuffled rounds (warm-up rounds not written), the two obj_frustum arms adjacent:
+
+- `draw_all`: every object, whole.
+- `obj_frustum`: per-object frustum test on the host; kept objects drawn whole. Strongest baseline.
+- `obj_frustum_b`: the A/A twin of `obj_frustum` (same code).
+- `v3`: idea 149's table by camera cell (zone 2 degrees, 64 slots per object), network on a miss.
+- `v2`: idea 160's onion, one anchor, zone 2 degrees.
+- `onion4`: idea 165's tuned setting: 4 anchors, 4-degree zone, linear search, ring store.
+
+The cache arms first apply the same frustum test as `obj_frustum`, then for each kept object the camera moves into
+that object's frame (eye_o = R^T (eye - t), target and up likewise), the arm decides its parts from its own cache,
+and a miss runs the network on the GPU (one compute dispatch per missing object). The mesh's network and parts are
+shared and read only.
+
+Timed per frame: frustum test, object-frame transform, lookup, cache upkeep, network dispatch, draw, host decide time.
+Sample = `frames` consecutive path frames from empty caches; one GPU timer query per sample; frame time =
+max(GPU, submit) + decide, per frame, as idea 166 counts plain arms.
+
+Untimed stats pass (separate file): per arm the frustum-kept objects, the objects with at least one part drawn
+(read back), parts and triangles drawn (read back from the indirect commands), network runs, hit rate, and the
+wrongly hidden parts against the tool's exact per-object reference (reported only, never a criterion). Owner item 168:
+"objects drawn" is never the frustum-kept count for a cache arm; both columns are reported.
+
+## Gate (declared, per arm)
+
+Each cache arm is its own verdict unit. An arm passes when, at S10, S40 and S160, on the walk-through mix (4 paths),
+its whole frame time is below `obj_frustum` AND below `draw_all`: median over paths below 1 and the 95 % bootstrap
+upper end below 1 against each, worst of the 3 seeds (1337, 2024, 7). The overall verdict is PASS when at least one
+arm passes. The A/A twin must be within 0.25 % of 1 with a half-width of at most 0.5 % at every size, else
+INCOMPLETE. A renderer other than the RTX 3080 is ERROR. Holes are reported only. Slow, fast and in-place paths are
+reported as a table and a "Conditional results" table; a conditional win names its condition beside it (owner item
+167 (c)).
 
 ## Where and when a network runs (plain)
 
-The network runs on the GPU only, in a compute shader (149's cull kernel, unchanged, weights in a GPU buffer). It runs
-only on a cache or table miss, and per visible object: a miss of object i dispatches the cull once, from object i's own
-camera. A hit draws the stored part list with no network. No ONNX Runtime, no CPU network, no read-back of decisions
-in the timed path. The host does the zone test, the anchor search and the table key; that host time is counted.
+The network runs on the GPU only, in idea 149's compute cull (kernel unchanged, weights in a GPU buffer). It runs only
+on a cache miss, once per missing object per frame. A hit draws the stored part list with no network. No ONNX Runtime,
+no CPU network, no read-back of decisions in the timed path. The host does the frustum test, the object-frame
+transform, the zone test or table key and the anchor search; that host time is counted. The stats pass reads back
+after the timer and is not timed.
 
-Misses are dispatched ONE PER OBJECT (one compute dispatch per missing object per frame). Batching the misses of one
-frame into one dispatch needs a cull shader that takes a camera per object, which 149's kernel does not have: it takes
-one camera per dispatch. The batched variant is not built; the count of dispatches is what a flow would report.
+## Flow
 
-## The object-frame camera (the maths)
+`scripts/run_flow.py` on the shared pipeline: stages `source` (pins, scene sizes, scene and path text, mesh table per
+seed, path speeds), `tool` (selfcheck and scene selfcheck, renderer), `estimate` (ESTIMATE_MIN line; full run needs
+the quick run's measured rates; shrink order: rounds first, then the in-place path, then the last slow and fast
+paths; seeds never cut; target 150 minutes, refusal over 180), `timing`, `score`, `summary` (gate_summary.md,
+reported_arms.json via tools/runq/reported_arms.py, breakdown.json via tools/runq/breakdown.py, GateSpec decision).
+Quick: S10, walk-through and slow paths (6 paths), one seed, 20 rounds (warm-up 5); it ends INCOMPLETE and is never a
+result. Its summary writes `quick_rates.json` (measured rates, fixed cost per run) and a rough full-run projection.
 
-Each object is a rigid copy of one mesh: model = [R t], R a rotation about the up axis (the layout's yaw). A world
-point p maps to the object's frame as p_o = R^T (p - t), and a direction v as R^T v. The object's part decision is idea
-149's V2 or V3 (or the onion of 165) run with the camera
+Commands (not run yet):
 
-    eye_o = R^T (eye - t),  target_o = R^T (target - t),  up_o = R^T up  (= up for a yaw).
-
-The draw uses the world view-projection times the model matrix, so the picture is the world one. The mesh's parts, its
-network and its table are shared by its copies (read only); the cache state is PER OBJECT: each object has its own arm
-(anchors or table slots, cursor, GPU command lists) and its own runner over the mesh's scene.
-
-Proofs (selfchecks; they time nothing):
-
-- An object at the identity gives exactly idea 149's V2 part list and network-run count on 149's own held views. Run
-  against idea 165's recorded same-as-149 check (held view 924, one anchor, zone 2, per view): cold 7 and warm 6 network
-  runs, the same numbers as 165's record. The V3 and the identity V2 arms are also equal to the in-tool reference on 3
-  views (0 differing frames).
-- A moved object (yaw and translation, two placements) gives the same part list as idea 149's arm walked on the
-  correspondingly transformed camera: 0 differing frames, 0 differing network runs, for V2, V3 and onion4 (3 objects,
-  3 views, 64 frames, two passes).
-- Against the mesh's OWN camera (the path of 149, not transformed), a moved object differs in some frames: the object's
-  camera reaches the decision with float32 rounding (eye error 1e-6). The first flipped decision changes the anchor of
-  the next frames (one flip cascades). This is a rounding finding, reported, not a pass or fail. Numbers (3 objects,
-  3 views, V2): 114 of 576 object-frames with a different part list, 39 with a different network-run count, 347 part
-  flags out of about 401 thousand drawn flags. A fixed transform in float64 would remove it; that is not done here.
-
-## Arms (the tool's scene section)
-
-- `v3`: idea 149's table, the network on a miss (zone 2 degrees, 64 slots per object).
-- `v2`: idea 160's onion, one anchor, zone 2 degrees (149's V2 rule).
-- `onion4`: idea 165's tuned setting: 4 anchors, a 4-degree zone, linear search, ring store. One network dispatch on a
-  miss, from the object-frame camera.
-- The baselines `draw_all`, `obj_frustum` and the twin `obj_frustum_b` are idea 166's (in the harness; not yet in this
-  tool's timed loop).
+    run_all.bat --quick
+    run_all.bat
 
 ## Pins
 
 - Tool: `build-variants/x167/bin/nosp_x167_scene_visibility_caches.exe`, sha256
-  `b3067214a89a7ac03ece0b30d9e717deda1c104947b254dbe4fc1f748fca1a78` (the last build of step d; it changes with any edit).
-- The harness tool (166, copied from): `build-variants/x166/bin/nosp_x166_scene_harness.exe`,
-  sha256 `a4f238d0164fd941c87e64a5e89c5ec759a4b8c71b5602dd4184b4a688cae38e`.
-- Idea 149's tool: `build-variants/x149/bin/nosp_x149_gpu_visibility.exe`,
-  sha256 `97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c`.
-- The config `configs/scene_visibility_caches.json` pins the scene files, the harness source, the selfcheck inputs and
-  three of the T100k_1 networks (seeds 1337, 2024, 7, 'all'). The other eight meshes' networks are not pinned yet.
+  `5aa0893e57dfab4e72808ae3e2040df106cecf8d7107ea7ec26d2ee95c99b05e` (the build of this step; any edit changes it).
+- Config `configs/scene_visibility_caches.json`: 44 sha256 pins: the nine merged OBJ meshes of idea 95, the 27 networks
+  of idea 149 (nine meshes, seeds 1337, 2024, 7, 'all'), the scene manifest and the layout and path JSONs of idea 166.
+  All present on disk when the config was written.
+- Older pins kept as history in the tool's header comments: harness 166 (`a4f238d0...`) and idea 149's tool
+  (`97aff228...`); this idea uses neither binary.
 
-## Build
+## Build and verify
 
-```
-cmd //c "playground\167_scene_visibility_caches\cpp\build_tool.bat"     (from Git Bash at the repo root)
-build-variants\x167\bin\nosp_x167_scene_visibility_caches.exe --mode selfcheck
-build-variants\x167\bin\nosp_x167_scene_visibility_caches.exe --mode scene_part_selfcheck --mesh <T100k_1.obj> --max-group 64 \
-  --rig 1.04999995,0.5,0.490914166 --unit 3.79344463 --poses <poses.csv> --rows <held_rows.txt> \
-  --weights <seed1337_all.x149net> --frames 64 --path-amp 4 --objects 3 --views 3 --kind v2 --ref-cam object
-```
+    cmd //c "playground\167_scene_visibility_caches\cpp\build_tool.bat"
+    build-variants\x167\bin\nosp_x167_scene_visibility_caches.exe --mode selfcheck
+    build-variants\x167\bin\nosp_x167_scene_visibility_caches.exe --mode scene_selfcheck
+    tools\training\.venv\Scripts\python.exe -m pytest playground\167_scene_visibility_caches -q
+    cmd //c "playground\check_integrity.bat playground\167_scene_visibility_caches --static"
+    tools\training\.venv\Scripts\python.exe playground\167_scene_visibility_caches\scripts\run_flow.py --help
 
-The selfcheck's `--mode selfcheck` is 149's (ok on the RTX 3080, GL 4.3). `--kind` is `v2`, `v3` or `onion4`.
-`--ref-cam local` is the rounding report (see above). The `build_tool.bat` file names are the copy's own (x167).
+Last checks of this step: 23 pytest tests pass (5 object-frame, 18 gate and flow arithmetic); integrity static OK;
+selfcheck and scene_selfcheck OK on the RTX 3080 (GL 4.3); part-level selfcheck, v2 and onion4, 0 differing frames.
+A tiny smoke of the timed mode ran (not a result): S10 with 8 frames, 1 repeat; S160 with 8 frames, 1 repeat
+(160 objects, 38.1 million triangles, all six arms, rows and stats written). Its numbers are not results.
 
 ## Not done (say plainly)
 
-- The timed scene loop, the flow stages (source, tool, estimate, timing, score, summary), the gate, the bootstrap,
-  `reported_arms.json`, `breakdown.json`, the guards, the quick and the full run, the estimate, the conditional table.
-- The 166 harness's `obj_frustum_b` and the baselines in this tool's timing.
-- Indicative microseconds per frame (no timing taken: the rule of this build step is no timed benchmark).
-- Batched miss dispatch (one dispatch per object is what is built).
-- A float64 object-frame transform (the rounding finding above).
-- Tests for the gate arithmetic, the conditional table and the estimate (they belong to the flow, not yet built).
-  `tests/test_object_frame.py` checks the transform arithmetic and the scene's rigid yaw transforms only.
-
-## Verify
-
-```
-tools/training/.venv/Scripts/python.exe -m pytest playground/167_scene_visibility_caches/tests -q
-tools/training/.venv/Scripts/python.exe .ignore/context/tools/pin_config.py playground/167_scene_visibility_caches/configs/scene_visibility_caches.json --check
-tools/training/.venv/Scripts/python.exe playground/_shared/integrity.py --static 167_scene_visibility_caches
-```
+- The quick run and the full run (not started: no timed benchmark in this step). The full-run projection is therefore
+  not measured; a rough figure from the smoke timings (about 15 to 25 minutes) is NOT a result and is not used by the
+  flow; the flow's estimate comes from the quick run's measured rates.
+- Holes look large in the smoke: 25 % to 38 % of the reference's visible parts at S10 and S160 for the cache arms
+  (8 frames, cold start). Reported only, but this must be checked against idea 149's own hole measurements before any
+  reading of it, because the object-frame cameras may lie outside the networks' training views, or the reference may
+  be wrong. Not checked here.
+- Per-decision p50 / p95 / p99: the flow reports the per-frame percentiles over timed rounds; per-decision timing is not
+  built.
+- Batched miss dispatch (one dispatch per object is what is built); a float64 object-frame transform (the rounding
+  finding of step d).
+- The catalog entry, the todo and queue lines, and the card status: for the main session.

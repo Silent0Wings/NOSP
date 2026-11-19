@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSP · idea 147 · a table and normal bins</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <main class="side" id="side">
+    <div class="side-head">
+      <span class="tag">Idea 147 · table and normal bins</span>
+      <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
+    </div>
+    <h1>A stored table and normal bins tell the GPU which triangles of one mesh to skip, so each frame sends less work than the whole mesh.</h1>
+    <p class="net-line"><strong>No network in the frame.</strong> The table lookup takes about 55 ns (recorded).</p>
+
+    <section class="tour" aria-live="polite">
+      <div class="tour-steps" id="tourDots"></div>
+      <h2 id="tourTitle"></h2>
+      <p id="tourText"></p>
+      <p class="tour-try" id="tourTry"></p>
+      <div class="tour-nav">
+        <button type="button" class="btn-big" id="backBtn" title="Previous step of the guide (or the Left arrow key).">← Back</button>
+        <button type="button" class="btn-big btn-primary" id="nextBtn" title="Next step of the guide (or the Right arrow key).">Next →</button>
+      </div>
+    </section>
+
+    <div class="headline">
+      <div class="headline-num" id="headlineNum"></div>
+      <div class="headline-text">faster than the whole mesh, recorded, under the frame rule (details below).</div>
+    </div>
+    <div class="chips" id="tierChips" aria-label="The recorded result per size tier"></div>
+    <p class="caveat">Counted the other way, with GPU and host time added, this version is slower. The 3D scene is an illustration; the numbers are the recorded measurements.</p>
+
+    <details class="details" id="details">
+      <summary title="Open or close the method, the numbers per tier, limits and sources.">Details</summary>
+      <div id="detailsBody"></div>
+    </details>
+  </main>
+
+  <div class="stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="hud-count"><span id="hudSent">-</span> <span class="hud-of" id="hudOf"></span></div>
+      <div class="hud-bar"><span id="hudFill"></span></div>
+      <div class="hud-note" id="hudNote"></div>
+      <div class="hud-row" id="hudRow"></div>
+      <div class="strip" id="strip" aria-label="The table rows. The lit one is the camera's region. Click a cell to move the camera there."></div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-slide">
+        <button type="button" class="btn-big" id="playBtn" title="Orbit the camera by itself.">Play</button>
+        <label class="slide-label" for="camSlider">Move the camera</label>
+        <input type="range" id="camSlider" min="0" max="1000" value="0" title="Turn the camera around the mesh.">
+      </div>
+      <div class="dock-row">
+        <div class="switch" role="group" aria-label="What is sent to the GPU">
+          <button type="button" id="armOurs" aria-pressed="true" title="Send only the bins the table and the bin test keep (ours).">Ours</button>
+          <button type="button" id="armWhole" aria-pressed="false" title="Send every bin of the mesh (no table).">Whole mesh</button>
+        </div>
+      </div>
+      <div class="dock-hint" id="dockHint"></div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script src="../common/nav.js" defer></script>
+</body>
+</html>
