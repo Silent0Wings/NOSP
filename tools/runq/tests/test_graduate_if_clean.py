@@ -210,3 +210,8 @@ def test_every_failing_check_is_listed(tmp_path, capsys):
     for name in ("hardware", "integrity", "arms"):
         assert f"FAIL {name}:" in out
     assert "FAIL verdict" not in out
+
+def test_a_top_level_declared_flag_counts_as_a_declared_gate():
+    import graduate_if_clean as G
+    assert G.gate_declared([{"declared": True, "declared_note": "DECLARED by the owner"}], None).ok
+    assert not G.gate_declared([{"declared": False}], None).ok
