@@ -61,7 +61,8 @@ def config(repo: Path, tmp_path: Path, **kw) -> lanes.Config:
     base = dict(repo=repo, state=tmp_path / "state" / "hashes.json", log=tmp_path / "state" / "lanes.log",
                 timed_lock=tmp_path / "lock" / "TIMED_RUN.lock",
                 poll_s=60.0, cooldown_max_s=3000.0, heartbeat_s=1e9, stall_s=1e9, python=Path("py.exe"),
-                audit_pause=False, audit_pending=tmp_path / "state" / "AUDIT_PENDING.json")
+                audit_pause=False, audit_pending=tmp_path / "state" / "AUDIT_PENDING.json",
+                run_limits=False)   # the run-limit tests below switch it on; the older tests have no estimates
     base.update(kw)
     return lanes.Config(**base)
 
@@ -839,3 +840,267 @@ def test_plan_mode_takes_no_lock_and_writes_no_flag(repo, tmp_path):
     lz = lanes.Lanes(lanes.parse_queue("50_p"), cfg, HwSystem(status={"full": "INVALID: x"}), plan=True)
     assert lz.run() == 0
     assert not cfg.timed_lock.exists() and not (tmp_path / "state" / "flags").exists()
+
+
+# ------------------------------------------------------------------------------------------------ run limits (2026-11-19)
+
+# copies of the real estimate.json shapes (trimmed to the keys the reader looks at)
+REAL_ESTIMATE_SHAPES = {
+    # 149: no minutes at all
+    "149": ({"mode": "quick", "formula": {"meshes": 9, "arms": 15}, "note": "the full run scales from quick_rates.json"},
+            None),
+    # 155: seconds of the planned full run, timing plus pool
+    "155": ({"mode": "quick", "estimate": {"full_planned_pool_seconds": 7.50189,
+                                          "full_planned_timing_seconds": 8378.981130240001,
+                                          "planned": True, "scaled_from_quick": False}},
+            (8378.981130240001 + 7.50189) / 60),
+    # 157: a minutes key at the top level
+    "157": ({"mode": "quick", "full_run_minutes_estimate": 0.4, "max_full_run_minutes": 180.0}, 0.4),
+    # 159: hours at estimate.hours_known
+    "159": ({"estimate": {"mode": "quick", "hours_known": 0.05205062240391111, "limit_hours": 3.0}},
+            0.05205062240391111 * 60),
+    # 162: planned, no full minutes: refused
+    "162": ({"estimated": False, "planned": True, "total_s": 29.292930048000002}, None),
+    # 163: one seed projection (seeds_used lists one seed)
+    "163": ({"mode": "quick", "projection_from_this_quick_run": {"full_minutes_three_seeds": 231.9,
+                                                                 "full_minutes_one_seed": 115.9,
+                                                                 "seeds_used": [1337]}}, 115.9),
+    # 165: top-level full_minutes_estimate
+    "165": ({"from": "the completed quick run", "full_minutes_estimate": 33.242695852500006,
+             "limit_minutes": 180.0}, 33.242695852500006),
+}
+
+
+@pytest.mark.parametrize("name", sorted(REAL_ESTIMATE_SHAPES))
+def test_estimate_reader_on_real_shapes(name):
+    data, want = REAL_ESTIMATE_SHAPES[name]
+    got = lanes.estimate_minutes_from(data)
+    if want is None:
+        assert got is None
+    else:
+        assert got[0] == pytest.approx(want, rel=1e-6)
+
+
+@pytest.mark.parametrize("data", [
+    {"full_minutes_estimate": 0}, {"full_minutes_estimate": -4}, {"full_minutes_estimate": "33"},
+    {"full_minutes_estimate": True}, {"full_minutes_estimate": float("nan")}, {"estimate": {"hours_known": None}},
+    {"timing": {"minutes": "x"}}, [1, 2], None,
+])
+def test_estimate_reader_refuses_bad_values(data):
+    assert lanes.estimate_minutes_from(data) is None
+
+
+def test_estimate_reader_pool_seconds_are_optional():
+    got = lanes.estimate_minutes_from({"estimate": {"full_planned_timing_seconds": 600.0}})
+    assert got == (pytest.approx(10.0), "estimate.full_planned_timing_seconds")
+
+
+def test_newest_quick_estimate_file_decides(repo, tmp_path):
+    q = repo / "playground" / "_output" / "91_n" / "quick"
+    old, new = q / "01_estimate" / "estimate.json", q / "02_estimate" / "estimate.json"
+    for p, data in ((old, {"full_minutes_estimate": 10.0}), (new, {"mode": "quick"})):
+        p.parent.mkdir(parents=True)
+        p.write_text(json.dumps(data), encoding="utf-8")
+    os.utime(old, (1_000_000_000, 1_000_000_000))
+    os.utime(new, (2_000_000_000, 2_000_000_000))
+    assert lanes.newest_estimate_file(q) == new
+    assert lanes.file_figure(q, repo) is None    # the newest file has no key: no figure, not the older file's value
+
+
+def test_file_figure_tags_quick_run_sizes_only(repo, tmp_path):
+    q = repo / "playground" / "_output" / "92_t" / "quick" / "04_estimate"
+    q.mkdir(parents=True)
+    f = q / "estimate.json"
+    f.write_text(json.dumps({"mode": "quick", "estimate": {"hours_known": 0.05}}), encoding="utf-8")
+    minutes, rel, key, tag = lanes.file_figure(q.parent, repo)
+    assert minutes == pytest.approx(3.0) and key == "estimate.hours_known" and tag is True
+    assert rel == "playground/_output/92_t/quick/04_estimate/estimate.json"
+    f.write_text(json.dumps({"mode": "quick", "full_run_minutes_estimate": 4.0}), encoding="utf-8")
+    assert lanes.file_figure(q.parent, repo)[3] is False     # a key that says full is not tagged
+    f.write_text(json.dumps({"mode": "full", "timing": {"minutes": 9.0}}), encoding="utf-8")
+    assert lanes.file_figure(q.parent, repo)[3] is False     # not a quick file
+    f.write_text(json.dumps({"estimate": {"mode": "quick", "hours_known": 0.05}}), encoding="utf-8")
+    assert lanes.file_figure(q.parent, repo)[3] is True      # mode nested under estimate, as in idea 159
+
+
+def test_estimate_mismatch_is_more_than_a_factor_of_two():
+    assert lanes.estimate_mismatch(175.0, 3.1)
+    assert lanes.estimate_mismatch(3.1, 175.0)
+    assert not lanes.estimate_mismatch(175.0, 100.0)
+    assert not lanes.estimate_mismatch(10.0, 20.0)           # exactly 2 is not more than 2
+
+
+def test_queue_estimate_flag_and_its_errors():
+    it = lanes.parse_queue("80_e --estimate-min 42 --no-quick")[0]
+    assert it.estimate_min == 42.0 and not it.quick
+    assert lanes.parse_queue("80_e --estimate-min=7.5")[0].estimate_min == 7.5
+    assert lanes.parse_queue("80_e")[0].estimate_min is None
+    for bad in ("80_e --estimate-min", "80_e --estimate-min abc", "80_e --estimate-min 0",
+                "80_e --estimate-min -3", "80_e --estimate-min nan", "80_e --estimate-min inf"):
+        with pytest.raises(ValueError):
+            lanes.parse_queue(bad)
+
+
+def test_refusal_reasons():
+    assert lanes.refusal_reason(None, 180.0) == "no estimate in the queue file (write --estimate-min N)"
+    assert lanes.refusal_reason(200.0, 180.0) == "estimate 200.0 min is over the limit 180 min"
+    assert lanes.refusal_reason(180.0, 180.0) is None         # equal to the limit may start
+    assert lanes.refusal_reason(3.1, 180.0) is None
+
+
+def test_overrun_decision_at_one_and_a_half_times_the_estimate():
+    limit = lanes.overrun_limit_s(10.0, 1.5)
+    assert limit == pytest.approx(900.0)
+    assert not lanes.overrun_due(899.9, limit)
+    assert lanes.overrun_due(900.0, limit)                    # at 150 % it stops
+    assert not lanes.overrun_due(10_000.0, None)              # no limit (run limits off or refused): never stops
+
+
+def test_full_run_without_an_estimate_is_refused(repo, tmp_path):
+    make_idea(repo, "90_r")
+    cfg = config(repo, tmp_path, run_limits=True)
+    fake = FakeSystem()
+    lz = lanes.Lanes(lanes.parse_queue("90_r --no-quick"), cfg, fake)
+    assert lz.run() == 1
+    log = read_log(tmp_path)
+    assert "REFUSE 90_r full: no estimate in the queue file (write --estimate-min N)" in log
+    assert not [r for r in fake.ran if r[0] == "A"]           # no measured window at all
+    assert "WINDOW START" not in log and "WAIT cooldown" not in log   # refused before any cooldown
+    assert "SUMMARY blocked 90_r: full run refused: no estimate in the queue file" in log
+
+
+def test_a_file_figure_alone_never_allows_a_full_run(repo, tmp_path):
+    make_idea(repo, "90_r")
+    est = repo / "playground" / "_output" / "90_r" / "quick" / "05_estimate" / "estimate.json"
+    est.parent.mkdir(parents=True)
+    est.write_text(json.dumps({"mode": "quick", "full_minutes_estimate": 33.2}), encoding="utf-8")
+    cfg = config(repo, tmp_path, run_limits=True)
+    fake = FakeSystem()
+    assert lanes.Lanes(lanes.parse_queue("90_r --no-quick"), cfg, fake).run() == 1
+    log = read_log(tmp_path)
+    assert "ESTIMATE FILE 90_r: 33.2 min from playground/_output/90_r/quick/05_estimate/estimate.json key " \
+           "full_minutes_estimate" in log
+    assert "REFUSE 90_r full: no estimate in the queue file (write --estimate-min N)" in log
+    assert not [r for r in fake.ran if r[0] == "A"]
+
+
+def test_the_queue_flag_wins_and_drives_the_start_and_the_stop(repo, tmp_path):
+    make_idea(repo, "90_r")
+    est = repo / "playground" / "_output" / "90_r" / "quick" / "05_estimate" / "estimate.json"
+    est.parent.mkdir(parents=True)
+    est.write_text(json.dumps({"mode": "quick", "full_minutes_estimate": 100.0}), encoding="utf-8")
+    cfg = config(repo, tmp_path, run_limits=True)
+    fake = FakeSystem()
+    assert lanes.Lanes(lanes.parse_queue("90_r --no-quick --estimate-min 175"), cfg, fake).run() == 0
+    log = read_log(tmp_path)
+    assert "ESTIMATE 90_r full: 175.0 min, from queue file --estimate-min" in log
+    assert "START A 90_r full (estimate 175.0 min, limit 180 min, overrun stop at 262.5 min)" in log
+    assert "WARN estimate mismatch" not in log                # 175 against 100 is within a factor of 2
+
+
+def test_mismatch_between_flag_and_file_warns_and_refuses_nothing(repo, tmp_path):
+    make_idea(repo, "90_r")
+    est = repo / "playground" / "_output" / "90_r" / "quick" / "04_estimate" / "estimate.json"
+    est.parent.mkdir(parents=True)
+    est.write_text(json.dumps({"mode": "quick", "estimate": {"hours_known": 0.05205062240391111}}), encoding="utf-8")
+    cfg = config(repo, tmp_path, run_limits=True)
+    fake = FakeSystem()
+    assert lanes.Lanes(lanes.parse_queue("90_r --no-quick --estimate-min 175"), cfg, fake).run() == 0
+    log = read_log(tmp_path)
+    assert "ESTIMATE FILE 90_r: 3.1 min from playground/_output/90_r/quick/04_estimate/estimate.json key " \
+           "estimate.hours_known (quick-run figure)" in log
+    assert "WARN estimate mismatch 90_r full: queue file 175.0 min against the estimate file's 3.1 min" in log
+    assert "END A 90_r full exit=0" in log
+
+
+def test_quick_only_item_needs_no_estimate(repo, tmp_path):
+    make_idea(repo, "90_q")
+    cfg = config(repo, tmp_path, run_limits=True)
+    fake = FakeSystem()
+    assert lanes.Lanes(lanes.parse_queue("90_q --quick-only"), cfg, fake).run() == 0
+    log = read_log(tmp_path)
+    assert "REFUSE" not in log and "ESTIMATE" not in log
+    assert [r for r in fake.ran if r[0] == "A" and r[2] == "quick"]
+    assert not [r for r in fake.ran if r[0] == "A" and r[2] == "full"]
+
+
+def test_estimate_over_the_limit_is_refused(repo, tmp_path):
+    make_idea(repo, "90_r")
+    cfg = config(repo, tmp_path, run_limits=True)
+    fake = FakeSystem()
+    assert lanes.Lanes(lanes.parse_queue("90_r --no-quick --estimate-min 200"), cfg, fake).run() == 1
+    log = read_log(tmp_path)
+    assert "ESTIMATE 90_r full: 200.0 min, from queue file --estimate-min" in log
+    assert "REFUSE 90_r full: estimate 200.0 min is over the limit 180 min" in log
+    assert not [r for r in fake.ran if r[0] == "A"]
+
+
+def test_queue_flag_lets_the_full_run_start_and_is_logged(repo, tmp_path):
+    make_idea(repo, "90_r")
+    cfg = config(repo, tmp_path, run_limits=True)
+    fake = FakeSystem()
+    assert lanes.Lanes(lanes.parse_queue("90_r --no-quick --estimate-min 33.2"), cfg, fake).run() == 0
+    log = read_log(tmp_path)
+    assert "ESTIMATE 90_r full: 33.2 min, from queue file --estimate-min" in log
+    assert "START A 90_r full (estimate 33.2 min, limit 180 min, overrun stop at 49.8 min)" in log
+    assert "END A 90_r full exit=0 seconds=100" in log
+
+
+def test_no_run_limits_starts_without_an_estimate_and_says_so(repo, tmp_path):
+    make_idea(repo, "90_r")
+    cfg = config(repo, tmp_path, run_limits=False)
+    fake = FakeSystem()
+    assert lanes.Lanes(lanes.parse_queue("90_r --no-quick"), cfg, fake).run() == 0
+    log = read_log(tmp_path)
+    assert "RUN LIMITS OFF (--no-run-limits)" in log
+    assert "RUN LIMITS OFF 90_r full: starting without the check (no estimate)" in log
+    assert "START A 90_r full (no estimate; run limits OFF)" in log
+    assert [r for r in fake.ran if r[0] == "A" and r[2] == "full"]
+
+
+def test_plan_prints_the_estimate_and_the_refusal_and_runs_nothing(repo, tmp_path):
+    make_idea(repo, "90_p")
+    make_idea(repo, "90_q")
+    est = repo / "playground" / "_output" / "90_p" / "quick" / "04_estimate" / "estimate.json"
+    est.parent.mkdir(parents=True)
+    est.write_text(json.dumps({"mode": "quick", "estimate": {"hours_known": 0.05205062240391111}}), encoding="utf-8")
+    cfg = config(repo, tmp_path, run_limits=True)
+    fake = FakeSystem()
+    lz = lanes.Lanes(lanes.parse_queue("90_p --no-quick --estimate-min 175\n90_q --no-quick"), cfg, fake, plan=True)
+    assert lz.run() == 0
+    text = "\n".join(lz.lines)
+    assert "ESTIMATE 90_p full: 175.0 min, from queue file --estimate-min" in text
+    assert "ESTIMATE FILE 90_p: 3.1 min from playground/_output/90_p/quick/04_estimate/estimate.json key " \
+           "estimate.hours_known (quick-run figure)" in text
+    assert "WOULD RUN (measured window) A 90_p full" in text
+    assert "WOULD REFUSE 90_q full: no estimate in the queue file (write --estimate-min N)" in text
+    assert fake.ran == [] and not cfg.log.exists()
+
+
+def test_stopped_on_overrun_is_its_own_outcome_not_a_fail(repo, tmp_path):
+    make_idea(repo, "90_r")
+    cfg = config(repo, tmp_path, run_limits=True)
+    fake = FakeSystem(exits={("90_r", "full"): lanes.OVERRUN_EXIT})
+    lz = lanes.Lanes(lanes.parse_queue("90_r --no-quick --estimate-min 33.2"), cfg, fake)
+    assert lz.run() == 1
+    log = read_log(tmp_path)
+    assert f"END A 90_r full exit={lanes.OVERRUN_EXIT} seconds=100 stopped-on-overrun" in log
+    assert "STOPPED ON OVERRUN 90_r full" in log
+    assert "RECORD 90_r" not in log and "GRADUATE CHECK 90_r" not in log and "AUDIT 90_r" not in log
+    assert "SUMMARY stopped on overrun 90_r full (estimate 33.2 min)" in log
+    assert "blocked 90_r" not in log
+    assert [e for e in lz.events if e["kind"] == "end" and e.get("outcome") == "stopped-on-overrun"]
+
+
+def test_the_running_process_tree_is_stopped_at_the_limit(tmp_path):
+    """A real child that sleeps far longer than its limit is stopped by System.run (taskkill of its own tree)."""
+    import time
+    cfg = lanes.Config(repo=tmp_path, log=tmp_path / "lanes.log", box_tick_s=0.05, heartbeat_s=1e9, stall_s=1e9)
+    box = lanes.Box("A", "90_s", "full", [sys.executable, "-c", "import time; time.sleep(120)"],
+                    estimate_min=0.01, limit_s=0.5)
+    lines = []
+    t0 = time.time()
+    rc = lanes.System().run(box, dict(os.environ), tmp_path / "out.txt", cfg, lines.append)
+    assert rc == lanes.OVERRUN_EXIT
+    assert time.time() - t0 < 60
+    assert any(ln.startswith("OVERRUN 90_s full: ") and "against an estimate of 0.01 min: stopping" in ln for ln in lines)

@@ -43,8 +43,16 @@ Measured-window guards (owner, 2026-11-18):
     After a full-run PASS, graduate_if_clean.py <idea> is checked and logged (`GRADUATE CHECK <idea>: clean` or
     `not clean: <reasons>`); --auto-graduate lets it apply a clean one. The default applies nothing.
 
+Run limits (PLAYGROUND_RULES sections 16 and 17): a full run is estimated at most --max-full-min (180) minutes and
+the estimate is known before it starts, else it is refused (REFUSE, the idea is blocked, exit 1). The estimate is the
+queue line's --estimate-min N and nothing else; the quick run's estimate file is logged as information only (ESTIMATE
+FILE, and WARN estimate mismatch when more than a factor of 2 apart). While
+the full run runs, at --overrun-factor (1.5) times its estimate it is stopped (taskkill /T /F of its own process tree,
+OVERRUN line) and recorded as stopped-on-overrun (exit 124), never as FAIL. --no-run-limits turns all of this off.
+
 Queue file: one idea per line, '#' starts a comment. Flags per line:
     --no-quick  --no-full  --quick-only  --no-build  --no-tests  --force-quick  --untimed=source,tool,tree
+    --estimate-min N   the full run's estimate in minutes (written by the main session)
 --plan prints what would run and what would be skipped, and runs nothing. This tool never runs git.
 """
 from __future__ import annotations
@@ -54,6 +62,7 @@ import datetime as dt
 import hashlib
 import importlib.util
 import json
+import math
 import os
 import contextlib
 import shlex
@@ -86,6 +95,24 @@ SKIP_DIRS = {"__pycache__", ".pytest_cache", "build", "out"}
 CPU_SCANNER = REPO / "tests" / "lint" / "test_no_cpu_network_work.py"
 ALLOW_CPU_TRAIN_ENV = "NOSP_ALLOW_CPU_TRAIN"   # unit tests only; the queue refuses to start with it set
 CPU_BLOCK_LINES = 10                          # BLOCKED lines per idea before a count
+# run limits (PLAYGROUND_RULES sections 16 and 17)
+MAX_FULL_MIN = 180.0                          # a full run is estimated at 3 hours at most
+OVERRUN_FACTOR = 1.5                          # a full run is stopped at 150 % of its estimate
+OVERRUN_EXIT = 124                            # exit of a run stopped on overrun (not 0, 1, 2, 3 or 4)
+# where a quick run's estimate may say the full run's minutes: (path in estimate.json, unit, extra seconds paths).
+# Checked in this order; the first key with a positive number wins. Shapes: the real estimate.json files of ideas
+# 149 (no minutes: refused), 155 (seconds), 157, 159 (hours), 163, 165.
+FULL_ESTIMATE_KEYS = (
+    (("full_minutes_estimate",), "min", ()),
+    (("full_minutes",), "min", ()),
+    (("estimate", "hours_known"), "h", ()),
+    (("estimate", "full_planned_timing_seconds"), "s", (("estimate", "full_planned_pool_seconds"),)),
+    (("timing", "minutes"), "min", ()),
+    (("projection_from_this_quick_run", "full_minutes_one_seed"), "min", ()),
+    (("estimate_full_run_minutes",), "min", ()),
+    (("full_run_minutes_estimate",), "min", ()),
+)
+UNIT_TO_MIN = {"min": 1.0, "h": 60.0, "s": 1.0 / 60.0}
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -100,6 +127,7 @@ class QueueItem:
     tests: bool = True
     force_quick: bool = False
     untimed: List[str] = field(default_factory=list)
+    estimate_min: Optional[float] = None     # --estimate-min N: the full run's estimate, wins over the quick file
     line: int = 0
 
 
@@ -133,6 +161,20 @@ def parse_queue(text: str) -> List[QueueItem]:
                 it.tests = False
             elif t == "--force-quick":
                 it.force_quick = True
+            elif t.startswith("--estimate-min"):
+                if "=" in t:
+                    val = t.split("=", 1)[1]
+                elif k + 1 < len(toks):
+                    k += 1
+                    val = toks[k]
+                else:
+                    raise ValueError(f"queue line {n}: --estimate-min needs minutes")
+                try:
+                    it.estimate_min = float(val)
+                except ValueError:
+                    raise ValueError(f"queue line {n}: --estimate-min needs a number, got {val!r}") from None
+                if not (math.isfinite(it.estimate_min) and it.estimate_min > 0):
+                    raise ValueError(f"queue line {n}: --estimate-min must be a positive number, got {val!r}")
             elif t.startswith("--untimed"):
                 if "=" in t:
                     val = t.split("=", 1)[1]
@@ -152,6 +194,101 @@ def parse_queue(text: str) -> List[QueueItem]:
             raise ValueError(f"queue line {n}: nothing to do for {idea}")
         items.append(it)
     return items
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# run limits (pure functions; the tests use them directly)
+
+def _dig(data: dict, path: Tuple[str, ...]):
+    cur = data
+    for k in path:
+        if not isinstance(cur, dict) or k not in cur:
+            return None
+        cur = cur[k]
+    return cur
+
+
+def _positive(v) -> Optional[float]:
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return None
+    f = float(v)
+    return f if math.isfinite(f) and f > 0 else None
+
+
+def estimate_minutes_from(data) -> Optional[Tuple[float, str]]:
+    """(full-run minutes, the key that gave them) from a parsed estimate.json, or None when no key of
+    FULL_ESTIMATE_KEYS holds a positive number. Seconds keys may add their extra paths (the pool)."""
+    if not isinstance(data, dict):
+        return None
+    for path, unit, extra in FULL_ESTIMATE_KEYS:
+        v = _positive(_dig(data, path))
+        if v is None:
+            continue
+        name = ".".join(path)
+        for ex in extra:
+            e = _positive(_dig(data, ex))
+            if e is not None:
+                v += e
+                name += " + " + ".".join(ex)
+        return v * UNIT_TO_MIN[unit], name
+    return None
+
+
+def newest_estimate_file(quick_dir: Path) -> Optional[Path]:
+    """The newest quick/*estimate*/estimate.json of an idea, by modification time, or None."""
+    if not quick_dir.is_dir():
+        return None
+    files = [p for p in quick_dir.glob("*estimate*/estimate.json") if p.is_file()]
+    return max(files, key=lambda p: p.stat().st_mtime, default=None)
+
+
+def queue_estimate(item: QueueItem) -> Optional[float]:
+    """The full run's estimate in minutes: the queue line's --estimate-min, the ONLY source that allows a full run
+    and drives its 150 % stop (the files of quick runs are too far off for that)."""
+    return item.estimate_min
+
+
+def file_figure(quick_dir: Path, repo: Path) -> Optional[Tuple[float, str, str, bool]]:
+    """Information only, never allows a run or drives a stop: (minutes, path, key, quick_tag) from the newest quick
+    estimate file, or None. quick_tag is True when the file says mode quick and its key does not say 'full': that
+    figure is the quick run's own size, and the log says so."""
+    path = newest_estimate_file(quick_dir)
+    if path is None:
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    got = estimate_minutes_from(data)
+    if got is None:
+        return None
+    minutes, key = got
+    rel = path.relative_to(repo).as_posix() if path.is_relative_to(repo) else path.as_posix()
+    mode = _dig(data, ("mode",)) or _dig(data, ("estimate", "mode"))     # top level (ideas 163, 165) or nested under estimate (idea 159)
+    return minutes, rel, key, mode == "quick" and "full" not in key
+
+
+def estimate_mismatch(a: float, b: float) -> bool:
+    """True when the two figures are more than a factor of 2 apart."""
+    return max(a, b) > 2.0 * min(a, b)
+
+
+def refusal_reason(minutes: Optional[float], max_min: float) -> Optional[str]:
+    """None when a full run may start; else the reason it is refused."""
+    if minutes is None:
+        return "no estimate in the queue file (write --estimate-min N)"
+    if minutes > max_min:
+        return f"estimate {minutes:.1f} min is over the limit {max_min:g} min"
+    return None
+
+
+def overrun_limit_s(minutes: float, factor: float) -> float:
+    """Seconds after which a run with this estimate is stopped."""
+    return minutes * factor * 60.0
+
+
+def overrun_due(elapsed_s: float, limit_s: Optional[float]) -> bool:
+    return limit_s is not None and elapsed_s >= limit_s
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -278,6 +415,8 @@ class Box:
     stage: str = ""
     done: bool = False
     exit: Optional[int] = None
+    estimate_min: Optional[float] = None   # full runs: the estimate (None: unknown)
+    limit_s: Optional[float] = None        # full runs: stopped after this many seconds (None: no stop)
 
     @property
     def name(self) -> str:
@@ -322,6 +461,11 @@ class Config:
     # owner items (2026-11-18): the timed-run lock while a measured window runs; automatic graduation (OFF: check only)
     timed_lock: Path = HERE / "state" / "TIMED_RUN.lock"
     auto_graduate: bool = False
+    # run limits (PLAYGROUND_RULES 16 and 17); --no-run-limits sets run_limits False
+    run_limits: bool = True
+    max_full_min: float = MAX_FULL_MIN
+    overrun_factor: float = OVERRUN_FACTOR
+    box_tick_s: float = 5.0            # how often a running box is checked (heartbeat, stall, overrun)
 
 
 def boxes_for(item: QueueItem, cfg: Config) -> Tuple[List[Box], List[Box]]:
@@ -488,7 +632,7 @@ class System:
             size = 0
             try:
                 while p.poll() is None:
-                    time.sleep(5)
+                    time.sleep(cfg.box_tick_s)
                     now = time.time()
                     new = out_path.stat().st_size
                     if new != size:
@@ -499,6 +643,16 @@ class System:
                     if now - last_grow >= cfg.stall_s:
                         log(f"STALL? {box.lane} {box.idea} {box.name}: no new output for {now - last_grow:.0f} s")
                         last_grow = now
+                    if overrun_due(now - t0, box.limit_s):
+                        # the same tree stop as the Ctrl+C path: the box's own process tree, never lanes' parent
+                        log(f"OVERRUN {box.idea} {box.kind}: {(now - t0) / 60:.1f} min against an estimate of "
+                            f"{box.estimate_min:g} min: stopping")
+                        subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+                        try:
+                            p.wait(timeout=60)
+                        except subprocess.TimeoutExpired:
+                            log(f"OVERRUN {box.idea} {box.kind}: the process did not end within 60 s after taskkill")
+                        return OVERRUN_EXIT
             except KeyboardInterrupt:
                 subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
                 raise
@@ -532,6 +686,7 @@ class Lanes:
         self.cool_clock: Optional[float] = None
         self.lines: List[str] = []
         self.hardware_invalid: List[Tuple[str, str, str]] = []   # (idea, mode, reason) for the end-of-queue SUMMARY
+        self.overruns: List[Tuple[str, Optional[float]]] = []    # (idea, estimate) of full runs stopped on overrun
 
     # logging --------------------------------------------------------------------------------------------------
     def log(self, msg: str) -> None:
@@ -616,7 +771,8 @@ class Lanes:
             self.event("plan", box)
             return 0
         env = self.env_for(box, waits) if box.kind != "pins" else {}
-        self.log(f"START {box.lane} {box.idea} {box.name}{self.run_note(box, env) if box.kind != 'pins' else ''}")
+        self.log(f"START {box.lane} {box.idea} {box.name}{self.run_note(box, env) if box.kind != 'pins' else ''}"
+                 f"{self.limit_note(box)}")
         self.event("start", box, heavy_slot=self.in_heavy_slot(), build_jobs=env.get(BUILD_JOBS_ENV)
                    if box.kind == "build" else None)
         t0 = self.sys.now()
@@ -625,10 +781,58 @@ class Lanes:
         else:
             rc = self.sys.run(box, env, self.out_path(box), self.cfg, self.log)
         box.done, box.exit = True, rc
-        self.event("end", box, exit=rc)
-        self.log(f"END {box.lane} {box.idea} {box.name} exit={rc} seconds={self.sys.now() - t0:.0f}")
+        outcome = "stopped-on-overrun" if rc == OVERRUN_EXIT and box.kind == "full" else None
+        self.event("end", box, exit=rc, **({"outcome": outcome} if outcome else {}))
+        self.log(f"END {box.lane} {box.idea} {box.name} exit={rc} seconds={self.sys.now() - t0:.0f}"
+                 + (f" {outcome}" if outcome else ""))
         self.after(box, rc)
         return rc
+
+    # run limits (PLAYGROUND_RULES 16 and 17) ---------------------------------------------------------------------
+    def full_allowed(self, item: QueueItem, box: Box) -> bool:
+        """Before a full run's cooldown: reads its estimate, logs it, and refuses it when there is none or it is over
+        --max-full-min (the idea is blocked, as the CPU guard blocks one). With --no-run-limits the run starts anyway.
+        Sets the box's estimate and its overrun limit."""
+        quick_dir = self.cfg.repo / "playground" / "_output" / item.idea / "quick"
+        minutes = queue_estimate(item)
+        box.estimate_min = minutes
+        if minutes is None:
+            self.log(f"ESTIMATE {item.idea} full: none in the queue file (no --estimate-min)")
+        else:
+            self.log(f"ESTIMATE {item.idea} full: {minutes:.1f} min, from queue file --estimate-min")
+        fig = file_figure(quick_dir, self.cfg.repo)
+        if fig is not None:
+            f_min, rel, key, quick_tag = fig
+            self.log(f"ESTIMATE FILE {item.idea}: {f_min:.1f} min from {rel} key {key}"
+                     + (" (quick-run figure)" if quick_tag else ""))
+            if minutes is not None and estimate_mismatch(minutes, f_min):
+                self.log(f"WARN estimate mismatch {item.idea} full: queue file {minutes:.1f} min against the estimate "
+                         f"file's {f_min:.1f} min (more than a factor of 2); the queue figure is used, nothing is refused")
+        if not self.cfg.run_limits:
+            if minutes is None or refusal_reason(minutes, self.cfg.max_full_min) is not None:
+                self.log(f"RUN LIMITS OFF {item.idea} full: starting without the check "
+                         f"({'no estimate' if minutes is None else 'over the limit'})")
+            return True
+        reason = refusal_reason(minutes, self.cfg.max_full_min)
+        if reason is not None:
+            word = "WOULD REFUSE" if self.plan else "REFUSE"
+            self.log(f"{word} {item.idea} full: {reason}")
+            if not self.plan:
+                self.blocked[item.idea] = f"full run refused: {reason}"
+                self.event("refuse", box, reason=reason)
+            return False
+        box.limit_s = overrun_limit_s(minutes, self.cfg.overrun_factor)
+        return True
+
+    def limit_note(self, box: Box) -> str:
+        if box.kind != "full":
+            return ""
+        if box.estimate_min is None:
+            return " (no estimate)" if self.cfg.run_limits else " (no estimate; run limits OFF)"
+        if not self.cfg.run_limits:
+            return f" (estimate {box.estimate_min:.1f} min; run limits OFF: no limit, no overrun stop)"
+        return (f" (estimate {box.estimate_min:.1f} min, limit {self.cfg.max_full_min:g} min, "
+                f"overrun stop at {box.limit_s / 60:.1f} min)")
 
     def check_pins(self, box: Box) -> int:
         idea_dir = self.cfg.repo / "playground" / box.idea
@@ -972,6 +1176,8 @@ class Lanes:
             self.log(refusal)
             return 2
         self.log(f"{'PLAN' if self.plan else 'RUN'} {len(self.items)} idea(s): {', '.join(i.idea for i in self.items)}")
+        if not self.cfg.run_limits:
+            self.log("RUN LIMITS OFF (--no-run-limits): no full-run estimate check, no refusal, no overrun stop")
         for it in self.items:
             if not (self.cfg.repo / "playground" / it.idea).is_dir():
                 self.blocked[it.idea] = "no such playground folder"
@@ -991,6 +1197,8 @@ class Lanes:
                     self.log(f"SKIP A {it.idea} {a.name}: {skip}")
                     self.event("skip", a, reason=skip)
                     continue
+                if a.kind == "full" and not self.full_allowed(it, a):
+                    continue                 # refused before any cooldown: the idea is blocked (not in a plan)
                 cool = self.cooldown(it.idea)
                 self.drain_b(it.idea)        # normally nothing left; lane A needs its own idea's lane B first
                 if it.idea in self.blocked:
@@ -1013,7 +1221,11 @@ class Lanes:
                 self.hardware_check(it.idea, a.kind, t_window)
                 self.last_heavy_end = self.sys.now()
                 self.cool_clock = self.last_heavy_end     # lane A cools from here; heavy lane B goes first
-                if a.kind == "full":
+                if a.kind == "full" and a.exit == OVERRUN_EXIT:
+                    # stopped on overrun: its files are half-written, so no verdict record, no audit, no graduation
+                    self.overruns.append((it.idea, a.estimate_min))
+                    self.log(f"STOPPED ON OVERRUN {it.idea} full: no record, no audit, no graduation check")
+                elif a.kind == "full":
                     self.record(it.idea)
                     self.audit_gate(it.idea, "full")
                     self.graduate_check(it.idea)
@@ -1027,8 +1239,11 @@ class Lanes:
             self.log(f"SUMMARY blocked {idea}: {why}")
         for idea, mode, why in self.hardware_invalid:
             self.log(f"SUMMARY hardware INVALID {idea} {mode}: {why}")
+        for idea, est in self.overruns:
+            self.log(f"SUMMARY stopped on overrun {idea} full (estimate {est:g} min)" if est is not None
+                     else f"SUMMARY stopped on overrun {idea} full")
         self.log("DONE")
-        return 1 if self.blocked else 0
+        return 1 if (self.blocked or self.overruns) else 0
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -1061,7 +1276,16 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="let ONE named idea through the CPU network guard (logged as OWNER OVERRIDE); repeatable")
     ap.add_argument("--auto-graduate", action="store_true",
                     help="graduate a clean full-run PASS by itself (graduate_if_clean.py --apply); default: check and log only")
+    ap.add_argument("--max-full-min", type=float, default=MAX_FULL_MIN,
+                    help="a full run estimated over this many minutes is refused (default 180)")
+    ap.add_argument("--overrun-factor", type=float, default=OVERRUN_FACTOR,
+                    help="a full run is stopped at this multiple of its estimate (default 1.5)")
+    ap.add_argument("--no-run-limits", action="store_true",
+                    help="owner use only: no full-run estimate check, no refusal, no overrun stop (logged loudly)")
     a = ap.parse_args(argv)
+    if not a.max_full_min > 0 or not a.overrun_factor >= 1.0:
+        print("lanes: --max-full-min must be above 0 and --overrun-factor at least 1")
+        return 2
     try:
         items = parse_queue(a.queue.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
@@ -1074,7 +1298,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                  heavy_slot_s=a.heavy_slot_min * 60, stable_start=a.stable_start, stable_max_c=a.stable_max_c,
                  stable_slope_c_per_min=a.stable_slope, stable_window_s=a.stable_window_min * 60,
                  audit_pause=not a.no_audit_pause, audit_pending=a.log.parent / "AUDIT_PENDING.json",
-                 allow_cpu_network=tuple(a.allow_cpu_network), auto_graduate=a.auto_graduate)
+                 allow_cpu_network=tuple(a.allow_cpu_network), auto_graduate=a.auto_graduate,
+                 run_limits=not a.no_run_limits, max_full_min=a.max_full_min, overrun_factor=a.overrun_factor)
     return Lanes(items, cfg, plan=a.plan).run()
 
 

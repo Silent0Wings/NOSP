@@ -318,6 +318,8 @@ Card fields: **Path**, **Protects** (rule and source), **Scans or asserts**, **W
 - **Exception:** none.
 - **Known issues:** the draft is only a draft; see section 7 example 3.
 
+**Run limits and the commit check (added 2026-11-19).** Two guards close the gap between the rules and the code. The run limits in `tools/runq/lanes.py` (PLAYGROUND_RULES sections 16 and 17) refuse a full run whose estimate is missing or above `--max-full-min` (default 180 minutes), before any cooldown, with `REFUSE <idea> full: ...` and the idea blocked. The estimate is the queue line's `--estimate-min N` and nothing else; a quick run's estimate file is logged as information only (`ESTIMATE FILE`, tagged "(quick-run figure)" when it is a quick run's own size, and `WARN estimate mismatch` when it is more than a factor of 2 away), so a file alone never allows a run. A quick-only item needs no estimate. While a full run runs, it is stopped at `--overrun-factor` (default 1.5) times its estimate by `taskkill /T /F` on its own process tree, logged as `OVERRUN`, and recorded as stopped on overrun (exit 124), never as FAIL. `--no-run-limits` turns all of this off and is logged loudly; use it only for the owner's own runs. The commit check `tools/runq/commit_check.py`, run before `git commit`, exits 1 with one `PROBLEM` line each for a live timed run, a staged file over `--max-mb` (default 20 MB), a staged scratch path or heavy data type under `playground/_output`, or a commit message (`--message` or `--message-file`) with a body or a `Co-Authored-By` line; exit 2 means git could not be read.
+
 ### 4.2 The pin tool (`.ignore/context/tools/pin_config.py`)
 
 - **Path:** `.ignore/context/tools/pin_config.py` (87 lines; `walk` line 25, `main` line 69).
