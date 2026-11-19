@@ -230,3 +230,11 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** no run. Small remaining work, then the closing checks and the final report.
 
 **Waits for the owner (inbox):** graduate 165? compile and gate 164? which baseline for 155? 40 dB rule and run length of 159? 108 or 256 views? gates for 15 and 27? idea 63? the tie-outcome change; the snapshot review sitting; RenderDoc.
+
+## 2026-11-19 10:20 (machine clock): the queue is closed
+
+**Every item in the queue is run, at rest, or waiting for the owner. The closing checks pass. Nothing is running.**
+- New winners since the goal was set: 146, 147, 149, 157, 160, 162 (17 winners in all).
+- Passed and waiting for the owner: 165, the configurable onion (42 %, 40 %, 52 % faster than the whole mesh; one disturbed load sample).
+- The limit found: the caches of 149 and 160 win for a slow camera only (idea 163).
+- The full account is in `final_report_2026-11-19.md`; the open questions are in `owner_inbox.md`.

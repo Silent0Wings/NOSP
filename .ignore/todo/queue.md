@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 10:01 by the machine's clock (step ended: impostor pre-check and plan, and the safe doc fixes, read and recorded (item 154); queue.md settled line by line; four entries added to the owner's inbox; open: the failure-breakdown helper (a worker is building it), then the closing checks and the final report).
+Last update: 2026-11-19 10:20 by the machine's clock (step ended: THE QUEUE IS CLOSED: every line is done, at rest, or waiting for the owner; closing checks pass; final report written (`.ignore/todo/final_report_2026-11-19.md`); committed and pushed. Nothing is running. Next work starts from the owner's answers in owner_inbox.md.)
 
 ## 1. Running now
 
@@ -162,7 +162,7 @@ Last update: 2026-11-19 10:01 by the machine's clock (step ended: impostor pre-c
 - [x] 144 REITERATE variant: WAITS for the structure-time-check result (owner 2026-11-18) ==> AT REST with the structure-selection family (owner 2026-11-18: "Rest the whole family")
 - [x] idea 157 (130 with offset bins): BUILT, not run; blocked until the owner decides on its CPU decision path; (todo: grid-classifier-offset-bins) ==> DONE 2026-11-19: confirmed on 3 seeds, PASS 3/3, graduated
 - [x] new pins for 133 and 123: filled (123: tests 52, 133: tests 43, integrity OK); 123 still has CPU inference timed per view: fix before any run; 133 held by structure-time-check
-- [~] **[->current<-]** failure breakdown standard helper: a worker is building `tools/runq/breakdown.py` and the hook in `failure_audit.py`; then main-session tests and commit (todo: failure-breakdown-standard)
+- [x] failure breakdown standard helper: DONE 2026-11-19: `tools/runq/breakdown.py` and the hook in `failure_audit.py`, 140 tests (todo: failure-breakdown-standard)
 - [!] learned impostor visibility: options file ready, to ask the owner (todo: learned-impostor-visibility) ==> WAITS FOR OWNER (inbox impostor-after-precheck): pre-check and plan written 2026-11-19: no room on single-object meshes; needs a scene first
 
 ## 4. Runs waiting (timed; one at a time)
@@ -184,8 +184,8 @@ Last update: 2026-11-19 10:01 by the machine's clock (step ended: impostor pre-c
 ## 6. End of queue (goal steps 4, 6, 7)
 
 - [x] near-miss audits: 14 ideas, all DROP (item 117; todo: near-miss-failure-audit)
-- [ ] closing checks: build_ideas_docs --check, build_idea_lineage --check, test_ideas_docs, test_idea_lineage, test_todo_tick_consistency, test_winning_ideas, critical-path --check
-- [ ] final plain-language report
+- [x] closing checks, ALL PASS 2026-11-19 10:20: build_ideas_docs --check, build_idea_lineage --check, test_ideas_docs, test_idea_lineage, test_todo_tick_consistency, test_winning_ideas, critical-path --check ==> 161 ideas not stale; idea graph up to date; 111 lints; 140 run-queue tests; winners 17 / 17; tick and mirror checks; critical-path drift OK
+- [x] final plain-language report: `.ignore/todo/final_report_2026-11-19.md`, written 2026-11-19 10:20
 
 ## 7. Done today (2026-11-17)
 

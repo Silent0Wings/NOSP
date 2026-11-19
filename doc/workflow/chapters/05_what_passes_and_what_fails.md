@@ -86,6 +86,8 @@ flowchart TD
 Source: `tools/runq/lanes.py` (`audit_gate`, `record`, `after`), `tools/runq/failure_audit.py` (`audit`, `write_audit`),
 `tools/runq/record_verdict.py`, `playground/_shared/compare_all.py` (`verdict_row`), `playground/_shared/integrity.py`.
 
+**Failure breakdown (`breakdown.json`, owner order 2026-11-15).** Every new idea writes one `breakdown.json` in its run folder through `tools/runq/breakdown.py` (`write_breakdown`): the time budget by category (decision / inference, feature building, search, traversal, draw, fallback, scoring), the gap to the oracle and to the baseline, and the share of views per path. `failure_audit.py` prints its table first and reads a possible gain against the baseline under 2 % as no headroom (a large possible gain that the method fails to realise is not "no headroom"). A run without the file gets one line saying so. Older ideas get the file before their re-run. The helper is standalone; nothing in `playground/_shared/` changed.
+
 ### 2.3 Outcome routing: from "run ended" to graduated, at rest, dropped or a variant
 
 ```mermaid

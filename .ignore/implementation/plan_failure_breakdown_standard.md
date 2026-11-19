@@ -1,6 +1,6 @@
 # Plan: a failure-breakdown and optimal-form standard for timed ideas
 
-**Plan Status:** PROPOSED 2026-11-15 (owner request after the failure audit `.ignore/audit/audit_2026-11-15_050502.md`). Nothing built. Backlog: `failure-breakdown-standard` and its sub-entries in `.ignore/todo/todo.md`. The shared code it touches (`playground/_shared/`, `include/nosp/benchmark/`, `tools/bench/`) is edited only with the owner's OK.
+**Plan Status:** helper built 2026-11-19; required for new ideas; no existing idea changed. Was PROPOSED 2026-11-15 (owner request after the failure audit `.ignore/audit/audit_2026-11-15_050502.md`). Nothing built. Backlog: `failure-breakdown-standard` and its sub-entries in `.ignore/todo/todo.md`. The shared code it touches (`playground/_shared/`, `include/nosp/benchmark/`, `tools/bench/`) is edited only with the owner's OK.
 
 ## 1. Problem
 
@@ -73,3 +73,5 @@ A checklist in each plan, every line answered with path:line:
 ## 5. Execution log
 
 2026-11-15: proposed from the eight-auditor failure audit; nothing built.
+
+2026-11-19: helper built (wave task `failure_breakdown_standard`): `tools/runq/breakdown.py` (schema 1: `write_breakdown`, `read_breakdown`, `validate`, `render_markdown`, `--check` / `--show`); `tools/runq/failure_audit.py` prints the breakdown table first, or one line when the file is missing; tests `tools/runq/tests/test_breakdown_standard.py` (13). Real-folder check: reports of idea 124 (FAIL) and 100 (PASS) differ from before only by the one new line; their JSON is unchanged. No flow was run. Not yet built: the 2.1 phase timing and the 2.3 FAIL section (they touch shared code, owner's OK needed). Each new idea's flow writes its breakdown with `write_breakdown` (two lines: put `tools/runq` on the path, then call it).
