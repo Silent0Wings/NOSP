@@ -380,5 +380,39 @@ class ConfigTests(unittest.TestCase):
                 self.assertTrue(digest, rel)
 
 
+class SourceDependencyTests(unittest.TestCase):
+    """Quick mode reads the FULL scene of idea 140 and nothing of its quick output (the quick output holds one unit, quick_pair,
+    and a quick run once failed on it)."""
+
+    SCRIPTS = (IDEA / "scripts" / "run_flow.py", IDEA / "scripts" / "binned_core.py")
+
+    def test_the_only_source_run_is_idea_140s_full_scene(self):
+        self.assertEqual(sorted(CFG["source_runs"]), ["full"])
+        self.assertEqual(CFG["source_runs"]["full"]["root"], "playground/_output/140_tiled_light_lists_counted/full")
+
+    def test_no_file_of_idea_140s_quick_output_or_quick_pair_is_named_anywhere(self):
+        text = json.dumps(CFG) + "".join(p.read_text(encoding="utf-8") for p in self.SCRIPTS)
+        self.assertNotIn("140_tiled_light_lists_counted/quick", text)
+        self.assertNotIn("quick_pair", text)
+
+    def test_every_reference_to_idea_140_is_the_full_scene_or_its_pins(self):
+        for key, value in CFG.items():
+            if "140_tiled" not in json.dumps(value):
+                continue
+            allowed = key in ("source_runs", "pins", "_comment", "_source_comment")
+            self.assertTrue(allowed, f"config key {key} names idea 140")
+        for run in CFG["source_runs"].values():
+            self.assertIn("140_tiled_light_lists_counted/full", run["root"])
+
+    def test_the_quick_unit_is_one_real_tier_mesh_t100k_1(self):
+        self.assertEqual(C.quick_units(CFG), ["T100k_1"])
+        self.assertEqual(CFG["quick_mesh"], "T100k_1")
+
+    def test_a_toy_or_non_tier_quick_unit_is_refused(self):
+        with self.assertRaises(ValueError):
+            C.quick_units({"quick_mesh": "quick_pair"})
+        with self.assertRaises(ValueError):
+            C.quick_units({"quick_mesh": "toy"})
+
 if __name__ == "__main__":
     unittest.main()

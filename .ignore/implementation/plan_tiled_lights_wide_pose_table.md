@@ -1,7 +1,7 @@
 # Plan: idea 164, tiled light lists with a wide pose table (variant of idea 148)
 
 Status (2026-11-19): built and tested, NOT RUN. The C++ tool compiles (build-variants/x164, cpp/build_tool.bat, exit 0), its
-`--self-check` passes, the tool is pinned, 40 Python tests pass, integrity (static) is OK. No quick run, no full run, no
+`--self-check` passes, the tool is pinned, 45 Python tests pass, integrity (static) is OK. No quick run, no full run, no
 timed benchmark. The owner decided on 2026-11-19 (owner_decisions item 159): "Yes, build 164" and the gate "Add a plain arm".
 Idea 164 is a variant (a child) of idea 148, not a root.
 
@@ -86,7 +86,7 @@ Room: the pre-check gives list-path numbers only (table-path list gain over binn
   its cells; pole cells 560 of 576 filled; 1500 pole poses with 224 997 exact pairs and 0 missed; the four pole views all miss
   (their cells are not filled); the per-tile loop sums each tile's list; the table file round trips. The one table it builds
   (4 x 2 x 3 cells, 64 lights): 1728 cells, 1712 filled, 6.49 MB. No layout size is measured by the self-check.
-- Python tests (`tests/test_wide.py`): 40 pass.
+- Python tests (`tests/test_wide.py`): 45 pass.
 - Pins: `pin_config.py` filled the tool's pin (sha256 of the built exe) and the rest; `--check`: 62 keys, 0 changed, 0 problems.
 - Integrity: `integrity.py --static 164_tiled_lights_wide_pose_table`: OK.
 

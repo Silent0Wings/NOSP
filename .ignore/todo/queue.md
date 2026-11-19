@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 13:35 by the machine's clock (step ended: run limits in the queue (a full run needs --estimate-min N in the queue file, is refused over 180 min, is stopped at 150 %), the commit check, and the run-queue tests registered in the test set: tested (245 tests), committed, pushed. Workers out: the finish of 164; the scene harness, idea 166. No run timing.)
+Last update: 2026-11-19 13:58 by the machine's clock (step ended: quick runs of 13:50-13:58 read: 159 clean and READY for its full run; 164 ERROR in its source stage (a leftover dependency on idea 140's quick output): its worker is fixing it; idea 166's tool is with its worker; no run timing until both report.)
 
 ## 1. Running now
 
@@ -33,7 +33,8 @@ Last update: 2026-11-19 13:35 by the machine's clock (step ended: run limits in 
 
 ### STATE AT CLOSE (2026-11-19 10:29)
 
-- [~] **[->current<-]** RUNNING: no run. Four workers: finish 164; run limits and commit check; the scene-test plan; the guard-report patch (todo: gate-164-plain-arm, rule-gaps-four, real-scene-test, shared-code-one-at-a-time)
+- [x] QUICK RUNS of 13:50-13:58 (valid records), read by the main session: 159: clean: 10.8 % faster than the distance rule (upper end 9.5 %), 8.3 % of views under 40 dB (limit 10 %), 11.2 % slower than the whole mesh (reported), control 0.22 %: READY, full run estimate 175 min; 164: ERROR after 30 s: "idea 140 has ['quick_pair'], expected ['T100k_1']": a leftover dependency on idea 140's quick output in a flow that has no network: TO FIX, then quick again (todo: run-159-12-rounds, gate-164-plain-arm)
+- [~] **[->current<-]** RUNNING: no run. Two workers: the fix of 164's source stage; idea 166's drawing tool (copy of 149's tool, scene mode, per-object frustum and depth-pyramid arms). Then: 164 quick again, audited; full runs of 159 (--estimate-min 175) and 164 (--estimate-min 87) (todo: gate-164-plain-arm, real-scene-test-answers)
 - DONE AND GRADUATED since the goal was set: 146, 147, 149, 157, 160, 162.
 - DONE, measurement recorded: 163 (camera speed), 156 (structure walk time).
 - AT REST: 124 (failed), 126, 128, 129, 131, 133, 143, 144, 150, 153, 154, 158, 161, the variants of 120 and 102, ideas 16, 31, 78, the successors 104b and 105b, and the 88 older entries closed in todo.md.

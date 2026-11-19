@@ -8,35 +8,35 @@ Result against the gate: PASS, 1/1 tiers pass (every tier must satisfy median_ra
 
 | tier | meshes | table / distance (pooled, worst seed) | CI upper | views under 40 dB (worst seed) | lowest PSNR | gate | reported: table / full | A/A | A/A half-width |
 |---|---:|---:|---:|---:|---:|---|---:|---:|---:|
-| T100k | 1 | 0.8927 | 0.9065 | 8.33 % | 35.02 dB | pass | 1.1131 | 1.0024 | 0.280 % |
+| T100k | 1 | 0.8918 | 0.9048 | 8.33 % | 35.02 dB | pass | 1.1125 | 1.0022 | 0.276 % |
 
 ## The lookup and the parts of the frame (reported)
 
 | tier | lookup p50 (ns) | p95 | p99 (per view median of the per-frame lookup) | table / best case |
 |---|---:|---:|---:|---:|
-| T100k | 41.1 | 44.2 | 45.8 | 1.2364 |
+| T100k | 43.9 | 46.6 | 48.7 | 1.2391 |
 
 ## Per tier, every arm against the whole mesh (reported)
 
 | tier | distance / full | best_case / full | table_seed1337 / full |
 |---|---:|---:|---:|
-| T100k | 1.2469 | 0.9003 | 1.1131 |
+| T100k | 1.2474 | 0.8978 | 1.1125 |
 
 ## Best case, measured first (the margin labels drawn on the same views; reported)
 
 | tier | best case / distance | best case / full | distance / full | best-case views under 40 dB |
 |---|---:|---:|---:|---:|
-| T100k | 0.7189 | 0.9001 | 1.2521 | 9.3 % |
+| T100k | 0.7170 | 0.8958 | 1.2495 | 9.3 % |
 
 ## Per mesh (reported, never gated; holes are counted, never pass / fail)
 
 | mesh | tier | cap views | PSNR mean, distance | PSNR mean, table | PSNR min, table | views floored, table | holes, table (pooled / worst view) | table coverage: filled rows, empty, top-cap rows (seed) | worst-seed ratio |
 |---|---|---:|---:|---:|---:|---:|---:|---|---:|
-| T100k_1 | T100k | 216 | 46.43 | 48.40 | 35.02 | 8.3 % | 0.0000 / 0.0000 | seed 1337: 107, 1, 11 | 0.8927 |
+| T100k_1 | T100k | 216 | 46.43 | 48.40 | 35.02 | 8.3 % | 0.0000 / 0.0000 | seed 1337: 107, 1, 11 | 0.8918 |
 
 ## Headline (reported, never gated)
 
-- T100k: table / distance rule 0.8927 (CI upper 0.9065); lookup p50 41.1 ns, p95 44.2 ns
+- T100k: table / distance rule 0.8918 (CI upper 0.9048); lookup p50 43.9 ns, p95 46.6 ns
 - T100k: best-case views under the 40 dB floor 9.3 % (limit 10 %)
 
 

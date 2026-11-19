@@ -1,6 +1,6 @@
 {
-  "fingerprint": "479b98c70336b6cc",
-  "config_fingerprint": "ca66e905b8f947a2",
+  "fingerprint": "c47bcf2aa0743f27",
+  "config_fingerprint": "7373ee7bd7d6a57e",
   "stages": {
     "source": {
       "outputs": {
@@ -124,7 +124,7 @@
       "metrics": {},
       "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
       "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
-      "finished_utc": "2026-11-19T05:44:38+00:00",
+      "finished_utc": "2026-11-19T18:50:04+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
@@ -138,7 +138,7 @@
       "metrics": {},
       "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
       "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
-      "finished_utc": "2026-11-19T05:44:40+00:00",
+      "finished_utc": "2026-11-19T18:50:05+00:00",
       "binaries": [
         {
           "path": "build-variants/x159/bin/nosp_x159_part_lod_table.exe",
@@ -1841,7 +1841,7 @@
       "metrics": {},
       "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
       "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
-      "finished_utc": "2026-11-19T05:44:40+00:00",
+      "finished_utc": "2026-11-19T18:50:05+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
@@ -1891,7 +1891,7 @@
       },
       "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
       "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
-      "finished_utc": "2026-11-19T05:44:40+00:00",
+      "finished_utc": "2026-11-19T18:50:05+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
@@ -1952,11 +1952,11 @@
           }
         }
       },
-      "seconds": 34.7,
+      "seconds": 34.1,
       "metrics": {},
       "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
       "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
-      "finished_utc": "2026-11-19T05:45:15+00:00",
+      "finished_utc": "2026-11-19T18:50:40+00:00",
       "binaries": [
         {
           "path": "build-variants/x159/bin/nosp_x159_part_lod_table.exe",
@@ -2006,7 +2006,7 @@
       "metrics": {},
       "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
       "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
-      "finished_utc": "2026-11-19T05:45:15+00:00",
+      "finished_utc": "2026-11-19T18:50:40+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
@@ -2017,14 +2017,14 @@
           "findings": []
         }
       },
-      "seconds": 88.2,
+      "seconds": 88.0,
       "metrics": {
-        "best_case_vs_distance_T100k": 0.718913283,
+        "best_case_vs_distance_T100k": 0.716953618,
         "best_case_floored_share_T100k": 0.092592593
       },
       "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
       "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
-      "finished_utc": "2026-11-19T05:46:43+00:00",
+      "finished_utc": "2026-11-19T18:52:08+00:00",
       "binaries": [
         {
           "path": "build-variants/x159/bin/nosp_x159_part_lod_table.exe",
@@ -2061,13 +2061,13 @@
               "groups": "1464",
               "arms": "3",
               "views": "216",
-              "seconds": "111.357",
+              "seconds": "111.053",
               "rule_arms": "1",
               "table_arms": "1",
               "levels_arms": "1",
               "gl_version": "4.3",
               "resident_vertex_bytes": "7548624",
-              "clock_pair_ns": "19.869",
+              "clock_pair_ns": "19.792",
               "table_rows": "108"
             },
             "views": 216,
@@ -2080,7 +2080,7 @@
       "metrics": {},
       "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
       "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
-      "finished_utc": "2026-11-19T05:48:36+00:00",
+      "finished_utc": "2026-11-19T18:54:01+00:00",
       "binaries": [
         {
           "path": "build-variants/x159/bin/nosp_x159_part_lod_table.exe",
@@ -2096,16 +2096,16 @@
       },
       "seconds": 0.0,
       "metrics": {
-        "median_ratio_vs_distance_T100k": 0.892715288,
-        "ci_upper_vs_distance_T100k": 0.906480743,
+        "median_ratio_vs_distance_T100k": 0.891813796,
+        "ci_upper_vs_distance_T100k": 0.904832845,
         "floor_share_T100k": 0.083333333,
         "floor_min_psnr_db_T100k": 35.021,
-        "median_ratio_vs_full_T100k": 1.113123532,
-        "aa_pooled_ratio_T100k": 1.002404438
+        "median_ratio_vs_full_T100k": 1.112454132,
+        "aa_pooled_ratio_T100k": 1.002150173
       },
       "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
       "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
-      "finished_utc": "2026-11-19T05:48:36+00:00",
+      "finished_utc": "2026-11-19T18:54:01+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
@@ -2123,7 +2123,7 @@
       "metrics": {},
       "code_sha256": "b49e513bacb36d1391a7500ee37c352aea2a78bad12733ace0e5b894d6b9c57c",
       "resume_sha256": "c8b5a0baf36b687f55b80aea7bfca57805832faf01ca21496ea7a6401f7619e1",
-      "finished_utc": "2026-11-19T05:48:36+00:00",
+      "finished_utc": "2026-11-19T18:54:01+00:00",
       "binaries": [],
       "paused_s": 0.0
     }

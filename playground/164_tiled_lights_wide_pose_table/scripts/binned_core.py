@@ -620,6 +620,19 @@ def reported_arm_rows(ratio_vs_gated: Mapping[str, Mapping[str, float]]) -> List
                      "real_method": bool(REAL_METHOD.get(arm, False)), "winner": None, "note": ARM_NOTES[arm]})
     return rows
 
+# -- the quick unit (one real tier mesh of idea 96's 9 merged meshes; never a toy pair) -----------------------------------
+
+QUICK_MESH_PATTERN = re.compile(r"^T(100k|250k|500k)_[0-9]+$")
+
+
+def quick_units(cfg: Mapping[str, Any]) -> List[str]:
+    """The one mesh a quick run times: cfg quick_mesh, which must be a real size-tier mesh name (T100k_1 in this config)."""
+    mesh = str(cfg["quick_mesh"])
+    if not QUICK_MESH_PATTERN.match(mesh):
+        raise ValueError(f"quick_mesh {mesh!r} is not a size-tier mesh name (T100k_1, T250k_1, ...)")
+    return [mesh]
+
+
 # -- the pins ---------------------------------------------------------------------------------------------------------------
 
 def pin_problems(pins: Mapping[str, str], digest_of: Any) -> Tuple[List[str], List[str]]:
