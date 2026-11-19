@@ -6,8 +6,8 @@ This folder describes how an idea moves through this repository, from a proposal
 
 | File | What it is |
 |---|---|
-| `workflow_graph.json` | The source. A typed property graph: 264 nodes (Actor, Activity, Decision, Artifact, Guard, Rule, Run) and 468 edges (next, produces, consumes, checks, blocks, decides, governed_by). Each node has an id, a name, a one-sentence description and a source (file, section or function). Activities and runs also name who does them, their inputs and outputs. Decision branches carry a condition. Loops are `next` edges marked `"loop": true`. |
-| `WORKFLOW.md` | The readable document, written by hand from the graph. Sixteen parts: ten (overview, structure, data flow, control flow, one flow, guards and rules, roles, owner decisions, timeline, glossary), then 11 temperature and machine-state controls, 12 the audit flow, 13 CPU and GPU checks, 14 graduation, 15 the requirements checklist and 16 the working rules with the owner. Each has a Mermaid diagram and a table; the open points follow. |
+| `workflow_graph.json` | The source. A typed property graph: 306 nodes (Actor, Activity, Decision, Artifact, Guard, Rule, Run) and 554 edges (next, produces, consumes, checks, blocks, decides, governed_by). Each node has an id, a name, a one-sentence description and a source (file, section or function). Activities and runs also name who does them, their inputs and outputs. Decision branches carry a condition. Loops are `next` edges marked `"loop": true`. |
+| `WORKFLOW.md` | The readable document, written by hand from the graph. Eighteen parts: ten (overview, structure, data flow, control flow, one flow, guards and rules, roles, owner decisions, timeline, glossary), then 11 temperature and machine-state controls, 12 the audit flow, 13 CPU and GPU checks, 14 graduation, 15 the requirements checklist, 16 the working rules with the owner, 17 the rules of 2026-11-18 (evening) and 18 the rules and tools of 2026-11-19. Each has a Mermaid diagram and a table; the open points follow. |
 | `README.md` | This file. |
 
 The three views are three readings of the same graph:
@@ -71,13 +71,13 @@ For a whole-graph view, run the helper once per group, or add the groups' diagra
 
 ## Scope of this folder
 
-- The graph describes this repository's files as read on 2026-11-18. It is documentation: nothing in the repository reads these files, and nothing runs them.
+- The graph describes this repository's files as read on 2026-11-19 (`as_of` in the graph). It is documentation: nothing in the repository reads these files, and nothing runs them.
 - `WORKFLOW.md` quotes sources by path. A source that moves or is renamed needs its node updated.
 - The owner's decisions and the rules change over time. When a rule changes, update the rule node, the activities it governs and the open points.
 
 ## The handbook chapters
 
-`WORKFLOW.md` is the overview (parts 1 to 16). The chapters below go into full detail, one topic each. Every chapter
+`WORKFLOW.md` is the overview (parts 1 to 18). The chapters below go into full detail, one topic each. Every chapter
 has the same ten sections: purpose, diagrams, step by step, reference tables, what passes and what fails, rules with
 their source and enforcement, worked examples from the repository, a checklist, common mistakes, open points.
 
@@ -96,3 +96,5 @@ their source and enforcement, worked examples from the repository, a checklist, 
 
 Status 2026-11-18: written by workers from the repository's files; the main session's review (facts spot-checked,
 diagrams rendered, corrections applied) is still open. Each chapter ends with its own open points.
+
+Status 2026-11-19: the graph has 306 nodes and 554 edges and `WORKFLOW.md` has 18 parts (part 18 is new). The chapter review of 2026-11-19 (ten workers, see `WORKFLOW.md` part 17, item 15) is in `.ignore/audit/`. Today's changes are dated paragraphs in chapters 02, 04, 05 and 09 (06 already had its run-limit and commit-check paragraph). Diagrams were read for syntax, not rendered.

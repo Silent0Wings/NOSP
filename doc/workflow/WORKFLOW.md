@@ -1,6 +1,6 @@
 # NOSP playground workflow
 
-Status: written 2026-11-18 from `doc/workflow/workflow_graph.json`; parts 11 to 16 added the same day (graph groups G12 to G15). Every statement cites the file it comes from. Where the files disagree or say nothing, the point is listed under **Open points** at the end.
+Status: written 2026-11-18 from `doc/workflow/workflow_graph.json`; parts 11 to 16 added the same day (graph groups G12 to G15); updated 2026-11-19 (graph `as_of` 2026-11-19): part 18 added, diagrams 4a to 4c and the guards map of part 6, part 14, the glossary and the open points brought up to date. Every statement cites the file it comes from. Where the files disagree or say nothing, the point is listed under **Open points** at the end.
 
 What this describes: how one idea goes from a proposal to a graduated winner, a rest, or a drop. It includes the run queue (`tools/runq/lanes.py`), the guards, and the owner decisions.
 
@@ -9,9 +9,9 @@ How to read it:
 - Each part has one view of the same graph. Diagrams read left to right (`flowchart LR`) for processes and top to bottom (`flowchart TD`) for structure and swimlanes.
 - Shapes: rectangle = activity, diamond = decision, cylinder = artifact (file or folder), double-bordered box = run, `>` flag shape = guard. Arrows labelled with a condition are decision branches. Dotted arrows are loops (a retry or a re-audit).
 - Node ids (for example `ACT_BOX_PINS`) are the ids in `workflow_graph.json`, so a reader can look them up.
-- The catalog holds 154 ideas, of which 11 are marked graduated (`doc/ideas/catalog.json`, as read).
+- The catalog holds 162 ideas, of which 19 are marked graduated (`doc/ideas/catalog.json`, as stated on 2026-11-19).
 
-Contents: 1 Overview, 2 Structure, 3 Data flow, 4 Control flow, 5 Inside one flow, 6 Guards and rules, 7 Roles, 8 Owner decisions, 9 Timeline, 10 Glossary, 11 Temperature and machine-state controls, 12 The audit flow, 13 CPU and GPU checks, 14 How an idea graduates, 15 System requirements checklist, 16 How the owner and the assistant converse, Open points.
+Contents: 1 Overview, 2 Structure, 3 Data flow, 4 Control flow, 5 Inside one flow, 6 Guards and rules, 7 Roles, 8 Owner decisions, 9 Timeline, 10 Glossary, 11 Temperature and machine-state controls, 12 The audit flow, 13 CPU and GPU checks, 14 How an idea graduates, 15 System requirements checklist, 16 How the owner and the assistant converse, 17 Rules of 2026-11-18, evening, 18 Rules and tools of 2026-11-19, Open points.
 
 ---
 
@@ -29,12 +29,12 @@ flowchart TD
   BUILD --> TESTS["Tests and guards<br/>unit tests, integrity, CPU work"]
   TESTS --> QUICK[["Quick run<br/>wiring check, minutes"]]
   QUICK --> QAUD{"Quick audit<br/>one table to the owner"}
-  QAUD -->|"owner: go"| FULL[["Full run<br/>timed, quiet machine"]]
+  QAUD -->|"owner: go"| FULL[["Full run<br/>timed, quiet, estimate at most 180 min"]]
   FULL --> VERD{"Verdict<br/>recorded, committed"}
   VERD -->|"clean"| GRAD(["Graduate<br/>frozen, feeds new variants"])
   VERD -->|"not clean"| OWN{"Owner decides<br/>accept or reject"}
   VERD -->|"no pass: fail, incomplete or error"| AUD["Audit<br/>cause, then a decision"]
-  OWN -->|"accept"| GRAD
+  OWN -->|"accept: graduate it"| GRAD
   OWN -->|"reject"| AUD
   PRE -->|"Gate 1: gain under 2 percent"| REST(["At rest<br/>only the owner revives"])
   QAUD -->|"Gate 2: owner: stop"| REST
@@ -54,7 +54,7 @@ verdict, and for a pass that is not clean it includes the owner's decision (sect
 |---|---|---|
 | Possible gain (room to win) | How much faster a perfect version of the idea could be, in %. Under about 2 % the idea rests and is not run. | `playground/PLAYGROUND_RULES.md` section 14; owner_decisions items 114, 124 |
 | Integrity | The check that a verdict came from today's code, real data and the declared gate: OK, REVIEW or BROKEN. | `playground/_shared/integrity.py`; rules section 10 |
-| Clean pass | A PASS with a valid hardware record, every cost of the method inside the gated time, integrity not BROKEN, and no reported variant faster than the gated one. It graduates at once. | rules section 11 |
+| Clean pass | A PASS with a valid hardware record, every cost of the method inside the gated time, integrity not BROKEN, and no real reported arm faster than the gated one (a best case does not count; a faster graduated sibling is named). It graduates at once. | rules section 11; part 18; `tools/runq/graduate_if_clean.py` |
 | Not clean | A PASS that misses one of those conditions. It goes to the owner before anything else. | rules section 11 |
 | No pass | FAIL, INCOMPLETE (also written BLOCKED) or ERROR. It goes to the audit. | `tools/runq/failure_audit.py`; `.ignore/implementation/failure_audit_flow.md` |
 | Re-run | The audit found noise or an outside cause; the code is unchanged, so the idea re-enters at the quick run. | failure_audit_flow.md section 2 (RE-RUN ONLY) |
@@ -82,7 +82,7 @@ flowchart LR
   Q1 --> Q3[["Quick run, lane A"]]
   Q3 --> Q4["Quick audits and one table to the owner"]
   Q4 --> Q5{"Owner approves full runs?"}
-  Q5 -->|yes| Q6[["Full run, lane A"]]
+  Q5 -->|yes| Q6[["Full run, lane A, --estimate-min at most 180 min"]]
   Q6 --> R1["Verdict, hardware record VALID or INVALID, failure audit (parts 11, 12)"]
   R1 --> R3{"Needs agent audit?"}
   R3 -->|yes| R4["Read-only agent audit, lane A pauses"]
@@ -92,7 +92,7 @@ flowchart LR
   R5 -->|PASS not clean| G4["Report to owner first"]
   R5 -->|FAIL| G2["Drop, reiterate as variant, or owner re-run"]
   R5 -->|INCOMPLETE, ERROR or exit 2| G3["Fix and re-run"]
-  G1 --> D1["Docs regenerated, lints, commit"]
+  G1 --> D1["Docs regenerated, lints, commit check, commit"]
   G2 --> D1
 ```
 
@@ -109,11 +109,12 @@ flowchart LR
 | Window, lane A | Cooldown below 47 C or 50 min, AC power, quiet watcher | run queue | `tools/runq/lanes.py` `cooldown`, `wait_ac`, `quiet` |
 | Quick run | Smoke run in the measured window; never a verdict for the README | run queue, flow | `PLAYGROUND_RULES.md` section 5; `lanes.py` `OK_QUICK_EXITS` |
 | Quick audit and table | Each quick run audited; one table to the owner before any long run | main session | `.ignore/todo/queue.md` section 1 (ORDER NOW) |
-| Full run | Full flow in the measured window; needs owner approval (the queue line is the record) | run queue, flow | `lanes.py`; `queue.md` ORDER NOW step 4 |
+| Full run | Full flow in the measured window; needs owner approval and `--estimate-min N` on its queue line (part 18) | run queue, flow | `lanes.py`; `queue.md` ORDER NOW step 4 |
 | Verdict and record | `verdict.json`, draft of six records, then applied by the main session | flow, queue, main session | `PLAYGROUND_RULES.md` section 3; `tools/runq/record_verdict.py` docstring |
 | Failure audit | Automatic report in seconds; agent audit when needed | queue, read-only agent | `.ignore/implementation/failure_audit_flow.md` |
 | Outcome | Clean PASS graduates; FAIL becomes DROP, REITERATE or RE-RUN ONLY; INCOMPLETE and others are fixed and re-run | main session, owner | `PLAYGROUND_RULES.md` section 11; owner item 122 (i); `failure_audit_flow.md` section 3 |
 | Docs | Generated idea cards, index, lineage; lints | main session | `tools/docs/build_ideas_docs.py`; `tools/docs/build_idea_lineage.py` |
+| Commit | Commit check before every commit: no timed run in progress, no staged file over 20 MB, no scratch or heavy data, title-only message | main session | part 18; `tools/runq/commit_check.py` |
 | Machine state and audit detail | Cooldown, quiet check, AC, load limit and thermal pause decide the window; the audit flow decides what a FAIL leads to; parts 11 to 14 give the numbers and the guards | main session, queue | `tools/runq/lanes.py`; `tools/bench/run_measured.py`; `tools/runq/failure_audit.py`; `tools/docs/graduate_idea.py` |
 
 ---
@@ -222,7 +223,10 @@ flowchart LR
   T0 -->|no| X0
   T0 -->|yes| UB[["Untimed stages, lane B, if declared"]]
   UB --> CD["Cooldown: wait for GPU below 47 C, at most 50 min"]
-  T0 -->|yes, no untimed stage| CD
+  T0 -->|yes, no untimed stage| RL["Read the estimate: queue line --estimate-min"]
+  RL --> RL0{"Full box: estimate present and at most 180 min? A quick box passes"}
+  RL0 -->|"no: REFUSE, idea blocked"| X0
+  RL0 -->|"yes"| CD
   CD -->|still hot| CD
   CD -->|cool| A0{"On AC power?"}
   A0 -->|battery| AW["Wait for AC, log every 10 min"]
@@ -231,13 +235,17 @@ flowchart LR
   QW --> Q1{"Quick box and code hash changed, or force?"}
   Q1 -->|yes| QR[["Quick run in lane A window"]]
   Q1 -->|no| FR[["Full run in lane A window"]]
+  FR -->|"past 150 percent of the estimate"| OVX["Stopped: stopped-on-overrun, exit 124, not FAIL"]
 ```
 
 ### 4b. After the run: exit codes, records, audit, pause
 
 ```mermaid
 flowchart LR
-  FL["Flow ends: verdict.json and exit code"] --> M0{"Mode?"}
+  OV{"Full run past 150 percent of its estimate?"} -->|"yes: process tree stopped"| OVX2["Recorded stopped-on-overrun, exit 124; no verdict, no audit, no graduation"]
+  OVX2 --> NX
+  OV -->|"no"| FL["Flow ends: verdict.json and exit code"]
+  FL --> M0{"Mode?"}
   M0 -->|quick| E0{"Exit code"}
   E0 -->|1 or 2| QA["Quick failure audit; idea blocked; full skipped"]
   E0 -->|0, 3 or 4| NB["Full box waits cooldown again"]
@@ -258,9 +266,13 @@ flowchart LR
 ```mermaid
 flowchart LR
   V["Full verdict"] --> P{"PASS?"}
-  P -->|yes| CL{"Clean? all costs counted, VALID record, integrity not BROKEN, no faster reported arm"}
+  P -->|yes| CW{"Win under a stated condition?"}
+  CW -->|"no, or the condition is written beside every statement"| CL{"Clean? all costs counted, VALID record, integrity not BROKEN, no real arm faster"}
+  CW -->|"passes only on part of the gate data"| CR["Conditional result to the owner"]
+  CR --> OR
   CL -->|yes| GR["Graduate at once; owner told afterwards"]
   CL -->|no| OR["Report to owner first; owner decides"]
+  OR -->|"owner: graduate it"| GR2["Reason recorded in the graduation record; graduate"]
   P -->|no| F{"FAIL?"}
   F -->|yes| AG2["Agent audit names cause and recommends"]
   AG2 --> OUT{"Outcome"}
@@ -346,6 +358,9 @@ flowchart LR
   G8>"Quiet watcher"] --> Q3
   G9>"Hardware record VALID"] --> Q4["quick and full run"]
   G19>"Audit pause"] --> Q5["queue waits"]
+  G23>"Estimate present, at most 180 min"] --> Q6["full box: start"]
+  G24>"Overrun stop at 150 percent"] --> Q7["full run: stopped, exit 124"]
+  G25>"Commit check"] --> Q8["git commit"]
 ```
 
 Flow side, the guards inside a flow and after it:
@@ -364,6 +379,9 @@ flowchart LR
   G20>"Graduation check"] --> O1["graduate"]
   G21>"Full integrity"] --> O2["compare and docs"]
   G22>"Backlog and idea lints"] --> O2
+  G27>"Quick control limits"] --> F8["summary, or INCOMPLETE"]
+  G28>"Guard report: one failure at the end"] --> F4
+  G29>"Reported arms check"] --> O1
 ```
 
 
@@ -397,12 +415,19 @@ flowchart LR
 | Network must hide something | hidden share between 1 and 99 percent | guard stage | the verdict (flow fails its guard) | owner item 113 (holes not a criterion); config | 149 config `guard` |
 | A/A control | pooled A/A ratio and half-width | score stage | the gate (INCOMPLETE if out of limits) | Rule 3 example; config | 149 config `aa_ratio_max`, `aa_half_width_max` |
 | Audit pause | `AUDIT_PENDING.json` | after a run that needs the agent audit | lane A (waits until file deleted) | failure audit flow | `lanes.py` `audit_gate`; `failure_audit_flow.md` |
-| Graduation check | full PASS and integrity not BROKEN (unless owner override) | graduate tool | the copy | Rule 11 (partly) | `tools/docs/graduate_idea.py` |
+| Graduation check | full PASS and integrity not BROKEN (unless owner override); the clean decision with the arms check (`reported_arms.json`), the gate declared, not yet graduated | graduate tool; `graduate_if_clean.py` | the copy | Rule 11; section 17; part 18 | `tools/docs/graduate_idea.py`; `tools/runq/graduate_if_clean.py` |
 | Backlog lints | queue ids, tick, mirror, done-when consistency | lint sweep | the commit of trackers | AGENT WORKFLOW RULE 2 | `tests/lint/test_queue_todo_ids.py`; `test_todo_*.py` |
 | Idea graph and docs lints | cards, lineage, winner copies | docs build and lints | the docs commit | Rules 9 (cards), 11, 12 | `tests/lint/test_ideas_docs.py`; `test_idea_lineage.py`; `test_winning_ideas.py` |
 | Other repository lints | root allow-list, binary keys, placeholders, wall-clock budgets | lint sweep | the commit | Rule 10 and C++ standards | `tests/lint/test_root_hygiene.py` and others |
 | Worker scope | exclusive files, no build, no git | brief and harvest | discards out-of-scope edits | AGENT WORKFLOW RULES 3, 7 | `parallel_prompt.md` Phases 2 and 3 |
 | Conformity audit | zero allocation, RAII, oracle parity, boundaries | before any engine compile | REVISE sends work back | engine invariants (`AGENTS.md`) | `parallel_prompt.md` Phase 4 |
+| Estimate and 180-minute limit | `--estimate-min N` on the full run's queue line; at most 180 minutes | before the full box starts | the full box (REFUSE, idea blocked) | owner rule, section 17 (Limits) | `tools/runq/lanes.py` `full_allowed`, `refusal_reason` |
+| Overrun stop | a full run past 150 percent of its estimate, by its own process tree | while the run is timing | the run: stopped, recorded stopped-on-overrun (exit 124), not FAIL | section 17 (Limits) | `tools/runq/lanes.py` `overrun_due`, `OVERRUN_EXIT` |
+| Estimate mismatch | queue figure and the idea's estimate file more than a factor of 2 apart | when the full box is read | nothing: a WARN line only | section 17 (Estimates go into the queue file) | `tools/runq/lanes.py` `estimate_mismatch` |
+| Commit check | timed run in progress; staged file over 20 MB; scratch or heavy data staged; message not a title | before each `git commit` | the commit (exit 1, one PROBLEM line each) | `PLAYGROUND_RULES.md` section 15 (commit rules); part 17 item 13 | `tools/runq/commit_check.py` |
+| Reported-arms check | a real arm faster than the gated one (not a best case; a graduated sibling named) | graduation check | graduation (a faster real arm); a missing or invalid file is not clean | section 17 (Reported arms, Sibling winner) | `tools/runq/graduate_if_clean.py`, `tools/runq/reported_arms.py` |
+| Guard report | every unit of a guard stage checked; one failure at the end | end of a flow's guard stage | the stage (fails once, after the last unit) | section 17 (Reported arms) | `tools/runq/guard_report.py` |
+| Quick-run control | a quick run's A/A control against the full-run limits (about 36 views, one real mesh) | quick run summary | the summary: a failed control ends the quick run INCOMPLETE; the main session decides | section 17 (Quick runs have a steady control) | playground/149 `scripts/run_flow.py` (summary stage) |
 
 ---
 
@@ -543,7 +568,7 @@ flowchart LR
 | Parent and root | a variant's first named earlier idea; a root names none | Rule 12 |
 | Winner | an idea recorded as a win (for example 125, 145) | Rule 13 |
 | Graduated | a winner copied to `winning_ideas/`, frozen, with a manifest | Rule 11 |
-| Clean pass | a full PASS with every cost counted, a VALID record, integrity not BROKEN, no faster reported arm | Rule 11 |
+| Clean pass | a full PASS with every cost counted, a VALID record, integrity not BROKEN, no real reported arm faster than the gated one (a best case does not count; a graduated sibling is named) | Rule 11; section 17 |
 | Frozen | not edited, rebuilt, re-pinned or re-run without the owner's yes | Rule 13 |
 | Pins | sha256 values in a config for each input file and the tool; checked before runs | `pin_config.py` docstring |
 | A/A control | the baseline run twice, to show the measurement noise; its ratio and half-width have limits | 149 config (`aa_*`); `PLAYGROUND_RULES.md` 3 |
@@ -580,6 +605,14 @@ flowchart LR
 | Code hash, tests hash | hashes that let a quick run or a test pass be skipped | `lanes.py` `code_hash`, `tests_hash` |
 | Catalog | `doc/ideas/catalog.json`, the hand-written source of the idea docs | `build_ideas_docs.py` docstring |
 | Idea card | the generated block between markers at the top of an idea README | `.agents/AGENTS.md` role 9 |
+| Estimate line | the `--estimate-min N` on a full run's queue line: the only figure that lets it start (at most 180 minutes) and sets its 150 percent stop | `tools/runq/lanes.py` docstring; part 18 |
+| Overrun stop, stopped on overrun | a full run stopped at 150 percent of its estimate, recorded as stopped-on-overrun (exit 124), never as FAIL | `tools/runq/lanes.py` `OVERRUN_EXIT`; part 18 |
+| Commit check | `tools/runq/commit_check.py`, run before each commit: no timed run, no staged file over 20 MB, no scratch or heavy data, title only | `commit_check.py` docstring; part 18 |
+| Reported arms | `reported_arms.json`: the gated arm and every other arm timed on the gate's views, with its cost and whether it is a real method | `tools/runq/reported_arms.py` docstring; part 18 |
+| Breakdown | `breakdown.json`: where the time went, the gap to the best case and to the baseline, and the share of views per path; "no headroom" means a possible gain under 2 percent | `tools/runq/breakdown.py` docstring; part 18 |
+| Guard report | `guard_report.json`: the result of every unit of a guard stage; the stage fails once, after the last unit | `tools/runq/guard_report.py` docstring; part 18 |
+| Conditional win | a win that holds under a stated condition; it counts when the condition is written beside every statement of it, and never replaces a declared gate | owner, 2026-11-19 (owner_decisions item 167); part 18 |
+| Quick control | the A/A control of a quick run (about 36 views on one real mesh), held to the same limits as a full run | section 17; part 18 |
 
 ---
 
@@ -813,14 +846,14 @@ Diagram 13b: the three guards and the environment refusal, as they fire.
 
 A graduate is a full-run PASS that has been checked and copied, unchanged, into `winning_ideas/`. The copy is frozen. Graph ids: `DEC_CLEAN`, `ACT_GRADUATE`, `ACT_CATALOG_GRADUATED`, `ACT_TELL_OWNER`, `ACT_REPORT_OWNER_FIRST`, `GRD_GRADUATE`, `GRD_WINNER_LINT`, plus the G15 nodes.
 
-Sources: `playground/PLAYGROUND_RULES.md` sections 10, 11, 12, 13; `tools/docs/graduate_idea.py` (docstring, `graduate`, `main`, `manifest_lines`, `write_lf`); `tests/lint/test_winning_ideas.py`; `doc/ideas/catalog.json` (`graduated` key: 11 entries); `winning_ideas/` (11 folders); `winning_ideas/125_occlusion_live_cache_rebuilt/GRADUATION.md`; `.ignore/owner_decisions.md` items 116, 122.
+Sources: `playground/PLAYGROUND_RULES.md` sections 10, 11, 12, 13; `tools/docs/graduate_idea.py` (docstring, `graduate`, `main`, `manifest_lines`, `write_lf`); `tests/lint/test_winning_ideas.py`; `doc/ideas/catalog.json` (`graduated` key: 19 entries); `winning_ideas/` (19 folders); `winning_ideas/125_occlusion_live_cache_rebuilt/GRADUATION.md`; `.ignore/owner_decisions.md` items 116, 122.
 
 ```mermaid
 flowchart TD
   G1["Full run finishes: verdict.json"] --> G2{"PASS?"}
   G2 -->|no| G3["Audit outcome: DROP, REITERATE or RE-RUN ONLY (part 12)"]
-  G2 -->|yes| G4{"Clean? every cost counted, VALID record, integrity not BROKEN, no faster reported arm"}
-  G4 -->|no| G5["Report to the owner first; owner decides"]
+  G2 -->|yes| G4{"Clean? every cost counted, VALID record, integrity not BROKEN, no real arm faster (reported_arms.json)"}
+  G4 -->|no| G5["Report to the owner first; owner decides; graduate it records the reason"]
   G4 -->|yes| G6["graduate_idea.py: eligible, not already graduated"]
   G6 --> G7["Copy folder and full-run output; GRADUATION.md; MANIFEST.sha256; GRADUATED.md marker"]
   G7 --> G8["Catalog: graduated path; docs regenerated"]
@@ -833,8 +866,8 @@ flowchart TD
 | Step | What happens | Who | Graph id | Source |
 |---|---|---|---|---|
 | 1 | The full run ends; `verdict.json` says PASS, FAIL, INCOMPLETE, NOT_IMPLEMENTED or ERROR | flow | `DEC_VERDICT` | `PLAYGROUND_RULES.md` section 3 |
-| 2 | The clean-pass check: every cost counted, VALID hardware record, integrity not BROKEN, no reported arm faster than the gated one | main session | `DEC_CLEAN` | `PLAYGROUND_RULES.md` section 11 |
-| 3 | A clean PASS graduates at once; a PASS that is not clean is reported to the owner first | main session | `ACT_GRADUATE`, `ACT_REPORT_OWNER_FIRST` | section 11; owner item 122 (i) |
+| 2 | The clean-pass check: every cost counted, VALID hardware record, integrity not BROKEN, no real reported arm faster than the gated one (`reported_arms.json`, section 17) | main session | `DEC_CLEAN`, `DEC_CONDITIONAL`, `ACT_ARMS_CHECK`, `DEC_ARMS_FASTER` | `PLAYGROUND_RULES.md` section 11, 17; part 18 |
+| 3 | A clean PASS graduates at once; a PASS that is not clean is reported to the owner first. The owner may say "graduate it"; the record then gives the reason the pass was not clean | main session, owner | `ACT_GRADUATE`, `ACT_REPORT_OWNER_FIRST`, `DEC_OWNER_PASS_NOT_CLEAN`, `ACT_GRAD_REASON` | section 11; owner items 122 (i), 159 (c); part 18 |
 | 4 | Evidence text written (`--evidence`, required) | main session | `ACT_GRAD_EVIDENCE` | `graduate_idea.py` `main` |
 | 5 | The tool checks: full-run PASS, not already graduated, integrity not BROKEN unless `--owner-override`; it refuses otherwise | tool | `DEC_GRAD_ELIGIBLE`, `DEC_INTEGRITY_GRAD`, `ACT_REFUSE_GRAD` | `graduate_idea.py` `graduate` |
 | 6 | Folders named with `--skip-output` are not copied; their hashes go to `SKIPPED.sha256` | tool | `DEC_SKIP_OUTPUT`, `ACT_SKIP_OUTPUT_HASH` | `graduate_idea.py` `graduate` |
@@ -863,11 +896,11 @@ New work on a winner is a new folder that names its parent in the first words of
 
 ### Size rule
 
-No file over 100 MB goes into a commit. This is recorded as practice after the 2026-11-15 history clean-up, when six run outputs over 100 MB were removed from the unpushed history and are ignored by `.gitignore` (handoff note `11_STATE_AT_STOP.md`). No lint or guard enforces it in the files read. Graph id `RUL_SIZE_100`. Open point 29.
+No file over 100 MB goes into a commit. This is recorded as practice after the 2026-11-15 history clean-up, when six run outputs over 100 MB were removed from the unpushed history and are ignored by `.gitignore` (handoff note `11_STATE_AT_STOP.md`). Since 2026-11-19 the commit check refuses a staged file over 20 MB before every commit (part 18); the 100 MB host limit itself has no lint. Graph id `RUL_SIZE_100`. Open point 29.
 
 ### Current winners
 
-The 17 folders in `winning_ideas/` are 09, 14, 47, 56, 59, 61, 62, 75, 81, 125, 145 and, graduated on 2026-11-18 and 2026-11-19, 146, 147, 149, 157, 160 and 162, with names as in the folder listing. The catalog holds 17 `graduated` entries. Ideas 23, 24, 98, 100 and 108 are frozen without being graduated (owner, 2026-11-18). The lint `test_winning_ideas.py` checks that the two lists agree. Idea 125 was graduated with integrity BROKEN by owner override (its GRADUATION.md says so: a model-scored gate with no recorded `model_sha256`); item 116 records the same for 145. The 81 weight files of 125's `06_weights/` are not copied and are listed in `SKIPPED.sha256`.
+The 19 folders in `winning_ideas/` are 09, 14, 47, 56, 59, 61, 62, 75, 81, 125, 145, 146, 147, 149, 157, 160, 162, 164 and 165, with names as in the folder listing (19 winners as of 2026-11-19; idea 165 graduated on the owner's decision, 164 likewise, 166 is a measurement and not a winner). The catalog holds 162 ideas, 19 of them graduated; the lint `test_winning_ideas.py` checks that the two lists agree. Ideas 23, 24, 98, 100 and 108 are frozen without being graduated (owner, 2026-11-18). Ideas 155, 159 and 124 and 154 are at rest (2026-11-19), as are 15, 27, 63 and the impostor idea.
 
 ---
 
@@ -982,19 +1015,36 @@ The owner answered about thirty multiple-choice questions in one evening (owner_
 15. **The chapters were fact-checked.** On 2026-11-19 ten workers reviewed the ten chapters line by line against the repository (about 2,900 statements checked, about 700 corrections, mostly stale line numbers and counts; about 150 statements could not be verified and are listed per chapter). Reports: `.ignore/audit/chapter_review_NN_2026-11-19.md`. Mermaid blocks were read for syntax, not rendered.
 16. **Conditional wins.** A win under a stated condition counts as a win when the condition is written beside it (owner, 2026-11-19). It never replaces a declared gate; a result that passes only on part of the gate's data goes to the owner as a conditional result.
 
+## 18. Rules and tools of 2026-11-19
+
+The owner's answers and the work of 2026-11-19 (owner_decisions items 155 to 167; `playground/PLAYGROUND_RULES.md` section 17, last bullets). Graph ids are given where the graph has them.
+
+1. **Run limits.** A full run starts only when its queue line carries `--estimate-min N`, written by the main session. The run queue refuses a full run with no estimate, or with one over 180 minutes; the idea is blocked. At 150 percent of the estimate the run is stopped and recorded as stopped-on-overrun (exit 124), never as FAIL. The idea's own estimate file is only logged beside the queue figure, with a warning when the two differ by more than a factor of 2. Graph: `DEC_RUN_LIMIT_ESTIMATE`, `GRD_RUN_LIMIT`, `GRD_OVERRUN_STOP`, `ACT_OVERRUN_STOP`, `ART_QUEUE_LINE`. Source: `tools/runq/lanes.py`.
+2. **Quick runs have a steady control.** A quick run times about 36 views on one real mesh, held to the same control limits as a full run. It always writes its measured rate and the full-run estimate when its timing stage has finished. A full run refuses to start only when there is no measured rate; the estimate stage of idea 149 then stops with INCOMPLETE. A quick run whose control failed ends INCOMPLETE and the main session decides. Graph: `DEC_QUICK_CONTROL`, `GRD_QUICK_CONTROL`, `ACT_QUICK_RATE`, `DEC_MEASURED_RATE`, `RUL_QUICK_STEADY`.
+3. **Commit check.** Before every commit the main session runs `tools/runq/commit_check.py`: no timed run in progress, no staged file over 20 MB, no scratch folder or heavy data type staged, and a title-only message with no Co-Authored-By line. A failed check stops the commit. Graph: `GRD_COMMIT_CHECK`.
+4. **Standard run files for new ideas.** A new idea's flow writes `breakdown.json` (where the time went, the gap to the best case, the share of views per path; the failure audit prints it first, and "no headroom" means a possible gain under 2 percent), `guard_report.json` (every guard unit is checked and the stage fails once, at the end) and `reported_arms.json` (every arm timed on the gate's views). The helpers are in `tools/runq`; no shared playground code is used. Graph: `RUL_STD_RUN_FILES`, `ART_BREAKDOWN`, `ART_GUARD_REPORT`, `ART_REPORTED_ARMS`, `GRD_GUARD_REPORT`.
+5. **The graduation check decides the faster-arm question from files.** `tools/runq/graduate_if_clean.py` reads `reported_arms.json`: a faster real arm blocks; a faster best case does not; a faster arm that is a graduated sibling of the same family does not block and is named in a NOTE. A gate flag at the top level of a config counts as declared. A missing file gives "cannot tell", which is not clean. Graph: `ACT_ARMS_CHECK`, `DEC_ARMS_FASTER`, `GRD_REPORTED_ARMS`.
+6. **Shared code goes through a patch.** A change to `playground/_shared` is prepared as a patch with tests under `.ignore/patches/` and shown to the owner, one change at a time, before it is applied. Adding any file to that folder changes the all-shared hash, which marks every recorded verdict as coming from older code. Helpers go into `tools/runq` where possible. Graph: `RUL_SHARED_PATCH`, `DEC_SHARED_CHANGE`, `DEC_OWNER_SHARED`, `ACT_SHARED_APPLY`.
+7. **A conditional win is a win.** (Owner, 2026-11-19: "conditional win is still a wining edge case in my book".) A win under a stated condition counts as a win when the condition is written beside every statement of it. It never replaces a declared gate. A variant that passes only on part of the gate's data (for example one path set) goes to the owner as a conditional result. Graph: `DEC_CONDITIONAL`, `ACT_CONDITIONAL_RESULT`, `RUL_CONDITIONAL_WIN`.
+8. **Graduation on the owner's decision.** A PASS that is not clean (a faster sibling that is not a graduated winner, a disturbed load sample, a mark such as UNEARNED) goes to the owner first. If he says "graduate it", the graduation record states why the pass was not clean before the copy is made. The recorded cases are ideas 147, 160, 164 and 165. Graph: `DEC_OWNER_PASS_NOT_CLEAN`, `ACT_GRAD_REASON`, `RUL_GRAD_OWNER`.
+9. **A resume is not a re-run; a verdict's code stays as it ran.** To time an idea again, the flow starts from its timing stage and the timing files must carry the new time. Between a full run and the owner's decision on it, the idea's code, config and tool are not edited, not even to fix its estimate stage. Graph: `RUL_RESUME_NOT_RERUN`, `RUL_CODE_AS_RAN`.
+10. **Views and load.** On the 9 merged meshes a verdict rests on 108 held-out views per mesh (972 in all); that is the accepted standard, and a new idea declares it in its gate (the default of 256 in `playground/_shared/gate_spec.py` is not used by new gates). The load rule stays strict: one load sample over the limit makes the hardware record invalid. Graph: `RUL_VIEWS_108`, `RUL_LOAD_STRICT`.
+11. **Views of the real scene test.** Idea 166 is a shared harness. It measures the baselines of a real scene at three sizes (about 1, 4 and 16 million triangles; copies are instances with shared geometry; the gate's camera is a walk-through mix) and names the strongest baseline at each size. Then one variant per winner group is judged against it, in the order caches, stored tables, shadow tables, build-time winners. The 3-hour limit stays. Graph: `RUN_SCENE_HARNESS`, `RUL_SCENE_TEST`.
+12. **Facts as of 2026-11-19.** Nineteen winners are in `winning_ideas/` (09, 14, 47, 56, 59, 61, 62, 75, 81, 125, 145, 146, 147, 149, 157, 160, 162, 164, 165). Frozen without graduation: 23, 24, 98, 100 and 108. At rest since 2026-11-19: 155, 159, the level-of-detail line (124 and 154 with 159), 15, 27, 63 and the impostor idea. The catalog holds 162 ideas, 19 graduated. The run-queue tools have 246 tests, registered in the test set as `runq_tools_tests` in `CMakeLists.txt`; the lint folder has 111 tests (figures from the main session's closing checks).
+
 ## Open points
 
 Where the files disagree, are silent, or only the instructions say so. Nothing here was resolved by guessing.
 
-1. **Automatic graduation is coded but cannot yet say "clean" (updated 2026-11-19).** `tools/runq/graduate_if_clean.py` exists and `lanes.py` runs it after every full run (it applies a graduation only with `--auto-graduate`). Its "no faster reported arm" check reads a verdict field `unearned` that no flow writes, so it answered "cannot tell" in every check logged; all graduations of 2026-11-18 and 2026-11-19 were checked by hand by the main session. Fixing it cleanly needs the shared pipeline to write that field: with the owner. Earlier text follows. **Automatic graduation is not coded.** Rule 11 and owner item 122 (i) say a clean PASS graduates at once. `tools/runq/lanes.py` never graduates. `tools/docs/graduate_idea.py` checks only a full PASS and integrity not BROKEN; it does not check the clean criteria. The main session applies the rule by hand.
+1. **SETTLED 2026-11-19 in part: the arms question is read from `reported_arms.json` (part 18, item 5); the `unearned` field is only the fallback without that file.** **Automatic graduation is coded but cannot yet say "clean" (updated 2026-11-19).** `tools/runq/graduate_if_clean.py` exists and `lanes.py` runs it after every full run (it applies a graduation only with `--auto-graduate`). Its "no faster reported arm" check reads a verdict field `unearned` that no flow writes, so it answered "cannot tell" in every check logged; all graduations of 2026-11-18 and 2026-11-19 were checked by hand by the main session. Fixing it cleanly needs the shared pipeline to write that field: with the owner. Earlier text follows. **Automatic graduation is not coded.** Rule 11 and owner item 122 (i) say a clean PASS graduates at once. `tools/runq/lanes.py` never graduates. `tools/docs/graduate_idea.py` checks only a full PASS and integrity not BROKEN; it does not check the clean criteria. The main session applies the rule by hand.
 2. **Quick audits are not all automatic.** `lanes.py` runs the failure audit on a quick run only when that run blocks the idea. The owner's order (audit every quick run, one table) is main-session work (`queue.md` ORDER NOW).
 3. **"All quick runs first" cannot be written in one queue file.** `parse_queue` refuses an idea listed twice, and `run()` runs quick then full per idea in file order. The order probably needs two queue files. This was read from the code, not run.
-4. **Two room thresholds.** Rule 14 says "under about 2 percent" means rest. `failure_audit_flow.md` section 1 and `failure_audit.py` flag "small headroom (oracle gain under 3 percent)". No code found applies the 2 percent at queue time.
+4. **SETTLED 2026-11-19 in part: `failure_audit.py` reads "no headroom" from a possible gain under 2 percent (owner item 155; breakdown standard, part 18 item 4); the 3 percent flag for small headroom stays.** **Two room thresholds.** Rule 14 says "under about 2 percent" means rest. `failure_audit_flow.md` section 1 and `failure_audit.py` flag "small headroom (oracle gain under 3 percent)". No code found applies the 2 percent at queue time.
 5. **"BLOCKED" has three meanings.** It is a queue block in `lanes.py`; it is an INCOMPLETE message in `cpu_network_rule.py` and `early_guards.py` (the verdict is INCOMPLETE, exit 3); and it is one of the words that trigger an agent audit in `failure_audit.py`. Rule 14 says a flow "ends BLOCKED", but the verdict list in Rule 3 has no BLOCKED value. `failure_breakdown.py` also expects a BLOCKED summary.
 6. **The four failure sources are a manual check.** Owner item 114 says no learned idea gets a full run until they are answered in the plan. No code found enforces this.
 7. **The network-stage pre-check is per idea.** Rule 14 and item 124 ask for a pre-check of every network stage, with rows, device and an estimate, before any full run. `149/scripts/precheck.py` does this for idea 149. No generic checker was found in the files read.
 8. **The 30-minute limit is in one config.** It is `max_network_stage_minutes` in idea 149's config. Rule 14 states the limit generally; the files read do not show shared stages applying it.
-9. **Full-run approval is not checked by code.** `lanes.py` runs any queued full line. The approval exists only as the queue line written by the main session after the owner's answer.
+9. **SETTLED 2026-11-19 in part: the queue refuses a full run without `--estimate-min` and over 180 minutes (part 18, item 1); the approval itself is still the queue line.** **Full-run approval is not checked by code.** `lanes.py` runs any queued full line. The approval exists only as the queue line written by the main session after the owner's answer.
 10. **The owner's CPU-path confirmation is not checked by code.** The queue accepts any `cpu_network_work` exemption that covers the hit. The owner's confirmation (Rule 14) is not recorded in a field the code reads.
 11. **No rule says what a missing gate answer means.** The gate stays PROPOSED, so a run ends INCOMPLETE (149). That follows from `gate.declared` but no written rule states it.
 12. **Two timed-name lists.** `lanes.py` `TIMED_WORDS` (draw, tim, score, summary, render, gpu, bench, pick) and `pipeline.py` `DEFAULT_TIMED_NAMES` (draw, time, timing, live, measure, pick, lights) serve different purposes and are not reconciled.
@@ -1009,16 +1059,26 @@ Where the files disagree, are silent, or only the instructions say so. Nothing h
 20. **Cooldown poll.** The memory note on the thermal cooldown says the launcher reads the temperature when the cooldown starts and then every 10 minutes. `lanes.py` reads every 60 s (`Config.poll_s` 60). The code is the schedule that runs. The note's "50 min after each 2 h of heavy work" is open point 13.
 21. **A declared CPU path does not pass the flow guard.** Section 14 accepts a declared CPU path once the owner confirms it. In `playground/149_gpu_resident_visibility/scripts/cpu_network_rule.py`, `refuse_cpu_inference()` has no exception for a declaration, and `cpu_network_guard()` requires `cuda` with no fallback. The queue and the lint do accept a declaration.
 22. **The lint baseline and the queue guard differ on purpose.** The lint lets frozen baseline hits pass. The queue guard blocks every hit without an exemption and never reads the baseline; its docstring says so. A passing CTest run therefore does not mean the queue will run the idea.
-23. **No code guard for git or agents during a timed run.** `lanes.py` has no check for git processes or agent sessions; the quiet watcher reads GPU load only. The rule is a manual check (memory note on timing; `.ignore/context/goal_2026-11-17.md` rules line).
+23. **PARTLY SETTLED 2026-11-19: the commit check refuses a commit while a timed run is live (part 18, item 3). Git processes and agent sessions are still not checked by code.** **No code guard for git or agents during a timed run.** `lanes.py` has no check for git processes or agent sessions; the quiet watcher reads GPU load only. The rule is a manual check (memory note on timing; `.ignore/context/goal_2026-11-17.md` rules line).
 24. **The audit pause has no time limit.** `lanes.py` `audit_gate` waits while `AUDIT_PENDING.json` exists and logs every 600 s. If the file is not removed, lane A waits.
 25. **The quick-run audit before a full run is not enforced.** Section 14 requires it. The queue runs the quick line, then the full line, per idea in file order, and audits a quick run automatically only when it blocks the idea. The audit of the other quick runs and the table are main-session work with no check.
 26. **Scope of the conformity audit.** `.agents/parallel_prompt.md` Phase 4 says the auditor inspects all modified and newly created files. The graph's activity note says it is for production engine code, and that idea code was checked by the main session in the 2026-11-18 wave. The scope needs one answer.
 27. **An INVALID record stops nothing.** Section 11 says an INVALID record cannot be a clean PASS. But `run_measured.py` in record-only mode (the playground default) returns the command's exit code, and `run_measured.bat` enforces only when `NOSP_MEASURED_ENFORCE=1` is set. Nothing in the queue reads the record's status.
 28. **The flow thermal guard is off in an ordinary run.** It runs only with `NOSP_THERMAL_GUARD=1` (`thermal.py` `enabled()`). The queue adds `--thermal-guard` only through `--measured-args`, which is empty by default. The cooldown before a window is then the only heat control.
-29. **The 100 MB rule is practice without a check.** The 2026-11-15 handoff records the clean-up. No written rule, lint or guard was found in the files read.
-30. **"Push after each verdict" was not found.** Pushes appear in older owner items and in the 2026-11-15 handoff, but no file read states a rule to push after each verdict.
-31. **The "owner says stop" rule was not found.** No file read says that a stop ends all work and that the owner's question is answered first. It is not in the rules, the owner items or the memory notes read.
-32. **"Strong baseline" has no rule text.** The only written check is integrity C6, which gives REVIEW, never BROKEN.
+29. **PARTLY SETTLED 2026-11-19: the commit check refuses a staged file over 20 MB (`tools/runq/commit_check.py`). The 100 MB host limit still has no check.** **The 100 MB rule is practice without a check.** The 2026-11-15 handoff records the clean-up. No written rule, lint or guard was found in the files read.
+30. **SETTLED 2026-11-19: `PLAYGROUND_RULES.md` section 15 states "commit and push after each recorded verdict and after each merged build wave".** **"Push after each verdict" was not found.** Pushes appear in older owner items and in the 2026-11-15 handoff, but no file read states a rule to push after each verdict.
+31. **SETTLED 2026-11-19: `PLAYGROUND_RULES.md` section 15 ("Stop means stop") states it.** **The "owner says stop" rule was not found.** No file read says that a stop ends all work and that the owner's question is answered first. It is not in the rules, the owner items or the memory notes read.
+32. **SETTLED 2026-11-19: `PLAYGROUND_RULES.md` section 15 ("Strong baseline") states it; the integrity check C6 still gives REVIEW only.** **"Strong baseline" has no rule text.** The only written check is integrity C6, which gives REVIEW, never BROKEN.
 33. **"Report results faithfully" has no written rule.** Owner items 120 to 124 state the record status. No file read sets a rule about reporting what was not run.
-34. **Ownership of the power plan and driver settings is not written.** The code reads and records them (`preflight.py`). No file read says the owner changes them. Only the read-only behaviour is verifiable.
+34. **SETTLED 2026-11-19: `PLAYGROUND_RULES.md` section 15 lists the power plan, GPU clocks and driver settings among the owner's own.** **Ownership of the power plan and driver settings is not written.** The code reads and records them (`preflight.py`). No file read says the owner changes them. Only the read-only behaviour is verifiable.
 35. **Two winners carry BROKEN integrity.** Ideas 125 and 145 were graduated with an owner override (item 116). Section 11 says a clean PASS needs integrity not BROKEN, and the tool accepts the override. Each `GRADUATION.md` records the mark.
+36. **The overrun stop was tested on a test process only.** The run-limit code (`tools/runq/lanes.py`, `overrun_due`, `taskkill /T /F` of the box's own tree) was exercised on a test process. No full run has yet been stopped at 150 percent in the real queue. Not verified on a timed run.
+37. **Scene harness: the pyramid arm's object count.** In idea 166 the depth-pyramid arm reports the same "objects drawn" count as the per-object frustum arm at every scene size (10, 40 and 160 objects). Either whole-object occlusion almost never triggers in this layout, or the column reports the frustum-kept count and not what the GPU drew. NOT VERIFIED which. The pyramid arm also reads back to the CPU (item 165), and the summary gives no table per path set (walk-through, slow, fast, in place). Both to check before the arm is called useless or a winner is judged in the scene.
+38. **Scene harness: the estimate.** The main session wrote 100 minutes for idea 166; the run took 13 minutes, and the flow's own projection (9.8 minutes) was right. The main session's scaling assumed run time grows with the triangles, which is wrong here (item 167 (b)). A scaling rule for scene tests is not written.
+39. **guard_report.json has no reader yet.** `tools/runq/guard_report.py` writes it. No file read in `tools/runq` reads it: `failure_audit.py` reads `breakdown.json`, and `graduate_if_clean.py` reads `reported_arms.json`. The brief for the standard files named the failure audit and the graduation check as its readers; the code does not do that yet.
+40. **Two estimates for a full run.** The queue line's `--estimate-min` decides the run limits (`lanes.py`). The flow's own estimate stage (idea 149, `run_flow.py`) refuses without a completed quick run and scales its time from `quick_rates.json`. The two are separate checks; their agreement is not verified in any run.
+41. **Standard files only for new ideas.** `breakdown.json`, `guard_report.json` and `reported_arms.json` are required for new ideas (section 17, part 18 item 4). Winners and frozen ideas do not get them, and no existing verdict is re-run to add them.
+42. **The 108-view standard is not checked by code.** The accepted standard is written in section 17 and in `RUL_VIEWS_108`; `gate_spec.py` still defaults to 256. Whether a new gate declares 108 is a matter of its config, not of a check.
+43. **Run-queue test counts differ by source.** Item 155 says 140 run-queue tests, item 157 says 175, and the figure used in part 18 (246) comes from the main session's closing checks. The three counts were taken on different days; the tests were not counted in writing this part.
+44. **Conditional wins have no written record format.** Section 17 and part 18 item 7 say the condition is written beside every statement of the win. No file or lint checks that it is there.
+45. **Diagrams read for syntax, not rendered.** The Mermaid blocks of this document, including the new ones of 4a to 4c and the guards map, were checked by reading brackets and quotes; they were not rendered (owner items 156 (a) and the chapter review).
