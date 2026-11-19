@@ -2624,6 +2624,12 @@ if(NOSP_BUILD_TESTS)
                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_idea_lineage.py"
         )
         set_tests_properties(idea_lineage_lint PROPERTIES LABELS "lint" TIMEOUT 120)
+        # The run-queue tools' own unit tests (tools/runq/tests; registered 2026-11-19, owner item 159 (j)).
+        add_test(NAME runq_tools_tests
+            COMMAND "${NOSP_PLAYGROUND_PY}" -m pytest -q -p no:cacheprovider
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tools/runq/tests"
+        )
+        set_tests_properties(runq_tools_tests PROPERTIES LABELS "lint" TIMEOUT 300)
     else()
         message(STATUS "NOSP: Python3 interpreter not found -- examples_manifest_lint not registered")
     endif()
