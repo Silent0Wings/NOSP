@@ -1,6 +1,6 @@
 {
-  "fingerprint": "d8078826871e0d1c",
-  "config_fingerprint": "205e8a1dce20a551",
+  "fingerprint": "b0d7f2c0040eafdb",
+  "config_fingerprint": "4e7758d8d6a0ffe8",
   "stages": {
     "source": {
       "outputs": {
@@ -16,28 +16,28 @@
       },
       "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "07eaf27df559743bdf60641ca6eeb7a3411172ee132545207557d808badb512a",
-      "resume_sha256": "a74423c0c84d5b6892870ae3bf89d9dd1a9cf731276a84ddb759bfae6af7a285",
-      "finished_utc": "2026-11-19T21:58:31+00:00",
+      "code_sha256": "d2f139f23fc9721df2341c42f4da11ce87ad7093b27a6fa99a0aeb4812770716",
+      "resume_sha256": "554db2b87ea1ffeccbe6204a4b3df90250c3167cacd3488075680cf1cfce145f",
+      "finished_utc": "2026-11-19T22:05:43+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
     "tool": {
       "outputs": {
         "tool": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
-        "tool_sha256": "eabfc73e6c72123ab95fd1832f4fcc8d1f87640bbfe25def68e2031ba45830ce",
+        "tool_sha256": "a4f238d0164fd941c87e64a5e89c5ec759a4b8c71b5602dd4184b4a688cae38e",
         "self_check": "02_tool/self_check.log",
         "scene_self_check": "02_tool/scene_self_check.log"
       },
-      "seconds": 1.5,
+      "seconds": 2.3,
       "metrics": {},
-      "code_sha256": "07eaf27df559743bdf60641ca6eeb7a3411172ee132545207557d808badb512a",
-      "resume_sha256": "a74423c0c84d5b6892870ae3bf89d9dd1a9cf731276a84ddb759bfae6af7a285",
-      "finished_utc": "2026-11-19T21:58:32+00:00",
+      "code_sha256": "d2f139f23fc9721df2341c42f4da11ce87ad7093b27a6fa99a0aeb4812770716",
+      "resume_sha256": "554db2b87ea1ffeccbe6204a4b3df90250c3167cacd3488075680cf1cfce145f",
+      "finished_utc": "2026-11-19T22:05:45+00:00",
       "binaries": [
         {
           "path": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
-          "sha256": "eabfc73e6c72123ab95fd1832f4fcc8d1f87640bbfe25def68e2031ba45830ce",
+          "sha256": "a4f238d0164fd941c87e64a5e89c5ec759a4b8c71b5602dd4184b4a688cae38e",
           "stage": "tool"
         }
       ],
@@ -64,9 +64,178 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "07eaf27df559743bdf60641ca6eeb7a3411172ee132545207557d808badb512a",
-      "resume_sha256": "a74423c0c84d5b6892870ae3bf89d9dd1a9cf731276a84ddb759bfae6af7a285",
-      "finished_utc": "2026-11-19T21:58:32+00:00",
+      "code_sha256": "d2f139f23fc9721df2341c42f4da11ce87ad7093b27a6fa99a0aeb4812770716",
+      "resume_sha256": "554db2b87ea1ffeccbe6204a4b3df90250c3167cacd3488075680cf1cfce145f",
+      "finished_utc": "2026-11-19T22:05:45+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "paths": {
+      "outputs": {
+        "reference_checks": {
+          "S10|mix_1": {
+            "reference_visible": 1274,
+            "wrongly_dropped": 0
+          },
+          "S10|mix_2": {
+            "reference_visible": 1263,
+            "wrongly_dropped": 0
+          },
+          "S10|mix_3": {
+            "reference_visible": 1400,
+            "wrongly_dropped": 0
+          },
+          "S10|mix_4": {
+            "reference_visible": 2051,
+            "wrongly_dropped": 0
+          },
+          "S10|slow_5": {
+            "reference_visible": 651,
+            "wrongly_dropped": 0
+          },
+          "S10|slow_6": {
+            "reference_visible": 715,
+            "wrongly_dropped": 0
+          }
+        }
+      },
+      "seconds": 29.6,
+      "metrics": {},
+      "code_sha256": "d2f139f23fc9721df2341c42f4da11ce87ad7093b27a6fa99a0aeb4812770716",
+      "resume_sha256": "554db2b87ea1ffeccbe6204a4b3df90250c3167cacd3488075680cf1cfce145f",
+      "finished_utc": "2026-11-19T22:06:15+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
+          "sha256": "a4f238d0164fd941c87e64a5e89c5ec759a4b8c71b5602dd4184b4a688cae38e",
+          "stage": "paths"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "estimate": {
+      "outputs": {
+        "plan": {
+          "sizes": {
+            "S10": {
+              "frames": 128,
+              "triangles": 2258561
+            }
+          },
+          "runs": [
+            [
+              "S10",
+              "mix",
+              "mix_1",
+              1337
+            ],
+            [
+              "S10",
+              "mix",
+              "mix_2",
+              1337
+            ],
+            [
+              "S10",
+              "mix",
+              "mix_3",
+              1337
+            ],
+            [
+              "S10",
+              "mix",
+              "mix_4",
+              1337
+            ],
+            [
+              "S10",
+              "slow",
+              "slow_5",
+              1337
+            ],
+            [
+              "S10",
+              "slow",
+              "slow_6",
+              1337
+            ]
+          ],
+          "arms": [
+            "draw_all",
+            "obj_frustum",
+            "obj_frustum_pyr",
+            "obj_frustum_pyr_b"
+          ],
+          "rounds": 25,
+          "startup_s": 5.0,
+          "warmup": 5
+        },
+        "estimate": "05_estimate/estimate.json"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "d2f139f23fc9721df2341c42f4da11ce87ad7093b27a6fa99a0aeb4812770716",
+      "resume_sha256": "554db2b87ea1ffeccbe6204a4b3df90250c3167cacd3488075680cf1cfce145f",
+      "finished_utc": "2026-11-19T22:06:15+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "timing": {
+      "outputs": {
+        "runs": {
+          "S10_mix_mix_1_seed1337": "06_timing/S10_mix_mix_1_seed1337.csv",
+          "S10_mix_mix_2_seed1337": "06_timing/S10_mix_mix_2_seed1337.csv",
+          "S10_mix_mix_3_seed1337": "06_timing/S10_mix_mix_3_seed1337.csv",
+          "S10_mix_mix_4_seed1337": "06_timing/S10_mix_mix_4_seed1337.csv",
+          "S10_slow_slow_5_seed1337": "06_timing/S10_slow_slow_5_seed1337.csv",
+          "S10_slow_slow_6_seed1337": "06_timing/S10_slow_slow_6_seed1337.csv"
+        }
+      },
+      "seconds": 43.3,
+      "metrics": {},
+      "code_sha256": "d2f139f23fc9721df2341c42f4da11ce87ad7093b27a6fa99a0aeb4812770716",
+      "resume_sha256": "554db2b87ea1ffeccbe6204a4b3df90250c3167cacd3488075680cf1cfce145f",
+      "finished_utc": "2026-11-19T22:06:58+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
+          "sha256": "a4f238d0164fd941c87e64a5e89c5ec759a4b8c71b5602dd4184b4a688cae38e",
+          "stage": "timing"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "scores": "07_score/scores.json"
+      },
+      "seconds": 0.4,
+      "metrics": {},
+      "code_sha256": "d2f139f23fc9721df2341c42f4da11ce87ad7093b27a6fa99a0aeb4812770716",
+      "resume_sha256": "554db2b87ea1ffeccbe6204a4b3df90250c3167cacd3488075680cf1cfce145f",
+      "finished_utc": "2026-11-19T22:06:59+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 1,
+          "total": 1,
+          "report": "08_summary/gate_summary.md",
+          "detail": "every scene size must satisfy aa_abs_error <= 0.0025 and aa_halfwidth <= 0.005 and rows_missing == 0: 1/1 pass; MEASUREMENT ONLY, PROPOSED (not declared; the owner confirms). The decision is the timing's usability (A/A control, every row present), never a verdict on a method. It names the strongest baseline per size."
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "strongest_S10": "obj_frustum",
+        "aa_abs_error_S10": 0.00184,
+        "aa_halfwidth_S10": 0.004308
+      },
+      "code_sha256": "d2f139f23fc9721df2341c42f4da11ce87ad7093b27a6fa99a0aeb4812770716",
+      "resume_sha256": "554db2b87ea1ffeccbe6204a4b3df90250c3167cacd3488075680cf1cfce145f",
+      "finished_utc": "2026-11-19T22:06:59+00:00",
       "binaries": [],
       "paused_s": 0.0
     }
