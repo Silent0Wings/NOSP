@@ -1,0 +1,80 @@
+{
+ "rows": [
+  {
+   "size": "S10",
+   "arm": "draw_all",
+   "ratio_vs_draw_all": 1.0,
+   "lo": 1.0,
+   "hi": 1.0,
+   "frame_us_mean": 183.99325,
+   "objects_mean": 10.0,
+   "triangles_mean": 2258560.0,
+   "paths": 2
+  },
+  {
+   "size": "S10",
+   "arm": "obj_frustum",
+   "ratio_vs_draw_all": 0.1467829137498908,
+   "lo": 0.0008517667914568738,
+   "hi": 0.29271406070832473,
+   "frame_us_mean": 28.09137025,
+   "objects_mean": 1.3003902999999999,
+   "triangles_mean": 248179.8225,
+   "paths": 2
+  },
+  {
+   "size": "S10",
+   "arm": "obj_frustum_pyr",
+   "ratio_vs_draw_all": 2.873002760206223,
+   "lo": 2.7840912308920895,
+   "hi": 2.9619142895203567,
+   "frame_us_mean": 529.27375,
+   "objects_mean": 1.3003902999999999,
+   "triangles_mean": 248179.8225,
+   "paths": 2
+  },
+  {
+   "size": "S10",
+   "arm": "obj_frustum_pyr_b",
+   "ratio_vs_draw_all": 2.8516936220716884,
+   "lo": 2.76328845794419,
+   "hi": 2.9400987861991865,
+   "frame_us_mean": 525.34925,
+   "objects_mean": 1.3003902999999999,
+   "triangles_mean": 248179.8225,
+   "paths": 2
+  }
+ ],
+ "aa": [
+  {
+   "size": "S10",
+   "ratio": 0.9925813226462398,
+   "lo": 0.9925279844578822,
+   "hi": 0.9926346608345974,
+   "aa_abs_error": 0.007418677353760228,
+   "aa_halfwidth": 5.3338188357621164e-05,
+   "paths": 2
+  }
+ ],
+ "missing": [],
+ "strongest_baseline": {
+  "S10": "obj_frustum"
+ },
+ "shares": {
+  "S10": {
+   "removed_by_frustum": 0.86996097,
+   "removed_by_pyramid_of_frustum": 0.0,
+   "kept_by_pyramid_of_all": 0.13003903
+  }
+ },
+ "wrongly_dropped": {
+  "S10": {
+   "wrongly_dropped": 0,
+   "reference_visible": 1030
+  }
+ },
+ "bootstrap": {
+  "resamples": 10000,
+  "seed": 20261119
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "schema": "nosp.guard_report/1",
+ "units": 2,
+ "guards": 4,
+ "passed": 4,
+ "failed": 0,
+ "all_passed": true,
+ "rows": [
+  {
+   "unit": "S10_mix_mix_1_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_mix_mix_1_seed1337",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_slow_slow_5_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_slow_slow_5_seed1337",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  }
+ ]
+}
