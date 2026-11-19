@@ -289,3 +289,12 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Scene harness (166):** its first quick run showed a slow pyramid baseline and camera paths that see almost nothing. Being repaired.
 
 **Running now:** no run. One worker on the harness.
+
+## 2026-11-19 17:26 (machine clock)
+
+**Scene harness (idea 166): measured** (valid record, 13 minutes). Per-object frustum culling is the strongest baseline at every scene size: 40 %, 47 % and 65 % faster than drawing everything with 10, 40 and 160 objects. Adding the depth pyramid costs about 65 millionths of a second and removed no further object, so it is slower than frustum culling alone; whether it truly removes nothing or only reports so is still to check.
+- My time estimate for this run (100 minutes) was 8 times too high; the flow's own figure (10 minutes) was right.
+
+**Owner's ruling:** a win under a stated condition counts as a win when the condition is stated with it.
+
+**Running now:** no run. A worker builds the first winner variant in the scene: the visibility caches (idea 167).

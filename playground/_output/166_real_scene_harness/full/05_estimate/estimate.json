@@ -1,0 +1,34 @@
+{
+ "minutes": 9.8,
+ "per_size_minutes": {
+  "S10": 3.3,
+  "S40": 3.3,
+  "S160": 3.3
+ },
+ "limit_minutes": 180.0,
+ "shrink_notes": [],
+ "runs": 81,
+ "rates_ns_per_frame": {
+  "draw_all": {
+   "S10": 213223.0,
+   "S40": 866122.0,
+   "S160": 3601319.8
+  },
+  "obj_frustum": {
+   "S10": 122254.5,
+   "S40": 496603.6,
+   "S160": 2064869.0
+  },
+  "obj_frustum_pyr": {
+   "S10": 180197.5,
+   "S40": 731970.9,
+   "S160": 3043521.7
+  },
+  "obj_frustum_pyr_b": {
+   "S10": 181205.5,
+   "S40": 736065.4,
+   "S160": 3060546.8
+  }
+ },
+ "basis": "quick run's measured median frame time per arm at S10, scaled by the scene's triangle total (rough: an upper bound for the culling arms)"
+}

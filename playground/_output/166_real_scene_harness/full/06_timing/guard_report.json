@@ -1,0 +1,1306 @@
+{
+ "schema": "nosp.guard_report/1",
+ "units": 81,
+ "guards": 162,
+ "passed": 162,
+ "failed": 0,
+ "all_passed": true,
+ "rows": [
+  {
+   "unit": "S10_mix_mix_1_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_mix_mix_1_seed1337",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_mix_mix_1_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_mix_mix_1_seed2024",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_mix_mix_1_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_mix_mix_1_seed7",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_mix_mix_2_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_mix_mix_2_seed1337",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_mix_mix_2_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_mix_mix_2_seed2024",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_mix_mix_2_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_mix_mix_2_seed7",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_mix_mix_3_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_mix_mix_3_seed1337",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_mix_mix_3_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_mix_mix_3_seed2024",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_mix_mix_3_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_mix_mix_3_seed7",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_mix_mix_4_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_mix_mix_4_seed1337",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_mix_mix_4_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_mix_mix_4_seed2024",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_mix_mix_4_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_mix_mix_4_seed7",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_slow_slow_5_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_slow_slow_5_seed1337",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_slow_slow_5_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_slow_slow_5_seed2024",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_slow_slow_5_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_slow_slow_5_seed7",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_slow_slow_6_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_slow_slow_6_seed1337",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_slow_slow_6_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_slow_slow_6_seed2024",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_slow_slow_6_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_slow_slow_6_seed7",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_fast_fast_7_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_fast_fast_7_seed1337",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_fast_fast_7_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_fast_fast_7_seed2024",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_fast_fast_7_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_fast_fast_7_seed7",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_fast_fast_8_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_fast_fast_8_seed1337",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_fast_fast_8_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_fast_fast_8_seed2024",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_fast_fast_8_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_fast_fast_8_seed7",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_inplace_inplace_9_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_inplace_inplace_9_seed1337",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_inplace_inplace_9_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_inplace_inplace_9_seed2024",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_inplace_inplace_9_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_inplace_inplace_9_seed7",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_mix_mix_1_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_mix_mix_1_seed1337",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_mix_mix_1_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_mix_mix_1_seed2024",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_mix_mix_1_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_mix_mix_1_seed7",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_mix_mix_2_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_mix_mix_2_seed1337",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_mix_mix_2_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_mix_mix_2_seed2024",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_mix_mix_2_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_mix_mix_2_seed7",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_mix_mix_3_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_mix_mix_3_seed1337",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_mix_mix_3_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_mix_mix_3_seed2024",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_mix_mix_3_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_mix_mix_3_seed7",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_mix_mix_4_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_mix_mix_4_seed1337",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_mix_mix_4_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_mix_mix_4_seed2024",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_mix_mix_4_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_mix_mix_4_seed7",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_slow_slow_5_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_slow_slow_5_seed1337",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_slow_slow_5_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_slow_slow_5_seed2024",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_slow_slow_5_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_slow_slow_5_seed7",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_slow_slow_6_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_slow_slow_6_seed1337",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_slow_slow_6_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_slow_slow_6_seed2024",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_slow_slow_6_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_slow_slow_6_seed7",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_fast_fast_7_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_fast_fast_7_seed1337",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_fast_fast_7_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_fast_fast_7_seed2024",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_fast_fast_7_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_fast_fast_7_seed7",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_fast_fast_8_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_fast_fast_8_seed1337",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_fast_fast_8_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_fast_fast_8_seed2024",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_fast_fast_8_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_fast_fast_8_seed7",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_inplace_inplace_9_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_inplace_inplace_9_seed1337",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_inplace_inplace_9_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_inplace_inplace_9_seed2024",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S40_inplace_inplace_9_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S40_inplace_inplace_9_seed7",
+   "guard": "scene loaded",
+   "value": "40 objects, 9174383 triangles",
+   "limit": "40 objects, 9174383 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_mix_mix_1_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_mix_mix_1_seed1337",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_mix_mix_1_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_mix_mix_1_seed2024",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_mix_mix_1_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_mix_mix_1_seed7",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_mix_mix_2_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_mix_mix_2_seed1337",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_mix_mix_2_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_mix_mix_2_seed2024",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_mix_mix_2_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_mix_mix_2_seed7",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_mix_mix_3_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_mix_mix_3_seed1337",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_mix_mix_3_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_mix_mix_3_seed2024",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_mix_mix_3_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_mix_mix_3_seed7",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_mix_mix_4_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_mix_mix_4_seed1337",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_mix_mix_4_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_mix_mix_4_seed2024",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_mix_mix_4_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_mix_mix_4_seed7",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_slow_slow_5_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_slow_slow_5_seed1337",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_slow_slow_5_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_slow_slow_5_seed2024",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_slow_slow_5_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_slow_slow_5_seed7",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_slow_slow_6_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_slow_slow_6_seed1337",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_slow_slow_6_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_slow_slow_6_seed2024",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_slow_slow_6_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_slow_slow_6_seed7",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_fast_fast_7_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_fast_fast_7_seed1337",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_fast_fast_7_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_fast_fast_7_seed2024",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_fast_fast_7_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_fast_fast_7_seed7",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_fast_fast_8_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_fast_fast_8_seed1337",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_fast_fast_8_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_fast_fast_8_seed2024",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_fast_fast_8_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_fast_fast_8_seed7",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_inplace_inplace_9_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_inplace_inplace_9_seed1337",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_inplace_inplace_9_seed2024",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_inplace_inplace_9_seed2024",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S160_inplace_inplace_9_seed7",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S160_inplace_inplace_9_seed7",
+   "guard": "scene loaded",
+   "value": "160 objects, 38146919 triangles",
+   "limit": "160 objects, 38146919 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  }
+ ]
+}

@@ -60,3 +60,7 @@ A full run over 180 minutes is shrunk (rounds, then paths), S160 first, and the 
   one object vs 149's whole-mesh arm, 200 random poses for the frustum, the pyramid kept set).
 - The flow (`scripts/run_flow.py`): source, tool, scene, paths, estimate, timing, score, summary.
 - Until both exist, `run_all.bat` writes NOT_IMPLEMENTED.
+
+## Execution log
+
+- 2026-11-19 (tools/runq/record_verdict.py): full run PASS 3/3: aa_abs_error 0.000727 at S10, 0.000672 at S40, 0.0013 at S160; aa_halfwidth 0.0027 at S10, 0.0015 at S40, 0.0018 at S160. Hardware record VALID. owner_decisions item 166.

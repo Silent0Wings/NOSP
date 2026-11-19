@@ -215,7 +215,7 @@ graph LR
   n163["163 gpu visibility jumpy camera"]:::pass
   n164["164 tiled lights wide pose table"]:::unearned
   n165["165 configurable onion cache"]:::pass
-  n166["166 real scene harness"]:::notrun
+  n166["166 real scene harness"]:::pass
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -509,4 +509,4 @@ graph LR
 | 163 gpu visibility jumpy camera | culling | PASS | 149 | - | Idea 149's caches under a jumpy camera: how the gain against the whole mesh shrinks with jump rate and turn speed (a measurement, no pass or fail). Idea 149's test walks smooth camera paths, which suits a cache: its network runs on under 7 % of frames. |
 | 164 tiled lights wide pose table | culling | PASS (unearned) | 148 | - | Idea 148's tile light lists with a wide pose table: the range cap lifted and the pole cells built, a per-tile light loop timed in every arm, no network. Idea 148's pose table answered only 33 % of the held-out views. |
 | 165 configurable onion cache | culling | PASS | 160 | - | Idea 160's onion cache made configurable: K anchors, zone size, an outer layer, linear or bucketed search, per-view or tour protocol, tuned on views apart from the held-out ones. The owner's idea: the onion as a configurable, tuned solution with spatial buckets, so a camera in one layer and quadrant searches only that area. |
-| 166 real scene harness | culling | not run | 95 | - | A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. Every winner so far was measured on one object with mostly smooth cameras. |
+| 166 real scene harness | culling | PASS | 95 | - | A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. Every winner so far was measured on one object with mostly smooth cameras. |

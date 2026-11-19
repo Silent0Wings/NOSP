@@ -3586,7 +3586,7 @@
    "builds_on": [
     "149_gpu_resident_visibility"
    ],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_real_scene_harness.md"
    ],

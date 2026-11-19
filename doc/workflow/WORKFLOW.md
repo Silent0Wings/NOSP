@@ -980,6 +980,7 @@ The owner answered about thirty multiple-choice questions in one evening (owner_
 13. **Before a commit.** Check the size of every staged file, not after staging but before the commit; worker scratch folders under `.ignore/audit/scratch_*` are ignored by git. Check the timed-run lock. A text put into a graduation record is checked against the gate summary before the commit.
 14. **Other programs.** GitHub Desktop and OneDrive's sync made hardware records invalid three times in one night. The session does not change the owner's programs; it says so in the inbox, and a pass on an invalid record goes to the owner.
 15. **The chapters were fact-checked.** On 2026-11-19 ten workers reviewed the ten chapters line by line against the repository (about 2,900 statements checked, about 700 corrections, mostly stale line numbers and counts; about 150 statements could not be verified and are listed per chapter). Reports: `.ignore/audit/chapter_review_NN_2026-11-19.md`. Mermaid blocks were read for syntax, not rendered.
+16. **Conditional wins.** A win under a stated condition counts as a win when the condition is written beside it (owner, 2026-11-19). It never replaces a declared gate; a result that passes only on part of the gate's data goes to the owner as a conditional result.
 
 ## Open points
 
