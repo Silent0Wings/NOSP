@@ -21,15 +21,15 @@
     "guard": 3600,
     "predict": 3600
   },
-  "seconds_per_network_row": 0.00037530486111111056,
-  "rate_source": "this idea's quick run (1296 rows in 0.486 s on NVIDIA GeForce RTX 3080 Laptop GPU; start-up dominated, so an upper estimate)",
+  "seconds_per_network_row": 2.7829166666666664e-05,
+  "rate_source": "the kept one-seed full run (2160000 rows in 60.1 s, measured on this machine)",
   "estimated_seconds": {
-    "train_bins": 2441.9754999999964,
-    "export_onnx": 0.675548749999999,
-    "guard": 1.351097499999998,
-    "predict": 1.351097499999998
+    "train_bins": 190.333,
+    "export_onnx": 0.0500925,
+    "guard": 0.100185,
+    "predict": 0.100185
   },
-  "estimated_seconds_per_seed_train": 820.6584999999988,
+  "estimated_seconds_per_seed_train": 70.11099999999999,
   "max_stage_seconds": 1800.0,
   "one_seed_recorded_stage_seconds": {
     "source": 0.0,
@@ -47,7 +47,7 @@
     "eval_baselines": 0.1,
     "verdict": 0.0
   },
-  "full_run_minutes_estimate": 41.7,
+  "full_run_minutes_estimate": 4.2,
   "max_full_run_minutes": 180.0,
   "device": {
     "train_bins": "GPU (gpu_train.resolve_device)",

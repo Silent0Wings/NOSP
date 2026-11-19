@@ -3394,7 +3394,7 @@
     "130_view_param_grid_classifier"
    ],
    "builds_on": [],
-   "status": "ERROR",
+   "status": "PASS",
    "plans": [
     "plan_grid_classifier_offset_bins.md"
    ],

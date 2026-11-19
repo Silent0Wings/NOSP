@@ -11,11 +11,11 @@
     "estimate_rows_export_onnx": 24.0,
     "estimate_rows_guard": 48.0,
     "estimate_rows_predict": 48.0,
-    "estimate_seconds_train_bins": 10.08,
+    "estimate_seconds_train_bins": 10.07,
     "estimate_full_run_minutes": 0.4,
     "val_top1_offset_bins_s1337": 0.375,
     "val_decoded_regret_offset_bins_s1337": 0.039084,
-    "train_seconds_offset_bins_s1337": 0.486,
+    "train_seconds_offset_bins_s1337": 0.374,
     "train_network_rows_offset_bins_s1337": 1296.0,
     "val_top1_grid_21x25_s1337": 0.0,
     "val_decoded_regret_grid_21x25_s1337": 0.052055,
@@ -26,22 +26,22 @@
     "weights_file_vs_onnx_max_abs_offset_bins_s1337": 8.50672742802594e-08,
     "onnx_size_bytes_grid_21x25_s1337": 354254,
     "weights_file_vs_onnx_max_abs": 8.50672742802594e-08,
-    "scalar_fallback_latency_p50_us_s1337": 13.535,
-    "scalar_fallback_latency_p99_us_s1337": 16.361,
-    "inference_latency_us": 1.229,
-    "inference_latency_p50_us": 1.212,
-    "inference_latency_p95_us": 1.243,
-    "inference_latency_p99_us": 1.343,
+    "scalar_fallback_latency_p50_us_s1337": 13.566,
+    "scalar_fallback_latency_p99_us_s1337": 15.721,
+    "inference_latency_us": 1.435,
+    "inference_latency_p50_us": 1.423,
+    "inference_latency_p95_us": 1.453,
+    "inference_latency_p99_us": 1.543,
     "feature_latency_mean_us": 0.064,
     "feature_latency_p50_us": 0.07,
     "feature_latency_p95_us": 0.08,
     "feature_latency_p99_us": 0.08,
-    "network_latency_mean_us": 1.165,
-    "network_latency_p50_us": 1.152,
-    "network_latency_p95_us": 1.182,
-    "network_latency_p99_us": 1.212,
-    "feature_share_of_mean": 0.0521,
-    "inference_latency_aa_p50_ratio": 1.0,
+    "network_latency_mean_us": 1.37,
+    "network_latency_p50_us": 1.363,
+    "network_latency_p95_us": 1.393,
+    "network_latency_p99_us": 1.413,
+    "feature_share_of_mean": 0.0448,
+    "inference_latency_aa_p50_ratio": 0.9998,
     "inference_fallback_used": 0.0,
     "native_feature_max_abs_diff": 9.313225746154785e-10,
     "views_test": 24,
@@ -71,8 +71,8 @@
   "mode": "quick",
   "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds",
   "report": "13_eval_baselines/baselines_report.md",
-  "detail": "every seed must satisfy nosp_vs_aa_ratio <= 1 and nosp_vs_pca_ratio <= 1 and nosp_vs_aa_ci_upper < 1 and nosp_vs_pca_ci_upper < 1 and inference_latency_us < 100 and inference_latency_p99_us < 20: 0/1 seeds pass (the worst seed decides); ACCEPTED as proposed and DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138); confirmation on 3 seeds; worst of 1 seeds [1337]: seed 1337: aa 1.004177389621798 (95 % upper 1.0166749977685703), pca 0.990856541041821 (upper 1.0023222768928874), decision mean 1.2285390999999999 us, p99 1.3429999999999997 us; FAIL; the ablation is at least as good on the same views for seed(s) [1337]; guard notes (reported only): ['offset_bins_s1337: it picks class 3 for every view', 'offset_bins_s1337: class 3 takes 100.0 % of the views (limit 90.0 %)', 'offset_bins_s1337: top-1 accuracy 0.3750 is not above always predicting class 3 (0.3750)', 'grid_21x25_s1337: it picks class 509 for every view', 'grid_21x25_s1337: class 509 takes 100.0 % of the views (limit 90.0 %)', 'grid_21x25_s1337: top-1 accuracy 0.0000 is not above always predicting class 509 (0.0000)']; latency backend hand-written AVX2 + FMA MLP, fallback used: False; gap to the oracle (worst seed) 0.03295 (direction 0.00711, offset 0.02584); trained on cuda (NVIDIA GeForce RTX 3080 Laptop GPU); CPU network work is declared in the config; view smoothness is a training term (lambda_smooth=0.2), reported, not gated",
-  "finished_utc": "2026-11-19T05:41:04+00:00",
+  "detail": "every seed must satisfy nosp_vs_aa_ratio <= 1 and nosp_vs_pca_ratio <= 1 and nosp_vs_aa_ci_upper < 1 and nosp_vs_pca_ci_upper < 1 and inference_latency_us < 100 and inference_latency_p99_us < 20: 0/1 seeds pass (the worst seed decides); ACCEPTED as proposed and DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138); confirmation on 3 seeds; worst of 1 seeds [1337]: seed 1337: aa 1.004177389621798 (95 % upper 1.0166749977685703), pca 0.990856541041821 (upper 1.0023222768928874), decision mean 1.4346356999999998 us, p99 1.543 us; FAIL; the ablation is at least as good on the same views for seed(s) [1337]; guard notes (reported only): ['offset_bins_s1337: it picks class 3 for every view', 'offset_bins_s1337: class 3 takes 100.0 % of the views (limit 90.0 %)', 'offset_bins_s1337: top-1 accuracy 0.3750 is not above always predicting class 3 (0.3750)', 'grid_21x25_s1337: it picks class 509 for every view', 'grid_21x25_s1337: class 509 takes 100.0 % of the views (limit 90.0 %)', 'grid_21x25_s1337: top-1 accuracy 0.0000 is not above always predicting class 509 (0.0000)']; latency backend hand-written AVX2 + FMA MLP, fallback used: False; gap to the oracle (worst seed) 0.03295 (direction 0.00711, offset 0.02584); trained on cuda (NVIDIA GeForce RTX 3080 Laptop GPU); CPU network work is declared in the config; view smoothness is a training term (lambda_smooth=0.2), reported, not gated",
+  "finished_utc": "2026-11-19T13:06:40+00:00",
   "provenance": {
     "thermal": {
       "limit_c": 78.0,
@@ -83,7 +83,7 @@
       "paused_s": 0.0,
       "pauses": []
     },
-    "flow_sha256": "e6020121f5afc266de0ae97c700402c5ce88e0d8c1e1e7a2505080c8d512e7a1",
+    "flow_sha256": "b828015586961055752e83a393499e15da18f56592a49c279a405e7b71ed0fc9",
     "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
     "imported_sha256": {
       "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
@@ -104,7 +104,7 @@
       "stages.py",
       "thermal.py"
     ],
-    "git_commit": "54fd956a84e16b5d37718c9f5827581be75c28ce",
+    "git_commit": "ec77adc0251f94db999f5094bda8cd99f8528f63",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -164,100 +164,100 @@
       {
         "name": "source",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T05:40:48+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:06:25+00:00"
       },
       {
         "name": "dataset",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T05:40:48+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:06:25+00:00"
       },
       {
         "name": "pca_dataset",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T05:40:48+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:06:25+00:00"
       },
       {
         "name": "split",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T05:40:48+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:06:25+00:00"
       },
       {
         "name": "geometry_features",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T05:40:50+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:06:27+00:00"
       },
       {
         "name": "estimate",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T05:40:51+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:06:28+00:00"
       },
       {
         "name": "train_bins",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T05:40:53+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:06:29+00:00"
       },
       {
         "name": "export_onnx",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T05:40:53+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:06:30+00:00"
       },
       {
         "name": "guard",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T05:40:53+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:06:30+00:00"
       },
       {
         "name": "latency",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T05:40:53+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:06:30+00:00"
       },
       {
         "name": "predict",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T05:40:54+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:06:30+00:00"
       },
       {
         "name": "eval",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T05:40:54+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:06:31+00:00"
       },
       {
         "name": "eval_baselines",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T05:40:54+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:06:31+00:00"
       },
       {
         "name": "verdict",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T05:40:54+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:06:31+00:00"
       }
     ],
     "gate_spec": {

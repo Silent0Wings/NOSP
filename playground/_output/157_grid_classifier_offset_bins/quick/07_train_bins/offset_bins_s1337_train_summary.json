@@ -15,8 +15,8 @@
   "cpu_fallback": false,
   "precision": "fp32 (TF32 off)",
   "network_rows": 1296,
-  "train_seconds": 0.486,
-  "seconds_per_network_row": 0.00037530486111111056,
+  "train_seconds": 0.374,
+  "seconds_per_network_row": 0.00028890324074074095,
   "history": [
     {
       "epoch": 1,

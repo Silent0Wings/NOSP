@@ -1,0 +1,20 @@
+{
+  "tool": "nosp_x157_infer",
+  "weights_sha256": "fbb052013025ad373114ecf1aaccef1d165c96b2e3eab46999278564ce8e7631",
+  "rows": 600,
+  "hidden": 128,
+  "bins": 25,
+  "cpu_avx2_fma": true,
+  "force_fallback": false,
+  "timer": "invariant TSC (rdtsc), rate measured against steady_clock",
+  "ns_per_tick": 0.303608,
+  "timed_region": "feature_ns: the 30 view features from the camera pose; network_ns: forward + argmax normal + that normal's bin logits + argmax bin + grid offset",
+  "batch": 1,
+  "threads": 1,
+  "pin_core": -1,
+  "checksum": 1277097,
+  "variants": [
+    {"label": "avx2#0", "requested": "avx2", "used": "avx2", "fallback": false, "reason": "avx2"},
+    {"label": "scalar#1", "requested": "scalar", "used": "scalar", "fallback": false, "reason": "scalar asked for"}
+  ]
+}

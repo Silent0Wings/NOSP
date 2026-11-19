@@ -47,7 +47,7 @@ package "predictors" {
   rectangle "68 model tree onion cache\n<size:9>FAIL</size>" as n68 #C62828
   rectangle "130 view param grid classifier\n<size:9>FAIL</size>" as n130 #C62828
   rectangle "156 structure walk time check\n<size:9>FAIL</size>" as n156 #C62828
-  rectangle "157 grid classifier offset bins\n<size:9>ERROR</size>" as n157 #C62828
+  rectangle "157 grid classifier offset bins\n<size:9>PASS</size>" as n157 #2E7D32
 }
 package "gradient" {
   rectangle "10 partitioner gradient whole view\n<size:9>FAIL</size>" as n10 #C62828

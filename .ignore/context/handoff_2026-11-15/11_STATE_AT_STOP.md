@@ -85,3 +85,5 @@ Idea 165's full run (2026-11-19): PASS 3/3; numbers unknown; hardware record INV
 Idea 162's full run (2026-11-19): PASS 3/3; median_ratio_vs_frustum_tuned 0.6726 at T100k, 0.6132 at T250k, 0.5368 at T500k; ci_upper_vs_frustum_tuned 0.7066 at T100k, 0.6414 at T250k, 0.5536 at T500k; median_ratio_vs_full 0.5419 at T100k, 0.4936 at T250k, 0.4167 at T500k; ci_upper_vs_full 0.5681 at T100k, 0.5235 at T250k, 0.4387 at T500k; pooled A/A ratio 0.9994-1.0000, half-width 0.0001633-0.000402; hardware record VALID (owner_decisions item 146).
 
 Idea 163's full run (2026-11-19): PASS 3/3; aa_abs_error 0.0014 at T100k, 0.0012 at T250k, 0.000438 at T500k; hardware record VALID (owner_decisions item 147).
+
+Idea 157's full run (2026-11-19): PASS 3/3; pca_lambda_max 0.0024, estimate_rows_train_bins 6.48e+06, estimate_rows_export_onnx 1800, estimate_rows_guard 3600, estimate_rows_predict 3600, estimate_seconds_train_bins 190.3; hardware record VALID (owner_decisions item 150).

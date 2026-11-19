@@ -1,29 +1,115 @@
 {
   "idea": "157_grid_classifier_offset_bins",
-  "verdict": "ERROR",
-  "exit_code": 1,
+  "verdict": "PASS",
+  "exit_code": 0,
   "gate": "NOSP-oriented beats AA-SAH and PCA (pooled cost ratio <= 1.00) on the bunny, with the predicted normal snapped to the 21 family-3 icosphere normals; inference latency < 0.1 ms; and view-smoothness regularized. Declared tighter before any run: feature building + network + decode, p99 per decision < 20 us on the native path.",
-  "passed": null,
-  "total": null,
+  "passed": 3,
+  "total": 3,
   "key_metrics": {
-    "pca_lambda_max": 0.002408
+    "pca_lambda_max": 0.002408,
+    "estimate_rows_train_bins": 6480000.0,
+    "estimate_rows_export_onnx": 1800.0,
+    "estimate_rows_guard": 3600.0,
+    "estimate_rows_predict": 3600.0,
+    "estimate_seconds_train_bins": 190.33,
+    "estimate_full_run_minutes": 4.2,
+    "val_top1_offset_bins_s1337": 0.6967,
+    "val_decoded_regret_offset_bins_s1337": 0.006134,
+    "train_seconds_offset_bins_s1337": 35.061,
+    "train_network_rows_offset_bins_s1337": 1080000.0,
+    "val_top1_grid_21x25_s1337": 0.355,
+    "val_decoded_regret_grid_21x25_s1337": 0.006025,
+    "train_seconds_grid_21x25_s1337": 23.769,
+    "train_network_rows_grid_21x25_s1337": 1080000.0,
+    "val_top1_offset_bins_s2024": 0.695,
+    "val_decoded_regret_offset_bins_s2024": 0.005994,
+    "train_seconds_offset_bins_s2024": 34.909,
+    "train_network_rows_offset_bins_s2024": 1080000.0,
+    "val_top1_grid_21x25_s2024": 0.3433,
+    "val_decoded_regret_grid_21x25_s2024": 0.006265,
+    "train_seconds_grid_21x25_s2024": 23.941,
+    "train_network_rows_grid_21x25_s2024": 1080000.0,
+    "val_top1_offset_bins_s7": 0.71,
+    "val_decoded_regret_offset_bins_s7": 0.006192,
+    "train_seconds_offset_bins_s7": 34.884,
+    "train_network_rows_offset_bins_s7": 1080000.0,
+    "val_top1_grid_21x25_s7": 0.375,
+    "val_decoded_regret_grid_21x25_s7": 0.005916,
+    "train_seconds_grid_21x25_s7": 23.807,
+    "train_network_rows_grid_21x25_s7": 1080000.0,
+    "train_cpu_fallback": 0.0,
+    "onnx_size_bytes_offset_bins_s1337": 365307,
+    "weights_file_vs_onnx_max_abs_offset_bins_s1337": 1.5652656507825213e-05,
+    "onnx_size_bytes_grid_21x25_s1337": 354254,
+    "onnx_size_bytes_offset_bins_s2024": 365307,
+    "weights_file_vs_onnx_max_abs_offset_bins_s2024": 1.984291217382861e-05,
+    "onnx_size_bytes_grid_21x25_s2024": 354254,
+    "onnx_size_bytes_offset_bins_s7": 365307,
+    "weights_file_vs_onnx_max_abs_offset_bins_s7": 1.393559737294936e-05,
+    "onnx_size_bytes_grid_21x25_s7": 354254,
+    "weights_file_vs_onnx_max_abs": 1.984291217382861e-05,
+    "scalar_fallback_latency_p50_us_s1337": 14.287,
+    "scalar_fallback_latency_p99_us_s1337": 14.934,
+    "scalar_fallback_latency_p50_us_s2024": 14.017,
+    "scalar_fallback_latency_p99_us_s2024": 14.177,
+    "scalar_fallback_latency_p50_us_s7": 13.666,
+    "scalar_fallback_latency_p99_us_s7": 16.011,
+    "inference_latency_us": 1.512,
+    "inference_latency_p50_us": 1.483,
+    "inference_latency_p95_us": 1.633,
+    "inference_latency_p99_us": 1.994,
+    "feature_latency_mean_us": 0.079,
+    "feature_latency_p50_us": 0.08,
+    "feature_latency_p95_us": 0.09,
+    "feature_latency_p99_us": 0.22,
+    "network_latency_mean_us": 1.433,
+    "network_latency_p50_us": 1.413,
+    "network_latency_p95_us": 1.483,
+    "network_latency_p99_us": 1.874,
+    "feature_share_of_mean": 0.0586,
+    "inference_latency_aa_p50_ratio": 1.1797,
+    "inference_fallback_used": 0.0,
+    "native_feature_max_abs_diff": 2.384185791015625e-07,
+    "views_test": 600,
+    "views_scored": 600,
+    "views_grid_21x25": 600,
+    "views_constant_most_common": 600,
+    "views_bins_and_constant": 600,
+    "mean_cost_aa_sah": 54626.813,
+    "mean_cost_pca": 56317.863,
+    "mean_cost_exhaustive": 54003.013,
+    "mean_cost_nosp": 54135.267,
+    "nosp_vs_aa_ratio": 0.991,
+    "nosp_vs_pca_ratio": 0.9612,
+    "nosp_vs_aa_ci_upper": 0.9934,
+    "nosp_vs_pca_ci_upper": 0.9632,
+    "exhaustive_vs_aa_ratio": 0.9886,
+    "grid_21x25_vs_aa_ratio": 0.9905,
+    "constant_most_common_vs_aa_ratio": 1.0091,
+    "unearned_nosp_vs_aa": 0.991,
+    "unearned_constant_vs_aa": 1.0091,
+    "gap_to_oracle": 0.00242,
+    "lost_to_direction": 0.00068,
+    "lost_to_offset": 0.00174,
+    "cell_hit_rate": 0.34,
+    "pass_unearned": 0.0
   },
   "mode": "full",
   "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds",
-  "report": null,
-  "detail": "estimated above the limit of 1800 s: train_bins (2442 s); fix the stage before the run",
-  "finished_utc": "2026-11-19T09:05:37+00:00",
+  "report": "13_eval_baselines/baselines_report.md",
+  "detail": "every seed must satisfy nosp_vs_aa_ratio <= 1 and nosp_vs_pca_ratio <= 1 and nosp_vs_aa_ci_upper < 1 and nosp_vs_pca_ci_upper < 1 and inference_latency_us < 100 and inference_latency_p99_us < 20: 3/3 seeds pass (the worst seed decides); ACCEPTED as proposed and DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138); confirmation on 3 seeds; worst of 3 seeds [1337, 2024, 7]: seed 1337: aa 0.9910017573748212 (95 % upper 0.993398349492961), pca 0.9612450626273491 (upper 0.9631764451707634), decision mean 1.2919610499999998 us, p99 1.5231999999999999 us; seed 2024: aa 0.9908518676729516 (95 % upper 0.9932625633906661), pca 0.9610996736461606 (upper 0.9630373545124958), decision mean 1.5120759 us, p99 1.9939999999999998 us; seed 7: aa 0.9909787531587897 (95 % upper 0.993391075460708), pca 0.9612227491562424 (upper 0.9631646228813826), decision mean 1.26861105 us, p99 1.6832 us; PASS earned: offset_bins beats the ablation on the same views for every seed; guard notes (reported only): none; latency backend hand-written AVX2 + FMA MLP, fallback used: False; gap to the oracle (worst seed) 0.00242 (direction 0.00068, offset 0.00174); trained on cuda (NVIDIA GeForce RTX 3080 Laptop GPU); CPU network work is declared in the config; view smoothness is a training term (lambda_smooth=0.2), reported, not gated",
+  "finished_utc": "2026-11-19T13:13:46+00:00",
   "provenance": {
     "thermal": {
       "limit_c": 78.0,
       "resume_c": 47.0,
       "poll_s": 60.0,
       "max_wait_s": 14400.0,
-      "checks": 6,
+      "checks": 14,
       "paused_s": 0.0,
       "pauses": []
     },
-    "flow_sha256": "e6020121f5afc266de0ae97c700402c5ce88e0d8c1e1e7a2505080c8d512e7a1",
+    "flow_sha256": "b828015586961055752e83a393499e15da18f56592a49c279a405e7b71ed0fc9",
     "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
     "imported_sha256": {
       "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
@@ -44,7 +130,7 @@
       "stages.py",
       "thermal.py"
     ],
-    "git_commit": "7d9d919feb864ab6fd3600ae5094f71a6b8362df",
+    "git_commit": "ec77adc0251f94db999f5094bda8cd99f8528f63",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -88,50 +174,116 @@
         "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
         "source": "cached",
         "stage": "pca_dataset"
+      },
+      {
+        "path": "build-variants/x157/bin/nosp_x157_infer.exe",
+        "sha256": "e66f1482d3c7b68a975d602575a3175b4e71d44eeb9a876889427153a77a505c",
+        "stage": "latency"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+        "stage": "eval"
       }
     ],
     "stages": [
       {
         "name": "source",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T09:05:23+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:10:10+00:00"
       },
       {
         "name": "dataset",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T09:05:23+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:10:10+00:00"
       },
       {
         "name": "pca_dataset",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T09:05:23+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:10:10+00:00"
       },
       {
         "name": "split",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T09:05:23+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:10:10+00:00"
       },
       {
         "name": "geometry_features",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T09:05:26+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:10:12+00:00"
       },
       {
         "name": "estimate",
         "status": "ran",
-        "code_sha256": "aa318ee1b573c732abef95316408f7f5713869777eeafb8efb03b831d8d73364",
-        "resume_sha256": "4e5f32a5fb6f0ec89742f0b50dc42dc325952969cd8a4fdc753516473953aa9c",
-        "finished_utc": "2026-11-19T09:05:26+00:00"
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:10:13+00:00"
+      },
+      {
+        "name": "train_bins",
+        "status": "ran",
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:13:10+00:00"
+      },
+      {
+        "name": "export_onnx",
+        "status": "ran",
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:13:11+00:00"
+      },
+      {
+        "name": "guard",
+        "status": "ran",
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:13:11+00:00"
+      },
+      {
+        "name": "latency",
+        "status": "ran",
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:13:12+00:00"
+      },
+      {
+        "name": "predict",
+        "status": "ran",
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:13:12+00:00"
+      },
+      {
+        "name": "eval",
+        "status": "ran",
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:13:36+00:00"
+      },
+      {
+        "name": "eval_baselines",
+        "status": "ran",
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:13:36+00:00"
+      },
+      {
+        "name": "verdict",
+        "status": "ran",
+        "code_sha256": "c18e5930bb6d39959f86b9d913dd7c543d0fbbc5704777f173856c6b2b48dfe2",
+        "resume_sha256": "d7d551e8f4f87c98c58af7141e2164d0e3045c802d907bd943f7dbd2bde2e921",
+        "finished_utc": "2026-11-19T13:13:36+00:00"
       }
     ],
     "gate_spec": {
@@ -185,6 +337,61 @@
       "views": 1000,
       "seeds": 3
     },
-    "predictions": []
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\full\\11_predict\\pred_offset_bins_s1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\full\\08_export_onnx\\offset_bins_s1337.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "cc368952b752f6dfcfc742a8a860ce547b2e158254a4d4eb31fa1e90d7c58c9d",
+        "train_dataset_sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+        "eval_dataset_sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\full\\11_predict\\pred_grid_21x25_s1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\full\\08_export_onnx\\grid_21x25_s1337.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "08abf4f4ed897090d4f34b4f4adadbf0d070d627041338aba24ee640c34a6ecc",
+        "train_dataset_sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+        "eval_dataset_sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\full\\11_predict\\pred_offset_bins_s2024.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\full\\08_export_onnx\\offset_bins_s2024.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "e19b96d13d1081c67f0aacac8c14b63242444952b770ac74bd687e74c86c9f1e",
+        "train_dataset_sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+        "eval_dataset_sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\full\\11_predict\\pred_grid_21x25_s2024.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\full\\08_export_onnx\\grid_21x25_s2024.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "cb7f3302ac991a463e1e3e4c851b8ed5e891b5a36c21ae678c35c36848239c64",
+        "train_dataset_sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+        "eval_dataset_sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\full\\11_predict\\pred_offset_bins_s7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\full\\08_export_onnx\\offset_bins_s7.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "fee9f282fadc6019057fc3d96ed9855385d89ab62b96377d0137c3b9c25b4a60",
+        "train_dataset_sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+        "eval_dataset_sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\full\\11_predict\\pred_grid_21x25_s7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\157_grid_classifier_offset_bins\\full\\08_export_onnx\\grid_21x25_s7.onnx",
+        "mode": "root",
+        "rows": 600,
+        "model_sha256": "7dfa14fedf388d01af74833fd61c477368e347495b46a395e895bbe252e54a3e",
+        "train_dataset_sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+        "eval_dataset_sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c"
+      }
+    ]
   }
 }

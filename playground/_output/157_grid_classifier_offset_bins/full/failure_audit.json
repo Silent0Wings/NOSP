@@ -1,10 +1,10 @@
 {
  "idea": "157_grid_classifier_offset_bins",
  "mode": "full",
- "verdict": "ERROR",
- "passed": null,
- "total": null,
- "detail": "estimated above the limit of 1800 s: train_bins (2442 s); fix the stage before the run",
+ "verdict": "PASS",
+ "passed": 3,
+ "total": 3,
+ "detail": "every seed must satisfy nosp_vs_aa_ratio <= 1 and nosp_vs_pca_ratio <= 1 and nosp_vs_aa_ci_upper < 1 and nosp_vs_pca_ci_upper < 1 and inference_latency_us < 100 and inference_latency_p99_us < 20: 3/3 seeds pass (the worst seed decides); ACCEPTED as proposed and DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138); confirmation on 3 seeds; worst of 3 seeds [1337, 2024, 7]: seed 1337: aa 0.9910017573748212 (95 % upper 0.993398349492961), pca 0.9612450626273491 (upper 0.9631764451707634), decision mean 1.2919610499999998 us, p99 1.5231999999999999 us; seed 2024: aa 0.9908518676729516 (95 % upper 0.9932625633906661), pca 0.9610996736461606 (upper 0.9630373545124958), decision mean 1.5120759 us, p99 1.9939999999999998 us; seed 7: aa 0.9909787531587897 (95 % upper 0.993391075460708), pca 0.9612227491562424 (upper 0.9631646228813826), decision mean 1.26861105 us, p99 1.6832 us; PASS earned: offset_bins beats the ablation on the same views for every seed; guard notes (reported only): none; latency backend hand-written AVX2 + FMA MLP, fallback used: False; gap to the oracle (worst seed) 0.00242 (direction 0.00068, offset 0.00174); trained on cuda (NVIDIA GeForce RTX 3080 Laptop GPU); CPU network work is declared in the config; view smoothness is a training term (lambda_smooth=0.2), reported, not gated",
  "stage_seconds": [
   {
    "stage": "source",
@@ -28,17 +28,75 @@
   },
   {
    "stage": "geometry_features",
-   "seconds": 2.3,
+   "seconds": 1.7,
    "category": "other"
+  },
+  {
+   "stage": "estimate",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "train_bins",
+   "seconds": 177.8,
+   "category": "training"
+  },
+  {
+   "stage": "export_onnx",
+   "seconds": 0.3,
+   "category": "other"
+  },
+  {
+   "stage": "guard",
+   "seconds": 0.2,
+   "category": "other"
+  },
+  {
+   "stage": "latency",
+   "seconds": 1.1,
+   "category": "other"
+  },
+  {
+   "stage": "predict",
+   "seconds": 0.1,
+   "category": "inference (untimed)"
+  },
+  {
+   "stage": "eval",
+   "seconds": 23.4,
+   "category": "other"
+  },
+  {
+   "stage": "eval_baselines",
+   "seconds": 0.1,
+   "category": "other"
+  },
+  {
+   "stage": "verdict",
+   "seconds": 0.0,
+   "category": "scoring / report"
   }
  ],
  "seconds_by_category": {
   "data / inputs": 0.0,
-  "other": 2.4
+  "other": 26.9,
+  "training": 177.8,
+  "inference (untimed)": 0.1,
+  "scoring / report": 0.0
  },
- "seconds_total": 2.4,
- "flags": [],
- "cause_first_guess": [],
+ "seconds_total": 204.8,
+ "flags": [
+  {
+   "kind": "seeds_identical",
+   "key": "onnx_size_bytes_grid_21x25, onnx_size_bytes_offset_bins, train_network_rows_grid_21x25, train_network_rows_offset_bins",
+   "cause": "harness_bug",
+   "text": "4 metric(s) are identical across every seed (e.g. `onnx_size_bytes_grid_21x25`): the seed may not reach the method (or the method has no randomness; then it is fine)",
+   "count": "1"
+  }
+ ],
+ "cause_first_guess": [
+  "harness_bug"
+ ],
  "needs_agent_audit": true,
  "causes_vocabulary": [
   "inference",

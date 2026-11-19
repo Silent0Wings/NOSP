@@ -10,10 +10,9 @@ This index covers all 161 ideas. Project overview: [root README](../../README.md
 
 | Status | Ideas |
 |---|---|
-| PASS | 45 |
+| PASS | 46 |
 | FAIL | 81 |
 | INCOMPLETE | 18 |
-| ERROR | 1 |
 | NOT RUN | 15 |
 | NOT IMPLEMENTED | 1 |
 
@@ -75,7 +74,7 @@ Models that map a camera pose to partition parameters, from depth budgets to who
 | 68 | [model_tree_onion_cache](../../playground/68_model_tree_onion_cache/README.md) | A nearest-neighbour cache in front of idea 09's model reuses a stored tree on a confident hit. | **FAIL** (0/3 units) | REVIEW | [folder](../../playground/68_model_tree_onion_cache/) | [plan](../../.ignore/implementation/plan_merge_ideas_66_70.md) |
 | 13 | [_view_param_grid_classifier](../../playground/130_view_param_grid_classifier/README.md) | Idea 16's view-conditioned predictor recast as a 21-way normal classifier. | **FAIL** (0/1 units) | not checked | [folder](../../playground/130_view_param_grid_classifier/) | [plan](../../.ignore/implementation/plan_view_param_grid_classifier.md) |
 | 15 | [_structure_walk_time_check](../../playground/156_structure_walk_time_check/README.md) | Measures the real walk time per acceleration structure beside the counted operations, per view; a measurement for idea 55 and the structure-selection ideas, no model. | **FAIL** (3/4 units) | not checked | [folder](../../playground/156_structure_walk_time_check/) | [plan](../../.ignore/implementation/plan_structure_walk_time_check.md) |
-| 15 | [_grid_classifier_offset_bins](../../playground/157_grid_classifier_offset_bins/README.md) | Idea 130's grid classifier with the offset as 21 x 25 bin logits, decoded to a measured grid offset, features and network timed natively. | **ERROR** | not checked | [folder](../../playground/157_grid_classifier_offset_bins/) | [plan](../../.ignore/implementation/plan_grid_classifier_offset_bins.md) |
+| 15 | [_grid_classifier_offset_bins](../../playground/157_grid_classifier_offset_bins/README.md) | Idea 130's grid classifier with the offset as 21 x 25 bin logits, decoded to a measured grid offset, features and network timed natively. | **PASS** (3/3 units), [graduated](../../winning_ideas/157_grid_classifier_offset_bins/GRADUATION.md) | not checked | [folder](../../playground/157_grid_classifier_offset_bins/) | [plan](../../.ignore/implementation/plan_grid_classifier_offset_bins.md) |
 
 ## Model 1 on the high-depth-complexity mesh
 

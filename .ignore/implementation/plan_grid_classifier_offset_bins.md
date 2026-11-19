@@ -182,3 +182,4 @@ Full mode stops, saying so, when the kept one-seed record or a measured rate is 
 - 2026-11-18 (confirm_157, worker): gate DECLARED (owner item 138, multiple choice "Confirm on 3 seeds first"); full mode
   set to seeds 1337, 2024, 7 with per-seed training, export, latency, scoring; the verdict is the worst seed; the
   delta-method range upper end below 1 added for both ratios; estimate prints the full-run minutes. Unit tests 59 pass.
+- 2026-11-19 (tools/runq/record_verdict.py): full run PASS 3/3: pca_lambda_max 0.0024, estimate_rows_train_bins 6.48e+06, estimate_rows_export_onnx 1800, estimate_rows_guard 3600, estimate_rows_predict 3600, estimate_seconds_train_bins 190.3. Hardware record VALID. owner_decisions item 150.

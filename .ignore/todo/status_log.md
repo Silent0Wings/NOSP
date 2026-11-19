@@ -209,3 +209,13 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** no run. Workers start on the fixes.
 
 **Waits for the owner (inbox):** graduate 165? graduate 149? compile and gate 164? which baseline for 155? 40 dB rule and run length of 159? 108 or 256 views? gates for 15 and 27? idea 63?
+
+## 2026-11-19 08:17 (machine clock)
+
+**Idea 157, confirmation on 3 seeds: PASS 3 of 3, clean, GRADUATED.** 0.9 % below the main baseline and 3.9 % below the second on every seed; decision time 1.5 millionths of a second. A small gain, and a counted cost, not a measured frame time.
+
+**Also since 07:45:** idea 165's pass audited clean apart from its hardware record; idea 78 closed; the shared page for 149, 160 and 165 built and checked.
+
+**Running now:** idea 149's real re-timing at the middle setting, about 1.5 hours.
+
+**Waits for the owner (inbox):** graduate 165? graduate 149 (settled by this re-timing if it is valid)? compile and gate 164? which baseline for 155? 40 dB rule and run length of 159? 108 or 256 views? gates for 15 and 27? idea 63?
