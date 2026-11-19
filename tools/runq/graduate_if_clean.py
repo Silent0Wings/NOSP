@@ -138,6 +138,9 @@ def gate_declared(configs: List[dict], verdict: Optional[dict]) -> Check:
             texts.append(g)
         if isinstance(src.get("gate_status"), str):
             texts.append(src["gate_status"])
+        # some flows keep the flag at the top level of the config ("declared": true, with a declared_note)
+        if isinstance(src.get("declared"), bool):
+            flags.append(src["declared"])
     if any("PROPOSED" in t for t in texts):
         return Check("gate", False, "gate is PROPOSED: " + "; ".join(t for t in texts if "PROPOSED" in t)[:200])
     if any(re.search(r"DECLARED|declared", t) for t in texts) or any(flags):
