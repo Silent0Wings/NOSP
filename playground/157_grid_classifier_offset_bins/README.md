@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 130's offset head (a per-class sigmoid trained with SmoothL1, never snapped) cost 1.24 % against the best bin. This variant predicts 21 normal logits and 21 x 25 offset-bin logits and takes the picked bin's grid offset. Training is on the GPU. The run-time decision is a small native path on the CPU (AVX2), because its answer feeds the CPU tree builder once per view rebuild; feature building and the network are both inside the gate, timed apart.
 
-**Current status:** **ERROR** (full run 2026-11-19).
+**Current status:** **PASS** (3/3 units, full run 2026-11-19).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -27,9 +27,10 @@ Decided by `GateSpec`: **every** `run`, minimum 1 unit(s).
 
 Baseline: AA-SAH (the tool's SAH cost) and the PCA family (3 principal axes x 25 offsets, best offset per view) on the same held-out views.
 
-Note: Gate ACCEPTED as proposed by the owner 2026-11-18 (multiple choice, item 138); a confirmation run on 3 seeds decides graduation. Gate PROPOSED (owner confirms): idea 16's gate (cost <= AA-SAH and <= PCA, mean decision < 100 us) plus p99 of features + network < 20 us. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Tool self-check ok, 52 tests; integrity REVIEW from a grandfathered note in a shared tools module (as idea 130). BLOCKED BY ITS OWN FLOW until the owner decides: accept the native CPU decision path (about 2.4 us per view in idea 130, answer used on the CPU) or move it to the GPU. Room: about 1 % under AA-SAH at best, one seed, no CI; PASS 2026-11-18 (full run, hardware record VALID), 1/1: pca_lambda_max 0.0024, estimate_rows_train_bins 2.16e+06, estimate_rows_export_onnx 600, estimate_rows_guard 1200, estimate_rows_predict 1200, estimate_seconds_train_bins 602.4 (owner_decisions item 126).
+Note: Gate ACCEPTED as proposed by the owner 2026-11-18 (multiple choice, item 138); a confirmation run on 3 seeds decides graduation. Gate PROPOSED (owner confirms): idea 16's gate (cost <= AA-SAH and <= PCA, mean decision < 100 us) plus p99 of features + network < 20 us. built 2026-11-18 by a worker in the owner's build wave (owner_decisions item 124), tests and static integrity checked by the main session; NOT RUN. Tool self-check ok, 52 tests; integrity REVIEW from a grandfathered note in a shared tools module (as idea 130). BLOCKED BY ITS OWN FLOW until the owner decides: accept the native CPU decision path (about 2.4 us per view in idea 130, answer used on the CPU) or move it to the GPU. Room: about 1 % under AA-SAH at best, one seed, no CI; PASS 2026-11-18 (full run, hardware record VALID), 1/1: pca_lambda_max 0.0024, estimate_rows_train_bins 2.16e+06, estimate_rows_export_onnx 600, estimate_rows_guard 1200, estimate_rows_predict 1200, estimate_seconds_train_bins 602.4 (owner_decisions item 126); PASS 2026-11-19 (full run, hardware record VALID), 3/3: pca_lambda_max 0.0024, estimate_rows_train_bins 6.48e+06, estimate_rows_export_onnx 1800, estimate_rows_guard 3600, estimate_rows_predict 3600, estimate_seconds_train_bins 190.3 (owner_decisions item 150).
 
 - **Folder:** [`playground/157_grid_classifier_offset_bins/`](./)
+- **Graduated:** [`winning_ideas/157_grid_classifier_offset_bins/`](../../winning_ideas/157_grid_classifier_offset_bins/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_grid_classifier_offset_bins.md`](../../.ignore/implementation/plan_grid_classifier_offset_bins.md)
 - **Backlog:** `grid-classifier-offset-bins` in `.ignore/todo/todo.md`

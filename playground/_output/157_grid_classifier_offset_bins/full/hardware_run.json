@@ -5,7 +5,7 @@
     "call",
     "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\157_grid_classifier_offset_bins\\run_all.bat"
   ],
-  "started_utc": "2026-11-19T09:05:20+00:00",
+  "started_utc": "2026-11-19T13:10:07+00:00",
   "record_only": true,
   "load_limit_pct": 8.0,
   "load_sampler": "powershell",
@@ -31,54 +31,36 @@
     ],
     "battery_status": 2,
     "power_plan": "Turbo",
-    "cpu_perf_pct": 115.7,
+    "cpu_perf_pct": 114.8,
     "cpu_temp_c": null,
     "nvidia": {
       "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
       "pstate": "P0",
-      "temp_c": "40",
+      "temp_c": "34",
       "clock_mhz": "1245 MHz",
       "clock_max_mhz": "2100 MHz",
       "event_reasons": "0x0000000000000001",
       "slowdown": []
     },
     "load": {
-      "utc": "2026-11-19T09:05:20Z",
-      "foreign_pct": 2.4,
+      "utc": "2026-11-19T13:10:07Z",
+      "foreign_pct": 0.2,
       "top": [
         {
           "name": "claude",
-          "pid": 16416,
-          "core_pct": 12.4,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
-        },
-        {
-          "name": "claude",
-          "pid": 8836,
-          "core_pct": 8.6,
-          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
-        },
-        {
-          "name": "claude",
           "pid": 10372,
-          "core_pct": 6.2,
+          "core_pct": 2.3,
           "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
         },
         {
-          "name": "ArmouryCrate.UserSessionHelper",
-          "pid": 26324,
-          "core_pct": 2.3,
-          "cmd": null
-        },
-        {
-          "name": "AcPowerNotification",
-          "pid": 13692,
+          "name": "OVRServer_x64",
+          "pid": 3176,
           "core_pct": 1.6,
-          "cmd": null
+          "cmd": "1c0 204"
         }
       ]
     },
-    "collected_utc": "2026-11-19T09:05:20+00:00"
+    "collected_utc": "2026-11-19T13:10:07+00:00"
   },
   "checks_before": [
     [
@@ -99,54 +81,95 @@
     [
       "P4 load",
       "PASS",
-      "foreign CPU load 2.4 % (limit 8 %, provisional); top: claude 12.4 % of a core, claude 8.6 % of a core, claude 6.2 % of a core"
+      "foreign CPU load 0.2 % (limit 8 %, provisional); top: claude 2.3 % of a core, OVRServer_x64 1.6 % of a core"
     ],
     [
       "P6 thermal",
       "PASS",
-      "NVIDIA P0 40 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 115.7 % of base, CPU temperature unreadable (needs admin)"
+      "NVIDIA P0 34 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 114.8 % of base, CPU temperature unreadable (needs admin)"
     ]
   ],
   "status": "VALID",
-  "exit": 1,
+  "exit": 0,
   "wallclock": {
     "preflight": {
-      "start_utc": "2026-11-19T09:05:11.709+00:00",
-      "end_utc": "2026-11-19T09:05:20.423+00:00",
-      "seconds": 8.714
+      "start_utc": "2026-11-19T13:09:58.791+00:00",
+      "end_utc": "2026-11-19T13:10:07.203+00:00",
+      "seconds": 8.412
     },
     "command": {
-      "start_utc": "2026-11-19T09:05:20.430+00:00",
-      "end_utc": "2026-11-19T09:05:37.415+00:00",
-      "seconds": 16.986
+      "start_utc": "2026-11-19T13:10:07.210+00:00",
+      "end_utc": "2026-11-19T13:13:47.146+00:00",
+      "seconds": 219.936
     },
     "record_write": {
-      "start_utc": "2026-11-19T09:05:42.355+00:00",
-      "end_utc": "2026-11-19T09:05:42.356+00:00",
-      "seconds": 0.001
+      "start_utc": "2026-11-19T13:13:50.550+00:00",
+      "end_utc": "2026-11-19T13:13:50.552+00:00",
+      "seconds": 0.002
     }
   },
   "launcher_waits": {
-    "cooldown_s": 65.0,
-    "quiet_s": 191.0
+    "cooldown_s": 1.0,
+    "quiet_s": 188.0
   },
   "gpu_readings": {
     "source": "nvml",
     "readings": {
-      "nvml": 1,
+      "nvml": 2,
       "nvidia-smi": 0,
       "none": 0
     }
   },
-  "ended_utc": "2026-11-19T09:05:42+00:00",
-  "duration_s": 21.921999999991385,
-  "command_exit": 1,
+  "ended_utc": "2026-11-19T13:13:50+00:00",
+  "duration_s": 223.34299999999348,
+  "command_exit": 0,
   "launch_error": null,
   "samples": [
     {
-      "utc": "2026-11-19T09:05:41Z",
+      "utc": "2026-11-19T13:12:10Z",
       "foreign_pct": 0.1,
       "top": [
+        {
+          "name": "RadeonSoftware",
+          "pid": 24688,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\Radeonsoftware.exe\" atlogon"
+        },
+        {
+          "name": "OneDrive.Sync.Service",
+          "pid": 19556,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Microsoft OneDrive\\26.212.1029.0006\\OneDrive.Sync.Service.exe\""
+        }
+      ],
+      "label": "during #1",
+      "sample_start_utc": "2026-11-19T13:12:07.216+00:00",
+      "sample_end_utc": "2026-11-19T13:12:10.798+00:00",
+      "sample_s": 3.583,
+      "gpu": {
+        "temp_c": 39.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 750.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-19T13:12:10+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-19T13:13:50Z",
+      "foreign_pct": 0.3,
+      "top": [
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 26324,
+          "core_pct": 1.6,
+          "cmd": null
+        },
         {
           "name": "OVRServer_x64",
           "pid": 3176,
@@ -154,25 +177,37 @@
           "cmd": "1c0 204"
         },
         {
-          "name": "claude",
-          "pid": 10372,
+          "name": "SpotifyLauncher",
+          "pid": 17484,
           "core_pct": 0.8,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.309.2055.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
+        },
+        {
+          "name": "AMDRSSrcExt",
+          "pid": 29240,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\AMDRSSrcExt.exe\" fb28e830-7c29-4591-b2df-4e16275fa0d9 SOFTWARE\\AMD\\DVR\\Overlays"
+        },
+        {
+          "name": "AcPowerNotification",
+          "pid": 13692,
+          "core_pct": 0.8,
+          "cmd": null
         }
       ],
       "label": "end",
-      "sample_start_utc": "2026-11-19T09:05:38.234+00:00",
-      "sample_end_utc": "2026-11-19T09:05:41.575+00:00",
-      "sample_s": 3.341,
+      "sample_start_utc": "2026-11-19T13:13:47.200+00:00",
+      "sample_end_utc": "2026-11-19T13:13:50.528+00:00",
+      "sample_s": 3.328,
       "gpu": {
-        "temp_c": 41.0,
+        "temp_c": 39.0,
         "reasons": "0x0000000000000001",
         "reason_bits": 1,
         "sm_mhz": 1245.0,
         "thermal_slowdown": false,
         "thermal_reasons": [],
         "other_reasons": [],
-        "utc": "2026-11-19T09:05:42+00:00",
+        "utc": "2026-11-19T13:13:50+00:00",
         "fields": "nvml",
         "source": "nvml"
       },
@@ -183,13 +218,13 @@
   "check_during": [
     "P4 load (during)",
     "PASS",
-    "foreign load end 0.1 % (limit 8 %)"
+    "foreign load during #1 0.1 % / end 0.3 % (limit 8 %)"
   ],
   "nvidia_after": {
     "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
-    "pstate": "P0",
-    "temp_c": "41",
-    "clock_mhz": "1245 MHz",
+    "pstate": "P8",
+    "temp_c": "34",
+    "clock_mhz": "210 MHz",
     "clock_max_mhz": "2100 MHz",
     "event_reasons": "0x0000000000000001",
     "slowdown": []
@@ -197,7 +232,7 @@
   "check_after": [
     "P6 thermal (after run)",
     "PASS",
-    "NVIDIA P0 41 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001"
+    "NVIDIA P8 34 C 210 MHz of 2100 MHz, reasons 0x0000000000000001"
   ],
   "thermal": {
     "guard": true,

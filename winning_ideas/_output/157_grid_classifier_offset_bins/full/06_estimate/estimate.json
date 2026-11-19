@@ -1,0 +1,60 @@
+{
+  "mode": "full",
+  "sizes": {
+    "train": 4800,
+    "val": 600,
+    "test": 600
+  },
+  "epochs": 100,
+  "arms": [
+    "offset_bins",
+    "grid_21x25"
+  ],
+  "seeds": [
+    1337,
+    2024,
+    7
+  ],
+  "network_rows": {
+    "train_bins": 6480000,
+    "export_onnx": 1800,
+    "guard": 3600,
+    "predict": 3600
+  },
+  "seconds_per_network_row": 2.7829166666666664e-05,
+  "rate_source": "the kept one-seed full run (2160000 rows in 60.1 s, measured on this machine)",
+  "estimated_seconds": {
+    "train_bins": 190.333,
+    "export_onnx": 0.0500925,
+    "guard": 0.100185,
+    "predict": 0.100185
+  },
+  "estimated_seconds_per_seed_train": 70.11099999999999,
+  "max_stage_seconds": 1800.0,
+  "one_seed_recorded_stage_seconds": {
+    "source": 0.0,
+    "dataset": 0.0,
+    "pca_dataset": 0.0,
+    "split": 0.1,
+    "geometry_features": 1.8,
+    "estimate": 0.0,
+    "train_bins": 61.9,
+    "export_onnx": 0.4,
+    "guard": 0.2,
+    "latency": 0.4,
+    "predict": 0.1,
+    "eval": 11.8,
+    "eval_baselines": 0.1,
+    "verdict": 0.0
+  },
+  "full_run_minutes_estimate": 4.2,
+  "max_full_run_minutes": 180.0,
+  "device": {
+    "train_bins": "GPU (gpu_train.resolve_device)",
+    "export_onnx": "CPU (ONNX Runtime, one batch)",
+    "guard": "CPU (ONNX Runtime, one batch)",
+    "predict": "CPU (ONNX Runtime, one batch)",
+    "latency": "CPU (native tool; timed calls, not counted here)"
+  },
+  "latency_calls": 24000
+}

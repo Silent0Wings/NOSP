@@ -1,0 +1,53 @@
+{
+  "offset_bins_s1337": {
+    "val_views": 600,
+    "distinct_classes": 6,
+    "top1": 0.6966666666666667,
+    "most_common_class": 3,
+    "most_common_top1": 0.44333333333333336,
+    "problems": [],
+    "distinct_bins": 18
+  },
+  "grid_21x25_s1337": {
+    "val_views": 600,
+    "distinct_classes": 51,
+    "top1": 0.355,
+    "most_common_class": 87,
+    "most_common_top1": 0.08333333333333333,
+    "problems": []
+  },
+  "offset_bins_s2024": {
+    "val_views": 600,
+    "distinct_classes": 6,
+    "top1": 0.695,
+    "most_common_class": 3,
+    "most_common_top1": 0.44333333333333336,
+    "problems": [],
+    "distinct_bins": 18
+  },
+  "grid_21x25_s2024": {
+    "val_views": 600,
+    "distinct_classes": 44,
+    "top1": 0.3433333333333333,
+    "most_common_class": 87,
+    "most_common_top1": 0.08333333333333333,
+    "problems": []
+  },
+  "offset_bins_s7": {
+    "val_views": 600,
+    "distinct_classes": 6,
+    "top1": 0.71,
+    "most_common_class": 3,
+    "most_common_top1": 0.44333333333333336,
+    "problems": [],
+    "distinct_bins": 19
+  },
+  "grid_21x25_s7": {
+    "val_views": 600,
+    "distinct_classes": 49,
+    "top1": 0.375,
+    "most_common_class": 87,
+    "most_common_top1": 0.08333333333333333,
+    "problems": []
+  }
+}

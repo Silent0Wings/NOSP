@@ -1,0 +1,107 @@
+{
+ "_comment": "Idea 157 (todo grid-classifier-offset-bins, owner_decisions item 84). Plan: .ignore/implementation/plan_grid_classifier_offset_bins.md. Full mode runs 3 seeds (full.seeds); the verdict is the WORST of the 3 seeds, with the 95 % confidence range's upper end below 1 for both ratios (confidence block). The views are idea 16's / idea 130's datagen parameters (same cache, same interleaved split), so the held-out views are the 600 that idea 130 scored. An empty pin ends the run INCOMPLETE; a changed pinned file ends it ERROR.",
+ "gate_status": "DECLARED",
+ "gate_declared": "ACCEPTED as proposed and DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138); confirmation on 3 seeds",
+ "gate": "NOSP-oriented beats AA-SAH and PCA (pooled cost ratio <= 1.00) on the bunny, with the predicted normal snapped to the 21 family-3 icosphere normals; inference latency < 0.1 ms; and view-smoothness regularized. Declared tighter before any run: feature building + network + decode, p99 per decision < 20 us on the native path.",
+ "plan": ".ignore/implementation/plan_grid_classifier_offset_bins.md",
+ "parent_plan": ".ignore/implementation/plan_view_param_grid_classifier.md",
+ "tool": "build/bin/nosp_pred_eval.exe",
+ "tool_sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+ "oriented_bunny": "playground/16_view_conditioned_parameter_predictor/scripts/oriented_bunny.py",
+ "reference": {
+  "_comment": "Idea 130's finished full run: read only, reported only, not pinned; the sha256 of each file read is recorded in the report.",
+  "parent_verdict": "playground/_output/130_view_param_grid_classifier/full/verdict.json",
+  "parent_predictions": "playground/_output/130_view_param_grid_classifier/full/10_predict/pred_grid_classifier.csv",
+  "parent_views": "playground/_output/130_view_param_grid_classifier/full/11_eval/grid_classifier_views.csv",
+  "parent_train_summary": "playground/_output/130_view_param_grid_classifier/full/06_train_grid/grid_classifier_train_summary.json"
+ },
+ "pins": {
+  "playground/16_view_conditioned_parameter_predictor/scripts/oriented_bunny.py": "053ab7dcfad1baec4954e1f637993d8958a4affdc35d6d55ec01ef6f1b73c460"
+ },
+ "common": {
+  "shells": "0.4,0.6,1,2,4,8",
+  "datagen_seed": 1337,
+  "split": "interleaved"
+ },
+ "full": {
+  "_comment": "Confirmation run: 3 seeds, the project's usual triple (ideas 147 and 148). Every seed trains both arms from scratch; the verdict is the worst seed.",
+  "views": 1000,
+  "rays": 64,
+  "seeds": [
+   1337,
+   2024,
+   7
+  ],
+  "epochs": 100
+ },
+ "confidence": {
+  "_comment": "Delta-method two-sided range of each pooled cost ratio (ratio of sums over the gated held-out views, linearised per view; deterministic, no resampling). The gate takes the upper end: it must be below 1 on every seed.",
+  "level": 0.95,
+  "method": "delta"
+ },
+ "quick": {
+  "views": 40,
+  "rays": 16,
+  "seeds": [
+   1337
+  ],
+  "epochs": 3
+ },
+ "network": {
+  "_comment": "Body, batch, learning rate, lambda_cost and lambda_smooth are idea 130's. The bin head is new: lambda_bin_ce weighs the cross-entropy of every normal's K bin logits against that normal's cheapest measured bin (label smoothing bin_label_smoothing); lambda_bin_regret weighs the expected regret over the 21 x 25 measured costs.",
+  "hidden": 128,
+  "batch": 64,
+  "learning_rate": 0.001,
+  "lambda_cost": 1.0,
+  "lambda_smooth": 0.2,
+  "lambda_bin_ce": 1.0,
+  "lambda_bin_regret": 1.0,
+  "bin_label_smoothing": 0.05
+ },
+ "offset_count": 25,
+ "required_eta": 0.85,
+ "guard_share_max": 0.9,
+ "train": {
+  "_comment": "Training on the GPU through playground/_shared/gpu_train.py (resolve_device: CUDA or a loud error; the CPU only with NOSP_ALLOW_CPU_TRAIN=1, recorded). FP32, TF32 off, seeded.",
+  "device": "cuda",
+  "precision": "fp32"
+ },
+ "estimate": {
+  "_comment": "Rule 14: network rows and seconds per stage before the heavy stages. The rate is this idea's quick run when it exists, else idea 130's recorded full run (labelled). max_stage_seconds applies to ONE seed's training (both arms), since each seed is one training run; max_train_total_seconds caps the whole train_bins stage (all seeds); the rate is measured by the kept one-seed full run; the estimate of all seeds is printed as the full-run minutes. A full run whose estimate is over max_full_run_minutes is not started (owner: 3 hours at most).",
+  "max_stage_seconds": 1800,
+  "max_train_total_seconds": 3600,
+  "max_full_run_minutes": 180,
+  "one_seed_full_run_dir": "playground/_output/157_grid_classifier_offset_bins/full_1seed_2026-11-18",
+  "fixed_train_seconds": 10
+ },
+ "latency": {
+  "_comment": "The gated latency is one native decision per view on the CPU, batch 1, one thread: nosp_x157_infer (cpp/, built by cpp/build_tool.bat into build-variants/x157). Feature building and the network are timed separately in every call; the gated figures are their sum. Select pass: every backend, each checked against ONNX Runtime on every held-out row. Confirm pass: the gated backend twice (A/A) with confirm_seed; the first run is gated. gated_backend avx2 falls back to the scalar path when the CPU has no AVX2 + FMA; the fallback is recorded. declared_p99_limit_us is the tighter limit declared before any run (it must equal offset_bins_core.LATENCY_P99_LIMIT_US). weights_sha256: null = the weights file of each seed is made by this run, its sha256 is recorded at export and checked by the tool at load; a filled object {\"<seed>\": \"<sha256>\"} = that seed's exported file must also equal it. Full mode runs the latency passes once per seed (3 weights files).",
+  "tool": "build-variants/x157/bin/nosp_x157_infer.exe",
+  "tool_sha256": "e66f1482d3c7b68a975d602575a3175b4e71d44eeb9a876889427153a77a505c",
+  "backends": [
+   "avx2",
+   "scalar"
+  ],
+  "gated_backend": "avx2",
+  "declared_p99_limit_us": 20.0,
+  "weights_sha256": null,
+  "iters": 2000,
+  "warmup": 200,
+  "rounds": 10,
+  "seed": 1571,
+  "confirm_seed": 1572,
+  "check_tol": 0.0001,
+  "feature_tol": 1e-05,
+  "pin_core": -1
+ },
+ "cpu_network_work": [
+  {
+   "where": "stage latency and the run-time decision: nosp_x157_infer, one native call per view (AVX2 + FMA, scalar fallback), CPU, batch 1",
+   "why": "The answer (root split normal and offset) is read by the CPU BVH builder, once per view rebuild, not by a draw and not per frame. One decision reads about 26 k weights; idea 130 measured 2.4 us for the same body. A GPU dispatch plus the read-back the CPU builder would need costs more than the decision itself, and a read-back in the timed path is not allowed. So: cheap, used on the CPU, not live. The owner's todo entry asks to keep the native AVX2 path. Accepted by the owner, multiple choice, 2026-11-18 (owner_decisions item 125): by his rule the GPU is for answers used on the GPU, live inference, or expensive inference; this is none of the three. Training stays GPU-only."
+  },
+  {
+   "where": "stages export_onnx, guard and predict: ONNX Runtime on the CPU, one batched call each (100 validation rows, 600 held-out rows, per arm; 1500 network rows in all)",
+   "why": "Under 0.3 s in idea 130's full run (export 0.3 s, guard 0.1 s, predict 0.1 s). The shared predict_onnx records the prediction provenance the integrity check reads. Not timed, not gated. Accepted by the owner, multiple choice, 2026-11-18 (owner_decisions item 125): by his rule the GPU is for answers used on the GPU, live inference, or expensive inference; this is none of the three. Training stays GPU-only."
+  }
+ ]
+}

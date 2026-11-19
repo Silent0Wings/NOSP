@@ -19,15 +19,15 @@
     "guard": 48,
     "predict": 48
   },
-  "seconds_per_network_row": 3.127549019607843e-05,
-  "rate_source": "idea 130's full run (1020000 rows in 31.901 s on NVIDIA GeForce RTX 3080 Laptop GPU; same body, smaller heads)",
+  "seconds_per_network_row": 2.7829166666666664e-05,
+  "rate_source": "the kept one-seed full run (2160000 rows in 60.1 s, measured on this machine)",
   "estimated_seconds": {
-    "train_bins": 10.081066070588236,
-    "export_onnx": 0.0007506117647058824,
-    "guard": 0.0015012235294117647,
-    "predict": 0.0015012235294117647
+    "train_bins": 10.0721332,
+    "export_onnx": 0.0006678999999999999,
+    "guard": 0.0013357999999999998,
+    "predict": 0.0013357999999999998
   },
-  "estimated_seconds_per_seed_train": 10.081066070588236,
+  "estimated_seconds_per_seed_train": 10.0721332,
   "max_stage_seconds": 1800.0,
   "one_seed_recorded_stage_seconds": {
     "source": 0.0,
