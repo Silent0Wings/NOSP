@@ -214,7 +214,7 @@ graph LR
   n162["162 shadow caster table tuned baseline"]:::notrun
   n163["163 gpu visibility jumpy camera"]:::notrun
   n164["164 tiled lights wide pose table"]:::notrun
-  n165["165 configurable onion cache"]:::notrun
+  n165["165 configurable onion cache"]:::pass
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -506,4 +506,4 @@ graph LR
 | 162 shadow caster table tuned baseline | culling | not run | 146 | - | Idea 146's light-pose table tested against a tuned flat light-frustum test (structure-of-arrays, AVX2) and the whole-mesh draw, on the same meshes and light poses. Winner 146 beat flat light-frustum culling by 49 % to 55 %. |
 | 163 gpu visibility jumpy camera | culling | not run | 149 | - | Idea 149's caches under a jumpy camera: how the gain against the whole mesh shrinks with jump rate and turn speed (a measurement, no pass or fail). Idea 149's test walks smooth camera paths, which suits a cache: its network runs on under 7 % of frames. |
 | 164 tiled lights wide pose table | culling | not run | 148 | - | Idea 148's tile light lists with a wide pose table: the range cap lifted and the pole cells built, a per-tile light loop timed in every arm, no network. Idea 148's pose table answered only 33 % of the held-out views. |
-| 165 configurable onion cache | culling | not run | 160 | - | Idea 160's onion cache made configurable: K anchors, zone size, an outer layer, linear or bucketed search, per-view or tour protocol, tuned on views apart from the held-out ones. The owner's idea: the onion as a configurable, tuned solution with spatial buckets, so a camera in one layer and quadrant searches only that area. |
+| 165 configurable onion cache | culling | PASS | 160 | - | Idea 160's onion cache made configurable: K anchors, zone size, an outer layer, linear or bucketed search, per-view or tour protocol, tuned on views apart from the held-out ones. The owner's idea: the onion as a configurable, tuned solution with spatial buckets, so a camera in one layer and quadrant searches only that area. |
