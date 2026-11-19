@@ -973,6 +973,8 @@ The owner answered about thirty multiple-choice questions in one evening (owner_
 7. **A commit while a run is timing.** Not done. If the owner orders a commit then, the run is stopped first (only the queue's own
    process tree), the commit and push are made, and the run starts again from the beginning.
 8. **Stopping.** Only when every queue item is run, at rest, or waiting for the owner.
+9. **Worker budget.** 50 small workers a day is a guide; the owner allowed going over it (2026-11-18). Still none during a run, 20 at once.
+10. **Other machines.** The Intel 155U laptop is out (too slow); nothing is planned on it.
 
 ## Open points
 

@@ -8,24 +8,24 @@ Detail: every tier must satisfy median_ratio_vs_live < 1 and ci_upper_vs_live < 
 | stage | seconds | share | category |
 |---|---:|---:|---|
 | source | 0.1 | 0.0 % | data / inputs |
-| tool | 0.9 | 0.0 % | build / structure / search |
-| labels | 24.9 | 0.9 % | data / inputs |
-| train | 82.2 | 3.1 % | training |
+| tool | 0.8 | 0.0 % | build / structure / search |
+| labels | 23.5 | 0.4 % | data / inputs |
+| train | 81.0 | 1.5 % | training |
 | export | 0.1 | 0.0 % | other |
-| guard | 57.9 | 2.2 % | other |
+| guard | 58.0 | 1.1 % | other |
 | estimate | 0.0 | 0.0 % | other |
-| timing | 2476.8 | 93.5 % | timed work (draw / traversal / decision) |
-| score | 5.7 | 0.2 % | scoring / report |
+| timing | 5285.6 | 96.9 % | timed work (draw / traversal / decision) |
+| score | 5.9 | 0.1 % | scoring / report |
 | summary | 0.0 | 0.0 % | scoring / report |
 
 | category | seconds | share |
 |---|---:|---:|
-| timed work (draw / traversal / decision) | 2476.8 | 93.5 % |
-| training | 82.2 | 3.1 % |
-| other | 58.0 | 2.2 % |
-| data / inputs | 25.0 | 0.9 % |
-| scoring / report | 5.7 | 0.2 % |
-| build / structure / search | 0.9 | 0.0 % |
+| timed work (draw / traversal / decision) | 5285.6 | 96.9 % |
+| training | 81.0 | 1.5 % |
+| other | 58.1 | 1.1 % |
+| data / inputs | 23.6 | 0.4 % |
+| scoring / report | 5.9 | 0.1 % |
+| build / structure / search | 0.8 | 0.0 % |
 
 ## Flags (recorded numbers that need a look)
 

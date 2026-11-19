@@ -382,3 +382,7 @@ open points list which rules still have no guard.
 - **Small gains.** Work that costs a few microseconds on the CPU is not moved to the GPU: one compute pass costs about 6 microseconds on
   these meshes whatever it computes (the finding of idea 161's pre-check).
 - **Stopping.** Unattended work stops only when every queue item is run, at rest, or waiting for the owner.
+- **Worker budget (owner, 2026-11-18 22:53).** The daily budget of 50 small-model workers is a guide, not a hard limit; it may be exceeded when
+  the work needs it. Unchanged: no workers while a run is timing, at most 20 at once.
+- **Foreign tools during a run.** A git client left open (GitHub Desktop) starts `git` by itself and makes a run's hardware record INVALID;
+  the main session cannot close the owner's applications, so it says so in the inbox.
