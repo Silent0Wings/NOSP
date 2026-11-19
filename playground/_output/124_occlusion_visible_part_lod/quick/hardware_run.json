@@ -1,0 +1,231 @@
+{
+  "command": [
+    "cmd",
+    "/c",
+    "call",
+    "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\124_occlusion_visible_part_lod\\run_all.bat",
+    "--quick"
+  ],
+  "started_utc": "2026-11-18T03:46:17+00:00",
+  "record_only": true,
+  "load_limit_pct": 8.0,
+  "load_sampler": "powershell",
+  "facts_before": {
+    "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+    "cores": 8,
+    "threads": 16,
+    "ram_gb": 31.4,
+    "os": "Microsoft Windows 11 Pro 10.0.26200",
+    "gpus": [
+      {
+        "name": "Meta Virtual Monitor",
+        "driver": "11.1.45.729"
+      },
+      {
+        "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "driver": "32.0.16.1088"
+      },
+      {
+        "name": "AMD Radeon(TM) Graphics",
+        "driver": "31.0.21924.61"
+      }
+    ],
+    "battery_status": 2,
+    "power_plan": "Turbo",
+    "cpu_perf_pct": 120.9,
+    "cpu_temp_c": null,
+    "nvidia": {
+      "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+      "pstate": "P8",
+      "temp_c": "34",
+      "clock_mhz": "210 MHz",
+      "clock_max_mhz": "2100 MHz",
+      "event_reasons": "0x0000000000000001",
+      "slowdown": []
+    },
+    "load": {
+      "utc": "2026-11-18T03:46:17Z",
+      "foreign_pct": 2.6,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 8836,
+          "core_pct": 21.7,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 9788,
+          "core_pct": 13.2,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "claude",
+          "pid": 10372,
+          "core_pct": 4.7,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 18164,
+          "core_pct": 1.6,
+          "cmd": null
+        }
+      ]
+    },
+    "collected_utc": "2026-11-18T03:46:17+00:00"
+  },
+  "checks_before": [
+    [
+      "P1 machine",
+      "PASS",
+      "amd-5900hs-laptop (AMD Ryzen 9 5900HS with Radeon Graphics)"
+    ],
+    [
+      "P2 gpu",
+      "WARN",
+      "hybrid machine (NVIDIA GeForce RTX 3080 Laptop GPU, AMD Radeon(TM) Graphics): pass --expect-gpu and check the report's renderer line"
+    ],
+    [
+      "P3 power",
+      "PASS",
+      "AC (BatteryStatus 2); plan Turbo = registry"
+    ],
+    [
+      "P4 load",
+      "PASS",
+      "foreign CPU load 2.6 % (limit 8 %, provisional); top: claude 21.7 % of a core, claude 13.2 % of a core, claude 4.7 % of a core"
+    ],
+    [
+      "P6 thermal",
+      "PASS",
+      "NVIDIA P8 34 C 210 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 120.9 % of base, CPU temperature unreadable (needs admin)"
+    ]
+  ],
+  "status": "VALID",
+  "exit": 3,
+  "wallclock": {
+    "preflight": {
+      "start_utc": "2026-11-18T03:46:09.476+00:00",
+      "end_utc": "2026-11-18T03:46:17.388+00:00",
+      "seconds": 7.912
+    },
+    "command": {
+      "start_utc": "2026-11-18T03:46:17.395+00:00",
+      "end_utc": "2026-11-18T03:47:09.704+00:00",
+      "seconds": 52.309
+    },
+    "record_write": {
+      "start_utc": "2026-11-18T03:47:13.270+00:00",
+      "end_utc": "2026-11-18T03:47:13.271+00:00",
+      "seconds": 0.001
+    }
+  },
+  "launcher_waits": {
+    "cooldown_s": 0.0,
+    "quiet_s": 182.0
+  },
+  "gpu_readings": {
+    "source": "nvml",
+    "readings": {
+      "nvml": 1,
+      "nvidia-smi": 0,
+      "none": 0
+    }
+  },
+  "ended_utc": "2026-11-18T03:47:13+00:00",
+  "duration_s": 55.86000000000058,
+  "command_exit": 3,
+  "launch_error": null,
+  "samples": [
+    {
+      "utc": "2026-11-18T03:47:13Z",
+      "foreign_pct": 2.5,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 8836,
+          "core_pct": 17.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 9788,
+          "core_pct": 13.2,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "claude",
+          "pid": 8580,
+          "core_pct": 3.9,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" "
+        },
+        {
+          "name": "claude",
+          "pid": 10372,
+          "core_pct": 1.5,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "RadeonSoftware",
+          "pid": 24688,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\Radeonsoftware.exe\" atlogon"
+        }
+      ],
+      "label": "end",
+      "sample_start_utc": "2026-11-18T03:47:09.766+00:00",
+      "sample_end_utc": "2026-11-18T03:47:13.234+00:00",
+      "sample_s": 3.468,
+      "gpu": {
+        "temp_c": 38.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 210.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-18T03:47:13+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    }
+  ],
+  "sample_errors": [],
+  "check_during": [
+    "P4 load (during)",
+    "PASS",
+    "foreign load end 2.5 % (limit 8 %)"
+  ],
+  "nvidia_after": {
+    "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "pstate": "P8",
+    "temp_c": "38",
+    "clock_mhz": "210 MHz",
+    "clock_max_mhz": "2100 MHz",
+    "event_reasons": "0x0000000000000001",
+    "slowdown": []
+  },
+  "check_after": [
+    "P6 thermal (after run)",
+    "PASS",
+    "NVIDIA P8 38 C 210 MHz of 2100 MHz, reasons 0x0000000000000001"
+  ],
+  "thermal": {
+    "guard": true,
+    "limit_c": 78.0,
+    "resume_c": 47.0,
+    "poll_s": 60.0,
+    "log": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\124_occlusion_visible_part_lod\\quick\\hardware_run.thermal.jsonl",
+    "pauses": [],
+    "paused_s": 0,
+    "samples_paused": []
+  },
+  "pin": {
+    "child_affinity_mask": "0x30",
+    "child_priority": "HIGH on the launched process only (job priority limit refused: WinError 1314, no privilege)",
+    "wrapper_affinity_mask": "0xffcf",
+    "wrapper_affinity_before": "0xffff"
+  }
+}

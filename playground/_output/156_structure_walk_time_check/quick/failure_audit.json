@@ -1,0 +1,26 @@
+{
+ "idea": "156_structure_walk_time_check",
+ "mode": "quick",
+ "verdict": "ERROR",
+ "passed": null,
+ "total": null,
+ "detail": "command failed with exit 1: C:\\Users\\Gica\\Github_Clones\\NOSP-\\build-variants\\x156\\bin\\nosp_x156_walk_time.exe selfcheck",
+ "stage_seconds": [],
+ "seconds_by_category": {},
+ "seconds_total": 0,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

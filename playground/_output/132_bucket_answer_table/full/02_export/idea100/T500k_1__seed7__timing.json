@@ -1,0 +1,32 @@
+{
+  "kind": "mask",
+  "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\136_occlusion_node_pruning_cap_usable\\full\\05_train\\T500k_1\\seed7\\node_net_seed7.onnx",
+  "features": "T500k_1__seed7__timing_features.f32",
+  "rows": 108,
+  "in_dim": 5,
+  "out_dim": 12635,
+  "decode": "prob:0.0026874840259552",
+  "cameras": "T500k_1__seed7__timing_cameras.f64",
+  "rig": [
+    2.1500001,
+    0.5,
+    1.60000002
+  ],
+  "unit_radius": 8.19267368,
+  "tree": "T500k_1__seed7__tree.bin",
+  "tau": 0.0026874840259552,
+  "train_seed": 7,
+  "host_state": "playground/_output/136_occlusion_node_pruning_cap_usable/full/state.json",
+  "batch_threads": 8,
+  "onnx_q": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\132_bucket_answer_table\\full\\02_export\\idea100\\T500k_1__seed7__node_net_int8.onnx",
+  "int8_check": {
+    "holes_fp32": 151,
+    "holes_int8": 150,
+    "drawn_fp32": 441449,
+    "drawn_int8": 441862,
+    "same_mask_share": 0.018518518518518517,
+    "usable": true
+  },
+  "int8_note": "usable",
+  "keep_q": "T500k_1__seed7__keep_int8_heldout.npy"
+}

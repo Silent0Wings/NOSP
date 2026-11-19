@@ -1,0 +1,47 @@
+{
+  "classifier_56|bunny|1337": {
+    "status": "ok",
+    "text": "",
+    "hit_rate": 0.31666666666666665,
+    "reference_constant": false,
+    "build": {
+      "seconds": 0.005,
+      "poses": 60,
+      "feature_rows": 60,
+      "cut": null,
+      "featurise_s": 0.0,
+      "network_s": 0.0,
+      "decode_s": 0.0
+    }
+  },
+  "occlusion_100|quick_pair|1337": {
+    "status": "incomplete",
+    "text": "never serving (hit rate 0.0167 < 0.05) while the answers vary",
+    "hit_rate": 0.016666666666666666,
+    "reference_constant": false,
+    "build": {
+      "seconds": 0.021,
+      "poses": 60,
+      "feature_rows": 60,
+      "cut": -14.62062931060791,
+      "featurise_s": 0.0,
+      "network_s": 0.0,
+      "decode_s": 0.001
+    }
+  },
+  "tiled_106|quick_pair|1337": {
+    "status": "incomplete",
+    "text": "never serving (hit rate 0.0000 < 0.05) while the answers vary",
+    "hit_rate": 0.0,
+    "reference_constant": false,
+    "build": {
+      "seconds": 0.012,
+      "poses": 60,
+      "feature_rows": 15360,
+      "cut": -1.4916768074035645,
+      "featurise_s": 0.001,
+      "network_s": 0.001,
+      "decode_s": 0.0
+    }
+  }
+}

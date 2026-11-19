@@ -1,0 +1,747 @@
+{
+  "fingerprint": "144827439e22510a",
+  "config_fingerprint": "1edbfb20374c879c",
+  "stages": {
+    "source": {
+      "outputs": {
+        "src": {
+          "meshes": {
+            "quick_pair": {
+              "triangles": 1160,
+              "fovy": 45.0,
+              "tier": "quick",
+              "rig_centre": [
+                0.982081831,
+                0.255393684,
+                0.5
+              ],
+              "distances": [
+                6.79898453,
+                13.5979691,
+                27.1959381
+              ],
+              "mesh_args": [
+                "--mesh",
+                "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\quick\\04_merge\\quick_pair.obj"
+              ],
+              "masks": {
+                "1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\quick\\11_train\\quick_pair\\net_seed1337.mask"
+              },
+              "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\quick\\05_costs\\quick_pair\\poses.csv",
+              "cap_far_rows": [
+                924,
+                925,
+                926,
+                927,
+                928,
+                929,
+                930,
+                931,
+                932,
+                933,
+                934,
+                935,
+                936,
+                937,
+                938,
+                939,
+                940,
+                941,
+                942,
+                943,
+                944,
+                945,
+                946,
+                947,
+                948,
+                949,
+                950,
+                951,
+                952,
+                953,
+                954,
+                955,
+                956,
+                957,
+                958,
+                959,
+                1164,
+                1165,
+                1166,
+                1167,
+                1168,
+                1169,
+                1170,
+                1171,
+                1172,
+                1173,
+                1174,
+                1175,
+                1176,
+                1177,
+                1178,
+                1179,
+                1180,
+                1181,
+                1182,
+                1183,
+                1184,
+                1185,
+                1186,
+                1187,
+                1188,
+                1189,
+                1190,
+                1191,
+                1192,
+                1193,
+                1194,
+                1195,
+                1196,
+                1197,
+                1198,
+                1199,
+                1404,
+                1405,
+                1406,
+                1407,
+                1408,
+                1409,
+                1410,
+                1411,
+                1412,
+                1413,
+                1414,
+                1415,
+                1416,
+                1417,
+                1418,
+                1419,
+                1420,
+                1421,
+                1422,
+                1423,
+                1424,
+                1425,
+                1426,
+                1427,
+                1428,
+                1429,
+                1430,
+                1431,
+                1432,
+                1433,
+                1434,
+                1435,
+                1436,
+                1437,
+                1438,
+                1439
+              ],
+              "direction_id": [
+                204,
+                205,
+                206,
+                207,
+                208,
+                209,
+                210,
+                211,
+                212,
+                213,
+                214,
+                215,
+                216,
+                217,
+                218,
+                219,
+                220,
+                221,
+                222,
+                223,
+                224,
+                225,
+                226,
+                227,
+                228,
+                229,
+                230,
+                231,
+                232,
+                233,
+                234,
+                235,
+                236,
+                237,
+                238,
+                239,
+                204,
+                205,
+                206,
+                207,
+                208,
+                209,
+                210,
+                211,
+                212,
+                213,
+                214,
+                215,
+                216,
+                217,
+                218,
+                219,
+                220,
+                221,
+                222,
+                223,
+                224,
+                225,
+                226,
+                227,
+                228,
+                229,
+                230,
+                231,
+                232,
+                233,
+                234,
+                235,
+                236,
+                237,
+                238,
+                239,
+                204,
+                205,
+                206,
+                207,
+                208,
+                209,
+                210,
+                211,
+                212,
+                213,
+                214,
+                215,
+                216,
+                217,
+                218,
+                219,
+                220,
+                221,
+                222,
+                223,
+                224,
+                225,
+                226,
+                227,
+                228,
+                229,
+                230,
+                231,
+                232,
+                233,
+                234,
+                235,
+                236,
+                237,
+                238,
+                239
+              ],
+              "closed_share": 1.0,
+              "demoted_by_idea89": false
+            }
+          },
+          "order": [
+            "quick_pair"
+          ],
+          "direction_ids": [
+            204,
+            205,
+            206,
+            207,
+            208,
+            209,
+            210,
+            211,
+            212,
+            213,
+            214,
+            215,
+            216,
+            217,
+            218,
+            219,
+            220,
+            221,
+            222,
+            223,
+            224,
+            225,
+            226,
+            227,
+            228,
+            229,
+            230,
+            231,
+            232,
+            233,
+            234,
+            235,
+            236,
+            237,
+            238,
+            239
+          ],
+          "hole_shares": {
+            "quick_pair": 0.031791907514450865
+          },
+          "scene": {
+            "quick_pair": {
+              "region_radius": 1.089473669435292,
+              "lights": "02_scene/quick_pair/lights.csv",
+              "calibrate": {
+                "cameras": "02_scene/quick_pair/calibrate_cameras.csv",
+                "offsets": "02_scene/quick_pair/calibrate_offsets.csv",
+                "views": 256
+              },
+              "train": {
+                "cameras": "02_scene/quick_pair/train_cameras.csv",
+                "offsets": "02_scene/quick_pair/train_offsets.csv",
+                "views": 1024
+              },
+              "held_out": {
+                "cameras": "02_scene/quick_pair/held_out_cameras.csv",
+                "offsets": "02_scene/quick_pair/held_out_offsets.csv",
+                "views": 108
+              }
+            }
+          },
+          "labels": {
+            "quick_pair": {
+              "calibrate": {
+                "labels": "04_labels/quick_pair/calibrate_labels.bin",
+                "views": 256
+              },
+              "train": {
+                "labels": "04_labels/quick_pair/train_labels.bin",
+                "views": 1024
+              }
+            }
+          },
+          "models": {
+            "quick_pair": {
+              "1337": "05_train/quick_pair/net_seed1337.pt"
+            }
+          },
+          "const_tables": {
+            "quick_pair": "05_train/quick_pair/const_table.bin"
+          },
+          "calibration": {
+            "quick_pair": {
+              "taus": {
+                "net_seed1337": 0.18367017805576324,
+                "const": 0.0,
+                "dist": 0.0074408878572285175
+              },
+              "dmax": 28.671565102145284
+            }
+          },
+          "probs": {
+            "quick_pair": {
+              "cameras": "02_scene/quick_pair/held_out_cameras.csv",
+              "probs": {
+                "net_seed1337": "07_probs/quick_pair/probs_net_seed1337.bin",
+                "const": "07_probs/quick_pair/probs_const.bin",
+                "dist": "07_probs/quick_pair/probs_dist.bin"
+              },
+              "views": 108
+            }
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "5af6bceb40e854afb8c470e87b9871a69e9e59a6bea09dcdcdae39c0fe579496",
+      "resume_sha256": "8aac9c4aa363a000dd8fed67523d4d22756e14b061f9c7bde2c4458c8f6ef0be",
+      "finished_utc": "2026-11-17T18:54:51+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x140/bin/nosp_x140_counted_light_lists.exe",
+        "self_check_log": "02_tool/self_check.log"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "5af6bceb40e854afb8c470e87b9871a69e9e59a6bea09dcdcdae39c0fe579496",
+      "resume_sha256": "8aac9c4aa363a000dd8fed67523d4d22756e14b061f9c7bde2c4458c8f6ef0be",
+      "finished_utc": "2026-11-17T18:54:51+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x140/bin/nosp_x140_counted_light_lists.exe",
+          "sha256": "d021d5b728f16837d9adbfefc2a21f0632d156356a9d39c15edb1fa3a25d82ab",
+          "stage": "tool"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "train": {
+      "outputs": {
+        "small_models": {
+          "quick_pair": {
+            "1337": "03_train/quick_pair/small_seed1337.pt"
+          }
+        }
+      },
+      "seconds": 10.3,
+      "metrics": {},
+      "code_sha256": "5af6bceb40e854afb8c470e87b9871a69e9e59a6bea09dcdcdae39c0fe579496",
+      "resume_sha256": "8aac9c4aa363a000dd8fed67523d4d22756e14b061f9c7bde2c4458c8f6ef0be",
+      "finished_utc": "2026-11-17T18:55:02+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "export": {
+      "outputs": {
+        "models": {
+          "quick_pair": {
+            "1337": {
+              "fp32": {
+                "variant": "fp32",
+                "available": true,
+                "reason": "",
+                "macs": 8617984,
+                "hidden": [
+                  128,
+                  128
+                ],
+                "fixed": "04_export/quick_pair/fp32_seed1337_fixed.onnx",
+                "batch": "04_export/quick_pair/fp32_seed1337_batch.onnx",
+                "export_max_abs_diff": 1.9073486328125e-05
+              },
+              "fp16": {
+                "variant": "fp16",
+                "available": true,
+                "reason": "",
+                "macs": 8617984,
+                "hidden": [
+                  128,
+                  128
+                ],
+                "fixed": "04_export/quick_pair/fp16_seed1337_fixed.onnx",
+                "batch": "04_export/quick_pair/fp16_seed1337_batch.onnx"
+              },
+              "int8": {
+                "variant": "int8",
+                "available": true,
+                "reason": "",
+                "macs": 8617984,
+                "hidden": [
+                  128,
+                  128
+                ],
+                "fixed": "04_export/quick_pair/int8_seed1337_fixed.onnx",
+                "batch": null
+              },
+              "small": {
+                "variant": "small",
+                "available": true,
+                "reason": "",
+                "macs": 1105920,
+                "hidden": [
+                  32
+                ],
+                "fixed": "04_export/quick_pair/small_seed1337_fixed.onnx",
+                "batch": "04_export/quick_pair/small_seed1337_batch.onnx",
+                "export_max_abs_diff": 9.5367431640625e-07,
+                "mlp": "04_export/quick_pair/small_seed1337.mlp"
+              }
+            }
+          }
+        }
+      },
+      "seconds": 0.4,
+      "metrics": {},
+      "code_sha256": "5af6bceb40e854afb8c470e87b9871a69e9e59a6bea09dcdcdae39c0fe579496",
+      "resume_sha256": "8aac9c4aa363a000dd8fed67523d4d22756e14b061f9c7bde2c4458c8f6ef0be",
+      "finished_utc": "2026-11-17T18:55:02+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "calibrate": {
+      "outputs": {
+        "calibration": {
+          "quick_pair": {
+            "z": {
+              "fp32_seed1337": -1.4916768074035645,
+              "fp16_seed1337": -1.4891321659088135,
+              "int8_seed1337": -1.591949224472046,
+              "small_seed1337": -0.16601406037807465
+            },
+            "calibration_drop": {
+              "fp32_seed1337": 0.0009848578111535148,
+              "fp16_seed1337": 0.0009848578111535148,
+              "int8_seed1337": 0.0009848578111535148,
+              "small_seed1337": 0.0009848578111535148
+            },
+            "range": [
+              1.7513600697496572,
+              3.236695393991775
+            ]
+          }
+        }
+      },
+      "seconds": 10.8,
+      "metrics": {},
+      "code_sha256": "5af6bceb40e854afb8c470e87b9871a69e9e59a6bea09dcdcdae39c0fe579496",
+      "resume_sha256": "8aac9c4aa363a000dd8fed67523d4d22756e14b061f9c7bde2c4458c8f6ef0be",
+      "finished_utc": "2026-11-17T18:55:13+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "table": {
+      "outputs": {
+        "tables": {
+          "quick_pair": {
+            "1337": {
+              "table": "06_table/quick_pair/table_seed1337.bin",
+              "z": -1.3444678783416748,
+              "unsure_max": 0.35578045932269364,
+              "entries": 288,
+              "bytes": 1179980,
+              "bits_per_entry": 32768,
+              "status_counts": {
+                "confident": 249,
+                "unsure": 1,
+                "empty": 38
+              },
+              "calibration_served_share": 0.98828125,
+              "calibration_kept_share": 0.12535173619688736
+            }
+          }
+        }
+      },
+      "seconds": 5.8,
+      "metrics": {},
+      "code_sha256": "5af6bceb40e854afb8c470e87b9871a69e9e59a6bea09dcdcdae39c0fe579496",
+      "resume_sha256": "8aac9c4aa363a000dd8fed67523d4d22756e14b061f9c7bde2c4458c8f6ef0be",
+      "finished_utc": "2026-11-17T18:55:19+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "threads": {
+      "outputs": {
+        "threads": {
+          "quick_pair": {
+            "fp32_seed1337": {
+              "threads": 1,
+              "median_ns": 172200.0,
+              "measured": {
+                "1": 172200.0,
+                "4": 210150.0,
+                "8": 246100.0
+              }
+            },
+            "fp16_seed1337": {
+              "threads": 1,
+              "median_ns": 179350.0,
+              "measured": {
+                "1": 179350.0,
+                "4": 216650.0,
+                "8": 257100.0
+              }
+            },
+            "int8_seed1337": {
+              "threads": 1,
+              "median_ns": 117100.0,
+              "measured": {
+                "1": 117100.0,
+                "4": 162450.0,
+                "8": 197000.0
+              }
+            }
+          }
+        }
+      },
+      "seconds": 0.6,
+      "metrics": {},
+      "code_sha256": "5af6bceb40e854afb8c470e87b9871a69e9e59a6bea09dcdcdae39c0fe579496",
+      "resume_sha256": "8aac9c4aa363a000dd8fed67523d4d22756e14b061f9c7bde2c4458c8f6ef0be",
+      "finished_utc": "2026-11-17T18:55:19+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x140/bin/nosp_x140_counted_light_lists.exe",
+          "sha256": "d021d5b728f16837d9adbfefc2a21f0632d156356a9d39c15edb1fa3a25d82ab",
+          "stage": "threads"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "time": {
+      "outputs": {
+        "timed": {
+          "quick_pair": {
+            "lights": "08_time/quick_pair/run_lights.csv",
+            "phases_view": "08_time/quick_pair/run_phases_view.csv",
+            "header": {
+              "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+              "vendor": "NVIDIA Corporation",
+              "power_start": "1",
+              "power_end": "1",
+              "allow_battery": "0",
+              "order_seed": "20261113",
+              "adjacent_same_unit": "0",
+              "warmup": "5",
+              "repeats": "3",
+              "picks": "64",
+              "picks_counted": "8",
+              "profile_reps": "8",
+              "width": "1024",
+              "height": "1024",
+              "tile": "64",
+              "lights": "128",
+              "tiles": "256",
+              "views": "108",
+              "units": "10",
+              "seconds": "22.033",
+              "allow_spinning": "0",
+              "range_lo": "1.75136007",
+              "range_hi": "3.23669539",
+              "model_fp32_seed1337": "ort:1",
+              "model_fp16_seed1337": "ort:1",
+              "model_int8_seed1337": "ort:1",
+              "model_small_seed1337": "mlp:avx2"
+            },
+            "units": [
+              "full",
+              "full_b",
+              "cnt_fp32_seed1337",
+              "cnt_fp16_seed1337",
+              "cnt_int8_seed1337",
+              "net_seed1337",
+              "cnt_small_seed1337",
+              "cnt_table_seed1337",
+              "const",
+              "dist"
+            ],
+            "dump_prefix": "08_time/quick_pair/run_dump_"
+          }
+        },
+        "prediction_provenance": [
+          {
+            "mesh": "quick_pair",
+            "model": "fp32_seed1337",
+            "file": "04_export/quick_pair/fp32_seed1337_fixed.onnx",
+            "model_sha256": "d39c6a06725009287c4f2c7243a015729cdf8977d67514e85e7f83f497ba26f9",
+            "predictions": "08_time/quick_pair/run_lights.csv"
+          },
+          {
+            "mesh": "quick_pair",
+            "model": "fp16_seed1337",
+            "file": "04_export/quick_pair/fp16_seed1337_fixed.onnx",
+            "model_sha256": "8d960cb174cfb2974b5005e0b26f7811a042cf2aae2bf7c4f024597452fcc8ee",
+            "predictions": "08_time/quick_pair/run_lights.csv"
+          },
+          {
+            "mesh": "quick_pair",
+            "model": "int8_seed1337",
+            "file": "04_export/quick_pair/int8_seed1337_fixed.onnx",
+            "model_sha256": "e23bbe07c33d463756e90a5d3e1bd5c595943fb239ca640e32327997c45231f9",
+            "predictions": "08_time/quick_pair/run_lights.csv"
+          },
+          {
+            "mesh": "quick_pair",
+            "model": "small_seed1337",
+            "file": "04_export/quick_pair/small_seed1337.mlp",
+            "model_sha256": "5dc0146efcb7350f3bccef18af6966f5bd9cf65be4dc642ef58e32853a60d9c3",
+            "predictions": "08_time/quick_pair/run_lights.csv"
+          }
+        ]
+      },
+      "seconds": 23.1,
+      "metrics": {},
+      "code_sha256": "5af6bceb40e854afb8c470e87b9871a69e9e59a6bea09dcdcdae39c0fe579496",
+      "resume_sha256": "8aac9c4aa363a000dd8fed67523d4d22756e14b061f9c7bde2c4458c8f6ef0be",
+      "finished_utc": "2026-11-17T18:55:43+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x140/bin/nosp_x140_counted_light_lists.exe",
+          "sha256": "d021d5b728f16837d9adbfefc2a21f0632d156356a9d39c15edb1fa3a25d82ab",
+          "stage": "time"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "verify": {
+      "outputs": {
+        "verify": {
+          "quick_pair": {
+            "logit_max_abs_diff": {
+              "fp32_seed1337": 0.0,
+              "fp16_seed1337": 0.0,
+              "int8_seed1337": 0.0,
+              "small_seed1337": 1.6689300537109375e-06
+            },
+            "key_mismatches": {
+              "1337": 0
+            }
+          }
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "5af6bceb40e854afb8c470e87b9871a69e9e59a6bea09dcdcdae39c0fe579496",
+      "resume_sha256": "8aac9c4aa363a000dd8fed67523d4d22756e14b061f9c7bde2c4458c8f6ef0be",
+      "finished_utc": "2026-11-17T18:55:43+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "tier_scores": "10_score/scores.json"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "counted_ratio_fp32_quick": 3.389144673,
+        "counted_ci_upper_fp32_quick": 3.455408058,
+        "counted_ratio_fp16_quick": 3.44912457,
+        "counted_ci_upper_fp16_quick": 3.485683205,
+        "counted_ratio_int8_quick": 2.45549667,
+        "counted_ci_upper_int8_quick": 2.480639218,
+        "counted_ratio_table_quick": 0.944717721,
+        "counted_ci_upper_table_quick": 0.99129066,
+        "counted_ratio_small_quick": 1.072917308,
+        "counted_ci_upper_small_quick": 1.079170637,
+        "median_ratio_vs_full_quick": 0.397220834,
+        "ci_upper_vs_full_quick": 0.399131768,
+        "aa_pooled_ratio_quick": 0.999687048,
+        "aa_pooled_half_width_quick": 0.00270127
+      },
+      "code_sha256": "5af6bceb40e854afb8c470e87b9871a69e9e59a6bea09dcdcdae39c0fe579496",
+      "resume_sha256": "8aac9c4aa363a000dd8fed67523d4d22756e14b061f9c7bde2c4458c8f6ef0be",
+      "finished_utc": "2026-11-17T18:55:43+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 1,
+          "total": 1,
+          "report": "11_summary/gate_summary.md",
+          "detail": "every tier must satisfy median_ratio_vs_full < 1 and ci_upper_vs_full < 1: 1/1 pass; COPIED from idea 106 2026-11-16 (owner request: does 106's gate survive with inference counted); the owner's to confirm; the counted line (inference or lookup + learned build vs exact build) is reported beside it, never gated (plan_tiled_light_lists_counted.md section 2)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "5af6bceb40e854afb8c470e87b9871a69e9e59a6bea09dcdcdae39c0fe579496",
+      "resume_sha256": "8aac9c4aa363a000dd8fed67523d4d22756e14b061f9c7bde2c4458c8f6ef0be",
+      "finished_utc": "2026-11-17T18:55:43+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}

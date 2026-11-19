@@ -1,0 +1,237 @@
+{
+  "command": [
+    "cmd",
+    "/c",
+    "call",
+    "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\127_onion_inference_hysteresis\\run_all.bat",
+    "--quick"
+  ],
+  "started_utc": "2026-11-17T09:15:17+00:00",
+  "record_only": true,
+  "load_limit_pct": 8.0,
+  "load_sampler": "powershell",
+  "facts_before": {
+    "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+    "cores": 8,
+    "threads": 16,
+    "ram_gb": 31.4,
+    "os": "Microsoft Windows 11 Pro 10.0.26200",
+    "gpus": [
+      {
+        "name": "Meta Virtual Monitor",
+        "driver": "11.1.45.729"
+      },
+      {
+        "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "driver": "32.0.16.1088"
+      },
+      {
+        "name": "AMD Radeon(TM) Graphics",
+        "driver": "31.0.21924.61"
+      }
+    ],
+    "battery_status": 1,
+    "power_plan": "Silent",
+    "cpu_perf_pct": 48.4,
+    "cpu_temp_c": null,
+    "nvidia": {
+      "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+      "pstate": "P3",
+      "temp_c": "43",
+      "clock_mhz": "1245 MHz",
+      "clock_max_mhz": "2100 MHz",
+      "event_reasons": "0x0000000000000001",
+      "slowdown": []
+    },
+    "load": {
+      "utc": "2026-11-17T09:15:16Z",
+      "foreign_pct": 0.9,
+      "top": [
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 12824,
+          "core_pct": 3.1,
+          "cmd": null
+        },
+        {
+          "name": "OneDrive.Sync.Service",
+          "pid": 4696,
+          "core_pct": 3.1,
+          "cmd": "\"C:\\Program Files\\Microsoft OneDrive\\26.204.1019.0007\\OneDrive.Sync.Service.exe\" /silentConfig"
+        },
+        {
+          "name": "claude",
+          "pid": 18208,
+          "core_pct": 2.3,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "AcPowerNotification",
+          "pid": 16020,
+          "core_pct": 1.5,
+          "cmd": null
+        },
+        {
+          "name": "svchost",
+          "pid": 4480,
+          "core_pct": 0.8,
+          "cmd": "C:\\WINDOWS\\system32\\svchost.exe -k ClipboardSvcGroup -p -s cbdhsvc"
+        }
+      ]
+    },
+    "collected_utc": "2026-11-17T09:15:17+00:00"
+  },
+  "checks_before": [
+    [
+      "P1 machine",
+      "PASS",
+      "amd-5900hs-laptop (AMD Ryzen 9 5900HS with Radeon Graphics)"
+    ],
+    [
+      "P2 gpu",
+      "WARN",
+      "hybrid machine (NVIDIA GeForce RTX 3080 Laptop GPU, AMD Radeon(TM) Graphics): pass --expect-gpu and check the report's renderer line"
+    ],
+    [
+      "P3 power",
+      "FAIL",
+      "on battery (BatteryStatus 1): plug in, battery runs throttle"
+    ],
+    [
+      "P4 load",
+      "PASS",
+      "foreign CPU load 0.9 % (limit 8 %, provisional); top: ArmouryCrate.UserSessionHelper 3.1 % of a core, OneDrive.Sync.Service 3.1 % of a core, claude 2.3 % of a core"
+    ],
+    [
+      "P6 thermal",
+      "PASS",
+      "NVIDIA P3 43 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 48.4 % of base, CPU temperature unreadable (needs admin)"
+    ]
+  ],
+  "status": "PREFLIGHT FAIL (P3 power), ran anyway",
+  "exit": 3,
+  "wallclock": {
+    "preflight": {
+      "start_utc": "2026-11-17T09:15:01.112+00:00",
+      "end_utc": "2026-11-17T09:15:17.077+00:00",
+      "seconds": 15.964
+    },
+    "command": {
+      "start_utc": "2026-11-17T09:15:17.095+00:00",
+      "end_utc": "2026-11-17T09:15:41.815+00:00",
+      "seconds": 24.72
+    },
+    "record_write": {
+      "start_utc": "2026-11-17T09:15:49.920+00:00",
+      "end_utc": "2026-11-17T09:15:49.924+00:00",
+      "seconds": 0.004
+    }
+  },
+  "launcher_waits": {
+    "cooldown_s": 1.0,
+    "quiet_s": 195.0
+  },
+  "gpu_readings": {
+    "source": "nvml",
+    "readings": {
+      "nvml": 1,
+      "nvidia-smi": 0,
+      "none": 0
+    }
+  },
+  "ended_utc": "2026-11-17T09:15:49+00:00",
+  "duration_s": 32.81199999999808,
+  "command_exit": 3,
+  "launch_error": null,
+  "samples": [
+    {
+      "utc": "2026-11-17T09:15:48Z",
+      "foreign_pct": 1.2,
+      "top": [
+        {
+          "name": "CrossDeviceService",
+          "pid": 9336,
+          "core_pct": 3,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\MicrosoftWindows.CrossDevice_1.26101.77.0_x64__cw5n1h2txyewy\\CrossDeviceService.exe\" -RegisterProcessAsComServer -Embedding"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 2592,
+          "core_pct": 3,
+          "cmd": "1bc 204"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 12824,
+          "core_pct": 2.3,
+          "cmd": null
+        },
+        {
+          "name": "tailscale-ipn",
+          "pid": 21656,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\Tailscale\\tailscale-ipn.exe\" "
+        },
+        {
+          "name": "RemoteDesktopCompanion",
+          "pid": 7688,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\Meta Horizon\\Support\\oculus-remote-desktop\\RemoteDesktopCompanion.exe\" "
+        }
+      ],
+      "label": "end",
+      "sample_start_utc": "2026-11-17T09:15:43.002+00:00",
+      "sample_end_utc": "2026-11-17T09:15:48.624+00:00",
+      "sample_s": 5.622,
+      "gpu": {
+        "temp_c": 45.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 1245.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-17T09:15:49+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    }
+  ],
+  "sample_errors": [],
+  "check_during": [
+    "P4 load (during)",
+    "PASS",
+    "foreign load end 1.2 % (limit 8 %)"
+  ],
+  "nvidia_after": {
+    "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "pstate": "P3",
+    "temp_c": "45",
+    "clock_mhz": "1245 MHz",
+    "clock_max_mhz": "2100 MHz",
+    "event_reasons": "0x0000000000000001",
+    "slowdown": []
+  },
+  "check_after": [
+    "P6 thermal (after run)",
+    "PASS",
+    "NVIDIA P3 45 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001"
+  ],
+  "thermal": {
+    "guard": true,
+    "limit_c": 78.0,
+    "resume_c": 47.0,
+    "poll_s": 60.0,
+    "log": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\127_onion_inference_hysteresis\\quick\\hardware_run.thermal.jsonl",
+    "pauses": [],
+    "paused_s": 0,
+    "samples_paused": []
+  },
+  "pin": {
+    "child_affinity_mask": "0x30",
+    "child_priority": "HIGH on the launched process only (job priority limit refused: WinError 1314, no privilege)",
+    "wrapper_affinity_mask": "0xffcf",
+    "wrapper_affinity_before": "0xffff"
+  }
+}

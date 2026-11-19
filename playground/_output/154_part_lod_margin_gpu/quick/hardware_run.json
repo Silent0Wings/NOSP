@@ -1,0 +1,421 @@
+{
+  "command": [
+    "cmd",
+    "/c",
+    "call",
+    "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\154_part_lod_margin_gpu\\run_all.bat",
+    "--quick"
+  ],
+  "started_utc": "2026-11-18T18:53:49+00:00",
+  "record_only": true,
+  "load_limit_pct": 8.0,
+  "load_sampler": "powershell",
+  "facts_before": {
+    "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+    "cores": 8,
+    "threads": 16,
+    "ram_gb": 31.4,
+    "os": "Microsoft Windows 11 Pro 10.0.26200",
+    "gpus": [
+      {
+        "name": "Meta Virtual Monitor",
+        "driver": "11.1.45.729"
+      },
+      {
+        "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "driver": "32.0.16.1088"
+      },
+      {
+        "name": "AMD Radeon(TM) Graphics",
+        "driver": "31.0.21924.61"
+      }
+    ],
+    "battery_status": 2,
+    "power_plan": "Turbo",
+    "cpu_perf_pct": 126,
+    "cpu_temp_c": null,
+    "nvidia": {
+      "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+      "pstate": "P0",
+      "temp_c": "34",
+      "clock_mhz": "1245 MHz",
+      "clock_max_mhz": "2100 MHz",
+      "event_reasons": "0x0000000000000000",
+      "slowdown": []
+    },
+    "load": {
+      "utc": "2026-11-18T18:53:49Z",
+      "foreign_pct": 0.3,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 16416,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 3176,
+          "core_pct": 0.8,
+          "cmd": "1c0 204"
+        },
+        {
+          "name": "RadeonSoftware",
+          "pid": 24688,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\Radeonsoftware.exe\" atlogon"
+        },
+        {
+          "name": "AcPowerNotification",
+          "pid": 13692,
+          "core_pct": 0.8,
+          "cmd": null
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 18164,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ]
+    },
+    "collected_utc": "2026-11-18T18:53:49+00:00"
+  },
+  "checks_before": [
+    [
+      "P1 machine",
+      "PASS",
+      "amd-5900hs-laptop (AMD Ryzen 9 5900HS with Radeon Graphics)"
+    ],
+    [
+      "P2 gpu",
+      "WARN",
+      "hybrid machine (NVIDIA GeForce RTX 3080 Laptop GPU, AMD Radeon(TM) Graphics): pass --expect-gpu and check the report's renderer line"
+    ],
+    [
+      "P3 power",
+      "PASS",
+      "AC (BatteryStatus 2); plan Turbo = registry"
+    ],
+    [
+      "P4 load",
+      "PASS",
+      "foreign CPU load 0.3 % (limit 8 %, provisional); top: claude 0.8 % of a core, OVRServer_x64 0.8 % of a core, RadeonSoftware 0.8 % of a core"
+    ],
+    [
+      "P6 thermal",
+      "PASS",
+      "NVIDIA P0 34 C 1245 MHz of 2100 MHz, reasons 0x0000000000000000; CPU performance 126 % of base, CPU temperature unreadable (needs admin)"
+    ]
+  ],
+  "status": "VALID",
+  "exit": 4,
+  "wallclock": {
+    "preflight": {
+      "start_utc": "2026-11-18T18:53:40.815+00:00",
+      "end_utc": "2026-11-18T18:53:49.274+00:00",
+      "seconds": 8.459
+    },
+    "command": {
+      "start_utc": "2026-11-18T18:53:49.281+00:00",
+      "end_utc": "2026-11-18T19:03:09.306+00:00",
+      "seconds": 560.025
+    },
+    "record_write": {
+      "start_utc": "2026-11-18T19:03:13.409+00:00",
+      "end_utc": "2026-11-18T19:03:13.410+00:00",
+      "seconds": 0.001
+    }
+  },
+  "launcher_waits": {
+    "cooldown_s": 1.0,
+    "quiet_s": 191.0
+  },
+  "gpu_readings": {
+    "source": "nvml",
+    "readings": {
+      "nvml": 5,
+      "nvidia-smi": 0,
+      "none": 0
+    }
+  },
+  "ended_utc": "2026-11-18T19:03:13+00:00",
+  "duration_s": 564.1399999999994,
+  "command_exit": 4,
+  "launch_error": null,
+  "samples": [
+    {
+      "utc": "2026-11-18T18:55:52Z",
+      "foreign_pct": 0.8,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 8836,
+          "core_pct": 6.2,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=gpu-process --gpu-recent-crash-count=0 --user-data-dir=\"C:\\Users\\Gica"
+        },
+        {
+          "name": "claude",
+          "pid": 10372,
+          "core_pct": 2.3,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "claude",
+          "pid": 16416,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 17484,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.309.2055.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
+        },
+        {
+          "name": "CrossDeviceService",
+          "pid": 15420,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\MicrosoftWindows.CrossDevice_1.26101.77.0_x64__cw5n1h2txyewy\\CrossDeviceService.exe\" -RegisterProcessAsComServer -Embedding"
+        }
+      ],
+      "label": "during #1",
+      "sample_start_utc": "2026-11-18T18:55:49.284+00:00",
+      "sample_end_utc": "2026-11-18T18:55:52.745+00:00",
+      "sample_s": 3.461,
+      "gpu": {
+        "temp_c": 55.0,
+        "reasons": "0x0000000000000004",
+        "reason_bits": 4,
+        "sm_mhz": 1830.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [
+          "SW power cap"
+        ],
+        "utc": "2026-11-18T18:55:52+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-18T18:57:56Z",
+      "foreign_pct": 0.4,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 10372,
+          "core_pct": 2.3,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "AcPowerNotification",
+          "pid": 13692,
+          "core_pct": 2.3,
+          "cmd": null
+        },
+        {
+          "name": "RuntimeBroker",
+          "pid": 1252,
+          "core_pct": 0.8,
+          "cmd": "C:\\Windows\\System32\\RuntimeBroker.exe -Embedding"
+        },
+        {
+          "name": "claude",
+          "pid": 16416,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\cla"
+        },
+        {
+          "name": "chrome",
+          "pid": 7032,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" --source-shortcut-location=taskbar"
+        }
+      ],
+      "label": "during #2",
+      "sample_start_utc": "2026-11-18T18:57:52.784+00:00",
+      "sample_end_utc": "2026-11-18T18:57:56.254+00:00",
+      "sample_s": 3.47,
+      "gpu": {
+        "temp_c": 56.0,
+        "reasons": "0x0000000000000000",
+        "reason_bits": 0,
+        "sm_mhz": 1830.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-18T18:57:56+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-18T18:59:59Z",
+      "foreign_pct": 0.1,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 10372,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 18164,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "during #3",
+      "sample_start_utc": "2026-11-18T18:59:56.267+00:00",
+      "sample_end_utc": "2026-11-18T18:59:59.695+00:00",
+      "sample_s": 3.428,
+      "gpu": {
+        "temp_c": 56.0,
+        "reasons": "0x0000000000000000",
+        "reason_bits": 0,
+        "sm_mhz": 1830.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-18T18:59:59+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-18T19:02:02Z",
+      "foreign_pct": 0.5,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 10372,
+          "core_pct": 2.3,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "MicrosoftStartFeedProvider",
+          "pid": 28192,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\Microsoft.StartExperiencesApp_1.398.4.0_x64__8wekyb3d8bbwe\\MicrosoftStartFeedProvider\\MicrosoftStartFeedProvider.exe\" -Embedding"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 3176,
+          "core_pct": 0.8,
+          "cmd": "1c0 204"
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 17484,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.309.2055.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
+        },
+        {
+          "name": "RuntimeBroker",
+          "pid": 1252,
+          "core_pct": 0.8,
+          "cmd": "C:\\Windows\\System32\\RuntimeBroker.exe -Embedding"
+        }
+      ],
+      "label": "during #4",
+      "sample_start_utc": "2026-11-18T19:01:59.703+00:00",
+      "sample_end_utc": "2026-11-18T19:02:03.071+00:00",
+      "sample_s": 3.368,
+      "gpu": {
+        "temp_c": 51.0,
+        "reasons": "0x0000000000000000",
+        "reason_bits": 0,
+        "sm_mhz": 1830.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-18T19:02:03+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    },
+    {
+      "utc": "2026-11-18T19:03:12Z",
+      "foreign_pct": 0.2,
+      "top": [
+        {
+          "name": "RadeonSoftware",
+          "pid": 24688,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\Radeonsoftware.exe\" atlogon"
+        },
+        {
+          "name": "SpotifyLauncher",
+          "pid": 17484,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.309.2055.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 3176,
+          "core_pct": 0.8,
+          "cmd": "1c0 204"
+        }
+      ],
+      "label": "end",
+      "sample_start_utc": "2026-11-18T19:03:09.359+00:00",
+      "sample_end_utc": "2026-11-18T19:03:12.699+00:00",
+      "sample_s": 3.34,
+      "gpu": {
+        "temp_c": 56.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 1245.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-18T19:03:13+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    }
+  ],
+  "sample_errors": [],
+  "check_during": [
+    "P4 load (during)",
+    "PASS",
+    "foreign load during #1 0.8 % / during #2 0.4 % / during #3 0.1 % / during #4 0.5 % / end 0.2 % (limit 8 %)"
+  ],
+  "nvidia_after": {
+    "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "pstate": "P8",
+    "temp_c": "44",
+    "clock_mhz": "210 MHz",
+    "clock_max_mhz": "2100 MHz",
+    "event_reasons": "0x0000000000000001",
+    "slowdown": []
+  },
+  "check_after": [
+    "P6 thermal (after run)",
+    "PASS",
+    "NVIDIA P8 44 C 210 MHz of 2100 MHz, reasons 0x0000000000000001"
+  ],
+  "thermal": {
+    "guard": true,
+    "limit_c": 78.0,
+    "resume_c": 47.0,
+    "poll_s": 60.0,
+    "log": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\154_part_lod_margin_gpu\\quick\\hardware_run.thermal.jsonl",
+    "pauses": [],
+    "paused_s": 0,
+    "samples_paused": []
+  },
+  "pin": {
+    "child_affinity_mask": "0x30",
+    "child_priority": "HIGH on the launched process only (job priority limit refused: WinError 1314, no privilege)",
+    "wrapper_affinity_mask": "0xffcf",
+    "wrapper_affinity_before": "0xffff"
+  }
+}

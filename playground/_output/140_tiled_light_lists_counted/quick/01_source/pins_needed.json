@@ -1,0 +1,20 @@
+{
+ "playground/106_tiled_light_lists/scripts/run_flow.py": "9e8a5d24410967fa4b4b1eb3fae06f8594107bdacc209f7304ea09665178802d",
+ "playground/106_tiled_light_lists/scripts/tiled_light_lists_core.py": "ea6046833c571fe2fd9da66c415ccf1057fced33023278ffe82677a366d7ba30",
+ "playground/106_tiled_light_lists/configs/tiled_light_lists.json": "7595cadec88c80177b8fefe9f9b83e6e563b33b5cea536ef563c201dce53e3d5",
+ "playground/106_tiled_light_lists/cpp/src/x106_tiles.cpp": "86fb198b506dca172200912e316b38d3f83b779d0b2d25d19a4e449106fb8bdc",
+ "playground/106_tiled_light_lists/cpp/src/x106_tiles.hpp": "095c368727c08ee064129f6b0f6317d9263c654b5546333418994b08f2c08235",
+ "playground/_output/106_tiled_light_lists/quick/state.json": "c5202cad61fc0fac96f8f9e4cc1d9c1879cf568c374a068d0a1292127f8e3a9e",
+ "playground/_output/106_tiled_light_lists/quick/02_scene/quick_pair/lights.csv": "d288bd2bd8538096bdba2c92748ba37d3fd77bd17df571dc28c0cc2e411da5ec",
+ "playground/_output/106_tiled_light_lists/quick/02_scene/quick_pair/calibrate_cameras.csv": "46108f55f707211bd68be94940bd3354658c02dd684c23a84d30272634ab38ef",
+ "playground/_output/106_tiled_light_lists/quick/02_scene/quick_pair/calibrate_offsets.csv": "ddc6a7782fe17a4edb47ed5d175f79dbd863a6bfb5dc066a62605aa64e85986b",
+ "playground/_output/106_tiled_light_lists/quick/02_scene/quick_pair/train_cameras.csv": "164602c14fbe4add6ae75a13faeccad2cb8cc12ac17ad9d9e18a9497f9ea30ca",
+ "playground/_output/106_tiled_light_lists/quick/02_scene/quick_pair/train_offsets.csv": "542726321c0dc336e9ac54588a6b32aa2f0db036a0db922a1bf2caa8383086ab",
+ "playground/_output/106_tiled_light_lists/quick/02_scene/quick_pair/held_out_cameras.csv": "731cdbb561030d4b845f95373402e0a73194093083367fe6a1557c925a21a213",
+ "playground/_output/106_tiled_light_lists/quick/02_scene/quick_pair/held_out_offsets.csv": "33b3cd30872e535f2b0532223fc19d06d1e8618188eba9b81659fe1ecc9eb220",
+ "playground/_output/106_tiled_light_lists/quick/04_labels/quick_pair/calibrate_labels.bin": "6006e30a07a8b715cc7a438bf648a6b6c0e3188f99dd777afed893cab337ea41",
+ "playground/_output/106_tiled_light_lists/quick/04_labels/quick_pair/train_labels.bin": "8b308465bdf80e2405f7a9dbe57aa9595c17428243c6e33ae6675398c7bc1435",
+ "playground/_output/106_tiled_light_lists/quick/05_train/quick_pair/net_seed1337.pt": "735ce07527ace4b83196b984677271c2f65f9b94ce1bd9867ae60ae8dc75372b",
+ "playground/_output/106_tiled_light_lists/quick/07_probs/quick_pair/probs_const.bin": "f12e751952233cf901d1794c8a9cdfc3d57705b93374ea75cfa55e967912594b",
+ "playground/_output/106_tiled_light_lists/quick/07_probs/quick_pair/probs_dist.bin": "f75d7d404bfd47e9f4d89654e27ba6864e4d30bd3f2b86b6553253b498d0b9cd"
+}

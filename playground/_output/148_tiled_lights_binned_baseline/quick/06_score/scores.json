@@ -1,0 +1,168 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 0.9997169023301125,
+    "ci_lower": 0.9982301196470594,
+    "ci_upper": 1.0012262145795918,
+    "half_width": 0.0014980474662661947,
+    "per_mesh": {
+     "quick_pair": 0.9997169023301125
+    },
+    "fails": false
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 0.6779430467946624,
+    "ci_lower": 0.5902335876704744,
+    "ci_upper": 0.7672508191162323,
+    "half_width": 0.08850861572287894,
+    "per_mesh": {
+     "quick_pair": 0.6779430467946624
+    }
+   },
+   "second_arm": {
+    "meshes": 1,
+    "median": 9.477103220557307,
+    "ci_lower": 6.419075752331013,
+    "ci_upper": 12.540402539314606,
+    "half_width": 3.0606633934917964,
+    "per_mesh": {
+     "quick_pair": 9.477103220557307
+    }
+   },
+   "oracle": {
+    "meshes": 1,
+    "median": 0.2639024772614385,
+    "ci_lower": 0.26238045825504275,
+    "ci_upper": 0.26552274872868215,
+    "half_width": 0.0015711452368196988,
+    "per_mesh": {
+     "quick_pair": 0.2639024772614385
+    }
+   },
+   "missed_pairs": 0,
+   "missed_pairs_second_arm": 84,
+   "hit_share": 0.5648148148148148,
+   "growth": 4.206851658979319,
+   "cold_ratio": 0.7954944913619411,
+   "table_mb": 18.101757049560547,
+   "unearned": [
+    "the table lists hold 420.7 % more pairs than the exact lists"
+   ]
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "views": 108,
+   "us": {
+    "binned": 2.6893283611111114,
+    "binned_b": 2.688567018518518,
+    "oracle": 0.7097204166666667,
+    "table": 1.8232114629629634,
+    "table_net_seed1337": 25.48704247222222
+   },
+   "ratio_vs_binned": {
+    "binned": 1.0,
+    "binned_b": 0.9997169023301123,
+    "oracle": 0.2639024772614385,
+    "table": 0.6779430467946626,
+    "table_net_seed1337": 9.477103220557307
+   },
+   "kept_exact": 248.92592592592592,
+   "kept_table": 1296.1203703703704,
+   "growth": 4.206851658979319,
+   "missed_pairs": 0,
+   "hit_share": 0.5648148148148148,
+   "upload_bytes": {
+    "binned": 2545.8518518518517,
+    "table": 4640.240740740741
+   },
+   "cold_ratio": 0.7954944913619412,
+   "single_ns": {
+    "binned": 2699.884259259259,
+    "binned_b": 2713.946759259259,
+    "oracle": 767.0138888888889,
+    "table": 1788.2523148148148,
+    "table_net_seed1337": 25651.5625
+   },
+   "cold_ns_table": 2147.7430555555557,
+   "phases_ns": {
+    "binned": {
+     "lookup_ns": 0.0,
+     "build_ns": 1952.3148148148148,
+     "upload_ns": 1130.8449074074074,
+     "total_ns": 3083.159722222222
+    },
+    "binned_b": {
+     "lookup_ns": 0.0,
+     "build_ns": 1953.8194444444443,
+     "upload_ns": 1093.576388888889,
+     "total_ns": 3047.3958333333335
+    },
+    "oracle": {
+     "lookup_ns": 0.0,
+     "build_ns": 47.33796296296296,
+     "upload_ns": 998.1481481481482,
+     "total_ns": 1045.486111111111
+    },
+    "table": {
+     "lookup_ns": 72.51157407407408,
+     "build_ns": 945.4282407407408,
+     "upload_ns": 830.6712962962963,
+     "total_ns": 1848.611111111111
+    },
+    "table_net_seed1337": {
+     "lookup_ns": 76.33101851851852,
+     "build_ns": 24879.86111111111,
+     "upload_ns": 1081.1342592592594,
+     "total_ns": 26037.32638888889
+    }
+   },
+   "net": {
+    "table_net_seed1337": {
+     "missed_pairs": 84,
+     "net_share": 0.4351851851851852,
+     "table_share": 0.5648148148148148
+    }
+   },
+   "table": {
+    "spec": {
+     "per_side": 4,
+     "bands": 3,
+     "angle_cells": 4,
+     "fovy": 45.0,
+     "lo": 1.7313600697496572,
+     "hi": 3.256695393991775,
+     "amax": 0.522123555033214
+    },
+    "cells": 4608,
+    "filled": 4224,
+    "bytes": 18981068,
+    "fill_seconds": 0.127,
+    "growth_radius_mean": 0.679179229,
+    "growth_radius_max": 1.2272639,
+    "sha256": "0e846648050cf676ca817aae129ecc9d03bfed5451821e735fdaca941d99aefd"
+   }
+  }
+ },
+ "blocked": [],
+ "verify": {
+  "quick_pair": {
+   "key_mismatches": 0,
+   "profile_over_gated": {
+    "binned": 1.1464422741402975,
+    "binned_b": 1.1334647090227794,
+    "oracle": 1.4730957241182803,
+    "table": 1.0139312683493498,
+    "table_net_seed1337": 1.0215907325169804
+   },
+   "x106_diff_pairs": 0
+  }
+ }
+}

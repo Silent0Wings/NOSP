@@ -1,0 +1,75 @@
+{
+ "idea": "67_model_tree_bucket_table",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": 1,
+ "total": 3,
+ "detail": "every mesh must satisfy ratio_vs_sah < 1 and ratio_vs_sah_ci_upper < 1: 1/3 pass; Gate declared in .ignore/implementation/plan_merge_ideas_66_70.md, section 67 (owner round 11), before any run",
+ "stage_seconds": [
+  {
+   "stage": "datasets",
+   "seconds": 421.4,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "poses",
+   "seconds": 0.4,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "labels",
+   "seconds": 1113.4,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "train",
+   "seconds": 2093.7,
+   "category": "training"
+  },
+  {
+   "stage": "rollouts",
+   "seconds": 26.2,
+   "category": "other"
+  },
+  {
+   "stage": "table",
+   "seconds": 2749.2,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "score",
+   "seconds": 188.0,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.2,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 1535.2,
+  "training": 2093.7,
+  "other": 26.2,
+  "build / structure / search": 2749.2,
+  "scoring / report": 188.2
+ },
+ "seconds_total": 6592.499999999999,
+ "flags": [],
+ "cause_first_guess": [
+  "other"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

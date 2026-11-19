@@ -6,43 +6,43 @@
    ],
    "control": {
     "meshes": 1,
-    "median": 1.0542960953891818,
-    "ci_lower": 0.9692546314942075,
-    "ci_upper": 1.14329168242304,
-    "half_width": 0.08701852546441619,
+    "median": 1.0507555211158466,
+    "ci_lower": 1.025563804755232,
+    "ci_upper": 1.0748725381361754,
+    "half_width": 0.02465436669047172,
     "per_mesh": {
-     "quick_pair": 1.0542960953891818
+     "quick_pair": 1.0507555211158466
     },
     "fails": true
    },
    "gate": {
     "meshes": 1,
-    "median": 1.9835109485181062,
-    "ci_lower": 1.7563118833039244,
-    "ci_upper": 2.21572337729909,
-    "half_width": 0.22970574699758273,
+    "median": 1.1604249510356697,
+    "ci_lower": 1.1136888155938063,
+    "ci_upper": 1.2094231206245085,
+    "half_width": 0.04786715251535112,
     "per_mesh": {
-     "quick_pair": 1.9835109485181062
+     "quick_pair": 1.1604249510356697
     }
    },
    "vs_full": {
     "meshes": 1,
-    "median": 1.9144874878460671,
-    "ci_lower": 1.7269769015471836,
-    "ci_upper": 2.1028100971743946,
-    "half_width": 0.18791659781360548,
+    "median": 1.0821940554602314,
+    "ci_lower": 1.0375785570867522,
+    "ci_upper": 1.1293913349777733,
+    "half_width": 0.04590638894551058,
     "per_mesh": {
-     "quick_pair": 1.9144874878460671
+     "quick_pair": 1.0821940554602314
     }
    },
    "full_over_full_copy": {
     "meshes": 1,
-    "median": 0.9277405877605279,
-    "ci_lower": 0.8613837031626576,
-    "ci_upper": 0.9995081014799864,
-    "half_width": 0.0690621991586644,
+    "median": 0.9867824567152766,
+    "ci_lower": 0.9579161683901274,
+    "ci_upper": 1.0120785308945737,
+    "half_width": 0.02708118125222314,
     "per_mesh": {
-     "quick_pair": 0.9277405877605279
+     "quick_pair": 0.9867824567152766
     }
    },
    "memory_ratio_worst": 1.0110224249334854,
@@ -55,12 +55,12 @@
    "triangles": 1160,
    "views_timed": 108,
    "views_skipped": 0,
-   "worst_seed_ratio_vs_backface": 1.9835109485181062,
-   "worst_seed_ratio_vs_full": 1.9144874878460671,
-   "worst_seed_ratio_vs_copies": 1.976594283298991,
-   "worst_seed_mask_over_cells": 1.9561307189542483,
-   "worst_seed_cells_over_backface": 1.0139971369492604,
-   "full_over_full_copy": 0.9277405877605279,
+   "worst_seed_ratio_vs_backface": 1.1604249510356697,
+   "worst_seed_ratio_vs_full": 1.0821940554602314,
+   "worst_seed_ratio_vs_copies": 1.1005291005291005,
+   "worst_seed_mask_over_cells": 1.1479567872240488,
+   "worst_seed_cells_over_backface": 1.0108611787049677,
+   "full_over_full_copy": 0.9867824567152766,
    "memory_ratio": {
     "1337": 1.0110224249334854
    },

@@ -1,0 +1,22 @@
+{
+  "idea56/bunny/seed1337": {
+    "kind": "column",
+    "ratio_vs_network": 1.000857265873309,
+    "ci_lower": 1.000110036380744,
+    "ci_upper": 1.0016820351752684,
+    "ratio_vs_constant": 0.9954458015007605,
+    "ratio_vs_oracle": 1.0091645857752405,
+    "fidelity": 0.4794238683127572,
+    "nonconstant_bucket_share": 1.0,
+    "distinct_answers": 32,
+    "holes_per_view_bucket": NaN,
+    "holes_per_view_network": NaN,
+    "holes_per_view_constant": NaN,
+    "heldout_views": 972,
+    "heldout_directions": 972,
+    "buckets": 288,
+    "answer_bytes_each": 4,
+    "table_bytes": 1152,
+    "degenerate": false
+  }
+}

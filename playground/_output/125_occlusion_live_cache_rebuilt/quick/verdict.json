@@ -1,0 +1,193 @@
+{
+  "idea": "125_occlusion_live_cache_rebuilt",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 99's 8 camera paths per mesh at a direction step of 0.03 rad per frame (240 frames each, seed 20261299, frames inside idea 89's far shells and cap), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled per-frame cost (CPU cache work including feature building, inference, mask walk and draw-list upload, plus the GPU draw time) of the live arm / the full mesh's GPU draw time < 1, and the upper end of its 95 % bootstrap CI (10000 resamples, seed 20261109, resampled as idea 99 resamples) < 1. Per tier, a pooled A/A control (full_b / full) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, if the renderer is not the RTX 3080, or if the network decides nothing (on any mesh and seed: the same mask on every miss, every cell kept, or every removable cell dropped), the verdict is INCOMPLETE, recorded BLOCKED. A PASS where the constant ablation is at least as fast as the live arm (worst seed) is recorded unearned with the verdict kept. Holes are reported only.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "median_ratio_vs_full_quick": 1.524832306,
+    "ci_upper_vs_full_quick": 1.675198529,
+    "aa_pooled_ratio_quick": 1.020240231,
+    "aa_pooled_half_width_quick": 0.003270147,
+    "constant_ratio_vs_full_quick": 0.814503549,
+    "cpu_share_of_full_quick": 0.516974105,
+    "fallback_share_quick": 0.255729167
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "BLOCKED: speed 0 quick: pooled A/A control failed, median 1.0202, half-width 0.327 % (limits 0.25 % from 1, 0.50 %)",
+  "finished_utc": "2026-11-17T21:04:35+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 10,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "a6eb39275d506a2e7a16ad103011bad72fec005137d158673fdc5a02bfc08099",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "a0dc2bd976d73200db23d1fe7d6f922d3a567619",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x125/bin/nosp_x125_live_rebuilt.exe",
+        "sha256": "ca897d66008af39f736df37803b15ec4cd7617a4cd4e2106f0fd85dd59e0b724",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x125/bin/nosp_x125_live_rebuilt.exe",
+        "sha256": "ca897d66008af39f736df37803b15ec4cd7617a4cd4e2106f0fd85dd59e0b724",
+        "stage": "infer"
+      },
+      {
+        "path": "build-variants/x125/bin/nosp_x125_live_rebuilt.exe",
+        "sha256": "ca897d66008af39f736df37803b15ec4cd7617a4cd4e2106f0fd85dd59e0b724",
+        "stage": "live"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "a3b4576a0af8f038f2d30b8440b7d611b68e8a2c816df9d88d5b503aa08e550c",
+        "resume_sha256": "56c9b479de7bead6f5b1c10ec035c73b97369cda008f246633b09e9dba65c09a",
+        "finished_utc": "2026-11-17T21:04:11+00:00"
+      },
+      {
+        "name": "early",
+        "status": "ran",
+        "code_sha256": "a3b4576a0af8f038f2d30b8440b7d611b68e8a2c816df9d88d5b503aa08e550c",
+        "resume_sha256": "56c9b479de7bead6f5b1c10ec035c73b97369cda008f246633b09e9dba65c09a",
+        "finished_utc": "2026-11-17T21:04:11+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "a3b4576a0af8f038f2d30b8440b7d611b68e8a2c816df9d88d5b503aa08e550c",
+        "resume_sha256": "56c9b479de7bead6f5b1c10ec035c73b97369cda008f246633b09e9dba65c09a",
+        "finished_utc": "2026-11-17T21:04:11+00:00"
+      },
+      {
+        "name": "estimate",
+        "status": "ran",
+        "code_sha256": "a3b4576a0af8f038f2d30b8440b7d611b68e8a2c816df9d88d5b503aa08e550c",
+        "resume_sha256": "56c9b479de7bead6f5b1c10ec035c73b97369cda008f246633b09e9dba65c09a",
+        "finished_utc": "2026-11-17T21:04:11+00:00"
+      },
+      {
+        "name": "tree",
+        "status": "ran",
+        "code_sha256": "a3b4576a0af8f038f2d30b8440b7d611b68e8a2c816df9d88d5b503aa08e550c",
+        "resume_sha256": "56c9b479de7bead6f5b1c10ec035c73b97369cda008f246633b09e9dba65c09a",
+        "finished_utc": "2026-11-17T21:04:11+00:00"
+      },
+      {
+        "name": "weights",
+        "status": "ran",
+        "code_sha256": "a3b4576a0af8f038f2d30b8440b7d611b68e8a2c816df9d88d5b503aa08e550c",
+        "resume_sha256": "56c9b479de7bead6f5b1c10ec035c73b97369cda008f246633b09e9dba65c09a",
+        "finished_utc": "2026-11-17T21:04:11+00:00"
+      },
+      {
+        "name": "paths",
+        "status": "ran",
+        "code_sha256": "a3b4576a0af8f038f2d30b8440b7d611b68e8a2c816df9d88d5b503aa08e550c",
+        "resume_sha256": "56c9b479de7bead6f5b1c10ec035c73b97369cda008f246633b09e9dba65c09a",
+        "finished_utc": "2026-11-17T21:04:11+00:00"
+      },
+      {
+        "name": "infer",
+        "status": "ran",
+        "code_sha256": "a3b4576a0af8f038f2d30b8440b7d611b68e8a2c816df9d88d5b503aa08e550c",
+        "resume_sha256": "56c9b479de7bead6f5b1c10ec035c73b97369cda008f246633b09e9dba65c09a",
+        "finished_utc": "2026-11-17T21:04:19+00:00"
+      },
+      {
+        "name": "live",
+        "status": "ran",
+        "code_sha256": "a3b4576a0af8f038f2d30b8440b7d611b68e8a2c816df9d88d5b503aa08e550c",
+        "resume_sha256": "56c9b479de7bead6f5b1c10ec035c73b97369cda008f246633b09e9dba65c09a",
+        "finished_utc": "2026-11-17T21:04:26+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "a3b4576a0af8f038f2d30b8440b7d611b68e8a2c816df9d88d5b503aa08e550c",
+        "resume_sha256": "56c9b479de7bead6f5b1c10ec035c73b97369cda008f246633b09e9dba65c09a",
+        "finished_utc": "2026-11-17T21:04:26+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_full",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_full",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the full mesh's GPU draw time of the same frames (the full arm, drawn in the same run), with no cache or CPU time added",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio (CPU cache work + live network GPU draw) / full GPU draw, with a percentile CI from resampling the 8 camera path ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control ((full_b GPU + CPU) / (full GPU + CPU), the same statistic) is read before the gate; the constant and all_cells ablations, the hit rate, the miss phases and, when switched on, the other speeds are reported, never gated",
+      "describe": "every tier: median_ratio_vs_full < 1 and ci_upper_vs_full < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

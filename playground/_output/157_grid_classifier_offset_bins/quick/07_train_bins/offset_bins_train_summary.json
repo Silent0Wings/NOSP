@@ -1,0 +1,43 @@
+{
+  "arm": "offset_bins",
+  "epochs": 3,
+  "seed": 1337,
+  "train_views": 192,
+  "val_views": 24,
+  "final_train_loss": 6.246218999226888,
+  "best_val_decoded_regret": 0.03908362239599228,
+  "best_val_loss": 6.308967113494873,
+  "val_top1": 0.375,
+  "selection": "lowest validation regret of the decoded cell, then lowest validation loss",
+  "device": "cuda",
+  "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+  "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
+  "cpu_fallback": false,
+  "precision": "fp32 (TF32 off)",
+  "network_rows": 1296,
+  "train_seconds": 0.355,
+  "seconds_per_network_row": 0.0002742355709876542,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 6.418729146321614,
+      "val_loss": 6.396928310394287,
+      "val_decoded_regret": 0.05096709355711937,
+      "kept": true
+    },
+    {
+      "epoch": 2,
+      "train_loss": 6.3106536865234375,
+      "val_loss": 6.332976341247559,
+      "val_decoded_regret": 0.043286483734846115,
+      "kept": true
+    },
+    {
+      "epoch": 3,
+      "train_loss": 6.246218999226888,
+      "val_loss": 6.308967113494873,
+      "val_decoded_regret": 0.03908362239599228,
+      "kept": true
+    }
+  ]
+}

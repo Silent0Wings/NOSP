@@ -1,0 +1,82 @@
+{
+ "idea": "120_frustum_early_stop",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": 1,
+ "total": 3,
+ "detail": "every tier must satisfy median_ratio_vs_exact < 1 and ci_upper_vs_exact < 1 and median_ratio_vs_hier < 1 and ci_upper_vs_hier < 1: 1/3 pass; REDESIGNED 2026-11-13, owner round 51 item 5 [ambigious] [need revision]; not run, fable re-audit pending (plan_frustum_early_stop.md section 2) (PASS UNEARNED: {\"T100k\": [\"saving\"], \"T250k\": [\"saving\", \"ablation\"], \"T500k\": [\"saving\"]})",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 0.0,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "tree",
+   "seconds": 8.7,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "views",
+   "seconds": 112.6,
+   "category": "other"
+  },
+  {
+   "stage": "train",
+   "seconds": 506.1,
+   "category": "training"
+  },
+  {
+   "stage": "probs",
+   "seconds": 8.3,
+   "category": "inference (untimed)"
+  },
+  {
+   "stage": "timing",
+   "seconds": 242.2,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score",
+   "seconds": 0.1,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.0,
+  "build / structure / search": 8.7,
+  "other": 112.6,
+  "training": 506.1,
+  "inference (untimed)": 8.3,
+  "timed work (draw / traversal / decision)": 242.2,
+  "scoring / report": 0.1
+ },
+ "seconds_total": 877.9999999999999,
+ "flags": [],
+ "cause_first_guess": [
+  "other"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

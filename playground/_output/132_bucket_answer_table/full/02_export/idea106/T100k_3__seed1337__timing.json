@@ -1,0 +1,9 @@
+{
+  "kind": "mask",
+  "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\132_bucket_answer_table\\full\\02_export\\idea106\\T100k_3__seed1337__mlp.onnx",
+  "features": "T100k_3__seed1337__timing_features.f32",
+  "rows": 108,
+  "in_dim": 1792,
+  "out_dim": 32768,
+  "decode": "prob:0.15814445912837982"
+}

@@ -1,5 +1,6 @@
 {
-  "fingerprint": "b5ce354ab0488fd7",
+  "fingerprint": "072db0efaaac6201",
+  "config_fingerprint": "ea72a68ea3acc6ec",
   "stages": {
     "source": {
       "outputs": {
@@ -38,7 +39,7 @@
         "trained": {
           "quick_pair": {
             "1337": {
-              "onnx": "playground/_output/100_occlusion_node_pruning/quick/05_train/quick_pair/seed1337/node_net_seed1337.onnx",
+              "onnx": "playground/_output/136_occlusion_node_pruning_cap_usable/quick/05_train/quick_pair/seed1337/node_net_seed1337.onnx",
               "tau": 4.470348358154297e-07
             }
           }
@@ -46,9 +47,11 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "6bff1ca4cc9e1ae16d3a569929b6e165babbfed99179a10c247a29781d4dae6c",
-      "finished_utc": "2026-11-14T20:42:19+00:00",
-      "binaries": []
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:45:31+00:00",
+      "binaries": [],
+      "paused_s": 0.0
     },
     "tool": {
       "outputs": {
@@ -57,15 +60,17 @@
       },
       "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "6bff1ca4cc9e1ae16d3a569929b6e165babbfed99179a10c247a29781d4dae6c",
-      "finished_utc": "2026-11-14T20:42:19+00:00",
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:45:31+00:00",
       "binaries": [
         {
           "path": "build-variants/x122/bin/nosp_x122_pooled_async.exe",
           "sha256": "adb737ed12b1b5e5e8d06769f2194a04d027bcf50500f8ee05d748df963e2897",
           "stage": "tool"
         }
-      ]
+      ],
+      "paused_s": 0.0
     },
     "tree": {
       "outputs": {
@@ -83,9 +88,11 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "6bff1ca4cc9e1ae16d3a569929b6e165babbfed99179a10c247a29781d4dae6c",
-      "finished_utc": "2026-11-14T20:42:19+00:00",
-      "binaries": []
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:45:31+00:00",
+      "binaries": [],
+      "paused_s": 0.0
     },
     "pool": {
       "outputs": {
@@ -107,9 +114,11 @@
       },
       "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "6bff1ca4cc9e1ae16d3a569929b6e165babbfed99179a10c247a29781d4dae6c",
-      "finished_utc": "2026-11-14T20:42:19+00:00",
-      "binaries": []
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:45:31+00:00",
+      "binaries": [],
+      "paused_s": 0.0
     },
     "paths": {
       "outputs": {
@@ -122,9 +131,11 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "6bff1ca4cc9e1ae16d3a569929b6e165babbfed99179a10c247a29781d4dae6c",
-      "finished_utc": "2026-11-14T20:42:19+00:00",
-      "binaries": []
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:45:31+00:00",
+      "binaries": [],
+      "paused_s": 0.0
     },
     "timing": {
       "outputs": {
@@ -158,7 +169,7 @@
               "tree_nodes": "57",
               "pool_centres": "100",
               "async_threads": "1",
-              "seconds": "8.556",
+              "seconds": "7.197",
               "pool_bytes": "4500",
               "tree_bytes": "2056",
               "full_mesh_bytes": "21048",
@@ -183,17 +194,54 @@
           }
         }
       },
-      "seconds": 10.2,
+      "seconds": 8.1,
       "metrics": {},
-      "code_sha256": "6bff1ca4cc9e1ae16d3a569929b6e165babbfed99179a10c247a29781d4dae6c",
-      "finished_utc": "2026-11-14T20:42:29+00:00",
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:45:40+00:00",
       "binaries": [
         {
           "path": "build-variants/x122/bin/nosp_x122_pooled_async.exe",
           "sha256": "adb737ed12b1b5e5e8d06769f2194a04d027bcf50500f8ee05d748df963e2897",
           "stage": "timing"
         }
-      ]
+      ],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "tier_scores": "07_score/scores.json"
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "median_ratio_vs_backface_quick": 11.668018473,
+        "ci_upper_vs_backface_quick": 12.786513538,
+        "aa_pooled_ratio_quick": 1.000677353,
+        "aa_pooled_half_width_quick": 0.003027445
+      },
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:45:40+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 1,
+          "report": "08_summary/gate_summary.md",
+          "detail": "every tier must satisfy median_ratio_vs_backface < 1 and ci_upper_vs_backface < 1: 0/1 pass; REDESIGNED 2026-11-13, owner round 51 items 5 and 6 (main-session reading); [ambigious] [need revision] (plan_occlusion_pooled_masks_async.md section 2)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "4e6c4cbccb814878129b8b0b109593467b265a119f26c278b0608986bcf541ca",
+      "resume_sha256": "4464bc8209408c845c070af214e645d454373c7186ce3de9cee69a1aa54acc2e",
+      "finished_utc": "2026-11-17T23:45:40+00:00",
+      "binaries": [],
+      "paused_s": 0.0
     }
   }
 }

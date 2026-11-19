@@ -6,18 +6,28 @@
   "passed": 1,
   "total": 1,
   "key_metrics": {
-    "median_ratio_vs_live_T100k": 0.019252036,
-    "ci_upper_vs_live_T100k": 0.02372545,
-    "aa_pooled_ratio_T100k": 1.000364729,
-    "aa_pooled_half_width_T100k": 0.000423642
+    "median_ratio_vs_live_T100k": 0.017156138,
+    "ci_upper_vs_live_T100k": 0.020583623,
+    "aa_pooled_ratio_T100k": 1.00030224,
+    "aa_pooled_half_width_T100k": 0.000544047,
+    "tiers_table_beats_whole_mesh": 0.0
   },
   "mode": "quick",
   "dataset": null,
   "report": "06_summary/gate_summary.md",
   "detail": "every tier must satisfy median_ratio_vs_live < 1 and ci_upper_vs_live < 1: 1/1 pass; Gate declared 2026-11-17 by the main session from the owner's goal (\"network optimised strip of back faces and occluded parts vs on-the-fly occlusion culling and back-face culling = win\") and the owner's two multiple-choice answers (live baseline: GPU occlusion queries as idea 101; back faces: hardware culling on both sides), before any run (plan_table_vs_live_occlusion.md section 2)",
-  "finished_utc": "2026-11-17T16:35:21+00:00",
+  "finished_utc": "2026-11-17T16:41:26+00:00",
   "provenance": {
-    "flow_sha256": "7fc96c1e3c9635c89272407c67320d7a9fc07fa4a2aa86b1c137afe1b9c27f34",
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 6,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "c7e1f489ef8ddff03c03941eaabb091533148fa9348b8b1be152068d48835b33",
     "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
     "imported_sha256": {},
     "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
@@ -30,7 +40,7 @@
       "stages.py",
       "thermal.py"
     ],
-    "git_commit": "e3770feaae65b70ddfd7ef75fe5c4480f1fcaf57",
+    "git_commit": "1979af11ae7079243df2b67b7bbe9a8461426013",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -72,44 +82,44 @@
       {
         "name": "source",
         "status": "ran",
-        "code_sha256": "d0a2962c1f26a9e741568e4ca270e8b59b0e4ffaa7c2da2053881e74a515ba6c",
-        "resume_sha256": "6ebfd36d3d0f62ba6908110c2c766dea2d30102c2717e799067a3123dfa21ae1",
-        "finished_utc": "2026-11-17T16:35:03+00:00"
+        "code_sha256": "35d3cb3ee54c405e5630b41c76e3512df0e351665613fd0ad42e023cbe2e6b5d",
+        "resume_sha256": "65483b8ea18cb4f01556993068e989a1cf20dfa7674028288194ee4526db15cb",
+        "finished_utc": "2026-11-17T16:41:08+00:00"
       },
       {
         "name": "tool",
         "status": "ran",
-        "code_sha256": "d0a2962c1f26a9e741568e4ca270e8b59b0e4ffaa7c2da2053881e74a515ba6c",
-        "resume_sha256": "6ebfd36d3d0f62ba6908110c2c766dea2d30102c2717e799067a3123dfa21ae1",
-        "finished_utc": "2026-11-17T16:35:04+00:00"
+        "code_sha256": "35d3cb3ee54c405e5630b41c76e3512df0e351665613fd0ad42e023cbe2e6b5d",
+        "resume_sha256": "65483b8ea18cb4f01556993068e989a1cf20dfa7674028288194ee4526db15cb",
+        "finished_utc": "2026-11-17T16:41:09+00:00"
       },
       {
         "name": "masks",
         "status": "ran",
-        "code_sha256": "d0a2962c1f26a9e741568e4ca270e8b59b0e4ffaa7c2da2053881e74a515ba6c",
-        "resume_sha256": "6ebfd36d3d0f62ba6908110c2c766dea2d30102c2717e799067a3123dfa21ae1",
-        "finished_utc": "2026-11-17T16:35:04+00:00"
+        "code_sha256": "35d3cb3ee54c405e5630b41c76e3512df0e351665613fd0ad42e023cbe2e6b5d",
+        "resume_sha256": "65483b8ea18cb4f01556993068e989a1cf20dfa7674028288194ee4526db15cb",
+        "finished_utc": "2026-11-17T16:41:09+00:00"
       },
       {
         "name": "timing",
         "status": "ran",
-        "code_sha256": "d0a2962c1f26a9e741568e4ca270e8b59b0e4ffaa7c2da2053881e74a515ba6c",
-        "resume_sha256": "6ebfd36d3d0f62ba6908110c2c766dea2d30102c2717e799067a3123dfa21ae1",
-        "finished_utc": "2026-11-17T16:35:12+00:00"
+        "code_sha256": "35d3cb3ee54c405e5630b41c76e3512df0e351665613fd0ad42e023cbe2e6b5d",
+        "resume_sha256": "65483b8ea18cb4f01556993068e989a1cf20dfa7674028288194ee4526db15cb",
+        "finished_utc": "2026-11-17T16:41:17+00:00"
       },
       {
         "name": "score",
         "status": "ran",
-        "code_sha256": "d0a2962c1f26a9e741568e4ca270e8b59b0e4ffaa7c2da2053881e74a515ba6c",
-        "resume_sha256": "6ebfd36d3d0f62ba6908110c2c766dea2d30102c2717e799067a3123dfa21ae1",
-        "finished_utc": "2026-11-17T16:35:12+00:00"
+        "code_sha256": "35d3cb3ee54c405e5630b41c76e3512df0e351665613fd0ad42e023cbe2e6b5d",
+        "resume_sha256": "65483b8ea18cb4f01556993068e989a1cf20dfa7674028288194ee4526db15cb",
+        "finished_utc": "2026-11-17T16:41:18+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "d0a2962c1f26a9e741568e4ca270e8b59b0e4ffaa7c2da2053881e74a515ba6c",
-        "resume_sha256": "6ebfd36d3d0f62ba6908110c2c766dea2d30102c2717e799067a3123dfa21ae1",
-        "finished_utc": "2026-11-17T16:35:12+00:00"
+        "code_sha256": "35d3cb3ee54c405e5630b41c76e3512df0e351665613fd0ad42e023cbe2e6b5d",
+        "resume_sha256": "65483b8ea18cb4f01556993068e989a1cf20dfa7674028288194ee4526db15cb",
+        "finished_utc": "2026-11-17T16:41:18+00:00"
       }
     ],
     "gate_spec": {

@@ -1,0 +1,47 @@
+{
+ "idea": "76_fair_knn_lookup",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": 8,
+ "total": 9,
+ "detail": "every mesh must satisfy ratio_vs_sah < 1 and ci_upper < 1 and panel_beaten_fraction > 0.5: 8/9 pass; Gate declared before any code or run (plan_enhance_top_ideas.md section 2, the same sentence for ideas 73 to 76)",
+ "stage_seconds": [
+  {
+   "stage": "tune",
+   "seconds": 9.0,
+   "category": "other"
+  },
+  {
+   "stage": "score",
+   "seconds": 81.4,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "other": 9.0,
+  "scoring / report": 81.4
+ },
+ "seconds_total": 90.4,
+ "flags": [],
+ "cause_first_guess": [
+  "other"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

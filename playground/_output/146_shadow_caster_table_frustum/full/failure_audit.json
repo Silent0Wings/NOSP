@@ -1,0 +1,83 @@
+{
+ "idea": "146_shadow_caster_table_frustum",
+ "mode": "full",
+ "verdict": "PASS",
+ "passed": 3,
+ "total": 3,
+ "detail": "every tier must satisfy median_ratio_vs_frustum < 1 and ci_upper_vs_frustum < 1 and median_ratio_vs_frustum_tree < 1 and ci_upper_vs_frustum_tree < 1: 3/3 pass; DECLARED: confirmed by the owner 2026-11-18 (multiple choice): the table must beat the flat and the box-tree frustum baselines. Gate first declared 2026-11-17 by the builder from the owner's brief for idea 109's fixed variant (keep list AND light frustum, a table over light poses, more light poses, every decision and hand-off cost counted, holes reported and not gated), before any run (plan_shadow_caster_table_frustum.md section 2)",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 2.6,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "room",
+   "seconds": 105.4,
+   "category": "other"
+  },
+  {
+   "stage": "estimate",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "poses",
+   "seconds": 1.4,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "labels",
+   "seconds": 1050.3,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "table",
+   "seconds": 6.7,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "draw",
+   "seconds": 463.0,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score",
+   "seconds": 0.3,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 1051.7,
+  "build / structure / search": 9.3,
+  "other": 105.4,
+  "timed work (draw / traversal / decision)": 463.0,
+  "scoring / report": 0.3
+ },
+ "seconds_total": 1629.7,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": false,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

@@ -1,0 +1,256 @@
+{
+ "units": {
+  "T100k": {
+   "meshes": [
+    "T100k_1"
+   ],
+   "directions": 36,
+   "control": {
+    "meshes": 1,
+    "median": 1.0006144661921028,
+    "ci_lower": 1.0000068989587683,
+    "ci_upper": 1.001207446068494,
+    "half_width": 0.0006002735548629179,
+    "per_mesh": {
+     "T100k_1": 1.0006144661921028
+    },
+    "fails": false
+   },
+   "vs_live": {
+    "v1": {
+     "meshes": 1,
+     "median": 0.9022399674056397,
+     "ci_lower": 0.8964504474221503,
+     "ci_upper": 0.9080481117520162,
+     "half_width": 0.005798832164932932,
+     "per_mesh": {
+      "T100k_1": 0.9022399674056397
+     }
+    },
+    "v2": {
+     "meshes": 1,
+     "median": 0.25063291422943085,
+     "ci_lower": 0.24756512163946215,
+     "ci_upper": 0.2539214229009363,
+     "half_width": 0.0031781506307370644,
+     "per_mesh": {
+      "T100k_1": 0.25063291422943085
+     }
+    },
+    "v3": {
+     "meshes": 1,
+     "median": 0.19631333873065104,
+     "ci_lower": 0.19157507693623319,
+     "ci_upper": 0.20181064359005108,
+     "half_width": 0.005117783326908945,
+     "per_mesh": {
+      "T100k_1": 0.19631333873065104
+     }
+    },
+    "v4": {
+     "meshes": 1,
+     "median": 0.7179528162176128,
+     "ci_lower": 0.7157692591097761,
+     "ci_upper": 0.720432560369783,
+     "half_width": 0.0023316506300034567,
+     "per_mesh": {
+      "T100k_1": 0.7179528162176128
+     }
+    }
+   },
+   "vs_whole": {
+    "v1": {
+     "meshes": 1,
+     "median": 3.3689286517182198,
+     "ci_lower": 3.346455359075313,
+     "ci_upper": 3.391853358628537,
+     "half_width": 0.022698999776611828,
+     "per_mesh": {
+      "T100k_1": 3.3689286517182198
+     }
+    },
+    "v2": {
+     "meshes": 1,
+     "median": 0.9358534717089797,
+     "ci_lower": 0.9239108727161497,
+     "ci_upper": 0.948659513049969,
+     "half_width": 0.012374320166909647,
+     "per_mesh": {
+      "T100k_1": 0.9358534717089797
+     }
+    },
+    "v3": {
+     "meshes": 1,
+     "median": 0.7330263072538105,
+     "ci_lower": 0.7151030921990967,
+     "ci_upper": 0.7538811439442871,
+     "half_width": 0.019389025872595167,
+     "per_mesh": {
+      "T100k_1": 0.7330263072538105
+     }
+    },
+    "v4": {
+     "meshes": 1,
+     "median": 2.680807657071856,
+     "ci_lower": 2.67185987953285,
+     "ci_upper": 2.6908672461676435,
+     "half_width": 0.009503683317396705,
+     "per_mesh": {
+      "T100k_1": 2.680807657071856
+     }
+    }
+   },
+   "whole_vs_live": {
+    "meshes": 1,
+    "median": 0.26781213278158317,
+    "ci_lower": 0.26748703233013027,
+    "ci_upper": 0.26815473440353,
+    "half_width": 0.0003338510366998615,
+    "per_mesh": {
+     "T100k_1": 0.26781213278158317
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "T100k_1": {
+   "tier": "T100k",
+   "parts": 1464,
+   "views": 108,
+   "arms": {
+    "whole": {
+     "us_per_frame": 12.044379979629625,
+     "cold_us": 12.040074074074075,
+     "warm_us": 12.015555555555554,
+     "host_submit_us": 2.1855001851851847,
+     "host_decide_us": 0.01656516481481481,
+     "net_runs_per_frame_cold": 0.0,
+     "net_runs_per_frame_warm": 0.0,
+     "drawn_part_share": NaN,
+     "hole_part_share": NaN,
+     "hole_pixel_share": NaN,
+     "holes_per_audited_frame": NaN,
+     "verify_model_false_culls": 0.0,
+     "miss_path": ""
+    },
+    "live": {
+     "us_per_frame": 44.973242453703705,
+     "cold_us": 44.30311111111111,
+     "warm_us": 45.28340740740741,
+     "host_submit_us": 7.925940925925926,
+     "host_decide_us": 0.17998319444444444,
+     "net_runs_per_frame_cold": 0.0,
+     "net_runs_per_frame_warm": 0.0,
+     "drawn_part_share": 0.9286783261232544,
+     "hole_part_share": 6.485306964838192e-05,
+     "hole_pixel_share": 1.4536743071788252e-06,
+     "holes_per_audited_frame": 0.019675925925925927,
+     "verify_model_false_culls": 0.0,
+     "miss_path": ""
+    },
+    "live_b": {
+     "us_per_frame": 45.00087699074074,
+     "cold_us": 44.33155555555555,
+     "warm_us": 45.31037037037037,
+     "host_submit_us": 7.882519166666666,
+     "host_decide_us": 0.17991402777777774,
+     "net_runs_per_frame_cold": 0.0,
+     "net_runs_per_frame_warm": 0.0,
+     "drawn_part_share": 0.9286783261232544,
+     "hole_part_share": 6.485306964838192e-05,
+     "hole_pixel_share": 1.4536743071788252e-06,
+     "holes_per_audited_frame": 0.019675925925925927,
+     "verify_model_false_culls": 0.0,
+     "miss_path": ""
+    },
+    "v1_seed1337": {
+     "us_per_frame": 40.576656805555565,
+     "cold_us": 40.56955555555555,
+     "warm_us": 40.092814814814815,
+     "host_submit_us": 6.339033518518519,
+     "host_decide_us": 0.24547162037037035,
+     "net_runs_per_frame_cold": 1.0,
+     "net_runs_per_frame_warm": 1.0,
+     "drawn_part_share": 0.5523126011940903,
+     "hole_part_share": 0.012287749255143421,
+     "hole_pixel_share": 0.00028154250919919303,
+     "holes_per_audited_frame": 3.728009259259259,
+     "verify_model_false_culls": 0.0,
+     "miss_path": ""
+    },
+    "v2_seed1337": {
+     "us_per_frame": 11.271774818518521,
+     "cold_us": 11.368148148148148,
+     "warm_us": 11.031925925925925,
+     "host_submit_us": 2.8250577777777774,
+     "host_decide_us": 0.07173778148148148,
+     "net_runs_per_frame_cold": 0.10546875,
+     "net_runs_per_frame_warm": 0.09722222222222222,
+     "drawn_part_share": 0.5523576641874115,
+     "hole_part_share": 0.012304916244167992,
+     "hole_pixel_share": 0.00028203419315603296,
+     "holes_per_audited_frame": 3.7332175925925926,
+     "verify_model_false_culls": 0.0,
+     "miss_path": ""
+    },
+    "v3_seed1337": {
+     "us_per_frame": 8.828847379629629,
+     "cold_us": 9.923703703703705,
+     "warm_us": 7.514814814814815,
+     "host_submit_us": 2.501009074074074,
+     "host_decide_us": 0.10958812037037036,
+     "net_runs_per_frame_cold": 0.07190393518518519,
+     "net_runs_per_frame_warm": 0.004340277777777778,
+     "drawn_part_share": 0.5440194292653309,
+     "hole_part_share": 0.01348180871396363,
+     "hole_pixel_share": 0.000310231199202634,
+     "holes_per_audited_frame": 4.090277777777778,
+     "verify_model_false_culls": 0.0,
+     "miss_path": ""
+    },
+    "v4_seed1337": {
+     "us_per_frame": 32.288666074074065,
+     "cold_us": 31.26540740740741,
+     "warm_us": 32.73444444444444,
+     "host_submit_us": 7.27940185185185,
+     "host_decide_us": 0.28874014814814813,
+     "net_runs_per_frame_cold": 0.07190393518518519,
+     "net_runs_per_frame_warm": 0.004340277777777778,
+     "drawn_part_share": 0.8823245152170613,
+     "hole_part_share": 0.0014534717374137358,
+     "hole_pixel_share": 3.324211099504519e-05,
+     "holes_per_audited_frame": 0.4409722222222222,
+     "verify_model_false_culls": 59037.0,
+     "miss_path": "model"
+    }
+   },
+   "truly_visible_part_share": 0.20723521933819064,
+   "expected_net_runs_cold": {
+    "v1": 64.0,
+    "v2": 6.675925925925926,
+    "v3": 4.425925925925926,
+    "v4": 4.425925925925926
+   },
+   "expected_net_runs_warm": {
+    "v1": 64.0,
+    "v2": 6.296296296296297,
+    "v3": 0.0,
+    "v4": 0.0
+   },
+   "v2_hit_expected": {
+    "cold": 0.8956886574074074,
+    "warm": 0.9016203703703703
+   },
+   "v2_hit_zone_sensitivity": {
+    "1": {
+     "cold": 0.7879050925925926,
+     "warm": 0.7965856481481481
+    },
+    "4": {
+     "cold": 0.9568865740740741,
+     "warm": 0.9600694444444444
+    }
+   }
+  }
+ }
+}

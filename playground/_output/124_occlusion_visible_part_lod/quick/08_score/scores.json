@@ -1,0 +1,115 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 1.0080315432383635,
+    "ci_lower": 1.0005917196915124,
+    "ci_upper": 1.0155676906329314,
+    "half_width": 0.007487985470709502,
+    "per_mesh": {
+     "quick_pair": 1.0080315432383635
+    },
+    "fails": true
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 0.995883557624037,
+    "ci_lower": 0.9905731520221471,
+    "ci_upper": 1.0009499212469437,
+    "half_width": 0.005188384612398289,
+    "per_mesh": {
+     "quick_pair": 0.995883557624037
+    }
+   },
+   "reported": {
+    "distance": {
+     "meshes": 1,
+     "median": 0.9863617594909038,
+     "ci_lower": 0.9825096726129305,
+     "ci_upper": 0.9900810843896645,
+     "half_width": 0.0037857058883669636,
+     "per_mesh": {
+      "quick_pair": 0.9863617594909038
+     }
+    },
+    "learned_seed1337": {
+     "meshes": 1,
+     "median": 0.982301458146106,
+     "ci_lower": 0.9787692342104162,
+     "ci_upper": 0.985549397933123,
+     "half_width": 0.0033900818613534223,
+     "per_mesh": {
+      "quick_pair": 0.982301458146106
+     }
+    },
+    "constant": {
+     "meshes": 1,
+     "median": 0.9918713009966562,
+     "ci_lower": 0.988711843441604,
+     "ci_upper": 0.9948526239792449,
+     "half_width": 0.0030703902688204443,
+     "per_mesh": {
+      "quick_pair": 0.9918713009966562
+     }
+    }
+   },
+   "learned_over_constant": {
+    "meshes": 1,
+    "median": 0.9903517292607074,
+    "ci_lower": 0.9855040757797756,
+    "ci_upper": 0.9950109580815422,
+    "half_width": 0.004753441150883275,
+    "per_mesh": {
+     "quick_pair": 0.9903517292607074
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "triangles": 1160,
+   "psnr_db_mean": {
+    "distance": 657.7368564814815,
+    "learned_seed1337": 37.56593518518518,
+    "constant": 29.484046296296295
+   },
+   "psnr_db_min": {
+    "distance": 40.149,
+    "learned_seed1337": 27.176,
+    "constant": 17.503
+   },
+   "floored": {
+    "distance": 0,
+    "learned_seed1337": 142,
+    "constant": 180
+   },
+   "floored_share": {
+    "distance": 0.0,
+    "learned_seed1337": 0.6574074074074074,
+    "constant": 0.8333333333333334
+   },
+   "holes": {
+    "distance": {
+     "pooled": 0.0,
+     "worst_view": 0.0
+    },
+    "learned_seed1337": {
+     "pooled": 0.05248823966328299,
+     "worst_view": 0.21739130434782608
+    },
+    "constant": {
+     "pooled": 0.0,
+     "worst_view": 0.0
+    }
+   },
+   "full_mesh_arms": [],
+   "views": 216,
+   "worst_seed_ratio": 0.995883557624037
+  }
+ }
+}

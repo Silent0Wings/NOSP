@@ -1,0 +1,159 @@
+{
+  "idea": "147_one_mesh_table_normal_bins",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "for every size tier of idea 95 (T100k, T250k, T500k), on idea 96's 9 merged meshes and idea 145's views (idea 96's held-out far cap views), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the frame cost of table_bins (idea 132's bucket table answer for the view, as idea 145 reads it, and inside every kept group only the normal bins that are not wholly back-facing for the camera, drawn as merged ranges of one resident index buffer with one multi-draw; the bin tests and the range building run every frame inside the timed region; plus idea 132's recorded lookup time) / the same sum for the whole mesh drawn with one call and the GPU's hardware back-face culling < 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, < 1. Every arm uses the GPU's hardware back-face culling; the frame cost of a view is max(GPU time, CPU time on the render thread) per draw, every draw starting with a depth clear, plus the recorded lookup time. Per tier, a pooled A/A control (the whole mesh drawn from two uploads) must be within 0.25 % of 1 with a CI half-width of at most 0.5 %, else INCOMPLETE; also INCOMPLETE if the renderer is not the RTX 3080. Reported only, never gated: table_bins against idea 145's table arm, idea 121's exact CPU back-face arm with its CPU build and upload time counted, the triangles sent, and the table's holes (holes are not a pass/fail criterion).",
+  "passed": 1,
+  "total": 1,
+  "key_metrics": {
+    "median_ratio_vs_full_T100k": 0.946485433,
+    "ci_upper_vs_full_T100k": 0.972611463,
+    "bins_vs_table_T100k": 0.943417935,
+    "aa_pooled_ratio_T100k": 0.999648237,
+    "aa_pooled_half_width_T100k": 0.000459363,
+    "tiers_bins_beat_table": 1.0
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": "06_summary/gate_summary.md",
+  "detail": "every tier must satisfy median_ratio_vs_full < 1 and ci_upper_vs_full < 1: 1/1 pass; Gate declared 2026-11-17 by the main session from the owner's order for a fixed variant of idea 121 (the fair baseline is the whole mesh with the GPU's hardware back-face culling; every cost counted; holes reported, never gated), before any run (plan_one_mesh_table_normal_bins.md section 2)",
+  "finished_utc": "2026-11-18T18:06:39+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 6,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "7b9099dbdf9c09c9d733d1b814864355232c122b8104896627ef5cdb0a93af8d",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "d7cd1bf9e9c8c8165c05c7db3d4000416483955e",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x147/bin/nosp_x147_table_normal_bins.exe",
+        "sha256": "b4279274e9aba244d0bbeaae9083ebc9d381c030a07c35c070cbcc5bac6bad9c",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x147/bin/nosp_x147_table_normal_bins.exe",
+        "sha256": "b4279274e9aba244d0bbeaae9083ebc9d381c030a07c35c070cbcc5bac6bad9c",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "565e0f44b212e4c6c76051462ee9fc03fd81da8fddf456829d89a21512b8c155",
+        "resume_sha256": "385728b98516093c51563b56f33cc6520f079590a2d2fff3fa9a9190d2cb3cb6",
+        "finished_utc": "2026-11-18T18:06:24+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "565e0f44b212e4c6c76051462ee9fc03fd81da8fddf456829d89a21512b8c155",
+        "resume_sha256": "385728b98516093c51563b56f33cc6520f079590a2d2fff3fa9a9190d2cb3cb6",
+        "finished_utc": "2026-11-18T18:06:24+00:00"
+      },
+      {
+        "name": "masks",
+        "status": "ran",
+        "code_sha256": "565e0f44b212e4c6c76051462ee9fc03fd81da8fddf456829d89a21512b8c155",
+        "resume_sha256": "385728b98516093c51563b56f33cc6520f079590a2d2fff3fa9a9190d2cb3cb6",
+        "finished_utc": "2026-11-18T18:06:24+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "565e0f44b212e4c6c76051462ee9fc03fd81da8fddf456829d89a21512b8c155",
+        "resume_sha256": "385728b98516093c51563b56f33cc6520f079590a2d2fff3fa9a9190d2cb3cb6",
+        "finished_utc": "2026-11-18T18:06:29+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "565e0f44b212e4c6c76051462ee9fc03fd81da8fddf456829d89a21512b8c155",
+        "resume_sha256": "385728b98516093c51563b56f33cc6520f079590a2d2fff3fa9a9190d2cb3cb6",
+        "finished_utc": "2026-11-18T18:06:29+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "565e0f44b212e4c6c76051462ee9fc03fd81da8fddf456829d89a21512b8c155",
+        "resume_sha256": "385728b98516093c51563b56f33cc6520f079590a2d2fff3fa9a9190d2cb3cb6",
+        "finished_utc": "2026-11-18T18:06:29+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_full",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_full",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the whole mesh, one draw call, the GPU's hardware back-face culling, on the same views, timed in the same rounds (the A/A pair's first upload)",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier: the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio (table_bins frame cost) / (whole-mesh frame cost), with a percentile CI from resampling the shared cap direction ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109); the tier's pooled A/A control (full_b / full) is read before the gate; the gated arm is a table, not a model; table_bins / table, idea 121's CPU back-face arm, triangles sent and holes are reported",
+      "describe": "every tier: median_ratio_vs_full < 1 and ci_upper_vs_full < 1"
+    },
+    "units": {
+      "views": 12,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "kind": "column",
+  "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\full\\03_train\\cap_holdout\\seed42\\model.onnx",
+  "features": "bunny__seed42__timing_features.f32",
+  "rows": 972,
+  "in_dim": 10,
+  "out_dim": 153,
+  "decode": "argmax"
+}

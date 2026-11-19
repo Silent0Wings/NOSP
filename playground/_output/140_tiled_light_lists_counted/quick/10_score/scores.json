@@ -1,0 +1,306 @@
+{
+ "units": {
+  "quick": {
+   "meshes": [
+    "quick_pair"
+   ],
+   "control": {
+    "meshes": 1,
+    "median": 0.9996870479813412,
+    "ci_lower": 0.996827223545203,
+    "ci_upper": 1.002229764161494,
+    "half_width": 0.0027012703081454315,
+    "per_mesh": {
+     "quick_pair": 0.9996870479813412
+    },
+    "fails": false
+   },
+   "gate": {
+    "meshes": 1,
+    "median": 0.397220834159841,
+    "ci_lower": 0.39531065699780604,
+    "ci_upper": 0.39913176799315964,
+    "half_width": 0.0019105554976767969,
+    "per_mesh": {
+     "quick_pair": 0.397220834159841
+    }
+   },
+   "ablation": {
+    "const": {
+     "meshes": 1,
+     "median": 1.2344939747892465,
+     "ci_lower": 1.2311678111705355,
+     "ci_upper": 1.2376744190253457,
+     "half_width": 0.0032533039274050823,
+     "per_mesh": {
+      "quick_pair": 1.2344939747892465
+     }
+    },
+    "dist": {
+     "meshes": 1,
+     "median": 1.2337437957340271,
+     "ci_lower": 1.2304624317054293,
+     "ci_upper": 1.236808787006362,
+     "half_width": 0.003173177650466319,
+     "per_mesh": {
+      "quick_pair": 1.2337437957340271
+     }
+    }
+   },
+   "counted": {
+    "fp32": {
+     "meshes": 1,
+     "median": 3.389144672972456,
+     "ci_lower": 3.320010970039544,
+     "ci_upper": 3.455408057598973,
+     "half_width": 0.0676985437797144,
+     "per_mesh": {
+      "quick_pair": 3.389144672972456
+     },
+     "hole_share": 0.013353667608986758,
+     "keeps_quality": true,
+     "survives": false
+    },
+    "fp16": {
+     "meshes": 1,
+     "median": 3.4491245696315516,
+     "ci_lower": 3.388517762263537,
+     "ci_upper": 3.4856832051712106,
+     "half_width": 0.0485827214538368,
+     "per_mesh": {
+      "quick_pair": 3.4491245696315516
+     },
+     "hole_share": 0.013353667608986758,
+     "keeps_quality": true,
+     "survives": false
+    },
+    "int8": {
+     "meshes": 1,
+     "median": 2.4554966703543464,
+     "ci_lower": 2.4170999692729036,
+     "ci_upper": 2.48063921818332,
+     "half_width": 0.031769624455208145,
+     "per_mesh": {
+      "quick_pair": 2.4554966703543464
+     },
+     "hole_share": 0.012832911769081983,
+     "keeps_quality": true,
+     "survives": false
+    },
+    "table": {
+     "meshes": 1,
+     "median": 0.944717720756294,
+     "ci_lower": 0.8869891041562771,
+     "ci_upper": 0.9912906603514128,
+     "half_width": 0.05215077809756785,
+     "per_mesh": {
+      "quick_pair": 0.944717720756294
+     },
+     "hole_share": 0.00037196845707484,
+     "keeps_quality": true,
+     "survives": true
+    },
+    "small": {
+     "meshes": 1,
+     "median": 1.0729173077170782,
+     "ci_lower": 1.0663864880457794,
+     "ci_upper": 1.079170636633972,
+     "half_width": 0.006392074294096273,
+     "per_mesh": {
+      "quick_pair": 1.0729173077170782
+     },
+     "hole_share": 0.004500818330605565,
+     "keeps_quality": true,
+     "survives": false
+    }
+   }
+  }
+ },
+ "per_mesh": {
+  "quick_pair": {
+   "tier": "quick",
+   "pairs": 32768,
+   "kept_full": 248.92592592592592,
+   "kept_share_full": 0.007596616391782407,
+   "exact_us": 60.653038194444456,
+   "net_build_us": 24.092650425925928,
+   "hole_share_net": 0.013353667608986758,
+   "ratio_worst_seed": 0.397220834159841,
+   "ratio_ablation": {
+    "const": 1.2344939747892465,
+    "dist": 1.2337437957340271
+   },
+   "families": {
+    "fp32": {
+     "arms": [
+      "cnt_fp32_seed1337"
+     ],
+     "ratio_worst_seed": 3.389144672972456,
+     "hole_share": 0.013353667608986758,
+     "tested": 3994.5185185185187,
+     "paths": {
+      "model": 0.9907407407407407,
+      "table": 0.0,
+      "exact": 0.009259259259259259
+     },
+     "phases_us": {
+      "features": 0.299537037037037,
+      "lookup": 0.0,
+      "infer": 178.06851851851852,
+      "traverse": 26.502430555555556
+     }
+    },
+    "fp16": {
+     "arms": [
+      "cnt_fp16_seed1337"
+     ],
+     "ratio_worst_seed": 3.4491245696315516,
+     "hole_share": 0.013353667608986758,
+     "tested": 3995.6944444444443,
+     "paths": {
+      "model": 0.9907407407407407,
+      "table": 0.0,
+      "exact": 0.009259259259259259
+     },
+     "phases_us": {
+      "features": 0.30138888888888893,
+      "lookup": 0.0,
+      "infer": 181.34525462962964,
+      "traverse": 25.321875
+     }
+    },
+    "int8": {
+     "arms": [
+      "cnt_int8_seed1337"
+     ],
+     "ratio_worst_seed": 2.4554966703543464,
+     "hole_share": 0.012832911769081983,
+     "tested": 4047.175925925926,
+     "paths": {
+      "model": 0.9907407407407407,
+      "table": 0.0,
+      "exact": 0.009259259259259259
+     },
+     "phases_us": {
+      "features": 0.29583333333333334,
+      "lookup": 0.0,
+      "infer": 120.59039351851852,
+      "traverse": 25.78310185185185
+     }
+    },
+    "table": {
+     "arms": [
+      "cnt_table_seed1337"
+     ],
+     "ratio_worst_seed": 0.944717720756294,
+     "hole_share": 0.00037196845707484,
+     "tested": 28900.25,
+     "paths": {
+      "model": 0.0,
+      "table": 0.1388888888888889,
+      "exact": 0.8611111111111112
+     },
+     "phases_us": {
+      "features": 0.04594907407407407,
+      "lookup": 0.06817129629629629,
+      "infer": 0.0,
+      "traverse": 58.960648148148145
+     }
+    },
+    "small": {
+     "arms": [
+      "cnt_small_seed1337"
+     ],
+     "ratio_worst_seed": 1.0729173077170782,
+     "hole_share": 0.004500818330605565,
+     "tested": 5995.666666666667,
+     "paths": {
+      "model": 0.9907407407407407,
+      "table": 0.0,
+      "exact": 0.009259259259259259
+     },
+     "phases_us": {
+      "features": 0.11979166666666667,
+      "lookup": 0.0,
+      "infer": 32.971180555555556,
+      "traverse": 32.20497685185185
+     }
+    }
+   },
+   "threads": {
+    "fp32_seed1337": 1,
+    "fp16_seed1337": 1,
+    "int8_seed1337": 1
+   },
+   "tables": {
+    "1337": {
+     "table": "06_table/quick_pair/table_seed1337.bin",
+     "z": -1.3444678783416748,
+     "unsure_max": 0.35578045932269364,
+     "entries": 288,
+     "bytes": 1179980,
+     "bits_per_entry": 32768,
+     "status_counts": {
+      "confident": 249,
+      "unsure": 1,
+      "empty": 38
+     },
+     "calibration_served_share": 0.98828125,
+     "calibration_kept_share": 0.12535173619688736
+    }
+   }
+  }
+ },
+ "blocked": [],
+ "phase_consistency": {
+  "quick_pair/cnt_fp32_seed1337": {
+   "ok": true,
+   "sum_ns": 22126016,
+   "gated_cpu_total_ns": 22200688,
+   "rel_err": 0.0033634993654250715,
+   "reason": ""
+  },
+  "quick_pair/cnt_fp16_seed1337": {
+   "ok": true,
+   "sum_ns": 22352595,
+   "gated_cpu_total_ns": 22593588,
+   "rel_err": 0.01066643332612775,
+   "reason": ""
+  },
+  "quick_pair/cnt_int8_seed1337": {
+   "ok": true,
+   "sum_ns": 15840295,
+   "gated_cpu_total_ns": 16084800,
+   "rel_err": 0.015200997214761763,
+   "reason": ""
+  },
+  "quick_pair/cnt_table_seed1337": {
+   "ok": true,
+   "sum_ns": 6380079,
+   "gated_cpu_total_ns": 6188400,
+   "rel_err": 0.030973918945123132,
+   "reason": ""
+  },
+  "quick_pair/cnt_small_seed1337": {
+   "ok": true,
+   "sum_ns": 7051950,
+   "gated_cpu_total_ns": 7028175,
+   "rel_err": 0.003382812750109381,
+   "reason": ""
+  }
+ },
+ "verify": {
+  "quick_pair": {
+   "logit_max_abs_diff": {
+    "fp32_seed1337": 0.0,
+    "fp16_seed1337": 0.0,
+    "int8_seed1337": 0.0,
+    "small_seed1337": 1.6689300537109375e-06
+   },
+   "key_mismatches": {
+    "1337": 0
+   }
+  }
+ },
+ "phases_csv": "10_score/phases.csv"
+}
