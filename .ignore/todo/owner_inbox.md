@@ -101,7 +101,7 @@ Format of an entry: `- [ ] **id** (date): facts. Options: (a) ... (b) ... Recomm
   1-2 h): a pass would be recorded as "not clean" because the fixed mask is faster; (b) gate against the fixed
   mask: an expected fail, not worth the run; (c) rest it. Recommendation: (a): it is the honest "no wrong
   answers" version of the fixed mask (it hides at most 0.13 % of visible parts).
-- [ ] **rested-158** (2026-11-18, for information): idea 158 was completed as you asked and its quick run ran
+- [i] **rested-158** (for information; nothing to decide) (2026-11-18, for information): idea 158 was completed as you asked and its quick run ran
   cleanly: the onion is 6.2 times slower than the whole mesh, with no cache hits at all on winner 125's camera
   path, because its network keeps every part there. By the no-room rule I put it to rest without a full run.
   You can revive it.

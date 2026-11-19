@@ -11,9 +11,30 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 10:20 by the machine's clock (step ended: THE QUEUE IS CLOSED: every line is done, at rest, or waiting for the owner; closing checks pass; final report written (`.ignore/todo/final_report_2026-11-19.md`); committed and pushed. Nothing is running. Next work starts from the owner's answers in owner_inbox.md.)
+Last update: 2026-11-19 10:29 by the machine's clock (THE QUEUE IS CLOSED. Nothing is running: no run, no worker, no watcher, no preview server. Every line below is done, at rest, or waiting for the owner; the waiting ones are listed in STATE AT CLOSE. Closing checks pass. Final report: `.ignore/todo/final_report_2026-11-19.md`.)
 
 ## 1. Running now
+
+### STATE AT CLOSE (2026-11-19 10:29)
+
+- RUNNING: nothing.
+- DONE AND GRADUATED since the goal was set: 146, 147, 149, 157, 160, 162.
+- DONE, measurement recorded: 163 (camera speed), 156 (structure walk time).
+- AT REST: 124 (failed), 126, 128, 129, 131, 133, 143, 144, 150, 153, 154, 158, 161, the variants of 120 and 102, ideas 16, 31, 78, the successors 104b and 105b, and the 88 older entries closed in todo.md.
+- WAITS FOR OWNER, each with facts, options and a recommendation in `owner_inbox.md`:
+  - [!] idea 165: PASS 3/3, audited clean, hardware record invalid by one OneDrive sample: graduate or re-run quiet (inbox graduate-165) (todo: build-165-configurable-onion)
+  - [!] idea 164: built, tool NOT compiled (the build was refused for a worker), gate has no whole-mesh counterpart (inbox build-and-gate-164) (todo: build-164-wide-pose-table)
+  - [!] idea 155: quick clean, gate written in, full run NOT started: which baseline (inbox gate-155-which-baseline) (todo: full-run-155-standard-gate)
+  - [!] idea 159: quick clean, gate written in, full run NOT started: the 40 dB rule and a 4.8-hour run (inbox gate-159-floor-and-length) (todo: full-run-159-distance-gate)
+  - [!] 108 or 256 views per verdict (inbox views-256-or-108)
+  - [!] ideas 15 and 27: the standard gate does not fit (inbox gates-15-and-27) (todo: topic-03-wider-mesh-best-four)
+  - [!] idea 63 (inbox idea-63-room) (todo: topic-04-code-fix-prechecks)
+  - [!] the impostor idea: needs a scene first (inbox impostor-after-precheck) (todo: learned-impostor-visibility)
+  - [!] ideas 32 and 36, agent prompt lists, idea 13's gate, old open questions (inbox topic9-leftovers) (todo: topic-09-safe-doc-fixes)
+  - [!] the tie outcome and the seven shared-code sub-tasks of the failure-breakdown standard (inbox queue-closed) (todo: topic-08-gate-rules-new-ideas, failure-breakdown-standard)
+  - [!] the snapshot review sitting (inbox snapshot-sitting-when) (todo: topic-10-one-review-sitting)
+  - [!] the RenderDoc checklist, the owner's hands only (todo: topic-11-owner-checklist)
+- NOT VERIFIED: the two new pages in dark theme and at phone width; the handbook's ten chapters line by line.
 
 - [x] DONE 04:01 (fetch, merge with the ours strategy efa94eff, files unchanged, pushed, GitHub level and whole) **FIRST PRIORITY, the moment idea 165's timed run ends** (owner, 2026-11-19 03:07, his words: "as first priority after this timed run ends you will resolve this first recover the work git correctly"): RECOVER THE WORK IN GIT, before anything else: check the timed-run lock is free; `git fetch`; merge origin/master with the `ours` strategy (the owner: "you ignore what was put there and continue with your work as the baseline truth": every local file stays as it is; his commits 8ac4dc75 and 10edca66 are recorded as merged, nothing of them taken over; no force push, no history rewrite); verify: todo.md 5,000+ lines with sections O to S, todo_spatial_splitting.md whole, tonight's ids present, `git status` level with origin after the push; then record 165's verdict (todo: fix-owner-merge-todo-tail)
 
@@ -40,8 +61,8 @@ Last update: 2026-11-19 10:20 by the machine's clock (step ended: THE QUEUE IS C
   - [x] 165 FULL RUN 01:34-04:00 (146 min): PASS 3/3: per-view 31.1 / 14.7 / 12.1 % faster than winner 160's V2 setting and 42.0 / 40.3 / 51.7 % faster than the whole mesh; tour 46.7 / 42.6 / 53.1 % faster than the whole mesh; chosen setting K = 4, zone 4 degrees; holes 0.4 to 0.6 %; controls within 0.15 %; hardware record INVALID (one OneDrive sample at 8.5 %): NOT graduated: WAITS FOR OWNER (inbox graduate-165); to do: fix its estimate stage; read-only check of the reported grid points (todo: build-165-configurable-onion)
   - [x] 162 FULL RUN 04:09-04:19: PASS 3/3, clean (valid record, integrity OK): 32.7 / 38.7 / 46.3 % faster than the tuned flat frustum, 45.8 / 50.6 / 58.3 % faster than the whole mesh: GRADUATED, frozen (todo: build-162-146-tuned-baseline)
   - [x] 163 FULL RUN 04:23-07:36 (193 min, estimate 129; over the 3-hour limit by 13 min, recorded): measurement usable: V3 against the whole mesh +31 / +37 / +46 % at 0.125 degrees per frame, -23 / +13 / +32 % at 0.5, -148 / -47 / -3 % at 2; break-even speed 0.28 / 0.68 / 1.77 degrees per frame (todo: build-163-jumpy-camera)
-  - [!] 157 FULL RUN: stopped itself in 35 s: the training stage is estimated at 2,442 s against a stage limit of 1,800 s: TO FIX (limit per seed), quick, then run (todo: confirm-157-three-seeds)
-  - [!] 149 CONFIRMATION: NOT re-timed (the flow resumed finished stages in 30 s; the queue's VALID mark is wrong for the old timing): a real re-timing from the timing stage is to run (about 1.5 h); graduation stays with the owner (todo: all-gpu-learned-visibility)
+  - [x] 157 FULL RUN (first try stopped itself in 35 s on a wrong estimate; fixed; second try 08:10-08:13): PASS 3/3 on 3 seeds, GRADUATED (todo: confirm-157-three-seeds)
+  - [x] 149 CONFIRMATION (the queued run only resumed old stages; then re-timed for real 08:19-09:49): PASS 3/3 with a valid record, GRADUATED (todo: all-gpu-learned-visibility)
 - [x] AFTER THE BLOCK, done 07:59 (no run timing): workers: fix 157's stage limit; fix 165's estimate stage and check its reported grid points against the chosen one; the read-only check of idea 78; safe doc fixes (topic 9); the shared page for 149 / 160 with 165 and the jumpy-camera finding; then quick 157, full 157, 149's real re-timing (todo: confirm-157-three-seeds, build-165-configurable-onion, check-78-best-fixed-arm, topic-09-safe-doc-fixes, pages-shared-149-160)
 - [x] 157 QUICK 08:06 (wiring) and FULL 08:10-08:13, 3 seeds: PASS 3/3, valid record: 0.9 % below AA-SAH (upper end 0.9934), 3.9 % below PCA, decision 1.5 us: clean, GRADUATED, frozen (todo: confirm-157-three-seeds)
 - [x] IDEA 149, REAL RE-TIMING at the middle setting, 08:19-09:49: PASS 3/3, hardware VALID, controls within 0.04 %: V3 36.5 / 37.2 / 51.8 % faster than the whole mesh; agrees with the two earlier timings within 0.5 %: clean, GRADUATED, frozen (todo: all-gpu-learned-visibility)
@@ -196,9 +217,9 @@ Last update: 2026-11-19 10:20 by the machine's clock (step ended: THE QUEUE IS C
 - [x] 139 instance culling table: PASS 3/3 by the rule; a geometry table beats the network (items 94, 96)
 - [x] 140 tiled light lists counted: PASS 3/3 by the rule; loses with inference counted (items 95, 97)
 - [x] 121 one-mesh cell mask: FAIL 0/3 (items 98-99); record to correct, see section 5
-- [!] 124 quick ERROR, fixed (item 100); waits in section 4
+- [x] 124 quick ERROR, fixed (item 100) ==> RUN 2026-11-18: full run FAIL 1/3, recorded
 - [x] 125 live cache rebuilt: PASS 3/3 (items 101-102); to graduate
-- [!] 131 quick ERROR, fixed (item 103); waits in section 4
-- [!] 126 quick ERROR, fixed (item 105); waits in section 4
+- [x] 131 quick ERROR, fixed (item 103) ==> AT REST (owner 2026-11-18)
+- [x] 126 quick ERROR, fixed (item 105) ==> AT REST (owner 2026-11-18)
 - [x] 109 shadow caster culling: FAIL 0/3 (items 108-109); fix and re-run, see sections 3 to 5
 - [x] idea graph rebuilt with 139-145 (item 106); Babylon.js skill copied in (item 107)
