@@ -206,11 +206,10 @@ def paths_stage() -> Stage:
                             "--frames", str(int(CFG["pyr_check_frames"]))], cwd=fc.REPO, log=log, ok_codes=(0, 1))
                     text = log.read_text(encoding="utf-8")
                     try:
-                        ref = int(text.split("reference: ")[1].split(" object-frames")[0])
-                        dropped = int(text.split("WRONGLY DROPPED by the pyramid arm: ")[1].split(" object-frames")[0])
-                        twin = int(text.split("twin check: ")[1].split(" frames")[0])
-                    except (IndexError, ValueError) as exc:
-                        raise fc.StepFailed(f"cannot read the pyramid check for {key}: see {_rel(ctx, log)}") from exc
+                        chk = F.parse_pyr_check(text)  # the tool's one machine-readable PYR_CHECK line
+                    except ValueError as exc:
+                        raise fc.StepFailed(f"cannot read the PYR_CHECK line for {key}: {exc}; see {_rel(ctx, log)}") from exc
+                    ref, dropped, twin = chk["visible"], chk["dropped"], chk["twin_diff"]
                     if twin != 0:
                         raise fc.StepFailed(f"the twin arm kept other objects than the pyramid arm for {key}: {twin} frames")
                     checks[key] = {"reference_visible": ref, "wrongly_dropped": dropped}
@@ -228,7 +227,11 @@ def estimate_stage() -> Stage:
             return {"plan": plan, "estimate": _rel(ctx, ctx.stage_dir / "estimate.json")}
         if not QUICK_RATES.is_file():
             raise fc.StepFailed("no measured rate: run the quick run first (its summary writes quick_rates.json)")
-        rates_s10 = {k: float(v) for k, v in json.loads(QUICK_RATES.read_text(encoding="utf-8"))["frame_ns"].items()}
+        stored = json.loads(QUICK_RATES.read_text(encoding="utf-8"))
+        if stored.get("tool_sha256") != CFG["tool_sha256"]:
+            raise fc.StepFailed(f"{QUICK_RATES.name} was made by tool {stored.get('tool_sha256')!s:.16}, the pinned tool is "
+                                f"{CFG['tool_sha256'][:16]}: run the quick run again (the rates of another tool are refused)")
+        rates_s10 = {k: float(v) for k, v in stored["frame_ns"].items()}
         rates = _rates_by_size(rates_s10, triangles)
         est = F.estimate_minutes(plan, rates)
         notes: List[str] = []
@@ -396,7 +399,8 @@ def summary_stage() -> Stage:
                 if vals:
                     rates[arm] = F.median(vals)
             QUICK_RATES.parent.mkdir(parents=True, exist_ok=True)
-            QUICK_RATES.write_text(json.dumps({"frame_ns": rates, "source": ctx.root.as_posix(),
+            QUICK_RATES.write_text(json.dumps({"frame_ns": rates, "tool_sha256": fc.sha256_file(TOOL),
+                                               "source": ctx.root.as_posix(),
                                                "sizes": ctx.p["sizes"], "note": "measured in the quick run at S10"}, indent=1),
                                    encoding="utf-8")
             print("  quick frame ns: " + ", ".join(f"{a} {v / 1000:.1f} us" for a, v in rates.items()))
@@ -411,7 +415,7 @@ def summary_stage() -> Stage:
                 print(f"  ESTIMATE OVER {LIMIT_MIN:.0f} MINUTES: {est['minutes']:.0f} min; the shrink order applies in the full run")
                 full_plan, notes = F.shrink(full_plan, full_rates, LIMIT_MIN)
                 est = F.estimate_minutes(full_plan, full_rates)
-            proj = {"minutes": round(est["minutes"], 1), "per_size_minutes": {k: round(v, 1) for k, v in est["per_size"].items()},
+            proj = {"tool_sha256": fc.sha256_file(TOOL), "minutes": round(est["minutes"], 1), "per_size_minutes": {k: round(v, 1) for k, v in est["per_size"].items()},
                     "runs": len(full_plan["runs"]), "arms": ARMS, "shrink_notes": notes, "limit_minutes": LIMIT_MIN,
                     "from": "this quick run's rates (S10), scaled by each size's triangle total (rough)"}
             (ctx.stage_dir / "estimate_projection.json").write_text(json.dumps(proj, indent=1), encoding="utf-8")

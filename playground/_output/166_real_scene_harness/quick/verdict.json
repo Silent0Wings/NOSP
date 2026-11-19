@@ -1,31 +1,27 @@
 {
   "idea": "166_real_scene_harness",
-  "verdict": "FAIL",
-  "exit_code": 4,
+  "verdict": "ERROR",
+  "exit_code": 1,
   "gate": "MEASUREMENT ONLY: the timing is usable when, for every scene size, the A/A control is within 0.25 % of 1 with a half-width of at most 0.5 % and every row is present",
-  "passed": 0,
-  "total": 1,
-  "key_metrics": {
-    "strongest_S10": "obj_frustum",
-    "aa_abs_error_S10": 0.007419,
-    "aa_halfwidth_S10": 5.3e-05
-  },
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
   "mode": "quick",
   "dataset": null,
-  "report": "08_summary/gate_summary.md",
-  "detail": "every scene size must satisfy aa_abs_error <= 0.0025 and aa_halfwidth <= 0.005 and rows_missing == 0: 0/1 pass; MEASUREMENT ONLY, PROPOSED (not declared; the owner confirms). The decision is the timing's usability (A/A control, every row present), never a verdict on a method. It names the strongest baseline per size.",
-  "finished_utc": "2026-11-19T21:02:53+00:00",
+  "report": null,
+  "detail": "cannot read the pyramid check for S10|mix_1: see 04_paths/logs/pyr_S10_mix_1.log",
+  "finished_utc": "2026-11-19T21:58:49+00:00",
   "provenance": {
     "thermal": {
       "limit_c": 78.0,
       "resume_c": 47.0,
       "poll_s": 60.0,
       "max_wait_s": 14400.0,
-      "checks": 8,
+      "checks": 4,
       "paused_s": 0.0,
       "pauses": []
     },
-    "flow_sha256": "91059c7f4bf3542da6169fc042f612670b3088d2c612db37c54275fc5a46c390",
+    "flow_sha256": "01c64a416ecd814e66d755ac496e428bd74454ba1c53a343cdeae1bd3c9595f2",
     "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
     "imported_sha256": {},
     "shared_scoped_sha256": "7f443fbdaf306e8af5db6e01f2ec6ac1c4eb51fe908269a9314521f46ddd36bb",
@@ -39,7 +35,7 @@
       "stages.py",
       "thermal.py"
     ],
-    "git_commit": "78e174816c35f9ae7c045d11c974c4cadcfac212",
+    "git_commit": "8976afdedf4d3dc46dca380aef24efd45bfcffc8",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -68,76 +64,43 @@
     "binaries": [
       {
         "path": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
-        "sha256": "1aaba2eee343dc344917096d2a3211aa0646250db0e0475b9f92ebb003c2642a",
+        "sha256": "eabfc73e6c72123ab95fd1832f4fcc8d1f87640bbfe25def68e2031ba45830ce",
         "stage": "tool"
       },
       {
         "path": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
-        "sha256": "1aaba2eee343dc344917096d2a3211aa0646250db0e0475b9f92ebb003c2642a",
+        "sha256": "eabfc73e6c72123ab95fd1832f4fcc8d1f87640bbfe25def68e2031ba45830ce",
         "stage": "paths"
-      },
-      {
-        "path": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
-        "sha256": "1aaba2eee343dc344917096d2a3211aa0646250db0e0475b9f92ebb003c2642a",
-        "stage": "timing"
       }
     ],
     "stages": [
       {
         "name": "source",
         "status": "ran",
-        "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
-        "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
-        "finished_utc": "2026-11-19T21:02:21+00:00"
+        "code_sha256": "07eaf27df559743bdf60641ca6eeb7a3411172ee132545207557d808badb512a",
+        "resume_sha256": "a74423c0c84d5b6892870ae3bf89d9dd1a9cf731276a84ddb759bfae6af7a285",
+        "finished_utc": "2026-11-19T21:58:31+00:00"
       },
       {
         "name": "tool",
         "status": "ran",
-        "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
-        "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
-        "finished_utc": "2026-11-19T21:02:23+00:00"
+        "code_sha256": "07eaf27df559743bdf60641ca6eeb7a3411172ee132545207557d808badb512a",
+        "resume_sha256": "a74423c0c84d5b6892870ae3bf89d9dd1a9cf731276a84ddb759bfae6af7a285",
+        "finished_utc": "2026-11-19T21:58:32+00:00"
       },
       {
         "name": "scene",
         "status": "ran",
-        "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
-        "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
-        "finished_utc": "2026-11-19T21:02:23+00:00"
+        "code_sha256": "07eaf27df559743bdf60641ca6eeb7a3411172ee132545207557d808badb512a",
+        "resume_sha256": "a74423c0c84d5b6892870ae3bf89d9dd1a9cf731276a84ddb759bfae6af7a285",
+        "finished_utc": "2026-11-19T21:58:32+00:00"
       },
       {
         "name": "paths",
         "status": "ran",
-        "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
-        "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
-        "finished_utc": "2026-11-19T21:02:29+00:00"
-      },
-      {
-        "name": "estimate",
-        "status": "ran",
-        "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
-        "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
-        "finished_utc": "2026-11-19T21:02:29+00:00"
-      },
-      {
-        "name": "timing",
-        "status": "ran",
-        "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
-        "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
-        "finished_utc": "2026-11-19T21:02:43+00:00"
-      },
-      {
-        "name": "score",
-        "status": "ran",
-        "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
-        "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
-        "finished_utc": "2026-11-19T21:02:43+00:00"
-      },
-      {
-        "name": "summary",
-        "status": "ran",
-        "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
-        "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
-        "finished_utc": "2026-11-19T21:02:43+00:00"
+        "code_sha256": "07eaf27df559743bdf60641ca6eeb7a3411172ee132545207557d808badb512a",
+        "resume_sha256": "a74423c0c84d5b6892870ae3bf89d9dd1a9cf731276a84ddb759bfae6af7a285",
+        "finished_utc": "2026-11-19T21:58:37+00:00"
       }
     ],
     "gate_spec": {

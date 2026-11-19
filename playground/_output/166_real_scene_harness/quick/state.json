@@ -1,6 +1,6 @@
 {
-  "fingerprint": "3a673a89d9a4b272",
-  "config_fingerprint": "d48ccfaaf2f3f74d",
+  "fingerprint": "d8078826871e0d1c",
+  "config_fingerprint": "205e8a1dce20a551",
   "stages": {
     "source": {
       "outputs": {
@@ -16,28 +16,28 @@
       },
       "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
-      "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
-      "finished_utc": "2026-11-19T21:02:21+00:00",
+      "code_sha256": "07eaf27df559743bdf60641ca6eeb7a3411172ee132545207557d808badb512a",
+      "resume_sha256": "a74423c0c84d5b6892870ae3bf89d9dd1a9cf731276a84ddb759bfae6af7a285",
+      "finished_utc": "2026-11-19T21:58:31+00:00",
       "binaries": [],
       "paused_s": 0.0
     },
     "tool": {
       "outputs": {
         "tool": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
-        "tool_sha256": "1aaba2eee343dc344917096d2a3211aa0646250db0e0475b9f92ebb003c2642a",
+        "tool_sha256": "eabfc73e6c72123ab95fd1832f4fcc8d1f87640bbfe25def68e2031ba45830ce",
         "self_check": "02_tool/self_check.log",
         "scene_self_check": "02_tool/scene_self_check.log"
       },
       "seconds": 1.5,
       "metrics": {},
-      "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
-      "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
-      "finished_utc": "2026-11-19T21:02:23+00:00",
+      "code_sha256": "07eaf27df559743bdf60641ca6eeb7a3411172ee132545207557d808badb512a",
+      "resume_sha256": "a74423c0c84d5b6892870ae3bf89d9dd1a9cf731276a84ddb759bfae6af7a285",
+      "finished_utc": "2026-11-19T21:58:32+00:00",
       "binaries": [
         {
           "path": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
-          "sha256": "1aaba2eee343dc344917096d2a3211aa0646250db0e0475b9f92ebb003c2642a",
+          "sha256": "eabfc73e6c72123ab95fd1832f4fcc8d1f87640bbfe25def68e2031ba45830ce",
           "stage": "tool"
         }
       ],
@@ -64,134 +64,9 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
-      "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
-      "finished_utc": "2026-11-19T21:02:23+00:00",
-      "binaries": [],
-      "paused_s": 0.0
-    },
-    "paths": {
-      "outputs": {
-        "reference_checks": {
-          "S10|mix_1": {
-            "reference_visible": 1030,
-            "wrongly_dropped": 0
-          },
-          "S10|slow_5": {
-            "reference_visible": 0,
-            "wrongly_dropped": 0
-          }
-        }
-      },
-      "seconds": 6.2,
-      "metrics": {},
-      "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
-      "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
-      "finished_utc": "2026-11-19T21:02:29+00:00",
-      "binaries": [
-        {
-          "path": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
-          "sha256": "1aaba2eee343dc344917096d2a3211aa0646250db0e0475b9f92ebb003c2642a",
-          "stage": "paths"
-        }
-      ],
-      "paused_s": 0.0
-    },
-    "estimate": {
-      "outputs": {
-        "plan": {
-          "sizes": {
-            "S10": {
-              "frames": 128,
-              "triangles": 2258561
-            }
-          },
-          "runs": [
-            [
-              "S10",
-              "mix",
-              "mix_1",
-              1337
-            ],
-            [
-              "S10",
-              "slow",
-              "slow_5",
-              1337
-            ]
-          ],
-          "arms": [
-            "draw_all",
-            "obj_frustum",
-            "obj_frustum_pyr",
-            "obj_frustum_pyr_b"
-          ],
-          "rounds": 25,
-          "startup_s": 5.0,
-          "warmup": 5
-        },
-        "estimate": "05_estimate/estimate.json"
-      },
-      "seconds": 0.0,
-      "metrics": {},
-      "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
-      "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
-      "finished_utc": "2026-11-19T21:02:29+00:00",
-      "binaries": [],
-      "paused_s": 0.0
-    },
-    "timing": {
-      "outputs": {
-        "runs": {
-          "S10_mix_mix_1_seed1337": "06_timing/S10_mix_mix_1_seed1337.csv",
-          "S10_slow_slow_5_seed1337": "06_timing/S10_slow_slow_5_seed1337.csv"
-        }
-      },
-      "seconds": 13.3,
-      "metrics": {},
-      "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
-      "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
-      "finished_utc": "2026-11-19T21:02:43+00:00",
-      "binaries": [
-        {
-          "path": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
-          "sha256": "1aaba2eee343dc344917096d2a3211aa0646250db0e0475b9f92ebb003c2642a",
-          "stage": "timing"
-        }
-      ],
-      "paused_s": 0.0
-    },
-    "score": {
-      "outputs": {
-        "scores": "07_score/scores.json"
-      },
-      "seconds": 0.1,
-      "metrics": {},
-      "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
-      "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
-      "finished_utc": "2026-11-19T21:02:43+00:00",
-      "binaries": [],
-      "paused_s": 0.0
-    },
-    "summary": {
-      "outputs": {
-        "_decision": {
-          "verdict": "FAIL",
-          "passed": 0,
-          "total": 1,
-          "report": "08_summary/gate_summary.md",
-          "detail": "every scene size must satisfy aa_abs_error <= 0.0025 and aa_halfwidth <= 0.005 and rows_missing == 0: 0/1 pass; MEASUREMENT ONLY, PROPOSED (not declared; the owner confirms). The decision is the timing's usability (A/A control, every row present), never a verdict on a method. It names the strongest baseline per size."
-        }
-      },
-      "seconds": 0.0,
-      "metrics": {
-        "strongest_S10": "obj_frustum",
-        "aa_abs_error_S10": 0.007419,
-        "aa_halfwidth_S10": 5.3e-05
-      },
-      "code_sha256": "3bd2a2754fd1c32abaa06b0d51c119e74c81edc3b3f00974382737e01d8191fc",
-      "resume_sha256": "d97a954e39bf5154253446230dcd3e7bb53df5a83c796232f7dc98662d56ea97",
-      "finished_utc": "2026-11-19T21:02:43+00:00",
+      "code_sha256": "07eaf27df559743bdf60641ca6eeb7a3411172ee132545207557d808badb512a",
+      "resume_sha256": "a74423c0c84d5b6892870ae3bf89d9dd1a9cf731276a84ddb759bfae6af7a285",
+      "finished_utc": "2026-11-19T21:58:32+00:00",
       "binaries": [],
       "paused_s": 0.0
     }
