@@ -196,6 +196,36 @@ ul.examples a:focus-visible { outline: 2px solid var(--accent); outline-offset: 
       </div>
       <div class="what">GPU visibility caches: network every frame, onion cache, table + network on a miss, tuned onion (table 37-52 % faster and tuned onion 40-52 % faster than the whole mesh; hardware records of the tuned run not yet final).</div>
     </li>
+    <li>
+      <div>
+        <a href="nosp-147-table-normal-bins/index.html">nosp-147-table-normal-bins/</a><span class="ideas">idea 147</span>
+      </div>
+      <div class="what">Stored table plus normal bins for one mesh (PASS, graduated; 18-33 % faster than the whole mesh).</div>
+    </li>
+    <li>
+      <div>
+        <a href="nosp-157-grid-classifier-offset-bins/index.html">nosp-157-grid-classifier-offset-bins/</a><span class="ideas">idea 157</span>
+      </div>
+      <div class="what">Grid classifier that picks the cut for a search tree (PASS on 3 seeds, graduated; cut cost 0.9 % below the standard rule, decision in 1.5 millionths of a second).</div>
+    </li>
+    <li>
+      <div>
+        <a href="nosp-162-shadow-table-tuned-baseline/index.html">nosp-162-shadow-table-tuned-baseline/</a><span class="ideas">idea 162</span>
+      </div>
+      <div class="what">Shadow caster table against a tuned light-frustum test (PASS, graduated; 33-46 % faster than the tuned test, 46-58 % faster than the whole mesh).</div>
+    </li>
+    <li>
+      <div>
+        <a href="nosp-164-tiled-lights-pose-table/index.html">nosp-164-tiled-lights-pose-table/</a><span class="ideas">idea 164</span>
+      </div>
+      <div class="what">Tiled light lists read from a table by camera pose (PASS, graduated on the owner's decision; 42-44 % faster than binned lists; its lists are looser than exact ones).</div>
+    </li>
+    <li>
+      <div>
+        <a href="nosp-165-configurable-onion-cache/index.html">nosp-165-configurable-onion-cache/</a><span class="ideas">idea 165</span>
+      </div>
+      <div class="what">Configurable onion cache: several stored answers with a zone around each (PASS, graduated on the owner's decision; 40-52 % faster than the whole mesh; holds for a slow camera).</div>
+    </li>
   </ul>
 </main>
 <script>

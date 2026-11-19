@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSP · idea 164 · tiled light lists from a table</title>
+<script>
+// Set the theme before first paint: stored choice first, else prefers-color-scheme.
+(function () {
+  var t = null;
+  try { t = window.localStorage.getItem('nosp-theme'); } catch (e) { t = null; }
+  if (t !== 'dark' && t !== 'light') {
+    t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+  }
+  document.documentElement.dataset.theme = t;
+})();
+</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <main class="side" id="side">
+    <div class="side-head">
+      <span class="tag">Idea 164 · tiled light lists</span>
+      <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
+    </div>
+    <h1>A table of light lists, read by camera pose, replaces building the lists for every view, and the lists still hold every light that reaches a tile.</h1>
+    <p class="net-line"><strong>Network at run time: none.</strong> The table is built before the run. This page is an illustration; the numbers are recorded measurements.</p>
+
+    <section class="tour" aria-live="polite">
+      <div class="tour-steps" id="tourDots"></div>
+      <h2 id="tourTitle"></h2>
+      <p id="tourText"></p>
+      <p class="tour-try" id="tourTry"></p>
+      <div class="tour-nav">
+        <button type="button" class="btn-big" id="backBtn" title="Previous step of the tour.">← Back</button>
+        <button type="button" class="btn-big btn-primary" id="nextBtn" title="Next step of the tour.">Next →</button>
+      </div>
+    </section>
+
+    <div class="headline">
+      <div class="headline-num" id="headlineNum"></div>
+      <div class="headline-text" id="headlineText"></div>
+    </div>
+
+    <details class="details" id="details">
+      <summary title="Open or close the numbers, how they were made and the limits.">Details</summary>
+      <div id="detailsBody"></div>
+    </details>
+  </main>
+
+  <div class="stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="hud-count"><span class="hud-label">Checks</span> <span id="hudPct">-</span> <span class="hud-of">of the checks with no tiling</span></div>
+      <div class="hud-bar"><span id="hudFill"></span></div>
+      <div class="hud-note" id="hudNote"></div>
+      <div class="tile-map" id="tileMap" aria-label="The screen cut into tiles. A darker tile has more lights in its list. Click a tile to see its lights."></div>
+      <div class="hud-note" id="tileNote"></div>
+      <div class="legend" aria-label="Colours of the lights">
+        <div><span class="sw sw-hot"></span>Lit: on the selected tile's list</div>
+        <div><span class="sw sw-base"></span>Not on that list</div>
+        <div><span class="sw sw-eye"></span>The view's eye and its pyramid (wire)</div>
+      </div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-slide two">
+        <label class="slide-label" for="yawSlider">Turn</label>
+        <input type="range" id="yawSlider" min="-40" max="40" value="0" title="Turn the view left or right. The table covers turns up to 30 degrees.">
+      </div>
+      <div class="dock-slide two">
+        <label class="slide-label" for="pitchSlider">Tilt</label>
+        <input type="range" id="pitchSlider" min="-12" max="12" value="0" title="Tilt the view up or down.">
+      </div>
+      <div class="dock-row">
+        <button type="button" class="btn-big" id="playBtn" aria-pressed="false" title="Turn the view back and forth by itself.">Play</button>
+        <div class="switch switch3" role="group" aria-label="What the tiles check">
+          <button type="button" id="armPlain" aria-pressed="true" title="Every tile checks every light.">No tiling</button>
+          <button type="button" id="armBinned" aria-pressed="false" title="Each view builds a list per tile: the lights that reach it.">Binned lists</button>
+          <button type="button" id="armTable" aria-pressed="false" title="Each view reads its list from the table, by camera pose.">Wide table</button>
+        </div>
+      </div>
+      <div class="dock-hint" id="dockHint"></div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script src="../common/nav.js" defer></script>
+</body>
+</html>
