@@ -4,9 +4,9 @@
  "torch_build": "torch 2.8.0+cu126 (cuda 12.6)",
  "cpu_fallback": false,
  "rows": 700,
- "device_seconds": 0.10692250000000048,
- "cpu_recheck_seconds": 0.056988300000000436,
- "cpu_check_seconds": 0.005625300000000166,
+ "device_seconds": 0.09724880000000002,
+ "cpu_recheck_seconds": 0.044821000000000666,
+ "cpu_check_seconds": 0.004463699999999626,
  "rows_redone_on_cpu": 62,
  "rows_checked_against_cpu": 128,
  "units": {
@@ -23,10 +23,10 @@
    "max_abs_prob_difference_on_checked_rows": 1.0132789611816406e-06,
    "margin_pre_sigmoid": 0.0001,
    "margin_probability": 2e-06,
-   "device_seconds": 0.10692250000000048,
-   "cpu_recheck_seconds": 0.056988300000000436,
-   "cpu_check_seconds": 0.005625300000000166,
-   "walk_seconds": 0.03279130000000041
+   "device_seconds": 0.09724880000000002,
+   "cpu_recheck_seconds": 0.044821000000000666,
+   "cpu_check_seconds": 0.004463699999999626,
+   "walk_seconds": 0.025014800000000115
   }
  }
 }

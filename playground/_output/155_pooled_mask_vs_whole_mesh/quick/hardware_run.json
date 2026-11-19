@@ -6,7 +6,7 @@
     "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\155_pooled_mask_vs_whole_mesh\\run_all.bat",
     "--quick"
   ],
-  "started_utc": "2026-11-18T21:36:53+00:00",
+  "started_utc": "2026-11-19T05:53:30+00:00",
   "record_only": true,
   "load_limit_pct": 8.0,
   "load_sampler": "powershell",
@@ -32,7 +32,7 @@
     ],
     "battery_status": 2,
     "power_plan": "Turbo",
-    "cpu_perf_pct": 118.5,
+    "cpu_perf_pct": 119.9,
     "cpu_temp_c": null,
     "nvidia": {
       "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
@@ -40,34 +40,22 @@
       "temp_c": "34",
       "clock_mhz": "1245 MHz",
       "clock_max_mhz": "2100 MHz",
-      "event_reasons": "0x0000000000000001",
+      "event_reasons": "0x0000000000000000",
       "slowdown": []
     },
     "load": {
-      "utc": "2026-11-18T21:36:53Z",
-      "foreign_pct": 0.2,
+      "utc": "2026-11-19T05:53:30Z",
+      "foreign_pct": 0,
       "top": [
         {
-          "name": "ArmouryCrate.UserSessionHelper",
-          "pid": 18164,
-          "core_pct": 1.5,
-          "cmd": null
-        },
-        {
-          "name": "claude",
-          "pid": 10372,
+          "name": "OVRServer_x64",
+          "pid": 3176,
           "core_pct": 0.8,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
-        },
-        {
-          "name": "AsusSoftwareManagerAgent",
-          "pid": 11148,
-          "core_pct": 0.8,
-          "cmd": null
+          "cmd": "1c0 204"
         }
       ]
     },
-    "collected_utc": "2026-11-18T21:36:53+00:00"
+    "collected_utc": "2026-11-19T05:53:30+00:00"
   },
   "checks_before": [
     [
@@ -88,36 +76,36 @@
     [
       "P4 load",
       "PASS",
-      "foreign CPU load 0.2 % (limit 8 %, provisional); top: ArmouryCrate.UserSessionHelper 1.5 % of a core, claude 0.8 % of a core, AsusSoftwareManagerAgent 0.8 % of a core"
+      "foreign CPU load 0 % (limit 8 %, provisional); top: OVRServer_x64 0.8 % of a core"
     ],
     [
       "P6 thermal",
       "PASS",
-      "NVIDIA P0 34 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 118.5 % of base, CPU temperature unreadable (needs admin)"
+      "NVIDIA P0 34 C 1245 MHz of 2100 MHz, reasons 0x0000000000000000; CPU performance 119.9 % of base, CPU temperature unreadable (needs admin)"
     ]
   ],
   "status": "VALID",
-  "exit": 0,
+  "exit": 4,
   "wallclock": {
     "preflight": {
-      "start_utc": "2026-11-18T21:36:45.447+00:00",
-      "end_utc": "2026-11-18T21:36:53.853+00:00",
-      "seconds": 8.405
+      "start_utc": "2026-11-19T05:53:22.515+00:00",
+      "end_utc": "2026-11-19T05:53:30.922+00:00",
+      "seconds": 8.407
     },
     "command": {
-      "start_utc": "2026-11-18T21:36:53.860+00:00",
-      "end_utc": "2026-11-18T21:37:42.829+00:00",
-      "seconds": 48.969
+      "start_utc": "2026-11-19T05:53:30.929+00:00",
+      "end_utc": "2026-11-19T05:54:21.253+00:00",
+      "seconds": 50.324
     },
     "record_write": {
-      "start_utc": "2026-11-18T21:37:47.055+00:00",
-      "end_utc": "2026-11-18T21:37:47.055+00:00",
+      "start_utc": "2026-11-19T05:54:25.470+00:00",
+      "end_utc": "2026-11-19T05:54:25.471+00:00",
       "seconds": 0.001
     }
   },
   "launcher_waits": {
-    "cooldown_s": 1.0,
-    "quiet_s": 187.0
+    "cooldown_s": 62.0,
+    "quiet_s": 191.0
   },
   "gpu_readings": {
     "source": "nvml",
@@ -127,26 +115,26 @@
       "none": 0
     }
   },
-  "ended_utc": "2026-11-18T21:37:47+00:00",
-  "duration_s": 53.203000000008615,
-  "command_exit": 0,
+  "ended_utc": "2026-11-19T05:54:25+00:00",
+  "duration_s": 54.546999999991385,
+  "command_exit": 4,
   "launch_error": null,
   "samples": [
     {
-      "utc": "2026-11-18T21:37:46Z",
-      "foreign_pct": 0.2,
+      "utc": "2026-11-19T05:54:24Z",
+      "foreign_pct": 0.4,
       "top": [
-        {
-          "name": "syncthing",
-          "pid": 24096,
-          "core_pct": 1.5,
-          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Programs\\Syncthing\\syncthing.exe --no-browser"
-        },
         {
           "name": "claude",
           "pid": 10372,
-          "core_pct": 0.8,
+          "core_pct": 2.3,
           "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 3176,
+          "core_pct": 1.6,
+          "cmd": "1c0 204"
         },
         {
           "name": "RadeonSoftware",
@@ -155,25 +143,31 @@
           "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\Radeonsoftware.exe\" atlogon"
         },
         {
-          "name": "OVRServer_x64",
-          "pid": 3176,
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 26324,
           "core_pct": 0.8,
-          "cmd": "1c0 204"
+          "cmd": null
+        },
+        {
+          "name": "explorer",
+          "pid": 6236,
+          "core_pct": 0.8,
+          "cmd": "C:\\WINDOWS\\Explorer.EXE"
         }
       ],
       "label": "end",
-      "sample_start_utc": "2026-11-18T21:37:42.890+00:00",
-      "sample_end_utc": "2026-11-18T21:37:46.240+00:00",
-      "sample_s": 3.35,
+      "sample_start_utc": "2026-11-19T05:54:21.307+00:00",
+      "sample_end_utc": "2026-11-19T05:54:24.653+00:00",
+      "sample_s": 3.346,
       "gpu": {
-        "temp_c": 37.0,
+        "temp_c": 41.0,
         "reasons": "0x0000000000000001",
         "reason_bits": 1,
         "sm_mhz": 1245.0,
         "thermal_slowdown": false,
         "thermal_reasons": [],
         "other_reasons": [],
-        "utc": "2026-11-18T21:37:47+00:00",
+        "utc": "2026-11-19T05:54:25+00:00",
         "fields": "nvml",
         "source": "nvml"
       },
@@ -184,12 +178,12 @@
   "check_during": [
     "P4 load (during)",
     "PASS",
-    "foreign load end 0.2 % (limit 8 %)"
+    "foreign load end 0.4 % (limit 8 %)"
   ],
   "nvidia_after": {
     "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
     "pstate": "P8",
-    "temp_c": "36",
+    "temp_c": "40",
     "clock_mhz": "210 MHz",
     "clock_max_mhz": "2100 MHz",
     "event_reasons": "0x0000000000000001",
@@ -198,7 +192,7 @@
   "check_after": [
     "P6 thermal (after run)",
     "PASS",
-    "NVIDIA P8 36 C 210 MHz of 2100 MHz, reasons 0x0000000000000001"
+    "NVIDIA P8 40 C 210 MHz of 2100 MHz, reasons 0x0000000000000001"
   ],
   "thermal": {
     "guard": true,
