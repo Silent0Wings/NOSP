@@ -180,25 +180,20 @@ def _run_time(ctx: Context, exe: str, mesh: str, rows: List[int], poses_csv: str
     # copy of each view and arm). Without it the first view ran 10 to 20 % off (clock ramp; A/A ratio 0.97).
     rows_file.write_text("".join(f"{v}\n" for v in [rows[0]] + list(rows)), encoding="utf-8")
     prefix = out_dir / tag
-    record = out_dir / "record"
-    record.mkdir(parents=True, exist_ok=True)
     tool_cmd = [exe if exe else str(TOOL)] + _common(mesh, rig, unit, poses_csv, str(rows_file), str(prefix),
                                                     frames=frames, repeats=repeats, warmup=warmup)[1:]
     for spec in arms:
         tool_cmd += ["--arm", spec]
     tool_cmd += args
-    # Timed runs go through the measured wrapper, pinned to the allowed cores (the queue's rule, as idea 149's runs):
-    # an unpinned tool was measured at about 0.1 us of host submit per frame, the pinned one at 2 to 3 us (149's value).
-    cmd = [sys.executable, str(fc.REPO / "tools/bench/run_measured.py"), "--record-dir", str(record),
-           "--record-prefix", tag, "--pin-cores", str(CFG["pin_cores"]), "--"] + tool_cmd
+    # Not wrapped: the run queue already times the whole flow in one measured window (--pin-cores 4,5, the hardware
+    # record, the load check). Idea 149's flow calls its tool the same way (fc.run, exit codes 0, 3 power, 5 GL).
     t0 = time.perf_counter()
-    try:
-        fc.run(cmd, log=out_dir / f"{tag}.log", ok_codes=(0,))
-    except fc.StepFailed as e:
-        raise Incomplete(f"{mesh}: the measured run did not return clean (see {record}): {e}") from e
+    proc = fc.run(tool_cmd, log=out_dir / f"{tag}.log", ok_codes=(0, 3, 5))
     seconds = time.perf_counter() - t0
-    if list(record.glob("*.LOAD_INVALID")) or list(record.glob("*.PREFLIGHT_FAILED")):
-        raise Incomplete(f"{mesh}: the measured run is INVALID (load or preflight; see {record})")
+    if proc.returncode == 3:
+        raise Incomplete(f"{mesh}: the tool reports no AC power; plug in and re-run")
+    if proc.returncode == 5:
+        raise Incomplete(f"{mesh}: BLOCKED: the GL context cannot run the compute passes")
     parsed = _parse_time(Path(f"{prefix}_time.csv"))
     if "RTX 3080" not in parsed["renderer"]:
         raise Incomplete(f"{mesh}: renderer is {parsed['renderer']!r}; the GPU must be the RTX 3080")

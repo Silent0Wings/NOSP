@@ -1,0 +1,29 @@
+{
+ "mode": "quick",
+ "formula": {
+  "meshes": 1,
+  "arms": 5,
+  "frames": 64,
+  "passes": 2,
+  "rounds": 25,
+  "views_per_mesh": 6,
+  "settings": 6,
+  "seeds_candidates": [
+   1337
+  ]
+ },
+ "note": "the quick run writes quick_rates.json in its summary; the full run scales from it",
+ "projection_from_this_quick_run": {
+  "timing_s_per_frame": 2.9599999999999998e-05,
+  "tool_start_s": 0.946,
+  "full_minutes_three_seeds": 231.9,
+  "full_minutes_one_seed": 115.9,
+  "seeds_used": [
+   1337
+  ],
+  "limit_minutes": 180.0,
+  "views_per_mesh": "all held-out views (108)",
+  "scaled_from": "quick_rates.json of this run",
+  "note": "a lower bound: larger tiers draw longer"
+ }
+}

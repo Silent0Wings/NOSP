@@ -1,0 +1,32 @@
+{
+ "mode": "quick",
+ "estimated": false,
+ "planned": true,
+ "stages": {
+  "labels": {
+   "work": 46880.0,
+   "s": 0.5625600000000001
+  },
+  "table": {
+   "work": 8192.0,
+   "s": 1.6384
+  },
+  "room": {
+   "work": 49152.0,
+   "s": 4.5469040640000005
+  },
+  "draw": {
+   "work": 243712.0,
+   "s": 22.545065984
+  }
+ },
+ "total_s": 29.292930048000002,
+ "lines": [
+  "labels: 46,880 units, 0.6 s planned",
+  "table: 8,192 frames, 1.6 s planned",
+  "room: 49,152 frames, 4.5 s planned",
+  "draw: 243,712 frames, 22.5 s planned",
+  "total: 29.3 s planned (0.5 min); 1 mesh(es), 32 held-out poses, 1 seed(s), 7 draw arms, 12 timed rounds after 5 warm-up"
+ ],
+ "why": "quick run: the planned seconds (planning rates); the full estimate comes only from a finished quick run"
+}

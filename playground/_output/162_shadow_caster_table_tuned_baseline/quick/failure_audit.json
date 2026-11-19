@@ -1,0 +1,66 @@
+{
+ "idea": "162_shadow_caster_table_tuned_baseline",
+ "mode": "quick",
+ "verdict": "ERROR",
+ "passed": null,
+ "total": null,
+ "detail": "command failed with exit 2: C:\\Users\\Gica\\Github_Clones\\NOSP-\\build-variants\\x162\\bin\\nosp_x162_shadow_table.exe --mode draw --mesh C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_1.obj --group-of C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\109_shadow_caster_culling\\full\\03_tree\\T100k_1\\groups_group_of.bin --lights C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\162_shadow_caster_table_tuned_baseline\\quick\\01_source\\T100k_1\\heldout_lights_quick.csv --rig 1.04999995,0.5,0.490914166 --fovy 30.0 --map 1024 --near 0.0610048785 --far 24.4019514 --draws 64 --warmup 5 --repeats 12 --order-seed 20261309 --arm full=full --arm frustum_tuned=frustum_tuned --arm frustum_tuned_b=frustum_tuned_b --arm frustum=frustum --arm frustum_tree=frustum_tree --arm oracle=mask:C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\162_shadow_caster_table_tuned_baseline\\quick\\03_room\\T100k_1\\oracle_keep.bin --arm table_seed4242=table:C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\162_shadow_caster_table_tuned_baseline\\quick\\07_table\\T100k_1\\table_seed4242.bin --out C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\162_shadow_caster_table_tuned_baseline\\quick\\08_draw\\T100k_1\\run",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 0.3,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "room",
+   "seconds": 2.3,
+   "category": "other"
+  },
+  {
+   "stage": "estimate",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "poses",
+   "seconds": 0.1,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "labels",
+   "seconds": 1.7,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "table",
+   "seconds": 0.2,
+   "category": "build / structure / search"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 1.8,
+  "build / structure / search": 0.5,
+  "other": 2.3
+ },
+ "seconds_total": 4.6,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

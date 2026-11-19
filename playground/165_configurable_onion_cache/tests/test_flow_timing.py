@@ -65,34 +65,35 @@ def test_v2_setting_args_per_protocol():
     assert base[base.index("--zone-deg") + 1] == "2.0"
 
 
-def test_timed_run_goes_through_the_pinned_measured_wrapper(tmp_path, monkeypatch):
+def test_timed_run_is_not_nested_in_a_measured_window(tmp_path, monkeypatch):
+    """The run queue times the whole flow in ONE measured window (cores 4,5, the hardware record). A tool call must not
+    start tools/bench/run_measured.py again (the inner call exits 3: the lock is already held)."""
     captured = {}
 
     def fake_run(cmd, **kw):
         captured["cmd"] = list(cmd)
+        captured["ok"] = kw.get("ok_codes")
         raise F.fc.StepFailed("stop after capture")
 
     monkeypatch.setattr(F.fc, "run", fake_run)
-    with pytest.raises(F.Incomplete):
+    with pytest.raises(F.fc.StepFailed):
         F._run_time(None, "", "T100k_1", [924], "poses.csv", ["whole=whole"], [], tmp_path, "t",
                     rig=[1.0, 0.5, 0.5], unit=3.0, frames=64, repeats=20, warmup=5)
     cmd = captured["cmd"]
-    assert "run_measured.py" in " ".join(cmd)
-    i = cmd.index("--pin-cores")
-    assert cmd[i + 1] == "4,5"
-    assert cmd.index("--") < cmd.index(str(F.TOOL))
-    assert "--warm-cycles" in cmd and cmd[cmd.index("--warm-cycles") + 1] == "4"
+    assert "run_measured.py" not in " ".join(cmd)
+    assert "--pin-cores" not in cmd and "--record-dir" not in cmd
+    assert cmd[0] == str(F.TOOL)
+    assert cmd[cmd.index("--warm-cycles") + 1] == "4"
     assert cmd[cmd.index("--repeats") + 1] == "20" and cmd[cmd.index("--warmup") + 1] == "5"
+    assert captured["ok"] == (0, 3, 5)
 
 
-def test_invalid_measured_record_is_incomplete(tmp_path, monkeypatch):
-    rec = tmp_path / "record"
-    rec.mkdir()
-    (rec / "t.LOAD_INVALID").write_text("x", encoding="utf-8")
-    monkeypatch.setattr(F.fc, "run", lambda cmd, **kw: None)
-    with pytest.raises(F.Incomplete):
-        F._run_time(None, "", "T100k_1", [924], "poses.csv", ["whole=whole"], [], tmp_path, "t",
-                    rig=[1.0, 0.5, 0.5], unit=3.0, frames=64, repeats=20, warmup=5)
+def test_power_and_gl_exit_codes_are_incomplete(tmp_path, monkeypatch):
+    for code in (3, 5):
+        monkeypatch.setattr(F.fc, "run", lambda cmd, code=code, **kw: type("P", (), {"returncode": code})())
+        with pytest.raises(F.Incomplete):
+            F._run_time(None, "", "T100k_1", [924], "poses.csv", ["whole=whole"], [], tmp_path, "t",
+                        rig=[1.0, 0.5, 0.5], unit=3.0, frames=64, repeats=20, warmup=5)
 
 
 def test_first_view_is_primed_and_the_timed_copy_wins(tmp_path, monkeypatch):
@@ -101,7 +102,7 @@ def test_first_view_is_primed_and_the_timed_copy_wins(tmp_path, monkeypatch):
         raise F.fc.StepFailed("stop after capture")
 
     monkeypatch.setattr(F.fc, "run", fake_run)
-    with pytest.raises(F.Incomplete):
+    with pytest.raises(F.fc.StepFailed):
         F._run_time(None, "", "T100k_1", [924, 925], "poses.csv", ["whole=whole"], [], tmp_path, "t",
                     rig=[1.0, 0.5, 0.5], unit=3.0, frames=64, repeats=20, warmup=5)
     lines = (tmp_path / "t_rows.txt").read_text(encoding="utf-8").split()
