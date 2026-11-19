@@ -38,7 +38,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 <!-- idea-card:end -->
 
 **Status (2026-11-19): built, tested, NOT RUN.** The C++ tool compiles (`build-variants/x164`, by `cpp/build_tool.bat`) and
-passes its `--self-check`. The tool is pinned in the config. 40 Python tests pass, and `integrity.py --static` is OK. No quick
+passes its `--self-check`. The tool is pinned in the config. 45 Python tests pass, and `integrity.py --static` is OK. No quick
 run, no full run and no timed benchmark has been made. The owner decided both open points on 2026-11-19 (owner_decisions
 item 159): "Yes, build 164", and for the gate "Add a plain arm".
 
@@ -113,7 +113,7 @@ in the flow's `phases_view` CSV.
 
 ## Verification so far
 
-- `tests/test_wide.py`: 40 tests pass (`tools/training/.venv/Scripts/python.exe -m pytest playground/164_tiled_lights_wide_pose_table/tests -q`).
+- `tests/test_wide.py`: 45 tests pass (`tools/training/.venv/Scripts/python.exe -m pytest playground/164_tiled_lights_wide_pose_table/tests -q`).
   They cover the face frame at the poles, pole key round trips, the numpy mirror of the fill keeping every exact pair at and
   near the pole, the memory formula and limit, the estimate (every arm counted, cells, the 3-hour stop with the arms to drop),
   the gate with two baselines (pass, fail against each, CI upper against each, missed pairs, too few tiers), the worst-seed

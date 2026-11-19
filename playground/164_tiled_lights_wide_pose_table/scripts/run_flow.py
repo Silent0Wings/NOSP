@@ -110,7 +110,7 @@ def _csv(path: Path, width: int) -> np.ndarray:
 
 def _run106(ctx: Context, rel: str) -> Path:
     """A file of idea 106's finished run (idea 140's recorded scene paths are relative to that run's root)."""
-    return fc.REPO / CFG["source_runs"][ctx.mode]["idea106_root"] / rel
+    return fc.REPO / CFG["source_runs"]["full"]["idea106_root"] / rel
 
 
 def _geometry(ctx: Context, mesh: str) -> Tuple[np.ndarray, float]:
@@ -195,7 +195,9 @@ def source_stage() -> Stage:
     direction ids) and every file used here, pinned. Empty pins end INCOMPLETE and write pins_needed.json for the main
     session; a changed pinned file is StepFailed."""
     def fn(ctx: Context):
-        run = CFG["source_runs"][ctx.mode]
+        # Both modes read the FULL scene of idea 140 (its state.json indexes idea 106's files). Quick mode takes one of its
+        # meshes (quick_mesh, a real tier mesh); no quick output of idea 140 is read.
+        run = CFG["source_runs"]["full"]
         state_rel = f"{run['root']}/state.json"
         state_path = fc.REPO / state_rel
         if not state_path.is_file():
@@ -204,7 +206,10 @@ def source_stage() -> Stage:
         if "source" not in stages:
             raise Incomplete(f"idea 140's {ctx.mode} run lacks its source stage")
         src = stages["source"]["outputs"]["src"]
-        if sorted(src["order"]) != sorted(ctx.p["mesh_names"]):
+        if ctx.mode == "quick":
+            if CFG["quick_mesh"] not in src["order"]:
+                raise fc.StepFailed(f"idea 140's full scene has no quick mesh {CFG['quick_mesh']}: {sorted(src['order'])}")
+        elif sorted(src["order"]) != sorted(ctx.p["mesh_names"]):
             raise fc.StepFailed(f"idea 140 has {sorted(src['order'])}, expected {sorted(ctx.p['mesh_names'])}")
         files = [f"{run['idea106_root']}/{src['scene'][m][k][f]}" for m in src["order"]
                  for k in ("train", "held_out") for f in ("cameras", "offsets")]
@@ -221,7 +226,7 @@ def source_stage() -> Stage:
         for mesh in src["order"]:
             if int(src["scene"][mesh]["held_out"]["views"]) != len(src["meshes"][mesh]["cap_far_rows"]):
                 raise fc.StepFailed(f"{mesh}: the held-out views and idea 96's cap_far_rows differ in number")
-        print(f"  idea 140's {ctx.mode} run: {len(src['order'])} meshes, scene only, {len(files)} pinned files read")
+        print(f"  idea 140's full scene: {len(src['order'])} meshes, scene only, {len(files)} pinned files read (quick takes {CFG['quick_mesh']})")
         return {"src": src}
     return Stage("source", guarded(fn), "the pins and the scene of idea 140's recorded run (idea 106's files), read")
 
@@ -696,7 +701,7 @@ PARAMS = Params(
     common=dict(config=CFG, pinned_sha256=_pinned_digests()),
     full=dict(mesh_names=Z.group_names(), units=Z.group_names(), expected_units=C.UNITS_EXPECTED,
               seeds=list(CFG["seeds"]), repeats=int(CFG["repeats"])),
-    quick=dict(mesh_names=[CFG["quick_mesh"]], units=[CFG["quick_mesh"]], expected_units=1,
+    quick=dict(mesh_names=C.quick_units(CFG), units=C.quick_units(CFG), expected_units=1,
                seeds=list(CFG["quick_seeds"]), repeats=int(CFG["quick_repeats"])),
 )
 

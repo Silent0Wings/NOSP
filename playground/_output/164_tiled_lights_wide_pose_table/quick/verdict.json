@@ -1,0 +1,121 @@
+{
+  "idea": "164_tiled_lights_wide_pose_table",
+  "verdict": "ERROR",
+  "exit_code": 1,
+  "gate": "the standard gate with the plain arm as its whole-frame counterpart: for every size tier (T100k, T250k, T500k), on each of idea 96's 9 merged meshes with idea 106's light set (128 point lights) and the held-out far cap views of idea 140's run (read from its recorded run and pinned), each mesh entering with its worst of the 3 draw-order seeds, the median over the tier's meshes of the method's whole cost (the table arm: the pose key of the view; on a hit the cell's conservative per-tile light lists copied out, on a miss the binned build; then the per-tile light loop over the lists; then the upload of the tile grid and the light index list to two GL buffers; every cost counted) is below 1 against the binned baseline (the view's boundary planes, every light tested against them, the per-tile lists from column and row bit sets, the same per-tile light loop, the same upload) AND below 1 against the plain arm (every tile's light loop over all lights of the scene, with no list build, no lookup and no hand-off upload), and the upper end of the 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109, resampled jointly across the tier's meshes) is below 1 against each of the two; the table arm misses no (tile, light) pair of the exact lists on any held-out view of the tier; and the table serves at least half of the tier's held-out views, else INCOMPLETE. The pooled A/A control (the binned build timed twice, alternating) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, and the renderer must be the RTX 3080; if one of these fails, the verdict is INCOMPLETE. A PASS is recorded unearned when a tier's table lists hold more than 10 % more pairs than the exact lists, or when its table arm, timed as single calls with the cell evicted from the CPU cache before each call, is not faster than the binned build timed as single calls. The 16 x 4 x 4 layout, the narrow table of idea 148, the exact lists (oracle), the table memory, the list growth and the cold calls are reported only.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "idea 140 has ['quick_pair'], expected ['T100k_1']",
+  "finished_utc": "2026-11-19T18:58:01+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 1,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "c1d4eefa69b9b8af8aefadd79fa77f9c984c1872951e8eb82541235db7b74478",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "171a2e6d83ce527af4039079aed2dedb279035ca",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "8dffb4977db46a790d7b12c50a4d9c0448b7bda76e2a01ecf955e6c5c34da763",
+        "resume_sha256": "6a8a96299f48eb041563dd81e7d5d0bd268793aecad1d66b5c8b935e74393b57",
+        "finished_utc": "2026-11-19T18:57:51+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_binned",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_binned",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "median_ratio_vs_plain",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_plain",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "missed_pairs",
+          "op": "<=",
+          "threshold": 0.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "two baselines on the same held-out views, timed in the same rounds: the binned tile light list build (boundary planes, column and row bit sets, CPU, single thread, AVX2) with the same per-tile light loop and upload, and the plain arm (every tile's loop over all lights, no build, no lookup, no upload)",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier: the median over the tier's 3 merged meshes of the pooled whole-cost ratio of the table arm against each baseline, each mesh at its worst of 3 draw-order seeds (per baseline), with a percentile CI from resampling the shared cap direction ids jointly across the tier's meshes (10000, seed 20261109), and the table arm's missed pairs summed over the tier's held-out views (must be 0). The tier's pooled A/A control and the table's hit share (at least 50 %) are read before the gate. The gated arm is a table built by geometry, not a trained model (model_scored False); there is no network anywhere in this idea",
+      "describe": "every tier: median_ratio_vs_binned < 1 and ci_upper_vs_binned < 1 and median_ratio_vs_plain < 1 and ci_upper_vs_plain < 1 and missed_pairs <= 0"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

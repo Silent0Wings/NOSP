@@ -1,0 +1,26 @@
+{
+ "idea": "164_tiled_lights_wide_pose_table",
+ "mode": "quick",
+ "verdict": "ERROR",
+ "passed": null,
+ "total": null,
+ "detail": "idea 140 has ['quick_pair'], expected ['T100k_1']",
+ "stage_seconds": [],
+ "seconds_by_category": {},
+ "seconds_total": 0,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

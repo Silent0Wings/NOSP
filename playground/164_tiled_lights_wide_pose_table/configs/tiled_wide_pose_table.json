@@ -53,18 +53,6 @@
     "playground/_output/106_tiled_light_lists/full/02_scene/T500k_2/held_out_cameras.csv": "93bd24edd7d1e83fa7a93ee34c631f4e034b5d6d7e6dd8d2dec282298efea7dc",
     "playground/_output/106_tiled_light_lists/full/02_scene/T500k_2/held_out_offsets.csv": "4c2a75dd9642a35109e73b88b0c0bc0e2a35708b7b4e6083c863a14214d66966"
    }
-  },
-  "quick": {
-   "root": "playground/_output/140_tiled_light_lists_counted/quick",
-   "idea106_root": "playground/_output/106_tiled_light_lists/quick",
-   "state_sha256": "0940c183826020b2bde8554918a000ec891df92fdaff4194344be76a7a4b11c0",
-   "input_pins": {
-    "playground/_output/106_tiled_light_lists/quick/02_scene/quick_pair/lights.csv": "d288bd2bd8538096bdba2c92748ba37d3fd77bd17df571dc28c0cc2e411da5ec",
-    "playground/_output/106_tiled_light_lists/quick/02_scene/quick_pair/train_cameras.csv": "164602c14fbe4add6ae75a13faeccad2cb8cc12ac17ad9d9e18a9497f9ea30ca",
-    "playground/_output/106_tiled_light_lists/quick/02_scene/quick_pair/train_offsets.csv": "542726321c0dc336e9ac54588a6b32aa2f0db036a0db922a1bf2caa8383086ab",
-    "playground/_output/106_tiled_light_lists/quick/02_scene/quick_pair/held_out_cameras.csv": "731cdbb561030d4b845f95373402e0a73194093083367fe6a1557c925a21a213",
-    "playground/_output/106_tiled_light_lists/quick/02_scene/quick_pair/held_out_offsets.csv": "33b3cd30872e535f2b0532223fc19d06d1e8618188eba9b81659fe1ecc9eb220"
-   }
   }
  },
  "pins": {
@@ -164,5 +152,6 @@
  },
  "quick_views": 12,
  "quick_views_comment": "quick mode times the first 12 held-out views of T100k_1 with the full-run rounds (warm-up 5, 20 rounds, inner 512).",
- "reported_arms_gated": "table_wide"
+ "reported_arms_gated": "table_wide",
+ "_source_comment": "source_runs.full is the ONLY source run: idea 140's full scene (state.json and idea 106's files, pinned). Quick mode takes one of its meshes (quick_mesh, T100k_1) with 12 held-out views; no quick output of any idea is read."
 }
