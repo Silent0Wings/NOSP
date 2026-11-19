@@ -1,0 +1,64 @@
+{
+ "_comment": "Idea 167 (scene visibility caches, PROPOSED 2026-11-19): idea 149's V3 table, idea 160's V2 onion and idea 165's tuned onion (4 anchors, 4-degree zone) run per object of the idea 166 scene, with the object-frame camera. The flow is NOT built yet (steps a to d of the build: tool, selfchecks). Plan: .ignore/implementation/plan_scene_visibility_caches.md. Pins are filled by .ignore/context/tools/pin_config.py.",
+ "status": "BUILT IN PART (tool and selfchecks); flow not built; NOT RUN",
+ "gate": "PROPOSED, not declared: per arm, at S10, S40 and S160, the walk-through mix: the whole frame time below obj_frustum AND draw_all, median over paths < 1 and CI upper < 1 against each, worst of 3 seeds, A/A within 0.25 % of 1 with half-width <= 0.5 %, RTX 3080, holes reported only",
+ "tool": "build-variants/x167/bin/nosp_x167_scene_visibility_caches.exe",
+ "tool_sha256": "b3067214a89a7ac03ece0b30d9e717deda1c104947b254dbe4fc1f748fca1a78",
+ "source_tool": "playground/166_real_scene_harness/cpp/src/nosp_x166_scene_harness.cpp",
+ "harness_tool": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
+ "harness_tool_sha256": "a4f238d0164fd941c87e64a5e89c5ec759a4b8c71b5602dd4184b4a688cae38e",
+ "idea149_tool": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+ "idea149_tool_sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
+ "selfcheck_mesh": "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj",
+ "selfcheck_mesh_sha256": "c16e05c943273d3f8de5d28b0d64d9d2a63f46c10e48511075fa9a96090244e2",
+ "selfcheck_poses": "playground/_output/95_occlusion_mesh_size_tiers/full/05_costs/T100k_1/poses.csv",
+ "selfcheck_rows": "playground/_output/149_gpu_resident_visibility/full/03_labels/T100k_1/held_rows.txt",
+ "selfcheck_weights_all_seed1337": "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed1337_all.x149net",
+ "scene_dir": "playground/_output/166_real_scene_harness/scene_build",
+ "scene_manifest": "playground/_output/166_real_scene_harness/scene_build/scene_manifest.json",
+ "layout_seed": 20261119,
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "sizes": [
+  "S10",
+  "S40",
+  "S160"
+ ],
+ "frames_per_sample": {
+  "S10": 128,
+  "S40": 32,
+  "S160": 8
+ },
+ "warmup": 5,
+ "rounds_total": 20,
+ "rounds_quick": 20,
+ "estimate_limit_minutes": 180,
+ "estimate_refuse_minutes": 270,
+ "zone_deg_v2": 2.0,
+ "zone_deg_onion4": 4.0,
+ "anchors_onion4": 4,
+ "arms": [
+  "draw_all",
+  "obj_frustum",
+  "obj_frustum_b",
+  "v3",
+  "v2",
+  "onion4"
+ ],
+ "pins": {
+  "playground/_output/166_real_scene_harness/scene_build/scene_manifest.json": "1b951f36349b9866182c7079ac1056f56be5cdf1427bea3750ea9c0fa8f187bb",
+  "playground/_output/166_real_scene_harness/scene_build/S10.json": "b0b453a97a6ec27a6d99c9747e850ae9fb7d13482a716d5ca7fe363c7f561d91",
+  "playground/_output/166_real_scene_harness/scene_build/S40.json": "8ba39cbf22b740f41d3015dd103329487c9f1bfcefc92d4b8dba21a31bce68ac",
+  "playground/_output/166_real_scene_harness/scene_build/S160.json": "d2dfec256546c8e73a68992720812ebab55de635093276c825adfccf683260b8",
+  "playground/_output/166_real_scene_harness/scene_build/paths_S10.json": "c57f48688c719c12ff648a07d42991f890a114885e3bd3db8389c08080551288",
+  "playground/_output/166_real_scene_harness/scene_build/paths_S40.json": "cdc3c76e24b25df2073305f3bc18ff93c902474c276deaea6bae24459460da6b",
+  "playground/_output/166_real_scene_harness/scene_build/paths_S160.json": "d85bbab69950851367cd924fcd134013004d64e12b5f16362a5d8c7736ff756b",
+  "playground/166_real_scene_harness/cpp/src/nosp_x166_scene_harness.cpp": "151c9735fa740c63d2d2f753d892007df43dc776a4c2246a018574102d3bbb2c",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed1337_all.x149net": "bff7b456987e3089dbb6f3f61e0fc7a9aca9a414a14c7074b4d3cf6ad7ba8c35",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed2024_all.x149net": "0a74efffc76ab20e4ac4e1e1edec460e0667535f61ab08ce2e1503ae8703bdbe",
+  "playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed7_all.x149net": "0a5f31cd05fb7f867bed7114748b9c0988eafef7d00f3679de080a405c5c64af"
+ }
+}
