@@ -172,7 +172,7 @@ package "culling" {
   rectangle "163 gpu visibility jumpy camera\n<size:9>PASS</size>" as n163 #2E7D32
   rectangle "164 tiled lights wide pose table\n<size:9>PASS (unearned)</size>" as n164 #F9A825
   rectangle "165 configurable onion cache\n<size:9>PASS</size>" as n165 #2E7D32
-  rectangle "166 real scene harness\n<size:9>not run</size>" as n166 #FFFFFF
+  rectangle "166 real scene harness\n<size:9>PASS</size>" as n166 #2E7D32
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828

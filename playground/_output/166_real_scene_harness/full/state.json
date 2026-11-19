@@ -1,0 +1,910 @@
+{
+  "fingerprint": "77e0624b7f66adfc",
+  "config_fingerprint": "8d4829efa0787c35",
+  "stages": {
+    "source": {
+      "outputs": {
+        "sizes": {
+          "S10": {
+            "objects": 10,
+            "triangles": 2258561,
+            "layout": "S10.json",
+            "paths": "paths_S10.json",
+            "layout_sha256": "bd3af5f6297a6193790c429d2b19474aebd116f4ea49cb63fa84b0c920fccfdd"
+          },
+          "S40": {
+            "objects": 40,
+            "triangles": 9174383,
+            "layout": "S40.json",
+            "paths": "paths_S40.json",
+            "layout_sha256": "4c9a7bb31dbf8f5ea175b6395cb38dd63af799ac7255d05b8be4daadc8be89fb"
+          },
+          "S160": {
+            "objects": 160,
+            "triangles": 38146919,
+            "layout": "S160.json",
+            "paths": "paths_S160.json",
+            "layout_sha256": "c15597dfd5deff365c915ff9dfbee7d4b70234ba88de0bc9504e0968aa894682"
+          }
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "d2f139f23fc9721df2341c42f4da11ce87ad7093b27a6fa99a0aeb4812770716",
+      "resume_sha256": "554db2b87ea1ffeccbe6204a4b3df90250c3167cacd3488075680cf1cfce145f",
+      "finished_utc": "2026-11-19T22:11:17+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
+        "tool_sha256": "a4f238d0164fd941c87e64a5e89c5ec759a4b8c71b5602dd4184b4a688cae38e",
+        "self_check": "02_tool/self_check.log",
+        "scene_self_check": "02_tool/scene_self_check.log"
+      },
+      "seconds": 1.5,
+      "metrics": {},
+      "code_sha256": "d2f139f23fc9721df2341c42f4da11ce87ad7093b27a6fa99a0aeb4812770716",
+      "resume_sha256": "554db2b87ea1ffeccbe6204a4b3df90250c3167cacd3488075680cf1cfce145f",
+      "finished_utc": "2026-11-19T22:11:18+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
+          "sha256": "a4f238d0164fd941c87e64a5e89c5ec759a4b8c71b5602dd4184b4a688cae38e",
+          "stage": "tool"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "scene": {
+      "outputs": {
+        "scene_files": {
+          "S10": {
+            "scene": "03_scene/S10.scene.txt",
+            "paths": {
+              "mix_1": "03_scene/S10.mix_1.path.txt",
+              "mix_2": "03_scene/S10.mix_2.path.txt",
+              "mix_3": "03_scene/S10.mix_3.path.txt",
+              "mix_4": "03_scene/S10.mix_4.path.txt",
+              "slow_5": "03_scene/S10.slow_5.path.txt",
+              "slow_6": "03_scene/S10.slow_6.path.txt",
+              "fast_7": "03_scene/S10.fast_7.path.txt",
+              "fast_8": "03_scene/S10.fast_8.path.txt",
+              "inplace_9": "03_scene/S10.inplace_9.path.txt"
+            }
+          },
+          "S40": {
+            "scene": "03_scene/S40.scene.txt",
+            "paths": {
+              "mix_1": "03_scene/S40.mix_1.path.txt",
+              "mix_2": "03_scene/S40.mix_2.path.txt",
+              "mix_3": "03_scene/S40.mix_3.path.txt",
+              "mix_4": "03_scene/S40.mix_4.path.txt",
+              "slow_5": "03_scene/S40.slow_5.path.txt",
+              "slow_6": "03_scene/S40.slow_6.path.txt",
+              "fast_7": "03_scene/S40.fast_7.path.txt",
+              "fast_8": "03_scene/S40.fast_8.path.txt",
+              "inplace_9": "03_scene/S40.inplace_9.path.txt"
+            }
+          },
+          "S160": {
+            "scene": "03_scene/S160.scene.txt",
+            "paths": {
+              "mix_1": "03_scene/S160.mix_1.path.txt",
+              "mix_2": "03_scene/S160.mix_2.path.txt",
+              "mix_3": "03_scene/S160.mix_3.path.txt",
+              "mix_4": "03_scene/S160.mix_4.path.txt",
+              "slow_5": "03_scene/S160.slow_5.path.txt",
+              "slow_6": "03_scene/S160.slow_6.path.txt",
+              "fast_7": "03_scene/S160.fast_7.path.txt",
+              "fast_8": "03_scene/S160.fast_8.path.txt",
+              "inplace_9": "03_scene/S160.inplace_9.path.txt"
+            }
+          }
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "d2f139f23fc9721df2341c42f4da11ce87ad7093b27a6fa99a0aeb4812770716",
+      "resume_sha256": "554db2b87ea1ffeccbe6204a4b3df90250c3167cacd3488075680cf1cfce145f",
+      "finished_utc": "2026-11-19T22:11:18+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "paths": {
+      "outputs": {
+        "reference_checks": {
+          "S10|mix_1": {
+            "reference_visible": 1274,
+            "wrongly_dropped": 0
+          },
+          "S10|mix_2": {
+            "reference_visible": 1263,
+            "wrongly_dropped": 0
+          },
+          "S10|mix_3": {
+            "reference_visible": 1400,
+            "wrongly_dropped": 0
+          },
+          "S10|mix_4": {
+            "reference_visible": 2051,
+            "wrongly_dropped": 0
+          },
+          "S10|slow_5": {
+            "reference_visible": 651,
+            "wrongly_dropped": 0
+          },
+          "S10|slow_6": {
+            "reference_visible": 715,
+            "wrongly_dropped": 0
+          },
+          "S10|fast_7": {
+            "reference_visible": 1682,
+            "wrongly_dropped": 0
+          },
+          "S10|fast_8": {
+            "reference_visible": 1826,
+            "wrongly_dropped": 0
+          },
+          "S10|inplace_9": {
+            "reference_visible": 539,
+            "wrongly_dropped": 0
+          },
+          "S40|mix_1": {
+            "reference_visible": 7376,
+            "wrongly_dropped": 0
+          },
+          "S40|mix_2": {
+            "reference_visible": 5697,
+            "wrongly_dropped": 0
+          },
+          "S40|mix_3": {
+            "reference_visible": 5043,
+            "wrongly_dropped": 0
+          },
+          "S40|mix_4": {
+            "reference_visible": 4916,
+            "wrongly_dropped": 0
+          },
+          "S40|slow_5": {
+            "reference_visible": 871,
+            "wrongly_dropped": 0
+          },
+          "S40|slow_6": {
+            "reference_visible": 3269,
+            "wrongly_dropped": 0
+          },
+          "S40|fast_7": {
+            "reference_visible": 4560,
+            "wrongly_dropped": 0
+          },
+          "S40|fast_8": {
+            "reference_visible": 5139,
+            "wrongly_dropped": 0
+          },
+          "S40|inplace_9": {
+            "reference_visible": 4464,
+            "wrongly_dropped": 0
+          },
+          "S160|mix_1": {
+            "reference_visible": 19013,
+            "wrongly_dropped": 0
+          },
+          "S160|mix_2": {
+            "reference_visible": 12477,
+            "wrongly_dropped": 0
+          },
+          "S160|mix_3": {
+            "reference_visible": 18569,
+            "wrongly_dropped": 0
+          },
+          "S160|mix_4": {
+            "reference_visible": 15213,
+            "wrongly_dropped": 0
+          },
+          "S160|slow_5": {
+            "reference_visible": 6242,
+            "wrongly_dropped": 0
+          },
+          "S160|slow_6": {
+            "reference_visible": 7683,
+            "wrongly_dropped": 0
+          },
+          "S160|fast_7": {
+            "reference_visible": 14329,
+            "wrongly_dropped": 0
+          },
+          "S160|fast_8": {
+            "reference_visible": 9379,
+            "wrongly_dropped": 0
+          },
+          "S160|inplace_9": {
+            "reference_visible": 13814,
+            "wrongly_dropped": 0
+          }
+        }
+      },
+      "seconds": 175.1,
+      "metrics": {},
+      "code_sha256": "d2f139f23fc9721df2341c42f4da11ce87ad7093b27a6fa99a0aeb4812770716",
+      "resume_sha256": "554db2b87ea1ffeccbe6204a4b3df90250c3167cacd3488075680cf1cfce145f",
+      "finished_utc": "2026-11-19T22:14:14+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
+          "sha256": "a4f238d0164fd941c87e64a5e89c5ec759a4b8c71b5602dd4184b4a688cae38e",
+          "stage": "paths"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "estimate": {
+      "outputs": {
+        "plan": {
+          "sizes": {
+            "S10": {
+              "frames": 128,
+              "triangles": 2258561
+            },
+            "S40": {
+              "frames": 32,
+              "triangles": 9174383
+            },
+            "S160": {
+              "frames": 8,
+              "triangles": 38146919
+            }
+          },
+          "runs": [
+            [
+              "S10",
+              "mix",
+              "mix_1",
+              1337
+            ],
+            [
+              "S10",
+              "mix",
+              "mix_1",
+              2024
+            ],
+            [
+              "S10",
+              "mix",
+              "mix_1",
+              7
+            ],
+            [
+              "S10",
+              "mix",
+              "mix_2",
+              1337
+            ],
+            [
+              "S10",
+              "mix",
+              "mix_2",
+              2024
+            ],
+            [
+              "S10",
+              "mix",
+              "mix_2",
+              7
+            ],
+            [
+              "S10",
+              "mix",
+              "mix_3",
+              1337
+            ],
+            [
+              "S10",
+              "mix",
+              "mix_3",
+              2024
+            ],
+            [
+              "S10",
+              "mix",
+              "mix_3",
+              7
+            ],
+            [
+              "S10",
+              "mix",
+              "mix_4",
+              1337
+            ],
+            [
+              "S10",
+              "mix",
+              "mix_4",
+              2024
+            ],
+            [
+              "S10",
+              "mix",
+              "mix_4",
+              7
+            ],
+            [
+              "S10",
+              "slow",
+              "slow_5",
+              1337
+            ],
+            [
+              "S10",
+              "slow",
+              "slow_5",
+              2024
+            ],
+            [
+              "S10",
+              "slow",
+              "slow_5",
+              7
+            ],
+            [
+              "S10",
+              "slow",
+              "slow_6",
+              1337
+            ],
+            [
+              "S10",
+              "slow",
+              "slow_6",
+              2024
+            ],
+            [
+              "S10",
+              "slow",
+              "slow_6",
+              7
+            ],
+            [
+              "S10",
+              "fast",
+              "fast_7",
+              1337
+            ],
+            [
+              "S10",
+              "fast",
+              "fast_7",
+              2024
+            ],
+            [
+              "S10",
+              "fast",
+              "fast_7",
+              7
+            ],
+            [
+              "S10",
+              "fast",
+              "fast_8",
+              1337
+            ],
+            [
+              "S10",
+              "fast",
+              "fast_8",
+              2024
+            ],
+            [
+              "S10",
+              "fast",
+              "fast_8",
+              7
+            ],
+            [
+              "S10",
+              "inplace",
+              "inplace_9",
+              1337
+            ],
+            [
+              "S10",
+              "inplace",
+              "inplace_9",
+              2024
+            ],
+            [
+              "S10",
+              "inplace",
+              "inplace_9",
+              7
+            ],
+            [
+              "S40",
+              "mix",
+              "mix_1",
+              1337
+            ],
+            [
+              "S40",
+              "mix",
+              "mix_1",
+              2024
+            ],
+            [
+              "S40",
+              "mix",
+              "mix_1",
+              7
+            ],
+            [
+              "S40",
+              "mix",
+              "mix_2",
+              1337
+            ],
+            [
+              "S40",
+              "mix",
+              "mix_2",
+              2024
+            ],
+            [
+              "S40",
+              "mix",
+              "mix_2",
+              7
+            ],
+            [
+              "S40",
+              "mix",
+              "mix_3",
+              1337
+            ],
+            [
+              "S40",
+              "mix",
+              "mix_3",
+              2024
+            ],
+            [
+              "S40",
+              "mix",
+              "mix_3",
+              7
+            ],
+            [
+              "S40",
+              "mix",
+              "mix_4",
+              1337
+            ],
+            [
+              "S40",
+              "mix",
+              "mix_4",
+              2024
+            ],
+            [
+              "S40",
+              "mix",
+              "mix_4",
+              7
+            ],
+            [
+              "S40",
+              "slow",
+              "slow_5",
+              1337
+            ],
+            [
+              "S40",
+              "slow",
+              "slow_5",
+              2024
+            ],
+            [
+              "S40",
+              "slow",
+              "slow_5",
+              7
+            ],
+            [
+              "S40",
+              "slow",
+              "slow_6",
+              1337
+            ],
+            [
+              "S40",
+              "slow",
+              "slow_6",
+              2024
+            ],
+            [
+              "S40",
+              "slow",
+              "slow_6",
+              7
+            ],
+            [
+              "S40",
+              "fast",
+              "fast_7",
+              1337
+            ],
+            [
+              "S40",
+              "fast",
+              "fast_7",
+              2024
+            ],
+            [
+              "S40",
+              "fast",
+              "fast_7",
+              7
+            ],
+            [
+              "S40",
+              "fast",
+              "fast_8",
+              1337
+            ],
+            [
+              "S40",
+              "fast",
+              "fast_8",
+              2024
+            ],
+            [
+              "S40",
+              "fast",
+              "fast_8",
+              7
+            ],
+            [
+              "S40",
+              "inplace",
+              "inplace_9",
+              1337
+            ],
+            [
+              "S40",
+              "inplace",
+              "inplace_9",
+              2024
+            ],
+            [
+              "S40",
+              "inplace",
+              "inplace_9",
+              7
+            ],
+            [
+              "S160",
+              "mix",
+              "mix_1",
+              1337
+            ],
+            [
+              "S160",
+              "mix",
+              "mix_1",
+              2024
+            ],
+            [
+              "S160",
+              "mix",
+              "mix_1",
+              7
+            ],
+            [
+              "S160",
+              "mix",
+              "mix_2",
+              1337
+            ],
+            [
+              "S160",
+              "mix",
+              "mix_2",
+              2024
+            ],
+            [
+              "S160",
+              "mix",
+              "mix_2",
+              7
+            ],
+            [
+              "S160",
+              "mix",
+              "mix_3",
+              1337
+            ],
+            [
+              "S160",
+              "mix",
+              "mix_3",
+              2024
+            ],
+            [
+              "S160",
+              "mix",
+              "mix_3",
+              7
+            ],
+            [
+              "S160",
+              "mix",
+              "mix_4",
+              1337
+            ],
+            [
+              "S160",
+              "mix",
+              "mix_4",
+              2024
+            ],
+            [
+              "S160",
+              "mix",
+              "mix_4",
+              7
+            ],
+            [
+              "S160",
+              "slow",
+              "slow_5",
+              1337
+            ],
+            [
+              "S160",
+              "slow",
+              "slow_5",
+              2024
+            ],
+            [
+              "S160",
+              "slow",
+              "slow_5",
+              7
+            ],
+            [
+              "S160",
+              "slow",
+              "slow_6",
+              1337
+            ],
+            [
+              "S160",
+              "slow",
+              "slow_6",
+              2024
+            ],
+            [
+              "S160",
+              "slow",
+              "slow_6",
+              7
+            ],
+            [
+              "S160",
+              "fast",
+              "fast_7",
+              1337
+            ],
+            [
+              "S160",
+              "fast",
+              "fast_7",
+              2024
+            ],
+            [
+              "S160",
+              "fast",
+              "fast_7",
+              7
+            ],
+            [
+              "S160",
+              "fast",
+              "fast_8",
+              1337
+            ],
+            [
+              "S160",
+              "fast",
+              "fast_8",
+              2024
+            ],
+            [
+              "S160",
+              "fast",
+              "fast_8",
+              7
+            ],
+            [
+              "S160",
+              "inplace",
+              "inplace_9",
+              1337
+            ],
+            [
+              "S160",
+              "inplace",
+              "inplace_9",
+              2024
+            ],
+            [
+              "S160",
+              "inplace",
+              "inplace_9",
+              7
+            ]
+          ],
+          "arms": [
+            "draw_all",
+            "obj_frustum",
+            "obj_frustum_pyr",
+            "obj_frustum_pyr_b"
+          ],
+          "rounds": 25,
+          "startup_s": 5.0,
+          "warmup": 5
+        },
+        "estimate": "05_estimate/estimate.json",
+        "estimate_minutes": 9.831905385979223,
+        "shrink_notes": []
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "d2f139f23fc9721df2341c42f4da11ce87ad7093b27a6fa99a0aeb4812770716",
+      "resume_sha256": "554db2b87ea1ffeccbe6204a4b3df90250c3167cacd3488075680cf1cfce145f",
+      "finished_utc": "2026-11-19T22:14:14+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "timing": {
+      "outputs": {
+        "runs": {
+          "S10_mix_mix_1_seed1337": "06_timing/S10_mix_mix_1_seed1337.csv",
+          "S10_mix_mix_1_seed2024": "06_timing/S10_mix_mix_1_seed2024.csv",
+          "S10_mix_mix_1_seed7": "06_timing/S10_mix_mix_1_seed7.csv",
+          "S10_mix_mix_2_seed1337": "06_timing/S10_mix_mix_2_seed1337.csv",
+          "S10_mix_mix_2_seed2024": "06_timing/S10_mix_mix_2_seed2024.csv",
+          "S10_mix_mix_2_seed7": "06_timing/S10_mix_mix_2_seed7.csv",
+          "S10_mix_mix_3_seed1337": "06_timing/S10_mix_mix_3_seed1337.csv",
+          "S10_mix_mix_3_seed2024": "06_timing/S10_mix_mix_3_seed2024.csv",
+          "S10_mix_mix_3_seed7": "06_timing/S10_mix_mix_3_seed7.csv",
+          "S10_mix_mix_4_seed1337": "06_timing/S10_mix_mix_4_seed1337.csv",
+          "S10_mix_mix_4_seed2024": "06_timing/S10_mix_mix_4_seed2024.csv",
+          "S10_mix_mix_4_seed7": "06_timing/S10_mix_mix_4_seed7.csv",
+          "S10_slow_slow_5_seed1337": "06_timing/S10_slow_slow_5_seed1337.csv",
+          "S10_slow_slow_5_seed2024": "06_timing/S10_slow_slow_5_seed2024.csv",
+          "S10_slow_slow_5_seed7": "06_timing/S10_slow_slow_5_seed7.csv",
+          "S10_slow_slow_6_seed1337": "06_timing/S10_slow_slow_6_seed1337.csv",
+          "S10_slow_slow_6_seed2024": "06_timing/S10_slow_slow_6_seed2024.csv",
+          "S10_slow_slow_6_seed7": "06_timing/S10_slow_slow_6_seed7.csv",
+          "S10_fast_fast_7_seed1337": "06_timing/S10_fast_fast_7_seed1337.csv",
+          "S10_fast_fast_7_seed2024": "06_timing/S10_fast_fast_7_seed2024.csv",
+          "S10_fast_fast_7_seed7": "06_timing/S10_fast_fast_7_seed7.csv",
+          "S10_fast_fast_8_seed1337": "06_timing/S10_fast_fast_8_seed1337.csv",
+          "S10_fast_fast_8_seed2024": "06_timing/S10_fast_fast_8_seed2024.csv",
+          "S10_fast_fast_8_seed7": "06_timing/S10_fast_fast_8_seed7.csv",
+          "S10_inplace_inplace_9_seed1337": "06_timing/S10_inplace_inplace_9_seed1337.csv",
+          "S10_inplace_inplace_9_seed2024": "06_timing/S10_inplace_inplace_9_seed2024.csv",
+          "S10_inplace_inplace_9_seed7": "06_timing/S10_inplace_inplace_9_seed7.csv",
+          "S40_mix_mix_1_seed1337": "06_timing/S40_mix_mix_1_seed1337.csv",
+          "S40_mix_mix_1_seed2024": "06_timing/S40_mix_mix_1_seed2024.csv",
+          "S40_mix_mix_1_seed7": "06_timing/S40_mix_mix_1_seed7.csv",
+          "S40_mix_mix_2_seed1337": "06_timing/S40_mix_mix_2_seed1337.csv",
+          "S40_mix_mix_2_seed2024": "06_timing/S40_mix_mix_2_seed2024.csv",
+          "S40_mix_mix_2_seed7": "06_timing/S40_mix_mix_2_seed7.csv",
+          "S40_mix_mix_3_seed1337": "06_timing/S40_mix_mix_3_seed1337.csv",
+          "S40_mix_mix_3_seed2024": "06_timing/S40_mix_mix_3_seed2024.csv",
+          "S40_mix_mix_3_seed7": "06_timing/S40_mix_mix_3_seed7.csv",
+          "S40_mix_mix_4_seed1337": "06_timing/S40_mix_mix_4_seed1337.csv",
+          "S40_mix_mix_4_seed2024": "06_timing/S40_mix_mix_4_seed2024.csv",
+          "S40_mix_mix_4_seed7": "06_timing/S40_mix_mix_4_seed7.csv",
+          "S40_slow_slow_5_seed1337": "06_timing/S40_slow_slow_5_seed1337.csv",
+          "S40_slow_slow_5_seed2024": "06_timing/S40_slow_slow_5_seed2024.csv",
+          "S40_slow_slow_5_seed7": "06_timing/S40_slow_slow_5_seed7.csv",
+          "S40_slow_slow_6_seed1337": "06_timing/S40_slow_slow_6_seed1337.csv",
+          "S40_slow_slow_6_seed2024": "06_timing/S40_slow_slow_6_seed2024.csv",
+          "S40_slow_slow_6_seed7": "06_timing/S40_slow_slow_6_seed7.csv",
+          "S40_fast_fast_7_seed1337": "06_timing/S40_fast_fast_7_seed1337.csv",
+          "S40_fast_fast_7_seed2024": "06_timing/S40_fast_fast_7_seed2024.csv",
+          "S40_fast_fast_7_seed7": "06_timing/S40_fast_fast_7_seed7.csv",
+          "S40_fast_fast_8_seed1337": "06_timing/S40_fast_fast_8_seed1337.csv",
+          "S40_fast_fast_8_seed2024": "06_timing/S40_fast_fast_8_seed2024.csv",
+          "S40_fast_fast_8_seed7": "06_timing/S40_fast_fast_8_seed7.csv",
+          "S40_inplace_inplace_9_seed1337": "06_timing/S40_inplace_inplace_9_seed1337.csv",
+          "S40_inplace_inplace_9_seed2024": "06_timing/S40_inplace_inplace_9_seed2024.csv",
+          "S40_inplace_inplace_9_seed7": "06_timing/S40_inplace_inplace_9_seed7.csv",
+          "S160_mix_mix_1_seed1337": "06_timing/S160_mix_mix_1_seed1337.csv",
+          "S160_mix_mix_1_seed2024": "06_timing/S160_mix_mix_1_seed2024.csv",
+          "S160_mix_mix_1_seed7": "06_timing/S160_mix_mix_1_seed7.csv",
+          "S160_mix_mix_2_seed1337": "06_timing/S160_mix_mix_2_seed1337.csv",
+          "S160_mix_mix_2_seed2024": "06_timing/S160_mix_mix_2_seed2024.csv",
+          "S160_mix_mix_2_seed7": "06_timing/S160_mix_mix_2_seed7.csv",
+          "S160_mix_mix_3_seed1337": "06_timing/S160_mix_mix_3_seed1337.csv",
+          "S160_mix_mix_3_seed2024": "06_timing/S160_mix_mix_3_seed2024.csv",
+          "S160_mix_mix_3_seed7": "06_timing/S160_mix_mix_3_seed7.csv",
+          "S160_mix_mix_4_seed1337": "06_timing/S160_mix_mix_4_seed1337.csv",
+          "S160_mix_mix_4_seed2024": "06_timing/S160_mix_mix_4_seed2024.csv",
+          "S160_mix_mix_4_seed7": "06_timing/S160_mix_mix_4_seed7.csv",
+          "S160_slow_slow_5_seed1337": "06_timing/S160_slow_slow_5_seed1337.csv",
+          "S160_slow_slow_5_seed2024": "06_timing/S160_slow_slow_5_seed2024.csv",
+          "S160_slow_slow_5_seed7": "06_timing/S160_slow_slow_5_seed7.csv",
+          "S160_slow_slow_6_seed1337": "06_timing/S160_slow_slow_6_seed1337.csv",
+          "S160_slow_slow_6_seed2024": "06_timing/S160_slow_slow_6_seed2024.csv",
+          "S160_slow_slow_6_seed7": "06_timing/S160_slow_slow_6_seed7.csv",
+          "S160_fast_fast_7_seed1337": "06_timing/S160_fast_fast_7_seed1337.csv",
+          "S160_fast_fast_7_seed2024": "06_timing/S160_fast_fast_7_seed2024.csv",
+          "S160_fast_fast_7_seed7": "06_timing/S160_fast_fast_7_seed7.csv",
+          "S160_fast_fast_8_seed1337": "06_timing/S160_fast_fast_8_seed1337.csv",
+          "S160_fast_fast_8_seed2024": "06_timing/S160_fast_fast_8_seed2024.csv",
+          "S160_fast_fast_8_seed7": "06_timing/S160_fast_fast_8_seed7.csv",
+          "S160_inplace_inplace_9_seed1337": "06_timing/S160_inplace_inplace_9_seed1337.csv",
+          "S160_inplace_inplace_9_seed2024": "06_timing/S160_inplace_inplace_9_seed2024.csv",
+          "S160_inplace_inplace_9_seed7": "06_timing/S160_inplace_inplace_9_seed7.csv"
+        }
+      },
+      "seconds": 554.1,
+      "metrics": {},
+      "code_sha256": "d2f139f23fc9721df2341c42f4da11ce87ad7093b27a6fa99a0aeb4812770716",
+      "resume_sha256": "554db2b87ea1ffeccbe6204a4b3df90250c3167cacd3488075680cf1cfce145f",
+      "finished_utc": "2026-11-19T22:23:28+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
+          "sha256": "a4f238d0164fd941c87e64a5e89c5ec759a4b8c71b5602dd4184b4a688cae38e",
+          "stage": "timing"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "scores": "07_score/scores.json"
+      },
+      "seconds": 1.7,
+      "metrics": {},
+      "code_sha256": "d2f139f23fc9721df2341c42f4da11ce87ad7093b27a6fa99a0aeb4812770716",
+      "resume_sha256": "554db2b87ea1ffeccbe6204a4b3df90250c3167cacd3488075680cf1cfce145f",
+      "finished_utc": "2026-11-19T22:23:29+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 3,
+          "total": 3,
+          "report": "08_summary/gate_summary.md",
+          "detail": "every scene size must satisfy aa_abs_error <= 0.0025 and aa_halfwidth <= 0.005 and rows_missing == 0: 3/3 pass; MEASUREMENT ONLY, PROPOSED (not declared; the owner confirms). The decision is the timing's usability (A/A control, every row present), never a verdict on a method. It names the strongest baseline per size."
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "strongest_S10": "obj_frustum",
+        "strongest_S40": "obj_frustum",
+        "strongest_S160": "obj_frustum",
+        "aa_abs_error_S10": 0.000727,
+        "aa_halfwidth_S10": 0.002714,
+        "aa_abs_error_S40": 0.000672,
+        "aa_halfwidth_S40": 0.001507,
+        "aa_abs_error_S160": 0.001292,
+        "aa_halfwidth_S160": 0.001848
+      },
+      "code_sha256": "d2f139f23fc9721df2341c42f4da11ce87ad7093b27a6fa99a0aeb4812770716",
+      "resume_sha256": "554db2b87ea1ffeccbe6204a4b3df90250c3167cacd3488075680cf1cfce145f",
+      "finished_utc": "2026-11-19T22:23:30+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}

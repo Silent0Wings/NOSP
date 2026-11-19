@@ -405,3 +405,7 @@ open points list which rules still have no guard.
   run. A quick run always writes its measured rate and the full-run estimate when its timing stage finished; a full run refuses to start only when there is no measured
   rate. A quick run whose control failed ends INCOMPLETE and the main session decides.
 - **Estimates go into the queue file.** A full run starts only with `--estimate-min N` on its line; the run queue refuses it over 180 minutes and stops it at 150 %.
+- **A conditional win is a win (owner, 2026-11-19).** A result that holds only under a stated condition (for example: the caches of 149, 160 and 165 win when
+  the camera moves slowly, below about 0.3 / 0.7 / 1.8 degrees per frame at 100k / 250k / 500k triangles) counts as a win, provided the condition is written next
+  to the claim wherever the result is stated. It does not change a declared gate: a variant that passes on one path set only is reported as a conditional
+  result and goes to the owner.
