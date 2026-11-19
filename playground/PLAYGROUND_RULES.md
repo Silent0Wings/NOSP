@@ -363,3 +363,22 @@ open points list which rules still have no guard.
 - Each new winner gets its interactive page (not published).
 - If the usage budget runs low: runs, records and commits first; workers one
   at a time; new builds wait.
+
+## 17. Rules added by the owner on 2026-11-18, evening (owner_decisions items 138-140)
+
+- **Sibling winner.** A full-run PASS whose only faster reported arm is another variant of the same idea family that is itself a
+  winner graduates at once; the owner is told afterwards. A faster arm that is not a winner still goes to him first (extends section 11).
+- **Frozen, not graduated.** Ideas 23, 24, 98, 100 and 108 (recorded PASS, never graduated) are treated as winners: no edit, no
+  rebuild, no re-pin, no re-run. They are not copied to `winning_ideas/` until the owner reviews each (extends section 13).
+- **Standard gate for new ideas.** Every new idea born from the owner's answers of 2026-11-18 carries the standard gate of section 16
+  without asking again, once its pre-check shows room and its quick run is audited. A measurement (for example the jumpy-camera test of
+  idea 149) has no pass or fail. Anything that does not fit the standard gate goes to the owner.
+- **Order of unattended work.** Records and docs; read-only audits and pre-checks; builds only where a pre-check shows room; quick runs,
+  each audited; full runs in one quiet block; a page for each new winner. When workers are short: the configurable onion and the 149 line
+  first, the older topics after.
+- **Tuning.** A tuned method (the configurable onion) is tuned on views that are not the gate's held-out views, the settings are frozen
+  before the verdict, and the tuning target is the whole frame time with every cost counted.
+- **Limits.** A full run is estimated at 3 hours at most and stopped at 150 % of its estimate; longer ones wait for the owner.
+- **Small gains.** Work that costs a few microseconds on the CPU is not moved to the GPU: one compute pass costs about 6 microseconds on
+  these meshes whatever it computes (the finding of idea 161's pre-check).
+- **Stopping.** Unattended work stops only when every queue item is run, at rest, or waiting for the owner.
