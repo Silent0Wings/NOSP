@@ -275,3 +275,9 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** no run. Three workers: the 159 investigation, the 164 fix, the rest of the scene harness (166).
 
 **Waits for the owner:** nothing blocks. The 159 report comes to him.
+
+## 2026-11-19 15:48 (machine clock)
+
+**Idea 159 investigated and put to rest by the owner.** On one mesh the table draws 72 % fewer triangles than the whole mesh, but its draws are only 2 millionths of a second cheaper, and the GPU pass that selects them costs 3.3. The picture floor fails even with perfect choices. The level-of-detail line (124, 154, 159) is at rest.
+
+**Running now:** no run. One worker on the scene harness.
