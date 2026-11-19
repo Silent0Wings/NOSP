@@ -867,7 +867,7 @@ No file over 100 MB goes into a commit. This is recorded as practice after the 2
 
 ### Current winners
 
-The 11 folders in `winning_ideas/` are 09, 14, 47, 56, 59, 61, 62, 75, 81, 125 and 145, with names as in the folder listing. The catalog holds 11 `graduated` entries. The lint `test_winning_ideas.py` checks that the two lists agree. Idea 125 was graduated with integrity BROKEN by owner override (its GRADUATION.md says so: a model-scored gate with no recorded `model_sha256`); item 116 records the same for 145. The 81 weight files of 125's `06_weights/` are not copied and are listed in `SKIPPED.sha256`.
+The 17 folders in `winning_ideas/` are 09, 14, 47, 56, 59, 61, 62, 75, 81, 125, 145 and, graduated on 2026-11-18 and 2026-11-19, 146, 147, 149, 157, 160 and 162, with names as in the folder listing. The catalog holds 17 `graduated` entries. Ideas 23, 24, 98, 100 and 108 are frozen without being graduated (owner, 2026-11-18). The lint `test_winning_ideas.py` checks that the two lists agree. Idea 125 was graduated with integrity BROKEN by owner override (its GRADUATION.md says so: a model-scored gate with no recorded `model_sha256`); item 116 records the same for 145. The 81 weight files of 125's `06_weights/` are not copied and are listed in `SKIPPED.sha256`.
 
 ---
 
@@ -975,6 +975,10 @@ The owner answered about thirty multiple-choice questions in one evening (owner_
 8. **Stopping.** Only when every queue item is run, at rest, or waiting for the owner.
 9. **Worker budget.** 50 small workers a day is a guide; the owner allowed going over it (2026-11-18). Still none during a run, 20 at once.
 10. **Other machines.** The Intel 155U laptop is out (too slow); nothing is planned on it.
+11. **A re-run that resumes is not a re-run.** A flow resumes stages that already finished; a queued "re-run" then lasts seconds and re-times nothing, and the queue marks its hardware record valid. To time again, start the flow from its timing stage (`--from timing`) and check that the timing files carry the new time (idea 149, 2026-11-19).
+12. **Estimates.** A full run's time estimate comes from a completed run of the same code at full settings where one exists; a quick run's rate is start-up dominated and can be 2 to 10 times off in either direction (ideas 157, 163, 165, 2026-11-19). An estimate must count every timed arm, protocol and seed.
+13. **Before a commit.** Check the size of every staged file, not after staging but before the commit; worker scratch folders under `.ignore/audit/scratch_*` are ignored by git. Check the timed-run lock. A text put into a graduation record is checked against the gate summary before the commit.
+14. **Other programs.** GitHub Desktop and OneDrive's sync made hardware records invalid three times in one night. The session does not change the owner's programs; it says so in the inbox, and a pass on an invalid record goes to the owner.
 
 ## Open points
 

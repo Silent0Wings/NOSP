@@ -386,3 +386,9 @@ open points list which rules still have no guard.
   the work needs it. Unchanged: no workers while a run is timing, at most 20 at once.
 - **Foreign tools during a run.** A git client left open (GitHub Desktop) starts `git` by itself and makes a run's hardware record INVALID;
   the main session cannot close the owner's applications, so it says so in the inbox.
+- **Winners as of 2026-11-19.** `winning_ideas/` holds 09, 14, 47, 56, 59, 61, 62, 75, 81, 125, 145, 146, 147, 149, 157, 160 and 162. All are frozen with their playground
+  folders and outputs. Ideas 160, 163 and 165 call idea 149's tool by its pinned sha256; a change to that tool is a new variant.
+- **A resume is not a re-run.** To time an idea again, start its flow from the timing stage and check the timing files' dates; a queued run that only resumes finished
+  stages proves nothing, whatever the queue's hardware mark says.
+- **A verdict's code stays as it ran.** Between a full run and the owner's decision on it, the idea's code, config and tool are not edited (not even to fix its estimate
+  stage): the fix goes into a later variant or waits for the decision.
