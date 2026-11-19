@@ -1,0 +1,198 @@
+{
+ "pool": {
+  "T100k_1": {
+   "sha256": "c16e05c943273d3f8de5d28b0d64d9d2a63f46c10e48511075fa9a96090244e2",
+   "triangles": 92507,
+   "rig_centre": [
+    1.04999995,
+    0.5,
+    0.490914166
+   ],
+   "unit_radius": 3.79344463,
+   "radius": 1.2200975445104558
+  },
+  "T100k_2": {
+   "sha256": "6a0afc01441766657620b5b19478d91ba2657e8e2609989eec44edb94834d98b",
+   "triangles": 120414,
+   "rig_centre": [
+    0.925714493,
+    0.5,
+    0.799370766
+   ],
+   "unit_radius": 3.97075367,
+   "radius": 1.164994322782541
+  },
+  "T100k_3": {
+   "sha256": "7130aabcd8263ff44908e5a949e7bb0e9ff8876a3b19abd3c571cf88caae38de",
+   "triangles": 86431,
+   "rig_centre": [
+    0.831250012,
+    0.5,
+    0.897623479
+   ],
+   "unit_radius": 3.97162175,
+   "radius": 1.3216294687249006
+  },
+  "T250k_1": {
+   "sha256": "c43d3e3048b551566364b1e5f04e8966056acfc37a1deee28bc671bc8ef1411a",
+   "triangles": 210815,
+   "rig_centre": [
+    1.04999995,
+    0.5,
+    0.832540572
+   ],
+   "unit_radius": 4.29804564,
+   "radius": 1.3787549734160678
+  },
+  "T250k_2": {
+   "sha256": "c2650b17d68e95cca9fc4e9194d4e2e463105e8ca47c3da855de3c26311f2d29",
+   "triangles": 208739,
+   "rig_centre": [
+    1.51589644,
+    0.5,
+    1.36745358
+   ],
+   "unit_radius": 6.31632853,
+   "radius": 1.98996107861437
+  },
+  "T250k_3": {
+   "sha256": "9b7b4d168aff1479d7b9fbb45a5556c90a6eb470259f1ce1ed0fc7443ad0b79f",
+   "triangles": 202027,
+   "rig_centre": [
+    2.01646638,
+    0.5,
+    1.60000002
+   ],
+   "unit_radius": 7.88007641,
+   "radius": 2.5374620695899757
+  },
+  "T500k_1": {
+   "sha256": "9d90a52001b679fe7cae6d01f74e0f2290eafa222af1a49fd19c05d0b74a2a53",
+   "triangles": 403068,
+   "rig_centre": [
+    2.1500001,
+    0.5,
+    1.60000002
+   ],
+   "unit_radius": 8.19267368,
+   "radius": 2.715483715795395
+  },
+  "T500k_2": {
+   "sha256": "bd11e5eba3cab0bf29b443f4929b76660a01e9f5fb3ba87b9dafaebed92bed29",
+   "triangles": 439678,
+   "rig_centre": [
+    2.1500001,
+    0.5,
+    2.1500001
+   ],
+   "unit_radius": 9.25988674,
+   "radius": 3.058779308439903
+  },
+  "T500k_3": {
+   "sha256": "7e615a266170c6bb5b6f55fe058a8298cc5b7f31a37c68d26a293ab07cea290d",
+   "triangles": 402375,
+   "rig_centre": [
+    2.1500001,
+    0.5,
+    2.02765393
+   ],
+   "unit_radius": 9.00720787,
+   "radius": 2.997296224591766
+  }
+ },
+ "files": {
+  "S10": {
+   "layout": "S10.json",
+   "layout_sha256": "bd3af5f6297a6193790c429d2b19474aebd116f4ea49cb63fa84b0c920fccfdd",
+   "objects": 10,
+   "triangles_total": 2258561,
+   "redraws_total": 0,
+   "geometry_counts": {
+    "T100k_1": 2,
+    "T100k_2": 1,
+    "T100k_3": 1,
+    "T250k_1": 1,
+    "T250k_2": 1,
+    "T250k_3": 1,
+    "T500k_1": 1,
+    "T500k_2": 1,
+    "T500k_3": 1
+   },
+   "paths": "paths_S10.json",
+   "paths_sha256": "2f698d227a3c2d6be3b42dcc79b40c5659e1e9db332a266397e960b8ac3e3432",
+   "path_fallbacks": {
+    "mix_1": 0,
+    "mix_2": 1,
+    "mix_3": 0,
+    "mix_4": 0,
+    "slow_5": 0,
+    "slow_6": 0,
+    "fast_7": 0,
+    "fast_8": 0,
+    "inplace_9": 0
+   }
+  },
+  "S40": {
+   "layout": "S40.json",
+   "layout_sha256": "4c9a7bb31dbf8f5ea175b6395cb38dd63af799ac7255d05b8be4daadc8be89fb",
+   "objects": 40,
+   "triangles_total": 9174383,
+   "redraws_total": 1,
+   "geometry_counts": {
+    "T100k_1": 5,
+    "T100k_2": 5,
+    "T100k_3": 5,
+    "T250k_1": 5,
+    "T250k_2": 4,
+    "T250k_3": 4,
+    "T500k_1": 4,
+    "T500k_2": 4,
+    "T500k_3": 4
+   },
+   "paths": "paths_S40.json",
+   "paths_sha256": "b04bdec5ee23110bd80a13c169300fd1dbfb000eef028641f458b4405edf2625",
+   "path_fallbacks": {
+    "mix_1": 1,
+    "mix_2": 1,
+    "mix_3": 0,
+    "mix_4": 0,
+    "slow_5": 0,
+    "slow_6": 0,
+    "fast_7": 0,
+    "fast_8": 0,
+    "inplace_9": 0
+   }
+  },
+  "S160": {
+   "layout": "S160.json",
+   "layout_sha256": "c15597dfd5deff365c915ff9dfbee7d4b70234ba88de0bc9504e0968aa894682",
+   "objects": 160,
+   "triangles_total": 38146919,
+   "redraws_total": 12,
+   "geometry_counts": {
+    "T100k_1": 18,
+    "T100k_2": 18,
+    "T100k_3": 18,
+    "T250k_1": 18,
+    "T250k_2": 18,
+    "T250k_3": 18,
+    "T500k_1": 18,
+    "T500k_2": 17,
+    "T500k_3": 17
+   },
+   "paths": "paths_S160.json",
+   "paths_sha256": "d60694b487e9b644df9954453d8335a88979616d1341d578953d342862bd3ab0",
+   "path_fallbacks": {
+    "mix_1": 0,
+    "mix_2": 0,
+    "mix_3": 1,
+    "mix_4": 0,
+    "slow_5": 0,
+    "slow_6": 0,
+    "fast_7": 0,
+    "fast_8": 0,
+    "inplace_9": 0
+   }
+  }
+ }
+}

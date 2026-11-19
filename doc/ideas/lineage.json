@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 161,
+  "ideas": 162,
   "roots": 51,
-  "variant_edges": 125,
-  "builds_on_edges": 97
+  "variant_edges": 126,
+  "builds_on_edges": 98
  },
  "roots": [
   "01_axis_split_model1",
@@ -2106,7 +2106,8 @@
    ],
    "children": [
     "96_occlusion_size_tiers_all_meshes",
-    "98_occlusion_real_model"
+    "98_occlusion_real_model",
+    "166_real_scene_harness"
    ]
   },
   {
@@ -3571,6 +3572,28 @@
     "build-165-configurable-onion"
    ],
    "children": []
+  },
+  {
+   "id": "166_real_scene_harness",
+   "number": 166,
+   "family": "culling",
+   "summary": "A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. Every winner so far was measured on one object with mostly smooth cameras.",
+   "parent": "95_occlusion_mesh_size_tiers",
+   "parent_source": "abstract",
+   "parents": [
+    "95_occlusion_mesh_size_tiers"
+   ],
+   "builds_on": [
+    "149_gpu_resident_visibility"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_real_scene_harness.md"
+   ],
+   "backlog": [
+    "real-scene-test-answers"
+   ],
+   "children": []
   }
  ],
  "edges": [
@@ -4682,6 +4705,16 @@
   {
    "from": "149_gpu_resident_visibility",
    "to": "165_configurable_onion_cache",
+   "kind": "builds_on"
+  },
+  {
+   "from": "95_occlusion_mesh_size_tiers",
+   "to": "166_real_scene_harness",
+   "kind": "variant"
+  },
+  {
+   "from": "149_gpu_resident_visibility",
+   "to": "166_real_scene_harness",
    "kind": "builds_on"
   }
  ]
