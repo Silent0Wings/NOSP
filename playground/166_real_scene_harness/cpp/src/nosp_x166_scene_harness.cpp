@@ -1999,27 +1999,24 @@ int RunSceneSelfCheck() {
     return failures == 0 ? 0 : 1;
 }
 
-// ---- scene mode, step 4: the depth-pyramid arms (obj_frustum_pyr and its twin obj_frustum_pyr_b) ---------------
+// ---- scene mode, step 4 (rebuilt 2026-11-19): the depth-pyramid arms on the GPU --------------------------------
 //
-// Scheme (exact): every frame, (1) a max-depth pyramid (4 levels, base 512 x 512) is built on the GPU from the depth
-// buffer the arm drew in the PREVIOUS frame (the 149 pyramid pass, PYR_COMP) and read back to the CPU (GetTexImage);
-// (2) the frustum test per object as in obj_frustum; (3) an object that was drawn in the previous frame and is inside
-// the frustum now is dropped when its box lies behind the pyramid over its screen rectangle (the box's nearest corner
-// depth > the largest stored depth in the covering texels, plus 1e-5); an object that was NOT drawn in the previous
-// frame is never tested, so it is drawn; (4) the kept objects are drawn into the arm's own depth buffer. Each sample
-// starts with no history: its first frame draws every object in the frustum. Build, readback and decisions are counted
-// in the frame. The test is not reprojected: a camera move between frames can make it drop an object (reported).
-// The twin obj_frustum_pyr_b is the same code with its own buffers (A/A control).
+// obj_frustum_pyr and its twin obj_frustum_pyr_b. NOTHING is read back in the timed path. Per frame:
+//   (1) the max-depth pyramid (4 levels, base 512 x 512, the 149 pyramid pass) of the arm's depth buffer as it stands,
+//       i.e. the depth the arm drew in the PREVIOUS frame (a sample starts with the depth cleared to 1.0: nothing is hidden);
+//   (2) a compute pass, one thread per object: the object's world box against the six frustum planes of the view-
+//       projection matrix, then (for an object inside the frustum) its box against the pyramid over its screen rectangle
+//       (the box's nearest corner depth > the largest stored depth in the covering texels + 1e-5 = hidden). It writes the
+//       object's indirect command: index count 3 x triangles when drawn, 0 when not;
+//   (3) one multi-draw indirect of all objects (zero-count commands draw nothing), each object's model matrix read by
+//       gl_BaseInstanceARB from a shader storage buffer. The arm's depth buffer receives the drawn objects.
+// The rule for newly visible objects: none. Every frustum-inside object is tested (no history rule); a GPU test that
+// uses the previous frame's depth is not conservative under camera motion, and the untimed reference reports the
+// object-frames that this drops. The counts of visible objects and triangles are summed in the compute pass (atomics)
+// and read after the timer query has ended (not timed).
 
 constexpr int kPyrBase = 512;
 constexpr int kPyrLevels = 4;
-
-struct PyrTarget {
-    GLuint fbo = 0, colour = 0, depth = 0, pyr = 0;
-    std::vector<bool> drawn;     // per object: drawn in the previous frame
-    bool havePrev = false;
-    std::array<std::vector<float>, kPyrLevels> level;
-};
 
 /// The pyramid program (the 149 PYR_COMP pass), made once.
 GLuint PyrProgram(GLint* lodLoc, GLint* scaleLoc) {
@@ -2039,108 +2036,231 @@ GLuint PyrProgram(GLint* lodLoc, GLint* scaleLoc) {
     return prog;
 }
 
-PyrTarget MakePyrTarget(int w, int h, std::size_t objects) {
-    PyrTarget t;
-    t.colour = MakeTexture(kRGBA8, w, h, 1);
-    t.depth = MakeTexture(kDepth32F, w, h, 1);
-    t.fbo = MakeFbo(t.colour, 0, t.depth);
-    t.pyr = MakeTexture(kR32F, kPyrBase, kPyrBase, kPyrLevels);
-    t.drawn.assign(objects, false);
-    for (int l = 0; l < kPyrLevels; ++l) {
-        const std::size_t side = static_cast<std::size_t>(kPyrBase >> l);
-        t.level[static_cast<std::size_t>(l)].assign(side * side, 1.0f);
-    }
-    return t;
-}
-
-/// Pyramid of the arm's depth buffer (as it stands: the previous frame's depth).
-void PyrBuild(const PyrTarget& t, int width) {
+/// Pyramid of a depth texture (as it stands): level 0 is kPyrBase, each texel the farthest of its 2 x 2 children below.
+void PyrBuild(GLuint depth, GLuint pyr, int width) {
     GLint lodLoc = -1, scaleLoc = -1;
     const GLuint prog = PyrProgram(&lodLoc, &scaleLoc);
     gl.UseProgram(prog);
     gl.ActiveTexture(kTexture0);
-    gl.BindTexture(kTexture2D, t.depth);
+    gl.BindTexture(kTexture2D, depth);
     gl.Uniform1i(lodLoc, 0);
     gl.Uniform1i(scaleLoc, width == kPyrBase ? 1 : 2);
-    for (int l = 0; l < kPyrLevels; ++l) gl.BindImageTexture(static_cast<GLuint>(l), t.pyr, l, 0, 0, 0x88B9, kR32F);
+    for (int l = 0; l < kPyrLevels; ++l) gl.BindImageTexture(static_cast<GLuint>(l), pyr, l, 0, 0, 0x88B9, kR32F);
     const GLuint groups = static_cast<GLuint>(kPyrBase / 8);
     gl.DispatchCompute(groups, groups, 1);
-    gl.MemoryBarrier(kFetchBarrier | 0x20);
+    gl.MemoryBarrier(0xFFFFFFFFu);
 }
 
-/// Copies the four pyramid levels to the CPU (waits for the build).
-void PyrReadBack(PyrTarget& t) {
-    gl.BindTexture(kTexture2D, t.pyr);
-    for (int l = 0; l < kPyrLevels; ++l) {
-        gl.GetTexImage(kTexture2D, l, 0x1903 /* GL_RED */, kFloat, t.level[static_cast<std::size_t>(l)].data());
-    }
-}
+/// The scene's static GPU data: every mesh in one vertex and one index buffer (base vertex per mesh), each object's
+/// model matrix, its world box and its mesh's index range.
+struct GpuScene {
+    GLuint vao = 0, vbo = 0, ebo = 0, models = 0, boxes_ = 0, meta_ = 0;
+    std::uint32_t n = 0;
+    std::uint32_t allTris = 0;
 
-/// True when the box lies behind the pyramid over its screen rectangle (conservative: a box with a corner at or behind
-/// the near plane is never hidden).
-bool PyrHidden(const PyrTarget& t, const M4& vp, const std::array<float, 3>& lo, const std::array<float, 3>& hi) {
-    float xmin = 1e9f, xmax = -1e9f, ymin = 1e9f, ymax = -1e9f, zmin = 1e9f;
-    for (int corner = 0; corner < 8; ++corner) {
-        const float p[4] = { (corner & 1) ? hi[0] : lo[0], (corner & 2) ? hi[1] : lo[1], (corner & 4) ? hi[2] : lo[2], 1.0f };
-        float c[4];
-        for (int r = 0; r < 4; ++r) c[r] = vp[0 * 4 + r] * p[0] + vp[1 * 4 + r] * p[1] + vp[2 * 4 + r] * p[2] + vp[3 * 4 + r] * p[3];
-        if (c[3] <= 1e-4f) return false;
-        const float x = c[0] / c[3], y = c[1] / c[3], z = c[2] / c[3] * 0.5f + 0.5f;
-        xmin = std::min(xmin, x);
-        xmax = std::max(xmax, x);
-        ymin = std::min(ymin, y);
-        ymax = std::max(ymax, y);
-        zmin = std::min(zmin, z);
+    void Build(const SceneDesc& d) {
+        std::vector<float> pos;
+        std::vector<std::uint32_t> idx;
+        std::vector<std::array<std::uint32_t, 3>> mesh;  // index count, first index, base vertex
+        const std::vector<std::uint32_t> zeros;
+        for (const std::string& p : d.meshPaths) {
+            const nosp::render::MeshLoadResult loaded = nosp::render::LoadObjMesh(p);
+            if (!loaded.ok || loaded.mesh.Empty()) Fail("mesh has no usable triangles: " + p);
+            const std::vector<std::uint32_t> none(loaded.mesh.triangles.size(), 0u);
+            const MeshCpu m = BuildMesh(loaded.mesh.triangles, none, 1);
+            mesh.push_back({ static_cast<std::uint32_t>(m.indices.size()), static_cast<std::uint32_t>(idx.size()),
+                             static_cast<std::uint32_t>(pos.size() / 3) });
+            pos.insert(pos.end(), m.positions.begin(), m.positions.end());
+            idx.insert(idx.end(), m.indices.begin(), m.indices.end());
+        }
+        n = static_cast<std::uint32_t>(d.objects.size());
+        std::vector<float> modelData, boxData;
+        std::vector<std::uint32_t> metaData;
+        for (const SceneObject& o : d.objects) {
+            if (o.geom >= mesh.size()) Fail("object names a mesh that is not in the scene file");
+            modelData.insert(modelData.end(), o.model.begin(), o.model.end());
+            boxData.insert(boxData.end(), { o.lo[0], o.lo[1], o.lo[2], 0.0f, o.hi[0], o.hi[1], o.hi[2], 0.0f });
+            metaData.insert(metaData.end(), { mesh[o.geom][0], mesh[o.geom][1], mesh[o.geom][2], 0u });
+            allTris += mesh[o.geom][0] / 3;
+        }
+        gl.GenVertexArrays(1, &vao);
+        gl.BindVertexArray(vao);
+        vbo = MakeBuffer(kArrayBuffer, pos.size() * 4, pos.data(), kStaticDraw);
+        gl.VertexAttribPointer(0, 3, kFloat, 0, 12, nullptr);
+        gl.EnableVertexAttribArray(0);
+        ebo = MakeBuffer(kElementBuffer, idx.size() * 4, idx.data(), kStaticDraw);
+        gl.BindVertexArray(0);
+        models = MakeBuffer(kStorageBuffer, modelData.size() * 4, modelData.data(), kStaticDraw);
+        boxes_ = MakeBuffer(kStorageBuffer, boxData.size() * 4, boxData.data(), kStaticDraw);
+        meta_ = MakeBuffer(kStorageBuffer, metaData.size() * 4, metaData.data(), kStaticDraw);
     }
-    const float px = std::max((xmax - xmin) * 0.5f * kPyrBase, (ymax - ymin) * 0.5f * kPyrBase);
+};
+
+/// One pyramid arm: its own colour and depth buffers, pyramid, indirect commands and statistics.
+struct GpuArm {
+    GLuint fbo = 0, colour = 0, depth = 0, pyr = 0, cmd = 0, stats = 0;
+    int width = 1024, height = 1024;
+    std::uint32_t n = 0;
+    GLuint cullProg = 0, drawProg = 0;
+    GLint cullVp = -1, cullCount = -1, cullPyrBase = -1, cullPyrTop = -1, cullUsePyr = -1, cullPyr = -1, drawVp = -1;
+
+    void Init(std::uint32_t objects, int w, int h) {
+        width = w;
+        height = h;
+        n = objects;
+        colour = MakeTexture(kRGBA8, w, h, 1);
+        depth = MakeTexture(kDepth32F, w, h, 1);
+        fbo = MakeFbo(colour, 0, depth);
+        pyr = MakeTexture(kR32F, kPyrBase, kPyrBase, kPyrLevels);
+        cmd = MakeBuffer(kStorageBuffer, static_cast<std::size_t>(n) * 5 * 4, nullptr);
+        const std::uint32_t zeros[2] = { 0u, 0u };
+        stats = MakeBuffer(kStorageBuffer, 8, zeros);
+        static const char* kCull = R"GLSL(
+#version 430
+layout(local_size_x = 64) in;
+layout(std430, binding = 0) readonly buffer Boxes { vec4 boxes[]; };   // lo at 2i, hi at 2i + 1
+layout(std430, binding = 1) readonly buffer Meta { uvec4 meta[]; };    // index count, first index, base vertex
+layout(std430, binding = 2) writeonly buffer Cmd { uint cmd[]; };      // five words per object
+layout(std430, binding = 3) buffer Stats { uint stats[]; };            // visible objects, visible triangles
+uniform mat4 vp;
+uniform int objectCount;
+uniform int pyrBase;
+uniform int pyrTop;
+uniform int usePyr;
+uniform sampler2D pyr;
+bool inFrustum(vec3 lo, vec3 hi) {
+    vec4 r0 = vec4(vp[0][0], vp[1][0], vp[2][0], vp[3][0]);
+    vec4 r1 = vec4(vp[0][1], vp[1][1], vp[2][1], vp[3][1]);
+    vec4 r2 = vec4(vp[0][2], vp[1][2], vp[2][2], vp[3][2]);
+    vec4 r3 = vec4(vp[0][3], vp[1][3], vp[2][3], vp[3][3]);
+    vec4 pl[6] = vec4[6](r3 + r0, r3 - r0, r3 + r1, r3 - r1, r3 + r2, r3 - r2);
+    for (int i = 0; i < 6; ++i) {
+        vec3 v = vec3(pl[i].x >= 0.0 ? hi.x : lo.x, pl[i].y >= 0.0 ? hi.y : lo.y, pl[i].z >= 0.0 ? hi.z : lo.z);
+        if (dot(pl[i].xyz, v) + pl[i].w < 0.0) return false;
+    }
+    return true;
+}
+bool hidden(vec3 lo, vec3 hi) {
+    vec2 mn = vec2(1e9), mx = vec2(-1e9);
+    float zmin = 1e9;
+    for (int c = 0; c < 8; ++c) {
+        vec4 q = vp * vec4((c & 1) != 0 ? hi.x : lo.x, (c & 2) != 0 ? hi.y : lo.y, (c & 4) != 0 ? hi.z : lo.z, 1.0);
+        if (q.w <= 1e-4) return false;
+        vec3 nd = q.xyz / q.w;
+        mn = min(mn, nd.xy);
+        mx = max(mx, nd.xy);
+        zmin = min(zmin, nd.z * 0.5 + 0.5);
+    }
+    float px = max((mx.x - mn.x) * 0.5 * float(pyrBase), (mx.y - mn.y) * 0.5 * float(pyrBase));
     int level = 0;
-    while (level < kPyrLevels - 1 && px / static_cast<float>(1 << level) > 2.0f) ++level;
-    const int side = kPyrBase >> level;
-    const auto texel = [side](float ndc) {
-        return std::clamp(static_cast<int>(std::floor((std::clamp(ndc, -1.0f, 1.0f) + 1.0f) * 0.5f * static_cast<float>(side))), 0, side - 1);
-    };
-    const int x0 = texel(xmin), x1 = texel(xmax), y0 = texel(ymin), y1 = texel(ymax);
-    const std::vector<float>& lv = t.level[static_cast<std::size_t>(level)];
-    float farthest = 0.0f;
-    for (int y = y0; y <= y1; ++y)
-        for (int x = x0; x <= x1; ++x) farthest = std::max(farthest, lv[static_cast<std::size_t>(y * side + x)]);
-    return zmin > farthest + 1e-5f;
+    while (level < pyrTop && px / float(1 << level) > 2.0) ++level;
+    float side = float(pyrBase >> level);
+    ivec2 t0 = ivec2(floor((clamp(mn, -1.0, 1.0) + 1.0) * 0.5 * side));
+    ivec2 t1 = ivec2(floor((clamp(mx, -1.0, 1.0) + 1.0) * 0.5 * side));
+    t0 = clamp(t0, ivec2(0), ivec2(int(side) - 1));
+    t1 = clamp(t1, ivec2(0), ivec2(int(side) - 1));
+    float farthest = 0.0;
+    for (int y = t0.y; y <= t1.y; ++y)
+        for (int x = t0.x; x <= t1.x; ++x) farthest = max(farthest, texelFetch(pyr, ivec2(x, y), level).r);
+    return zmin > farthest + 1e-5;
 }
-
-/// One frame of a pyramid arm: pyramid of the previous frame, decisions, the draw into the arm's own depth buffer.
-/// Host time of the decisions (with the readback wait) and of the submits are added to the given counters.
-std::uint64_t PyrFrame(SceneRig& r, PyrTarget& t, const M4& vp, const Planes& pl, std::vector<std::uint32_t>& kept,
-                       double& decideNs, double& submitNs) {
-    const auto a = std::chrono::steady_clock::now();
-    if (t.havePrev) PyrBuild(t, r.width);
-    const auto b = std::chrono::steady_clock::now();
-    if (t.havePrev) PyrReadBack(t);
-    kept.clear();
-    for (std::uint32_t j = 0; j < r.objects.size(); ++j) {
-        const SceneObject& o = r.objects[j];
-        if (!BoxMeetsFrustum(pl, o.lo, o.hi)) continue;
-        if (t.havePrev && t.drawn[j] && PyrHidden(t, vp, o.lo, o.hi)) continue;
-        kept.push_back(j);
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= uint(objectCount)) return;
+    vec3 lo = boxes[2 * i].xyz, hi = boxes[2 * i + 1].xyz;
+    bool vis = inFrustum(lo, hi);
+    if (vis && usePyr == 1) vis = !hidden(lo, hi);
+    uvec4 m = meta[i];
+    uint base = 5u * i;
+    cmd[base] = vis ? m.x : 0u;
+    cmd[base + 1] = 1u;
+    cmd[base + 2] = m.y;
+    cmd[base + 3] = m.z;
+    cmd[base + 4] = i;
+    if (vis) {
+        atomicAdd(stats[0], 1u);
+        atomicAdd(stats[1], m.x / 3u);
     }
-    const auto c = std::chrono::steady_clock::now();
-    gl.BindFramebuffer(kFramebuffer, t.fbo);
-    gl.Viewport(0, 0, r.width, r.height);
-    gl.Clear(kColorBit | kDepthBit);
-    gl.UseProgram(r.prog);
-    const std::uint64_t tris = r.Draw(vp, kept);
-    const auto d = std::chrono::steady_clock::now();
-    std::fill(t.drawn.begin(), t.drawn.end(), false);
-    for (const std::uint32_t j : kept) t.drawn[j] = true;
-    t.havePrev = true;
-    decideNs += std::chrono::duration<double, std::nano>(c - b).count();
-    submitNs += std::chrono::duration<double, std::nano>((b - a) + (d - c)).count();
-    return tris;
 }
+)GLSL";
+        static const char* kDrawVert = R"GLSL(
+#version 430
+#extension GL_ARB_shader_draw_parameters : require
+layout(location = 0) in vec3 pos;
+layout(std430, binding = 4) readonly buffer Models { mat4 models[]; };
+uniform mat4 vp;
+void main() { gl_Position = vp * models[gl_BaseInstanceARB] * vec4(pos, 1.0); }
+)GLSL";
+        static const char* kDrawFrag = R"GLSL(
+#version 430
+out vec4 colour;
+void main() { colour = vec4(1.0); }
+)GLSL";
+        std::string err;
+        cullProg = MakeProgram({ { kComputeShader, kCull } }, err);
+        if (cullProg == 0) Fail(err);
+        drawProg = MakeProgram({ { kVertexShader, kDrawVert }, { kFragmentShader, kDrawFrag } }, err);
+        if (drawProg == 0) Fail(err);
+        gl.UseProgram(cullProg);
+        cullVp = gl.GetUniformLocation(cullProg, "vp");
+        cullCount = gl.GetUniformLocation(cullProg, "objectCount");
+        cullPyrBase = gl.GetUniformLocation(cullProg, "pyrBase");
+        cullPyrTop = gl.GetUniformLocation(cullProg, "pyrTop");
+        cullUsePyr = gl.GetUniformLocation(cullProg, "usePyr");
+        cullPyr = gl.GetUniformLocation(cullProg, "pyr");
+        gl.Uniform1i(cullPyrBase, kPyrBase);
+        gl.Uniform1i(cullPyrTop, kPyrLevels - 1);
+        gl.Uniform1i(cullPyr, 1);
+        gl.UseProgram(drawProg);
+        drawVp = gl.GetUniformLocation(drawProg, "vp");
+        gl.Disable(0x0BE2);
+        gl.Enable(kDepthTest);
+        gl.DepthFunc(kLess);
+        gl.DepthMask(1);
+        gl.Enable(kCullFaceCap);
+        gl.CullFace(kBack);
+        gl.FrontFace(kCcw);
+    }
+
+    /// The arm's depth buffer cleared (a sample starts with no history).
+    void ClearAll() const {
+        gl.BindFramebuffer(kFramebuffer, fbo);
+        gl.Viewport(0, 0, width, height);
+        gl.Clear(kColorBit | kDepthBit);  // the default clear depth is 1.0
+    }
+
+    /// One frame: pyramid of the arm's depth, compute cull with the pyramid test, indirect draw into the arm's depth.
+    void Frame(const GpuScene& g, const M4& vp) const {
+        PyrBuild(depth, pyr, width);
+        gl.MemoryBarrier(0xFFFFFFFFu);
+        gl.UseProgram(cullProg);
+        gl.UniformMatrix4fv(cullVp, 1, 0, vp.data());
+        gl.Uniform1i(cullCount, static_cast<GLint>(n));
+        gl.Uniform1i(cullUsePyr, 1);
+        gl.ActiveTexture(kTexture0 + 1);
+        gl.BindTexture(kTexture2D, pyr);
+        gl.BindBufferBase(kStorageBuffer, 0, g.boxes_);
+        gl.BindBufferBase(kStorageBuffer, 1, g.meta_);
+        gl.BindBufferBase(kStorageBuffer, 2, cmd);
+        gl.BindBufferBase(kStorageBuffer, 3, stats);
+        gl.DispatchCompute((n + 63) / 64, 1, 1);
+        gl.MemoryBarrier(0xFFFFFFFFu);
+        gl.BindFramebuffer(kFramebuffer, fbo);
+        gl.Viewport(0, 0, width, height);
+        gl.Clear(kColorBit | kDepthBit);
+        gl.UseProgram(drawProg);
+        gl.UniformMatrix4fv(drawVp, 1, 0, vp.data());
+        gl.BindBufferBase(kStorageBuffer, 4, g.models);
+        gl.BindVertexArray(g.vao);
+        gl.BindBuffer(kIndirectBuffer, cmd);
+        gl.MultiDrawElementsIndirect(kTriangles, kUnsignedInt, nullptr, static_cast<GLsizei>(n), 0);
+    }
+};
 
 /// The scene timing run. Arms in shuffled rounds (warm-up rounds first, not written). The twin pair runs adjacent in
 /// each round, its order alternating from round to round. One sample per round and arm: `frames` consecutive frames of
-/// the path, the GPU time from one timer query. Frame rule: plain arms max(GPU, submit) + decide; pyramid arms
-/// max(GPU, submit + decide), because their decisions are interleaved with the submits.
+/// the path, GPU time from one timer query, the decide (view-projection matrices) and submit times on the host. Frame
+/// time = max(GPU, submit) + decide, per frame, for every arm (the pyramid arms have no host readback in the timed path).
 int RunScene(const Args& a, const Window& win) {
     const SceneDesc desc = ReadSceneFile(a.Str("scene"));
     const std::vector<std::array<float, 6>> path = ReadScenePath(a.Str("path"));
@@ -2163,6 +2283,17 @@ int RunScene(const Args& a, const Window& win) {
     SceneRig rig;
     const int width = static_cast<int>(a.Num("width", 1024)), height = static_cast<int>(a.Num("height", 1024));
     rig.Init(desc, width, height);
+    const bool needGpu = std::find_if(arms.begin(), arms.end(), [](const std::string& s) { return s.rfind("obj_frustum_pyr", 0) == 0; }) != arms.end();
+    GpuScene gpu;
+    std::map<std::string, GpuArm> pyr;
+    if (needGpu) {
+        gpu.Build(desc);
+        for (const std::string& n : arms) {
+            if (n.rfind("obj_frustum_pyr", 0) == 0) {
+                pyr[n].Init(static_cast<std::uint32_t>(rig.objects.size()), width, height);
+            }
+        }
+    }
     GLuint q = 0;
     gl.GenQueries(1, &q);
     const int power = nosp::tools::AcLineStatus();
@@ -2172,17 +2303,13 @@ int RunScene(const Args& a, const Window& win) {
     }
     std::fprintf(stderr, "%s scene: %zu objects, %u triangles, %zu meshes\n", kTag, rig.objects.size(), rig.allTris,
                  rig.geoms.size());
-    std::map<std::string, PyrTarget> pyr;
-    for (const std::string& n : arms) {
-        if (n.rfind("obj_frustum_pyr", 0) == 0) pyr[n] = MakePyrTarget(width, height, rig.objects.size());
-    }
 
     std::ofstream csv(a.Str("out"));
     if (!csv) Fail("cannot write " + a.Str("out"));
     csv << "# tool=nosp_x166_scene_harness mode=scene\n# renderer=" << win.renderer << "\n# gl_version=" << win.version
         << "\n# scene=" << a.Str("scene") << "\n# path=" << a.Str("path") << "\n# frames_per_sample=" << frames
         << "\n# objects=" << rig.objects.size() << "\n# triangles=" << rig.allTris << "\n";
-    csv << "round,phase,arm,frames,gpu_ns_per_frame,submit_ns_per_frame,decide_ns_per_frame,frame_ns,frame_rule,"
+    csv << "round,phase,arm,frames,gpu_ns_per_frame,submit_ns_per_frame,decide_ns_per_frame,frame_ns,"
            "triangles_per_frame,objects_per_frame\n";
     std::mt19937 rng(orderSeed);
     std::vector<std::uint32_t> kept;
@@ -2192,7 +2319,6 @@ int RunScene(const Args& a, const Window& win) {
     const bool twins = std::find(arms.begin(), arms.end(), "obj_frustum_pyr") != arms.end() &&
                        std::find(arms.begin(), arms.end(), "obj_frustum_pyr_b") != arms.end();
     for (int round = 0; round < warmup + repeats; ++round) {
-        // Units: each plain arm alone; the twin pair as one unit, in the order of this round's parity.
         std::vector<std::vector<std::string>> units;
         for (const std::string& n : arms) {
             if (twins && (n == "obj_frustum_pyr" || n == "obj_frustum_pyr_b")) continue;
@@ -2206,31 +2332,35 @@ int RunScene(const Args& a, const Window& win) {
         for (const std::string& arm : order) {
             const std::size_t base = static_cast<std::size_t>(round) * static_cast<std::size_t>(frames);
             const bool isPyr = arm.rfind("obj_frustum_pyr", 0) == 0;
+            std::uint64_t tris = 0, objs = 0, gpuNs = 0;
             double decideNs = 0.0, submitNs = 0.0;
-            std::uint64_t tris = 0, objs = 0;
-            std::uint64_t gpuNs = 0;
+            // Decide: the view-projection matrix (and, for the plain arms, the kept list) of every frame of the sample.
+            const auto d0 = std::chrono::steady_clock::now();
+            for (int i = 0; i < frames; ++i) {
+                const auto& f = path[(base + static_cast<std::size_t>(i)) % path.size()];
+                const std::size_t k = static_cast<std::size_t>(i);
+                vps[k] = SceneRig::ViewProj(f, width, height, planes[k]);
+                if (!isPyr) DecideKept(rig, arm, planes[k], keptOf[k]);
+            }
+            decideNs = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - d0).count();
             if (isPyr) {
-                PyrTarget& t = pyr[arm];
-                t.havePrev = false;
-                std::fill(t.drawn.begin(), t.drawn.end(), false);
+                GpuArm& t = pyr[arm];
+                t.ClearAll();
+                const std::uint32_t zeros[2] = { 0u, 0u };
+                gl.BindBuffer(kStorageBuffer, t.stats);
+                gl.BufferSubData(kStorageBuffer, 0, 8, zeros);
+                const auto s0 = std::chrono::steady_clock::now();
                 gl.BeginQuery(kTimeElapsed, q);
-                for (int i = 0; i < frames; ++i) {
-                    const auto& f = path[(base + static_cast<std::size_t>(i)) % path.size()];
-                    const std::size_t k = static_cast<std::size_t>(i);
-                    const M4 vp = SceneRig::ViewProj(f, width, height, planes[k]);
-                    tris += PyrFrame(rig, t, vp, planes[k], keptOf[k], decideNs, submitNs);
-                    objs += keptOf[k].size();
-                }
+                for (int i = 0; i < frames; ++i) t.Frame(gpu, vps[static_cast<std::size_t>(i)]);
                 gl.EndQuery(kTimeElapsed);
+                submitNs = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - s0).count();
+                gl.GetQueryObjectui64v(q, kQueryResult, &gpuNs);
+                std::uint32_t st[2] = { 0u, 0u };
+                gl.BindBuffer(kStorageBuffer, t.stats);
+                gl.GetBufferSubData(kStorageBuffer, 0, 8, st);  // read after the query: not timed
+                objs = st[0];
+                tris = st[1];
             } else {
-                const auto d0 = std::chrono::steady_clock::now();
-                for (int i = 0; i < frames; ++i) {
-                    const auto& f = path[(base + static_cast<std::size_t>(i)) % path.size()];
-                    const std::size_t k = static_cast<std::size_t>(i);
-                    vps[k] = SceneRig::ViewProj(f, width, height, planes[k]);
-                    DecideKept(rig, arm, planes[k], keptOf[k]);
-                }
-                decideNs = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - d0).count();
                 rig.BeginFrame();
                 const auto s0 = std::chrono::steady_clock::now();
                 gl.BeginQuery(kTimeElapsed, q);
@@ -2241,26 +2371,26 @@ int RunScene(const Args& a, const Window& win) {
                 }
                 gl.EndQuery(kTimeElapsed);
                 submitNs = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - s0).count();
+                gl.GetQueryObjectui64v(q, kQueryResult, &gpuNs);
             }
-            gl.GetQueryObjectui64v(q, kQueryResult, &gpuNs);
             const double n = frames;
             const double gpu = static_cast<double>(gpuNs) / n, submit = submitNs / n, decide = decideNs / n;
-            const double frame = isPyr ? std::max(gpu, submit + decide) : std::max(gpu, submit) + decide;
+            const double frame = std::max(gpu, submit) + decide;
             csv << round << "," << (round < warmup ? "warm" : "timed") << "," << arm << "," << frames << "," << gpu << ","
-                << submit << "," << decide << "," << frame << "," << (isPyr ? "max_gpu_submit_plus_decide" : "max_gpu_submit_then_plus_decide")
-                << "," << static_cast<double>(tris) / n << "," << static_cast<double>(objs) / n << "\n";
+                << submit << "," << decide << "," << frame << ","
+                << static_cast<double>(tris) / n << "," << static_cast<double>(objs) / n << "\n";
         }
     }
-    gl.DeleteQueries(1, &q);
     csv.flush();
     if (!csv) Fail("write failed: " + a.Str("out"));
     std::fprintf(stderr, "%s wrote %s\n", kTag, a.Str("out").c_str());
     return 0;
 }
 
-/// Step 4 selfcheck: the pyramid arm against an untimed reference. For each frame of the path: draw everything (depth
-/// prepass), then one occlusion query per object with depth test EQUAL (samples > 0 = the object has a visible pixel).
-/// Count the object-frames the reference sees and the pyramid arm drops. The twin must keep the same objects.
+/// Step 4 selfcheck. For each frame of the path: an untimed reference (a depth prepass of everything, then one occlusion
+/// query per object at EQUAL depth: samples > 0 = the object has a visible pixel). The pyramid arm and its twin run the
+/// same frames; the arm's kept objects are read from its indirect commands (count > 0). Counts the object-frames the
+/// reference sees and the arm drops (target 0), and the frames where the twin's list differs (target 0).
 int RunPyrSelfCheck(const Args& a, const Window& win) {
     (void)win;
     const SceneDesc desc = ReadSceneFile(a.Str("scene"));
@@ -2270,21 +2400,29 @@ int RunPyrSelfCheck(const Args& a, const Window& win) {
     SceneRig rig;
     rig.Init(desc, width, height);
     const std::size_t N = rig.objects.size();
-    PyrTarget pyr = MakePyrTarget(width, height, N), twin = MakePyrTarget(width, height, N);
-    PyrTarget ref = MakePyrTarget(width, height, N);
+    GpuScene gpu;
+    gpu.Build(desc);
+    GpuArm arm, twin;
+    arm.Init(static_cast<std::uint32_t>(N), width, height);
+    twin.Init(static_cast<std::uint32_t>(N), width, height);
+    const GLuint refColour = MakeTexture(kRGBA8, width, height, 1);
+    const GLuint refDepth = MakeTexture(kDepth32F, width, height, 1);
+    const GLuint refFbo = MakeFbo(refColour, 0, refDepth);
     GLuint occ = 0;
     gl.GenQueries(1, &occ);
-    std::vector<std::uint32_t> all(N), kept, keptTwin;
+    std::vector<std::uint32_t> all(N);
     for (std::uint32_t j = 0; j < N; ++j) all[j] = j;
-    std::uint64_t refVisible = 0, dropped = 0, twinDiff = 0, kept_n = 0, frustumKept = 0, notInFrustum = 0;
-    double dec = 0.0, sub = 0.0, dec2 = 0.0, sub2 = 0.0;
+    std::vector<std::uint32_t> cmdA(5 * N), cmdB(5 * N);
+    std::uint64_t refVisible = 0, dropped = 0, twinDiff = 0, kept_n = 0, dropFrames = 0;
     int firstDropFrame = -1;
+    arm.ClearAll();
+    twin.ClearAll();
     for (int f = 0; f < frames; ++f) {
         Planes pl{};
         const auto& row = path[static_cast<std::size_t>(f) % path.size()];
         const M4 vp = SceneRig::ViewProj(row, width, height, pl);
-        // Reference: depth prepass, then one occlusion query per object at EQUAL depth.
-        gl.BindFramebuffer(kFramebuffer, ref.fbo);
+        // Reference: depth prepass, then one occlusion query per object with EQUAL depth.
+        gl.BindFramebuffer(kFramebuffer, refFbo);
         gl.Viewport(0, 0, width, height);
         gl.Clear(kColorBit | kDepthBit);
         gl.UseProgram(rig.prog);
@@ -2303,30 +2441,40 @@ int RunPyrSelfCheck(const Args& a, const Window& win) {
         }
         gl.DepthFunc(kLess);
         gl.DepthMask(1);
-        // The pyramid arm and its twin, one frame each.
-        PyrFrame(rig, pyr, vp, pl, kept, dec, sub);
-        PyrFrame(rig, twin, vp, pl, keptTwin, dec2, sub2);
-        if (kept != keptTwin) ++twinDiff;
-        std::vector<bool> drawn(N, false);
-        for (const std::uint32_t j : kept) drawn[j] = true;
-        for (std::uint32_t j = 0; j < N; ++j) {
-            if (BoxMeetsFrustum(pl, rig.objects[j].lo, rig.objects[j].hi)) ++frustumKept; else ++notInFrustum;
+        // The arm and its twin, one frame each; their kept objects come from the indirect commands.
+        arm.Frame(gpu, vp);
+        twin.Frame(gpu, vp);
+        gl.BindBuffer(kIndirectBuffer, arm.cmd);
+        gl.GetBufferSubData(kIndirectBuffer, 0, static_cast<GLsizeiptr>(4 * cmdA.size()), cmdA.data());
+        gl.BindBuffer(kIndirectBuffer, twin.cmd);
+        gl.GetBufferSubData(kIndirectBuffer, 0, static_cast<GLsizeiptr>(4 * cmdB.size()), cmdB.data());
+        bool frameDrop = false;
+        for (std::size_t j = 0; j < N; ++j) {
+            const bool drawn = cmdA[5 * j] > 0;
+            const bool twinDrawn = cmdB[5 * j] > 0;
+            if (drawn != twinDrawn) ++twinDiff;
+            kept_n += drawn;
             if (visible[j]) ++refVisible;
-            if (visible[j] && !drawn[j]) {
+            if (visible[j] && !drawn) {
                 ++dropped;
-                if (firstDropFrame < 0) firstDropFrame = f;
+                frameDrop = true;
             }
         }
-        kept_n += kept.size();
+        if (frameDrop) {
+            ++dropFrames;
+            if (firstDropFrame < 0) firstDropFrame = f;
+        }
     }
     gl.DeleteQueries(1, &occ);
-    std::fprintf(stderr, "%s pyramid self-check: %d frames of the path, %zu objects\n", kTag, frames, N);
-    std::fprintf(stderr, "%s reference: %llu object-frames with a visible pixel; the pyramid arm drew %llu object-frames\n",
-                 kTag, static_cast<unsigned long long>(refVisible), static_cast<unsigned long long>(kept_n));
-    std::fprintf(stderr, "%s WRONGLY DROPPED by the pyramid arm: %llu object-frames (%.4f %% of the reference's), first at frame %d\n",
+    std::fprintf(stderr, "%s pyramid self-check (GPU arm): %d frames of the path, %zu objects, %s\n", kTag, frames, N,
+                 a.Str("scene").c_str());
+    std::fprintf(stderr, "%s reference: %llu object-frames with a visible pixel; the arm drew %llu object-frames\n", kTag,
+                 static_cast<unsigned long long>(refVisible), static_cast<unsigned long long>(kept_n));
+    std::fprintf(stderr, "%s WRONGLY DROPPED by the pyramid arm: %llu object-frames (%.4f %% of the reference's) in %llu frames, first at frame %d\n",
                  kTag, static_cast<unsigned long long>(dropped),
-                 refVisible > 0 ? 100.0 * static_cast<double>(dropped) / static_cast<double>(refVisible) : 0.0, firstDropFrame);
-    std::fprintf(stderr, "%s twin check: %llu frames where obj_frustum_pyr_b kept a different list (target 0)\n", kTag,
+                 refVisible > 0 ? 100.0 * static_cast<double>(dropped) / static_cast<double>(refVisible) : 0.0,
+                 static_cast<unsigned long long>(dropFrames), firstDropFrame);
+    std::fprintf(stderr, "%s twin check: %llu object-frames where obj_frustum_pyr_b kept a different object (target 0)\n", kTag,
                  static_cast<unsigned long long>(twinDiff));
     return twinDiff == 0 ? 0 : 1;
 }

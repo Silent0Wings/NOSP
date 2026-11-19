@@ -43,12 +43,15 @@ def build(out: Path, sizes):
             raise SystemExit(f"{size}: paths break a limit: {problems[:4]}")
         ppath = out / f"paths_{size}.json"
         C.write_paths(doc, ppath)
+        shares = C.path_view_shares(finished, doc)
+        share_problems = C.check_view_shares(shares)
         manifest["files"][size] = {
             "layout": f"{size}.json", "layout_sha256": sha, "objects": finished["objects_n"],
             "triangles_total": finished["triangles_total"], "redraws_total": finished["redraws_total"],
             "geometry_counts": finished["geometry_counts"],
             "paths": f"paths_{size}.json", "paths_sha256": L.sha256_file(ppath),
             "path_fallbacks": {p["name"]: p["fallbacks"] for p in doc["paths"]},
+            "view_shares": shares, "view_share_problems": share_problems,
         }
         print(size, finished["objects_n"], "objects", finished["triangles_total"], "triangles", "layout", sha[:12],
               "paths", manifest["files"][size]["paths_sha256"][:12])
