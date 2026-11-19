@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 149's test walks smooth camera paths, which suits a cache: its network runs on under 7 % of frames. This idea measures the same V2 (network with the onion cache) and V3 (table, network on a miss) at six camera settings: 0.125, 0.5 and 2 degrees per frame, and teleports every 16 or 4 frames. It uses a copy of idea 149's tool with one added option, a camera path given per frame; on idea 149's own path the copy gives the same counts as idea 149's pinned tool. Idea 149's trained networks are read, not retrained. A pre-check by simulation predicts that V3 keeps 42 % to 50 % at a slow camera and turns into a loss on small meshes at 2 degrees per frame.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: FAIL (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -38,7 +38,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 **MEASUREMENT ONLY, no pass or fail** (owner, multiple choice, 2026-11-18, owner_decisions items 138 and 139).
 
 **Status: CODED, NOT RUN.** Built 2026-11-18. The tool builds and its self-check passes; the same-as-149 count check passes on
-one mesh; the pure parts pass their tests (24). No flow run, no timed run, no training.
+one mesh; the pure parts pass their tests (28). No flow run, no timed run, no training.
 
 Parent: idea 149 (GPU-resident visibility). Plan: [`.ignore/implementation/plan_gpu_visibility_jumpy_camera.md`](../../.ignore/implementation/plan_gpu_visibility_jumpy_camera.md).
 Pre-check: `.ignore/audit/precheck_149_jumpy_camera_2026-11-18.md` (its id 162 is 163 here).
@@ -94,7 +94,7 @@ frames, kept, visible and hole counts for live, V2 and V3). Result: equal (13 co
 Stages: `source`, `tool` (self-check, pins, the same-as-149 check), `paths` (path files per mesh, setting and seed),
 `estimate`, `timing`, `score`, `summary`.
 
-- Quick: `run_all.bat --quick` (T100k_1, 6 views, two settings, seed 1337, real timing). Never a result.
+- Quick: `run_all.bat --quick` (T100k_1, 6 views, two settings, seed 1337, real timing with idea 149's steadiness settings: 5 warm-up rounds, 20 timed rounds, 256 frames per warm query). Never a result. The projection of the full run is written into its estimate.json by the quick summary.
 - Full: `run_all.bat` (9 meshes, 108 views, six settings). The estimate decides the seeds: 1337 plus 2024 and 7 for the jump
   settings only if the three-seed full run is 3 hours or less; else 1337 alone. A full run estimated over 3 hours stops with a
   loud message.
@@ -121,7 +121,7 @@ every number.
     playground\163_gpu_visibility_jumpy_camera\run_all.bat --quick
     playground\163_gpu_visibility_jumpy_camera\run_all.bat
 
-Tests: `tools\training\.venv\Scripts\python.exe -m pytest playground\163_gpu_visibility_jumpy_camera\tests -q` (24 pass; the
+Tests: `tools\training\.venv\Scripts\python.exe -m pytest playground\163_gpu_visibility_jumpy_camera\tests -q` (28 pass; the
 GPU check runs only with `NOSP_RUN_TOOL_CHECKS=1`).
 
 ## Not done

@@ -585,3 +585,46 @@ class TestEstimateAndTree(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestToolReadsThePythonTable(unittest.TestCase):
+    """Regression (quick run 2026-11-19): the flow's table file, written by Python, must be read by the tool. The magic literal
+    in x162_table.hpp had kept idea 146's digits, so the tool exited 2 on every table arm. These checks catch it, and the
+    real-mesh draw runs one round when the mesh, the group map and the held-out poses are present."""
+
+    def test_header_magic_literal_equals_the_python_magic(self):
+        text = (IDEA / "cpp" / "src" / "x162_table.hpp").read_text(encoding="utf-8")
+        magic = "".join(ch for ch in text[text.index("kTableMagic[8] = {") + 18:].split("}")[0] if ch.isalnum())
+        self.assertEqual(magic.encode(), T.TABLE_MAGIC)
+
+    @unittest.skipUnless(TOOL.is_file(), "the tool is not built")
+    def test_tool_draws_a_python_written_table_on_the_real_mesh_one_round(self):
+        mesh = REPO / "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj"
+        group_of = REPO / "playground/_output/109_shadow_caster_culling/full/03_tree/T100k_1/groups_group_of.bin"
+        lights = IDEA.parent / "_output" / IDEA.name / "quick" / "01_source" / "T100k_1" / "heldout_lights_quick.csv"
+        visible_path = lights.with_name("heldout_visible_quick.bin")
+        for p in (mesh, group_of, lights, visible_path):
+            if not p.is_file():
+                self.skipTest(f"{p.name} is not present")
+        rows = len(lights.read_text(encoding="utf-8").splitlines()) - 1
+        groups = visible_path.stat().st_size // rows
+        visible = np.fromfile(visible_path, np.uint8).reshape(rows, groups)
+        rig = [1.04999995, 0.5, 0.490914166]
+        poses, offsets, indices = T.one_cell_table(visible)
+        with tempfile.TemporaryDirectory() as tmp:
+            table = Path(tmp) / "table.bin"
+            T.write_table(table, groups, 1, rig, 1.0, [0.5, 10.0], poses, offsets, indices)
+            out = Path(tmp) / "run"
+            args = [TOOL, "--mode", "draw", "--mesh", mesh, "--group-of", group_of, "--lights", lights,
+                    "--rig", ",".join(str(v) for v in rig), "--fovy", "30.0", "--map", "256", "--near", "0.0610048785",
+                    "--far", "24.4019514", "--draws", "2", "--warmup", "0", "--repeats", "1", "--order-seed", "20261309",
+                    "--arm", "full=full", "--arm", "frustum_tuned=frustum_tuned", "--arm", "frustum_tuned_b=frustum_tuned_b",
+                    "--arm", f"table_seed0=table:{table}", "--out", out, "--allow-battery"]
+            proc = subprocess.run([str(a) for a in args], capture_output=True, text=True, timeout=170)
+            if proc.returncode == 3:
+                self.skipTest("the GPU tool needs a display or device here")
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            shadow = Path(f"{out}_shadow.csv").read_text(encoding="utf-8").splitlines()
+            data = [l for l in shadow if l and not l.startswith("#") and not l.startswith("pose,")]
+            self.assertEqual(len(data), 4 * rows)
+

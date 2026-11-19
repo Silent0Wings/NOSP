@@ -479,11 +479,11 @@
  "quick_views": 12,
  "full_views": 108,
  "repeats": {
-  "quick": 2,
+  "quick": 20,
   "full": 20
  },
  "warmup": {
-  "quick": 1,
+  "quick": 5,
   "full": 5
  },
  "seeds": [
@@ -493,5 +493,7 @@
  ],
  "quick_seeds": [
   1337
- ]
+ ],
+ "warm_cycles": 4,
+ "pin_cores": "4,5"
 }

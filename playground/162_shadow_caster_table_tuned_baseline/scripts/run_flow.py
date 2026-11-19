@@ -219,6 +219,20 @@ def _tree_agreement(stdout: str) -> Tuple[int, int]:
     return int(m.group(1)), int(m.group(2))
 
 
+def _run_tool(cmd: Sequence[Any], **kw: Any) -> Any:
+    """fc.run for this idea's tool. A failing command raises with the last lines of its own output (stderr included), so the
+    verdict's detail names the tool's error instead of only its exit code."""
+    log = kw.get("log")
+    try:
+        return fc.run(cmd, **kw)
+    except fc.StepFailed as exc:
+        tail = ""
+        if log is not None and Path(log).is_file():
+            lines = Path(log).read_text(encoding="utf-8", errors="replace").strip().splitlines()
+            tail = "\n".join(lines[-12:])
+        raise fc.StepFailed(str(exc) + "\ntool output (last lines):\n" + tail) from exc
+
+
 def _timed_draw(ctx: Context, mesh: str, folder: Path, arms: Sequence[Tuple[str, str]], repeats: int,
                 warmup: int) -> Tuple[Dict[str, str], List[Dict[str, Any]], Path, Dict[str, float]]:
     """One run of the tool's draw mode on the mesh's held-out light poses with the named arms. Checks the renderer, the
@@ -238,7 +252,7 @@ def _timed_draw(ctx: Context, mesh: str, folder: Path, arms: Sequence[Tuple[str,
     args += ["--out", prefix]
     if CFG["allow_battery"]:
         args.append("--allow-battery")
-    proc = fc.run(args, log=folder / "tool.log", ok_codes=(0, 3))
+    proc = _run_tool(args, log=folder / "tool.log", ok_codes=(0, 3))
     if proc.returncode == 3:
         raise Incomplete(f"{mesh}: the tool reports no AC power; plug in and re-run")
     shadow = Path(f"{prefix}_shadow.csv")
@@ -351,13 +365,13 @@ def tool_stage() -> Stage:
         if fc.sha256_file(TOOL) != CFG["tool_sha256"]:
             raise fc.StepFailed(f"{CFG['tool']} is {fc.sha256_file(TOOL)}, pinned {CFG['tool_sha256']}")
         log = ctx.stage_dir / "self_check.log"
-        fc.run([TOOL, "--self-check"], log=log)
+        _run_tool([TOOL, "--self-check"], log=log)
         trees: Dict[str, Any] = {}
         for mesh in ctx.out["order"]:
             info = ctx.out["meshes"][mesh]
             folder = ctx.stage_dir / mesh
             folder.mkdir(parents=True, exist_ok=True)
-            proc = fc.run([TOOL, "--mode", "trees", *_pass_args(info, fc.REPO / info["heldout_lights"]), "--out", folder / "trees"],
+            proc = _run_tool([TOOL, "--mode", "trees", *_pass_args(info, fc.REPO / info["heldout_lights"]), "--out", folder / "trees"],
                           log=folder / "trees.log")
             agreed, differ = _tree_agreement(proc.stdout)
             if differ or agreed != int(info["heldout_poses"]):
@@ -618,7 +632,7 @@ def labels_stage() -> Stage:
             folder.mkdir(parents=True, exist_ok=True)
             held_n = int(info["heldout_poses"])
             prefix = folder / "heldout_check"
-            proc = fc.run([TOOL, "--mode", "labels", *_pass_args(info, fc.REPO / info["heldout_lights"]), "--out", prefix],
+            proc = _run_tool([TOOL, "--mode", "labels", *_pass_args(info, fc.REPO / info["heldout_lights"]), "--out", prefix],
                           log=folder / "heldout_check.log")
             runs.append(_loop_fields(proc.stdout, "labels"))
             mine = Path(f"{prefix}_visible.bin")
@@ -680,7 +694,7 @@ def table_stage() -> Stage:
 
             def cells_of(lights: Path, name: str, count: int) -> np.ndarray:
                 path = folder / f"{name}_cells.bin"
-                fc.run([TOOL, "--mode", "cells", "--lights", lights, *geometry, "--out", path], log=folder / f"{name}_cells.log")
+                _run_tool([TOOL, "--mode", "cells", "--lights", lights, *geometry, "--out", path], log=folder / f"{name}_cells.log")
                 cells = np.fromfile(path, np.int32)
                 if cells.size != count:
                     raise fc.StepFailed(f"{mesh}: {path.name} holds {cells.size} cells, expected {count}")

@@ -410,3 +410,36 @@ def percentiles(values: Any) -> Dict[str, float]:
         raise ValueError("no samples")
     p50, p95, p99 = np.percentile(v, [50.0, 95.0, 99.0])
     return {"p50": float(p50), "p95": float(p95), "p99": float(p99)}
+
+
+def run_arms(rows: Sequence[Mapping[str, Any]], views: Sequence[int], frames: int) -> Dict[str, Dict[str, Any]]:
+    """Per arm of one timed run: the frame cost of every view (ns), the network runs per frame (cold and warm passes
+    averaged), the hit rate (1 - runs per frame), the holes and visible parts, and the mean host times. ValueError when an
+    arm has no row for a view."""
+    out: Dict[str, Dict[str, Any]] = {}
+    arms = sorted({r["arm"] for r in rows}, key=lambda a: ARMS.index(a) if a in ARMS else len(ARMS))
+    for a in arms:
+        cost = frame_cost(column(rows, a, views, "cold_ns"), column(rows, a, views, "warm_ns"),
+                          column(rows, a, views, "host_submit_ns"), column(rows, a, views, "host_decide_ns"), a)
+        runs = 0.5 * (column(rows, a, views, "net_runs_cold") + column(rows, a, views, "net_runs_warm")) / float(frames)
+        holes = column(rows, a, views, "holes_cold") + column(rows, a, views, "holes_warm")
+        vis = column(rows, a, views, "visible_parts")
+        out[a] = {"cost_ns": cost, "runs_per_frame": runs, "hit_rate": 1.0 - runs, "holes": float(holes.sum()),
+                  "visible": float(vis.sum()),
+                  "decide_ns_mean": float(column(rows, a, views, "host_decide_ns").mean()),
+                  "submit_ns_mean": float(column(rows, a, views, "host_submit_ns").mean())}
+    return out
+
+
+def speed_break_even(points: Sequence[Tuple[float, Optional[float]]]) -> Tuple[Optional[float], str]:
+    """The speed (deg per frame) where a tier's gain crosses 0, from (speed, gain) points of the jump-free settings, by
+    log-linear interpolation. Returns (value, note). value is None, with the reason in note, when there are fewer than
+    two points or no sign change: that is a finding of the run, not a number."""
+    pts = sorted((float(s), float(g)) for s, g in points if g is not None and np.isfinite(g))
+    if len(pts) < 2:
+        return None, f"{len(pts)} jump-free speed(s) in this run: a crossing needs two"
+    for (s0, g0), (s1, g1) in zip(pts, pts[1:]):
+        if (g0 >= 0.0) != (g1 >= 0.0):
+            t = g0 / (g0 - g1)
+            return float(2.0 ** (np.log2(s0) + t * (np.log2(s1) - np.log2(s0)))), "interpolated in log2 speed"
+    return None, "no sign change between the speeds of this run"

@@ -335,7 +335,7 @@ struct Table {
     [[nodiscard]] std::size_t Cells() const { return static_cast<std::size_t>(shellBins) * dirBins * dirBins; }
 };
 
-inline constexpr char kTableMagic[8] = {'X', '1', '4', '6', 'T', 'B', 'L', '1'};
+inline constexpr char kTableMagic[8] = {'X', '1', '6', '2', 'T', 'B', 'L', '1'};
 
 // Reads the file layout above. False with `error` on a short file, a bad magic, non-ascending edges, offsets that do not
 // rise to the index count, or an index that is not an ascending group index below `groups`.

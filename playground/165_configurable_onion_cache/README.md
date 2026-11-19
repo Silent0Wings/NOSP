@@ -4,7 +4,7 @@
 
 **Abstract:** The owner's idea: the onion as a configurable, tuned solution with spatial buckets, so a camera in one layer and quadrant searches only that area. Winner 160 keeps one stored answer per view with a 2-degree zone. A pre-check by simulation found room in two settings: a cache of 16 anchors kept while the camera travels between views (up to 17 %, 9 % and 6 % of the frame at the three mesh sizes) and a 4-degree zone (15 %, 8 %, 5 %, with twice the wrongly reused parts); stacked layers and adaptive zone sizes stayed under 2 %. Settings are tuned on separate tuning views for whole frame time and frozen before any held-out timing. Idea 149's trained networks are read, not retrained.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
