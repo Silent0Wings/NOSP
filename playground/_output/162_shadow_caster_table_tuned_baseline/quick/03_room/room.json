@@ -1,0 +1,111 @@
+{
+ "tiers": {
+  "T100k": {
+   "meshes": [
+    "T100k_1"
+   ],
+   "oracle_over_frustum": {
+    "meshes": 1,
+    "median": 0.5030584516835628,
+    "ci_lower": 0.438357101577291,
+    "ci_upper": 0.5775570297096576,
+    "half_width": 0.0695999640661833,
+    "per_mesh": {
+     "T100k_1": 0.5030584516835628
+    }
+   },
+   "room": 0.4969415483164372,
+   "scalar_over_tuned": {
+    "meshes": 1,
+    "median": 1.4005978982522658,
+    "ci_lower": 1.3618452101159706,
+    "ci_upper": 1.4484486767477922,
+    "half_width": 0.043301733315910806,
+    "per_mesh": {
+     "T100k_1": 1.4005978982522658
+    }
+   },
+   "tree_over_frustum": {
+    "meshes": 1,
+    "median": 2.1040371259317436,
+    "ci_lower": 2.016710339255413,
+    "ci_upper": 2.1990309802869623,
+    "half_width": 0.09116032051577472,
+    "per_mesh": {
+     "T100k_1": 2.1040371259317436
+    }
+   },
+   "oracle_over_tree": {
+    "meshes": 1,
+    "median": 0.23909200340787254,
+    "ci_lower": 0.2079387888234542,
+    "ci_upper": 0.27274707338356496,
+    "half_width": 0.03240414228005538,
+    "per_mesh": {
+     "T100k_1": 0.23909200340787254
+    }
+   },
+   "room_vs_tree_reported": 0.7609079965921275
+  }
+ },
+ "per_mesh": {
+  "T100k_1": {
+   "tier": "T100k",
+   "oracle_keep": "03_room/T100k_1/oracle_keep.bin",
+   "frustum_keep": "03_room/T100k_1/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.5392546106557377,
+   "frustum_tuned_keep": "03_room/T100k_1/run_keep_frustum_tuned.bin",
+   "frustum_tuned_kept_share": 0.5392546106557377,
+   "tuned_vs_146_scalar_groups": 0,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.454619193989071,
+    "1.75": 0.6238900273224044
+   },
+   "oracle_kept_share": 0.1330046106557377,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 19316.75,
+     "pick": 0.0,
+     "submit": 152.9541015625,
+     "frame": 19469.7041015625
+    },
+    "frustum_tuned": {
+     "gpu": 10341.25,
+     "pick": 2421.2646484375,
+     "submit": 442.919921875,
+     "frame": 13205.4345703125
+    },
+    "frustum_tuned_b": {
+     "gpu": 10322.5,
+     "pick": 2385.546875,
+     "submit": 389.35546875,
+     "frame": 13097.40234375
+    },
+    "frustum": {
+     "gpu": 10341.5,
+     "pick": 7746.0937484375,
+     "submit": 407.91015625,
+     "frame": 18495.5039046875
+    },
+    "frustum_tree": {
+     "gpu": 10310.75,
+     "pick": 17087.1826078125,
+     "submit": 386.7919921875,
+     "frame": 27784.7246
+    },
+    "oracle": {
+     "gpu": 5097.5,
+     "pick": 1207.568359375,
+     "submit": 338.037109375,
+     "frame": 6643.10546875
+    }
+   },
+   "oracle_over_frustum": 0.5030584516835628
+  }
+ },
+ "room_min": 0.02,
+ "room_problems": [],
+ "baseline_guard_problems": []
+}

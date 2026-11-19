@@ -1,0 +1,339 @@
+{
+  "fingerprint": "cfc7a91e4773be8f",
+  "config_fingerprint": "ea22c7ed6729f94c",
+  "stages": {
+    "source": {
+      "outputs": {
+        "meshes": {
+          "T100k_1": {
+            "tier": "T100k",
+            "triangles": 92507,
+            "fovy": 45.0,
+            "mesh_args": [
+              "--mesh",
+              "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_1.obj"
+            ],
+            "rig_centre": [
+              1.04999995,
+              0.5,
+              0.490914166
+            ],
+            "unit_radius": 3.79344463,
+            "views": [
+              924,
+              945,
+              1171,
+              1192,
+              1418,
+              1439
+            ],
+            "cap_rows": [
+              924,
+              925,
+              926,
+              927,
+              928,
+              929,
+              930,
+              931,
+              932,
+              933,
+              934,
+              935,
+              936,
+              937,
+              938,
+              939,
+              940,
+              941,
+              942,
+              943,
+              944,
+              945,
+              946,
+              947,
+              948,
+              949,
+              950,
+              951,
+              952,
+              953,
+              954,
+              955,
+              956,
+              957,
+              958,
+              959,
+              1164,
+              1165,
+              1166,
+              1167,
+              1168,
+              1169,
+              1170,
+              1171,
+              1172,
+              1173,
+              1174,
+              1175,
+              1176,
+              1177,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1185,
+              1186,
+              1187,
+              1188,
+              1189,
+              1190,
+              1191,
+              1192,
+              1193,
+              1194,
+              1195,
+              1196,
+              1197,
+              1198,
+              1199,
+              1404,
+              1405,
+              1406,
+              1407,
+              1408,
+              1409,
+              1410,
+              1411,
+              1412,
+              1413,
+              1414,
+              1415,
+              1416,
+              1417,
+              1418,
+              1419,
+              1420,
+              1421,
+              1422,
+              1423,
+              1424,
+              1425,
+              1426,
+              1427,
+              1428,
+              1429,
+              1430,
+              1431,
+              1432,
+              1433,
+              1434,
+              1435,
+              1436,
+              1437,
+              1438,
+              1439
+            ]
+          }
+        },
+        "order": [
+          "T100k_1"
+        ]
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "85beec000df6145f3355ddfcae842dcf956f7e4ae1c5c5c1d1bcc216e4b26f60",
+      "resume_sha256": "0cf9146e1032359762c8c6a8f836104e1eb5947d9d1bf5f9cfe21f37d6cae414",
+      "finished_utc": "2026-11-19T06:16:42+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "tool": {
+      "outputs": {
+        "tool": "build-variants/x163/bin/nosp_x163_gpu_visibility.exe",
+        "tool_sha256": "cf67bd2f507a1dc7be0f9383559ead1f879af694c97c7adf4b0ffd82709f3f31",
+        "frozen_tool": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+        "self_check_log": "02_tool/self_check.log",
+        "same_as_149": "02_tool/same_as_149/same_as_149.json",
+        "startup_seconds": 0.946
+      },
+      "seconds": 6.6,
+      "metrics": {},
+      "code_sha256": "85beec000df6145f3355ddfcae842dcf956f7e4ae1c5c5c1d1bcc216e4b26f60",
+      "resume_sha256": "0cf9146e1032359762c8c6a8f836104e1eb5947d9d1bf5f9cfe21f37d6cae414",
+      "finished_utc": "2026-11-19T06:16:49+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x163/bin/nosp_x163_gpu_visibility.exe",
+          "sha256": "cf67bd2f507a1dc7be0f9383559ead1f879af694c97c7adf4b0ffd82709f3f31",
+          "stage": "tool"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "paths": {
+      "outputs": {
+        "paths": {
+          "T100k_1": {
+            "s0.125_nNone": {
+              "1337": "03_paths/T100k_1/s0.125_nNone_seed1337.csv"
+            },
+            "s0.5_n16": {
+              "1337": "03_paths/T100k_1/s0.5_n16_seed1337.csv"
+            }
+          }
+        },
+        "frames": 64
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "85beec000df6145f3355ddfcae842dcf956f7e4ae1c5c5c1d1bcc216e4b26f60",
+      "resume_sha256": "0cf9146e1032359762c8c6a8f836104e1eb5947d9d1bf5f9cfe21f37d6cae414",
+      "finished_utc": "2026-11-19T06:16:49+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "estimate": {
+      "outputs": {
+        "estimate": "04_estimate/estimate.json",
+        "seeds_used": [
+          1337
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "85beec000df6145f3355ddfcae842dcf956f7e4ae1c5c5c1d1bcc216e4b26f60",
+      "resume_sha256": "0cf9146e1032359762c8c6a8f836104e1eb5947d9d1bf5f9cfe21f37d6cae414",
+      "finished_utc": "2026-11-19T06:16:49+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "timing": {
+      "outputs": {
+        "runs": {
+          "T100k_1|s0.125_nNone|1337": {
+            "mesh": "T100k_1",
+            "setting": "s0.125_nNone",
+            "seed": 1337,
+            "time": "05_timing/T100k_1/s0.125_nNone_seed1337/run_time.csv",
+            "samples": "05_timing/T100k_1/s0.125_nNone_seed1337/run_samples.csv",
+            "views": [
+              924,
+              945,
+              1171,
+              1192,
+              1418,
+              1439
+            ],
+            "wall_seconds": 7.56,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+            "arms": {
+              "whole": {
+                "kind": "whole"
+              },
+              "live": {
+                "kind": "live"
+              },
+              "live_b": {
+                "kind": "live"
+              },
+              "v2": {
+                "kind": "v2"
+              },
+              "v3": {
+                "kind": "v3"
+              }
+            },
+            "header_ok": true
+          },
+          "T100k_1|s0.5_n16|1337": {
+            "mesh": "T100k_1",
+            "setting": "s0.5_n16",
+            "seed": 1337,
+            "time": "05_timing/T100k_1/s0.5_n16_seed1337/run_time.csv",
+            "samples": "05_timing/T100k_1/s0.5_n16_seed1337/run_samples.csv",
+            "views": [
+              924,
+              945,
+              1171,
+              1192,
+              1418,
+              1439
+            ],
+            "wall_seconds": 8.54,
+            "renderer": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+            "arms": {
+              "whole": {
+                "kind": "whole"
+              },
+              "live": {
+                "kind": "live"
+              },
+              "live_b": {
+                "kind": "live"
+              },
+              "v2": {
+                "kind": "v2"
+              },
+              "v3": {
+                "kind": "v3"
+              }
+            },
+            "header_ok": true
+          }
+        },
+        "seeds_timed": [
+          1337
+        ]
+      },
+      "seconds": 16.1,
+      "metrics": {},
+      "code_sha256": "85beec000df6145f3355ddfcae842dcf956f7e4ae1c5c5c1d1bcc216e4b26f60",
+      "resume_sha256": "0cf9146e1032359762c8c6a8f836104e1eb5947d9d1bf5f9cfe21f37d6cae414",
+      "finished_utc": "2026-11-19T06:17:05+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x163/bin/nosp_x163_gpu_visibility.exe",
+          "sha256": "cf67bd2f507a1dc7be0f9383559ead1f879af694c97c7adf4b0ffd82709f3f31",
+          "stage": "timing"
+        }
+      ],
+      "paused_s": 0.0
+    },
+    "score": {
+      "outputs": {
+        "scores": "06_score/scores.json"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "85beec000df6145f3355ddfcae842dcf956f7e4ae1c5c5c1d1bcc216e4b26f60",
+      "resume_sha256": "0cf9146e1032359762c8c6a8f836104e1eb5947d9d1bf5f9cfe21f37d6cae414",
+      "finished_utc": "2026-11-19T06:17:05+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 1,
+          "report": "07_summary/gate_summary.md",
+          "detail": "every size tier must satisfy aa_abs_error <= 0.0025 and aa_halfwidth <= 0.005 and rows_missing == 0: 0/1 pass; MEASUREMENT ONLY, no pass or fail (owner, multiple choice, 2026-11-18, owner_decisions items 138 and 139). The decision below is the usability of the timing (A/A control, every row present), never a verdict on a cache."
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "aa_abs_error_T100k": 0.005762
+      },
+      "code_sha256": "85beec000df6145f3355ddfcae842dcf956f7e4ae1c5c5c1d1bcc216e4b26f60",
+      "resume_sha256": "0cf9146e1032359762c8c6a8f836104e1eb5947d9d1bf5f9cfe21f37d6cae414",
+      "finished_utc": "2026-11-19T06:17:05+00:00",
+      "binaries": [],
+      "paused_s": 0.0
+    }
+  }
+}

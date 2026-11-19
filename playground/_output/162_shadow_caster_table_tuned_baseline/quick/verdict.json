@@ -1,0 +1,221 @@
+{
+  "idea": "162_shadow_caster_table_tuned_baseline",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "for every size tier of idea 95 where a mesh applies (T100k, T250k, T500k), on idea 96's 9 merged meshes, on idea 109's held-out light poses (split_light_poses, seed 20261114, 64 directions at distance shells 1.25 and 1.75 times the mesh's bounding radius R about its rig centre, field of view 30 degrees), taking each mesh's worst of 3 seeds (a seed draws the training light poses its table is built from): the median over the tier's meshes of the pooled sum over light poses of the frame cost of the table arm (the cell of the light position in a precomputed table lists the groups that own a shadow texel from any training pose of the cell; the listed groups' boxes are tested against the light frustum with the tuned test, so the kept list is the table's answer AND the light frustum's; an empty cell or a pose outside the table runs the tuned test over every group) is below the same sum for the tuned flat light-frustum culling (the same tuned test over every group's box at the pose) AND below the same sum for the plain whole-mesh draw, with the upper end of each ratio's 95 % bootstrap CI over whole light directions (10000 resamples, seed 20261109), resampled jointly across the tier's meshes, below 1. Every cost of a pose is inside the timed number on both sides: the GPU time of one depth-only pass with one multi-draw call, plus the CPU time of the whole decision and the CPU time of the hand-off, all measured natively in the same rounds; no network runs on either side. Per tier, a pooled A/A control (the tuned flat arm drawn twice, in the same rounds) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1; if it does not, if a tier has fewer than 3 meshes, or if the renderer is not the RTX 3080, the verdict is INCOMPLETE. The light-visible groups the table drops on the held-out poses (holes), the table's hit rate, the kept shares, the oracle, idea 146's scalar flat loop and its box tree, and the split of the frame cost are reported only, never a reason to stop the run.",
+  "passed": 1,
+  "total": 1,
+  "key_metrics": {
+    "room_T100k": 0.496941548,
+    "median_ratio_vs_frustum_tuned_T100k": 0.807989829,
+    "ci_upper_vs_frustum_tuned_T100k": 0.889581579,
+    "median_ratio_vs_full_T100k": 0.566158846,
+    "ci_upper_vs_full_T100k": 0.67040841,
+    "aa_pooled_ratio_T100k": 0.99992664,
+    "aa_pooled_half_width_T100k": 0.001405246
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": "10_summary/gate_summary.md",
+  "detail": "every tier must satisfy median_ratio_vs_frustum_tuned < 1 and ci_upper_vs_frustum_tuned < 1 and median_ratio_vs_full < 1 and ci_upper_vs_full < 1: 1/1 pass; DECLARED under the owner's standard-gate authorisation (PLAYGROUND_RULES sections 16 and 17, owner_decisions items 138 and 140): the table must beat the tuned flat frustum AND the whole-mesh draw, per tier. The tuned loop has no data-dependent setting; it is frozen before any verdict run and tuned on no held-out pose. Declared before any run (plan_shadow_caster_table_tuned_baseline.md).",
+  "finished_utc": "2026-11-19T06:13:06+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 10,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "0142570e84d2c65dfabcc9b17fe752af13ad6b3e2ed56306dfb3690381f89d6f",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "5869cc78f4e1386d1f5fde24a257e669e70c2f11",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x162/bin/nosp_x162_shadow_table.exe",
+        "sha256": "dcb3d07b12a6d9d64e560d60c4da2cf277d21ad009aa7345813a9baac2ea93ec",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x162/bin/nosp_x162_shadow_table.exe",
+        "sha256": "dcb3d07b12a6d9d64e560d60c4da2cf277d21ad009aa7345813a9baac2ea93ec",
+        "stage": "room"
+      },
+      {
+        "path": "build-variants/x162/bin/nosp_x162_shadow_table.exe",
+        "sha256": "dcb3d07b12a6d9d64e560d60c4da2cf277d21ad009aa7345813a9baac2ea93ec",
+        "stage": "labels"
+      },
+      {
+        "path": "build-variants/x162/bin/nosp_x162_shadow_table.exe",
+        "sha256": "dcb3d07b12a6d9d64e560d60c4da2cf277d21ad009aa7345813a9baac2ea93ec",
+        "stage": "table"
+      },
+      {
+        "path": "build-variants/x162/bin/nosp_x162_shadow_table.exe",
+        "sha256": "dcb3d07b12a6d9d64e560d60c4da2cf277d21ad009aa7345813a9baac2ea93ec",
+        "stage": "draw"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "5f7e3bf694344c2a5de498a86ef77f8c3bea60c35452d3cfaa11dd12742d3e2f",
+        "resume_sha256": "555e28242cc28ce437b393d8899c9f58245f859101b375c987ba04a641c8fffd",
+        "finished_utc": "2026-11-19T06:12:44+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "5f7e3bf694344c2a5de498a86ef77f8c3bea60c35452d3cfaa11dd12742d3e2f",
+        "resume_sha256": "555e28242cc28ce437b393d8899c9f58245f859101b375c987ba04a641c8fffd",
+        "finished_utc": "2026-11-19T06:12:44+00:00"
+      },
+      {
+        "name": "room",
+        "status": "ran",
+        "code_sha256": "5f7e3bf694344c2a5de498a86ef77f8c3bea60c35452d3cfaa11dd12742d3e2f",
+        "resume_sha256": "555e28242cc28ce437b393d8899c9f58245f859101b375c987ba04a641c8fffd",
+        "finished_utc": "2026-11-19T06:12:48+00:00"
+      },
+      {
+        "name": "estimate",
+        "status": "ran",
+        "code_sha256": "5f7e3bf694344c2a5de498a86ef77f8c3bea60c35452d3cfaa11dd12742d3e2f",
+        "resume_sha256": "555e28242cc28ce437b393d8899c9f58245f859101b375c987ba04a641c8fffd",
+        "finished_utc": "2026-11-19T06:12:48+00:00"
+      },
+      {
+        "name": "poses",
+        "status": "ran",
+        "code_sha256": "5f7e3bf694344c2a5de498a86ef77f8c3bea60c35452d3cfaa11dd12742d3e2f",
+        "resume_sha256": "555e28242cc28ce437b393d8899c9f58245f859101b375c987ba04a641c8fffd",
+        "finished_utc": "2026-11-19T06:12:48+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "5f7e3bf694344c2a5de498a86ef77f8c3bea60c35452d3cfaa11dd12742d3e2f",
+        "resume_sha256": "555e28242cc28ce437b393d8899c9f58245f859101b375c987ba04a641c8fffd",
+        "finished_utc": "2026-11-19T06:12:50+00:00"
+      },
+      {
+        "name": "table",
+        "status": "ran",
+        "code_sha256": "5f7e3bf694344c2a5de498a86ef77f8c3bea60c35452d3cfaa11dd12742d3e2f",
+        "resume_sha256": "555e28242cc28ce437b393d8899c9f58245f859101b375c987ba04a641c8fffd",
+        "finished_utc": "2026-11-19T06:12:50+00:00"
+      },
+      {
+        "name": "draw",
+        "status": "ran",
+        "code_sha256": "5f7e3bf694344c2a5de498a86ef77f8c3bea60c35452d3cfaa11dd12742d3e2f",
+        "resume_sha256": "555e28242cc28ce437b393d8899c9f58245f859101b375c987ba04a641c8fffd",
+        "finished_utc": "2026-11-19T06:12:55+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "5f7e3bf694344c2a5de498a86ef77f8c3bea60c35452d3cfaa11dd12742d3e2f",
+        "resume_sha256": "555e28242cc28ce437b393d8899c9f58245f859101b375c987ba04a641c8fffd",
+        "finished_utc": "2026-11-19T06:12:55+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "5f7e3bf694344c2a5de498a86ef77f8c3bea60c35452d3cfaa11dd12742d3e2f",
+        "resume_sha256": "555e28242cc28ce437b393d8899c9f58245f859101b375c987ba04a641c8fffd",
+        "finished_utc": "2026-11-19T06:12:55+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_frustum_tuned",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_frustum_tuned",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "median_ratio_vs_full",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_full",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "two baselines, both at the light pose, field of view 30 degrees, with their own decision and hand-off time counted, the same buffer, the same rounds, the same light poses: arm frustum_tuned (the tuned flat test, structure-of-arrays, plane-outer, AVX2, over every group's box) and arm full (the whole mesh in one multi-draw, no decision)",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier (T100k, T250k, T500k): the median over the tier's 3 merged meshes of each mesh's worst-seed pooled ratio (table frame cost) / (tuned flat frame cost), and the same against the whole-mesh draw; frame cost = GPU pass + CPU decision + CPU hand-off per frame, with a percentile CI from resampling the shared light direction ids jointly across the tier's meshes (10000, seed 20261109); the tier's pooled A/A control (frustum_tuned_b / frustum_tuned, the same statistic) is read before the gate; holes, oracle, idea 146's scalar loop and box tree are reported, never gated",
+      "describe": "every tier: median_ratio_vs_frustum_tuned < 1 and ci_upper_vs_frustum_tuned < 1 and median_ratio_vs_full < 1 and ci_upper_vs_full < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": [
+      {
+        "unit": "T100k_1/seed4242",
+        "kind": "pose table (measured labels, no trained model)",
+        "predictions": "07_table/T100k_1/expected_keep_seed4242.bin",
+        "model": "07_table/T100k_1/table_seed4242.bin",
+        "model_sha256": "a0186f7bd516e87bae53dbc0e861bc326d07d90888067b34f811dc27f8178f7e"
+      }
+    ]
+  }
+}

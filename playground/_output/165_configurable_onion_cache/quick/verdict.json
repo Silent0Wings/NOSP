@@ -1,0 +1,129 @@
+{
+  "idea": "165_configurable_onion_cache",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "DECLARED under the standard gate (owner_decisions 138 and 140; PLAYGROUND_RULES sections 16 and 17): for every size tier (T100k, T250k, T500k), on idea 96's 9 merged meshes and the held-out views of idea 149, each view walked as a camera path (cold pass then warm pass), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the tuned onion's whole frame time (per-view-reset protocol; every cost counted) is below winner 160's V2 setting run in the same tool and protocol AND below the plain whole-mesh draw, and the upper end of the 95 % bootstrap range (10000 resamples of the held-out views, seed 20261109, the same view indices for every mesh of the tier) is below 1 against each. A/A control (the baseline twice, adjacent, alternating) must be within 0.25 % of 1 with a CI half-width of at most 0.5 %, else INCOMPLETE; the RTX 3080 renderer is required, else INCOMPLETE. Holes are reported only. The tour protocol is reported beside the gate as a second result; it is new and has no earlier baseline record.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "T100k_1: the measured run did not return clean (see C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\165_configurable_onion_cache\\quick\\02_tool\\same_as_149\\ref\\record): command failed with exit 3: C:\\Users\\Gica\\Github_Clones\\NOSP-\\tools\\training\\.venv\\Scripts\\python.exe C:\\Users\\Gica\\Github_Clones\\NOSP-\\tools\\bench\\run_measured.py --record-dir C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\165_configurable_onion_cache\\quick\\02_tool\\same_as_149\\ref\\record --record-prefix ref_T100k_1 --pin-cores 4,5 -- C:\\Users\\Gica\\Github_Clones\\NOSP-\\build-variants\\x149\\bin\\nosp_x149_gpu_visibility.exe --mode time --mesh C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_1.obj --max-group 64 --rig 1.04999995,0.5,0.490914166 --unit 3.79344463 --poses C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\05_costs\\T100k_1\\poses.csv --rows C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\165_configurable_onion_cache\\quick\\02_tool\\same_as_149\\ref\\ref_T100k_1_rows.txt --out C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\165_configurable_onion_cache\\quick\\02_tool\\same_as_149\\ref\\ref_T100k_1 --width 1024 --height 1024 --hiz-base 512 --hiz-levels 4 --frames 64 --path-amp 4.0 --warmup 0 --repeats 1 --order-seed 20261165 --shells-per-octave 2 --slots 64 --verify-every 16 --verify-mod 8 --fallback-limit 64 --warm-cycles 4 --audit-stride 4 --arm v2=v2:C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\149_gpu_resident_visibility\\full\\05_export\\T100k_1\\seed1337_all.x149net",
+  "finished_utc": "2026-11-19T06:21:18+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 2,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "62ee2e56b07e3d83c378f6be6d2cba9a550bf98311b8913429d7d66afe9fbf10",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "63ee9d6f20ff153f33d54e8c2e82dcf12a704ed5d10f1b959a384f4f73f0eedb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "5869cc78f4e1386d1f5fde24a257e669e70c2f11",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x165/bin/nosp_x165_configurable_onion.exe",
+        "sha256": "3d99545d21adc4656fa91f62b13cf4a2d44a297b5f81a209d25baafee5bd4ca5",
+        "stage": "tool"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "ran",
+        "code_sha256": "e9b64382abfb9468a891d87b6c0b5337e6120815994a1ed88d2f34637c47e10f",
+        "resume_sha256": "99caf9751cf8fbcdfa0209770c2ba40a261ebc12445e9a4baa59e4b47c668d55",
+        "finished_utc": "2026-11-19T06:20:53+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "ran",
+        "code_sha256": "e9b64382abfb9468a891d87b6c0b5337e6120815994a1ed88d2f34637c47e10f",
+        "resume_sha256": "99caf9751cf8fbcdfa0209770c2ba40a261ebc12445e9a4baa59e4b47c668d55",
+        "finished_utc": "2026-11-19T06:21:08+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_v2",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_v2",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "median_ratio_vs_whole",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_whole",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "winner 160's V2 setting (same tool, same protocol) and the plain whole-mesh draw, timed in the same run",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier; holes and the tour protocol are reported, not gated",
+      "describe": "every tier: median_ratio_vs_v2 < 1 and ci_upper_vs_v2 < 1 and median_ratio_vs_whole < 1 and ci_upper_vs_whole < 1"
+    },
+    "units": {
+      "views": 12,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

@@ -1,0 +1,9 @@
+{
+ "complete": true,
+ "timing_s_per_frame": 2.9599999999999998e-05,
+ "tool_start_s": 0.946,
+ "tool_start_source": "measured by the same-as-149 check (tool stage)",
+ "quick_frames_simulated": 480000.0,
+ "quick_wall_seconds": 16.099999999999998,
+ "note": "measured on the quick mesh only; the timing is the tool's own calls, the host work inside them"
+}

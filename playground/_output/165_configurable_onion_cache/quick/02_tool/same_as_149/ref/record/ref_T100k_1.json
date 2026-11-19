@@ -1,0 +1,249 @@
+{
+  "command": [
+    "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build-variants\\x149\\bin\\nosp_x149_gpu_visibility.exe",
+    "--mode",
+    "time",
+    "--mesh",
+    "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\04_merge\\T100k_1.obj",
+    "--max-group",
+    "64",
+    "--rig",
+    "1.04999995,0.5,0.490914166",
+    "--unit",
+    "3.79344463",
+    "--poses",
+    "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\95_occlusion_mesh_size_tiers\\full\\05_costs\\T100k_1\\poses.csv",
+    "--rows",
+    "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\165_configurable_onion_cache\\quick\\02_tool\\same_as_149\\ref\\ref_T100k_1_rows.txt",
+    "--out",
+    "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\165_configurable_onion_cache\\quick\\02_tool\\same_as_149\\ref\\ref_T100k_1",
+    "--width",
+    "1024",
+    "--height",
+    "1024",
+    "--hiz-base",
+    "512",
+    "--hiz-levels",
+    "4",
+    "--frames",
+    "64",
+    "--path-amp",
+    "4.0",
+    "--warmup",
+    "0",
+    "--repeats",
+    "1",
+    "--order-seed",
+    "20261165",
+    "--shells-per-octave",
+    "2",
+    "--slots",
+    "64",
+    "--verify-every",
+    "16",
+    "--verify-mod",
+    "8",
+    "--fallback-limit",
+    "64",
+    "--warm-cycles",
+    "4",
+    "--audit-stride",
+    "4",
+    "--arm",
+    "v2=v2:C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\149_gpu_resident_visibility\\full\\05_export\\T100k_1\\seed1337_all.x149net"
+  ],
+  "started_utc": "2026-11-19T06:21:03+00:00",
+  "record_only": false,
+  "load_limit_pct": 8.0,
+  "load_sampler": "powershell",
+  "facts_before": {
+    "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+    "cores": 8,
+    "threads": 16,
+    "ram_gb": 31.4,
+    "os": "Microsoft Windows 11 Pro 10.0.26200",
+    "gpus": [
+      {
+        "name": "Meta Virtual Monitor",
+        "driver": "11.1.45.729"
+      },
+      {
+        "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "driver": "32.0.16.1088"
+      },
+      {
+        "name": "AMD Radeon(TM) Graphics",
+        "driver": "31.0.21924.61"
+      }
+    ],
+    "battery_status": 2,
+    "power_plan": "Turbo",
+    "cpu_perf_pct": 109.5,
+    "cpu_temp_c": null,
+    "nvidia": {
+      "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+      "pstate": "P0",
+      "temp_c": "35",
+      "clock_mhz": "1245 MHz",
+      "clock_max_mhz": "2100 MHz",
+      "event_reasons": "0x0000000000000001",
+      "slowdown": []
+    },
+    "load": {
+      "utc": "2026-11-19T06:21:03Z",
+      "foreign_pct": 0.8,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 10372,
+          "core_pct": 4.7,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.325\\806e0a45e6f5\\claude.exe --output-format stream-json --verbose --input-format st"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 26324,
+          "core_pct": 2.3,
+          "cmd": null
+        },
+        {
+          "name": "CrossDeviceService",
+          "pid": 15420,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\MicrosoftWindows.CrossDevice_1.26101.77.0_x64__cw5n1h2txyewy\\CrossDeviceService.exe\" -RegisterProcessAsComServer -Embedding"
+        },
+        {
+          "name": "MSPCManagerService",
+          "pid": 12096,
+          "core_pct": 1.6,
+          "cmd": null
+        },
+        {
+          "name": "PowerToys.PowerLauncher",
+          "pid": 27952,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\PowerToys\\PowerToys.PowerLauncher.exe\"  -powerToysPid 18196 --started-from-runner"
+        }
+      ]
+    },
+    "collected_utc": "2026-11-19T06:21:03+00:00"
+  },
+  "checks_before": [
+    [
+      "P1 machine",
+      "PASS",
+      "amd-5900hs-laptop (AMD Ryzen 9 5900HS with Radeon Graphics)"
+    ],
+    [
+      "P2 gpu",
+      "WARN",
+      "hybrid machine (NVIDIA GeForce RTX 3080 Laptop GPU, AMD Radeon(TM) Graphics): pass --expect-gpu and check the report's renderer line"
+    ],
+    [
+      "P3 power",
+      "PASS",
+      "AC (BatteryStatus 2); plan Turbo = registry"
+    ],
+    [
+      "P4 load",
+      "PASS",
+      "foreign CPU load 0.8 % (limit 8 %, provisional); top: claude 4.7 % of a core, ArmouryCrate.UserSessionHelper 2.3 % of a core, CrossDeviceService 1.6 % of a core"
+    ],
+    [
+      "P6 thermal",
+      "PASS",
+      "NVIDIA P0 35 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 109.5 % of base, CPU temperature unreadable (needs admin)"
+    ]
+  ],
+  "status": "NOT MEASURED: command could not be launched (C:\\Users\\Gica\\Github_Clones\\NOSP-\\build-variants\\x149\\bin\\nosp_x149_gpu_visibility.exe: the wrapper's cores 0x30 lie inside --pin-cores 0x30)",
+  "exit": 3,
+  "wallclock": {
+    "preflight": {
+      "start_utc": "2026-11-19T06:20:54.517+00:00",
+      "end_utc": "2026-11-19T06:21:03.463+00:00",
+      "seconds": 8.946
+    },
+    "command": {
+      "start_utc": "2026-11-19T06:21:03.469+00:00",
+      "end_utc": "2026-11-19T06:21:03.469+00:00",
+      "seconds": 0.0
+    },
+    "record_write": {
+      "start_utc": "2026-11-19T06:21:08.837+00:00",
+      "end_utc": "2026-11-19T06:21:08.838+00:00",
+      "seconds": 0.001
+    }
+  },
+  "launcher_waits": {
+    "cooldown_s": 1.0,
+    "quiet_s": 189.0
+  },
+  "gpu_readings": {
+    "source": "nvml",
+    "readings": {
+      "nvml": 1,
+      "nvidia-smi": 0,
+      "none": 0
+    }
+  },
+  "ended_utc": "2026-11-19T06:21:08+00:00",
+  "duration_s": 5.35899999999674,
+  "command_exit": null,
+  "launch_error": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build-variants\\x149\\bin\\nosp_x149_gpu_visibility.exe: the wrapper's cores 0x30 lie inside --pin-cores 0x30",
+  "samples": [
+    {
+      "utc": "2026-11-19T06:21:07Z",
+      "foreign_pct": 0.1,
+      "top": [
+        {
+          "name": "OVRServer_x64",
+          "pid": 3176,
+          "core_pct": 0.8,
+          "cmd": "1c0 204"
+        },
+        {
+          "name": "ArmouryCrate.UserSessionHelper",
+          "pid": 26324,
+          "core_pct": 0.8,
+          "cmd": null
+        }
+      ],
+      "label": "end",
+      "sample_start_utc": "2026-11-19T06:21:04.274+00:00",
+      "sample_end_utc": "2026-11-19T06:21:08.057+00:00",
+      "sample_s": 3.783,
+      "gpu": {
+        "temp_c": 35.0,
+        "reasons": "0x0000000000000001",
+        "reason_bits": 1,
+        "sm_mhz": 1245.0,
+        "thermal_slowdown": false,
+        "thermal_reasons": [],
+        "other_reasons": [],
+        "utc": "2026-11-19T06:21:08+00:00",
+        "fields": "nvml",
+        "source": "nvml"
+      },
+      "paused": false
+    }
+  ],
+  "sample_errors": [],
+  "check_during": [
+    "P4 load (during)",
+    "PASS",
+    "foreign load end 0.1 % (limit 8 %)"
+  ],
+  "nvidia_after": {
+    "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "pstate": "P0",
+    "temp_c": "35",
+    "clock_mhz": "1245 MHz",
+    "clock_max_mhz": "2100 MHz",
+    "event_reasons": "0x0000000000000001",
+    "slowdown": []
+  },
+  "check_after": [
+    "P6 thermal (after run)",
+    "PASS",
+    "NVIDIA P0 35 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001"
+  ]
+}
