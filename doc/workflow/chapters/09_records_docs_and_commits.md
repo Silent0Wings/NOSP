@@ -19,7 +19,7 @@ flowchart TD
     A["Full run ends: verdict.json, hardware_run.md, summary"] --> B["lanes.py: record_verdict.py --dry-run"]
     B --> C["Draft stored: tools/runq/state/records/IDEA.txt"]
     A --> D["lanes.py: failure_audit.py writes failure_audit.md and .json"]
-    D --> E{"FAIL, INCOMPLETE, BLOCKED or any flag?"}
+    D --> E{"FAIL, INCOMPLETE, BLOCKED, ERROR, UNKNOWN or any flag?"}
     E -- yes --> F["state/AUDIT_PENDING.json: lane A waits"]
     F --> G["Read-only agent audit, read by the main session"]
     G --> H["Main session writes the audit item and the decision"]
@@ -28,8 +28,8 @@ flowchart TD
     C --> I
     I --> J["record_verdict.py IDEA (apply)"]
     J --> K["Six targets written (section 3.A)"]
-    K --> L["build_ideas_docs.py runs by itself when something was added"]
-    L --> M["Main session: build_idea_lineage.py (status column changed)"]
+    K --> L["build_idea_lineage.py, then build_ideas_docs.py: both run by themselves when something was added"]
+    L --> M["Main session: check with build_idea_lineage.py --check (needed after a --no-docs record)"]
     M --> N["Main session: queue.md and todo.md checked by hand"]
     N --> O["Lints: ideas_docs, winning_ideas, todo ticks, queue ids"]
     O --> P{"Clean full-run PASS?"}
@@ -40,7 +40,7 @@ flowchart TD
     O --> S
 ```
 
-Source for the order: `tools/runq/lanes.py` (scheduler: after a full window ends it calls `self.record(it.idea)` and then `self.audit_gate(it.idea, "full")`); `tools/runq/record_verdict.py` (module docstring, the six targets); `tools/runq/failure_audit.py` (module docstring). The lineage build step is not called by `record_verdict.py`; see rule R-12 in section 6.
+Source for the order: `tools/runq/lanes.py` (scheduler: after a full window ends it calls `self.record(it.idea)` and then `self.audit_gate(it.idea, "full")`); `tools/runq/record_verdict.py` (module docstring, the six targets); `tools/runq/failure_audit.py` (module docstring). `record_verdict.py` runs `build_idea_lineage.py` and then `build_ideas_docs.py` itself when it adds something (its `main()`); see rule R-12 in section 6.
 
 ### 2.2 How the generated pages are built
 
@@ -83,9 +83,9 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A["Full-run verdict.json: verdict PASS"] --> B{"Clean? every cost counted, VALID record, integrity not BROKEN, no reported arm faster than the gated one"}
+    A["Full-run verdict.json: verdict PASS"] --> B{"Clean? tools/runq/graduate_if_clean.py checks section 11 (sibling-winner rule: section 17)"}
     B -- no --> C["Report to the owner first"]
-    B -- yes --> D["graduate_idea.py IDEA --evidence TEXT"]
+    B -- yes --> D["graduate_idea.py IDEA --evidence TEXT (lanes.py applies it only with --auto-graduate)"]
     D --> E["winning_ideas/IDEA/ copy, GRADUATION.md, MANIFEST.sha256"]
     E --> F["winning_ideas/_output/IDEA/full/ copy, SKIPPED.sha256 if any"]
     F --> G["playground/IDEA/GRADUATED.md marker"]
@@ -98,12 +98,12 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A["Timed run active?"] -- yes --> B["Do nothing on the machine: no git, no agents, no builds"]
+    A["Timed run active? (tools/runq/timed_lock.py --check)"] -- yes --> B["Do nothing on the machine: no git, no agents, no builds"]
     A -- no --> C["Records applied, docs built, lints run"]
     C --> D["git status: only the intended files"]
     D --> E["git add of those files; no git add of outputs over 100 MB"]
     E --> F["git commit -m TITLE (title only, no body, no co-author line)"]
-    F --> G["Push (see open point OP-3)"]
+    F --> G["Push after each recorded verdict and merged build wave (rules section 15)"]
     G --> H["Closing checks in queue.md section 6"]
     H --> I["Session close checklist (section 8.C)"]
 ```
@@ -132,30 +132,30 @@ Every step names who does it, the exact command or file, the inputs, the outputs
 
 **Step A3. Apply (the only step that writes).**
 - Who: main session, in the repository root.
-- Command: `tools/training/.venv/Scripts/python.exe -B tools/runq/record_verdict.py IDEA` (add `--mode quick` only for a quick-run record, which the tool allows but the rules do not put in the records; see R-5). Options: `--no-docs` (skip the docs build), `--handoff PATH` (repeatable; default: the two handoff copies, section 4.D).
+- Command: `tools/training/.venv/Scripts/python.exe -B tools/runq/record_verdict.py IDEA` (add `--mode quick` only for a quick-run record, which the tool allows but the rules do not put in the records; see R-5). Options: `--no-docs` (skip both builds), `--handoff PATH` (repeatable; default: the two handoff copies, section 4.D).
 - The tool writes, in this order (order from `record()` in `tools/runq/record_verdict.py`):
 
 | Order | Target | What is written | Idempotency test (skip when present) |
 |---|---|---|---|
 | 1 | `.ignore/owner_decisions.md` | the next numbered item "Result, idea N (date): LABEL." | a line `N. **Result, idea N ...(date)` that contains the word and the same numbers |
 | 2 | `doc/ideas/catalog.json` | the idea's `gate_note` gets a sentence appended (the old text is kept) | the note already holds "WORD DATE" and the same numbers |
-| 3 | `.ignore/todo/todo.md` | the idea's `run-...` entry is ticked `[x]` and gets a RESULT line; the old text follows "Was:" | a line with "RESULT DATE" and the word and numbers |
+| 3 | `.ignore/todo/todo.md` | the idea's `run-...` entry is ticked `[x]` and gets a RESULT line; the old text follows "Was:". When its backlog entry has no `run-...` child, the RESULT goes at the end of that entry's line. | a line with "RESULT DATE" and the word and numbers |
 | 4 | the idea's plan | one bullet appended to its "Execution log" section | a line with the date, "full run" and the word |
-| 5 | `02_VERDICTS.md` (both handoff copies) | one table row inserted after the row of the highest lower idea number | a row of the same idea with the same word and numbers |
+| 5 | `02_VERDICTS.md` (both handoff copies) | one table row inserted after the row of the highest lower idea number (the last row when no lower idea is listed) | a row of the same idea with the same word and numbers |
 | 6 | `11_STATE_AT_STOP.md` (both handoff copies) | one line "Idea N's full run (DATE): ..." at the end | a line starting with the same key and the same numbers |
 
-- After the writes, if at least one target was added and `--no-docs` is not given, the tool runs `tools/docs/build_ideas_docs.py` with the venv Python (or `sys.executable` if the venv is missing) and prints its exit code.
+- After the writes, if at least one target was added and `--no-docs` is not given, the tool runs `tools/docs/build_idea_lineage.py` and then `tools/docs/build_ideas_docs.py`, each with the venv Python (or `sys.executable` if the venv is missing), and prints each exit code.
 - Last line printed: `commit title: idea N: full run LABEL recorded (owner item K)`. The title is a suggestion only. The real commit titles in the log are written by hand (section 10).
-- Exit codes of `record_verdict.py`: 0 on success (also when nothing was added); 2 when the verdict file is missing (`FileNotFoundError`). Missing targets are reported as `missing` and do not stop the run.
+- Exit codes of `record_verdict.py`: 0 on success (also when nothing was added); 2 when the verdict file is missing (`FileNotFoundError`), and 2 when a todo id sits on several lines (`AmbiguousEntry`). Missing targets are reported as `missing` and do not stop the run.
 - Time: seconds for the records. The docs build afterwards runs one subprocess per catalog idea (`read_gate` in `build_ideas_docs.py`, timeout 180 s each), so the whole build can take minutes.
 
 **Step A4. Check that the right todo line changed.** (See section 9, mistake M-2.)
 - `grep -n "run-IDEA-SLUG" .ignore/todo/todo.md` and confirm that the ticked line is the one under the idea's own backlog entry.
 - `git diff -- .ignore/todo/todo.md`: only the one line should change (plus the line of any other entry the tool touched, which must be none).
 
-**Step A5. Lineage files (manual, by the main session).**
+**Step A5. Lineage files (check, by the main session).**
 - Command: `tools/training/.venv/Scripts/python.exe -B tools/docs/build_idea_lineage.py`.
-- Why: each node's `status` comes from `playground/_output/IDEA/full/verdict.json` (`status()` in `tools/docs/build_idea_lineage.py`). A new verdict therefore changes `lineage.json`, `LINEAGE.md` and `lineage.puml`, and `tests/lint/test_idea_lineage.py` then fails with "stale". See R-12 and open point OP-5.
+- Why: each node's `status` comes from `playground/_output/IDEA/full/verdict.json` (`status()` in `tools/docs/build_idea_lineage.py`). A new verdict therefore changes `lineage.json`, `LINEAGE.md` and `lineage.puml`, and `tests/lint/test_idea_lineage.py` then fails with "stale" if nothing rebuilds it. The record tool rebuilds it when it adds something (step A3); run the build by hand only after a `--no-docs` record. See R-12 and open point OP-5.
 - Check: `python -B tools/docs/build_idea_lineage.py --check` prints "up to date" or "stale: ...".
 
 **Step A6. Queue and owner reading (manual).**
@@ -184,14 +184,14 @@ Every step names who does it, the exact command or file, the inputs, the outputs
 
 **Step B3. Lints.** `tests/lint/test_ideas_docs.py`, `tests/lint/test_idea_lineage.py` (section 5).
 
-**Step B4. Render check (optional).** `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml` renders the PlantUML graph (the PUML header comment, `tools/docs/build_idea_lineage.py` `plantuml()`). The repository does not contain a PlantUML jar; that step is manual.
+**Step B4. Render check (optional).** `java -jar .agents/skills/plantuml/plantuml-mit-1.2026.5.jar -tsvg doc/ideas/lineage.puml` renders the PlantUML graph (the PUML header comment, `tools/docs/build_idea_lineage.py` `plantuml()`). The jar is tracked in the repository under `.agents/skills/plantuml/`. Java was not checked on this machine, so the step stays manual.
 
 ---
 
 ### 3.C Recording an owner decision, an audit, a rule, an at-rest decision (who: main session)
 
 **C1. The owner decision item (`.ignore/owner_decisions.md`).**
-- Numbering: the next item is the highest number at the start of a line (`^(\d+)\. `, `ITEM_RE` in `record_verdict.py`) plus one. At the time of writing the highest item is 124, so the next is 125 (the commit `d7cd1bf9` already says "owner item 125 to write"). Items written by hand may use letters ("40a", "40e" in the handoff); those are not counted by the tool.
+- Numbering: the next item is the highest number at the start of a line (`^(\d+)\. `, `ITEM_RE` in `record_verdict.py`) plus one. At the time of this review (2026-11-19) the highest item is 155, so the next is 156. Items written by hand may use letters ("40a", "40e" in the handoff); those are not counted by the tool.
 - Structure: a heading "## Owner decisions, round N (DATE): TOPIC" or "## Round N (DATE)" starts a round. Items are numbered lines inside a round. Bullets under "## Next forced rebuild queue" are not numbered.
 - Each item starts with a bold label, then the text. The kinds in use are in section 4.C.
 - Never edit an old item to change its meaning; add a new item that refers to the old number ("Item 71 answered ...", "Item 65 revised ...").
@@ -212,7 +212,7 @@ Every step names who does it, the exact command or file, the inputs, the outputs
 - The same rule is written into every place that binds workers: `.agents/AGENTS.md`, `playground/PLAYGROUND_RULES.md` (the section number is named in the item), every `.agents/*_prompt.md` that carries the repo rules, `.ignore/todo/todo.md` and `.ignore/todo/queue.md` (item 112 is the model: "Written into `.agents/AGENTS.md`, `playground/PLAYGROUND_RULES.md` (section 13), every `.agents/*_prompt.md`, `.ignore/todo/todo.md` and `.ignore/todo/queue.md`").
 
 **C5. At-rest decision (an idea with no room to win).**
-- Source of the rule: `playground/PLAYGROUND_RULES.md` section 13: a pre-check that states the room in percent; under about 2 % the idea is not queued.
+- Source of the rule: `playground/PLAYGROUND_RULES.md` section 14: a pre-check that states the room in percent; under about 2 % the idea is not queued.
 - Records: (1) the queue line in `queue.md` section 1 "AT REST (owner ..., DATE): ..." with the todo id; (2) an owner item (the answer, for example item 124 part (b)); (3) the todo entry's status. If a variant was started, its folder moves to `.ignore/parked/DATE/IDEA_NAME/` (example: `.ignore/parked/2026-11-18/151_frustum_early_stop_gpu_network/`). A parked folder is not a playground folder and gets no catalog entry.
 - The catalog has no field for "at rest"; `record_verdict.py` writes nothing for it.
 
@@ -226,8 +226,8 @@ Every step names who does it, the exact command or file, the inputs, the outputs
 
 ### 3.D Audit of a run (who: read-only agent, then main session)
 
-1. `failure_audit.py` writes `failure_audit.md` and `failure_audit.json` next to the run's records (automatic; `write_audit` in `tools/runq/failure_audit.py`). Exit is 0 when the records are readable, 2 when not.
-2. When `needs_agent_audit` is true (FAIL, INCOMPLETE, BLOCKED, or any flag), lanes.py writes `tools/runq/state/AUDIT_PENDING.json` and pauses lane A between runs (never during a timed stage).
+1. `failure_audit.py` writes `failure_audit.md` and `failure_audit.json` next to the run's records (automatic; `write_audit` in `tools/runq/failure_audit.py`). Exit is 0 when the records are readable, 2 when not. If the run folder holds a `breakdown.json` (written by `tools/runq/breakdown.py`), the report prints its table first. A possible gain under 2 % (`NO_HEADROOM_PCT`) is "no headroom".
+2. When `needs_agent_audit` is true (FAIL, INCOMPLETE, BLOCKED, ERROR, UNKNOWN, or any flag), lanes.py writes `tools/runq/state/AUDIT_PENDING.json` and pauses lane A between runs (never during a timed stage).
 3. A read-only agent audits the run. The main session spot-checks the numbers it cites against the run files (items 86, 93, 99 say so).
 4. The audit's text is saved in `.ignore/audit/` (section 4.E). The owner item records cause and decision (section 3.C2).
 5. The main session deletes `AUDIT_PENDING.json`. The queue resumes.
@@ -254,7 +254,7 @@ Family choice: pick one of the seven families in section 4.B. A new family needs
 
 ### 3.H Graduating a clean PASS (who: main session; owner told afterwards)
 
-1. Check it is clean (section 6, R-8): full run, PASS, every cost counted, hardware record VALID, integrity not BROKEN, no reported arm faster than the gated one.
+1. Check it is clean (section 6, R-8): full run, PASS, every cost counted, hardware record VALID, integrity not BROKEN, no reported arm faster than the gated one. `tools/runq/graduate_if_clean.py IDEA` (no `--apply`: it writes nothing) prints each point as PASS, FAIL or NOTE. Its arms check reads the verdict's `unearned` field. The sibling rule of section 17 (a faster arm that is a winner of the same family) is for the main session to apply.
 2. If it is not clean, report to the owner first and stop.
 3. Command: `tools/training/.venv/Scripts/python.exe -B tools/docs/graduate_idea.py IDEA --evidence "TEXT" [--confirms OTHER] [--confirmed-by OTHER] [--depends-on IDEA ...] [--owner-override "REASON"] [--skip-output 06_weights]`.
    - `--evidence` is required. The text states the confirming result.
@@ -269,11 +269,11 @@ Family choice: pick one of the seven families in section 4.B. A new family needs
 
 ### 3.I Committing and pushing (who: main session only)
 
-1. Confirm no timed run is active (section 6, R-10). The memory note and `05_RULES.md` line 8 forbid turns, commits, agents and repo file changes during the timed stage.
-2. `git status` and check that only the intended files are staged. The repository has many untracked and modified run outputs; do not add them by reflex (section 7).
-3. `git add` the named paths. Do not add `build-variants/`, `.dsh/sessions/`, `.ignore/training_runs/` (all ignored by `.gitignore`), or any file over 100 MB.
+1. Confirm no timed run is active: `python tools/runq/timed_lock.py --check` (exit 0: free; exit 3: a live timed run holds the lock). Section 15 of `PLAYGROUND_RULES.md` and R-10 forbid commits, agents and repo file changes during the timed stage.
+2. `git status` and check that only the intended files are staged. Check the size of every staged file (nothing over 100 MB). The repository has many untracked and modified run outputs; do not add them by reflex (section 7).
+3. `git add` the named paths. Do not add `build-variants/`, `.dsh/sessions/`, `.ignore/training_runs/` (all ignored by `.gitignore`), heavy data under `playground/_output` (`*.bin`, `*.npz`, `*.onnx` and others, `.gitignore` lines 136-146; the `.bin` files already tracked stay tracked), `/.ignore/audit/scratch_*/` (line 152), or any file over 100 MB.
 4. `git commit -m "TITLE"`. One line. No body. No `Co-Authored-By` line (rule R-1).
-5. Push (open point OP-3).
+5. Push after each recorded verdict and after each merged build wave (`PLAYGROUND_RULES.md` section 15; open point OP-3).
 6. Verification is the local check set (section 5), run by hand and reported with the compiler used. Do not wait for, or check, a GitHub CI job (rule R-2).
 7. Only the main session commits. Workers may not run `git add`, `git commit`, `git push`, `git checkout`, `git branch`, `git merge` or any other command that changes git state (`.agents/parallel_prompt.md` lines 15-22 and 189). Workers leave their changes as uncommitted files.
 
@@ -299,20 +299,20 @@ See the checklist in section 8.C.
 | `abstract` | string | yes, at least 150 characters | card "Abstract:"; lineage summary (first sentence); lineage builds-on rule | the paragraph that explains the idea |
 | `plans` | list of file names | yes, at least one | card "Plan:"; index "Plan" column (first entry); lineage plan rule (first entry, opening 40 lines); record tool plan log (first existing file) | file names inside `.ignore/implementation/` |
 | `backlog` | list of keys | yes, at least one | card "Backlog:"; record tool todo tick | keys that appear in `.ignore/todo/todo.md` |
-| `gate_note` | string | no (132 of 154 have one) | card "Note:"; record tool appends to it | free text with the gate, its date and the results |
-| `graduated` | string | no (11 ideas) | card "Graduated:" link; index status suffix; `test_winning_ideas.py` `test_catalog_agrees` | `winning_ideas/IDEA/` |
+| `gate_note` | string | no (139 of 161 have one) | card "Note:"; record tool appends to it | free text with the gate, its date and the results |
+| `graduated` | string | no (17 ideas) | card "Graduated:" link; index status suffix; `test_winning_ideas.py` `test_catalog_agrees` | `winning_ideas/IDEA/` |
 | `plan_note` | string | no (8 ideas) | card "Plan note:" | text under the plan link |
 | `card_deferred` | boolean | no (none set now) | `build_ideas_docs.py` skips the card; lint skips the card test | set only while another session holds the idea (`AGENTS.md` rule 9) |
 
 Source: `tools/docs/build_ideas_docs.py` (`render_card`, `render_links`, `render_index`); `tools/docs/build_idea_lineage.py` (`build`); `tests/lint/test_ideas_docs.py` (class `Catalog`).
 
-Counts at the time of writing: 154 entries; 154 playground folders matching `\d{2,3}_`; catalog top-level keys are `families` and `ideas` only.
+Counts at the time of the 2026-11-19 review: 161 entries; 161 playground folders matching `\d{2,3}_`; catalog top-level keys are `families` and `ideas` only.
 
 ### 4.B Families (`families[].id`, count of ideas)
 
 | id | Title (from the catalog) | Ideas |
 |---|---|---|
-| `culling` | Occlusion and culling | 54 |
+| `culling` | Occlusion and culling | 61 |
 | `gradient` | Partitioner gradient and structure selection | 39 |
 | `predictors` | View-conditioned predictors | 23 |
 | `splits` | Root splits and split families | 13 |
@@ -320,7 +320,7 @@ Counts at the time of writing: 154 entries; 154 playground folders matching `\d{
 | `knn` | kNN and the onion | 9 |
 | `path` | Paths and scene-start buckets | 6 |
 
-Total 154 (counted from `doc/ideas/catalog.json`). Each family has an `intro` text; the index prints it above its table.
+Total 161 (counted from `doc/ideas/catalog.json` on 2026-11-19). Each family has an `intro` text; the index prints it above its table.
 
 ### 4.C Owner decision item kinds (`.ignore/owner_decisions.md`)
 
@@ -371,10 +371,10 @@ Dated names: `YYYY-MM-DD` in the file name. The `_HHMMSS` suffix is part of the 
 | `MENTION` regex | `\bideas?\s+(\d{1,3})(?:(?:\s*,\s*\|\s+and\s+\|\s*-\s*\|\s+to\s+)(\d{1,3}))*` | numbers named as "idea N", "ideas N and M", "ideas N-M" (a range counts its two ends only) |
 | `LINEAGE_CUE` regex | `variant of`, `extends`, `extending`, `iteration on`, `iterated from`, `follow-up to/of/on`, `successor to/of`, `redo of`, `rebuilt from`, `copy of`, `based on` | used only in the first 40 lines of the plan file |
 | `first_sentence` limit | 260 characters | the second sentence of a node summary |
-| `status()` | full verdict word; PASS with "unearned" in detail gives `PASS (unearned)`; INCOMPLETE with "blocked" in detail gives `BLOCKED`; no full verdict gives `BLOCKED (before any run)` (gate note has "blocked" and "before any run") or `not run` | status column |
+| `status()` | full verdict word; PASS with "unearned" in the detail or note gives `PASS (unearned)`; INCOMPLETE with "blocked" in detail gives `BLOCKED`; no full verdict gives `BLOCKED (before any run)` (gate note has "blocked" and "before any run") or `not run` | status column |
 | parent rule | the first earlier idea named in `one_line`, else the first named in `abstract`, else after a lineage cue in the plan, else none (root) | `parent` |
 | `builds_on` | every other earlier idea named in `one_line` or `abstract` | builds-on edges |
-| counts at the time of writing | 154 ideas, 51 roots, 117 variant edges, 95 builds-on edges (`lineage.json` `counts`) | |
+| counts at the time of the 2026-11-19 review | 161 ideas, 51 roots, 125 variant edges, 97 builds-on edges (`lineage.json` `counts`) | |
 | status colours | `pass`, `unearned`, `fail`, `blocked`, `notrun` (`STYLE` in the script) | |
 
 Graph node fields in `lineage.json` (schema `nosp-idea-lineage/1`): `id`, `number`, `family`, `summary`, `parent`, `parent_source` (`one_line`, `abstract`, `plan` or `root`), `parents`, `builds_on`, `status`, `plans`, `backlog`, `children`. Edges: `from`, `to`, `kind` (`variant` or `builds_on`). Top-level: `roots`, `counts`, `rules`, `source`.
@@ -413,22 +413,22 @@ Integrity text: from `doc/ideas/integrity_snapshot.json`, which holds `checked` 
 
 | Constant or function | Value or behaviour | Line (approx.) |
 |---|---|---|
-| `HOME_HANDOFF` | the home-folder handoff copy, an absolute path outside the repository | line 36 |
-| `UNKNOWN` | the text "unknown" where a value is missing | line 37 |
-| `fmt` | 4 decimals for 0.001 up to 10; otherwise 4 significant digits; integers as they are | lines 43-54 |
-| `pct` | load percentage as written, `:g` format (27.9, 8) | line 92 |
-| `ranges` | `[7, 8, 9, 10, 15]` becomes `7-10, 15` | line 75 |
-| `parse_hardware` | reads `# Measured run: VALID|INVALID`, `- started ...`, the row `| P4 load (during) |` with `(limit N %`, and the load samples | lines 145-175 |
-| `stage_at` | the flow stage that finished after a load sample | lines 178-190 |
-| `same_run` | true when a record line contains one of the run's number forms (4 decimals, 4 significant digits, plus 2 decimals in tables) as a whole number | lines 296-300 |
-| `ITEM_RE` | `^(\d+)\. ` | line 379 |
-| `TODO_RUN_RE` | `^(\s*)- \[([ x])\] (.*?)`(run-[^`]+)`:?\s*(.*)$` | line 444 |
-| `TODO_BOX_RE` | `^(\s*)- \[([ x])\] ` | line 445 |
-| `number_forms` | key metrics (first 4) in several forms | lines 286-293 |
-| `commit_title` | `idea N: MODE run LABEL recorded (owner item K)` | line 632-633 |
-| `TextFile` | keeps the file's own line endings (CRLF or LF) | lines 105-125 |
-| exit codes | 0; 2 on missing `verdict.json` | lines 646-650, 664 |
-| flags | `--dry-run`, `--mode full|quick` (default full), `--no-docs`, `--repo PATH`, `--handoff PATH` (repeatable) | lines 636-644 |
+| `HOME_HANDOFF` | the home-folder handoff copy, an absolute path outside the repository | line 38 |
+| `UNKNOWN` | the text "unknown" where a value is missing | line 39 |
+| `fmt` | 4 decimals for 0.001 up to 10; otherwise 4 significant digits; integers as they are | line 45 |
+| `pct` | load percentage as written, `:g` format (27.9, 8) | line 94 |
+| `ranges` | `[7, 8, 9, 10, 15]` becomes `7-10, 15` | line 77 |
+| `parse_hardware` | reads `# Measured run: VALID|INVALID`, `- started ...`, the row `| P4 load (during) |` with `(limit N %`, and the load samples | lines 147-177 |
+| `stage_at` | the flow stage that finished after a load sample | lines 180-190 |
+| `same_run` | true when a record line contains one of the run's number forms (4 decimals, 4 significant digits, plus 2 decimals in tables) as a whole number | lines 298-301 |
+| `ITEM_RE` | `^(\d+)\. ` | line 381 |
+| `TODO_RUN_RE` | `^(\s*)- \[([ x])\] (.*?)`(run-[^`]+)`:?\s*(.*)$` | line 450 |
+| `TODO_BOX_RE` | `^(\s*)- \[([ x])\] ` | line 451 |
+| `number_forms` | key metrics (first 4) in several forms | lines 288-296 |
+| `commit_title` | `idea N: MODE run LABEL recorded (owner item K)` | line 659 |
+| `TextFile` | keeps the file's own line endings (CRLF or LF) | lines 107-127 |
+| exit codes | 0; 2 on missing `verdict.json` | lines 663-697 (`main`) |
+| flags | `--dry-run`, `--mode full|quick` (default full), `--no-docs`, `--repo PATH`, `--handoff PATH` (repeatable) | lines 665-670 (`main`) |
 
 Labels: `result_text()` gives `PASS 3/3` or `FAIL 0/3` for PASS and FAIL; for other words the label is `WORD (first detail clause)`; an INCOMPLETE with a detail starting "BLOCKED" gets `, BLOCKED` in its label (`Run.label`).
 
@@ -451,10 +451,10 @@ Run exit codes (from `tools/runq/lanes.py`, `OK_QUICK_EXITS`): 0 PASS, 3 INCOMPL
 | Test file | CTest name (from `CMakeLists.txt`) | Fails when | Baseline or ratchet |
 |---|---|---|---|
 | `tests/lint/test_ideas_docs.py` | `ideas_docs_lint` (line 2495, timeout 60) | a playground folder has no catalog entry (and the reverse); an entry is incomplete (family, one_line, abstract under 150 characters, no plan, no backlog key); a plan file is missing; a backlog key is missing from todo.md; a card is missing, duplicated or lacks its title; a card or index link is dead; AGENTS.md list differs; a prompt lacks the footer; a main entry does not link `doc/ideas/README.md` | none |
-| `tests/lint/test_idea_lineage.py` | not found in `CMakeLists.txt` (see OP-4) | the lineage files are stale against the catalog (`build_idea_lineage.py --check`); a catalog idea is not a node; a parent points to the same or a later idea | none |
+| `tests/lint/test_idea_lineage.py` | `idea_lineage_lint` (CMakeLists.txt line 2622, timeout 120) | the lineage files are stale against the catalog (`build_idea_lineage.py --check`); a catalog idea is not a node; a parent points to the same or a later idea | none |
 | `tests/lint/test_winning_ideas.py` | `winning_ideas_lint` (line 2503, timeout 120) | a copy no longer matches its MANIFEST; the LF rule is broken; a copy lacks GRADUATION.md, verdict or the playground marker; the catalog's graduated list differs from the folders; an unknown folder is in `winning_ideas/_output/`; the graduation tool misbehaves on a fake idea (the lint runs a throwaway copy) | none |
 | `tests/lint/test_todo_tick_consistency.py` | `todo_tick_consistency_lint` (CTest registered; timeout 60) | a new ticked parent with open sub-tasks; a baseline line that no longer violates | ratchet: `tests/lint/todo_tick_baseline.txt` (14 lines at the time of writing, including its header line) |
-| `tests/lint/test_queue_todo_ids.py` | not found in `CMakeLists.txt` (see OP-4) | a `(todo: id)` in queue.md names no entry of todo.md | ratchet: `tests/lint/queue_todo_ids_baseline.txt` (2 lines at the time of writing, including its header line) |
+| `tests/lint/test_queue_todo_ids.py` | `queue_todo_ids_lint` (CMakeLists.txt line 2611, timeout 60) | a `(todo: id)` in queue.md names no entry of todo.md | ratchet: `tests/lint/queue_todo_ids_baseline.txt` (2 lines at the time of writing, including its header line) |
 | `tests/lint/test_todo_mirror_consistency.py` | `todo_mirror_consistency_lint` | a mirrored entry differs in tick state across backlog files | ratchet: `todo_mirror_baseline.txt` |
 | `tests/lint/test_todo_done_when_consistency.py` | `todo_done_when_consistency_lint` | a ticked entry says in its own done-when text that a criterion is UNMET | ratchet: `todo_done_when_baseline.txt` |
 
@@ -476,7 +476,7 @@ Both ratchet lints: the baseline may only shrink. New violations fail. A baselin
 | `doc/workflow/WORKFLOW.md`, `workflow_graph.json`, `chapters/` | this workflow handbook | main session |
 | `doc/ideas/` | catalog, index, lineage, integrity snapshot | tools (section 3.B) |
 | `winning_ideas/` | frozen copies (section 3.H) | `graduate_idea.py` |
-| `playground/PLAYGROUND_RULES.md` | the binding rules, sections 1 to 14 | main session, owner |
+| `playground/PLAYGROUND_RULES.md` | the binding rules, sections 1 to 17 | main session, owner |
 | `.agents/AGENTS.md`, `.agents/*_prompt.md`, `.agents/todo.md` | the instructions for agents; some untracked (see 7) | main session |
 
 ---
@@ -552,27 +552,27 @@ Each rule has its source and its enforcement: a guard or test by name, or "manua
 - Enforcement: the card's "Formal declaration" is generated from the code, so a changed gate changes the card. Manual check for the order in time.
 
 **R-7. Winning ideas are frozen. No edit, rebuild, re-pin or re-run of a winner without the owner's multiple-choice yes. No answer is not a yes.**
-- Source: owner decisions item 112; `PLAYGROUND_RULES.md` section 13; memory note `no-change-to-winning-ideas`.
+- Source: owner decisions item 112; `PLAYGROUND_RULES.md` section 13; memory note `no-change-to-winning-ideas`. Section 17 adds: ideas 23, 24, 98, 100 and 108 are frozen without a copy; a verdict's code, config and tool are not edited between its full run and the owner's decision; a queued re-run that only resumes finished stages re-times nothing. Winners as of 2026-11-19 (17, all frozen): 09, 14, 47, 56, 59, 61, 62, 75, 81, 125, 145, 146, 147, 149, 157, 160, 162.
 - Enforcement: the winner copies are checked against `MANIFEST.sha256` by `test_winning_ideas.py` (`test_every_copy_matches_its_manifest`). The playground folder of a graduated idea is not checked by a lint; manual check.
 
 **R-8. A clean full-run PASS is graduated at once, unchanged; the owner is told afterwards. A PASS that is not clean is reported first.**
-- Source: `PLAYGROUND_RULES.md` section 11; owner decisions item 122 (i); memory note `auto-graduate-clean-pass`. "Clean" means: every cost counted, VALID hardware record, integrity not BROKEN, and no reported arm faster than the gated one.
-- Enforcement: `graduate_idea.py` refuses FAIL and BROKEN (without override). The "clean" test on the other three points is manual check.
+- Source: `PLAYGROUND_RULES.md` section 11; owner decisions item 122 (i); section 17 (owner items 138-140: a PASS whose only faster reported arm is a winner of the same family graduates at once too); memory note `auto-graduate-clean-pass`. "Clean" means: every cost counted, VALID hardware record, integrity not BROKEN, and no reported arm faster than the gated one.
+- Enforcement: `tools/runq/graduate_if_clean.py` prints PASS, FAIL or NOTE for verdict, hardware, integrity, arms, gate and graduated. `lanes.py` runs it after every full PASS and applies it only with `--auto-graduate`. The arms check reads the verdict's `unearned` field; without it the answer is "cannot tell", which is not clean. `graduate_idea.py` refuses FAIL and BROKEN (without override). The section 17 sibling exception is a manual check.
 
 **R-9. Graduation adds the catalog key, rebuilds the docs and passes the winners lint.**
-- Source: `PLAYGROUND_RULES.md` section 11, bullets 2 and 4.
+- Source: `PLAYGROUND_RULES.md` section 11, bullet 2 (the catalog key and the rebuilt docs).
 - Enforcement: `test_catalog_agrees` and `test_every_copy_matches_its_manifest`.
 
 **R-10. No timed run: no commit, no agent, no build, no test, no repository file change, no turn while the timed stage runs.**
-- Source: `handoff-2026-11-15` `05_RULES.md` line 8; memory note `no-git-or-agents-during-timing`; `PLAYGROUND_RULES.md` section 13 (quick runs and timing). Commits wait for the cooldown.
-- Enforcement: manual check. the measured-run record is marked INVALID when foreign load is high (see owner item 120: INVALID under foreign load, the samples over the limit).
+- Source: `handoff-2026-11-15` `05_RULES.md` line 8; memory note `no-git-or-agents-during-timing`; `PLAYGROUND_RULES.md` section 15 (timed-run quiet and commit rules). Commits wait for the cooldown.
+- Enforcement: `tools/runq/timed_lock.py --check` (exit 3 while a live timed run holds `tools/runq/state/TIMED_RUN.lock`). Otherwise manual check. The measured-run record is marked INVALID when foreign load is high (see owner item 120: INVALID under foreign load, the samples over the limit).
 
 **R-11. Every new idea and every variant is a node in the lineage graph before its folder is committed.**
 - Source: `PLAYGROUND_RULES.md` section 12 (owner 2026-11-15).
-- Enforcement: `test_idea_lineage.py` (stale graph fails; not registered in CTest, see OP-4).
+- Enforcement: `test_idea_lineage.py` (stale graph fails; CTest name `idea_lineage_lint`, see OP-4).
 
 **R-12. After a new verdict the lineage files are rebuilt too (the status column changes).**
-- Source: `build_idea_lineage.py` `status()` reads `full/verdict.json`; the record tool does not call the lineage build (`record_verdict.py` `main()` runs only `build_ideas_docs.py`).
+- Source: `build_idea_lineage.py` `status()` reads `full/verdict.json`; `record_verdict.py` `main()` runs `build_idea_lineage.py` and then `build_ideas_docs.py` when it adds something (not with `--no-docs`).
 - Enforcement: `test_idea_lineage.py` `test_lineage_files_are_up_to_date` (fails when stale).
 
 **R-13. The catalog is the single source for the index and the card text; never edit generated files.**
@@ -584,15 +584,15 @@ Each rule has its source and its enforcement: a guard or test by name, or "manua
 - Enforcement: `ideas_docs_lint` (CTest).
 
 **R-15. An idea with no room to win is put to rest, not run. Under about 2 % room it is not queued.**
-- Source: `PLAYGROUND_RULES.md` section 13 (paragraph "An idea with no room to win is put to rest"); queue section 1 (at-rest entries).
+- Source: `PLAYGROUND_RULES.md` section 14 (paragraph "An idea with no room to win is put to rest"); queue section 1 (at-rest entries).
 - Enforcement: manual check (the pre-check states the room in percent).
 
 **R-16. Quick runs first: every waiting idea gets its quick run and its audit before any full run is spent.**
-- Source: `PLAYGROUND_RULES.md` section 13 paragraph "Quick runs first" (owner 2026-11-18); queue "ORDER NOW".
+- Source: `PLAYGROUND_RULES.md` section 14 paragraph "Quick runs first" (owner 2026-11-18); queue "ORDER NOW".
 - Enforcement: manual check against `queue.md` section 1 (ORDER NOW). The code in `lanes.py` that orders the boxes was not checked for this rule.
 
 **R-17. No CPU training. Network work runs on the GPU; a CPU inference path must be declared.**
-- Source: `PLAYGROUND_RULES.md` section 13 and 14 (owner items 123, 124).
+- Source: `PLAYGROUND_RULES.md` section 14 (owner items 123, 124).
 - Enforcement: `tests/lint/test_no_cpu_network_work.py`; `tools/runq/lanes.py` refuses to start an idea with undeclared CPU network work (and refuses when `NOSP_ALLOW_CPU_TRAIN` is set). Owner rule: a learned idea needs the four-source pre-run check (item 114).
 
 **R-18. Owner decision items are appended, never rewritten; numbering is the next free number.**
@@ -609,7 +609,7 @@ Each rule has its source and its enforcement: a guard or test by name, or "manua
 
 **R-21. Large files stay out of git: nothing over 100 MB. Outputs that are regenerable are kept on disk.**
 - Source: `.gitignore` comments ("Exceeds GitHub's 100 MB file limit", "Run outputs over GitHub's 100 MB file limit ... kept on disk, not in git"); owner item 116 (the weights of 125 are not copied, the hashes are in `SKIPPED.sha256`).
-- Enforcement: the `.gitignore` patterns for three large files only (27, 102, 118). No size check is in the lint files (grep found none in `tests/lint` or `tools`, excluding the venv). Manual check.
+- Enforcement: `.gitignore` has patterns for three files over 100 MB (27, 102, 118) and, since 2026-11-18, heavy-data patterns under `playground/_output` (lines 136-146). No size check is in the lint files (grep found none in `tests/lint` or `tools`, excluding the venv). Manual check.
 
 **R-22. Machine-generated records are regenerated, not hand-edited.**
 - Source: `AGENTS.md`, the header of each generated file.
@@ -628,12 +628,12 @@ What is tracked (observed with `git ls-files`):
 | `playground/_output/IDEA/full/hardware_run.md` and `.json` | yes | 125: tracked |
 | `playground/_output/IDEA/full/failure_audit.md` and `.json` | yes once committed; some are untracked at the time of writing | 125: tracked; 04 and 102: untracked (`??` in the status at the start of this session) |
 | `playground/_output/IDEA/full/NN_summary/` (gate summary, per-tier tables) | yes | 125: `11_summary` tracked; 145 has `06_summary/gate_summary.md` |
-| `playground/_output/IDEA/quick/` score and summary folders | yes for many ideas | 5,305 tracked files under a `quick/` folder across all ideas |
-| `playground/_output` in total | 21,000 tracked files | counted by `git ls-files` |
+| `playground/_output/IDEA/quick/` score and summary folders | yes for many ideas | 5,614 tracked files under a `quick/` folder across all ideas |
+| `playground/_output` in total | 22,706 tracked files | counted by `git ls-files` (2026-11-19) |
 | `.bin` files under `_output` | many tracked (1,566 files), e.g. `100_occlusion_node_pruning/full/04_labels/T100k_1/labels_train_visible.bin` | tracked because each is under 100 MB |
-| `playground/_output/IDEA/full/06_weights/` (125: 81 files, 396 MB) | not tracked | `git ls-files` returns 0 for that folder; not in `.gitignore`; shown as untracked |
+| `playground/_output/IDEA/full/06_weights/` (125: 81 files, 396 MB) | not tracked | `git ls-files` returns 0 for that folder; its weights are ignored by the `*.bin` pattern of `.gitignore` (line 138) |
 | files over 100 MB | ignored by pattern | `.gitignore`: `27_svm_curved_occlusion_split/.../labels_tri.nospvis`; `102_occlusion_node_lod/full/04_labels/T500k_*/labels_train_sse.bin`; `118_refit_or_rebuild/full/04_motion/T500k_*/motion.bin` |
-| `winning_ideas/IDEA/` and `winning_ideas/_output/IDEA/full/` | yes | 11 folders each; `winning_ideas/_output/125...` has 90 tracked files |
+| `winning_ideas/IDEA/` and `winning_ideas/_output/IDEA/full/` | yes | 17 folders each; `winning_ideas/_output/125...` has 90 tracked files |
 | `winning_ideas/.gitattributes` | `* -text` (no line-ending change: MANIFEST checks bytes), `*.csv` and `*.log` re-included by `winning_ideas/.gitignore` | |
 | `build-variants/` | not tracked except its README (`.gitignore`) | |
 | `build/`, `build*/`, `build-*/` | not tracked | `.gitignore` |
@@ -659,13 +659,13 @@ Practical rule for a run: commit the verdict, state, hardware record, failure au
 6. [ ] Apply: `tools/training/.venv/Scripts/python.exe -B tools/runq/record_verdict.py IDEA`. Six targets: owner item, catalog gate note, todo tick, plan log, two handoff tables (each copy). Read the printed lines: `added`, `present` or `missing`.
 7. [ ] `git diff -- .ignore/todo/todo.md` shows one changed box line for this idea (section 9, M-2).
 8. [ ] The plan's Execution log has the new bullet (`git diff -- .ignore/implementation/plan_NAME.md`).
-9. [ ] Lineage rebuilt: `tools/training/.venv/Scripts/python.exe -B tools/docs/build_idea_lineage.py`.
+9. [ ] Lineage checked: `tools/training/.venv/Scripts/python.exe -B tools/docs/build_idea_lineage.py --check`. The record tool rebuilt it with the docs when it added something; after a `--no-docs` record, run the build without `--check`.
 10. [ ] Docs rebuilt if the record tool did not (it does when something was added): `tools/training/.venv/Scripts/python.exe -B tools/docs/build_ideas_docs.py`; then `--check` prints nothing stale.
 11. [ ] Queue: the idea's line moved to "Done today" with its verdict and item number; `(todo: ID)` still matches a todo entry.
 12. [ ] Reading written, if the result needs one (the main session's words, as a new owner item).
 13. [ ] If clean PASS: graduation (checklist 8.D). If not clean: the owner is told first.
 14. [ ] Lints: `tests/lint/test_ideas_docs.py`, `tests/lint/test_idea_lineage.py`, `tests/lint/test_todo_tick_consistency.py`, `tests/lint/test_queue_todo_ids.py`, `tests/lint/test_winning_ideas.py` (commands in 8.C step 3).
-15. [ ] No timed run is active (R-10). Then commit (title only), push (OP-3).
+15. [ ] No timed run is active (`python tools/runq/timed_lock.py --check`, R-10). Then commit (title only), push (section 15 rule; OP-3).
 
 ### 8.B Checklist: a new idea is registered
 
@@ -702,7 +702,7 @@ Practical rule for a run: commit the verdict, state, hardware record, failure au
 
 ### 8.D Checklist: graduating a clean PASS
 
-1. [ ] Full verdict PASS; hardware record VALID; integrity not BROKEN (or owner override with the owner's reason).
+1. [ ] Full verdict PASS; hardware record VALID; integrity not BROKEN (or owner override with the owner's reason). `python tools/runq/graduate_if_clean.py IDEA` prints CLEAN or NOT CLEAN (no `--apply`: it writes nothing).
 2. [ ] No reported arm faster than the gated one; every cost counted (`PLAYGROUND_RULES.md` section 11).
 3. [ ] `tools/training/.venv/Scripts/python.exe -B tools/docs/graduate_idea.py IDEA --evidence "..."` (plus `--skip-output` for big folders).
 4. [ ] Catalog: add `"graduated": "winning_ideas/IDEA/"`.
@@ -720,7 +720,7 @@ Practical rule for a run: commit the verdict, state, hardware record, failure au
 | M-2 | The tick lands on the wrong todo line | a `run-...` entry of another idea changed, or two lines for one key | the tool picks the first unticked `run-` child of the backlog entries that carry the key; check with `git diff` and with a grep of the key; fix by hand, then re-run the lint `test_todo_tick_consistency.py` | `todo_tick()` in `record_verdict.py` (the known risk) |
 | M-3 | Editing a generated file (index, card, AGENTS.md block, lineage files) | the next build overwrites it; `--check` reports stale | change the catalog or the code, then rebuild | `build_ideas_docs.py` headers; `PLAYGROUND_RULES.md` section 12 |
 | M-4 | Parent picked from a reused idea | the node's `parent` is wrong (a reused idea named first in `one_line`) | change the wording of `one_line` so the real parent is first; rebuild the graph; never edit `lineage.json` | `LINEAGE.md` "Parent detection is a text rule"; `PLAYGROUND_RULES.md` section 12 |
-| M-5 | Forgetting the lineage rebuild after a verdict | `test_idea_lineage.py` says the files are stale | run `build_idea_lineage.py` and commit the three files | R-12 |
+| M-5 | Forgetting the lineage rebuild after a verdict | `test_idea_lineage.py` says the files are stale | run `build_idea_lineage.py` and commit the three files (only needed after a `--no-docs` record) | R-12 |
 | M-6 | Editing a winner | the manifest lint fails | restore from the commit before, or make a variant; ask the owner (MCQ) before any change | R-7; `test_winning_ideas.py` |
 | M-7 | Graduating with BROKEN integrity and no owner reason | `graduate_idea.py` refuses | re-run the integrity check, or the owner gives the reason for `--owner-override` | `graduate_idea.py` `graduate()` |
 | M-8 | A todo box ticked while its sub-tasks are open | the ratchet fails (new violation) | tick the parent only when its sub-tasks are closed; reopen otherwise | `test_todo_tick_consistency.py` |
@@ -770,7 +770,7 @@ The record tool's suggested title (`idea 122: full run FAIL 0/3 recorded (owner 
 
 ## 11. Worked examples (taken from the repository, shortened)
 
-### 11.1 A real todo entry after its result (`.ignore/todo/todo.md`, line 195)
+### 11.1 A real todo entry after its result (`.ignore/todo/todo.md`, line 265)
 
 ```
   - [x] 🔥 **HIGH PRIORITY** `run-occlusion-live-cache-rebuilt`: RESULT 2026-11-17: **PASS 3/3** (hardware record VALID): median_ratio_vs_full 0.8431 at T100k, 0.8708 at T250k, 0.7471 at T500k; ci_upper_vs_full 0.8588 at T100k, 0.8843 at T250k, 0.7580 at T500k; pooled A/A ratio 1.0000-1.0002, half-width 1.911e-05-0.0001273; owner_decisions item 101. Was: build into `build-variants/x125`, pin, self-check, tests, quick, then full (6 h limit, 50-minute cooldown rules); record the verdict.
@@ -820,7 +820,7 @@ What it shows: the first line is the word the record tool reads (`VALID` or `INV
 
 What it shows: idea, label, numbers (3 tiers), hardware record word, the criterion name, owner item. The short name is `short_name()`: number plus the folder name with underscores changed to spaces.
 
-### 11.6 A real line of the state at stop (`.ignore/context/handoff_2026-11-15/11_STATE_AT_STOP.md`, end of file)
+### 11.6 A real line of the state at stop (`.ignore/context/handoff_2026-11-15/11_STATE_AT_STOP.md`, one of its lines; the file now ends with idea 149's line)
 
 ```
 Idea 125's full run (2026-11-17): PASS 3/3; median_ratio_vs_full 0.8431 at T100k, 0.8708 at T250k, 0.7471 at T500k; ci_upper_vs_full 0.8588 at T100k, 0.8843 at T250k, 0.7580 at T500k; pooled A/A ratio 1.0000-1.0002, half-width 1.911e-05-0.0001273; hardware record VALID (owner_decisions item 101).
@@ -832,7 +832,7 @@ Idea 125's full run (2026-11-17): PASS 3/3; median_ratio_vs_full 0.8431 at T100k
 - 2026-11-17 (tools/runq/record_verdict.py): full run PASS 3/3: median_ratio_vs_full 0.8431 at T100k, 0.8708 at T250k, 0.7471 at T500k; ci_upper_vs_full 0.8588 at T100k, 0.8843 at T250k, 0.7580 at T500k; pooled A/A ratio 1.0000-1.0002, half-width 1.911e-05-0.0001273. Hardware record VALID. owner_decisions item 101.
 ```
 
-Note: the plan of 149 has no Execution log yet (`plan_gpu_resident_visibility.md`); the first record will add one at the end of the file.
+Note: the plan of 149 (`plan_gpu_resident_visibility.md`) has an `## Execution log` section (line 360 at the 2026-11-19 review).
 
 ### 11.8 A real catalog note (`doc/ideas/catalog.json`, idea 125, `gate_note`, shortened)
 
@@ -862,10 +862,10 @@ What it shows: the commit in the record is the HEAD at the moment of the copy, t
 ```json
 {"id": "149_gpu_resident_visibility", "family": "culling", "parent": "123_occlusion_gpu_driven_culling",
  "parent_source": "one_line", "parents": ["123_occlusion_gpu_driven_culling", "125_occlusion_live_cache_rebuilt", "145_table_vs_live_occlusion"],
- "builds_on": [], "status": "not run", "children": []}
+ "builds_on": [], "status": "PASS", "children": []}
 ```
 
-What it shows: three parents named in the one-line text (the first is the main line); no builds-on, because the abstract names only ideas that are already in `one_line`. Status "not run" because no full verdict exists.
+What it shows: three parents named in the one-line text (the first is the main line); no builds-on, because the abstract names only ideas that are already in `one_line`. Status "PASS" comes from idea 149's full verdict (read at the 2026-11-19 review).
 
 ### 11.11 A real queue line (`.ignore/todo/queue.md`, section 1, shortened)
 
@@ -881,15 +881,15 @@ What it shows: the at-rest decision wording with the todo ids in brackets.
 
 These are places where two sources disagree, where a rule exists only on paper, or where the chapter could not verify a fact.
 
-- **OP-1. The integrity snapshot is from 2026-11-09 and covers 82 ideas.** `doc/ideas/integrity_snapshot.json` has `checked: 2026-11-09`. The cards of ideas 125 and 145 say "Integrity check (2026-11-09): not checked", while their graduation records (2026-11-17) say BROKEN (`verdict-is-legitimate`). The index says "0 of the 134 recorded full verdicts do not currently count". The generated text and the graduation records disagree. The fix is `build_ideas_docs.py --refresh-integrity` (takes minutes; not run here).
+- **OP-1. The integrity snapshot is from 2026-11-09 and covers 82 ideas.** `doc/ideas/integrity_snapshot.json` has `checked: 2026-11-09`. The cards of ideas 125 and 145 say "Integrity check (2026-11-09): not checked", while their graduation records (2026-11-17) say BROKEN (`verdict-is-legitimate`). The index says "0 of the 145 recorded full verdicts do not currently count" (2026-11-19). The generated text and the graduation records disagree. The fix is `build_ideas_docs.py --refresh-integrity` (takes minutes; not run here).
 - **OP-2. The record tool's idempotency test is weak for runs without key metrics.** `same_run()` returns true when a run has no number forms, so a second record of the same word and date counts as present. Not tested here.
-- **OP-3. Push rule conflicts.** The brief for this chapter asks for a commit and a push after each verdict and each merged wave. The handoff rules file of 2026-11-15 (`.ignore/context/handoff_2026-11-15/05_RULES.md` line 4) says "no push". The state note of 2026-11-16 says everything was pushed. Which rule applies now was not stated in any file read here. Check with the owner before relying on either.
-- **OP-4. Two lints are not in `CMakeLists.txt`.** `tests/lint/test_idea_lineage.py` and `tests/lint/test_queue_todo_ids.py` do not appear in the root `CMakeLists.txt` (grep for "lineage" and "queue_todo" found nothing). `rule 12` of `PLAYGROUND_RULES.md` and the queue say these lints check the work, so they may be run by hand only. Confirm before counting them as a CTest gate.
-- **OP-5. The record tool does not rebuild the lineage.** `record_verdict.py` runs only `build_ideas_docs.py`. The lineage status column reads verdicts, so every new verdict makes the lineage files stale. The rule in this chapter (R-12) is the reading of the code; no file states it as a rule. A small change to `record_verdict.py` (run `build_idea_lineage.py` after the docs build) would close it. Not changed here (read-only task).
+- **OP-3. Push rule (resolved 2026-11-19).** `PLAYGROUND_RULES.md` section 15 says to commit and push after each recorded verdict and each merged build wave. The handoff rules file of 2026-11-15 (`.ignore/context/handoff_2026-11-15/05_RULES.md` line 4) says "no push". The state note of 2026-11-16 says everything was pushed. Section 15 is the later rule and is used here; the 2026-11-15 handoff note is older.
+- **OP-4. Resolved 2026-11-19: both lints are in `CMakeLists.txt`.** `tests/lint/test_idea_lineage.py` and `tests/lint/test_queue_todo_ids.py` are registered in the root `CMakeLists.txt`: `queue_todo_ids_lint` (line 2611, timeout 60) and `idea_lineage_lint` (line 2622, timeout 120). The earlier note that they were missing was wrong.
+- **OP-5. The lineage rebuild after a record (resolved 2026-11-19 by reading the code).** `record_verdict.py` `main()` runs `build_idea_lineage.py` and then `build_ideas_docs.py` when it adds something, unless `--no-docs` is given. After a `--no-docs` record the lineage files are stale until the build is run. R-12 follows from the code.
 - **OP-6. The record tool writes the "Result" text from the verdict fields.** For a run with no key metrics the metric sentence says "numbers unknown" (`metrics_text`), and the tool still writes the entry. The main session must check such entries by eye.
-- **OP-7. The critical-path check flags are not verified.** `queue.md` section 6 names `critical-path --check`; `todo.md` shows `node .ignore/scripts/critical-path.mjs emit` and the markers `critical-path:begin` and `critical-path:end`. The check mode of the script was not read.
+- **OP-7. The critical-path check needs a file.** `queue.md` section 6 names `critical-path --check` with no file. The script's header gives `node .ignore/scripts/critical-path.mjs --check FILE` (a drift check of the mermaid block between the markers in FILE). The queue does not say which FILE the closing check means.
 - **OP-8. The graduation record's commit hash is the commit before.** `graduate_idea.py` writes `git rev-parse HEAD` at copy time. The copy is committed later in a new commit. So `GRADUATION.md` names the commit before the graduation commit (in the 125 example, `f0e6b945` is the commit listed directly below `99d14067` in `git log`). This is consistent with the code; it is not a bug in the record, but a reader must know it.
-- **OP-9. The 06_weights folder of 125 is untracked, not ignored.** Owner item 116 says the weights are not copied and their hashes are in `SKIPPED.sha256`. The playground copy of the weights is not in `.gitignore` (`git check-ignore` returned nothing for `weights_f32.bin`), so it shows as untracked. Nothing enforces "untracked". The size rule (nothing over 100 MB) has explicit patterns for three large files only; no lint checks sizes.
+- **OP-9. The 06_weights folder of 125 is untracked and ignored.** Owner item 116 says the weights are not copied and their hashes are in `SKIPPED.sha256`. Since 2026-11-18 `.gitignore` line 138 (`/playground/_output/**/*.bin`) ignores `weights_f32.bin` (`git check-ignore -v`, checked 2026-11-19). The size rule (nothing over 100 MB) has explicit patterns for three large files only; no lint checks sizes.
 - **OP-10. The duplicated round headings.** `.ignore/owner_decisions.md` has two headings for round 6 (lines 132 and 151), round 9 (192 and 206) and round 10 (211 and 226). The item numbers in those rounds were not checked for duplicates.
 - **OP-11. The owner items with letters.** Items such as "40a" and "40e" are referred to in other items and in the handoff. `ITEM_RE` does not count them, so a new item after "40e" still gets the next integer. This is consistent, but a reader cannot tell the order of the letter items from the number alone.
 - **OP-12. The home-folder handoff copy is outside the repository.** `record_verdict.py` writes `HOME_HANDOFF`, an absolute path on the user's machine (the value is in the script at line 36). The repository copy and the home copy were identical at the time of writing. Nothing checks that they stay identical, except the tool writing both each time.
@@ -900,4 +900,4 @@ These are places where two sources disagree, where a rule exists only on paper, 
 - **OP-17. The "at rest" decision has no field in the catalog or a lint.** It lives in `queue.md`, the owner items and the todo entries. A reader who looks only at the catalog will not see it.
 - **OP-18. The memory note on multiple-choice questions was not read in full.** The rule "no answer = take the recommended option" is taken from the memory index summary; the note itself was not opened. The winner exception (no answer is not a yes) is from its own note, which was read.
 - **OP-19. `record_verdict.py` and the owner's grammar.** The draft writes "owner_decisions item N" lowercase, and a double full stop can appear ("...3/3 pass).. median..."). Item 90 shows it. Harmless, not fixed.
-- **OP-20. Not verified in this chapter.** No file was changed except this one. No test, build, flow or docs generator was run (read-only task, with a run queue active). Every statement above comes from a file that was opened, with its path. The counts (154 ideas, 329 plans, 568 backlog boxes, 70 open top-level boxes, 21,000 tracked output files, 1,566 tracked `.bin` files, 5,305 quick files) come from `git ls-files`, `grep -c` and the catalog at the time of writing, and will change.
+- **OP-20. Not verified in this chapter.** No file was changed except this one. No test, build, flow or docs generator was run (read-only task, with a run queue active). Every statement above comes from a file that was opened, with its path. The counts (161 ideas, 338 plans, 638 top-level todo boxes of which 73 are open, 22,706 tracked output files, 1,566 tracked `.bin` files, 5,614 quick files) were taken on 2026-11-19 with `git ls-files`, `grep -c` and the catalog, and will change.

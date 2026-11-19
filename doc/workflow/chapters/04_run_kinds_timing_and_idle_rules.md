@@ -77,8 +77,10 @@ flowchart TD
     B2 --> CD["Cooldown (cooldown)"]
     CD -->|"GPU below 47 C, or 50 min since last heavy run"| AC["Wait for AC power (wait_ac)"]
     AC --> QC["Quiet check (quiet, up to 4 tries)"]
-    QC --> WIN["Measured window: run_measured.bat"]
+    QC --> WIN["Measured window under TIMED_RUN.lock: run_measured.bat"]
+    WIN --> HW["Hardware check: an INVALID record writes a flag file"]
     WIN --> REC["Record draft, full runs only (record_verdict.py --dry-run)"]
+    REC --> GC["Graduation check after a full PASS (applies only with --auto-graduate)"]
     WIN --> QB{"Quick run and it blocked the idea?"}
     QB -->|"yes"| AUD["failure_audit.py report"]
     REC --> AUD
@@ -89,8 +91,8 @@ flowchart TD
     QB -->|"no"| NEXT
 ```
 
-Source: `tools/runq/lanes.py` `run()` (lines 841 to 897), `cooldown()` (647 to 700), `wait_ac()` (702 to 716),
-`quiet()` (718 to 732), `record()` (734 to 748), `audit_gate()` (750 to 778).
+Source: `tools/runq/lanes.py` `run()` (lines 969 to 1031), `cooldown()` (696 to 749), `wait_ac()` (751 to 765),
+`quiet()` (767 to 781), `record()` (783 to 797), `audit_gate()` (799 to 827).
 
 ### 2.3 Inside one measured window
 
@@ -118,8 +120,8 @@ sequenceDiagram
     W-->>L: exit code of the flow (record-only) or 6 (enforced and invalid)
 ```
 
-Sources: `tools/bench/run_measured.py` (docstring lines 14 to 66; `main()` lines 592 to 798), `tools/bench/preflight.py`
-(P-check list, lines 14 to 30; `check_during()` line 261), `playground/_shared/pipeline.py` (line 480 to 482, the
+Sources: `tools/bench/run_measured.py` (docstring lines 14 to 66; `main()` lines 592 to 800), `tools/bench/preflight.py`
+(P-check list, lines 13 to 34; `check_during()` line 261), `playground/_shared/pipeline.py` (line 480 to 482, the
 thermal call before each stage).
 
 ### 2.4 Thermal guard states during a run
@@ -138,7 +140,7 @@ stateDiagram-v2
 ```
 
 Source: `playground/_shared/thermal.py` (`Guard.check`, `Guard.hot`, constants lines 39 to 42, bits lines 49 to 50).
-The guard is off unless `NOSP_THERMAL_GUARD=1` (`thermal.py` line 53, `enabled()`).
+The guard is off unless `NOSP_THERMAL_GUARD=1` (`thermal.py` line 213, `enabled()`).
 
 ### 2.5 The state of the machine: which state allows what
 
@@ -186,8 +188,7 @@ division of labour, lines 84 to 88). Lane B of the queue also runs tests, but th
 speed, a gate decision, or a verdict.
 
 **Typical duration.** Seconds. In a recorded queue pass, a single idea's test box took 5 s (`tools/runq/state/lanes.log`,
-line for `tests` of idea 156, 12:45:39). Idea 149 has 26 tests; idea 146 has 45; idea 147 has 20; idea 148 has 19
-(`.ignore/owner_decisions.md` item 119, and `playground/149_gpu_resident_visibility/README.md`, Current status).
+line for `tests` of idea 156, 12:45:39). Idea 149 has 34 test functions in `playground/149_gpu_resident_visibility/tests/` (counted 2026-11-19; the README gives no count); idea 146 has 56 now (45 when built, `.ignore/owner_decisions.md` item 119); idea 147 has 20; idea 148 has 19 (item 119).
 
 **Before.** Confirm that no timed window is open: no `WINDOW START` without its `WINDOW END` in `lanes.log`, and no
 `run_measured` process (see section 3.7, rule T-06).
@@ -197,16 +198,16 @@ line for `tests` of idea 156, 12:45:39). Idea 149 has 26 tests; idea 146 has 45;
 1. Pick the folder: `playground/<idea>/tests`, or the lint under `tests/lint/`, or the tool self-check.
 2. Run the test. Lane B form, for one idea:
    `tools/training/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider playground/<idea>/tests`
-   with `PYTHONDONTWRITEBYTECODE=1` (`tools/runq/lanes.py` `boxes_for`, lines 318 to 320).
+   with `PYTHONDONTWRITEBYTECODE=1` (`tools/runq/lanes.py` `boxes_for`, lines 336 to 337).
 3. Build a tool only through its own script: `playground/<idea>/cpp/build_tool.bat` (lane B `build` box,
-   `boxes_for` line 316). The build is skipped when every config's tool exists and its sha256 equals the config's
-   pinned `tool_sha256` (`build_skip_reason`, lines 203 to 213).
+   `boxes_for` line 333). The build is skipped when every config's tool exists and its sha256 equals the config's
+   pinned `tool_sha256` (`build_skip_reason`, lines 217 to 227).
 4. A tool self-check is a stage of the flow: 149's `tool` stage runs "the tool at its pin, then its self-check"
    (`playground/149_gpu_resident_visibility/scripts/run_flow.py`, module docstring, stage list).
 5. Skip rule for the tests box: skipped when the hash of `scripts/`, `tests/` and `configs/` equals the hash of the last
-   passing pass (`skip_reason`, lines 513 to 517; state file `tools/runq/state/hashes.json`, key `tests`).
+   passing pass (`skip_reason`, lines 562 to 566; state file `tools/runq/state/hashes.json`, key `tests`).
 
-**What can go wrong.** A failing test blocks every lane-A run of that idea (`after()`, lines 601 to 605: a failed build,
+**What can go wrong.** A failing test blocks every lane-A run of that idea (`after()`, lines 650 to 654: a failed build,
 pins or tests box sets `blocked`, and the idea's runs are skipped). A test that writes bytecode or cache files into the
 repo is a file change; use `PYTHONDONTWRITEBYTECODE=1` and `-p no:cacheprovider`.
 
@@ -233,8 +234,8 @@ Related rule: `ml-inference-speed` skill (the runtime path gets the skill's pass
 |---|---|---|---|
 | In-flow headroom audit | `playground/_shared/stages.py` `headroom_audit()` (lines 62 to 78) | runs `nosp_headroom_audit.exe`; exit 5 means "nothing to learn"; with `stop_if_nothing_to_learn` it raises `GateFailed` (FAIL) | parses "oracle gain vs best constant cell" into `audit_oracle_gain_vs_const_pct` |
 | Measured pre-check mode of the idea's tool | the tool's `--mode precheck`, driven by `playground/<idea>/scripts/precheck.py` | GPU time per frame with timer queries, several arms, repeated | idea 149: 12 held-out views, 64-frame camera paths out and back, 8 timed rounds after 2 warm-up, 3 repeats |
-| Network-stage estimate | the `estimate` stage (idea 149: `run_flow.py` `estimate_stage()`, lines 346 to 388) | network rows, device, minutes per network stage, scaled from the quick run | train rows = parts x fit poses x epochs x seeds x kinds |
-| Static scan | `tests/lint/test_no_cpu_network_work.py` and the queue's own guard (`lanes.py` `cpu_guard()`, lines 799 to 838) | CPU network work in the idea's code | blocks the idea before any box starts |
+| Network-stage estimate | the `estimate` stage (idea 149: `run_flow.py` `estimate_stage()`, lines 371 to 422) | network rows, device, minutes per network stage, scaled from the quick run | train rows = parts x fit poses x epochs x seeds x kinds |
+| Static scan | `tests/lint/test_no_cpu_network_work.py` and the queue's own guard (`lanes.py` `cpu_guard()`, lines 848 to 887) | CPU network work in the idea's code | blocks the idea before any box starts |
 | Read-only audit by a worker | a read-only agent, brief per `.ignore/implementation/failure_audit_flow.md` section 2 | cause of an earlier failure, room, decision | item 117: 14 near-miss audits |
 
 **Idea 149 as the worked form.** `playground/149_gpu_resident_visibility/scripts/precheck.py` runs the tool's
@@ -271,10 +272,9 @@ Check that the CPU guard passes (section 3.7, rule T-04 and CPU rules in section
 2. Read the numbers: room in %, baseline spread, A/A ratio. Room below the baseline spread cannot be decided by the
    measurement (149 `precheck.md`, "How to read it").
 3. Write the room, the network stages with rows, device and minutes, and the four answers into the plan and the todo
-   entry. The gate is fixed after this, not before (149 `README.md`: "the owner fixes it after the pre-check numbers").
+   entry. The gate is fixed after this, not before (149 `README.md`, Note: the owner declared the gate on 2026-11-18, items 125 and 129).
 
-**What can go wrong.** A pre-check on a busy machine gives noisy numbers. Its first pass for 149 was recorded as
-"busy machine, indicative" (149 `README.md`, Note). Treat such numbers as a direction only.
+**What can go wrong.** A pre-check on a busy machine gives noisy numbers. The precheck report says its numbers "only show the order of magnitude" (149 `precheck/precheck.md`). Treat such numbers as a direction only.
 
 **Rules that apply.** Rule 4 of `playground/PLAYGROUND_RULES.md` (the gate is declared before the first full run and does
 not move); rule 14 (network stages on the GPU; the estimate; 30-minute warning; the 2 % rest rule); owner items 113 and
@@ -286,7 +286,7 @@ not move); rule 14 (network stages on the GPU; the estimate; 30-minute warning; 
 the wiring. Only full results go into READMEs and into `todo.md` (rule 5, `playground/PLAYGROUND_RULES.md`, lines 68 to 71).
 
 **When allowed.** A quick run is a measured window. It is started by the queue (lane A), so it waits for the cooldown,
-AC power and the quiet check, exactly like a full run. Source: `tools/runq/lanes.py` `boxes_for`, line 330 (the quick
+AC power and the quiet check, exactly like a full run. Source: `tools/runq/lanes.py` `boxes_for`, line 347 (the quick
 box is `Box("A", ..., measured + ["--quick"])`).
 
 **Who starts it.** The main session, through the queue. The quick runs of waiting ideas come before the owner's table, and
@@ -302,7 +302,7 @@ hit rates, and for the room to win. It may not prove a verdict, a speed, or a ga
 |---|---|
 | Wiring errors, missing inputs, crashes | A verdict (rule 5) |
 | Time per stage on the small input | A speed claim for the full input |
-| The estimate for the full run (149 writes `quick_rates.json`; the estimate stage scales from it, `run_flow.py` `_write_quick_rates()` lines 540 to 552 and `estimate_stage()` lines 355 to 360) | Anything going into a README or `todo.md` (rule 5) |
+| The estimate for the full run (149 writes `quick_rates.json`; the estimate stage scales from it, `run_flow.py` `_write_quick_rates()` lines 583 to 599 and `estimate_stage()` lines 371 to 387) | Anything going into a README or `todo.md` (rule 5) |
 | CPU network work that the scanner finds | A gate decision |
 | Cache hit rates and the room to win, as a first reading | A PASS (a quick PASS is still a quick run) |
 
@@ -310,13 +310,13 @@ A quick run may have an INVALID hardware record and still count as OK for the qu
 run's exit code is still accepted (section 5.3 explains why).
 
 **The skip rule.** A quick run is skipped when the idea's code hash equals the code hash of its last quick run that
-passed. Source: `tools/runq/lanes.py` `skip_reason()` (lines 518 to 520) and `code_hash()` (lines 194 to 200). The hash
+passed. Source: `tools/runq/lanes.py` `skip_reason()` (lines 567 to 569) and `code_hash()` (lines 208 to 214). The hash
 covers `scripts/`, `configs/`, `cpp/`, `run_all.bat`, every `playground/_shared/*.py`, and the tool binaries named in the
-configs. The flag `--force-quick` on the queue line lifts the skip (`parse_queue`, lines 120 to 121).
+configs. The flag `--force-quick` on the queue line lifts the skip (`parse_queue`, lines 134 to 135).
 
-**The exit codes that count.** `OK_QUICK_EXITS = (0, 3, 4)` (`tools/runq/lanes.py` line 70): PASS, INCOMPLETE and FAIL
+**The exit codes that count.** `OK_QUICK_EXITS = (0, 3, 4)` (`tools/runq/lanes.py` line 84): PASS, INCOMPLETE and FAIL
 all mean "the wiring ran". Exit 1 (ERROR) and exit 2 (environment missing) do not count. After exit 1 or 2 the idea is
-blocked: its full run is skipped and an audit runs (`after()`, lines 614 to 619; `run()`, lines 888 to 889).
+blocked: its full run is skipped and an audit runs (`after()`, lines 663 to 668; `run()`, lines 1020 to 1021).
 Caution: exit 3 is also the wrapper's code for a command that could not be launched (`run_measured.py` line 91). The
 queue cannot tell the two apart by number, so a quick run that did not launch is counted as "the wiring ran", its code
 hash is stored, and the next queue pass skips it. This is open point OP-12.
@@ -334,11 +334,11 @@ code rule. Sources: `playground/PLAYGROUND_RULES.md` (last paragraph of section 
 4. Only then the full runs the owner approves, shortest and most promising first.
 
 Enforcement: manual check. `tools/runq/lanes.py` does not enforce it. `run()` works through the queue in order and,
-for each idea, runs its quick box and then its full box before it moves to the next idea (lines 852 to 890). The only
-audit that lanes runs after a quick run is the one for a blocked quick run (lines 888 to 889). A full run can therefore
+for each idea, runs its quick box and then its full box before it moves to the next idea (lines 980 to 1019). The only
+audit that lanes runs after a quick run is the one for a blocked quick run (lines 1020 to 1021). A full run can therefore
 start before the quick runs of the other ideas, unless the queue lines are arranged by hand. The queue format rejects
-the same idea twice in one file (`parse_queue`, lines 103 to 104), so the order has to be made with quick-only lines
-in a separate queue file (`--quick-only`, line 114). Open point OP-02.
+the same idea twice in one file (`parse_queue`, lines 117 to 118), so the order has to be made with quick-only lines
+in a separate queue file (`--quick-only`, line 128). Open point OP-02.
 
 **Typical duration.** Seconds to minutes on a small input. Recorded examples: idea 155's quick run ended after 115 s
 (`tools/runq/state/lanes.log`, `END A 155_pooled_mask_vs_whole_mesh quick exit=3 seconds=115`); idea 121's quick record
@@ -359,12 +359,12 @@ would be a second heavy job (rule T-06).
 
 **Where the quick run's own audit goes.** `failure_audit.py` writes `failure_audit.md` and `.json` next to the run's
 outputs (`tools/runq/failure_audit.py` docstring, lines 1 to 15). The queue calls it after every full run, and after a
-quick run only when the quick run blocked the idea (`lanes.py` `run()`, lines 885 to 889). A quick run that exits 3 or 4
+quick run only when the quick run blocked the idea (`lanes.py` `run()`, lines 1018 to 1021). A quick run that exits 3 or 4
 therefore gets no automatic audit. Open point OP-22.
 
 **What can go wrong.** Exit 1 (ERROR) blocks the idea. A quick run that uses a hash from an older tool binary is
 skipped by the hash rule only when the binary's hash matches; a changed binary re-runs the quick (`code_hash` includes
-tool binaries, lines 198 to 199).
+tool binaries, lines 212 to 213).
 
 **Rules that apply.** Rule 5 (quick is a smoke test, never a verdict), rule 14 (quick first; the estimate needs the
 quick run), the standing order above, and the measured-window rules of section 6.
@@ -376,7 +376,7 @@ quick run), the standing order above, and the measured-window rules of section 6
 
 **When allowed.** When the idea has a declared gate (rule 4), its quick run has been run and audited (standing order,
 section 3.3), its code hash and pins are clean, its network stages are on the GPU and fit the estimate (rule 14),
-the main session has the machine to itself, and the owner has approved the run (queue section 1, ORDER NOW, step 4).
+the main session has the machine to itself, and the owner has approved the run (queue section 1, ORDER NOW, steps 5 and 6).
 Winners and graduated ideas are never re-run (rule 13 of `playground/PLAYGROUND_RULES.md`; owner item 112).
 
 **Who starts it.** The main session, through the queue (`lanes.py <queue file>`). Only one queue runs at a time; a
@@ -392,30 +392,30 @@ integrity-BROKEN idea (rule 10: `check_integrity.bat --static --write-verdict` r
 exit 1 and an ERROR verdict).
 
 **Exit codes of a full run.** From rule 2 of `playground/PLAYGROUND_RULES.md`: 0 PASS, 4 FAIL, 3 INCOMPLETE or
-NOT_IMPLEMENTED, 1 ERROR, 2 environment missing. The flow writes the verdict itself (`pipeline.py` `_provenance`, line
-578 onward; `flow_common.write_verdict`).
+NOT_IMPLEMENTED, 1 ERROR, 2 environment missing. The flow writes the verdict itself (`pipeline.py` `_provenance`, line 567 onward; `flow_common.write_verdict`).
 
 **Typical duration.** Hours. Recorded: idea 124's full run ran 16106 s (about 4 h 28 min), `full/hardware_run.json`
 key `duration_s`. Queue estimates: idea 146 "quick then full (1-2 h)", idea 147 "1-1.5 h", idea 148 "25-35 min"
-(`.ignore/todo/queue.md`, section 4). A full run estimated over 6 hours is recorded BLOCKED with its estimate, as one
-of the run rules of the earlier handoff (`.ignore/context/handoff_2026-11-15/05_RULES.md`, the line on re-runs).
+(`.ignore/todo/queue.md`, section 4). A full run starts only when its estimate is 3 hours or less, and a run that passes 150 % of its estimate is stopped, recorded and parked (`PLAYGROUND_RULES.md` sections 16 and 17). The older handoff (`.ignore/context/handoff_2026-11-15/05_RULES.md`) said 6 hours; the rules file replaces it. No code enforces either limit (OP-32).
 
 **Before (all must hold).**
 
 | Check | Where it is enforced | Enforcement |
 |---|---|---|
-| Owner approved this run | queue section 1 (ORDER NOW, step 4) | manual check |
+| Owner approved this run | queue section 1 (ORDER NOW, steps 5 and 6) | manual check |
 | Quick run done and audited | standing order (section 3.3) | manual check |
 | Gate declared in the README before the first full run | rule 4 | manual check |
 | Integrity OK (not BROKEN) | `run_all.bat` calls `check_integrity.bat --static --write-verdict` first (rule 10) | code (exit 1 when BROKEN) |
-| CPU network work absent or exempted | `lanes.py` `cpu_guard()` (lines 799 to 838) | code (BLOCKED lines in `lanes.log`) |
-| Pins filled and current | lane B `pins` box, `check_pins()` (lines 584 to 599) | code (PIN lines; blocks the idea) |
+| CPU network work absent or exempted | `lanes.py` `cpu_guard()` (lines 848 to 887) | code (BLOCKED lines in `lanes.log`) |
+| Pins filled and current | lane B `pins` box, `check_pins()` (lines 633 to 648) | code (PIN lines; blocks the idea) |
 | Tests pass | lane B `tests` box | code (blocks the idea) |
-| On AC power | `wait_ac()` (lines 702 to 716) before the window; P3 in preflight | code at window start only (OP-25) |
+| On AC power | `wait_ac()` (lines 751 to 765) before the window; P3 in preflight | code at window start only (OP-25) |
 | Plan name matches the machine row | P3 in `preflight.py` (lines 349 to 354) | code (record; ran anyway in record-only) |
 | Quiet machine | `quiet()` and `watch_quiet_gpu.ps1` | code (NOQUIET after 4 tries, logged) |
 | Cooldown done | `cooldown()` | code (below 47 C or 50 min) |
 | No other heavy job; no run chain left over | section 6.1 (T-06, T-07) | manual check |
+| Preview server stopped first | `PLAYGROUND_RULES.md` section 15 (timed-run quiet) | manual check |
+| No timed-run lock held (`TIMED_RUN.lock`) | `timed_lock.py --check` before a commit or a file change; `lanes.py` `timed_window()` (lines 890 to 914) holds the lock | code |
 | Power plan, GPU clocks, driver as the owner set them | section 7 | owner; manual check |
 
 **Steps.**
@@ -427,17 +427,17 @@ of the run rules of the earlier handoff (`.ignore/context/handoff_2026-11-15/05_
    every 120 s, and reads the GPU at each sample (section 5.5).
 4. At the end, the wrapper writes `hardware_run.md`, `hardware_run.json` and any marker files (section 4.3).
 5. Lanes drafts the bookkeeping entries with `record_verdict.py --dry-run` into `tools/runq/state/records/<idea>.txt`
-   (`lanes.py` `record()`, lines 734 to 748). The main session applies the draft without `--dry-run` and commits.
+   (`lanes.py` `record()`, lines 783 to 797). The main session applies the draft without `--dry-run` and commits.
    The draft writes nothing by itself.
 6. Lanes runs `failure_audit.py` on the full run and, if the audit says an agent audit is needed, pauses lane A
    (section 3.4.1 below and section 5.6).
-7. If the run is a clean PASS, the idea graduates at once with `tools/docs/graduate_idea.py` (rule 11; owner item 122,
+7. After a full PASS, lanes runs `tools/runq/graduate_if_clean.py` (`graduate_check()`, lines 942 to 966). It checks and logs only (`GRADUATE CHECK <idea>: clean` or `not clean: <reasons>`). It applies a graduation only when the queue was started with `--auto-graduate`, which the default does not set. A clean PASS with a VALID record graduates at once, as it is, with `tools/docs/graduate_idea.py` (rule 11; owner item 122, standing rule), and the owner is told afterwards.
    standing rule). The owner is told afterwards.
 
 **The measured-window cost rule.** Every cost of the method is inside the gated time. Rule 14 says so for the
 run-time path: "every cost of the method is inside the gated time". Owner item 115 gives the failure that this rule
 prevents: a baseline whose CPU strip was not timed. Enforcement: manual check on the gate, with the failure audit's
-`counted_loss` flag as a second reading (`tools/runq/failure_audit.py`, flags list, lines 1 to 15).
+`counted_loss` flag as a second reading (`tools/runq/failure_audit.py` `metric_flags()`, line 126).
 
 **What can go wrong, and the outcome.**
 
@@ -452,7 +452,7 @@ prevents: a baseline whose CPU strip was not timed. Enforcement: manual check on
 
 **3.4.1 The record draft and the audit pause.** After every full run, lanes drafts the record entries (dry run) and
 runs `failure_audit.py`. The audit writes `failure_audit.md` and `failure_audit.json` in the run's folder. If the report
-says `needs_agent_audit` (FAIL, INCOMPLETE, BLOCKED, ERROR, or any flag), lanes writes
+says `needs_agent_audit` (FAIL, INCOMPLETE, BLOCKED, ERROR, UNKNOWN, or any flag), lanes writes
 `tools/runq/state/AUDIT_PENDING.json` and waits. Lane A does not start another window until the main session deletes that
 file. Section 5.6 has the full rules.
 
@@ -466,10 +466,10 @@ hours. Rule 14 governs them.
 `DEFAULT_TIMED_NAMES = ("draw", "time", "timing", "live", "measure", "pick", "lights")`
 (`playground/_shared/pipeline.py` line 66). A flow may declare its own list (`TIMED_STAGES`). The queue uses a
 different list to refuse untimed boxes: `TIMED_WORDS = ("draw", "tim", "score", "summary", "render", "gpu", "bench",
-"pick")` (`tools/runq/lanes.py` line 65). The two lists are not reconciled (open point OP-04).
+"pick")` (`tools/runq/lanes.py` line 79). The two lists are not reconciled (open point OP-04).
 
 **Who starts it.** Lane B runs untimed stages during the cooldown, with `run_flow.py --only <stage>` and
-`NOSP_ORT_THREADS=3` (`lanes.py` `boxes_for`, lines 321 to 323; `--ort-threads` default 3, line 910). The main session
+`NOSP_ORT_THREADS=3` (`lanes.py` `boxes_for`, lines 338 to 340; `--ort-threads` default 3, line 1044). The main session
 may also run an untimed stage by hand with `--only` (developer mode; `verdict.json` is left untouched; rule 8 of
 `PLAYGROUND_RULES.md`).
 
@@ -488,9 +488,9 @@ may also run an untimed stage by hand with `--only` (developer mode; `verdict.js
   as `cpu_network_work` with `where` and `why`, and in the README, and the owner confirms it (rule 14; the guard reads it,
   `tests/lint/test_no_cpu_network_work.py`, module docstring).
 - The 30-minute warning in code. Idea 149's flow has `max_network_stage_minutes` set to 30
-  (`playground/149_gpu_resident_visibility/configs/gpu_resident_visibility.json` line 74). Its `estimate` stage raises
-  `Incomplete` when the train or guard estimate is above it (`run_flow.py` lines 381 to 386). The estimate also refuses
-  to run without a quick run to scale from (line 360). Other ideas do not have this stage; for them the 30-minute rule is
+  (`playground/149_gpu_resident_visibility/configs/gpu_resident_visibility.json` line 93). Its `estimate` stage raises
+  `Incomplete` when the train or guard estimate is above it (`run_flow.py` lines 421 to 422). The estimate also refuses
+  to run without a quick run to scale from (lines 386 to 387). Other ideas do not have this stage; for them the 30-minute rule is
   manual.
 
 **The estimate stage, step by step (idea 149 as the form).**
@@ -503,7 +503,7 @@ may also run an untimed stage by hand with `--only` (developer mode; `verdict.js
 | timing, minutes (a lower bound) | (frames x arms x rounds x 2 passes x frames per path + networks x tool start) / 60 | `timing_s_per_frame`, `tool_start_s` |
 
 **Lane B runs, the failure rule.** If an untimed box fails, lanes drops that idea's later untimed boxes, and the timed
-run re-runs those stages (`after()`, lines 608 to 613). The log line says so (`WARN ... untimed stage ... failed`).
+run re-runs those stages (`after()`, lines 657 to 662). The log line says so (`WARN ... untimed stage ... failed`).
 
 **Resume.** A timed run resumes an untimed stage only when it has the same parameters and the same code (rule 8). An
 edit to any code the flow runs makes the stage run again (section 3.6).
@@ -563,10 +563,10 @@ No code counts re-runs. Enforcement: manual check.
 
 1. Refuses unless the existing record of that mode says `INVALID` (`rerun_allowed`, lines 455 to 462). A VALID record is
    not replaced.
-2. Asks the flow for its first timed stage (`describe_flow`, lines 484 to 499; `--describe-gate` JSON).
+2. Asks the flow for its first timed stage (`describe_flow`, line 484; `--describe-gate` JSON).
 3. Runs the flow with `--from <first timed stage>` and drops any caller `--from`, `--only` or `--force` (`rerun_arguments`,
    lines 465 to 481). The untimed stages before it resume.
-4. Replaces the record and keeps the old status under `rerun_of` (`main()`, lines 640 to 670; record text line
+4. Replaces the record and keeps the old status under `rerun_of` (`main()`, lines 654 to 672 and 714 to 715; record text line 519
    "timed-only re-run ... replacing the record").
 
 **Quick re-runs.** A quick run is skipped when the code hash is unchanged (section 3.3). `--force-quick` lifts the skip.
@@ -586,7 +586,7 @@ These rules apply to every window: a quick run and a full run alike. Each rule h
 enforced.
 
 **T-01. Nothing else heavy runs on the machine during a window.**
-Source: `.agents/AGENTS.md`, Shell Rules, line 278 ("Only one thing runs during timing work"); notes `no-git-or-agents-during-timing.md`.
+Source: `.agents/AGENTS.md`, Shell Rules, line 285 ("Only one thing runs during timing work"); notes `no-git-or-agents-during-timing.md`.
 Enforcement: manual check. Lanes itself runs one box at a time (`run()` is sequential).
 
 **T-02. No session turns, no commits, no workers or agents, and no file changes in the repo, while a window is timing.**
@@ -598,27 +598,23 @@ Enforcement: manual check. A silent watcher is the only process that may run (T-
 ran at 10 % to 60 % of a core. The desktop app refreshes git status and diff after the session's turns, and the refresh
 is heavy while a run rewrites large tracked output files. Each of these shows as foreign load, and a record goes INVALID
 (notes `no-git-or-agents-during-timing.md`; `.ignore/context/handoff_2026-11-15/05_RULES.md`, "112 and 116 records went
-INVALID from it"). In the record of idea 124's full run, sample #42 shows `git` at 105.8 % of a core and the desktop app's
-process at 113.5 % of a core; the sample's foreign load was 17.3 % against the 8 % limit
+INVALID from it"). In the record of idea 124's full run, sample #42 shows `git` at 105.8 % of a core and AUEPMaster (an ASUS utility, not the Claude app) at 113.5 % of a core; the sample's foreign load was 17.3 % against the 8 % limit
 (`playground/_output/124_occlusion_visible_part_lod/full/hardware_run.md`, "During the run").
 
-**The exception the brief names.** The brief for this chapter names one exception: small edits to the todo and queue
-files, with no git commands. No source read for this chapter states that exception. The sources say the opposite:
-notes `todo-and-queue-files.md` say "Update both at every queue pause (never during a timed run)", and the handoff rules
-say no file changes at all. This chapter states the rule as the sources do. The exception is listed as open point OP-01.
+**The exception in rule 15.** Section 15 of `playground/PLAYGROUND_RULES.md` ("Timed-run quiet", 2026-11-18) allows small edits to the todo and queue files, with no git command, while a run is timing. The notes (`todo-and-queue-files.md`: "never during a timed run") and the handoff rules (`05_RULES.md`, line 8: no file changes at all) say otherwise. This chapter follows the rules file in the repository. The conflict is open point OP-01.
 
 **T-03. The foreign-load limit is 8 % on this laptop.**
 Sources: `.ignore/benchmark_results/machines.json` (the AMD row, `max_cpu_load_pct` 8, `power_plan` "Turbo");
 `tools/bench/preflight.py` line 62 (`DEFAULT_MAX_CPU_LOAD = 8.0`, used when the machine is unknown; the intel row has 15);
 `preflight.py` `load_limit()` (lines 250 to 258).
-What "foreign" means: every process outside the wrapper's own process tree (`preflight.py` `sample_load`, lines 157 to 161;
-the P4 description, lines 17 to 19). The number is a share of all logical CPUs, not of one core. The per-process list
+What "foreign" means: every process outside the wrapper's own process tree (`preflight.py` `sample_load`, lines 157 to 163;
+the P4 description, lines 21 to 24). The number is a share of all logical CPUs, not of one core. The per-process list
 is in "% of a core".
-How it is sampled: every 120 s (`run_measured.py` line 604, `--sample-interval` default), plus one more sample when the command
+How it is sampled: every 120 s (`run_measured.py` line 606, `--sample-interval` default), plus one more sample when the command
 exits (docstring line 17 to 18). Each sample spends about 2.5 s of one core in PowerShell, excluded from the measurement but
 real work (`preflight.py` `LoadMonitor`, docstring; `.ignore/HARDWARE_ENVIRONMENT_WARNING.md`, line 38).
 What one sample does: `check_during()` (lines 261 to 269) returns FAIL if any counted sample is above the limit, and the
-run is INVALID (`run_measured.py` lines 777 and 786). Samples taken during a thermal pause are recorded but do not count.
+run is INVALID (`run_measured.py` lines 779 and 787). Samples taken during a thermal pause are recorded but do not count.
 Recorded values: the 124 full run's samples were 0.1 % to 8.4 % in most of its 131 samples, with spikes of 16 % and 17.3 %
 (the record's "During the run" table). The record's own sample list shows processes named `claude` as the top foreign
 processes in most early samples.
@@ -627,20 +623,20 @@ enforced mode (`NOSP_MEASURED_ENFORCE=1`, `run_measured.bat` lines 18 to 19) the
 
 **T-04. Preflight before the window.**
 Checks P1 (machine), P2 (GPU), P3 (AC and plan), P4 (foreign load before the run), P6 (thermal and clocks), recorded in
-`hardware_run.md` "Before the run" (`preflight.py` docstring lines 14 to 30; `run_checks()` lines 330 onward). P5 is only
+`hardware_run.md` "Before the run" (`preflight.py` docstring lines 13 to 34; `run_checks()` lines 314 onward). P5 is only
 for a bench report and does not apply to playground runs.
 Enforcement: code. A FAIL writes the marker `PREFLIGHT_FAILED`, and in record-only the run goes on (`run_measured.py`
-lines 714 to 723). A FAIL in enforced mode stops before launch (exit 4).
+lines 719 to 725). A FAIL in enforced mode stops before launch (exit 4).
 
 **T-05. AC power, always.**
-Source: `lanes.py` `wait_ac()` (lines 702 to 716; owner item 82). The queue reads `Win32_Battery` `BatteryStatus` through
-`System.on_ac()` (lines 414 to 423), which counts only the value 1 as battery; `BatteryStatus` 2 means AC. Preflight P3
+Source: `lanes.py` `wait_ac()` (lines 751 to 765; owner item 82). The queue reads `Win32_Battery` `BatteryStatus` through
+`System.on_ac()` (lines 462 to 471), which counts only the value 1 as battery; `BatteryStatus` 2 means AC. Preflight P3
 counts 1, 4 and 5 as battery (`preflight.py` `ON_BATTERY`, line 65). The two lists differ (OP-34). The queue logs every
-10 min while it waits (`wait_ac`, line 710).
+10 min while it waits (`wait_ac`, line 761).
 Enforcement: code, at the start of the window. During the window the battery is not checked again (OP-25).
 
 **T-06. Before a run, nothing else is open.**
-Source: notes `build-only-no-heavy-runs.md`, `check-stale-run-chains.md`; `.agents/AGENTS.md` line 278. Enforcement: manual check,
+Source: notes `build-only-no-heavy-runs.md`, `check-stale-run-chains.md`; `.agents/AGENTS.md` line 285. Enforcement: manual check,
 using the stale-chain list in T-07.
 
 **T-07. Stale run chains are listed and cleared before any launch.**
@@ -648,13 +644,12 @@ Source: notes `check-stale-run-chains.md`: before launching any run chain, list 
 `retime`, `timed_gpu`, `watch_quiet_gpu` or `run_measured` (PowerShell `Get-CimInstance Win32_Process`); if any belong to an
 earlier session, ask the owner before stopping them. The skill `stop-run-chain` lists chains (`-Filter`, without `-Kill`) and
 ends whole trees. TaskStop leaves child processes running.
-Recorded case: two old chains launched the same re-time after one cooldown and timed together. Both runs were INVALID
-(notes, same file).
+Recorded case: two old chains launched the same re-time after one cooldown and timed together. The notes say such duplicate runs make the records INVALID; both chains were killed (notes, same file).
 Enforcement: manual check. Lanes does not look for other chains.
 
 **T-08. Only one session runs heavy jobs.**
 Source: `.agents/parallel_prompt.md` lines 84 to 88 and 320 to 325 (only the main session builds, runs CTest, collects data,
-trains or benchmarks; one at a time); `.agents/AGENTS.md` line 278. Enforcement: manual check.
+trains or benchmarks; one at a time); `.agents/AGENTS.md` line 285. Enforcement: manual check.
 
 **T-09. The watcher is silent during a window.**
 Source: notes `no-git-or-agents-during-timing.md` (use a silent watcher: one background shell that writes heartbeats to a file
@@ -668,14 +663,14 @@ Enforcement: manual check.
 Source: notes `never-kill-queue-parent.md`. Stop the queue by killing only the `tools/runq/lanes.py` process itself, with
 `taskkill /T /F` on its PID. Never the parent or the grandparent. Recorded case: the parent of the queue's root had been
 the session's own shell host, and killing it ended the session twice (notes, same file).
-The queue's own stop: on Ctrl+C, `System.run()` kills the child tree with `taskkill /T /F` (`tools/runq/lanes.py` lines 454 to
-456).
+The queue's own stop: on Ctrl+C, `System.run()` kills the child tree with `taskkill /T /F` (`tools/runq/lanes.py` lines 502 to
+504).
 Enforcement: manual check.
 
 **T-11. Launch through the wrapper, never through the flow directly.**
 Source: `.ignore/context/handoff_2026-11-15/05_RULES.md` ("Heavy runs one at a time through `playground\run_measured.bat`,
-after the quiet watcher, on AC power"). Enforcement: manual check; the queue does it by construction (`boxes_for`, lines 325 to
-332).
+after the quiet watcher, on AC power"). Enforcement: manual check; the queue does it by construction (`boxes_for`, lines 341 to
+349).
 
 **T-12. Pinned cores, when the queue asks for them.**
 Source: owner item 64 (the flags `--thermal-guard --pin-cores 4,5` on the queue's command line). `run_measured.py` `--pin-cores`
@@ -685,7 +680,7 @@ The record names both facts (`pin` key; for idea 124 the child mask is `0x30`, c
 says "HIGH on the launched process only"). Enforcement: code (record).
 
 **T-13. Priority of lane B.**
-Lane B boxes run at BELOW_NORMAL priority on Windows (`lanes.py` `popen_flags`, lines 336 to 342; constant line 68). Lane A
+Lane B boxes run at BELOW_NORMAL priority on Windows (`lanes.py` `popen_flags`, lines 353 to 359; constant line 82). Lane A
 keeps its own priority (the pin makes it HIGH). Enforcement: code.
 
 **T-14. The hardware record is the proof of a window.**
@@ -696,31 +691,31 @@ VALID (rule 11). Enforcement: code and the graduation tool.
 
 ### 3.8 Thermal rules
 
-**Th-01. Cooldown before a window.** `cooldown()` (`tools/runq/lanes.py` lines 647 to 700) ends the first of these:
+**Th-01. Cooldown before a window.** `cooldown()` (`tools/runq/lanes.py` lines 696 to 749) ends the first of these:
 
 | Ends it | Constant or flag | Value | Source |
 |---|---|---|---|
-| GPU below the limit | `Config.temp_limit` / `--temp-limit` | 47.0 C | lanes.py line 278; line 906 |
-| Time since the last heavy run's end | `Config.cooldown_max_s` / `--cooldown-max-min` | 50 min (3000 s) | lanes.py line 280; line 908 |
-| Stable temperature (opt-in only) | `--stable-start`: below `--stable-max-c` 50 C with slope within +/- 0.1 C per min over 5 min | off by default | lanes.py lines 295 to 298, 683 to 688 |
+| GPU below the limit | `Config.temp_limit` / `--temp-limit` | 47.0 C | lanes.py line 292; line 1040 |
+| Time since the last heavy run's end | `Config.cooldown_max_s` / `--cooldown-max-min` | 50 min (3000 s) | lanes.py line 294; line 1042 |
+| Stable temperature (opt-in only) | `--stable-start`: below `--stable-max-c` 50 C with slope within +/- 0.1 C per min over 5 min | off by default | lanes.py lines 309 to 312, 713 to 737 |
 
-The first cooldown of a queue starts at its own start, because no heavy run has ended yet (`deadline` in `cooldown()`, line 653).
-`--no-first-cooldown` skips the first cooldown (`cooldown()` lines 649 to 652). The GPU is read every `poll_s` = 60 s
-(lanes.py line 279) with `nvidia-smi`, preferring the RTX 3080 row (`System.gpu_temp`, lines 399 to 412).
+The first cooldown of a queue starts at its own start, because no heavy run has ended yet (`deadline` in `cooldown()`, line 702).
+`--no-first-cooldown` skips the first cooldown (`cooldown()` lines 698 to 701). The GPU is read every `poll_s` = 60 s
+(lanes.py line 293) with `nvidia-smi`, preferring the RTX 3080 row (`System.gpu_temp`, lines 447 to 460).
 
 **Th-02. Lane B runs inside the cooldown, one box at a time.** The cooldown loop runs one lane B box, then reads the
-temperature again (`cooldown()`, lines 691 to 693). Lane B is synchronous, so a long box delays the next temperature check
+temperature again (`cooldown()`, lines 740 to 743). Lane B is synchronous, so a long box delays the next temperature check
 (OP-05).
 
-**Th-03. The heavy slot.** For `heavy_slot_s` = 600 s (lanes.py line 293; `--heavy-slot-min` 10) after a lane A run ends, the
-heavy lane B boxes of any idea go first. Heavy boxes are `build` and `untimed` (`HEAVY_KINDS`, line 67). Enforcement: code
-(`pending_b(prefer_heavy=...)`, lines 622 to 637).
+**Th-03. The heavy slot.** For `heavy_slot_s` = 600 s (lanes.py line 307; `--heavy-slot-min` 10) after a lane A run ends, the
+heavy lane B boxes of any idea go first. Heavy boxes are `build` and `untimed` (`HEAVY_KINDS`, line 81). Enforcement: code
+(`pending_b(prefer_heavy=...)`, lines 671 to 686).
 
 **Th-04. Cooling builds.** While lane A cools, a build runs with `CMAKE_BUILD_PARALLEL_LEVEL=2` (`cooling_build_jobs`, lanes.py
-line 292; `BUILD_JOBS_ENV`, line 69; `env_for`, lines 533 to 534). The cap is removed after the cooldown.
+line 306; `BUILD_JOBS_ENV`, line 83; `env_for`, lines 582 to 583). The cap is removed after the cooldown.
 
 **Th-05. The thermal guard during a run.** Off by default. The wrapper turns it on with `--thermal-guard`
-(`run_measured.py` line 611), which sets `NOSP_THERMAL_GUARD=1` and the other `NOSP_THERMAL_*` variables for the command
+(`run_measured.py` line 613), which sets `NOSP_THERMAL_GUARD=1` and the other `NOSP_THERMAL_*` variables for the command
 (`thermal_env`, lines 175 to 181). The values:
 
 | Setting | Flag | Environment variable | Default | Source |
@@ -745,20 +740,20 @@ stage (`pipeline.py` lines 480 to 482). A flow may call it between meshes. A pau
 - In the verdict: `provenance.thermal` holds `limit_c`, `resume_c`, `poll_s`, `max_wait_s`, `checks`, `paused_s` and the list of
   pauses (`pipeline.py` lines 578 to 580, `Guard.describe`). Recorded in idea 124's verdict: limit 78, resume 47, checks 9,
   paused 0 s.
-- In the hardware record: a "Thermal pauses" section, with the pauses table (`run_measured.py` `write_record`, lines 557 to 570),
+- In the hardware record: a "Thermal pauses" section, with the pauses table (`run_measured.py` `write_record`, lines 560 to 570),
   and a `(paused, not counted)` mark on each load sample taken in a pause (line 535).
 - In the logs: `thermal_pauses.jsonl` in the run's output root (pipeline default, line 480) and `NAME.thermal.jsonl` in the record
-  folder (`run_measured.py` line 685, set as `NOSP_THERMAL_LOG`).
+  folder (`run_measured.py` line 687, set as `NOSP_THERMAL_LOG`).
 - A paused run is not INVALID by itself (`run_measured.py` docstring, lines 55 to 57).
 
 **Th-08. How temperatures are read.**
 
 | Reader | When | How | Source |
 |---|---|---|---|
-| Cooldown | every 60 s in the cooldown and at its end | `nvidia-smi --query-gpu=name,temperature.gpu`, RTX 3080 row first | `lanes.py` `System.gpu_temp` (lines 399 to 412) |
-| Load samples during a window | every 120 s | NVML through `nvml.dll` (ctypes), no process start; nvidia-smi as a fallback | `run_measured.py` `Nvml`, `GpuReader` (lines 192 to 293) |
+| Cooldown | every 60 s in the cooldown and at its end | `nvidia-smi --query-gpu=name,temperature.gpu`, RTX 3080 row first | `lanes.py` `System.gpu_temp` (lines 447 to 460) |
+| Load samples during a window | every 120 s | NVML through `nvml.dll` (ctypes), no process start; nvidia-smi as a fallback | `run_measured.py` `Nvml`, `GpuReader` (lines 192 to 300) |
 | Thermal guard | before each stage, and each poll while paused | `thermal.read_gpu()`: `nvidia-smi` with `temperature.gpu`, `clocks_throttle_reasons.active`, `clocks.sm` (fallback `clocks_event_reasons.active`) | `thermal.py` `QUERY_FIELDS` and `FALLBACK_FIELDS` (lines 46 to 47), `read_gpu()` (line 100) |
-| After the window | once, right after the command exits, before the last load sample | `preflight.nvidia_state()` | `run_measured.py` lines 753 to 755 |
+| After the window | once, right after the command exits, before the last load sample | `preflight.nvidia_state()` | `run_measured.py` line 757 |
 | CPU temperature | not readable without administrator rights | record says "CPU temperature unreadable (needs admin)" | 124 `hardware_run.md`, P6 row |
 
 Note the change: the notes file `thermal-cooldown.md` (2026-11-14) says the temperature is read only in idle time and never
@@ -766,14 +761,14 @@ during a run. The current code reads the GPU during the window (every load sampl
 follows owner item 61 (2026-11-16). See OP-07.
 
 **Th-09. The 50-minute idle after about two hours of heavy work.** The notes file `thermal-cooldown.md` (2026-11-14) says
-"every 2 hours of work need 50 minutes of idle", and it says the cooldown is 50 minutes after each heavy run or every two
+"every 2 hours of work need 50 minute of idle", and it says the cooldown is 50 minutes after each heavy run or every two
 hours of continuous heavy work. The code has no two-hour count. It runs a cooldown before every lane A box, and that cooldown
 ends early below 47 C (Th-01). See OP-09.
 
 **Th-10. Training heats the GPU.** The ml-inference-speed skill reference states "training heats the card; never train during
 a timed draw or right before one", and gives the order: train before the cooldown (lane B), then let the GPU cool below 47 C
 before the timed window (`.claude/skills/ml-inference-speed/references/pytorch-rtx.md` line 64; the same idea in
-`previous-full-version-with-links.md` line 153). Enforcement: the queue's order (lane B before lane A). The queue does not
+`.claude/skills/ml-inference-speed/references/previous-full-version-with-links.md` line 153). Enforcement: the queue's order (lane B before lane A). The queue does not
 measure whether training happened in the cooldown.
 
 **Th-11. Reading temperatures by hand.** The `hw-temps` skill reads CPU and GPU temperatures once, live, or as a threshold
@@ -815,15 +810,15 @@ The queue does this by itself:
 
 | Item | Value | Source |
 |---|---|---|
-| Heartbeat | every 300 s: `HEARTBEAT <lane> <idea> <box> elapsed N s, output N bytes` | `lanes.py` `Config.heartbeat_s` line 284; `System.run` lines 448 to 450 |
-| Stall warning | when a box's output has not grown for 1800 s: `STALL? ...` | `Config.stall_s` line 285; lines 451 to 453 |
-| Cooldown check | every 60 s: `cooldown check: GPU N C, M min left` | `cooldown()` lines 677 to 679 |
-| Audit wait | every 600 s: `AUDIT WAIT <idea>: N s` | `Config.audit_beat_s` line 304; `audit_gate()` lines 774 to 776 |
-| Battery wait | every 600 s: `WAIT battery` | `wait_ac()` lines 710 to 712 |
+| Heartbeat | every 300 s: `HEARTBEAT <lane> <idea> <box> elapsed N s, output N bytes` | `lanes.py` `Config.heartbeat_s` line 298; `System.run` lines 496 to 498 |
+| Stall warning | when a box's output has not grown for 1800 s: `STALL? ...` | `Config.stall_s` line 299; lines 499 to 501 |
+| Cooldown check | every 60 s: `cooldown check: GPU N C, M min left` | `cooldown()` lines 726 to 728 |
+| Audit wait | every 600 s: `AUDIT WAIT <idea>: N s` | `Config.audit_beat_s` line 318; `audit_gate()` lines 822 to 825 |
+| Battery wait | every 600 s: `WAIT battery` | `wait_ac()` lines 759 to 761 |
 
 The watcher of the main session (notes `time-checks-on-runs.md`, notes `no-git-or-agents-during-timing.md`): one background
 shell, writes heartbeats to a file, exits by itself before its monitor's limit. A monitor script keeps running after the
-monitor expires (notes, the 2026-11-04 entry), so the script must exit by itself. One writer per state file.
+monitor expires (notes, last modified 2026-11-04), so the script must exit by itself. One writer per state file.
 
 **I-06. Re-arming a watcher.** When a watcher expires, arm a new one in the same way. Do not stop a running window to re-arm.
 A watcher that exits on a stall tells the main session that the run is stuck; the main session reads the log before it takes
@@ -841,7 +836,7 @@ for the 50-minute cooldown after the run").
 checks the plan before each run (owner item 59, `.ignore/owner_decisions.md`). A Manual firmware mode makes Windows report the
 plan name "Turbo" (owner item 74). Item 73 fixes the mode for the whole queue: it stays fixed and is never switched mid-queue.
 The owner's item 59 also says the owner switches the power plan back before the next timed run when it was changed
-(`.ignore/owner_decisions.md` line 745 belongs to a round; it is the same rule).
+(`.ignore/owner_decisions.md` line 745, round 38 item 3, says the same).
 
 **P-02. The expected plan is in the machine's row.** `.ignore/benchmark_results/machines.json`: the AMD laptop row has
 `"power_plan": "Turbo"`; the Intel row has `null` (not pinned). Preflight P3 (`preflight.py` lines 349 to 354) FAILs when the
@@ -852,13 +847,13 @@ the quick record of idea 103, `power: BatteryStatus 2; plan Performance`); item 
 
 **P-04. GPU clocks, driver settings, the GPU mode.** The workflow reads and records them. It does not change them. The
 records hold the driver versions (`hardware_run.md`, "GPUs" row), the NVML SM clock and the throttle reasons per sample, and the
-after-run reading (`run_measured.py` lines 753 to 755). No file read for this chapter says in words "never changed" for GPU
+after-run reading (`run_measured.py` line 757). No file read for this chapter says in words "never changed" for GPU
 clocks or driver settings. Only the power mode is named as the owner's (P-01). See OP-11.
 
 **P-05. Hybrid laptop, which GPU renders.** The AMD laptop has an integrated Radeon and an RTX 3080 Laptop GPU. OpenGL programs
 use the Radeon unless built with `NOSP_DEMO_PREFER_DISCRETE_GPU=ON` or set to high performance in Windows (`machines.json`,
-the `note` of the AMD row; `.ignore/HARDWARE_ENVIRONMENT_WARNING.md`, section 3). Preflight P2 gives WARN for a hybrid machine
-without `--expect-gpu` (`preflight.py`, docstring line 17). Enforcement: record only.
+the `note` of the AMD row; `.ignore/HARDWARE_ENVIRONMENT_WARNING.md`, section 1 item 2 and section 2 check 4). Preflight P2 gives WARN for a hybrid machine
+without `--expect-gpu` (`preflight.py`, docstring lines 16 to 18). Enforcement: record only.
 
 **P-06. What gets recorded about power.** `verdict.json` `provenance.hardware` holds `power_plan` and `battery_status`
 (`pipeline.py` `_hardware`, lines 263 to 278). The hardware record holds the same facts before the run (`facts_before`).
@@ -875,35 +870,37 @@ as owner-only until the open point is settled. See OP-11.
 
 | Name | Value | Line | Meaning |
 |---|---|---:|---|
-| `TIMED_WORDS` | draw, tim, score, summary, render, gpu, bench, pick | 65 | a stage name with one of these is refused in lane B |
-| `HEAVY_KINDS` | build, untimed | 67 | lane B boxes that go first in the heavy slot |
-| `BELOW_NORMAL_PRIORITY_CLASS` | 0x4000 | 68 | lane B priority on Windows |
-| `BUILD_JOBS_ENV` | `CMAKE_BUILD_PARALLEL_LEVEL` | 69 | build parallelism while lane A cools |
-| `OK_QUICK_EXITS` | (0, 3, 4) | 70 | quick exits that count as "the wiring ran" |
-| `SKIP_DIRS` | __pycache__, .pytest_cache, build, out | 71 | not hashed |
-| `CPU_SCANNER` | `tests/lint/test_no_cpu_network_work.py` | 72 | the CPU guard's scanner, loaded by path |
-| `ALLOW_CPU_TRAIN_ENV` | `NOSP_ALLOW_CPU_TRAIN` | 73 | refuses the queue when set (not empty, not 0) |
-| `CPU_BLOCK_LINES` | 10 | 74 | BLOCKED lines per idea before a count |
-| `Config.temp_limit` | 47.0 C | 278 | cooldown ends below this |
-| `Config.poll_s` | 60.0 s | 279 | cooldown and wait poll |
-| `Config.cooldown_max_s` | 50 x 60 s | 280 | cooldown cap since last heavy run |
-| `Config.first_cooldown` | True | 281 | first run cools too |
-| `Config.ort_threads` | 3 | 282 | `NOSP_ORT_THREADS` for untimed boxes |
-| `Config.quiet_tries` | 4 | 283 | quiet check tries before it runs anyway |
-| `Config.heartbeat_s` | 300 s | 284 | heartbeat interval |
-| `Config.stall_s` | 1800 s | 285 | stall warning after no new output |
-| `Config.measured_args` | from `--measured-args` | 289 | extra flags for every window |
-| `Config.cooling_build_jobs` | 2 | 292 | build parallelism while cooling (0 = no cap) |
-| `Config.heavy_slot_s` | 600 s | 293 | heavy lane B first for this long after a heavy run |
-| `Config.stable_start` | False | 295 | opt-in stable-temperature start |
-| `Config.stable_max_c` | 50.0 C | 296 | stable start limit |
-| `Config.stable_slope_c_per_min` | 0.1 | 297 | stable start slope limit |
-| `Config.stable_window_s` | 300 s | 298 | stable start window |
-| `Config.audit_pause` | True | 302 | pause lane A for an agent audit |
-| `Config.audit_pending` | `tools/runq/state/AUDIT_PENDING.json` | 303 | the pause file |
-| `Config.audit_beat_s` | 600 s | 304 | audit wait log interval |
-| `Config.allow_cpu_network` | () | 307 | `--allow-cpu-network IDEA` (owner override, logged) |
-| quiet watcher call | `-Need 6 -Threshold 1.5 -LimitMinutes 15` | 426 to 427 | the quiet check's thresholds |
+| `TIMED_WORDS` | draw, tim, score, summary, render, gpu, bench, pick | 79 | a stage name with one of these is refused in lane B |
+| `HEAVY_KINDS` | build, untimed | 81 | lane B boxes that go first in the heavy slot |
+| `BELOW_NORMAL_PRIORITY_CLASS` | 0x4000 | 82 | lane B priority on Windows |
+| `BUILD_JOBS_ENV` | `CMAKE_BUILD_PARALLEL_LEVEL` | 83 | build parallelism while lane A cools |
+| `OK_QUICK_EXITS` | (0, 3, 4) | 84 | quick exits that count as "the wiring ran" |
+| `SKIP_DIRS` | __pycache__, .pytest_cache, build, out | 85 | not hashed |
+| `CPU_SCANNER` | `tests/lint/test_no_cpu_network_work.py` | 86 | the CPU guard's scanner, loaded by path |
+| `ALLOW_CPU_TRAIN_ENV` | `NOSP_ALLOW_CPU_TRAIN` | 87 | refuses the queue when set (not empty, not 0) |
+| `CPU_BLOCK_LINES` | 10 | 88 | BLOCKED lines per idea before a count |
+| `Config.temp_limit` | 47.0 C | 292 | cooldown ends below this |
+| `Config.poll_s` | 60.0 s | 293 | cooldown and wait poll |
+| `Config.cooldown_max_s` | 50 x 60 s | 294 | cooldown cap since last heavy run |
+| `Config.first_cooldown` | True | 295 | first run cools too |
+| `Config.ort_threads` | 3 | 296 | `NOSP_ORT_THREADS` for untimed boxes |
+| `Config.quiet_tries` | 4 | 297 | quiet check tries before it runs anyway |
+| `Config.heartbeat_s` | 300 s | 298 | heartbeat interval |
+| `Config.stall_s` | 1800 s | 299 | stall warning after no new output |
+| `Config.measured_args` | from `--measured-args` | 303 | extra flags for every window |
+| `Config.cooling_build_jobs` | 2 | 306 | build parallelism while cooling (0 = no cap) |
+| `Config.heavy_slot_s` | 600 s | 307 | heavy lane B first for this long after a heavy run |
+| `Config.stable_start` | False | 309 | opt-in stable-temperature start |
+| `Config.stable_max_c` | 50.0 C | 310 | stable start limit |
+| `Config.stable_slope_c_per_min` | 0.1 | 311 | stable start slope limit |
+| `Config.stable_window_s` | 300 s | 312 | stable start window |
+| `Config.audit_pause` | True | 316 | pause lane A for an agent audit |
+| `Config.audit_pending` | `tools/runq/state/AUDIT_PENDING.json` | 317 | the pause file |
+| `Config.audit_beat_s` | 600 s | 318 | audit wait log interval |
+| `Config.allow_cpu_network` | () | 321 | `--allow-cpu-network IDEA` (owner override, logged) |
+| `Config.timed_lock` | `tools/runq/state/TIMED_RUN.lock` | 323 | the lock of a measured window (try / finally) |
+| `Config.auto_graduate` | False | 324 | apply a clean full-run PASS by itself (`--auto-graduate`); off by default |
+| quiet watcher call | `-Need 6 -Threshold 1.5 -LimitMinutes 15` | 474 to 475 | the quiet check's thresholds |
 
 ### 4.2 Constants of the wrapper, preflight, and thermal guard
 
@@ -912,8 +909,8 @@ as owner-only until the open point is settled. See OP-11.
 | `EXIT_PREFLIGHT_FAIL` | 4 | `run_measured.py` 89 | nothing launched (enforced mode) |
 | `EXIT_LOAD_INVALID` | 6 | `run_measured.py` 90 | measured under foreign load (enforced mode) |
 | `EXIT_LAUNCH_FAILED` | 3 | `run_measured.py` 91 | command could not start, or bad usage |
-| `--sample-interval` default | 120 s | `run_measured.py` 604 | foreign load and GPU sample interval |
-| `--sampler` default | powershell | `run_measured.py` 605 | the other choice is `ctypes` (`load_sampler.py`) |
+| `--sample-interval` default | 120 s | `run_measured.py` 606 | foreign load and GPU sample interval |
+| `--sampler` default | powershell | `run_measured.py` 607 | the other choice is `ctypes` (`load_sampler.py`) |
 | `DEFAULT_MAX_CPU_LOAD` | 8.0 % | `preflight.py` 62 | foreign-load limit when the machine is unknown |
 | machine row, AMD laptop | `max_cpu_load_pct` 8; `power_plan` Turbo | `machines.json` | the limit and plan of this laptop |
 | machine row, Intel laptop | `max_cpu_load_pct` 15; `power_plan` null | `machines.json` | not used on this laptop |
@@ -926,7 +923,7 @@ as owner-only until the open point is settled. See OP-11.
 | `OTHER_BITS` | 0x4 SW power cap; 0x8 HW slowdown; 0x80 HW power brake | `thermal.py` 50 | recorded, do not pause |
 | `DEFAULT_TIMED_NAMES` | draw, time, timing, live, measure, pick, lights | `pipeline.py` 66 | timed stage names in a flow |
 | `ENV_COSMETIC` | `NOSP_COSMETIC_CHANGE` | `pipeline.py` 124 | cosmetic override variable |
-| max network stage (idea 149 config) | 30 min | `playground/149_gpu_resident_visibility/configs/gpu_resident_visibility.json` 74 | estimate limit |
+| max network stage (idea 149 config) | 30 min | `playground/149_gpu_resident_visibility/configs/gpu_resident_visibility.json` 93 | estimate limit |
 
 ### 4.3 Files written by a window
 
@@ -934,9 +931,9 @@ as owner-only until the open point is settled. See OP-11.
 |---|---|---|---|
 | `playground/_output/<idea>/<mode>/hardware_run.md` | `run_measured.py` `write_record` | every window that started | the record, read by people |
 | `playground/_output/<idea>/<mode>/hardware_run.json` | same | same | the record, with every sample and wall-clock box |
-| `hardware_run.PREFLIGHT_FAILED` | `run_measured.py` 718 | a preflight check failed | marker; the run may still have gone on |
-| `hardware_run.LOAD_INVALID` | `run_measured.py` 779 | a counted load sample was above the limit | marker; the record says INVALID |
-| `hardware_run.LAUNCH_FAILED` | `run_measured.py` 789 | the command could not start | marker; the record says NOT MEASURED |
+| `hardware_run.PREFLIGHT_FAILED` | `run_measured.py` 720 | a preflight check failed | marker; the run may still have gone on |
+| `hardware_run.LOAD_INVALID` | `run_measured.py` 783 | a counted load sample was above the limit | marker; the record says INVALID |
+| `hardware_run.LAUNCH_FAILED` | `run_measured.py` 791 | the command could not start | marker; the record says NOT MEASURED |
 | `hardware_run.thermal.jsonl` | the guard, through `NOSP_THERMAL_LOG` | a pause started or ended | pause log, read into the record |
 | `verdict.json` | the flow (`pipeline.py`) | the flow ends with a verdict | the verdict and its provenance |
 | `state.json` | the flow | each stage | resume state |
@@ -947,37 +944,45 @@ as owner-only until the open point is settled. See OP-11.
 | `tools/runq/state/boxes/<idea>__<box>.txt` | `lanes.py` `out_path()` | every box | the box's own output |
 | `tools/runq/state/records/<idea>.txt` | `lanes.py` `record()` | after a full run | the record draft (dry run) |
 | `tools/runq/state/AUDIT_PENDING.json` | `lanes.py` `audit_gate()` | the audit says an agent audit is needed | the pause file; delete it to resume |
+| `tools/runq/state/TIMED_RUN.lock` | `lanes.py` `timed_window()` | at the start of each measured window, removed at its end | a timed run is open; `timed_lock.py --check` reads it |
+| `tools/runq/state/flags/<idea>__<mode>.HARDWARE_INVALID` | `lanes.py` `hardware_check()` | the hardware record is INVALID | the full run is not clean for graduation; a later VALID record of that mode clears it |
 
 ### 4.4 Log lines the queue writes
 
 | Line | Meaning | Source |
 |---|---|---|
-| `START A <idea> <box>` / `END A <idea> <box> exit=N seconds=N` | a box began or ended | `run_box()`, lines 574 to 580 |
-| `SKIP A <idea> <box>: <reason>` | the box was skipped, with the reason (for example `code hash equals the last quick run's`) | `run_box()`, line 559; `skip_reason()` |
-| `WAIT cooldown_s=N (<reason>)` | cooldown ended, with the reason | `cooldown()`, line 699 |
-| `WAIT battery: on battery for N s` | the queue waits for AC | `wait_ac()`, line 712 |
-| `WAIT quiet_s=N (quiet)` or `(NOQUIET: ...)` | quiet check result | `quiet()`, lines 730 to 731 |
-| `WINDOW START <idea> <box> (NOSP_WAIT_COOLDOWN_S=N NOSP_WAIT_QUIET_S=N)` | a window opens | `run()`, line 879 |
-| `WINDOW END <idea> <box>` | a window closed | `run()`, line 882 |
-| `RECORD <idea>: record_verdict.py --dry-run exit N, draft in ...` | the record draft is ready | `record()`, lines 747 to 748 |
-| `AUDIT <idea> <mode>: VERDICT, N flag(s), first guess CAUSE, needs_agent_audit=BOOL` | the first-pass audit | `audit_gate()`, lines 760 to 761 |
-| `AUDIT PAUSE <idea> <mode>: lane A waits ...` | the pause began | `audit_gate()`, line 770 |
-| `AUDIT RESUME <idea> after N s` | the pause ended | `audit_gate()`, line 777 |
-| `BLOCKED <idea>: ...` | the idea will not run | `after()`, lines 604 to 605, 618 to 619; `cpu_guard()` |
-| `CPU GUARD <idea>: no CPU network work` | the scan is clean | `cpu_guard()`, line 825 |
-| `OWNER OVERRIDE <idea>: ...` | a CPU network hit let through by `--allow-cpu-network` | `cpu_guard()`, lines 829 to 830 |
-| `HEARTBEAT`, `STALL?` | watch lines | `System.run()`, lines 450 and 452 |
-| `SUMMARY blocked <idea>: ...`, then `DONE` | the queue ended | `run()`, lines 894 to 896 |
+| `START A <idea> <box>` / `END A <idea> <box> exit=N seconds=N` | a box began or ended | `run_box()`, lines 619 and 629 |
+| `SKIP A <idea> <box>: <reason>` | the box was skipped, with the reason (for example `code hash equals the last quick run's`) | `run_box()`, line 608; `skip_reason()` |
+| `WAIT cooldown_s=N (<reason>)` | cooldown ended, with the reason | `cooldown()`, line 748 |
+| `WAIT battery: on battery for N s` | the queue waits for AC | `wait_ac()`, line 761 |
+| `WAIT quiet_s=N (quiet)` or `(NOQUIET: ...)` | quiet check result | `quiet()`, lines 779 to 780 |
+| `WINDOW START <idea> <box> (NOSP_WAIT_COOLDOWN_S=N NOSP_WAIT_QUIET_S=N)` | a window opens | `run()`, line 1007 |
+| `WINDOW END <idea> <box>` | a window closed | `run()`, line 1012 |
+| `RECORD <idea>: record_verdict.py --dry-run exit N, draft in ...` | the record draft is ready | `record()`, lines 796 to 797 |
+| `AUDIT <idea> <mode>: VERDICT, N flag(s), first guess CAUSE, needs_agent_audit=BOOL` | the first-pass audit | `audit_gate()`, lines 809 to 810 |
+| `AUDIT PAUSE <idea> <mode>: lane A waits ...` | the pause began | `audit_gate()`, line 819 |
+| `AUDIT RESUME <idea> after N s` | the pause ended | `audit_gate()`, line 826 |
+| `BLOCKED <idea>: ...` | the idea will not run | `after()`, lines 654 and 668; `cpu_guard()` |
+| `CPU guard <idea>: no CPU network work` | the scan is clean | `cpu_guard()`, line 874 |
+| `CPU EXEMPT <idea>: ...` | a CPU network hit covered by a `cpu_network_work` exemption | `cpu_guard()`, line 872 |
+| `OWNER OVERRIDE <idea>: ...` | a CPU network hit let through by `--allow-cpu-network` | `cpu_guard()`, lines 878 to 879 |
+| `HEARTBEAT`, `STALL?` | watch lines | `System.run()`, lines 498 and 500 |
+| `SUMMARY blocked <idea>: ...`, then `DONE` | the queue ended | `run()`, lines 1026 to 1030 |
+| `HARDWARE VALID`, `HARDWARE NOT VALID`, `HARDWARE INVALID <idea> <mode>: ...` | the hardware record after a window; INVALID also writes the flag file | `hardware_check()`, lines 916 to 938 |
+| `WAIT timed lock held by ...`, `TIMED LOCK stale lock ignored` | another measured run holds `TIMED_RUN.lock`, or a stale lock was replaced | `timed_window()`, lines 900 to 909 |
+| `GRADUATE CHECK <idea>: clean` / `not clean: <reasons>` / `could not run` | the graduation check after a full PASS (checks only, unless `--auto-graduate`) | `graduate_check()`, lines 956 to 965 |
+| `NOT CLEAN <idea> full: ...` | a full run whose hardware record is INVALID is not clean | `hardware_check()`, line 940 |
+| `SUMMARY hardware INVALID <idea> <mode>: ...` | listed at the end of the queue | `run()`, line 1029 |
 
 ### 4.5 Status words in the hardware record
 
 | Status | Meaning | Written when | Verdict and graduation |
 |---|---|---|---|
 | `VALID` | no counted load sample above the limit, no launch failure | the run finished | the verdict stands; graduable (rule 11) |
-| `INVALID: measured under foreign load` | a counted sample was above the limit | `invalid` in `run_measured.py` 777 | record-only: exit code kept; not graduable |
-| `PREFLIGHT FAIL (<checks>), ran anyway` | a preflight check failed and record-only let the run go on | `run_measured.py` 781 | not graduable |
-| `NOT RUN (preflight FAIL: ...)` | enforced mode stopped before launch | `run_measured.py` 720 | no verdict |
-| `NOT MEASURED: command could not be launched (...)` | the command did not start | `run_measured.py` 790 | no verdict |
+| `INVALID: measured under foreign load` | a counted sample was above the limit | `invalid` in `run_measured.py` 787 | record-only: exit code kept; not graduable |
+| `PREFLIGHT FAIL (<checks>), ran anyway` | a preflight check failed and record-only let the run go on | `run_measured.py` 783 | not graduable |
+| `NOT RUN (preflight FAIL: ...)` | enforced mode stopped before launch | `run_measured.py` 722 | no verdict |
+| `NOT MEASURED: command could not be launched (...)` | the command did not start | `run_measured.py` 792 | no verdict |
 
 ### 4.6 Exit codes that matter in this chapter
 
@@ -991,14 +996,14 @@ as owner-only until the open point is settled. See OP-11.
 | 6 | `run_measured.py` | the run was INVALID under foreign load, in enforced mode |
 | 1 | `lanes.py` | the queue ended with a blocked idea (`return 1 if self.blocked`) |
 
-Sources: `PLAYGROUND_RULES.md` section 2; `run_measured.py` lines 67 to 69; `lanes.py` lines 845 and 897.
+Sources: `PLAYGROUND_RULES.md` section 2; `run_measured.py` lines 67 to 69; `lanes.py` lines 973 and 1031.
 
 ### 4.7 Files of the notes and the rules that this chapter cites
 
 | File | What it says, in short |
 |---|---|
 | `playground/PLAYGROUND_RULES.md` rules 2, 3, 4, 5, 8, 9, 10, 11, 13, 14 | exit codes, verdicts, gate, quick, flow, no fake data, integrity, graduation, winners frozen, GPU for network work |
-| `.agents/AGENTS.md` shell rules, line 278 | only one thing during timing; parallel editors own disjoint files |
+| `.agents/AGENTS.md` shell rules, line 285 | only one thing during timing; parallel editors own disjoint files |
 | `.agents/parallel_prompt.md` | the parallel directive: main session alone builds, tests and runs; worker rules |
 | `.ignore/owner_decisions.md` items 11 (line 894), 59, 61, 62, 64, 73, 74, 76, 80, 82, 112 to 124 | the owner's decisions; the rule items |
 | `.ignore/todo/todo.md` line 62 | `quick-runs-first-then-audit` |
@@ -1016,7 +1021,7 @@ Sources: `PLAYGROUND_RULES.md` section 2; `run_measured.py` lines 67 to 69; `lan
 | Outcome | Meaning | Next step |
 |---|---|---|
 | Exit 0 | tests pass; the tests hash is stored | lane A may go on |
-| Exit non-zero | the idea is blocked (`after()`, line 603 to 605) | fix inside the idea, then queue again |
+| Exit non-zero | the idea is blocked (`after()`, lines 650 to 654) | fix inside the idea, then queue again |
 
 ### 5.2 Pre-check
 
@@ -1038,7 +1043,7 @@ Sources: `PLAYGROUND_RULES.md` section 2; `run_measured.py` lines 67 to 69; `lan
 | 2 | any | idea blocked; full run skipped; audit runs | environment missing |
 | not launched | NOT MEASURED | counted as OK (exit 3 is in `OK_QUICK_EXITS`); the code hash is stored and the next pass skips it | a launch failure is not a result, but the queue treats it as one (OP-12) |
 
-The last row follows from `OK_QUICK_EXITS` (line 70). The wrapper's exit 3 and the flow's exit 3 are the same number, so
+The last row follows from `OK_QUICK_EXITS` (line 84). The wrapper's exit 3 and the flow's exit 3 are the same number, so
 the queue cannot tell them apart. Read the record's status to tell them apart. Open point OP-12 covers the overlap.
 
 ### 5.4 Full run
@@ -1057,10 +1062,10 @@ the queue cannot tell them apart. Read the record's status to tell them apart. O
 
 | Record state | Verdict | Graduation | Source |
 |---|---|---|---|
-| INVALID, record-only | the flow's verdict stands | no | `run_measured.py` 786; owner item 11 (line 894) |
-| INVALID, enforced | no flow verdict; the wrapper exits 6 | no | `run_measured.py` 786 |
-| PREFLIGHT FAIL, ran anyway | the flow's verdict stands | no | `run_measured.py` 781 |
-| NOT MEASURED | no verdict | no | `run_measured.py` 787 to 791 |
+| INVALID, record-only | the flow's verdict stands | no | `run_measured.py` 787 and 788; owner item 11 (line 894) |
+| INVALID, enforced | no flow verdict; the wrapper exits 6 | no | `run_measured.py` 788 |
+| PREFLIGHT FAIL, ran anyway | the flow's verdict stands | no | `run_measured.py` 783 |
+| NOT MEASURED | no verdict | no | `run_measured.py` 792 to 793 |
 
 ### 5.6 The audit pause
 
@@ -1071,7 +1076,7 @@ the queue cannot tell them apart. Read the record's status to tell them apart. O
 | The pause is switched off (`--no-audit-pause`) | the report is written; no pause |
 | The report does not need an agent audit | no pause |
 
-Sources: `audit_gate()` (`lanes.py` lines 750 to 778), `failure_audit_flow.md` section 1, owner item 76.
+Sources: `audit_gate()` (`lanes.py` lines 799 to 827), `failure_audit_flow.md` section 1, owner item 76.
 
 ---
 
@@ -1086,7 +1091,7 @@ result never goes into a README or into `todo.md`.
 
 **RUN-02. Only the full run gives a verdict.** Source: `PLAYGROUND_RULES.md` rules 3 and 5. Enforcement: code (the flow writes
 `full/verdict.json` only in full mode, `pipeline.py` `_provenance`, and the wrapper names the record by mode, `run_measured.py`
-`playground_target`, line 112).
+`playground_target`, line 107).
 
 **RUN-03. Every run writes `verdict.json`.** Source: rule 3. Exit codes 0, 1, 3 and 4 always write it; exit 2 happens before the
 flow starts. Enforcement: code (`pipeline.py`, `flow_common.write_verdict`).
@@ -1101,8 +1106,8 @@ idea ends with exit 1 and an ERROR verdict. Source: rule 10. Enforcement: code, 
 **RUN-06. No fake data.** Source: rule 9. Enforcement: code, check `no-fake-data` (rule 9 lint, `playground_rule9_lint` CTest).
 
 **RUN-07. Nothing is timed on the CPU when the CPU is not the work.** Source: rule 14; owner items 123 and 124. Enforcement:
-code: `cpu_guard()` in lanes (lines 799 to 838), `tests/lint/test_no_cpu_network_work.py`, the refusal of
-`NOSP_ALLOW_CPU_TRAIN` (`env_refusal()`, lines 368 to 376), and `scripts/cpu_network_rule.py` in ideas 149 and later.
+code: `cpu_guard()` in lanes (lines 848 to 887), `tests/lint/test_no_cpu_network_work.py`, the refusal of
+`NOSP_ALLOW_CPU_TRAIN` (`env_refusal()`, lines 416 to 424), and `scripts/cpu_network_rule.py` in ideas 149 and later.
 
 **RUN-08. Training on the GPU, always.** Source: rule 14; owner item 123. Enforcement: code (`gpu_train.resolve_device`
 raises unless CUDA, or `NOSP_ALLOW_CPU_TRAIN=1` in unit tests).
@@ -1111,7 +1116,7 @@ raises unless CUDA, or `NOSP_ALLOW_CPU_TRAIN=1` in unit tests).
 `estimate` stage); manual check for other ideas.
 
 **RUN-10. A stage over about 30 min is fixed before the run.** Source: rule 14. Enforcement: code for idea 149
-(`max_network_stage_minutes` 30, `run_flow.py` lines 381 to 386); manual check for other ideas.
+(`max_network_stage_minutes` 30, `run_flow.py` lines 421 to 422); manual check for other ideas.
 
 **RUN-11. Quick first, then audit, then one table, then full runs the owner approves.** Source: rule 14 (last paragraph);
 `.ignore/todo/todo.md` line 62; `.ignore/todo/queue.md` section 1. Enforcement: manual check (OP-02).
@@ -1171,7 +1176,7 @@ States:
 | Answer the user, read the queue log or the watcher file | Yes | Yes | Yes | Yes | Yes |
 | Read repo files, small reads | Yes | No | No | Yes | Yes |
 | Edit a repo file (code, docs, plans) | Yes | No | No | Yes (no builds or runs) | Yes |
-| Edit `todo.md` or `queue.md` | Yes | No (OP-01) | No (OP-01) | Yes | Yes |
+| Edit `todo.md` or `queue.md` (small edits, no git: rule 15) | Yes | Small edits only (rule 15, OP-01) | Small edits only (rule 15, OP-01) | Yes | Yes |
 | Git commit (title only) | Yes | No | No | Yes | Yes (before the pending file is deleted; recommended) |
 | Git status, diff or log loops | Yes, small | No | No | Yes, small | Yes |
 | Unit test, one idea folder (seconds) | Yes | No | No | Queue only (lane B) | Yes |
@@ -1202,16 +1207,10 @@ These examples are taken from files in the repository. Each is shortened, and ea
 `.ignore/todo/todo.md`, line 62 (first part, shortened):
 
 ```
-- [ ] **HIGH PRIORITY** (new) **quick-runs-first-then-audit** (owner request, 2026-11-18, in summary form: the quick runs
-  and their audit come before any full run): STANDING ORDER: (1) run the QUICK run of every idea that
-  is waiting (149, 150, 154, 155, 156, 157, 131, 146, 147, 148, 129, 123 if cleared), one after another; (2) audit every
-  quick run before any full run: ... (3) give the owner one table: idea, quick result, estimated full-run time, room,
-  recommendation; (4) only then the full runs the owner approves, shortest and most promising first. Write the rule into
-  PLAYGROUND_RULES.
+- [ ] 🔥 **HIGH PRIORITY** 🆕 **quick-runs-first-then-audit** (owner, 2026-11-18: "before running any timed run, run all the quick runs and audit them before we run the full run"): STANDING ORDER: (1) run the QUICK run of every idea that is waiting (149, 150, 154, 155, 156, 157, 131, 146, 147, 148, 129, 123 if cleared), one after another; (2) audit every quick run before any full run: wiring errors, the time per stage, the estimate for the full run (network rows, device, hours), CPU network work, cache hit rates, the room to win against the gate; (3) give the owner one table: idea, quick result, estimated full-run time, room, recommendation (run / fix first / rest); (4) only then the full runs the owner approves, shortest and most promising first.
 ```
 
-What to learn from it: the order has four steps. The entry is a standing order. The entry asks for the rule to be
-written into `PLAYGROUND_RULES.md`, which the last paragraph of section 14 now does. Enforcement is manual (OP-02).
+What to learn from it: the order has four steps. The entry is a standing order. The rule itself is in `PLAYGROUND_RULES.md` section 14 (last paragraph). Enforcement is manual (OP-02).
 
 ### 7.2 A real queue state: the quick window of idea 155, and the next idea's cooldown
 
@@ -1343,6 +1342,8 @@ Use this list for every kind of run. Tick each line. If a line cannot be ticked,
 - [ ] The power plan is the one the machine row names (P-02). The owner set it (P-01).
 - [ ] The silent watcher is armed (T-09, I-05).
 - [ ] The main session has no commits, builds or agents in progress, and no file changes are pending (T-02).
+- [ ] The preview server is stopped (`PLAYGROUND_RULES.md` section 15).
+- [ ] The timed-run lock is free: `tools/runq/timed_lock.py --check` (the queue holds `TIMED_RUN.lock` during a window).
 
 **During a window**
 
@@ -1388,21 +1389,21 @@ Each mistake below is taken from a file in the repository (an owner decision, an
 | Training a network on the CPU | Owner item 123; notes `inference-check-before-queue.md` (training on the CPU for about 2 h 45 min; "no CPU training, ever"). | Train with `gpu_train.resolve_device()` on CUDA. The guard refuses otherwise. |
 | An untimed stage running network rows on the CPU for hours | Owner item 123: an envelopes stage ran about 6.8 billion network rows on the CPU for about 5 h 10 min, with the GPU idle. | Estimate every network stage before the run (rule 14). Move it to the GPU. |
 | Inference outside the gated time | Owner item 115 and the failure audit's `counted_loss` flag. | Count every cost of the method inside the gated time (rule 14). |
-| A foreign process during the window | The 124 record: git at 105.8 % of a core and the desktop app at 113.5 % of a core in sample #42; INVALID. | No commits, no agents, no file changes during a window (T-02). Watch the samples. |
+| A foreign process during the window | The 124 record: git at 105.8 % of a core and AUEPMaster (an ASUS utility) at 113.5 % of a core in sample #42; INVALID. | No commits, no agents, no file changes during a window (T-02). Watch the samples. |
 | A commit or agent during a window | Notes `no-git-or-agents-during-timing.md` (commits and subagents during a timed stage made records INVALID). | Queue commits and agents for the cooldown. |
 | Running on battery | Owner item 82: a full run ran on battery, the battery ran down, and the queue died with it. | AC first. The queue waits (`wait_ac`). |
 | A plan name that does not match | Owner item 74: runs carried "PREFLIGHT FAIL (P3 power), ran anyway" because the plan name had changed. | Check the plan before each run (owner item 59). Update the machine row only through the owner. |
-| Two run chains at once | Notes `check-stale-run-chains.md`: two stale chains launched the same re-time together; both INVALID. | List the chains (T-07) and ask the owner before stopping another session's chain. |
+| Two run chains at once | Notes `check-stale-run-chains.md`: two stale chains launched the same re-time together; the notes say that makes the records INVALID. | List the chains (T-07) and ask the owner before stopping another session's chain. |
 | Killing the queue's parent | Notes `never-kill-queue-parent.md`: this ended the session twice. | Kill only the `lanes.py` PID, with `/T`. |
 | Stopping a chain with TaskStop | Notes `check-stale-run-chains.md`: TaskStop leaves the children running. | Use the `stop-run-chain` skill, which ends whole trees. |
 | A Monitor that prints a line per mesh | Notes `no-git-or-agents-during-timing.md`: each line wakes the session, which takes a turn during the window. | Use one silent watcher that writes a heartbeat file and exits on the end, an error, or a stall. |
 | A watcher that is never re-armed | Notes `time-checks-on-runs.md`: a finished run sat idle for hours because nothing woke the session. | Re-arm the watcher when it expires. The script must exit before the monitor's limit. |
 | Editing code after an untimed stage ran | Rule 8: the timed run resumes only when the code is the same. A changed file runs the stage again. | Make every code change before the untimed stages. Re-run them if a change comes after. |
 | Assuming `--only` writes a verdict | Rule 8: `--only` leaves `verdict.json` untouched. | Use a full run for a verdict. |
-| Editing a winner | Rule 13 and owner item 112. Owner item 116 records the rule that a missing preference is not a yes for anything that touches a winning idea. | Ask the owner by multiple choice, and wait for a yes. "No answer" is not a yes. |
+| Editing a winner | Rule 13 and owner item 112 (no answer is not a yes for a winner). Item 116 shows that, when the owner gave no preference, the recommended option was taken for the two graduations. | Ask the owner by multiple choice, and wait for a yes. "No answer" is not a yes. |
 | Pinning without the priority privilege | The 103 quick record: WinError 1314; the 124 record: HIGH on the launched process only. | Accept the fallback; read the record's pin line. |
 | Assuming a 50-minute idle | The cooldown in code ends below 47 C, and is capped at 50 min (Th-01). | Read the cooldown log lines. Do not assume a fixed idle time. |
-| Moving a run's chain of boxes into a different order | `parse_queue` refuses the same idea twice in one file (lines 103 to 104). | Use two queue files, one with quick-only lines, if the order must change. |
+| Moving a run's chain of boxes into a different order | `parse_queue` refuses the same idea twice in one file (lines 117 to 118). | Use two queue files, one with quick-only lines, if the order must change. |
 
 ---
 
@@ -1413,48 +1414,48 @@ sources do not answer. Each one names the sources, and what would settle it. Not
 
 | ID | Point | Sources | What would settle it |
 |---|---|---|---|
-| OP-01 | The brief names an exception to the no-file-change rule: small edits to the todo and queue files during a window, with no git. No source read says so. The sources say no file change at all during a window, and "never during a timed run" for the todo and queue notes. | brief; notes `todo-and-queue-files.md`; `.ignore/context/handoff_2026-11-15/05_RULES.md` line 8; `.ignore/context/resume_2026-11-15.md` line 55 | The owner's written answer. Until then this chapter follows the sources. |
-| OP-02 | The standing order "quick runs first, audit, one table, then full runs" is not enforced by the queue. `lanes.py` runs each idea's quick and full boxes before the next idea. The queue refuses the same idea twice in one file. The audit runs after a quick run only when it blocked the idea. | `playground/PLAYGROUND_RULES.md` section 14 (last paragraph); `.ignore/todo/todo.md` line 62; `tools/runq/lanes.py` `run()` lines 852 to 890, `parse_queue` lines 103 to 104, 888 to 889 | A lane-level gate that waits for all quick boxes and their audit before the first full box, or a queue format for it. |
-| OP-03 | The lanes docstring says untimed boxes "must not use the GPU". The code checks stage names only. Rule 14 puts GPU training in the untimed stages. A stage named `train` is not refused. | `tools/runq/lanes.py` lines 18 to 19 and `TIMED_WORDS` line 65; `PLAYGROUND_RULES.md` section 14 | Decide which rule holds. Then add a device check, or change the docstring. |
-| OP-04 | Two timed-name lists: the queue's `TIMED_WORDS` (draw, tim, score, summary, render, gpu, bench, pick) and the pipeline's `DEFAULT_TIMED_NAMES` (draw, time, timing, live, measure, pick, lights). They serve different purposes and are not reconciled. | `tools/runq/lanes.py` line 65; `playground/_shared/pipeline.py` line 66; `doc/workflow/WORKFLOW.md` (its own list, item 12) | One shared list, or a written reason for each. |
-| OP-05 | The cooldown checks the temperature only between lane B boxes. Lane B runs its boxes one after another with no time limit. A long box delays the end of the cooldown. | `tools/runq/lanes.py` `cooldown()` lines 691 to 695; `run_box()` has no timeout | A time limit on lane B boxes during a cooldown, or a note that the delay is accepted. |
+| OP-01 | The timed-run rule has an exception: rule 15 of `PLAYGROUND_RULES.md` (2026-11-18, "Timed-run quiet") allows small edits to the todo and queue files, with no git command, while a run is timing. The notes (`todo-and-queue-files.md`: "never during a timed run") and the handoff rules (`05_RULES.md` line 8: no file changes at all) say otherwise. | `playground/PLAYGROUND_RULES.md` section 15; notes `todo-and-queue-files.md`; `.ignore/context/handoff_2026-11-15/05_RULES.md` line 8; `.ignore/context/resume_2026-11-15.md` line 55 | The owner's answer which of these holds. This chapter follows rule 15, the rules file in the repository. |
+| OP-02 | The standing order "quick runs first, audit, one table, then full runs" is not enforced by the queue. `lanes.py` runs each idea's quick and full boxes before the next idea. The queue refuses the same idea twice in one file. The audit runs after a quick run only when it blocked the idea. | `playground/PLAYGROUND_RULES.md` section 14 (last paragraph); `.ignore/todo/todo.md` line 62; `tools/runq/lanes.py` `run()` lines 969 to 1031 (the idea loop at 980), `parse_queue` lines 117 to 118, 1020 to 1021 | A lane-level gate that waits for all quick boxes and their audit before the first full box, or a queue format for it. |
+| OP-03 | The lanes docstring says untimed boxes "must not use the GPU". The code checks stage names only. Rule 14 puts GPU training in the untimed stages. A stage named `train` is not refused. | `tools/runq/lanes.py` lines 18 to 19 and `TIMED_WORDS` line 79; `PLAYGROUND_RULES.md` section 14 | Decide which rule holds. Then add a device check, or change the docstring. |
+| OP-04 | Two timed-name lists: the queue's `TIMED_WORDS` (draw, tim, score, summary, render, gpu, bench, pick) and the pipeline's `DEFAULT_TIMED_NAMES` (draw, time, timing, live, measure, pick, lights). They serve different purposes and are not reconciled. | `tools/runq/lanes.py` line 79; `playground/_shared/pipeline.py` line 66; `doc/workflow/WORKFLOW.md` (its own list, item 12) | One shared list, or a written reason for each. |
+| OP-05 | The cooldown checks the temperature only between lane B boxes. Lane B runs its boxes one after another with no time limit. A long box delays the end of the cooldown. | `tools/runq/lanes.py` `cooldown()` lines 740 to 744; `run_box()` has no timeout | A time limit on lane B boxes during a cooldown, or a note that the delay is accepted. |
 | OP-06 | Idle time: the session notes allow no builds and no runs in idle time. The queue builds and runs untimed boxes during the cooldown (lane B). | notes `thermal-cooldown.md` (2026-11-15 note); `.ignore/context/handoff_2026-11-15/05_RULES.md` (cooldown bullet); `tools/runq/lanes.py` lines 11 to 19 | The owner's answer on whether lane B's builds and untimed stages may run during the cooldown. |
-| OP-07 | The temperature rule: notes (2026-11-14) say the GPU is read only in idle time, never during a run. The code reads it during the window (every load sample, and the thermal guard). Owner item 61 (2026-11-16) added the reads. | notes `thermal-cooldown.md`; `playground/_shared/thermal.py`; `tools/bench/run_measured.py` lines 134 to 157 and 729 to 731; `.ignore/owner_decisions.md` item 61 | Confirm item 61 supersedes the note, and update the note. |
-| OP-08 | The cooldown reading interval: the notes (2026-11-14) say every 10 minutes; owner item 61 and the code say every 60 s. | notes `thermal-cooldown.md`; `lanes.py` line 279; owner item 61 | Update the note (the code and item 61 agree). |
-| OP-09 | "50 minutes of idle after every two hours of heavy work" (notes `thermal-cooldown.md`). The code has no two-hour count. It runs a cooldown before every lane A box, capped at 50 min since the last heavy run. | notes `thermal-cooldown.md`; `lanes.py` lines 280, 647 to 700 | The owner's answer whether the two-hour rule still applies. |
-| OP-10 | Before a run, the preview server is stopped. No source read for this chapter says so. | none found in `.ignore/owner_decisions.md`, `.ignore/context/*.md`, `.agents/*.md`, `playground/PLAYGROUND_RULES.md`, the notes folder | The owner's rule, if any. Until then it is a recommended manual check, not a rule. |
+| OP-07 | The temperature rule: notes (2026-11-14) say the GPU is read only in idle time, never during a run. The code reads it during the window (every load sample, and the thermal guard). Owner item 61 (2026-11-16) added the reads. | notes `thermal-cooldown.md`; `playground/_shared/thermal.py`; `tools/bench/run_measured.py` lines 184 to 297 and 731; `.ignore/owner_decisions.md` item 61 | Confirm item 61 supersedes the note, and update the note. |
+| OP-08 | The cooldown reading interval: the notes (2026-11-14) say every 10 minutes; owner item 61 and the code say every 60 s. | notes `thermal-cooldown.md`; `lanes.py` line 293; owner item 61 | Update the note (the code and item 61 agree). |
+| OP-09 | "50 minutes of idle after every two hours of heavy work" (notes `thermal-cooldown.md`). The code has no two-hour count. It runs a cooldown before every lane A box, capped at 50 min since the last heavy run. | notes `thermal-cooldown.md`; `lanes.py` lines 294, 696 to 749 | The owner's answer whether the two-hour rule still applies. |
+| OP-10 | Before a run, the preview server is stopped. This is now in `PLAYGROUND_RULES.md` section 15 ("The preview server is stopped first"). It is kept here so that its source is visible. | `playground/PLAYGROUND_RULES.md` section 15 | None: settled by rule 15. The enforcement is a manual check. |
 | OP-11 | GPU clocks, driver settings and the mode of the GPU are read and recorded. No source read says in words that the workflow never changes them. Only the power mode is named as the owner's (items 59 and 73). The `asus-mode` skill exists in the environment, and the workflow does not say whether an agent may use it. | `.ignore/owner_decisions.md` items 59, 73, 74; `.ignore/HARDWARE_ENVIRONMENT_WARNING.md`; the skill list | An explicit rule in `.agents/AGENTS.md` or the owner's answer. |
-| OP-12 | A wrapper exit 3 (command not launched, or bad usage) and a flow exit 3 (INCOMPLETE) are the same number. `OK_QUICK_EXITS` contains 3, so `after()` stores the quick run's code hash for a quick run that never launched, and the next pass skips it (unless `--force-quick`). The record's status (NOT MEASURED) is the only difference. | `tools/runq/lanes.py` line 70 and `after()` lines 614 to 617; `tools/bench/run_measured.py` lines 91 and 787 to 791; owner item 73 (the 103 launch failure) | Check the record's status before storing the hash, or give a launch failure its own exit code. Until then, a quick run that shows NOT MEASURED must be queued again by hand with `--force-quick`. |
-| OP-13 | Foreign load during a run marks the record INVALID, and in record-only mode the flow's verdict stands. Rule 11 requires VALID for graduation, but a FAIL or PASS with an INVALID record is still a verdict. | `run_measured.py` lines 786 and 777; `.ignore/owner_decisions.md` line 894 ("ambigious, need revision"); `PLAYGROUND_RULES.md` rule 11 | A written rule on whether an INVALID record may be re-timed, and whether its verdict counts. |
-| OP-14 | Untimed thread count: owner item 61 says untimed stages use 8 threads (`NOSP_ORT_THREADS`). The queue's default is 3. | `.ignore/owner_decisions.md` item 61; `tools/runq/lanes.py` line 282 and line 910 | The owner's answer, then one value in one place. |
-| OP-15 | The queue's input file is a plain text file (format in the `lanes.py` docstring). The notes say it is generated from `queue.md`. No generator is in the repository. | notes `todo-and-queue-files.md`; `tools/runq/` (three files only) | Add the generator to the repository, or write where the input file is kept. |
-| OP-16 | The example silent watcher, `.ignore/context/tools/watch_silent.sh`, has a hard-coded scratchpad path from an earlier session, and it looks for run logs at fixed names. It is not reusable as it stands. | `.ignore/context/tools/watch_silent.sh` line 4 onward | A parameterised version in the repository, or a note that it is an example only. |
+| OP-12 | A wrapper exit 3 (command not launched, or bad usage) and a flow exit 3 (INCOMPLETE) are the same number. `OK_QUICK_EXITS` contains 3, so `after()` stores the quick run's code hash for a quick run that never launched, and the next pass skips it (unless `--force-quick`). The record's status (NOT MEASURED) is the only difference. | `tools/runq/lanes.py` line 84 and `after()` lines 663 to 668; `tools/bench/run_measured.py` lines 91 and 792 to 793; owner item 73 (the 103 launch failure) | Check the record's status before storing the hash, or give a launch failure its own exit code. Until then, a quick run that shows NOT MEASURED must be queued again by hand with `--force-quick`. |
+| OP-13 | Foreign load during a run marks the record INVALID, and in record-only mode the flow's verdict stands. Rule 11 requires VALID for graduation, but a FAIL or PASS with an INVALID record is still a verdict. | `run_measured.py` lines 787 and 779; `.ignore/owner_decisions.md` line 894 ("ambigious, need revision"); `PLAYGROUND_RULES.md` rule 11 | A written rule on whether an INVALID record may be re-timed, and whether its verdict counts. |
+| OP-14 | Untimed thread count: owner item 61 says untimed stages use 8 threads (`NOSP_ORT_THREADS`). The queue's default is 3. | `.ignore/owner_decisions.md` item 61; `tools/runq/lanes.py` line 296 and line 1044 | The owner's answer, then one value in one place. |
+| OP-15 | The queue's input file is a plain text file (format in the `lanes.py` docstring). The notes say it is generated from `queue.md`. No file in `tools/runq/` refers to `queue.md`, so no generator is in the repository. | notes `todo-and-queue-files.md`; `tools/runq/` (no `.py` file mentions `queue.md`) | Add the generator to the repository, or write where the input file is kept. |
+| OP-16 | The example silent watcher, `.ignore/context/tools/watch_silent.sh`, has a hard-coded scratchpad path from an earlier session, and it looks for run logs at fixed names. It is not reusable as it stands. | `.ignore/context/tools/watch_silent.sh` line 5 onward | A parameterised version in the repository, or a note that it is an example only. |
 | OP-17 | Pre-checks that measure GPU time (for example idea 149's `precheck` mode, 80.3 s) are not run through `run_measured.bat`, and no source says whether they count as timed work. Their numbers have no hardware record. | `playground/149_gpu_resident_visibility/scripts/precheck.py`; `precheck/precheck.md` | A rule for pre-checks: through the wrapper, or never during a window. |
 | OP-18 | The 2 % room threshold for a pre-check is in the rule text only. No code enforces it. | `PLAYGROUND_RULES.md` section 14 | A check in the pipeline or the queue, or a manual-check line in the checklist (done here, section 8). |
 | OP-19 | The four failure sources (owner item 114) are a manual check. No lint, no code. | `.ignore/owner_decisions.md` item 114; todo `shared-headroom-precheck` | A checklist file that the plan must fill in. |
 | OP-20 | The re-run limit (one re-run for INCOMPLETE or ERROR, then BLOCKED) is written in notes, handoffs and owner decisions. No code counts re-runs. The rule is not in `PLAYGROUND_RULES.md`. | `.ignore/context/handoff_2026-11-15/05_RULES.md`; `.ignore/owner_decisions.md` lines 770, 802; `PLAYGROUND_RULES.md` (absent) | A rule line in `PLAYGROUND_RULES.md`, and a counter in the state file if the owner wants one. |
-| OP-21 | A thermal pause that reaches its maximum wait (4 h) ends as "timed out" and the run goes on. The rules do not say when a run with a timed-out pause is valid. The record marks the samples with slowdown bits, but not the timed-out pause itself as a validity fact. | `playground/_shared/thermal.py` `Guard.check`; `run_measured.py` lines 767 to 772 | A rule: a timed-out pause makes the record INVALID, or stays a note. |
-| OP-22 | The automatic audit runs after every full run, and after a quick run only when it blocked the idea. Owner item 76 says "every idea run gets an automatic first-pass report". The standing order asks for every quick run to be audited. | `tools/runq/lanes.py` lines 885 to 889; `.ignore/implementation/failure_audit_flow.md` section 1; owner item 76; `playground/PLAYGROUND_RULES.md` section 14 | Run the audit after every quick run, or name the manual step. |
-| OP-23 | The record draft from `record_verdict.py --dry-run` is applied by the main session by hand, and the commit follows. The queue does not check that it was applied. | `tools/runq/lanes.py` `record()` lines 747 to 748 | A check that lists unapplied drafts before the next full run. |
-| OP-24 | The queue's quiet check: after four tries (three re-arms, per the unattended rules) the run goes on as "NOQUIET". The record is not marked. The owner's rule says the run goes ahead and the log says so. | `tools/runq/lanes.py` `quiet()` lines 718 to 732; `.ignore/owner_decisions.md` line 802 | Decide whether a NOQUIET run is valid, and whether the record should say so. |
-| OP-25 | The battery is checked before the window only. A battery change during the window is not detected by the code. Owner item 82 recorded such a case; the fix was the start-of-window wait. | `tools/runq/lanes.py` `wait_ac()` lines 702 to 716, called once before `quiet()`; `preflight.py` P3 at start only | A battery sample during the run, or a note that the record shows the plan and the battery only at the start. |
+| OP-21 | A thermal pause that reaches its maximum wait (4 h) ends as "timed out" and the run goes on. The rules do not say when a run with a timed-out pause is valid. The record marks the samples with slowdown bits, but not the timed-out pause itself as a validity fact. | `playground/_shared/thermal.py` `Guard.check`; `run_measured.py` lines 762 to 775 | A rule: a timed-out pause makes the record INVALID, or stays a note. |
+| OP-22 | The automatic audit runs after every full run, and after a quick run only when it blocked the idea. Owner item 76 says "every idea run gets an automatic first-pass report". The standing order asks for every quick run to be audited. | `tools/runq/lanes.py` lines 1018 to 1021; `.ignore/implementation/failure_audit_flow.md` section 1; owner item 76; `playground/PLAYGROUND_RULES.md` section 14 | Run the audit after every quick run, or name the manual step. |
+| OP-23 | The record draft from `record_verdict.py --dry-run` is applied by the main session by hand, and the commit follows. The queue does not check that it was applied. | `tools/runq/lanes.py` `record()` lines 796 to 797 | A check that lists unapplied drafts before the next full run. |
+| OP-24 | The queue's quiet check: after four tries (three re-arms, per the unattended rules) the run goes on as "NOQUIET". The record is not marked. The owner's rule says the run goes ahead and the log says so. | `tools/runq/lanes.py` `quiet()` lines 767 to 781; `.ignore/owner_decisions.md` line 802 | Decide whether a NOQUIET run is valid, and whether the record should say so. |
+| OP-25 | The battery is checked before the window only. A battery change during the window is not detected by the code. Owner item 82 recorded such a case; the fix was the start-of-window wait. | `tools/runq/lanes.py` `wait_ac()` lines 751 to 765, called once before `quiet()`; `preflight.py` P3 at start only | A battery sample during the run, or a note that the record shows the plan and the battery only at the start. |
 | OP-26 | The pinned child gets HIGH priority only on the launched process when the job priority limit is refused (WinError 1314). The record keeps the pin, and the verdict does not say so. | `tools/bench/run_measured.py` `launch_pinned` lines 427 to 436; the 124 record `pin` key | A flag in the verdict's provenance when the fallback was used. |
-| OP-27 | The notes say quick logs are renamed to `.txt` so they do not count as heavy runs. The current queue does not read logs for this. The rule may be out of date. | notes `thermal-cooldown.md`; `.ignore/context/handoff_2026-11-15/05_RULES.md` line 7 | Confirm and remove the rule, or state where it applies. |
-| OP-28 | Owner item 125 is named in the last commit message as "to write". No item 125 exists in `.ignore/owner_decisions.md`. The rules this chapter cites from items 112 to 124 are present. | recent commit message; `.ignore/owner_decisions.md` (grep for item 125: none) | The owner's item 125, or a note that it was not written. |
+| OP-27 | The handoff says quick logs are renamed to `.txt` so they do not count as heavy runs. The current queue does not read logs for this. The rule may be out of date. | `.ignore/context/handoff_2026-11-15/05_RULES.md` line 7 (the notes file `thermal-cooldown.md` does not say it) | Confirm and remove the rule, or state where it applies. |
+| OP-28 | The queue checks graduation and does not apply it by default: `graduate_check()` runs `graduate_if_clean.py` and logs `GRADUATE CHECK`, and it applies only with `--auto-graduate`. Rule 11 says a clean PASS graduates at once, which the main session does by hand with `tools/docs/graduate_idea.py`. | `tools/runq/lanes.py` `graduate_check()` (lines 942 to 966) and `main()`; `PLAYGROUND_RULES.md` section 11; owner item 122 (i) | The owner's answer whether the queue should apply a clean PASS by default. |
 | OP-29 | The notes say the desktop app refreshes git after each turn. The sources do not say whether a read-only `git status` by the session also counts as a load on the record. The rule says "no git commands" for the exception in the brief. | notes `no-git-or-agents-during-timing.md`; `.agents/parallel_prompt.md` line 336 (attributed `git status` after each fan-out) | Decide: no git at all during a window, or only commands that do not write. |
 | OP-30 | The project's `.agents/parallel_prompt.md` has old sections (a different harness, other model names, a git ban for workers and a worker model). Some of its rules are still in force (the main session alone builds and runs). Its model names do not match the current workers. | `.agents/parallel_prompt.md` lines 58, 159 to 209 | A cleanup of the directive, with the rules that still hold listed. |
-| OP-31 | The brief for this chapter asks for a rule that the preview server is stopped before a run. This is the same as OP-10: no source states it. The chapter lists it as a recommendation only. | section 3.7; OP-10 | The owner's answer, then a rule line in `.agents/AGENTS.md` if the owner wants one. |
-| OP-32 | The 6-hour rule for full runs (a run estimated over 6 hours is recorded BLOCKED) comes from the earlier handoff, not from `PLAYGROUND_RULES.md`. It is not in code. | `.ignore/context/handoff_2026-11-15/05_RULES.md` | A rule line in `PLAYGROUND_RULES.md`, or a check in the estimate stage. |
+| OP-31 | The preview-server rule (see OP-10) is in rule 15 but not in `.agents/AGENTS.md`. | section 3.7; OP-10 | A line in `.agents/AGENTS.md` if the owner wants the rule where the workers read it. |
+| OP-32 | The run-time limit of full runs: `PLAYGROUND_RULES.md` sections 16 and 17 say a full run starts only when its estimate is 3 hours or less, and stops at 150 % of it. The handoff (`.ignore/context/handoff_2026-11-15/05_RULES.md`) said 6 hours. Neither limit is in code, except idea 149's estimate stage (30 min per network stage). | `playground/PLAYGROUND_RULES.md` sections 16 and 17; `.ignore/context/handoff_2026-11-15/05_RULES.md` | A check in the queue or in the estimate stage for the 3-hour and 150 % limits. |
 | OP-33 | The thermal guard is on for a run only through the flags on the queue's command line (owner item 64). The repository keeps no file that records which flags a queue used. The record's `thermal` key shows whether the guard ran. | owner item 64; `tools/runq/lanes.py` `--measured-args`; `run_measured.py` `thermal` key | A queue file or a log header with the flags used. |
-| OP-34 | Battery values: the queue's `System.on_ac()` treats only `BatteryStatus` 1 as battery. Preflight P3 treats 1, 4 and 5 as battery. A window could start on a battery state that the queue does not see as battery. | `tools/runq/lanes.py` `System.on_ac()` lines 414 to 423; `tools/bench/preflight.py` `ON_BATTERY` line 65 | One list, shared by both, with the reason for each value. |
-| OP-35 | In record-only mode (the default of `run_measured.bat`), a failed preflight check does not stop the window. The record says "ran anyway". No code or rule says whether a verdict with that status counts. | `tools/bench/run_measured.py` lines 717 to 723 and 781; `playground/run_measured.bat` | A rule: a verdict with "PREFLIGHT FAIL ... ran anyway" is not graduable (this chapter assumes so, rule 11) and says so in its verdict. |
+| OP-34 | Battery values: the queue's `System.on_ac()` treats only `BatteryStatus` 1 as battery. Preflight P3 treats 1, 4 and 5 as battery. A window could start on a battery state that the queue does not see as battery. | `tools/runq/lanes.py` `System.on_ac()` lines 462 to 471; `tools/bench/preflight.py` `ON_BATTERY` line 65 | One list, shared by both, with the reason for each value. |
+| OP-35 | In record-only mode (the default of `run_measured.bat`), a failed preflight check does not stop the window. The record says "ran anyway". No code or rule says whether a verdict with that status counts. | `tools/bench/run_measured.py` lines 719 to 725 and 783; `playground/run_measured.bat` | A rule: a verdict with "PREFLIGHT FAIL ... ran anyway" is not graduable (this chapter assumes so, rule 11) and says so in its verdict. |
 
 ---
 
 ## Appendix: how the sources were read
 
-- All of `playground/PLAYGROUND_RULES.md` (300 lines), including the last paragraphs of section 14 (the quick-run order).
-- `tools/runq/lanes.py` (946 lines), in full. `tools/bench/run_measured.py` (802 lines), in full. `tools/bench/preflight.py`
+- All of `playground/PLAYGROUND_RULES.md` (394 lines; sections 1 to 17), including the last paragraphs of section 14 (the quick-run order).
+- `tools/runq/lanes.py` (1082 lines), in full. `tools/bench/run_measured.py` (804 lines), in full. `tools/bench/preflight.py`
   (the checks, the constants, the load sampler), in the parts that matter for the window. `playground/_shared/thermal.py`
   (379 lines), in full. `playground/_shared/pipeline.py`, in the parts about timed names, resume, thermal calls and provenance.
 - `playground/149_gpu_resident_visibility/` (README, `run_all.bat`, `scripts/run_flow.py` estimate and precheck parts,

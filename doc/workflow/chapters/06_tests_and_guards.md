@@ -147,7 +147,7 @@ Step 6 without `--check` writes the pins (only when there are no problems; see `
 | Step | Command | Output | Time |
 |---|---|---|---|
 | 8 | CPU network scan on a one-line queue: put `NN_idea_name` alone in a file `scratch\one.queue` and run `tools\training\.venv\Scripts\python.exe tools\runq\lanes.py scratch\one.queue --plan --log scratch\plan.log` | `CPU guard NN_...: no CPU network work` or `WOULD BLOCK NN_...` lines | seconds |
-| 9 | Quick run, first. The quick-first order (queue.md section 1; PLAYGROUND_RULES section 14, last paragraphs) | `run_all.bat --quick` writes `_output\NN\quick\verdict.json` | minutes |
+| 9 | Quick run, first. The quick-first order (PLAYGROUND_RULES section 14, "Quick runs first") | `run_all.bat --quick` writes `_output\NN\quick\verdict.json` | minutes |
 | 10 | Audit the quick run: `tools\runq\failure_audit.py` writes the report (`_output\NN\quick\...`) | flags and first-guess cause | seconds |
 | 11 | Catalog entry, README card, lineage, ideas docs (section 3.6) | regenerated files | minutes |
 
@@ -162,7 +162,7 @@ The queue runs the checks in this order (`tools/runq/lanes.py` `main`, `Lanes.ru
 3. Missing folder check: `no such playground folder`.
 4. `cpu_guard()` for every idea, before any box.
 5. For each idea, in queue order: lane B boxes (`build`, `pins`, `tests`, `untimed`), then lane A boxes (`quick`, `full`), with cooldown, AC power and quiet check in front of each lane A box.
-6. After each full run: `record_verdict.py <idea> --dry-run`, then `failure_audit.py`, then the pause if needed.
+6. After each full run: `record_verdict.py <idea> --dry-run`, then `failure_audit.py`, then the audit pause if needed, then `graduate_if_clean.py <idea>` (a check that writes nothing unless the queue runs with `--auto-graduate`).
 7. At the end: leftover lane-B boxes run, one line per blocked idea (`SUMMARY blocked`), `DONE`, exit 1 if any idea is blocked, else 0.
 
 Command: `tools\training\.venv\Scripts\python.exe tools\runq\lanes.py <queue file> [--plan] [--log PATH] [--fill-pins] [--allow-cpu-network IDEA] [--no-audit-pause] ...` (flags: `main` in `tools/runq/lanes.py`).
@@ -182,7 +182,7 @@ Command: `tools\training\.venv\Scripts\python.exe tools\runq\lanes.py <queue fil
 | 12 | Full integrity: `playground\check_integrity.bat NN` (no `--static`: all seven checks) or `tools\training\.venv\Scripts\python.exe playground\_shared\compare_all.py` | per idea: `OK`, `BROKEN: ...`, `REVIEW: ...` |
 | 13 | Verdict record draft: `record_verdict.py <idea> --dry-run` (run by lanes after a full run) | draft in `tools\runq\state\records\` |
 | 14 | Failure audit: `tools\runq\failure_audit.py <idea> [full|quick]` | report, `needs_agent_audit` |
-| 15 | Graduation (only for a clean PASS, section 5 rule 11): `tools\training\.venv\Scripts\python.exe tools\docs\graduate_idea.py <idea> --evidence "..."` | `winning_ideas\<idea>\GRADUATION.md` |
+| 15 | Clean-PASS check (section 5 rule 11): `tools\training\.venv\Scripts\python.exe tools\runq\graduate_if_clean.py <idea>` (writes nothing; `--apply` graduates a clean PASS). The graduation itself: `tools\training\.venv\Scripts\python.exe tools\docs\graduate_idea.py <idea> --evidence "..."` | `winning_ideas\<idea>\GRADUATION.md` |
 
 ### 3.6 Before a commit and at the close
 
@@ -194,6 +194,7 @@ Command: `tools\training\.venv\Scripts\python.exe tools\runq\lanes.py <queue fil
 | 19 | Stale check of the lineage: `... build_idea_lineage.py --check` | exit 1 when stale |
 | 20 | Central build and CTest lints: `cmake --preset release`, `cmake --build --preset release`, `ctest --test-dir build -C Release -L lint --output-on-failure` (`.agents/parallel_prompt.md` Phase 5) | CTest labels `lint` |
 | 21 | Critical-path drift: `node .ignore\scripts\critical-path.mjs --check .ignore\todo\todo.md` (registered only when `node` is found at configure time) | CTest `todo_critical_path_drift_lint` |
+| 22 | Timed-run lock check before a commit: `python tools\runq\timed_lock.py --check` (exit 0 when no timed run holds the lock; exit 3 with the lock's content when one does) | `tools/runq/timed_lock.py` |
 
 ### 3.7 Parallel or one after another
 
@@ -208,7 +209,7 @@ Card fields: **Path**, **Protects** (rule and source), **Scans or asserts**, **W
 ### 4.1 Queue guards (`tools/runq/lanes.py`)
 
 #### Q1. Environment refusal (`env_refusal`)
-- **Path:** `tools/runq/lanes.py` (`env_refusal`, line 368; constant `ALLOW_CPU_TRAIN_ENV` line 73).
+- **Path:** `tools/runq/lanes.py` (`env_refusal`, line 416; constant `ALLOW_CPU_TRAIN_ENV` line 87).
 - **Protects:** PLAYGROUND_RULES section 14 and owner item 123 ("no CPU training"). The variable exists for unit tests only.
 - **Scans or asserts:** the environment variable `NOSP_ALLOW_CPU_TRAIN`. Refused when it is set, non-empty and not `0`.
 - **When and command:** queue start, and also in `--plan` mode (`run()` checks before anything else). Command: `lanes.py <queue> --plan`.
@@ -218,7 +219,7 @@ Card fields: **Path**, **Protects** (rule and source), **Scans or asserts**, **W
 - **Known issues:** none recorded.
 
 #### Q2. CPU network guard in the queue (`cpu_guard`, `cpu_hits`, `load_cpu_scanner`)
-- **Path:** `tools/runq/lanes.py` (`cpu_guard` line 799, `cpu_hits` line 781, `load_cpu_scanner` line 379, `CPU_SCANNER` line 72, `CPU_BLOCK_LINES` line 74).
+- **Path:** `tools/runq/lanes.py` (`cpu_guard` line 848, `cpu_hits` line 830, `load_cpu_scanner` line 427, `CPU_SCANNER` line 86, `CPU_BLOCK_LINES` line 88).
 - **Protects:** PLAYGROUND_RULES section 14 (CPU network work needs a declared reason; the queue refuses it). Owner item 123 and the todo `queue-refuses-cpu-network-work` (todo.md, line 60).
 - **Scans or asserts:** it loads `tests/lint/test_no_cpu_network_work.py` by path and calls the lint's own `scan_idea` (patterns in section 4.4) and `exemptions` / `covers`. An open hit is one that no `cpu_network_work` entry covers. The lint's baseline file is never read here (lanes docstring: "The lint's baseline excuses nothing here").
 - **When and command:** queue start, once for all ideas, before any box. Also `--plan`, where it prints `WOULD BLOCK` instead of `BLOCKED`.
@@ -228,7 +229,7 @@ Card fields: **Path**, **Protects** (rule and source), **Scans or asserts**, **W
 - **Known issues:** a missing or broken scanner blocks every idea (`CPU network scanner unusable ...: nothing runs without it`). See open point O-2 about the baseline.
 
 #### Q3. Queue parser (`parse_queue`)
-- **Path:** `tools/runq/lanes.py` (`parse_queue`, line 92; `TIMED_WORDS` line 65).
+- **Path:** `tools/runq/lanes.py` (`parse_queue`, line 106; `TIMED_WORDS` line 79).
 - **Protects:** the queue format; section 8 and 14 (lane B never runs timed or GPU stages).
 - **Scans or asserts:** `#` starts a comment; the first token is the idea folder (its name after path separators); flags allowed: `--no-quick`, `--no-full`, `--quick-only`, `--no-build`, `--no-tests`, `--force-quick`, `--untimed=a,b` or `--untimed a,b`. An idea may appear once. An untimed stage name containing any of `draw`, `tim`, `score`, `summary`, `render`, `gpu`, `bench`, `pick` is refused. An item must have something to do.
 - **When and command:** every queue read (`--plan` too).
@@ -238,8 +239,8 @@ Card fields: **Path**, **Protects** (rule and source), **Scans or asserts**, **W
 - **Known issues:** the `TIMED_WORDS` match is substring-based, so a harmless stage name containing `tim` is refused too (a stricter, deliberate choice in the code).
 
 #### Q4. Pins box (`check_pins`, `pin_problems`)
-- **Path:** `tools/runq/lanes.py` (`pin_problems` line 239, `check_pins` line 584, `boxes_for` line 317, `PIN_TOOL` line 61).
-- **Protects:** PLAYGROUND_RULES section 3 and 10 (the verdict must point at the code and binaries it ran), and the pin rule that the pin tool documents (`.ignore/context/tools/pin_config.py`, module docstring "resume file section 3").
+- **Path:** `tools/runq/lanes.py` (`pin_problems` line 253, `check_pins` line 633, `boxes_for` line 327, `PIN_TOOL` line 72).
+- **Protects:** PLAYGROUND_RULES section 10 (every executable a flow runs is a verdict input), and the pin rule that the pin tool documents (`.ignore/context/tools/pin_config.py`, module docstring "resume file section 3").
 - **Scans or asserts:** every `configs/*.json` of the idea: every 64-hex sha256 key, its target file, and whether the stored value is empty or stale. The tool's `walk` is imported and run in this process on the config. Entries with no rule (a key that maps to no file) are excluded: they are logged by the idea's own flow, not blocked here (comment at line 247-249: they "wrongly blocked ideas 128, 129, 133, 143, 144").
 - **When and command:** lane B box `pins`, at every real queue run (not in `--plan`, where the box only prints `WOULD RUN`). Fill mode: `lanes.py ... --fill-pins` (calls `pin_config.py <config>` for each config).
 - **Failure looks like:** `PIN <idea> <config>.json <key path>: pin is empty` or `... pin is stale`, or `PIN <idea> <config>.json <problem>` when the tool itself breaks. The box returns 1 and the idea is `BLOCKED <idea>: pins failed (exit 1)`; its lane-A runs are skipped.
@@ -248,7 +249,7 @@ Card fields: **Path**, **Protects** (rule and source), **Scans or asserts**, **W
 - **Known issues:** the pin of the sibling `tool` was once filled with the top-level tool's hash (bug, owner item 81; fixed 2026-11-17 by the comment in `pin_config.py` walk: "a nested section's own tool; bug fixed 2026-11-17").
 
 #### Q5. Build box and build skip (`build_skip_reason`)
-- **Path:** `tools/runq/lanes.py` (`build_skip_reason` line 203; box built in `boxes_for`).
+- **Path:** `tools/runq/lanes.py` (`build_skip_reason` line 217; box built in `boxes_for`).
 - **Protects:** a stale tool must not be used; a pinned tool is not rebuilt for nothing.
 - **Scans or asserts:** no `cpp\build_tool.bat` → skip. No config tool → build runs. Every config tool with a pin equal to its sha256 → skip ("tool sha256 equals the pinned tool_sha256"). Otherwise the build runs: `cmd /c playground\NN\cpp\build_tool.bat`.
 - **When and command:** lane B box `build`, when `item.build` is true (not `--no-build`) and the folder has `cpp`.
@@ -258,7 +259,7 @@ Card fields: **Path**, **Protects** (rule and source), **Scans or asserts**, **W
 - **Known issues:** a build started while lane A cools gets `CMAKE_BUILD_PARALLEL_LEVEL=2` by default (`--cooling-build-jobs`), which is a heat rule, not a test.
 
 #### Q6. Tests box and hash skip (`tests_hash`, `after`)
-- **Path:** `tools/runq/lanes.py` (`tests_hash` line 190; box in `boxes_for` line 318; skip in `skip_reason`).
+- **Path:** `tools/runq/lanes.py` (`tests_hash` line 204; the tests box is built in `boxes_for` (line 327 onward); skip in `skip_reason` line 558).
 - **Protects:** the idea's own unit tests pass before any timed run.
 - **Scans or asserts:** runs `<VENV_PY> -m pytest -q -p no:cacheprovider playground\NN\tests` with `PYTHONDONTWRITEBYTECODE=1`. Skipped when the folder is missing (`no tests folder`) or when the hash over `scripts/`, `tests/` and `configs/` equals the hash of the last passing pass in `tools\runq\state\hashes.json`.
 - **When and command:** lane B box `tests`, unless `--no-tests` in the queue line.
@@ -278,7 +279,7 @@ Card fields: **Path**, **Protects** (rule and source), **Scans or asserts**, **W
 - **Known issues:** the owner's rule of 2026-11-18 (item 123) applies to untimed stages too: a network stage on the CPU is refused by the CPU lint and the flow rules, even when untimed. The queue's `untimed` box does not check the network device by itself.
 
 #### Q8. Quick-run gate and code hash (`OK_QUICK_EXITS`, `code_hash`, `after`)
-- **Path:** `tools/runq/lanes.py` (`OK_QUICK_EXITS` line 70; `code_hash` line 194; `after` quick branch).
+- **Path:** `tools/runq/lanes.py` (`OK_QUICK_EXITS` line 84; `code_hash` line 208; `after` quick branch).
 - **Protects:** PLAYGROUND_RULES section 5 (`--quick` is a smoke test, never a verdict) and the owner's "quick runs first" rule (section 14).
 - **Scans or asserts:** the quick run is skipped when the code hash (scripts, configs, cpp, run_all.bat, `playground/_shared/*.py`, the config tools' binaries) equals the hash of the last quick run (unless `--force-quick`). After the quick run: exit 0, 3 or 4 is accepted (PASS, INCOMPLETE, FAIL: "the wiring ran"); exit 1 (ERROR) or 2 (environment missing) blocks the idea.
 - **When and command:** lane A box `quick`, unless `--no-quick` or `--quick-only` is off; the full run is `--no-full` to skip.
@@ -288,7 +289,7 @@ Card fields: **Path**, **Protects** (rule and source), **Scans or asserts**, **W
 - **Known issues:** the hash includes `run_all.bat` and `playground/_shared/*.py`, so an edit in shared code makes every idea's quick run run again.
 
 #### Q9. Lane-A window: cooldown, AC power, quiet check
-- **Path:** `tools/runq/lanes.py` (`cooldown` line 647, `wait_ac` line 702, `quiet` line 718, `quiet_wait` line 425; `QUIET_TOOL` line 62).
+- **Path:** `tools/runq/lanes.py` (`cooldown` line 696, `wait_ac` line 751, `quiet` line 767, `quiet_wait` line 473; `QUIET_TOOL` line 73).
 - **Protects:** thermal and power conditions for timed runs (owner items 64, 73, 82; `.ignore/context/tools/`).
 - **Scans or asserts:** the GPU temperature (nvidia-smi, every `poll_s`) must be below `--temp-limit` (47 C); or `--cooldown-max-min` (50 min) has passed since the last lane-A run. On AC power only: `wait_ac` waits while the battery reports BatteryStatus 1. Quiet check: `watch_quiet_gpu.ps1 -Need 6 -Threshold 1.5 -LimitMinutes 15`, up to 4 tries.
 - **When and command:** before each lane-A box (all of them, quick and full). `--plan` skips the waits.
@@ -298,7 +299,7 @@ Card fields: **Path**, **Protects** (rule and source), **Scans or asserts**, **W
 - **Known issues:** the battery run of idea 132 (owner item 82) shows why `wait_ac` exists.
 
 #### Q10. Audit pause (`audit_gate`)
-- **Path:** `tools/runq/lanes.py` (`audit_gate` line 750; `Config.audit_pause`, `audit_pending`), `tools/runq/failure_audit.py` (`audit`, `write_audit`, `metric_flags`, `first_guess`).
+- **Path:** `tools/runq/lanes.py` (`audit_gate` line 799; `Config.audit_pause`, `audit_pending`), `tools/runq/failure_audit.py` (`audit`, `write_audit`, `metric_flags`, `first_guess`).
 - **Protects:** owner item 76 (failure audit flow): every FAIL, INCOMPLETE, BLOCKED, ERROR or UNKNOWN result, and any flagged result, gets a first-pass report and, when `needs_agent_audit` is true, a pause of lane A.
 - **Scans or asserts:** `failure_audit.py` reads the run's state and verdict and flags, among others: `path_share` (harness_bug), `zero_threshold` (harness_bug), `seeds_identical` (harness_bug), `count_vs_time` (gate_baseline), `counted_loss` (inference), `decision_heavy` (inference), `low_headroom` (no_headroom), `degenerate` (training_data), `pins` (harness_bug). `needs = verdict in (FAIL, INCOMPLETE, BLOCKED, ERROR, UNKNOWN) or any flag`.
 - **When and command:** after each full run, and after a quick run that blocked the idea. Pending file: `tools\runq\state\AUDIT_PENDING.json`.
@@ -308,7 +309,7 @@ Card fields: **Path**, **Protects** (rule and source), **Scans or asserts**, **W
 - **Known issues:** none recorded in the code files read.
 
 #### Q11. Verdict record draft (`record`) and record checks
-- **Path:** `tools/runq/lanes.py` (`record` line 734), `tools/runq/record_verdict.py`.
+- **Path:** `tools/runq/lanes.py` (`record` line 783), `tools/runq/record_verdict.py`.
 - **Protects:** a verdict reaches the backlog only through the main session's reading (owner item 119 and 124: "drafted by tools/runq/record_verdict.py from the files; the reading is the main session's").
 - **Scans or asserts:** runs `record_verdict.py <idea> --dry-run`; writes a draft. No file is changed in the backlog.
 - **When and command:** after each full run, when `full/verdict.json` exists.
@@ -326,7 +327,7 @@ Card fields: **Path**, **Protects** (rule and source), **Scans or asserts**, **W
 - **Failure looks like:** `PROBLEM <path>.<key> <reason>` where the reason is `no rule` (no mapping), `missing <target>` (the file does not exist), or `ambiguous: N sibling files`; then `<config>.json: N pin keys, M changed, K problems`. Exit 1 when any problem.
 - **Fix:** correct the key name or the file path so the rule maps to a file; or make the file exist.
 - **Exception:** none in the tool. The queue treats `no rule` as a warning (Q4).
-- **Known issues:** `REPO` is a hard-coded absolute path inside the tool (line 'REPO = Path(...)'), which is machine specific (open point O-3). Owner item 81 (2026-11-17): the first version filled every `tool_sha256` with the top-level tool's hash; fixed.
+- **Known issues:** `REPO` is found from the tool's own location (`Path(__file__).resolve().parents[3]`, line 13), so a checkout elsewhere is fine (open point O-3 is closed). Owner item 81 (2026-11-17): the first version filled every `tool_sha256` with the top-level tool's hash; fixed.
 
 ### 4.3 The integrity checker (`playground/_shared/integrity.py`) and its launcher
 
@@ -454,7 +455,7 @@ Card fields: **Path**, **Protects** (rule and source), **Scans or asserts**, **W
 - **Path:** `playground/149_gpu_resident_visibility/scripts/cpu_network_rule.py` (50 lines). Functions: `refuse_cpu_training_env` (flow entry), `cpu_network_guard` (device record), `network_device` (resolves and guards), `refuse_cpu_inference` (a stage whose inference is on the CPU). Constants: `CPU_RULE = "CPU network work is not allowed (owner rule 2026-11-18)"`, `ALLOW_CPU_ENV = "NOSP_ALLOW_CPU_TRAIN"`.
 - **Protects:** PLAYGROUND_RULES section 14: a new idea's flow ends BLOCKED, never PASS or FAIL, when a network stage is not on CUDA (the README and rules text; code: `playground/149.../scripts/cpu_network_rule.py`).
 - **Scans or asserts:** `refuse_cpu_training_env`: a non-empty `NOSP_ALLOW_CPU_TRAIN` other than `0` raises SystemExit with `refused: NOSP_ALLOW_CPU_TRAIN=<v> is set; CPU network work is not allowed (owner rule 2026-11-18). Unset it; only the unit tests set it.` `cpu_network_guard`: the record must say `device == "cuda"` and `cpu_fallback` false, else `Incomplete`. `network_device`: calls `gpu_train.resolve_device()`; a RuntimeError becomes `Incomplete`; then `cpu_network_guard`.
-- **When and command:** `run_flow.py` calls `refuse_cpu_training_env()` at entry (`main`), `network_device("train")` in the train stage, `cpu_network_guard(fit["record"], "train")` for each fit, and `network_device("guard")` in the guard stage (149 `run_flow.py` lines 227, 251, 286, 642).
+- **When and command:** `run_flow.py` calls `refuse_cpu_training_env()` at entry (`main`), `network_device("train")` in the train stage, `cpu_network_guard(fit["record"], "train")` for each fit, and `network_device("guard")` in the guard stage (149 `run_flow.py` lines 229, 253, 292, 717).
 - **Failure looks like:** the flow prints `BLOCKED: <stage>: CPU network work is not allowed (owner rule 2026-11-18): (device 'cpu', cpu_fallback True)` and exits 3 (INCOMPLETE, from `pipeline.Incomplete`). Not PASS, not FAIL.
 - **Fix:** install CUDA torch; check that the network stage runs on CUDA.
 - **Exception:** none inside a flow. The owner's exception is a declared CPU path in the config (card 4.1 Q2), and that path does not pass through this guard.
@@ -464,13 +465,13 @@ Card fields: **Path**, **Protects** (rule and source), **Scans or asserts**, **W
 - **Paths:** `playground/149_gpu_resident_visibility/cpp/src/nosp_x149_gpu_visibility.cpp` (`RunSelfCheck` near line 1216; mode `selfcheck` at line 1465); `playground/124_occlusion_visible_part_lod/cpp/src/nosp_x124_part_lod.cpp` (flag `--self-check`, line 7 usage, line 278 parse).
 - **Protects:** the tool's own maths and its refusal of bad input before the flow trusts its numbers (owner item 100: a wrong self-check blocked a quick run).
 - **Scans or asserts:** each tool defines its own checks. Idea 149: the GPU shader against CPU mirrors (`x149_math.hpp`), the weight file round trip (`ParseNet`), and prints `self-check ok (<renderer>, GL <version>)` on success; it prints `self-check FAILED: <what>` on failure. Idea 124: `--self-check` (owner item 100: "a row with one group drawn is accepted" was a bug in the check's own test data).
-- **When and command:** idea 149: `build-variants\x149\bin\nosp_x149_gpu_visibility.exe --mode selfcheck` (the flow runs it in the `tool` stage: `fc.run([TOOL, "--mode", "selfcheck"])`, `run_flow.py` line 168). Idea 124: `nosp_x124_part_lod --self-check`.
+- **When and command:** idea 149: `build-variants\x149\bin\nosp_x149_gpu_visibility.exe --mode selfcheck` (the flow runs it in the `tool` stage: `fc.run([TOOL, "--mode", "selfcheck"])`, `run_flow.py` line 170). Idea 124: `nosp_x124_part_lod --self-check`.
 - **Failure looks like:** exit code 0 with `self-check ok`; for 149, exit 5 means no GL 4.3 context with the indirect count draw (the unit test skips in that case); a failure text `self-check FAILED: ...` on stderr.
 - **Fix:** fix the tool and its check data, rebuild, fill the pin (the tool's hash changes, card 4.2 and 4.1 Q4).
 - **Exception:** none.
 - **Known issues:** a tool's self-check uses its own test data; a wrong test row is a false alarm of the tool, not of the idea (owner item 100).
 
-#### 4.3.14 Estimate stage (149 `estimate_stage`, `run_flow.py` lines 346-388)
+#### 4.3.14 Estimate stage (149 `estimate_stage`, `run_flow.py` from line 371)
 - **Protects:** rule 14 ("a stage over about 30 min is fixed before the run, not after").
 - **Scans or asserts:** full run only: reads `_output\149...\quick\quick_rates.json` (the quick run's measured rates), estimates the train, labels, guard and timing minutes, writes `estimate.json`, and raises Incomplete when the train or guard estimate is over `max_network_stage_minutes` (30 in the config). Without the quick rates it raises Incomplete: "no quick run to scale the time estimate from (rule 14): run run_all.bat --quick first".
 - **When and command:** inside the full run, after the guard stage.
@@ -486,7 +487,7 @@ Card fields: **Path**, **Protects** (rule and source), **Scans or asserts**, **W
 
 ### 4.4 The CPU network scanner (`tests/lint/test_no_cpu_network_work.py`)
 
-- **Path:** `tests/lint/test_no_cpu_network_work.py` (315 lines). Pytest test count: 10 (`def test_` count). Not registered in CTest (no `add_test` names it; searched `CMakeLists.txt`).
+- **Path:** `tests/lint/test_no_cpu_network_work.py` (315 lines). Pytest test count: 10 (`def test_` count). Registered in CTest since 2026-11-18 as `no_cpu_network_work_lint` (`CMakeLists.txt` line 2616, label `lint`, timeout 120 s).
 - **Protects:** PLAYGROUND_RULES section 14 ("No CPU training, ever"; owner items 123 and 124), and the 2026-11-18 decision that no CPU inference runs when it is not needed.
 - **Scans or asserts** (module docstring; constants at lines 25-42):
   - `scripts/**/*.py`, comment-only lines skipped, `__pycache__` skipped; patterns:
@@ -506,20 +507,20 @@ Card fields: **Path**, **Protects** (rule and source), **Scans or asserts**, **W
 
 ### 4.5 CTest-registered lints (the `lint` label, `CMakeLists.txt` lines 2290-2610)
 
-All of the following are registered only when `NOSP_BUILD_TESTS` is on and `Python3` is found (CMake block at `CMakeLists.txt`: `if(NOSP_BUILD_TESTS)` near line 2289 and `if(Python3_Interpreter_FOUND)`, to line 2608). Run them with `ctest --test-dir build -C Release -L lint --output-on-failure`. Test counts are the number of `def test_` in the file (0 means the file is a script with a `main()` and no pytest functions).
+All of the following are registered only when `NOSP_BUILD_TESTS` is on and `Python3` is found (CMake block at `CMakeLists.txt`: `if(NOSP_BUILD_TESTS)` near line 2289 and `if(Python3_Interpreter_FOUND)`, to about line 2630). Run them with `ctest --test-dir build -C Release -L lint --output-on-failure`. Test counts are the number of `def test_` in the file (0 means the file is a script with a `main()` and no pytest functions).
 
 | CTest name | File (`tests/lint/`) | Tests | Protects | Notes |
 |---|---|---:|---|---|
 | `examples_manifest_lint` | `test_examples_manifest.py` | 0 (script) | the examples manifest against the build tree, the CTest list, the dashboard and the README | line 2299; `--ort` / `--no-ort` |
 | `playground_rule9_lint` | `test_playground_rule9.py` | 1 | rule 9 over every playground script and `_shared` file, plus imported tools | line 2360; selftest on `fixtures/rule9_seeded_violation.py` (all seven rules must trigger) |
-| `root_hygiene_lint` | `test_root_hygiene.py` | 0 (script) | every repository root name is in `root_allowlist.txt` (26 rows) | line 2369 |
+| `root_hygiene_lint` | `test_root_hygiene.py` | 0 (script) | every repository root name is in `root_allowlist.txt` (24 rows) | line 2369 |
 | `benchmark_option_lint` | `test_build_entry_points_agree.py` | 7 | `NOSP_BUILD_BENCHMARKS` default ON in every build entry point | line 2378 |
 | `todo_tick_consistency_lint` | `test_todo_tick_consistency.py` | 3 | a ticked parent with open sub-tasks | line 2397; baseline 13 rows |
 | `view_depth_report_drift_lint` | `tools/docs/build_view_depth_root_plane_report.py --check` (not in the lint folder) | - | the view-depth report is regenerated from its CSV (resource lock `view_depth_evidence`) | line 2405 |
 | `todo_mirror_consistency_lint` | `test_todo_mirror_consistency.py` | 3 | the same entry ticked differently in two backlog files | line 2414 |
 | `todo_done_when_consistency_lint` | `test_todo_done_when_consistency.py` | 3 | a ticked entry whose own Done-when text says UNMET or NOT MET | line 2423 |
-| `integrity_relink_flagged` | `test_integrity_relink_flagged.py` | 1 | a recorded binary rebuilt, deleted or touched (sha256, not mtime) is flagged by C5 | line 2433 |
-| `placeholder_guard_lint` and `placeholder_guard_selftest` | `test_no_placeholders.py` | 0 (script) | placeholder identifiers, phrases, silent defaults and the sscanf OBJ parser in `src/ include/ tools/ scripts/`; ONNX provenance stamps | lines 2441-2453; allowlist 8 rows, ONNX 3 rows |
+| `integrity_relink_flagged` | `test_integrity_relink_flagged.py` | 1 | a recorded binary rebuilt, deleted or touched (sha256, not mtime) is flagged by C5 | line 2431 |
+| `placeholder_guard_lint` and `placeholder_guard_selftest` | `test_no_placeholders.py` | 0 (script) | placeholder identifiers, phrases, silent defaults and the sscanf OBJ parser in `src/ include/ tools/ scripts/`; ONNX provenance stamps | lines 2441-2453; allowlist 6 rows, ONNX 2 rows |
 | `audit_citation_lint` | `test_audit_citations.py` | 3 | every file and line cited by an audit report exists | line 2471; baseline 27 rows |
 | `one_quaternion_lint` | `test_one_quaternion.py` | 2 | the yaw/pitch and `QuatFromBasis` quaternion code lives in one place | line 2479 |
 | `cmake_entry_point_allowlist_lint` | `test_cmake_entry_point_allowlist.py` | 3 | `NOSP_ENTRY_POINT_SOURCES` equals the `main(` files under the core-glob folders | line 2487 |
@@ -529,15 +530,19 @@ All of the following are registered only when `NOSP_BUILD_TESTS` is on and `Pyth
 | `playground_binary_keys_lint` | `test_playground_binary_keys.py` | 2 | a resumed stage is re-run when its binary is rebuilt; a dataset cache is keyed on the datagen build | line 2519 |
 | `render_only_spatial_use_lint` | `test_render_only_spatial_use.py` | 2 | render-only translation units include only header-only spatial types | line 2527 |
 | `no_wallclock_budget_lint` | `test_no_wallclock_budget_outside_perf.py` | 4 | no wall-clock budget asserted outside a `g_perf` guard | line 2534 |
-| `playground_integrity_selftest` | `test_playground_integrity.py` | 1 | the integrity checker catches its seeded bad flows and passes the good one; idea 01 passes the code checks; ideas 02-07 trusted; ideas 13-17 launchers OK; idea 11 GateSpec matches; stale-resume fix | line 2548; RUN_SERIAL, timeout 300 |
+| `playground_integrity_selftest` | `test_playground_integrity.py` | 1 | the integrity checker catches its seeded bad flows and passes the good one; idea 01 passes the code checks; ideas 02-07 allowed one known old reason (`KNOWN_OLD_RECORDS`); ideas 13-17 launchers OK; idea 11 GateSpec matches; stale-resume fix | line 2548; RUN_SERIAL, timeout 300 |
 | `playground_integrity_selftest_perf` | same file, `--perf` | 1 | the static set over every idea finishes in under 30 s | line 2557; RUN_SERIAL, label `perf` |
 | `dashboard_launcher` | `test_dashboard_launcher.py` | 0 (script) | the dashboard server contract and hardening (403 without header, 405 on GET launch, etc.) | line 2567; WIN32 only; starts a server on a free port |
 | `examples_real_code_path` | `test_examples_real_code_path.py` | 0 (script) | examples call the real pipeline (no private OBJ parser, no synthetic scene, no re-implemented scorer) | line 2574 |
 | `demo_helper_duplication` and `_selftest` | `test_demo_helper_duplication.py` | 0 (script) | no private draw or orbit helpers in `src/**/*Demo.cpp` (allowlist empty) | lines 2581-2590 |
 | `overlay_geometry_lint` | `test_overlay_geometry.py` | 0 (script) | a `Draw*` function does not read a shell layout slot (`.sceneRect`, `.topBand`, `.bottomCentre`, `.bottomRight`, `.rightBelowInvariants`) | line 2594 |
 | `examples_manifest_deterministic` | `test_manifest_determinism.py` | 0 (script) | the manifest is byte-identical across two configures | line 2602; timeout 600 |
-| `datagen_smoke_guard` | `tests/lint/datagen_smoke_guard.cmake` | - | datagen smoke (CMake script) | line 2894 |
+| `datagen_smoke_guard` | `tests/lint/datagen_smoke_guard.cmake` | - | datagen smoke (CMake script) | line 2916 |
 | `todo_critical_path_drift_lint` | `.ignore/scripts/critical-path.mjs --check` | - | the generated critical-path block equals the Depends/Blocks data | line 2460; only when `node` is found |
+| `failure_breakdown_helpers_lint` | `test_failure_breakdown_helpers.py` | 37 | the failure-breakdown helpers (phase timing, breakdown output) | line 2606; timeout 60 s |
+| `queue_todo_ids_lint` | `test_queue_todo_ids.py` | 5 | every `(todo: <id>)` in `queue.md` has a todo entry | line 2611; timeout 60 s |
+| `no_cpu_network_work_lint` | `test_no_cpu_network_work.py` | 10 | the CPU network scanner (card 4.4) | line 2616; timeout 120 s |
+| `idea_lineage_lint` | `test_idea_lineage.py` | 3 | the lineage graph is up to date; parents are earlier ideas (pytest, repo venv) | line 2622; timeout 120 s |
 
 Card details for the lints that carry workflow rules:
 
@@ -584,7 +589,7 @@ Card details for the lints that carry workflow rules:
 
 #### 4.5.6 `playground_integrity_selftest` and `_perf` (`tests/lint/test_playground_integrity.py`)
 - **Protects:** rule 10: the checker itself works.
-- **Scans or asserts:** (1) seeded fixture flows under `tests/lint/fixtures/integrity/` (`any_vs_every`, `block_errorlevel`, `decorative`, `direct_decide`, `good`, `noise_cost`, `quick_as_full`, `stale_resume`): each bad one BROKEN by the right check with the right reason, the good one OK on every check; their verdict files are generated into a scratch tree with today's hashes. (2) G2: idea 01's code checks (C1-C4) pass on the real tree (no-fake-data may be REVIEW for the grandfathered import). (3) I1: no idea 02 to 07 shows a trusted PASS or FAIL that the integrity check calls BROKEN (the test body says "Ideas 02-06 were rebuilt on measured data (2026-10-15/16)"); ideas 13 to 17 have a safe launcher; idea 11's verdict-matches-gate is OK. (4) I2: a toy pipeline resumes unchanged stages and re-runs every stage after a code edit. (5) P1: the static set over every idea finishes in less than 30 s (`perf`).
+- **Scans or asserts:** (1) seeded fixture flows under `tests/lint/fixtures/integrity/` (`any_vs_every`, `block_errorlevel`, `decorative`, `direct_decide`, `good`, `noise_cost`, `quick_as_full`, `stale_resume`): each bad one BROKEN by the right check with the right reason, the good one OK on every check; their verdict files are generated into a scratch tree with today's hashes. (2) G2: idea 01's code checks (C1-C4) pass on the real tree (no-fake-data may be REVIEW for the grandfathered import). (3) I1: no idea 02 to 07 shows a trusted PASS or FAIL that the integrity check calls BROKEN, except the one old reason allowed for those six folders (`KNOWN_OLD_RECORDS`, owner item 139) (the test body says "Ideas 02-06 were rebuilt on measured data (2026-10-15/16)"); ideas 13 to 17 have a safe launcher; idea 11's verdict-matches-gate is OK. (4) I2: a toy pipeline resumes unchanged stages and re-runs every stage after a code edit. (5) P1: the static set over every idea finishes in less than 30 s (`perf`).
 - **Command:** `tools\training\.venv\Scripts\python.exe tests\lint\test_playground_integrity.py <repo_root>` (the CTest uses the venv when present, card 4.5 notes).
 - **Failure looks like:** `FAIL` lines such as `I1: idea 02: a full PASS/FAIL on disk is trusted  [full=PASS, BROKEN: ...]`, or a seeded-case mismatch, or P1 over 30 s.
 - **Fix:** I1: re-run the idea so its verdict matches today's code (or fix the checker if it is wrong); P1: run the perf twin alone.
@@ -620,12 +625,12 @@ Card details for the lints that carry workflow rules:
 - **Command:** `python tests/lint/test_no_placeholders.py <repo_root>`; `--selftest` (seeded cases in a temp repo, CTest `placeholder_guard_selftest`).
 - **Failure looks like:** `path:line:token` for every hit not covered by the allowlist.
 - **Fix:** remove the placeholder or make the token real.
-- **Exception:** `tests/lint/placeholder_allowlist.txt`, format `path:token  # owner-entry-id  reason` (8 rows); the reason must be at least 8 characters and the owner id must match `^[a-z0-9]+(-[a-z0-9]+)*$` (`OWNER_RE`, `MIN_REASON_CHARS`); `tests/lint/onnx_provenance_allowlist.txt` (3 rows) for legacy ONNX files.
+- **Exception:** `tests/lint/placeholder_allowlist.txt`, format `path:token  # owner-entry-id  reason` (6 rows); the reason must be at least 8 characters and the owner id must match `^[a-z0-9]+(-[a-z0-9]+)*$` (`OWNER_RE`, `MIN_REASON_CHARS`); `tests/lint/onnx_provenance_allowlist.txt` (2 rows) for legacy ONNX files.
 - **Known issues:** none recorded.
 
 #### 4.5.11 `root_hygiene_lint` (`tests/lint/test_root_hygiene.py`)
 - **Protects:** the repository root stays clean (backlog `root-directory-hygiene-cleanup`).
-- **Scans or asserts:** the first path component of every file in `git ls-files --cached --others --exclude-standard` must be listed in `tests/lint/root_allowlist.txt` (26 rows); an allowlist row with no such entry fails too. Exit 2 when git is unavailable.
+- **Scans or asserts:** the first path component of every file in `git ls-files --cached --others --exclude-standard` must be listed in `tests/lint/root_allowlist.txt` (24 rows); an allowlist row with no such entry fails too. Exit 2 when git is unavailable.
 - **Command:** `python tests/lint/test_root_hygiene.py <repo_root>`.
 - **Failure looks like:** the new root name is listed.
 - **Fix:** move the file into a folder, or add the row to the allowlist with an owner decision.
@@ -640,7 +645,7 @@ These guard the C++ engine and the examples. They are not part of the playground
 #### 4.5.13 `datagen_smoke_guard` (`tests/lint/datagen_smoke_guard.cmake`)
 - Runs the datagen smoke build in a work directory (CMake script). Protects the datagen tool. Not read in detail for this chapter: see the file.
 
-### 4.6 Lints not registered in CTest (run by hand or by the closing list)
+### 4.6 Lints also run by hand or by the closing list (four are now in CTest)
 
 #### 4.6.1 `test_queue_todo_ids.py`
 - **Path:** `tests/lint/test_queue_todo_ids.py` (137 lines). Pytest test count 5. Baseline `tests/lint/queue_todo_ids_baseline.txt` (empty: 0 rows).
@@ -650,10 +655,10 @@ These guard the C++ engine and the examples. They are not part of the playground
 - **Failure looks like:** `queue.md::<id>` for a reference with no todo entry (test_no_new_queue_id_without_todo_entry).
 - **Fix:** write the todo entry first (same id), then the queue line; or write `(todo: pending)` until the entry exists (queue.md legend).
 - **Exception:** the baseline (empty now; may only shrink).
-- **Known issues:** not in CTest, so a commit does not run it by itself.
+- **Known issues:** in CTest as `queue_todo_ids_lint` since 2026-11-18 (`CMakeLists.txt` line 2611), so the central lint run covers it.
 
 #### 4.6.2 `test_idea_lineage.py`
-- **Path:** `tests/lint/test_idea_lineage.py` (39 lines). Test count 3. Not in CTest.
+- **Path:** `tests/lint/test_idea_lineage.py` (39 lines). Test count 3. CTest `idea_lineage_lint` (`CMakeLists.txt` line 2622, run under pytest in the repo venv).
 - **Protects:** rule 12 (every idea is a node in the lineage graph; parents are earlier ideas).
 - **Scans or asserts:** `test_lineage_files_are_up_to_date` runs `build_idea_lineage.py --check`; `test_every_catalog_idea_is_a_node` (catalog ids are nodes of `doc/ideas/lineage.json`); `test_parents_are_earlier_ideas` (a parent's number is smaller; `parent` is in `parents`).
 - **Command:** `python -m pytest -q tests/lint/test_idea_lineage.py`.
@@ -662,7 +667,7 @@ These guard the C++ engine and the examples. They are not part of the playground
 - **Exception:** none.
 
 #### 4.6.3 `test_failure_breakdown_helpers.py`
-- **Path:** `tests/lint/test_failure_breakdown_helpers.py` (327 lines). Test count 37. Not in CTest. Run command in its docstring: `PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -p no:cacheprovider tests/lint/test_failure_breakdown_helpers.py`.
+- **Path:** `tests/lint/test_failure_breakdown_helpers.py` (327 lines). Test count 37. CTest `failure_breakdown_helpers_lint` (`CMakeLists.txt` line 2606). Run command in its docstring: `PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -p no:cacheprovider tests/lint/test_failure_breakdown_helpers.py`.
 - **Protects:** the failure-breakdown standard helpers (`plan_failure_breakdown_standard.md` sections 2.1 and 2.3): `playground/_shared/phase_timing.py` and `failure_breakdown.py`.
 - **Scans or asserts:** small in-test fixtures (no build, no idea folder read). Covers the phase timing and the breakdown helper outputs (the 37 functions; read the file for each).
 - **Command:** as in the docstring.
@@ -670,7 +675,7 @@ These guard the C++ engine and the examples. They are not part of the playground
 - **Fix:** the helper.
 - **Exception:** none.
 
-#### 4.6.4 `test_no_cpu_network_work.py` (not in CTest)
+#### 4.6.4 `test_no_cpu_network_work.py` (CTest `no_cpu_network_work_lint`)
 - Card 4.4.
 
 #### 4.6.5 Documentation and graph checks (CLI, not CTest)
@@ -717,9 +722,9 @@ These guard the C++ engine and the examples. They are not part of the playground
 | Folder | Files and test counts | Run command (from the file header or the queue) | Protects |
 |---|---|---|---|
 | `playground/_shared/tests/` | `test_early_guards.py` 16; `test_gpu_train.py` 15 | `python -m pytest -q playground/_shared/tests/test_early_guards.py`; `PYTHONDONTWRITEBYTECODE=1 tools/training/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider playground/_shared/tests/test_gpu_train.py` | early guards; device choice, numeric flags, device early stop, stacked trainer. The GPU test in `test_gpu_train.py` runs only with CUDA and `NOSP_GPU_TESTS=1` (line 253) |
-| `playground/149_gpu_resident_visibility/tests/` | `test_gpu_resident_visibility.py` 26 | `tools\training\.venv\Scripts\python.exe -m pytest playground\149_gpu_resident_visibility\tests -q` (its docstring) | the idea's rules, config pins (19 pins, `test_config_pins_match_the_files`), the tool pin and self-check, the real-mesh round trip, the CPU refusal (`test_flow_refuses_cpu_network_work`) |
-| `tools/runq/tests/` | `test_lanes.py` 39; `test_record_verdict.py` 13; `test_failure_audit.py` 6; `conftest.py` 0 | `tools\training\.venv\Scripts\python.exe -m pytest -q tools\runq\tests` | lanes: queue parsing, skip rules, lane order, fake system, no subprocess, no GPU. Record: six entry formats, dry run, idempotency. Audit: flags, time split |
-| `tools/bench/tests/` | 10 test files (the folder has 12 entries; the other two were not identified) (`test_collect_gate_inputs.py` 3, `test_gradient_level_robustness.py` 4, `test_integrity_scoped.py` 11, `test_pipeline_fingerprint.py` 8, `test_preflight_p6.py` 13, `test_run_measured_launch.py` 3, `test_run_measured_nvml.py` 7, `test_run_measured_thermal.py` 18, `test_thermal_guard.py` 15, `test_view_depth_ab_report.py` 7) | `python -m pytest tools/bench/tests` (`tools/bench/pytest.ini` sets `testpaths = tests`) | the measured-run wrapper, the thermal guard, the scoped integrity C5 and the fingerprint scoping of the pipeline |
+| `playground/149_gpu_resident_visibility/tests/` | `test_gpu_resident_visibility.py` 34 | `tools\training\.venv\Scripts\python.exe -m pytest playground\149_gpu_resident_visibility\tests -q` (its docstring) | the idea's rules, config pins (19 pins, `test_config_pins_match_the_files`), the tool pin and self-check, the real-mesh round trip, the CPU refusal (`test_flow_refuses_cpu_network_work`) |
+| `tools/runq/tests/` | `test_lanes.py` 52; `test_record_verdict.py` 21; `test_failure_audit.py` 7; `test_breakdown_standard.py` 14; `test_graduate_if_clean.py` 22; `test_timed_lock.py` 15; `conftest.py` 0 | `tools\training\.venv\Scripts\python.exe -m pytest -q tools\runq\tests` | lanes: queue parsing, skip rules, lane order, fake system, no subprocess, no GPU. Record: six entry formats, dry run, idempotency. Audit: flags, time split. Breakdown standard, clean-PASS check (`graduate_if_clean.py`), timed-run lock (`timed_lock.py`). |
+| `tools/bench/tests/` | 10 test files (the folder has 12 entries: these 10 files, `__pycache__` and `data`) (`test_collect_gate_inputs.py` 3, `test_gradient_level_robustness.py` 4, `test_integrity_scoped.py` 11, `test_pipeline_fingerprint.py` 8, `test_preflight_p6.py` 13, `test_run_measured_launch.py` 3, `test_run_measured_nvml.py` 7, `test_run_measured_thermal.py` 18, `test_thermal_guard.py` 15, `test_view_depth_ab_report.py` 7) | `python -m pytest tools/bench/tests` (`tools/bench/pytest.ini` sets `testpaths = tests`) | the measured-run wrapper, the thermal guard, the scoped integrity C5 and the fingerprint scoping of the pipeline |
 | `tools/training/tests/` | 47 entries (conftest.py included); the largest file is `test_hier_schema.py` (101 tests) | `tools\training\.venv\Scripts\python.exe -m pytest tools\training\tests` (parallel_prompt Phase 5 item 5) | trainers, schemas, ONNX export parity and contract, losses, splits, the playground ONNX stages (`test_playground_predict_onnx.py`) |
 | `tools/gate_v2/tests/` | `test_backtest.py` 48 | `python -m pytest tools/gate_v2/tests` | gate v2 back-test on SYNTHETIC data only |
 | `tools/pipeline/tests/` | `test_camera_dim_sweep.py` 6, `test_orchestrator.py` 8, `test_e2e.py` 0 | `python -m pytest tools/pipeline/tests` | approval gate of the dim sweep; runner orchestrator; e2e is a placeholder (0 tests) |
@@ -732,22 +737,22 @@ Counts marked by "about" were not counted one by one in this chapter; the number
 ### 4.10 Flow-level guard cards for the idea that is the concrete example (149)
 
 The idea-149 flow is the reference: its `run_flow.py` declares the stages and the guards. Its values (from `configs/gpu_resident_visibility.json`):
-- `gate`: `{"status": "PROPOSED", "declared": false, "gated_variant": "v4", "no_room_tiers": []}` (the gate is not declared; both run modes end INCOMPLETE after the report).
+- `gate`: `status` DECLARED, `declared` true (declared 2026-11-18 by the owner, multiple choice; `selection` best, variants v1 to v4). The summary decides through `GateSpec`.
 - `max_network_stage_minutes`: 30.
 - `guard`: `min_hidden_share` 0.01, `max_hidden_share` 0.99 (the network must hide something on the held-out views, but not everything), `roundtrip_poses` 8, `roundtrip_tolerance` 0.001.
 - `aa_ratio_max` 0.0025 and `aa_half_width_max` 0.005 (the A/A control limits of the score stage).
 - `allow_battery` false; `min_free_gb` 5; `renderer_required` "RTX 3080".
-- `quick_seeds` [1337]; `seeds` [1337, 2024, 7]; `quick_views` 6.
-- `pins`: 19 keys (`test_config_pins_match_the_files` asserts the count), `tool`: `build-variants/x149/bin/nosp_x149_gpu_visibility.exe`, `tool_sha256`: `24de37569f35366b6216318baa8c61b1253ce0d90ea211b71c54b2d0c8e37f6f`.
+- `quick_seeds` [1337]; `seeds` [1337, 2024, 7]; `quick_views` 0 (as the config records it).
+- `pins`: 19 keys (`test_config_pins_match_the_files` asserts the count), `tool`: `build-variants/x149/bin/nosp_x149_gpu_visibility.exe`, `tool_sha256`: `97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c`.
 - `precheck`: meshes `T100k_1`, `T250k_1`, `T500k_1`; 12 views; 64 frames; warmup 2; repeats 8; order seeds 1, 2, 3.
 
 Stage cards for 149 (`scripts/run_flow.py`, stage list in its docstring):
-- `source`: the pins (`_pin_check`, line 103-111) then the recorded inputs of idea 101 and idea 95 read, not re-run. Fails with `StepFailed` on a pin that is not the file's sha256.
+- `source`: the pins (`_pin_check`, line 105) then the recorded inputs of idea 101 and idea 95 read, not re-run. Fails with `StepFailed` on a pin that is not the file's sha256.
 - `tool`: the pinned tool (`CFG["tool_sha256"]` empty → Incomplete "tool_sha256 is empty; pin ..."; mismatch → StepFailed "... is <hash>, pinned <hash>") and the self-check `--mode selfcheck` (log `self_check.log`).
 - `labels`, `train`, `export`, `guard`: network stages. `network_device(...)` and `cpu_network_guard(...)` (card 4.3.12). `guard` checks the shader logits against torch on a sample.
 - `estimate`: card 4.3.14.
-- `timing`, `score`, `summary`: the timing and the A/A gate are not read in detail here; the summary writes `gate_summary.md` and decides through `GateSpec` once the gate is declared (until then INCOMPLETE).
-- The stage pins and the sha256 of the tool are in the flow's `common` params (`pinned_sha256`, line 625-626).
+- `timing`, `score`, `summary`: the timing and the A/A gate are not read in detail here; the summary writes `gate_summary.md` and decides through `GateSpec` now that the gate is declared.
+- The stage pins and the sha256 of the tool are in the flow's `common` params (`pinned_sha256`, line 700).
 
 ### 4.11 The rule 14 network-stage checks (summary across flows)
 
@@ -759,6 +764,14 @@ Stage cards for 149 (`scripts/run_flow.py`, stage list in its docstring):
 
 ### 4.12 Graduation and the owner override
 
+#### G0. Clean-PASS check (`tools/runq/graduate_if_clean.py`)
+- **Path:** `tools/runq/graduate_if_clean.py` (run by the queue after every full PASS: `GRADUATE CHECK <idea>` lines).
+- **Protects:** PLAYGROUND_RULES section 11 and owner item 122 (i): a clean full PASS graduates at once and the owner is told afterwards; a PASS that is not clean is reported first.
+- **Scans or asserts:** the full run's files: `verdict.json` says PASS with mode full; `hardware_run.json` status VALID and no `HARDWARE_INVALID` flag; integrity not BROKEN (REVIEW is a note); no reported arm faster than the gated one (the verdict's `unearned` field is empty; a missing field is "cannot tell", which is not clean); gate declared; not graduated yet.
+- **When and command:** `python tools/runq/graduate_if_clean.py <idea>` writes nothing; `--apply` graduates a clean idea. The queue runs the check without applying it unless it was started with `--auto-graduate`.
+- **Failure looks like:** the queue logs `GRADUATE CHECK <idea>: not clean: <FAIL reasons>` for exit 4; any other exit is "could not run".
+- **Fix:** the FAIL reasons it prints. **Exception:** none; a not-clean PASS goes to the owner.
+
 #### G1. Graduation integrity check (`tools/docs/graduate_idea.py`)
 - **Path:** `tools/docs/graduate_idea.py` (171 lines; `integrity_summary` line 61; `graduate` around line 74-90; CLI flags around line 159-165).
 - **Protects:** rule 11: only a clean full PASS graduates (the integrity must not be BROKEN).
@@ -766,12 +779,12 @@ Stage cards for 149 (`scripts/run_flow.py`, stage list in its docstring):
 - **Command:** `tools\training\.venv\Scripts\python.exe tools\docs\graduate_idea.py <idea> --evidence "..." [--owner-override "reason"] [--skip-output NAME ...]`.
 - **Failure looks like:** the SystemExit text above.
 - **Fix:** re-run the idea (the verdict must come from today's code) or wait for the owner's decision.
-- **Exception:** `--owner-override "<reason>"`: writes `- **Owner override:** graduated although integrity is BROKEN: <reason>` into `GRADUATION.md`. Used for ideas 125 and 145 on 2026-11-17 (owner item 116): the owner had given no preference, so the recommended option was taken, and the owner confirmed the graduation afterwards. A graduation needs the owner's yes in chat; a non-answer is not a yes (item 116).
+- **Exception:** `--owner-override "<reason>"`: writes `- **Owner override:** graduated although integrity is BROKEN: <reason>` into `GRADUATION.md`. Used for ideas 125 and 145 on 2026-11-17 (owner item 116): the owner had given no preference, so the recommended option was taken, and the owner confirmed the graduation afterwards. A graduation by hand needs the owner's yes in chat (rule 13: a non-answer is not a yes). A clean PASS needs no yes: it graduates at once and the owner is told afterwards (PR 11; owner item 122 (i)).
 - **`--skip-output`:** lists the named folder in `SKIPPED.sha256` and does not copy it (used for idea 125's 81 weight files, 396 MB, item 116).
 
 #### G2. Compare and the integrity column (`playground/_shared/compare_all.py`)
 - **Path:** `playground/_shared/compare_all.py` (110 lines). Imports `integrity` and shows the integrity column per idea. A PASS or FAIL with BROKEN integrity is printed as `UNTRUSTED (PASS)` or `UNTRUSTED (FAIL)` and counted as UNTRUSTED. Exit 1 while any idea is BROKEN (rule 10 in PLAYGROUND_RULES).
-- **Command:** `tools\training\.venv\Scripts\python.exe playground\_shared\compare_all.py` (the `compare_all.bat` wrapper is named in rule 6).
+- **Command:** `tools\training\.venv\Scripts\python.exe playground\_shared\compare_all.py` (rule 6 names a `compare_all.bat` wrapper; no such file is in the repository, see the findings outside the chapter).
 
 ### 4.13 Central tests (the main session) and the worker rule
 
@@ -814,11 +827,11 @@ Source legend: PR = `playground/PLAYGROUND_RULES.md` section; OD = `.ignore/owne
 | 9 | Fake data is forbidden (invented costs, simulated output, formula labels, random fallbacks, decorative training) | PR 9 | C1 no-fake-data; `playground_rule9_lint`; `rule9_patterns.py`; `import_scan.py` |
 | 10 | A verdict counts only with integrity OK | PR 10 | C1 to C7; `check_integrity.bat`; lanes BLOCKED on a broken pre-run check (through the launcher) |
 | 11 | Winners graduate to `winning_ideas/` when a full PASS is clean; a clean PASS is graduated at once; the owner is told afterwards | PR 11; OD 122 (i) | G1 graduation check; `winning_ideas_lint` |
-| 12 | Every idea is a node in the lineage graph; a variant names its parent in the first words of its one-line description | PR 12 | `test_idea_lineage.py` (by hand); `build_idea_lineage.py --check` (closing); `ideas_docs_lint` |
+| 12 | Every idea is a node in the lineage graph; a variant names its parent in the first words of its one-line description | PR 12 | `test_idea_lineage.py` (CTest `idea_lineage_lint`); `build_idea_lineage.py --check` (closing); `ideas_docs_lint` |
 | 13 | Winning ideas are frozen; change only on the owner's multiple-choice yes ("No answer is NOT a yes") | PR 13; OD 112 | `winning_ideas_lint` (copies); manual for the rest; AG repeats it |
 | 14 | Network work runs on the GPU; training on the GPU; a CPU path only with a declared reason, confirmed by the owner; pre-check lists every network stage with an estimate; stage over about 30 min fixed first | PR 14; OD 123, 124 | `lanes` CPU guard and env refusal (Q1, Q2); `test_no_cpu_network_work.py`; `resolve_device`; `cpu_network_rule.py`; the estimate stage (4.3.14); `no_room` rule is manual |
 | 15 | An idea with no room to win (under about 2 %) is not run | PR 14 (end) | Manual (the pre-check states the room) |
-| 16 | Quick runs first: every quick run done and audited before any full run; one table to the owner | PR 14 (end); queue.md section 1 | Lanes runs quick then full per idea; the order across ideas is manual |
+| 16 | Quick runs first: every quick run done and audited before any full run; one table to the owner | PR 14 (end) | Lanes runs quick then full per idea; the order across ideas is manual |
 | 17 | Failure audit flow: an automatic report; FAIL, INCOMPLETE or flagged pauses lane A for an agent audit | OD 76, 80, 117; `.ignore/implementation/failure_audit_flow.md` | `failure_audit.py`; `lanes` audit pause (Q10) |
 | 18 | Four failure sources for every learned idea (wrong model, thin data, slow inference format, CPU inference for GPU work), answered in the plan before a full run | OD 114 | Manual; the pre-check item in the todo |
 | 19 | Holes are not a pass or fail criterion | OD 113 | Manual; the gate code (for 125 and 145 the holes are reported) |
@@ -827,7 +840,7 @@ Source legend: PR = `playground/PLAYGROUND_RULES.md` section; OD = `.ignore/owne
 | 22 | Every executable a flow runs is a verdict input (a CTest binary too) | PR 10 | C5 binaries list; `playground_binary_keys_lint` for resume |
 | 23 | Commit title only, no co-author line (memory rule) | memory note `commit-title-only` | Manual |
 | 24 | Parallel workers: no build, no test, no run, no git | AG (`parallel_prompt.md` race guard) | Manual (the prompt) |
-| 25 | One todo entry and one queue line per task, same id | queue.md header (owner 2026-11-17) | `test_queue_todo_ids.py` (by hand) |
+| 25 | One todo entry and one queue line per task, same id | queue.md header (owner 2026-11-17) | `test_queue_todo_ids.py` (CTest `queue_todo_ids_lint`) |
 | 26 | Backlog ticks: no parent ticked with open sub-tasks; mirrors agree; a ticked entry does not say UNMET | AG rule 2 | `todo_tick`, `todo_mirror`, `todo_done_when` lints (CTest) |
 | 27 | A winner is never edited, rebuilt or re-run (item 112, rule 13) | OD 112 | `winning_ideas_lint` (copies only); manual for the source |
 | 28 | Pins: every config hash equals its file; the tool hash equals the pinned value | pin rule (`pin_config.py` docstring, resume file section 3) | Q4 pins box; Q5 build skip; source stage in the flow; B1 pin tool |
@@ -877,7 +890,7 @@ Source: `playground/PLAYGROUND_RULES.md` section 2 (table), and `integrity.py` (
 - An INCOMPLETE: no gate decision; the lanes accept a quick INCOMPLETE (exit 3) as "the wiring ran"; a full INCOMPLETE pauses lane A for the audit (Q10).
 - A FAIL: a valid result; it pauses for the audit (Q10); the owner decides DROP, REITERATE or RE-RUN ONLY (OD 76).
 - A clean PASS: graduates at once with the G1 tool, and the owner is told afterwards (PR 11; OD 122).
-- A PASS that is not clean (INVALID hardware record, integrity mark, a reported arm faster than the gated one): reported to the owner first (OD 122 (i)).
+- A PASS that is not clean (INVALID hardware record, integrity mark, a reported arm faster than the gated one): reported to the owner first (OD 122 (i)). A pass whose only faster reported arm is a sibling that is itself a winner graduates at once (owner item 138, idea 160).
 
 ### 6.4 Known false alarms and old failures (recorded)
 
@@ -887,11 +900,12 @@ Source: `playground/PLAYGROUND_RULES.md` section 2 (table), and `integrity.py` (
 | `verdict-matches-gate` flags a function named `decide` (C4) | Idea 131's quick run ERROR | OD 103 (2026-11-17); fixed by renaming to `reuse_decision` | Closed |
 | Wrong self-check data in idea 124's tool | Quick run ERROR | OD 100 (2026-11-17) | Fixed in the tool's test data |
 | Pin helper filled every `tool_sha256` with the top tool's hash (idea 130) | Quick run ERROR (queue's pin check) | OD 81 (2026-11-17) | Fixed in `pin_config.py` walk (comment "bug fixed 2026-11-17") |
-| Pin rule "no rule" blocked ideas 128, 129, 133, 143, 144 | Wrong blocks | `tools/runq/lanes.py` comment, lines 247-249 (main session, 2026-11-16) | Now a warning, not a block |
+| Pin rule "no rule" blocked ideas 128, 129, 133, 143, 144 | Wrong blocks | `tools/runq/lanes.py` comment, lines 261-263 (main session, 2026-11-16) | Now a warning, not a block |
 | Idea 131 untimed CPU inference not caught | An untimed stage ran network inference on the CPU for hours; the flow rule covered timed runs only | OD 123 | Rule 14 extended to preparation stages; the GPU fix is staged |
 | Hardware record INVALID (foreign load above 8 %) | Idea 124 full run | OD 120 | Record INVALID; not a guard block by itself |
+| Hardware record INVALID from sync apps | OneDrive's sync service used about 130 % of a core at the end of two quick runs; idea 163's record was INVALID because of the OneDrive sync at the end of its run (2026-11-19) | `.ignore/todo/queue.md` section 1 (the run block notes; the same notes name GitHub Desktop) | Not a guard; the record is INVALID and the run is not clean. Keep sync apps quiet during timed runs |
 | `playground_integrity_selftest` under induced load | Timed out with all cores busy; failing at -j1 in the same round | OD lines 305 and 394 (2026-11-05 and 2026-11-06 rounds) | Set to `RUN_SERIAL` with timeout 300 (CMake comment); current state not recorded (O-8) |
-| Ideas 02-07 integrity self-test against older shared code | The checker expects a trusted PASS or FAIL for ideas 02-07 (I1). Rebuilt on measured data 2026-10-15/16 | `tests/lint/test_playground_integrity.py` (I1) and OD 54 (close), OD 323 (forced rebuild: "Integrity exit 0") | No current failure recorded in the files read (O-10) |
+| Ideas 02-07 integrity self-test against older shared code | The verdict-is-legitimate check reports BROKEN: their full verdicts were made from older shared code (the lint's own comment) | `tests/lint/test_playground_integrity.py` `KNOWN_OLD_RECORDS` (owner decision of 2026-11-18, owner item 139) | Allowed for those six folders only, for the one reason "shared_sha256 differs from today's code"; not re-run (O-10) |
 | Idea 131 quick run ERROR "integrity false alarm" (queue.md section 4) | Same as the `decide` item | OD 103 | Closed |
 
 ---
@@ -900,7 +914,7 @@ Source: `playground/PLAYGROUND_RULES.md` section 2 (table), and `integrity.py` (
 
 ### Example 1: a real todo line that a lint checks
 
-`.ignore/todo/queue.md` line 43 (checked by `tests/lint/test_queue_todo_ids.py`):
+`.ignore/todo/queue.md` line 144 (checked by `tests/lint/test_queue_todo_ids.py`):
 
 ```
 - [x] workflow lint: every queue id has a todo entry (`tests/lint/test_queue_todo_ids.py`)
@@ -910,7 +924,7 @@ The lint reads `(todo: <id>)` references in queue.md and the bold or back-quoted
 
 ### Example 2: a real lanes log excerpt (guards at work)
 
-`tools/runq/state/lanes.log`, lines 1515 to 1526 (the CPU guard on one queue, then the exemption of idea 131, shown as written):
+`tools/runq/state/lanes.log`, lines 1515 to 1522 (five guards, then the exemption of idea 131, shown as written; lines 1523 to 1526 are four more "no CPU network work" guard lines, not shown):
 
 ```
 2026-11-18T12:22:52 CPU guard 150_shadow_caster_gpu_network: no CPU network work
@@ -1035,15 +1049,15 @@ These are places where the code, the rules and the notes disagree, or where a ru
 
 - **O-1. `decorative-training` is a warning in the rule-9 lint but BROKEN in integrity C1.** `playground/_shared/integrity.py` lines 137-145 add every `decorative_check` hit to `found` and return BROKEN when `found` is not empty. `tests/lint/test_playground_rule9.py` lines 132-133 exclude `WARNING_RULES` (which contains `decorative-training`, `playground/_shared/rule9_patterns.py` line 24) from the playground failures. The rule text (PLAYGROUND_RULES section 10 table: "any rule-9 pattern in scripts/*.py ... including a trained model whose outputs nothing reads") is closer to the integrity code. Owner decision needed.
 - **O-2. The queue ignores the CPU lint baseline.** `tools/runq/lanes.py` docstring says the lint's baseline "excuses nothing here", so an idea that is in `cpu_network_baseline.txt` (for example `100_occlusion_node_pruning`) is BLOCKED by the queue unless it declares its hits. The lint itself accepts it. Intended by the code; the owner should know that old ideas cannot be re-queued without a declaration (and PLAYGROUND_RULES section 14 says the old ideas "stay as they are... cannot be re-run until moved to the GPU", todo `queue-refuses-cpu-network-work`).
-- **O-3. A hard-coded absolute repository path in the pin tool.** `.ignore/context/tools/pin_config.py` sets `REPO` to one machine's absolute path; `lanes.py` finds the repository relative to itself. A checkout elsewhere would pin the wrong files. The tool's own `--check` would then report `missing` for every key. Needs a relative root.
-- **O-4. Two layers for the training environment variable.** `playground/_shared/gpu_train.py` `resolve_device` accepts `NOSP_ALLOW_CPU_TRAIN=1` (CPU allowed, recorded), and `playground/149.../scripts/cpu_network_rule.py` refuses any non-zero value at flow entry. Both are consistent for flows. The unit tests rely on the first layer; nothing checks the second for a non-149 flow that does not import `cpu_network_rule.py` (older flows do not call `refuse_cpu_training_env`; only the queue refuses it for them). Check which flows call it.
+- **O-3. The pin tool's root path (closed on re-check).** `.ignore/context/tools/pin_config.py` sets `REPO` from its own location (`Path(__file__).resolve().parents[3]`, line 13), as `lanes.py` does, so a checkout elsewhere pins its own files. An earlier draft of this chapter called the path hard-coded; that was wrong.
+- **O-4. Two layers for the training environment variable.** `playground/_shared/gpu_train.py` `resolve_device` accepts `NOSP_ALLOW_CPU_TRAIN=1` (CPU allowed, recorded), and `playground/149.../scripts/cpu_network_rule.py` refuses any non-zero value at flow entry. Both are consistent for flows. The unit tests rely on the first layer; nothing checks the second for a non-149 flow that does not import `cpu_network_rule.py` (older flows do not call `refuse_cpu_training_env`; only the queue refuses it for them). Checked on 2026-11-19: 9 of the 160 flow `run_flow.py` files call `refuse_cpu_training_env`; the other 151 do not, so for them only the queue refuses the variable.
 - **O-5. C1's imported-module baseline is matched by a text key.** `import_scan.baseline_key` (line 126) builds the key from the rule and the source snippet. Editing a grandfathered line changes its key, so it becomes a new hit (BROKEN). Intended, but it means a formatting change to an old tools line can break an idea. Not tested in the files read.
 - **O-6. "BLOCKED" is not a verdict word.** PLAYGROUND_RULES section 14 says a flow "ends BLOCKED, never PASS or FAIL". Section 2 has no BLOCKED verdict; the code raises `Incomplete` (exit 3, verdict INCOMPLETE) with a message that starts with `BLOCKED:`. The queue's own word `BLOCKED` is for an idea in the queue (a different thing). Decide the wording.
 - **O-7. The training-device rule has two sources for the variable.** See O-4. Also `resolve_device` uses the exact string `1` (`os.environ.get(ALLOW_CPU_ENV, "").strip() == "1"`), while the queue and the flow rule treat any non-zero value as a refusal. A value such as `2` is refused by the queue, allowed by `resolve_device` only when it is exactly `1`, so `2` is refused by `resolve_device` (RuntimeError) but refused by the queue too. Consistent in effect; written differently.
 - **O-8. The integrity self-test under load.** OD lines 305 and 394 record it timing out under induced load. The CMake comment records `RUN_SERIAL TRUE` and timeout 300. The files read do not show a later test of the fix under load. Re-test once the queue is idle (not during a timed run).
 - **O-9. `tests/lint/todo_mirror_baseline.txt` row format.** Its single row is `classify::.ignore/todo/todo.md=open,.ignore/todo/todo_benchmarking.md=x,.ignore/todo/todo_raylib_integration.md=open`, which is not the `file::entry` format of the other todo baselines and does not look like an entry key. Check that the lint's `baseline_rows` reads it as intended.
-- **O-10. Ideas 02-07 and the I1 self-test.** `test_playground_integrity.py` I1 requires that no full PASS or FAIL on disk for ideas 02-07 is BROKEN. The notes record a rebuild on measured data (OD 54, OD 323: "all six have valid full verdicts"). The files read show no current failure. The main session should run the self-test once when the queue is idle to confirm.
-- **O-11. Lints not in CTest.** `test_no_cpu_network_work.py`, `test_queue_todo_ids.py`, `test_idea_lineage.py`, `test_failure_breakdown_helpers.py` and the unit-test folders (`playground/_shared/tests`, `tools/runq/tests`, `tools/bench/tests`, `tools/training/tests`, `tools/gate_v2/tests`, `tools/pipeline/tests`, `tests/playground`, `tests/tools`) are not CTest tests (searched `CMakeLists.txt`). Rule 12 and rule 14 name `tests/lint/...` files as if they run in CI; they run only when someone runs them. Decide whether to add them to CTest (`queue.md` section 6 lists the lineage and ideas-docs lints as closing checks).
+- **O-10. Ideas 02-07 and the I1 self-test.** Since 2026-11-18 `tests/lint/test_playground_integrity.py` allows exactly one BROKEN reason for ideas 02-07 (`KNOWN_OLD_RECORDS`; the test's comment cites owner item 139): "shared_sha256 differs from today's code", check `verdict-is-legitimate`. The main session's review note of 2026-11-18 at the end of this chapter recorded six BROKEN cases that day; with the allowance the self-test is expected to pass. Not run for this review (about 4 minutes). The main session should run it once when the queue is idle.
+- **O-11. Lints outside CTest.** Most files in the unit-test folders (`playground/_shared/tests`, `tools/bench/tests`, `tools/training/tests`, `tools/gate_v2/tests`, `tools/pipeline/tests`, `tests/playground`, `tests/tools`) are not registered in CTest; a few are (for example `tools/pipeline/tests/test_orchestrator.py`, `tools/bench/tests/test_run_measured_launch.py`). `tools/runq/tests/` is not registered at all. The four lints `test_no_cpu_network_work.py`, `test_queue_todo_ids.py`, `test_idea_lineage.py` and `test_failure_breakdown_helpers.py` were registered on 2026-11-18 (`CMakeLists.txt` lines 2606 to 2622). Rules 12 and 14 name `tests/lint/...` files as if they ran in CI; the closing list in `queue.md` section 6 names lints by file name only. Decide whether the unit-test folders join CTest.
 - **O-12. Closing list names test files by file name.** `queue.md` section 6 names `test_ideas_docs`, `test_idea_lineage`, `test_todo_tick_consistency`, `test_winning_ideas` without a path or a command. This chapter gives the commands (section 3.6). Keep the two in step.
 - **O-13. `critical-path --check` depends on `node`.** The CTest is registered only when `node` is found at configure time (CMake line 2459). A machine without `node` skips it silently; the closing check then has to be run by hand.
 - **O-14. The `decide` name rule is broad.** C4 flags any call named `decide` (card 4.3.4). Owner item 103 shows a false alarm. A narrower rule (a call on a `ctx` object) would avoid it; the owner decides.
@@ -1098,7 +1112,7 @@ Marks: **X** the code or the rule places the check there; **H** by hand, as the 
 | 32 | `env.bat` (exit 2) | `playground/_shared/env.bat` | - | - | - | X | - | - | - |
 | 33 | `stub_verdict.py` (exit 3) | `playground/_shared/stub_verdict.py` | - | - | - | X | - | - | - |
 | 34 | Graduation integrity check | `tools/docs/graduate_idea.py` | - | - | - | - | X | H | - |
-| 35 | CPU network scanner (lint) | `tests/lint/test_no_cpu_network_work.py` | H | X | X | - | - | H | X |
+| 35 | CPU network scanner (lint) | `tests/lint/test_no_cpu_network_work.py` | H | X | X | - | - | X | X |
 | 36 | rule-9 lint (`playground_rule9_lint`) | `tests/lint/test_playground_rule9.py` | H | - | - | - | - | X | X |
 | 37 | Integrity self-test (`playground_integrity_selftest`) | `tests/lint/test_playground_integrity.py` | - | - | - | - | - | X | X |
 | 38 | Integrity self-test perf twin | same file, `--perf` | - | - | - | - | - | X | X |
@@ -1107,14 +1121,14 @@ Marks: **X** the code or the rule places the check there; **H** by hand, as the 
 | 41 | Todo tick consistency | `tests/lint/test_todo_tick_consistency.py` | - | - | - | - | - | X | X |
 | 42 | Todo mirror consistency | `tests/lint/test_todo_mirror_consistency.py` | - | - | - | - | - | X | X |
 | 43 | Todo done-when consistency | `tests/lint/test_todo_done_when_consistency.py` | - | - | - | - | - | X | X |
-| 44 | Queue todo ids | `tests/lint/test_queue_todo_ids.py` | - | X | - | - | - | H | H |
+| 44 | Queue todo ids | `tests/lint/test_queue_todo_ids.py` | - | X | - | - | - | X | X |
 | 45 | Ideas docs lint | `tests/lint/test_ideas_docs.py` | H | - | - | - | - | X | X |
-| 46 | Idea lineage lint | `tests/lint/test_idea_lineage.py` | H | - | - | - | - | H | X |
+| 46 | Idea lineage lint | `tests/lint/test_idea_lineage.py` | H | - | - | - | - | X | X |
 | 47 | Winning ideas lint | `tests/lint/test_winning_ideas.py` | - | - | - | - | - | X | X |
 | 48 | build_ideas_docs `--check` | `tools/docs/build_ideas_docs.py` | H | - | - | - | - | H | X |
 | 49 | build_idea_lineage `--check` | `tools/docs/build_idea_lineage.py` | H | - | - | - | - | H | X |
 | 50 | critical-path `--check` | `.ignore/scripts/critical-path.mjs` | - | - | - | - | - | X | X |
-| 51 | Failure breakdown helpers | `tests/lint/test_failure_breakdown_helpers.py` | H | - | - | - | - | H | X |
+| 51 | Failure breakdown helpers | `tests/lint/test_failure_breakdown_helpers.py` | H | - | - | - | - | X | X |
 | 52 | Placeholder guard and selftest | `tests/lint/test_no_placeholders.py` | - | - | - | - | - | X | X |
 | 53 | Root hygiene | `tests/lint/test_root_hygiene.py` | - | - | - | - | - | X | X |
 | 54 | Benchmark option agreement | `tests/lint/test_build_entry_points_agree.py` | - | - | - | - | - | X | X |
@@ -1182,7 +1196,7 @@ Note: `tools/bench/tests` and `tools/training/tests` are not marked in their hea
 
 ## 14. The closing checks in order, with commands
 
-Source: `.ignore/todo/queue.md` section 6 ("closing checks: build_ideas_docs --check, build_idea_lineage --check, test_ideas_docs, test_idea_lineage, test_todo_tick_consistency, test_winning_ideas, critical-path --check" and "final plain-language report"), plus the central pass (`.agents/parallel_prompt.md` Phase 5).
+Source: `.ignore/todo/queue.md` section 6 (the closing checks, all passed on 2026-11-19 10:20: build_ideas_docs --check, build_idea_lineage --check, test_ideas_docs, test_idea_lineage, test_todo_tick_consistency, test_winning_ideas, critical-path --check; and the final plain-language report), plus the central pass (`.agents/parallel_prompt.md` Phase 5).
 
 1. `tools\training\.venv\Scripts\python.exe -B tools\docs\build_ideas_docs.py --check`
    - Pass: `build_ideas_docs: N ideas, 0 file(s) stale`, exit 0.
@@ -1207,7 +1221,7 @@ Source: `.ignore/todo/queue.md` section 6 ("closing checks: build_ideas_docs --c
    - Python pass for the training code: `tools\training\.venv\Scripts\python.exe -m pytest tools/training/tests/`
 9. `final plain-language report` (queue.md section 6): a plain summary for the owner; no code check.
 
-Before step 1, the queue's own lints (`test_queue_todo_ids.py`) and the integrity static check of every idea that changed (`check_integrity.bat NN --static`) are the usual companions; they are not in the queue.md list, so they are by hand (open point O-12).
+Before step 1, the queue's own lints (`test_queue_todo_ids.py`) and the integrity static check of every idea that changed (`check_integrity.bat NN --static`) are the usual companions; the lint is in CTest as `queue_todo_ids_lint`; the integrity check is by hand. Neither is in the queue.md closing list (open point O-12).
 
 ---
 
@@ -1215,7 +1229,7 @@ Before step 1, the queue's own lints (`test_queue_todo_ids.py`) and the integrit
 
 - No command in this chapter was run. Outputs in example 4 and example 5 are reconstructed from the code and say so.
 - Test counts are `def test_` occurrences in each file, as the brief asked. The lint files with 0 are scripts with `main()`; their checks are inside `main` and not counted.
-- The CTest registration list was read from `CMakeLists.txt` (about lines 2289-2610 and 2894). A configure with `NOSP_BUILD_TESTS` off registers none of them.
+- The CTest registration list was read from `CMakeLists.txt` (about lines 2289-2630 and 2916). A configure with `NOSP_BUILD_TESTS` off registers none of them.
 - Speed classes (section 13) come from file headers and the notes, not from timing.
 - The worked example of a FAIL verdict (example 3) reads the verdict's head only; the gate text is long and was cut.
 
@@ -1232,13 +1246,13 @@ Before step 1, the queue's own lints (`test_queue_todo_ids.py`) and the integrit
 | `test_demo_helper_duplication.py` | 0 (script) | yes (plus selftest) |
 | `test_examples_manifest.py` | 0 (script) | yes |
 | `test_examples_real_code_path.py` | 0 (script) | yes |
-| `test_failure_breakdown_helpers.py` | 37 | no |
+| `test_failure_breakdown_helpers.py` | 37 | yes |
 | `test_gizmo_role_comments.py` | 3 | yes |
-| `test_idea_lineage.py` | 3 | no |
+| `test_idea_lineage.py` | 3 | yes |
 | `test_ideas_docs.py` | 10 (unittest) | yes |
 | `test_integrity_relink_flagged.py` | 1 | yes |
 | `test_manifest_determinism.py` | 0 (script) | yes |
-| `test_no_cpu_network_work.py` | 10 | no |
+| `test_no_cpu_network_work.py` | 10 | yes |
 | `test_no_placeholders.py` | 0 (script) | yes (plus selftest) |
 | `test_no_wallclock_budget_outside_perf.py` | 4 | yes |
 | `test_one_quaternion.py` | 2 | yes |
@@ -1246,16 +1260,16 @@ Before step 1, the queue's own lints (`test_queue_todo_ids.py`) and the integrit
 | `test_playground_binary_keys.py` | 2 | yes |
 | `test_playground_integrity.py` | 1 | yes (plus perf) |
 | `test_playground_rule9.py` | 1 | yes (plus selftest in its own main) |
-| `test_queue_todo_ids.py` | 5 | no |
+| `test_queue_todo_ids.py` | 5 | yes |
 | `test_render_only_spatial_use.py` | 2 | yes |
 | `test_root_hygiene.py` | 0 (script) | yes |
 | `test_todo_done_when_consistency.py` | 3 | yes |
 | `test_todo_mirror_consistency.py` | 3 | yes |
 | `test_todo_tick_consistency.py` | 3 | yes |
 | `test_winning_ideas.py` | 8 (unittest) | yes |
-| **Total in `tests/lint/*.py`** | **111** | 25 registered files plus the scripts |
+| **Total in `tests/lint/*.py`** | **111** | all 29 files are registered in CTest (the 0-count ones are scripts with `main()`) |
 
-Other counts used in this chapter: `playground/149_gpu_resident_visibility/tests/test_gpu_resident_visibility.py` 26; `playground/_shared/tests/test_early_guards.py` 16; `playground/_shared/tests/test_gpu_train.py` 15; `tools/runq/tests/test_lanes.py` 39; `tools/runq/tests/test_record_verdict.py` 13; `tools/runq/tests/test_failure_audit.py` 6.
+Other counts used in this chapter: `playground/149_gpu_resident_visibility/tests/test_gpu_resident_visibility.py` 34; `playground/_shared/tests/test_early_guards.py` 16; `playground/_shared/tests/test_gpu_train.py` 15; `tools/runq/tests/test_lanes.py` 52; `tools/runq/tests/test_record_verdict.py` 21; `tools/runq/tests/test_failure_audit.py` 7.
 
 Note on the total: 111 is the sum of the `def test_` column in this table.
 
@@ -1278,7 +1292,7 @@ Note on the total: 111 is the sum of the `def test_` column in this table.
 - `tests/lint/test_playground_integrity.py::test_integrity_selftests` FAILS today (seen on 2026-11-18): 6 cases,
   ideas 02 to 07: "a full PASS/FAIL on disk is trusted" reports BROKEN, `verdict-is-legitimate: shared_sha256
   differs from today's code: the verdict came from older code`. It is an old state, not caused by the work of
-  that day, and it is not among the closing checks. It takes about 4 minutes to run.
+  that day, and it is not among the closing checks. It takes about 4 minutes to run. Superseded on 2026-11-19: the `KNOWN_OLD_RECORDS` allowance covers these six folders (O-10).
 - The quick-run pass of 2026-11-18 added two guard lessons: a tool must pin to a core inside the process's
   allowed set (the queue restricts runs to two cores), and a GPU tool must export the two discrete-GPU hints or
   Windows may give it the integrated GPU; a flow's renderer check catches the second, nothing catches the first

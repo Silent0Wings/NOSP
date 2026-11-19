@@ -93,8 +93,8 @@ Source: `tools/runq/lanes.py` (`audit_gate`, `record`, `after`), `tools/runq/fai
 ```mermaid
 flowchart TD
   A["Run ended with a verdict"] --> B{"Verdict word"}
-  B -->|"PASS"| C{"Clean? (R18: costs counted, VALID record, integrity not BROKEN, no reported arm faster)"}
-  C -->|"yes"| D["Clean PASS: graduate_idea.py at once; owner told afterwards"]
+  B -->|"PASS"| C{"Clean? (R18: costs counted, VALID record, integrity not BROKEN, no reported arm faster; sibling winner allowed, section 17)"}
+  C -->|"yes"| D["Clean PASS: graduate at once (graduate_if_clean.py --apply); owner told afterwards"]
   C -->|"no"| E["PASS not clean: report to the owner first"]
   E --> F{"Owner decides"}
   F -->|"keep as a record"| G1["Recorded PASS, not graduated"]
@@ -118,7 +118,7 @@ flowchart TD
   D --> T["Frozen copy under winning_ideas; changes only by owner yes (R21)"]
 ```
 
-Source: `playground/PLAYGROUND_RULES.md` sections 11, 13 and 14; `.ignore/implementation/failure_audit_flow.md`;
+Source: `playground/PLAYGROUND_RULES.md` sections 11, 13, 14, 16 and 17; `tools/runq/graduate_if_clean.py`; `.ignore/implementation/failure_audit_flow.md`;
 `tools/docs/graduate_idea.py`; `.ignore/owner_decisions.md` items 76, 97, 112, 116, 117, 122.
 
 ### 2.4 Anatomy of the gate decision (`GateSpec.evaluate`)
@@ -165,8 +165,8 @@ PROPOSED or DECLARED. Two states appear in the files:
 
 | State | Where it is written | What the flow does |
 |---|---|---|
-| PROPOSED | `playground/149_gpu_resident_visibility/configs/gpu_resident_visibility.json`, key `gate.status` = `"PROPOSED"`, `gate.declared` = `false` | `run_flow.py` raises `Incomplete("the gate is PROPOSED, not declared by the owner yet ...")` at the summary stage (`playground/149_gpu_resident_visibility/scripts/run_flow.py` line 618). The stage still writes what the proposed gate would say. |
-| PROPOSED (text only) | `playground/131_onion_anchor_gating/configs/onion_anchor.json`, key `declared` starts with "PROPOSED ... the owner confirms before any run" | No code checks the text. The owner must confirm by hand before a run. |
+| DECLARED (idea 149, since 2026-11-18) | `playground/149_gpu_resident_visibility/configs/gpu_resident_visibility.json`, `gate.status` = `"DECLARED"`, `gate.declared` = `true`, `declared_by` = owner | The summary stage decides only when `gate.declared` is true (`playground/149_gpu_resident_visibility/scripts/run_flow.py` line 620). While it is false, the summary raises `Incomplete("the gate is not declared in configs (gate.declared) ...")` (lines 692-693). The gate text was PROPOSED in the chapter's first reading; the config is now DECLARED. |
+| PROPOSED (text only) | `playground/131_onion_anchor_gating/configs/onion_anchor.json`, key `declared` starts with "PROPOSED ... the owner confirms before any run" | No flow reads the text. The graduation check reads only a `gate` object or a `gate_status` field, so it does not see this text either. The owner must confirm by hand before a run. |
 | DECLARED | `playground/_output/124_occlusion_visible_part_lod/full/verdict.json`, `detail`: "Gate DECLARED 2026-11-14 by the owner" | The text is copied into the verdict and the gate summary. No code reads the word. |
 | DECLARED by the main session | `playground/_output/145_table_vs_live_occlusion/full/verdict.json`, `detail`: "Gate declared 2026-11-17 by the main session from the owner's goal ... before any run" | Same as above. The owner did not declare this gate personally in the verdict text. |
 
@@ -197,7 +197,7 @@ the rules file. This is open point O3.
   the record was written forces a re-run (`fc.stale_binaries`). Rule R8 in section 6 explains why.
 - Timed stages: the stages named `draw`, `time`, `timing`, `live`, `measure`, `pick` or `lights`, unless the flow
   declares `TIMED_STAGES` (`DEFAULT_TIMED_NAMES` in `pipeline.py`).
-- Time: a full run can take hours. Examples from the files: idea 145 finished in 5540 s; idea 122 in 10990 s; idea 124
+- Time: a full run can take hours. Owner rule (section 16 and 17): a full run starts only when its estimate is 3 hours or less, and it is stopped at 150 % of its estimate. A queued re-run that only resumes finished stages re-times nothing: start from the timing stage and check the timing files' dates. Examples from the files: idea 145 finished in 5540 s; idea 122 in 10990 s; idea 124
   spent 9929.7 s in training and 5681.7 s in timed work (`failure_audit.md` tables).
 
 ### Step 4. The early guards decide whether the timed work starts
@@ -262,7 +262,7 @@ Guards are cheap checks that run on data that already exists. They sit between t
   by `compare_all.py`, or by hand.
 - Compare: `playground/_shared/compare_all.py` shows `UNTRUSTED (PASS)` or `UNTRUSTED (FAIL)` for an idea whose
   integrity is BROKEN, and exits 1 while any idea is BROKEN. REVIEW is printed and changes nothing.
-- Graduation: `tools/docs/graduate_idea.py` refuses only a BROKEN integrity mark (section 4.5).
+- Graduation: `tools/docs/graduate_idea.py` refuses a verdict that is not a full PASS, and a BROKEN integrity mark unless an owner override is given (section 4.5).
 
 ### Step 10. Outcome
 
@@ -329,8 +329,8 @@ count below the expected number returns FAIL, not INCOMPLETE (open point O5).
 | Levels of the network | 4 levels; level 3 = dropped | `part_lod_core.py` lines 67-69 |
 | Learned-level class weights | clipped to [1, 20] | `part_lod_core.py` line 71 (`CLASS_WEIGHT_MAX`) |
 | G1 headroom floor (idea family) | 1.0 % mean headroom over SAH | `playground/_shared/family_root.py` line 46 (`G1_MIN_HEADROOM_PCT`) |
-| Headroom floor for the failure audit | oracle gain below 3.0 % is flagged | `tools/runq/failure_audit.py` `metric_flags` section 6 |
-| Hole budget (idea 100 family) | 0.1 % (the owner's example in the record) | owner_decisions item 109; code: `early_guards.hole_budget_problem` (factor and slack are parameters) |
+| Headroom floor for the failure audit | oracle, headroom or ceiling gain below 2.0 % is flagged | `tools/runq/failure_audit.py` line 48 (`NO_HEADROOM_PCT`), used in `metric_flags` section 6 |
+| Hole budget (idea 100 family) | 0.1 % (the owner's example in the record) | `.ignore/owner_decisions.md` line 866 (the idea 100 caveat of round 50; the number is not in item 109); code: `early_guards.hole_budget_problem` (factor and slack are parameters) |
 | Room threshold for "no run" | about 2 % | `playground/PLAYGROUND_RULES.md` section 14, last paragraphs (rule on paper; see O8) |
 | Thermal guard limit and resume | 78 C pause, 47 C resume (guard is off unless `NOSP_THERMAL_GUARD=1`) | `tools/bench/run_measured.py` docstring; `playground/_shared/pipeline.py` `_provenance` writes the block |
 
@@ -380,7 +380,7 @@ In the order the code checks them:
 | 19 | Model-scored spec with no predictions, or a prediction without `model_sha256` | BROKEN, "model-scored gate, but no predictions with a model_sha256 were recorded" | line 401-406 |
 | 20 | Everything above passes | OK (or REVIEW for datasets without a stamp, cosmetic stages, missing import record) | `_legit_ok` |
 
-Check 19 is the one that marks most current PASS and FAIL verdicts (section 7, examples 2, 4 and 8).
+Check 19 is the one that marks most current PASS and FAIL verdicts (section 7, examples 1, 2, 7 and 8).
 
 ### 4.5 Integrity status words and what each allows
 
@@ -407,7 +407,7 @@ Sources: `integrity.summarize` (BROKEN is reported before REVIEW); `playground/_
 
 Load limit: `max_cpu_load_pct` of the matching row. The laptop row for the AMD 5900HS has 8 (`machines.json` line 47).
 The other laptop row has 15 (line 20). The code default `DEFAULT_MAX_CPU_LOAD` is 8.0 (`preflight.py` line 62).
-The preflight docstring still says 15 % (open point O9).
+The preflight docstring still says 15 % (open point O9). The Intel 155U laptop row (line 20) is out of use. GitHub Desktop and OneDrive can make a hardware record INVALID (rules section 17).
 
 | Record file | Written when | Meaning |
 |---|---|---|
@@ -454,7 +454,7 @@ Cause vocabulary (`CAUSES`): `inference`, `search`, `traversal`, `complexity`, `
 | count_vs_time | `counted_ratio_*` with `table` or `baked` above 1 | gate_baseline | the near-free table path is slower in the time reading |
 | counted_loss | `counted_ratio_*` above 1 (no table flag) | inference | slower once decision or inference cost is counted |
 | decision_heavy | `decision_share*` above 0.05 | inference | decision costs over 5 % of the work it saves |
-| low_headroom | `oracle_gain_pct`, `headroom_pct` or `ceiling_gain_pct` below 3.0 | no_headroom | even a perfect choice gains little |
+| low_headroom | `oracle_gain_pct`, `headroom_pct` or `ceiling_gain_pct` below 2.0 (`NO_HEADROOM_PCT`, line 48) | no_headroom | even a perfect choice gains little |
 | degenerate | Detail matches "degenerate", "same removal on every view", "keeps every group", "does not depend on the view" | training_data | network output does not depend on the view |
 | pins | Detail matches "pinned", "pins are empty" or "not pinned" | harness_bug | a provenance stop, not a result |
 
@@ -604,6 +604,10 @@ Item 3 is written by the code of some flows as an UNEARNED mark (item 2 is compu
 - the mark does not change the verdict. It is a note. The lineage builder reads the word "unearned" and shows the idea
   as "PASS (unearned)" (`tools/docs/build_idea_lineage.py` lines 72-73).
 
+**Sibling winner (section 17).** A full-run PASS whose only faster reported arm is another variant of the same family that is itself a winner graduates at once; the owner is told afterwards. A faster arm that is not a winner still goes to the owner first.
+
+**Measurements and standard gate (section 16 and 17).** A measurement idea (for example idea 149's jumpy-camera test) has no PASS or FAIL. New ideas born from the owner's answers of 2026-11-18 use the standard gate without asking again, once the pre-check shows room and the quick run is audited. A tuned method is tuned on views that are not the gate's held-out views, and its settings are frozen before the verdict.
+
 **PASS by the rule, not a win.** Written after the run by the main session or an agent. The gate is met as written,
 but the reading says the win is not real. The reasons in the files:
 
@@ -662,16 +666,16 @@ Note: the rule "strong and timed the same way" is text only. C6 checks that a ba
 - PLAYGROUND_RULES section 14: under about 2 % the idea is not queued, it rests.
 - Owner item 124(b) shows the rule in use: ideas 120 and 102 had no room even with free inference and were parked
   (`.ignore/parked/2026-11-18/`); idea 128 was put at rest (pre-check: no room on 2 of 3 meshes).
-- Code: no check finds the 2 % number. The only numeric room floor in code is G1 at 1.0 % in idea families
-  (`family_root.py` line 46). The low_headroom flag uses 3.0 % (open point O8).
+- Code: no check finds the 2 % number before a run. The only numeric room floor in code is G1 at 1.0 % in idea families
+  (`family_root.py` line 46). The failure audit's `no_headroom` flag uses 2.0 % (`NO_HEADROOM_PCT`; open point O8).
 - The "room" can also be measured after the run: the failure audit reads `oracle_gain_pct`, `headroom_pct` or
-  `ceiling_gain_pct`. Below 3.0 % it flags `no_headroom`.
+  `ceiling_gain_pct`. Below 2.0 % it flags `no_headroom`.
 
 ### 5.9 What happens after each outcome
 
 | Outcome | Automatic next step | Manual next step | Source |
 |---|---|---|---|
-| Clean PASS | Record draft (`record_verdict.py --dry-run`), failure audit (no pause for PASS with no flags) | Main session graduates at once with `graduate_idea.py` and tells the owner afterwards; adds `graduated` to `doc/ideas/catalog.json` | rule R19; owner item 122(i) |
+| Clean PASS | Record draft (`record_verdict.py --dry-run`), failure audit (no pause for PASS with no flags) | `tools/runq/graduate_if_clean.py` decides (the queue runs it after each full PASS). For a new idea whose gate is declared by the owner or is the standard gate (section 16), the main session graduates at once with `graduate_idea.py` (`--apply` or `--auto-graduate`) and tells the owner afterwards; adds `graduated` to `doc/ideas/catalog.json` | rule R19; owner item 122(i) |
 | PASS not clean | Same as clean | Reported to the owner before any graduation; owner may graduate with `--owner-override` (as for 125 and 145) | rule R19; owner items 116, 122(i) |
 | FAIL | Failure audit; pause for the agent audit when flags or FAIL | Read-only agent audit; main session records DROP, REITERATE or RE-RUN ONLY | owner item 76; `failure_audit_flow.md` |
 | FAIL, DROP | Queue continues after the pending file is deleted | Catalog note and todo line with a one-line reason | `failure_audit_flow.md` section 3 |
@@ -681,6 +685,8 @@ Note: the rule "strong and timed the same way" is text only. C6 checks that a ba
 | ERROR | Quick ERROR blocks the full run; full ERROR audited | Read the crash or integrity reason; fix; re-run | `lanes.py` `after`; owner item 100, 103, 105 |
 | NOT_IMPLEMENTED | none | Write the flow or keep as declared stubs | `stub_verdict.py` |
 | Pre-check: no room | Not queued | At rest; parked if the variants were built | owner item 124(b) |
+
+Frozen without graduation (section 17): ideas 23, 24, 98, 100 and 108 are treated as winners (no edit, rebuild, re-pin or re-run) until the owner reviews each. Winners as of 2026-11-19 are 09, 14, 47, 56, 59, 61, 62, 75, 81, 125, 145, 146, 147, 149, 157, 160 and 162 (`winning_ideas/`). Idea 165 passed 3/3 on 2026-11-19 and waits for the owner.
 
 ---
 
@@ -694,7 +700,7 @@ function that enforces it at run time. "Manual check" means no code enforces it.
 | R1 | Exit 0 means PASS only. Exit codes: 0 PASS, 4 FAIL, 3 INCOMPLETE or NOT_IMPLEMENTED, 1 ERROR, 2 environment missing. | `PLAYGROUND_RULES.md` section 2 | Code: `flow_common.VERDICT_EXIT`; C2 and C3 for the launcher (`check_launcher`, `check_exit_code_propagates`) |
 | R2 | Every run writes `verdict.json` for exits 0, 1, 3 and 4. | section 3 | Code: `flow_common.write_verdict`, `pipeline._verdict` |
 | R3 | `verdict.json` has `idea`, `verdict`, `exit_code`, `gate`, `passed`, `total`, `key_metrics`, `mode`, `dataset`, `report`, `detail`, `finished_utc`. | section 3 | Code: `write_verdict` |
-| R4 | The gate is fixed in the README before the first full run and does not move to fit the result. A pre-check may end the flow with FAIL when there is nothing to learn. | section 4 | Manual check (the README date and the plan section). Code: `GateFailed`. Flows 149 and 158: `gate.declared` flag |
+| R4 | The gate is fixed in the README before the first full run and does not move to fit the result. A pre-check may end the flow with FAIL when there is nothing to learn. | section 4 | Manual check (the README date and the plan section). Code: `GateFailed`. Flows 149 and 158 read `gate.declared` (both `true` now) |
 | R5 | `--quick` is a smoke test, never a verdict. Quick runs write `mode: quick`. | section 5 | C5 check 2 (quick only is N/A); `lanes.py` `OK_QUICK_EXITS`; test `tools/runq/tests/test_lanes.py::test_failed_quick_skips_full_and_untimed_failure_drops_later_stages` |
 | R6 | Results in READMEs and `todo.md` are full-mode only. | section 5 | Manual check |
 | R7 | Compare reads each idea's full and quick verdict. Exit 1 on ERROR. | section 6 | `playground/_shared/compare_all.py` |
@@ -708,8 +714,8 @@ function that enforces it at run time. "Manual check" means no code enforces it.
 | R15 | A verdict counts only with integrity OK. A BROKEN idea is stopped before its flow (static set). | section 10 | Code: `run_all.bat` calls the checker; `integrity._write_error_verdict`. Compare: `compare_all.py` |
 | R16 | A verdict written before 2026-10-10 has no provenance and is BROKEN until re-run. | section 10 | C5 check 5 |
 | R17 | Every executable a flow runs is a verdict input (binary ledger). A rebuilt binary makes its verdict BROKEN. | section 10 | Code: `fc._record_binary`, C5 check 15; manual check for test executables |
-| R18 | Clean PASS: full run, every cost counted, VALID hardware, integrity not BROKEN, no reported arm faster. Holes are not a criterion (owner item 113). | section 11; owner items 113, 122(i) | Manual check. `graduate_idea.py` checks only the verdict word and integrity (BROKEN). Hardware and arm rules are not coded |
-| R19 | A clean PASS is graduated at once, as it is; the owner is told afterwards. A PASS that is not clean is reported to the owner first. | section 11; owner item 122(i) | Manual check (the main session runs `graduate_idea.py`). Not automated: `lanes.py` does not graduate |
+| R18 | Clean PASS: full run, every cost counted, VALID hardware, integrity not BROKEN, no reported arm faster. Holes are not a criterion (owner item 113). | section 11; owner items 113, 122(i) | Partly code: `tools/runq/graduate_if_clean.py` checks verdict, hardware record, integrity, the `unearned` field and the gate declaration. The cost reading is manual. `graduate_idea.py` itself checks only the verdict word and BROKEN |
+| R19 | A clean PASS is graduated at once, as it is; the owner is told afterwards. A PASS that is not clean is reported to the owner first. | section 11; owner item 122(i) | Partly code: `lanes.graduate_check` runs `graduate_if_clean.py` after each full PASS and applies only with `--auto-graduate`; the main session tells the owner |
 | R20 | A graduated idea is frozen. Anything further is a new variant in its own folder. | section 11, section 13 | Test `tests/lint/test_winning_ideas.py` (manifest) |
 | R21 | Winning ideas are frozen: no edit, rebuild, re-pin or re-run without the owner's answer to a multiple-choice question. "No answer" is not a yes. | section 13; owner item 112 | Manual check. Written into `.agents/AGENTS.md` and the todo and queue files |
 | R22 | Ideas must be wired into the lineage graph before the folder is committed. | section 12 | Test `tests/lint/test_idea_lineage.py` |
@@ -717,7 +723,7 @@ function that enforces it at run time. "Manual check" means no code enforces it.
 | R24 | A CPU network path must be declared in the idea's config as `cpu_network_work` with a reason, and the owner confirms it. | section 14 last paragraphs | Test `test_no_new_cpu_network_work`, `test_exemptions_are_well_formed`, `test_baseline_only_shrinks`; queue `lanes.cpu_guard` |
 | R25 | A new idea's network stage not on CUDA ends BLOCKED, never PASS or FAIL. | section 14 | Code: `playground/149_gpu_resident_visibility/scripts/cpu_network_rule.py` (raises `Incomplete`, exit 3) |
 | R26 | Both sides of a gate use the same device path; every cost of the method is inside the gated time. | section 14 last paragraphs | Manual check |
-| R27 | Pre-check before a full run: list every network stage, its device, rows, time estimate; a stage over about 30 min is fixed before the run. | section 14 | Manual check (no code finds the 30 min limit; grep of `tools/runq` and `playground/_shared` found only the 1800 s stall timeout of `lanes.py`, line 285) |
+| R27 | Pre-check before a full run: list every network stage, its device, rows, time estimate; a stage over about 30 min is fixed before the run. | section 14 | Manual check (no code finds the 30 min limit; grep of `tools/runq` and `playground/_shared` found only the 1800 s stall timeout of `lanes.py`, line 299) |
 | R28 | No full run before the quick run has been run and audited: wiring, time per stage, estimate, CPU network work, cache hit rates, room. | section 14 | Manual check (queue order only; the audit runs after a quick run only when it blocks) |
 | R29 | Under about 2 % room: the idea rests and is not run. | section 14 | Manual check |
 | R30 | After a FAIL, INCOMPLETE, BLOCKED, ERROR, UNKNOWN or any flag the queue pauses for the agent audit. | owner item 76; `failure_audit_flow.md` | Code: `lanes.audit_gate`, `failure_audit.audit` (`needs_agent_audit`); tests `test_plain_fail_needs_the_agent_audit`, `test_error_needs_the_agent_audit` in `tools/runq/tests/test_failure_audit.py` |
@@ -793,7 +799,7 @@ computed from a recorded ratio, the computation is shown.
 - Cost: the network is 0.79 ms per view on the CPU against 0.14 ms for a full draw; it is not inside the gate.
 - Failure audit: `needs_agent_audit` yes; no flags; first guess "other". The auto guess does not name the cause.
 - Agent audit (owner item 121): cause training_data. Decision: REITERATE only as a new variant, waiting for the owner.
-- Total time from the audit: about 16080 s (4.5 h): training 9929.7 s, timed draw 5681.7 s.
+- Total time from the audit: about 16070 s (4.5 h; 9929.7 s is 61.8 % of it): training 9929.7 s, timed draw 5681.7 s.
 - Lesson: a FAIL can be valid even when the hardware record is INVALID for a stage that is not timed. The record and the
   verdict are separate fields.
 
@@ -896,7 +902,7 @@ computed from a recorded ratio, the computation is shown.
 Use this list for one idea, from a finished run to its outcome.
 
 1. [ ] Confirm the gate is in the README and the plan (section 2) and was fixed before the first full run (R4).
-2. [ ] Confirm the gate is DECLARED. If the idea's config has `gate.declared` = `false` (ideas 149, 158), the owner has not
+2. [ ] Confirm the gate is DECLARED. If the config has `gate.declared` = `false`, or its text says PROPOSED (idea 131), the owner has not
        declared it yet; no full run.
 3. [ ] Confirm `Pipeline(gate=...)` and `GateSpec` agree: the quantifier phrase is copied verbatim from the gate sentence (R9).
 4. [ ] Confirm every criterion and unit count matches the sentence (min_units, tiers, seeds, mesh count).
@@ -913,12 +919,12 @@ Use this list for one idea, from a finished run to its outcome.
 15. [ ] Read `failure_audit.md`: needs yes means the agent audit comes next (R30).
 16. [ ] Run the full integrity check and read C5, C6 and C7. BROKEN means UNTRUSTED.
 17. [ ] For a PASS: check the reported arms (any arm at least as fast as the gated arm?) and whether the win is real (section 5.4).
-18. [ ] For a PASS that is clean and whose integrity is not BROKEN: graduate with `graduate_idea.py --evidence "..."`, then add `graduated` in `doc/ideas/catalog.json`, regenerate the docs, and tell the owner.
+18. [ ] For a PASS that is clean and whose integrity is not BROKEN: check with `graduate_if_clean.py <idea>`, then graduate with `graduate_idea.py --evidence "..."`, then add `graduated` in `doc/ideas/catalog.json`, regenerate the docs, and tell the owner.
 19. [ ] For a PASS that is not clean: report to the owner first.
 20. [ ] For a FAIL: read the agent audit and record DROP, REITERATE (new variant folder) or RE-RUN ONLY in the catalog note and the todo entry. Delete the pending file.
 21. [ ] For INCOMPLETE or BLOCKED: fix the named reason (section 9), quick run, full run.
 22. [ ] For ERROR: read the crash text, or the integrity reason in `detail`; fix; re-run.
-23. [ ] Never edit a winner or re-run it without the owner's yes (R21).
+23. [ ] Never edit a winner or re-run it without the owner's yes (R21). Between a full run and the owner's decision on it, the idea's code, config and tool are not edited.
 24. [ ] Apply the record draft (`record_verdict.py` without `--dry-run`) and commit with the title it prints (R46).
 
 ---
@@ -940,7 +946,7 @@ Use this list for one idea, from a finished run to its outcome.
 | Counted gate instead of measured time | Owner items 97 and 117: idea 65's counted bunny pass is 18 % slower when priced with measured times | Measure the time, or count every cost including inference |
 | Inference on the CPU from Python | Owner item 117: ideas 120 and 102 lose to their own CPU ONNX inference from Python, 5 to 40 times the work they save | Move the network to the GPU or a native path; declare any CPU path |
 | Gate that tests a learned path that never fires | Failure audit `path_share` flag (`harness_bug`); owner item 76 | Check the routing rule; the flag is the first signal |
-| Auto audit flag taken as truth | Owner item 117: `seeds_identical` flags on 46, 66, 74 and `harness_bug` on 42 were false alarms | Read the flag against the code before a DROP or REITERATE |
+| First guess taken as the decision | `failure_audit.py` says it never decides; the read-only agent audit does (owner item 76) | Read the flag against the code before a DROP or REITERATE |
 | Quick run used as a result | Rule R5 (PLAYGROUND_RULES section 5) | Only full runs go into READMEs and todo entries |
 | Editing a winner | Rule R21; owner item 112 | Create a variant folder; ask the owner with the four-option question |
 | "No preference" taken as a yes | Owner item 116 (lesson recorded): a no-preference answer is not a yes for anything touching a winner | Wait for an explicit yes |
@@ -966,7 +972,7 @@ Use this list for one idea, from a finished run to its outcome.
 | `the GPU must be the RTX 3080` | INCOMPLETE, 3 | Run on the registered machine with the registered GPU |
 | `BLOCKED: A/A ...` or `pooled A/A control failed ...` | INCOMPLETE, 3 (after timing) | Fix the harness noise on the task metric; re-run |
 | `timed metrics missing or out of limits: ...` | INCOMPLETE, 3 | Same as A/A: read which unit; fix the harness |
-| `the gate is PROPOSED, not declared by the owner yet` | INCOMPLETE, 3 | Owner declares the gate; then set `declared` |
+| `the gate is not declared in configs (gate.declared)` | INCOMPLETE, 3 (summary stage) | Owner declares the gate; then set `gate.declared`; the summary of a DECLARED gate decides (idea 149 is DECLARED now) |
 | `only N/M rows measured; an incomplete gate cannot pass` | FAIL, 4 (from `GateSpec.evaluate`) | Check why rows are missing; a flow should stop earlier with INCOMPLETE (O5) |
 | `required unit(s) not measured` | FAIL, 4 | Measure the required unit |
 | `every ... must satisfy ...: N/M pass` with some units failing | FAIL, 4 | Failure audit; agent audit; DROP, REITERATE or RE-RUN ONLY |
@@ -1005,12 +1011,12 @@ These are places where the files disagree, where a rule has no code, or where a 
 | O5 | `GateSpec.evaluate` returns FAIL (not INCOMPLETE) when rows are fewer than expected. The rule says an incomplete gate is INCOMPLETE. | `playground/_shared/gate_spec.py` `evaluate` lines "need_rows"; `PLAYGROUND_RULES.md` section 2 (INCOMPLETE meaning). | Flows must check counts first (idea 145 does). Decide if `evaluate` should return INCOMPLETE. |
 | O6 | The static pre-run check does not include C5, C6 or C7. A verdict from older code is only found later (compare or manual). | `integrity.STATIC = ("no-fake-data", "launcher", "verdict-matches-gate")`. | Keep as is, or add C5 to the pre-run set. |
 | O7 | "Exactly one stage decides" is not checked by code. The engine uses the last `_decision` it finds. | `pipeline.run` line `decision = outputs.get("_decision", decision)`; rule 8 text. | Add a count check in C4 or the engine. |
-| O8 | The "about 2 % room, do not run" rule has no code. The only room floor in code is G1 at 1.0 % (idea families), and the failure audit flags headroom below 3.0 %. | `PLAYGROUND_RULES.md` section 14; `family_root.py` line 46; `failure_audit.py` `metric_flags` section 6. | Owner decision on one number, then one code path. |
+| O8 | The "about 2 % room, do not run" rule has no pre-run code. The failure audit applies 2.0 % after a run (`NO_HEADROOM_PCT`); G1 in idea families uses 1.0 %. | `PLAYGROUND_RULES.md` section 14; `family_root.py` line 46; `failure_audit.py` `metric_flags` section 6. | Owner decision on one number, then one code path. |
 | O9 | The P4 default load limit: the preflight docstring says 15 %, the code default is 8.0, and the machine rows are 8 (AMD laptop) and 15 (Intel laptop). | `tools/bench/preflight.py` docstring line 21-23 and line 62; `.ignore/benchmark_results/machines.json` lines 20 and 47. | Fix the docstring to name the machine row as the source. |
 | O10 | A `model_scored` gate with no predictions is BROKEN. Many table and culling gates (124, 122, 125, 139, 145) carry `model_scored = true` although no learned model is evaluated at run time. | `integrity.py` C5 check 19; the spec values in each verdict's `provenance.gate_spec`; owner item 116 (bookkeeping gap). | Set `model_scored` only where a model's predictions are scored, or record the predictions. |
 | O11 | A `model_sha256` can be a label such as `best-constant:<arm>:<threshold>`. C5 checks only that the field is truthy. | `playground/_shared/family_root.py` line 388; `integrity.py` line 403. | Require a file hash or a registered label. |
-| O12 | `BLOCKED` is not a verdict word, but `failure_audit.py` lists it in `needs_agent_audit`. | `tools/runq/failure_audit.py` line 177; `PLAYGROUND_RULES.md` section 2 (verdict list). | Remove it, or document the detail-prefix use. |
-| O13 | The auto graduation of a clean PASS (owner item 122(i)) is not code. `lanes.py` runs `record_verdict.py --dry-run` only; `graduate_idea.py` checks the verdict word and BROKEN, not the hardware record or the reported arms. | `tools/runq/lanes.py` `record`; `tools/docs/graduate_idea.py` `graduate`. | Add the clean checks to `graduate_idea.py` or to a dedicated check, or keep it manual. |
+| O12 | `BLOCKED` is not a verdict word, but `failure_audit.py` lists it in `needs_agent_audit`. | `tools/runq/failure_audit.py` line 199; `PLAYGROUND_RULES.md` section 2 (verdict list). | Remove it, or document the detail-prefix use. |
+| O13 | `tools/runq/graduate_if_clean.py` decides a clean PASS, and `lanes.graduate_check` runs it after each full PASS (it applies only with `--auto-graduate`). Its `arms` check reads a verdict field `unearned` that no flow writes, so every PASS reads "cannot tell" and is not clean; the UNEARNED mark is only text in `detail`. The cost reading is manual. | `tools/runq/graduate_if_clean.py` `check_arms`; `tools/runq/lanes.py` `graduate_check`; `tools/docs/build_idea_lineage.py` lines 70-73. | Write the `unearned` field in a shared helper (O14), or let the check read the detail text; the owner decides which. |
 | O14 | The `UNEARNED` mark is written by each flow's own code, not by a shared check. Some flows have it, others do not. | Files listed in section 5.4 (125, 122, 109 and others). | Move the mark to a shared helper if it is a rule. |
 | O15 | Idea 109's FAIL verdict still carries the text "UNEARNED PASS" in its detail. | `playground/_output/109_shadow_caster_culling/full/verdict.json` detail. | Re-write the summary (owner decision) or leave a note. |
 | O16 | Idea 145's C6 REVIEW (0 views) is caused by `units.views` = 0 in provenance, which comes from `ctx.p.get("views")`. Other verdicts show `views: null`, so C6 skips them. | `pipeline.py` `_provenance` line 588; verdict files of 145 (0) and 124 / 122 / 125 (null). | Record the real view count in every flow. |
