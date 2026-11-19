@@ -1,0 +1,353 @@
+{
+ "tiers": {
+  "T100k": {
+   "meshes": [
+    "T100k_3",
+    "T100k_1",
+    "T100k_2"
+   ],
+   "control": {
+    "meshes": 3,
+    "median": 1.0010893485080767,
+    "ci_lower": 0.999776568993125,
+    "ci_upper": 1.0021421139302695,
+    "half_width": 0.0011827724685722907,
+    "per_mesh": {
+     "T100k_1": 1.001279603581544,
+     "T100k_2": 1.0010893485080767,
+     "T100k_3": 0.9998692565333844
+    },
+    "fails": false
+   },
+   "best_case_vs_distance": {
+    "meshes": 3,
+    "median": 0.7266712439609099,
+    "ci_lower": 0.7195879604013008,
+    "ci_upper": 0.7377804949938634,
+    "half_width": 0.009096267296281324,
+    "per_mesh": {
+     "T100k_1": 0.7192952958917592,
+     "T100k_2": 0.7823790340455714,
+     "T100k_3": 0.7266712439609099
+    }
+   },
+   "best_case_vs_full": {
+    "meshes": 3,
+    "median": 0.9347570172153753,
+    "ci_lower": 0.9329623679520533,
+    "ci_upper": 0.9374645617916841,
+    "half_width": 0.0022510969198153985,
+    "per_mesh": {
+     "T100k_1": 0.8996344981125585,
+     "T100k_2": 0.9347570172153753,
+     "T100k_3": 0.9817927281750587
+    }
+   },
+   "distance_vs_full": {
+    "meshes": 3,
+    "median": 1.2507165044048014,
+    "ci_lower": 1.2407407707621811,
+    "ci_upper": 1.2605795964256539,
+    "half_width": 0.009919412831736363,
+    "per_mesh": {
+     "T100k_1": 1.2507165044048014,
+     "T100k_2": 1.1947623549954793,
+     "T100k_3": 1.3510823998257357
+    }
+   },
+   "floored_share": 0.25462962962962965
+  },
+  "T250k": {
+   "meshes": [
+    "T250k_3",
+    "T250k_2",
+    "T250k_1"
+   ],
+   "control": {
+    "meshes": 3,
+    "median": 1.00067595367035,
+    "ci_lower": 0.9983451084897945,
+    "ci_upper": 1.0026601566400042,
+    "half_width": 0.002157524075104833,
+    "per_mesh": {
+     "T250k_1": 1.0008788348753053,
+     "T250k_2": 0.9997439290040449,
+     "T250k_3": 1.00067595367035
+    },
+    "fails": false
+   },
+   "best_case_vs_distance": {
+    "meshes": 3,
+    "median": 0.784756870078501,
+    "ci_lower": 0.7807733143894799,
+    "ci_upper": 0.7886230026078616,
+    "half_width": 0.003924844109190806,
+    "per_mesh": {
+     "T250k_1": 0.8366751181703731,
+     "T250k_2": 0.7777770471944375,
+     "T250k_3": 0.784756870078501
+    }
+   },
+   "best_case_vs_full": {
+    "meshes": 3,
+    "median": 0.8062729367215752,
+    "ci_lower": 0.8028930816834795,
+    "ci_upper": 0.8091418238779184,
+    "half_width": 0.0031243710972194694,
+    "per_mesh": {
+     "T250k_1": 0.8726225156988412,
+     "T250k_2": 0.7943458576047753,
+     "T250k_3": 0.8062729367215752
+    }
+   },
+   "distance_vs_full": {
+    "meshes": 3,
+    "median": 1.02741749382955,
+    "ci_lower": 1.0238965049733129,
+    "ci_upper": 1.0309750863491611,
+    "half_width": 0.003539290687924135,
+    "per_mesh": {
+     "T250k_1": 1.0429645829639074,
+     "T250k_2": 1.0213027762520173,
+     "T250k_3": 1.02741749382955
+    }
+   },
+   "floored_share": 0.5509259259259259
+  },
+  "T500k": {
+   "meshes": [
+    "T500k_3",
+    "T500k_1",
+    "T500k_2"
+   ],
+   "control": {
+    "meshes": 3,
+    "median": 0.9996291124516312,
+    "ci_lower": 0.9967542016953556,
+    "ci_upper": 1.002517954684018,
+    "half_width": 0.0028818764943311925,
+    "per_mesh": {
+     "T500k_1": 0.9996291124516312,
+     "T500k_2": 0.9988199131549904,
+     "T500k_3": 1.0003676704295636
+    },
+    "fails": false
+   },
+   "best_case_vs_distance": {
+    "meshes": 3,
+    "median": 0.8667664205401401,
+    "ci_lower": 0.8524418223268487,
+    "ci_upper": 0.8797832670776098,
+    "half_width": 0.013670722375380528,
+    "per_mesh": {
+     "T500k_1": 0.7668072336087995,
+     "T500k_2": 0.9407274805790409,
+     "T500k_3": 0.8667664205401401
+    }
+   },
+   "best_case_vs_full": {
+    "meshes": 3,
+    "median": 0.7109896873493561,
+    "ci_lower": 0.6997252492258207,
+    "ci_upper": 0.720903391899933,
+    "half_width": 0.010589071337056166,
+    "per_mesh": {
+     "T500k_1": 0.6176860284450368,
+     "T500k_2": 0.8162439867715516,
+     "T500k_3": 0.7109896873493561
+    }
+   },
+   "distance_vs_full": {
+    "meshes": 3,
+    "median": 0.8202783016285874,
+    "ci_lower": 0.8151457267645281,
+    "ci_upper": 0.8253208361330985,
+    "half_width": 0.005087554684285178,
+    "per_mesh": {
+     "T500k_1": 0.8055297359911976,
+     "T500k_2": 0.8676731610616216,
+     "T500k_3": 0.8202783016285874
+    }
+   },
+   "floored_share": 0.4660493827160494
+  }
+ },
+ "per_mesh": {
+  "T100k_3": {
+   "draw": "07_best_case/T100k_3/run_draw.csv",
+   "views": 216,
+   "floored": {
+    "distance": 0,
+    "best_case": 0
+   },
+   "floored_share": {
+    "distance": 0.0,
+    "best_case": 0.0
+   },
+   "psnr_db_min": {
+    "distance": 40.629,
+    "best_case": 50.703
+   },
+   "rule_gpu_mismatch_share": 0.0,
+   "ratio_vs_distance": 0.7266712439609099,
+   "ratio_vs_full": 0.9817927281750587
+  },
+  "T100k_1": {
+   "draw": "07_best_case/T100k_1/run_draw.csv",
+   "views": 216,
+   "floored": {
+    "distance": 0,
+    "best_case": 20
+   },
+   "floored_share": {
+    "distance": 0.0,
+    "best_case": 0.09259259259259259
+   },
+   "psnr_db_min": {
+    "distance": 40.187,
+    "best_case": 34.575
+   },
+   "rule_gpu_mismatch_share": 0.0,
+   "ratio_vs_distance": 0.7192952958917592,
+   "ratio_vs_full": 0.8996344981125585
+  },
+  "T100k_2": {
+   "draw": "07_best_case/T100k_2/run_draw.csv",
+   "views": 216,
+   "floored": {
+    "distance": 15,
+    "best_case": 145
+   },
+   "floored_share": {
+    "distance": 0.06944444444444445,
+    "best_case": 0.6712962962962963
+   },
+   "psnr_db_min": {
+    "distance": 38.99,
+    "best_case": 27.04
+   },
+   "rule_gpu_mismatch_share": 0.0,
+   "ratio_vs_distance": 0.7823790340455714,
+   "ratio_vs_full": 0.9347570172153753
+  },
+  "T250k_3": {
+   "draw": "07_best_case/T250k_3/run_draw.csv",
+   "views": 216,
+   "floored": {
+    "distance": 0,
+    "best_case": 107
+   },
+   "floored_share": {
+    "distance": 0.0,
+    "best_case": 0.49537037037037035
+   },
+   "psnr_db_min": {
+    "distance": 40.325,
+    "best_case": 32.676
+   },
+   "rule_gpu_mismatch_share": 0.0,
+   "ratio_vs_distance": 0.784756870078501,
+   "ratio_vs_full": 0.8062729367215752
+  },
+  "T250k_2": {
+   "draw": "07_best_case/T250k_2/run_draw.csv",
+   "views": 216,
+   "floored": {
+    "distance": 0,
+    "best_case": 106
+   },
+   "floored_share": {
+    "distance": 0.0,
+    "best_case": 0.49074074074074076
+   },
+   "psnr_db_min": {
+    "distance": 40.002,
+    "best_case": 35.519
+   },
+   "rule_gpu_mismatch_share": 0.0,
+   "ratio_vs_distance": 0.7777770471944375,
+   "ratio_vs_full": 0.7943458576047753
+  },
+  "T250k_1": {
+   "draw": "07_best_case/T250k_1/run_draw.csv",
+   "views": 216,
+   "floored": {
+    "distance": 0,
+    "best_case": 144
+   },
+   "floored_share": {
+    "distance": 0.0,
+    "best_case": 0.6666666666666666
+   },
+   "psnr_db_min": {
+    "distance": 40.601,
+    "best_case": 29.27
+   },
+   "rule_gpu_mismatch_share": 0.0,
+   "ratio_vs_distance": 0.8366751181703731,
+   "ratio_vs_full": 0.8726225156988412
+  },
+  "T500k_3": {
+   "draw": "07_best_case/T500k_3/run_draw.csv",
+   "views": 216,
+   "floored": {
+    "distance": 2,
+    "best_case": 102
+   },
+   "floored_share": {
+    "distance": 0.009259259259259259,
+    "best_case": 0.4722222222222222
+   },
+   "psnr_db_min": {
+    "distance": 39.774,
+    "best_case": 35.903
+   },
+   "rule_gpu_mismatch_share": 0.0,
+   "ratio_vs_distance": 0.8667664205401401,
+   "ratio_vs_full": 0.7109896873493561
+  },
+  "T500k_1": {
+   "draw": "07_best_case/T500k_1/run_draw.csv",
+   "views": 216,
+   "floored": {
+    "distance": 2,
+    "best_case": 56
+   },
+   "floored_share": {
+    "distance": 0.009259259259259259,
+    "best_case": 0.25925925925925924
+   },
+   "psnr_db_min": {
+    "distance": 39.378,
+    "best_case": 37.168
+   },
+   "rule_gpu_mismatch_share": 0.0,
+   "ratio_vs_distance": 0.7668072336087995,
+   "ratio_vs_full": 0.6176860284450368
+  },
+  "T500k_2": {
+   "draw": "07_best_case/T500k_2/run_draw.csv",
+   "views": 216,
+   "floored": {
+    "distance": 0,
+    "best_case": 144
+   },
+   "floored_share": {
+    "distance": 0.0,
+    "best_case": 0.6666666666666666
+   },
+   "psnr_db_min": {
+    "distance": 40.568,
+    "best_case": 30.329
+   },
+   "rule_gpu_mismatch_share": 0.0,
+   "ratio_vs_distance": 0.9407274805790409,
+   "ratio_vs_full": 0.8162439867715516
+  }
+ },
+ "findings": [
+  "T100k: 25.5 % of the best case's views are below the 40 dB floor (limit 10 %)",
+  "T250k: 55.1 % of the best case's views are below the 40 dB floor (limit 10 %)",
+  "T500k: 46.6 % of the best case's views are below the 40 dB floor (limit 10 %)"
+ ]
+}
