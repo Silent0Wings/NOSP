@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import math
+import re
 from typing import Any, Dict, List, Sequence, Tuple
 
 
@@ -123,3 +124,18 @@ def shrink(plan: Dict[str, Any], rates: Dict[str, Dict[str, float]], limit_min: 
         plan["sizes"][big]["frames"] = 16
         notes.append(f"{big} frames per sample set to 16 (from {frames})")
     return plan, notes
+
+
+PYR_CHECK_RE = re.compile(
+    r"^PYR_CHECK visible=(\d+) drawn=(\d+) dropped=(\d+) dropped_frames=(\d+) twin_diff=(\d+)\s*$", re.M)
+
+
+def parse_pyr_check(text: str) -> Dict[str, int]:
+    """The one machine-readable line of the tool's pyr_selfcheck:
+    `PYR_CHECK visible=N drawn=N dropped=N dropped_frames=N twin_diff=N`. The human lines are not parsed.
+    ValueError unless exactly one such line is present."""
+    found = PYR_CHECK_RE.findall(text)
+    if len(found) != 1:
+        raise ValueError(f"expected one PYR_CHECK line, found {len(found)}")
+    v, d, dr, df, td = (int(x) for x in found[0])
+    return {"visible": v, "drawn": d, "dropped": dr, "dropped_frames": df, "twin_diff": td}

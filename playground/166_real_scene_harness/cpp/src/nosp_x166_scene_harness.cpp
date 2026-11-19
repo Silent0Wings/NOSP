@@ -2476,6 +2476,11 @@ int RunPyrSelfCheck(const Args& a, const Window& win) {
                  static_cast<unsigned long long>(dropFrames), firstDropFrame);
     std::fprintf(stderr, "%s twin check: %llu object-frames where obj_frustum_pyr_b kept a different object (target 0)\n", kTag,
                  static_cast<unsigned long long>(twinDiff));
+    // One machine-readable line for the flow (paths stage parses only this line).
+    std::fprintf(stderr, "PYR_CHECK visible=%llu drawn=%llu dropped=%llu dropped_frames=%llu twin_diff=%llu\n",
+                 static_cast<unsigned long long>(refVisible), static_cast<unsigned long long>(kept_n),
+                 static_cast<unsigned long long>(dropped), static_cast<unsigned long long>(dropFrames),
+                 static_cast<unsigned long long>(twinDiff));
     return twinDiff == 0 ? 0 : 1;
 }
 

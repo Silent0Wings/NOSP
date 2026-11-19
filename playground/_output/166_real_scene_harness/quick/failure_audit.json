@@ -1,0 +1,45 @@
+{
+ "idea": "166_real_scene_harness",
+ "mode": "quick",
+ "verdict": "ERROR",
+ "passed": null,
+ "total": null,
+ "detail": "cannot read the pyramid check for S10|mix_1: see 04_paths/logs/pyr_S10_mix_1.log",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.1,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 1.5,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "scene",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.1,
+  "build / structure / search": 1.5
+ },
+ "seconds_total": 1.6,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

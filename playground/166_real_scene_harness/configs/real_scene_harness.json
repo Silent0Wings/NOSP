@@ -49,7 +49,7 @@
   "playground/_output/166_real_scene_harness/scene_build/paths_S160.json": "d85bbab69950851367cd924fcd134013004d64e12b5f16362a5d8c7736ff756b"
  },
  "tool": "build-variants/x166/bin/nosp_x166_scene_harness.exe",
- "tool_sha256": "eabfc73e6c72123ab95fd1832f4fcc8d1f87640bbfe25def68e2031ba45830ce",
+ "tool_sha256": "a4f238d0164fd941c87e64a5e89c5ec759a4b8c71b5602dd4184b4a688cae38e",
  "scene_dir": "playground/_output/166_real_scene_harness/scene_build",
  "sets": {
   "mix": [
