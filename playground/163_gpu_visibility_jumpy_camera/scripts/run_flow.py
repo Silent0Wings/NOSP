@@ -53,7 +53,10 @@ SRC = CFG["source"]
 SETTINGS = J.setting_list(CFG)
 SETTING_NAMES = [s["name"] for s in SETTINGS]
 FRAMES = int(CFG["frames"])
-WARM_CYCLES = 1  # frames_per_sample "fast": one 64-frame cycle per warm timer query
+FRAMES_PER_SAMPLE = {"fast": 64, "middle": 256, "careful": 512}  # idea 149's timing settings
+if CFG["frames_per_sample"] not in FRAMES_PER_SAMPLE or FRAMES_PER_SAMPLE[CFG["frames_per_sample"]] % FRAMES:
+    raise SystemExit("frames_per_sample must be a setting whose frame count is a whole number of path cycles")
+WARM_CYCLES = FRAMES_PER_SAMPLE[CFG["frames_per_sample"]] // FRAMES  # path cycles per warm timer query
 TIERS: Dict[str, List[str]] = CFG["tiers"]
 ARM_ORDER = J.ARMS
 GIB = 1024.0 ** 3
@@ -129,6 +132,37 @@ def _tool_common(info: Dict[str, Any]) -> List[str]:
             "--rig", ",".join(f"{v:.9g}" for v in info["rig_centre"]), "--unit", f"{info['unit_radius']:.9g}",
             "--width", str(int(CFG["width"])), "--height", str(int(CFG["height"])),
             "--hiz-base", str(int(CFG["hiz_base"])), "--hiz-levels", str(int(CFG["hiz_levels"]))]
+
+
+def _full_view_counts() -> Dict[str, int]:
+    """Held-out views per mesh of the full run (idea 101's recorded cap rows), for the full-run projection."""
+    state = json.loads((fc.REPO / SRC["idea101_root"] / "state.json").read_text(encoding="utf-8"))
+    src = state["stages"]["source"]["outputs"]["meshes"]
+    return {m: len(src[m]["cap_far_rows"]) for m in CFG["meshes"]}
+
+
+def _projection(rates: Dict[str, Any], views_by_mesh: Dict[str, int], seeds: List[int]) -> Dict[str, Any]:
+    """Full-run minutes from a completed quick run's measured per-frame time and tool start-up. Three seeds when that is
+    within the limit, else seed 1337 alone. ValueError on a rate that is not positive."""
+    per_frame, start = float(rates["timing_s_per_frame"]), float(rates["tool_start_s"])
+    if not per_frame > 0.0:
+        raise ValueError("the quick run's per-frame time is not positive")
+    rounds_total = int(CFG["warmup"]) + int(CFG["repeats"])
+
+    def minutes(seed_list: List[int]) -> float:
+        total = 0.0
+        for setting in SETTINGS:
+            for seed in _seeds_for(setting, seed_list):
+                for m in CFG["meshes"]:
+                    frames = views_by_mesh[m] * len(ARM_ORDER) * rounds_total * FRAMES * (1 + WARM_CYCLES)
+                    total += frames * per_frame + start
+        return total / 60.0
+
+    m3, m1 = minutes(seeds), minutes([int(CFG["base_seed"])])
+    used = seeds if m3 <= float(CFG["estimate_limit_minutes"]) else [int(CFG["base_seed"])]
+    return {"timing_s_per_frame": per_frame, "tool_start_s": start, "full_minutes_three_seeds": round(m3, 1),
+            "full_minutes_one_seed": round(m1, 1), "seeds_used": used,
+            "limit_minutes": float(CFG["estimate_limit_minutes"])}
 
 
 # -- stages ---------------------------------------------------------------------------------------------------------
@@ -232,36 +266,20 @@ def estimate_stage() -> Stage:
         if not (r.get("complete") is True and float(r.get("timing_s_per_frame", 0.0)) > 0.0):
             raise Incomplete("unknown: no completed quick run to scale the time estimate from (rule 14); run "
                              "run_all.bat --quick first. Nothing is estimated, so the full run stops here")
-        per_frame = float(r["timing_s_per_frame"])
-        start = float(r["tool_start_s"])
-        rounds_total = int(CFG["warmup"]) + int(CFG["repeats"])
-
-        def minutes(seed_list: List[int]) -> float:
-            total = 0.0
-            for setting in SETTINGS:
-                for seed in _seeds_for(setting, seed_list):
-                    for m in ctx.out["order"]:
-                        views = len(ctx.out["meshes"][m]["views"])
-                        frames = views * len(ARM_ORDER) * rounds_total * FRAMES * (1 + WARM_CYCLES)
-                        total += frames * per_frame + start
-            return total / 60.0
-
-        all_seeds = [int(s) for s in ctx.p["seeds"]]
-        m3, m1 = minutes(all_seeds), minutes([int(CFG["base_seed"])])
-        if m1 > limit:
+        all_seeds = [int(x) for x in ctx.p["seeds"]]
+        proj = _projection(r, {m: len(ctx.out["meshes"][m]["views"]) for m in ctx.out["order"]}, all_seeds)
+        m3, m1, seeds_used = proj["full_minutes_three_seeds"], proj["full_minutes_one_seed"], proj["seeds_used"]
+        if m1 > float(CFG["estimate_limit_minutes"]):
             raise Incomplete(f"LOUD: the full run is estimated at {m1:.0f} min with seed {CFG['base_seed']} alone, over the "
-                             f"{limit:.0f} min limit (3 hours). Not started; the owner decides (rule 16). Scaled from the quick "
-                             "run: a lower bound (larger meshes draw longer).")
-        seeds_used = all_seeds if m3 <= limit else [int(CFG["base_seed"])]
-        est = {"formula": formula, "scaled_from": str(rates_path), "timing_s_per_frame": per_frame, "tool_start_s": start,
-               "full_minutes_three_seeds": round(m3, 1), "full_minutes_one_seed": round(m1, 1),
-               "seeds_used": seeds_used, "limit_minutes": limit,
+                             f"{CFG['estimate_limit_minutes']:.0f} min limit (3 hours). Not started; the owner decides (rule 16). "
+                             "Scaled from the quick run: a lower bound (larger meshes draw longer).")
+        est = {"formula": formula, "scaled_from": str(rates_path), **proj,
                "note": "scaled from the quick mesh (T100k_1) to every mesh: a lower bound, larger tiers draw longer",
                "network_device": "gpu_compute_shader"}
         path = ctx.stage_dir / "estimate.json"
         path.write_text(json.dumps(est, indent=1), encoding="utf-8")
         print(f"  estimate: full run {m3:.0f} min with seeds {all_seeds}, {m1:.0f} min with seed {CFG['base_seed']} "
-              f"(limit {limit:.0f}); seeds used: {seeds_used}")
+              f"(limit {CFG['estimate_limit_minutes']}); seeds used: {seeds_used}")
         return {"estimate": _rel(ctx, path), "seeds_used": seeds_used}
     return Stage("estimate", guarded(fn), "full run: the time estimate scaled from the quick run; 3 seeds if 3 hours or less")
 
@@ -347,16 +365,10 @@ def score_stage() -> Stage:
             views = rec["views"]
             samples = J.read_samples_csv(ctx.root / rec["samples"])
             arms: Dict[str, Any] = {}
-            for a in J.ARMS:
-                cost = J.frame_cost(J.column(rows, a, views, "cold_ns"), J.column(rows, a, views, "warm_ns"),
-                                    J.column(rows, a, views, "host_submit_ns"), J.column(rows, a, views, "host_decide_ns"), a)
-                runs = 0.5 * (J.column(rows, a, views, "net_runs_cold") + J.column(rows, a, views, "net_runs_warm")) / frames
-                holes = J.column(rows, a, views, "holes_cold") + J.column(rows, a, views, "holes_warm")
-                vis = J.column(rows, a, views, "visible_parts")
-                arms[a] = {"cost_ns": cost.tolist(), "runs_per_frame": runs.tolist(),
-                           "hit_rate": (1.0 - runs).tolist(), "holes": float(holes.sum()), "visible": float(vis.sum()),
-                           "decide_ns_mean": float(J.column(rows, a, views, "host_decide_ns").mean()),
-                           "submit_ns_mean": float(J.column(rows, a, views, "host_submit_ns").mean())}
+            for a, raw in J.run_arms(rows, views, FRAMES).items():
+                arms[a] = {"cost_ns": raw["cost_ns"].tolist(), "runs_per_frame": raw["runs_per_frame"].tolist(),
+                           "hit_rate": raw["hit_rate"].tolist(), "holes": raw["holes"], "visible": raw["visible"],
+                           "decide_ns_mean": raw["decide_ns_mean"], "submit_ns_mean": raw["submit_ns_mean"]}
             per[key] = {"mesh": rec["mesh"], "setting": rec["setting"], "seed": rec["seed"], "views": views,
                         "tier": ctx.out["meshes"][rec["mesh"]]["tier"], "arms": arms,
                         "samples": {a: {"decide_ns": [s["host_decide_ns"] for s in samples if s["arm"] == a],
@@ -435,17 +447,13 @@ def score_stage() -> Stage:
         # Break-even speed: with no teleport, the speed where the tier gain crosses 0 (log-linear interpolation).
         speed_be: Dict[str, Any] = {}
         for tier in TIERS:
+            if not any(r["tier"] == tier for r in rows_out):
+                continue  # a tier this run did not time
             for v in ("v2", "v3"):
-                pts = sorted([(s["speed_deg"], next((r[f"{v}_gain_pct"] for r in rows_out if r["tier"] == tier and r["setting"] == s["name"]), None))
-                              for s in SETTINGS if not s["teleport_every"] and s["name"] in ctx.p["settings"]], key=lambda t: t[0])
-                pts = [(sp, g) for sp, g in pts if g is not None]
-                be = float("nan")
-                for (s0, g0), (s1, g1) in zip(pts, pts[1:]):
-                    if g0 >= 0.0 > g1 or g0 <= 0.0 < g1:
-                        t = g0 / (g0 - g1)
-                        be = float(2.0 ** (np.log2(s0) + t * (np.log2(s1) - np.log2(s0))))
-                        break
-                speed_be.setdefault(tier, {})[v] = be
+                pts = [(sp["speed_deg"], next((r[f"{v}_gain_pct"] for r in rows_out if r["tier"] == tier and r["setting"] == sp["name"]), None))
+                       for sp in SETTINGS if not sp["teleport_every"] and sp["name"] in ctx.p["settings"]]
+                value, note = J.speed_break_even(pts)
+                speed_be.setdefault(tier, {})[v] = {"deg_per_frame": value, "note": note}
 
         # Percentiles of the per-frame host decision time and frame time, base seed, every arm of interest, pooled per tier.
         pct_out: Dict[str, Any] = {}
@@ -506,6 +514,16 @@ def summary_stage() -> Stage:
         expected = len(TIERS) if ctx.mode == "full" else len(decide_rows)
         result = GATE_SPEC.evaluate(decide_rows, expected=expected)
         rates = _write_quick_rates(ctx, scores) if ctx.mode != "full" else None
+        if rates is not None:
+            proj = _projection(rates, _full_view_counts(), [int(x) for x in CFG["seeds"]])
+            est_path = ctx.root / ctx.out["estimate"]
+            est = json.loads(est_path.read_text(encoding="utf-8"))
+            est["projection_from_this_quick_run"] = {**proj, "views_per_mesh": "all held-out views (108)",
+                                                     "scaled_from": "quick_rates.json of this run",
+                                                     "note": "a lower bound: larger tiers draw longer"}
+            est_path.write_text(json.dumps(est, indent=1), encoding="utf-8")
+            print(f"  full-run projection from this quick run: {proj['full_minutes_one_seed']:.0f} min with seed "
+                  f"{CFG['base_seed']}, {proj['full_minutes_three_seeds']:.0f} min with three seeds (seeds used: {proj['seeds_used']})")
         lines = _summary_lines(ctx, scores, rows, rates)
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines), encoding="utf-8")
@@ -554,9 +572,13 @@ def _summary_lines(ctx: Context, scores: Dict[str, Any], rows: List[Dict[str, An
               "| tier | V2 | V3 | pre-check V2 | pre-check V3 |", "|---|---:|---:|---|---|"]
     bs = CFG["precheck_breakeven_speed_deg_per_frame"]["no_teleport"]
     for i, tier in enumerate(TIERS):
-        sp = scores["breakeven_speed_deg"].get(tier, {})
-        lines.append(f"| {tier} | {sp.get('v2', float('nan')):.3f} | {sp.get('v3', float('nan')):.3f} | "
-                     f"{bs['v2'][i]} | {bs['v3'][i]} |")
+        sp = scores["breakeven_speed_deg"].get(tier)
+        if sp is None:
+            lines.append(f"| {tier} | not in this run | not in this run | {bs['v2'][i]} | {bs['v3'][i]} |")
+            continue
+        cell = {v: (f"{sp[v]['deg_per_frame']:.3f}" if sp[v]["deg_per_frame"] is not None else f"none ({sp[v]['note']})")
+                for v in ("v2", "v3")}
+        lines.append(f"| {tier} | {cell['v2']} | {cell['v3']} | {bs['v2'][i]} | {bs['v3'][i]} |")
     lines += ["", "## Per-frame host decision time and frame time (p50 / p95 / p99, ns, base seed, pooled over the tier's meshes)", "",
               "| setting | tier | V2 decide | V2 frame | V3 decide | V3 frame |", "|---|---|---|---|---|---|"]
     for setting, tiers in scores["percentiles"].items():

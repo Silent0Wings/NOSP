@@ -151,7 +151,7 @@
  "audit_stride": 4,
  "warmup": 5,
  "repeats": 20,
- "frames_per_sample": "fast",
+ "frames_per_sample": "middle",
  "order_seed": 20261490,
  "renderer_required": "RTX 3080",
  "allow_battery": false,
@@ -171,8 +171,9 @@
   "seeds": [
    1337
   ],
-  "warmup": 1,
-  "repeats": 3
+  "warmup": 5,
+  "repeats": 20,
+  "_note": "quick: fewer settings (2) and views (6), the same warm-up (5), timed rounds (20) and frames per sample as the full run (idea 149's steadiness settings)"
  },
  "cpu_network_work": [],
  "precheck_predicted": {
@@ -421,5 +422,6 @@
    ]
   }
  },
- "precheck_note": "Numbers of the pre-check (simulated hit rates and the fitted cost model, not timings). Printed beside the measured numbers. Tier = mean of the tier's 3 meshes."
+ "precheck_note": "Numbers of the pre-check (simulated hit rates and the fitted cost model, not timings). Printed beside the measured numbers. Tier = mean of the tier's 3 meshes.",
+ "_frames_per_sample_note": "idea 149's setting (its config: middle): 256 frames per warm timer query, 4 path cycles; quick and full the same"
 }

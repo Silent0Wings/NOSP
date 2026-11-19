@@ -270,3 +270,40 @@ def test_bootstrap_draws_are_seeded_and_in_range():
     assert not np.array_equal(a, J.draw_indices(108, 50, 1337, 3))
     with pytest.raises(ValueError):
         J.draw_indices(0, 10, 1, 1)
+
+
+def _synthetic_rows(views):
+    """A small timing table in the tool's columns: whole 12 us, live 44 us (twice), V2 10 us, V3 8 us, per frame."""
+    cols = {"whole": 12000.0, "live": 44000.0, "live_b": 44200.0, "v2": 10000.0, "v3": 8000.0}
+    rows = []
+    for v in views:
+        for arm, ns in cols.items():
+            rows.append({"view": v, "arm": arm, "cold_ns": ns, "warm_ns": ns, "host_submit_ns": 0.2 * ns,
+                         "host_decide_ns": 50.0, "net_runs_cold": 8.0 if arm == "v2" else 0.0,
+                         "net_runs_warm": 8.0 if arm == "v2" else 0.0, "holes_cold": 1.0, "holes_warm": 1.0,
+                         "visible_parts": 10.0})
+    return rows
+
+
+def test_quick_table_gives_real_gains_not_nan():
+    # Reproduces the quick run of 2026-11-19: one mesh, one jump-free speed. The gains must be finite numbers; the
+    # break-even speed has nothing to cross and says so, with a reason, instead of nan.
+    views = [924, 945]
+    arms = J.run_arms(_synthetic_rows(views), views, 64)
+    whole = arms["whole"]["cost_ns"]
+    gain_v2 = J.gain_pct(arms["v2"]["cost_ns"], whole)
+    gain_v3 = J.gain_pct(arms["v3"]["cost_ns"], whole)
+    assert np.isfinite(gain_v2) and np.isfinite(gain_v3)
+    assert gain_v2 == pytest.approx(100.0 * (1 - 10050.0 / 12050.0), abs=1e-6)  # frame = max(GPU, submit) + decide
+    lo, hi = J.bootstrap_gain(arms["v2"]["cost_ns"], whole, 500, 1)[1:]
+    assert np.isfinite(lo) and np.isfinite(hi)
+    value, note = J.speed_break_even([(0.125, gain_v2)])
+    assert value is None and "needs two" in note
+    assert np.isfinite(arms["v2"]["runs_per_frame"]).all()
+    assert arms["v2"]["runs_per_frame"].mean() == pytest.approx(8.0 / 64.0)
+
+
+def test_speed_break_even_interpolates_a_sign_change():
+    value, note = J.speed_break_even([(0.125, 30.0), (0.5, -10.0)])
+    assert value == pytest.approx(0.125 * (0.5 / 0.125) ** (30.0 / 40.0), rel=1e-9)
+    assert J.speed_break_even([(0.125, 30.0), (0.5, 20.0)])[0] is None

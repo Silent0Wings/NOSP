@@ -168,7 +168,7 @@ def _common(mesh: str, rig: List[float], unit: float, poses_csv: str, rows_file:
             "--hiz-levels", "4", "--frames", str(frames), "--path-amp", str(CFG["path_amp_deg"]),
             "--warmup", str(warmup), "--repeats", str(repeats), "--order-seed", str(TOUR_SEED),
             "--shells-per-octave", "2", "--slots", "64", "--verify-every", "16", "--verify-mod", "8",
-            "--fallback-limit", "64", "--warm-cycles", "1", "--audit-stride", "4"]
+            "--fallback-limit", "64", "--warm-cycles", str(int(CFG["warm_cycles"])), "--audit-stride", "4"]
 
 
 def _run_time(ctx: Context, exe: str, mesh: str, rows: List[int], poses_csv: str, arms: List[str], args: List[str],
@@ -176,18 +176,29 @@ def _run_time(ctx: Context, exe: str, mesh: str, rows: List[int], poses_csv: str
     """One tool process in time mode. Returns the parsed time CSV (rows per view and arm) and the seconds it took."""
     out_dir.mkdir(parents=True, exist_ok=True)
     rows_file = out_dir / f"{tag}_rows.txt"
-    rows_file.write_text("".join(f"{v}\n" for v in rows), encoding="utf-8")
+    # The first view is timed twice: the first copy primes the process (untimed in effect; _parse_time keeps the last
+    # copy of each view and arm). Without it the first view ran 10 to 20 % off (clock ramp; A/A ratio 0.97).
+    rows_file.write_text("".join(f"{v}\n" for v in [rows[0]] + list(rows)), encoding="utf-8")
     prefix = out_dir / tag
-    cmd = [exe if exe else str(TOOL)] + _common(mesh, rig, unit, poses_csv, str(rows_file), str(prefix),
-                                               frames=frames, repeats=repeats, warmup=warmup)[1:]
+    record = out_dir / "record"
+    record.mkdir(parents=True, exist_ok=True)
+    tool_cmd = [exe if exe else str(TOOL)] + _common(mesh, rig, unit, poses_csv, str(rows_file), str(prefix),
+                                                    frames=frames, repeats=repeats, warmup=warmup)[1:]
     for spec in arms:
-        cmd += ["--arm", spec]
-    cmd += args
+        tool_cmd += ["--arm", spec]
+    tool_cmd += args
+    # Timed runs go through the measured wrapper, pinned to the allowed cores (the queue's rule, as idea 149's runs):
+    # an unpinned tool was measured at about 0.1 us of host submit per frame, the pinned one at 2 to 3 us (149's value).
+    cmd = [sys.executable, str(fc.REPO / "tools/bench/run_measured.py"), "--record-dir", str(record),
+           "--record-prefix", tag, "--pin-cores", str(CFG["pin_cores"]), "--"] + tool_cmd
     t0 = time.perf_counter()
-    proc = fc.run(cmd, log=out_dir / f"{tag}.log", ok_codes=(0, 3))
+    try:
+        fc.run(cmd, log=out_dir / f"{tag}.log", ok_codes=(0,))
+    except fc.StepFailed as e:
+        raise Incomplete(f"{mesh}: the measured run did not return clean (see {record}): {e}") from e
     seconds = time.perf_counter() - t0
-    if proc.returncode == 3:
-        raise Incomplete(f"{mesh}: the tool reports no AC power; plug in and re-run")
+    if list(record.glob("*.LOAD_INVALID")) or list(record.glob("*.PREFLIGHT_FAILED")):
+        raise Incomplete(f"{mesh}: the measured run is INVALID (load or preflight; see {record})")
     parsed = _parse_time(Path(f"{prefix}_time.csv"))
     if "RTX 3080" not in parsed["renderer"]:
         raise Incomplete(f"{mesh}: renderer is {parsed['renderer']!r}; the GPU must be the RTX 3080")
@@ -205,19 +216,19 @@ def _parse_time(path: Path) -> Dict[str, Any]:
             header = line.split(",")
         else:
             rec = dict(zip(header, line.split(",")))
-            rows[(int(rec["view"]), rec["arm"])] = rec
+            rows[(int(rec["view"]), rec["arm"])] = rec  # the last copy of a view wins: the timed one, after priming
     if header is None:
         raise fc.StepFailed(f"no rows in {path}")
     return {"renderer": renderer, "rows": rows}
 
 
 def _frame(rec: Dict[str, str]) -> float:
-    """One view's whole frame time (ns per frame): the mean of the cold and warm pass of max(GPU, host submit) + host
+    """One view's whole frame time (ns per frame), 149's rule (visibility_core.frame_cost): the GPU part is the mean of
+    the cold and warm passes; the host parts are the tool's per-frame host times; frame = max(GPU, host submit) + host
     decision. Every cost of the method is inside it."""
+    gpu = 0.5 * (float(rec["cold_ns"]) + float(rec["warm_ns"]))
     sub, dec = float(rec["host_submit_ns"]), float(rec["host_decide_ns"])
-    cold = max(float(rec["cold_ns"]), sub) + dec
-    warm = max(float(rec["warm_ns"]), sub) + dec
-    return 0.5 * (cold + warm)
+    return max(gpu, sub) + dec
 
 
 def _holes(rec: Dict[str, str]) -> float:
