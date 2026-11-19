@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 18:57 by the machine's clock (step ended: pages for winners 75 and 81 and the notes for 59, 61, 62 built, browser-checked (no console errors, phone width), numbers cross-checked against the records, linked, committed, pushed: every winner now has a page or a note; two workers still out: the hole audit of 167, the pre-check of 168; no run timing.)
+Last update: 2026-11-19 18:58 by the machine's clock (step ended: pre-check of idea 168 read (item 173): ROOM, about 15 % expected; its build worker started; pages complete; one more worker out: the hole audit of 167; no run timing.)
 
 ## 1. Running now
 
@@ -47,7 +47,7 @@ Last update: 2026-11-19 18:57 by the machine's clock (step ended: pages for winn
 - [x] 167 QUICK RUN 18:23-18:25 read (item 169): control within 0.09 %, half-width 0.44 %; hardware valid; holes 17-23 % reported only
 - [x] 167 FULL RUN 18:34-18:47 (12.4 min; estimate 25): PASS 3/3, hardware valid; v3 / v2 / onion4 39 / 36 / 42 % faster than per-object frustum culling in the worst size; holes 16-41 % reported only; NOT GRADUATED, check not clean: ANSWERED 18:52: not graduated; audit, then variant 171 (inbox: graduate-167; todo: build-167-scene-caches)
 - [x] pages for 75 and 81, notes for 59, 61, 62: DONE 18:57 (todo: pages-75-81-notes)
-- [~] **[->current<-]** RUNNING: no run. Workers: (1) read-only audit of idea 167's wrongly hidden parts (todo: audit-167-holes); (2) pre-check and plan of idea 168, the stored tables in the scene (todo: real-scene-test-answers)
+- [~] **[->current<-]** RUNNING: no run. Workers: (1) read-only audit of idea 167's wrongly hidden parts (todo: audit-167-holes); (2) BUILD of idea 168, the stored tables of 145 and 147 in the scene; pre-check ROOM (todo: build-168-scene-tables)
 - [ ] idea 171: the caches of 167 with networks retrained on scene-like poses (GPU), same gate; built after the audit (todo: build-171-scene-retrained)
 - [x] pages for the new winners 147, 157, 162, 164, 165: DONE 18:20: built, browser-checked (no console errors, phone width, dark), linked in the overview; not published (todo: pages-for-new-winners)
 - STANDING (owner 17:20: "conditional win is still a wining edge case in my book"): a win under a stated condition counts, the condition written beside every statement of it; scene-test variants that pass only on one path set are reported as conditional results and brought to him; the rules file and handbook get the line when no run is timing (todo: conditional-win-counts)
