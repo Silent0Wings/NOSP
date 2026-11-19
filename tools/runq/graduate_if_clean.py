@@ -8,8 +8,10 @@ Checks, each printed as PASS / FAIL / NOTE with its evidence:
   verdict    playground/_output/<idea>/full/verdict.json: verdict PASS and mode full
   hardware   full/hardware_run.json status VALID, and no HARDWARE_INVALID flag (tools/runq/state/flags/)
   integrity  playground/_shared/integrity.py: not BROKEN (OK and REVIEW pass; REVIEW is printed as a NOTE)
-  arms       no reported arm faster than the gated one: the verdict's "unearned" field is empty. A verdict
-             without that field: "cannot tell", which is NOT clean (no flow writes it yet)
+  arms       full/reported_arms.json (written by tools/runq/reported_arms.py): no real arm reported faster than
+             the gated one; a faster sibling that is a graduated winner is a NOTE; an invalid file is a FAIL.
+             Without that file: the verdict's "unearned" field (empty = clean). With neither: "cannot tell",
+             which is NOT clean
   gate       declared by the owner: a configs/*.json "gate.declared" true, or a gate_status / gate text with
              DECLARED or declared; and no PROPOSED anywhere
   graduated  not graduated yet: no winning_ideas/<idea>, no playground GRADUATED.md, no "graduated" in the catalog
@@ -29,6 +31,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
+
+from reported_arms import decide, read_reported_arms, sibling_notes, validate
 
 REPO = Path(__file__).resolve().parents[2]
 VENV_PY = REPO / "tools" / "training" / ".venv" / "Scripts" / "python.exe"
@@ -102,9 +106,20 @@ def check_integrity(summary: str) -> Check:
     return Check("integrity", False, summary)
 
 
-def check_arms(verdict: Optional[dict]) -> Check:
+def check_arms(run: Path, repo: Path, verdict: Optional[dict]) -> Check:
+    try:
+        arms = read_reported_arms(run)
+    except ValueError as e:
+        return Check("arms", False, f"invalid reported_arms.json: {e}")
+    if arms is not None:
+        problems = validate(arms)
+        if problems:
+            return Check("arms", False, "invalid reported_arms.json: " + "; ".join(problems))
+        clean, reason = decide(arms, repo)
+        return Check("arms", clean, reason, note=bool(sibling_notes(arms, repo)))
     if verdict is None or "unearned" not in verdict:
-        return Check("arms", False, "cannot tell: the verdict has no 'unearned' field (no flow writes one yet)")
+        return Check("arms", False, "cannot tell: no reported_arms.json and no 'unearned' field: "
+                                    "write one with tools/runq/reported_arms.py")
     val = verdict["unearned"]
     if not val:
         return Check("arms", True, "no arm reported faster than the gated one")
@@ -166,7 +181,7 @@ def evaluate(repo: Path, idea: str, integrity: Callable[[Path, str], str] = inte
         check_verdict(verdict),
         check_hardware(run, idea, flags_dir),
         check_integrity(integrity(repo, idea)),
-        check_arms(verdict),
+        check_arms(run, repo, verdict),
         gate_declared(configs, verdict),
         check_graduated(repo, idea),
     ]

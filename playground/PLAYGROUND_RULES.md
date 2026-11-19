@@ -392,3 +392,7 @@ open points list which rules still have no guard.
   stages proves nothing, whatever the queue's hardware mark says.
 - **A verdict's code stays as it ran.** Between a full run and the owner's decision on it, the idea's code, config and tool are not edited (not even to fix its estimate
   stage): the fix goes into a later variant or waits for the decision.
+- **Reported arms (2026-11-19).** A new idea's flow writes `reported_arms.json` into its run folder through `tools/runq/reported_arms.py`: the gated arm and every other
+  arm timed on the gate's views, with its cost against the gated arm and whether it is a real method. `tools/runq/graduate_if_clean.py` reads it to decide "no faster
+  reported arm". For a run without the file the main session answers that question from the gate summary and writes the evidence into the graduation record.
+- **Estimates are written down.** Before a full run starts, its estimate is written into `queue.md`, however short the run.

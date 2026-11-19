@@ -245,3 +245,9 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 - The two new pages were checked at phone width and in dark theme; an overlap was fixed.
 - Six gaps between rules and code were found and put to the owner as one question; the main one: the graduation checker cannot say "clean", so graduations were checked by hand.
 - Closing checks pass again. Nothing is running.
+
+## 2026-11-19 11:33 (machine clock): two gaps of the close worked off
+
+- The graduation checker can now decide whether a faster arm exists, from a small standard file per run. Until now that question was answered by hand for every graduation.
+- The final report has a ledger of all 19 full runs since the goal: estimate, actual time, hardware record, verdict, where reported. It says where the rules were not met: four short runs without a written estimate, three wrong estimates, one run 13 minutes over the limit.
+- Nothing is running. Closing checks pass.

@@ -98,3 +98,56 @@ The closing checks pass. Everything is committed and pushed.
 - That review found six gaps between rules and code, the main one being that the graduation checker can never say "clean", so every graduation
   of these two days was checked by hand. They are in the inbox as one question.
 - Closing checks run again after all of this: 111 lints pass; idea cards, idea graph and the winners test are fine.
+
+## Ledger: every full run since the goal was set (2026-11-18 14:30)
+
+Times are from the run queue's log. "Estimate" is what was written down before the run started. "Reported" is the
+heading of the status-log entry that carries the result; "item" is the entry in the decisions file.
+
+| run (ended) | estimate before the run | actual | hardware record | verdict | reported | item |
+|---|---|---|---|---|---|---|
+| 157, one seed (11-18 14:22) | none written in the queue file ("short") | 2 min | valid | PASS 1/1, parked, later confirmed on 3 seeds | 15:25 | 126 |
+| 129 (11-18 14:26) | none written in the queue file ("short") | 1 min | valid | FAIL 0/2, audited | 15:25, 15:50 | 127, 130 |
+| 147 (11-18 15:21) | 1 to 1.5 h | 52 min | valid | PASS 3/3, audited, graduated 11-19 | 15:25, 23:54 | 128, 143 |
+| 156 (11-18 17:06) | none written in the queue file | 8 min | valid | FAIL 3/4 (a measurement; no room found) | 17:46 | 131 |
+| 148 (11-18 17:32) | 25 to 35 min | 23 min | valid | INCOMPLETE (33 % coverage) | 17:46 | 132 |
+| 149, first try (11-18 17:36) | about 45 min | 35 s | valid | ERROR (its own safety check), fixed | 17:46 | 133 |
+| 160, first try (11-18 17:40) | about 45 min | 35 s | valid | ERROR (same tool), fixed | 17:46 | 133 |
+| 149, fast setting (11-18 19:13) | about 45 min | 45 min | valid | PASS 3/3 | 20:45 | 134, 137 |
+| 160 (11-18 20:01) | about 45 min | 45 min | valid | PASS 3/3, graduated on the owner's decision | 20:45 | 135, 137, 138 |
+| 146 (11-18 20:32) | about 1 h | 28 min | valid | PASS 3/3, clean, graduated | 20:45 | 136, 137 |
+| 149, middle setting (stopped 11-18 21:46) | about 2 h | stopped at 46 min on the owner's order | none | no verdict | 21:51 | 140 |
+| 149, middle setting (11-18 23:28) | about 2 h | 89 min | INVALID (GitHub Desktop) | PASS 3/3, parked | 23:31 | 141, 142 |
+| 165 (11-19 04:00) | 33 min, then 64, against 114 from the first quick run | 146 min | INVALID (OneDrive, 1 sample) | PASS 3/3, audited clean, waits for the owner | 04:04 | 144, 145, 149 |
+| 157, 3 seeds, first try (11-19 04:05) | 31 min (wrong) | stopped itself in 35 s | valid | ERROR (its own stage limit), fixed | 07:50 | 148 |
+| 162 (11-19 04:19) | about 30 min | 10 min | valid | PASS 3/3, clean, graduated | 07:50 | 146, 148 |
+| 163 (11-19 07:36) | 129 min | 193 min (13 min over the 3-hour limit) | valid | measurement usable 3/3 | 07:50 | 147, 148 |
+| 149, queued "re-run" (11-19 07:41) | about 1.5 h | 30 s (a resume, nothing re-timed) | marked valid wrongly | not a result | 07:50 | 148 |
+| 157, 3 seeds (11-19 08:13) | about 4 min | 4 min | valid | PASS 3/3, clean, graduated | 08:17 | 150, 151 |
+| 149, middle setting, re-timed (11-19 09:49) | about 1.5 h | 90 min | valid | PASS 3/3, clean, graduated | 09:52 | 152, 153 |
+
+Read plainly:
+
+- Four runs had no estimate written down before they started (157 on one seed, 129, 156, and the queued re-run that
+  only resumed). All four were short. The rule "each estimated first" was not met for them.
+- Three estimates were wrong by a factor of 2 or more (165, 163, the first 157 on 3 seeds), and one run (163) passed
+  the 3-hour limit by 13 minutes without being stopped.
+- Every verdict has a status-log entry and a decisions-file item. Two of the entries were written up to 3 hours after
+  the run ended, because the result came in the middle of a block of runs and no file outside the todo folder may
+  change while a run is timing (162, the first 157 on 3 seeds: ended 04:05 to 04:19, reported 07:50).
+
+## How the graduations were decided
+
+The rule is that a clean full-run pass graduates at once. The tool that checks "clean" could not answer one of its
+five questions (is a reported arm faster?) for any idea, so for each graduation the main session answered that
+question by reading the run's gate summary, and wrote the evidence into the graduation record:
+
+| idea | gated arm | faster real reported arm? | how it was settled |
+|---|---|---|---|
+| 146 | table + frustum | none (the best case is not a method; the one-cell table is slower) | clean, graduated at once |
+| 160 | V2 | yes: V3, at every size | not clean; graduated by the owner's decision |
+| 147 | table with normal bins | yes at one size: winner 145's plain table, by 0.5 % | sibling-winner rule; audited first, as the owner ordered |
+| 162 | table + tuned frustum | none | clean, graduated at once |
+| 157 | offset bins | none (it beats its simpler variant on every seed) | clean after the 3-seed confirmation the owner ordered |
+| 149 | best of four variants | none (the gated arm is the best of the four) | clean after the quiet re-timing |
+| 165 | tuned onion | none (audit: it beats the two-layer arm by 7 to 27 %) | NOT graduated: invalid hardware record; waits for the owner |

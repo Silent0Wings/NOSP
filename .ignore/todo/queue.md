@@ -11,13 +11,13 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 10:56 by the machine's clock (THE QUEUE IS CLOSED. Nothing is running: no run, no worker, no watcher, no monitor, no preview server. Last steps: the handbook's ten chapters fact-checked and corrected (item 156), their follow-ups applied, pages re-checked, closing checks run again: 111 lints pass. Every line is done, at rest, or waiting for the owner: see STATE AT CLOSE. Final report: `.ignore/todo/final_report_2026-11-19.md`.)
+Last update: 2026-11-19 11:33 by the machine's clock (THE QUEUE IS CLOSED. Nothing is running. Last steps: the graduation checker can now decide the faster-arm question from `reported_arms.json` (item 157; 175 run-queue tests); the final report carries a ledger of all 19 full runs with estimate, actual, record, verdict and where reported. Closing checks pass. Every line is done, at rest, or waiting for the owner: see STATE AT CLOSE.)
 
 ## 1. Running now
 
 ### STATE AT CLOSE (2026-11-19 10:29)
 
-- RUNNING: nothing. (The handbook review by ten workers ended 10:56: all ten chapters corrected; todo: workflow-map-file)
+- RUNNING: nothing. (The graduation checker's faster-arm check was built and tested 11:33; todo: handbook-gaps-enforcement)
 - DONE AND GRADUATED since the goal was set: 146, 147, 149, 157, 160, 162.
 - DONE, measurement recorded: 163 (camera speed), 156 (structure walk time).
 - AT REST: 124 (failed), 126, 128, 129, 131, 133, 143, 144, 150, 153, 154, 158, 161, the variants of 120 and 102, ideas 16, 31, 78, the successors 104b and 105b, and the 88 older entries closed in todo.md.
