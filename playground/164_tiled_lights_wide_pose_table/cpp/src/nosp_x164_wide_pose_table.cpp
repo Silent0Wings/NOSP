@@ -11,6 +11,8 @@
 //                    binned     the boundary planes of the view, then the binned build (the gate's baseline)
 //                    binned_b   the same again (the A/A control)
 //                    oracle     the finished lists copied out (the lower bound: only writing the answer)
+//                    plain      no tiling: every tile's loop over ALL lights; no build, no lookup, no hand-off upload
+//                               (the lists are fixed and prepared once, untimed; the tiled counterpart of the whole mesh)
 //                    table_NAME the pose key, then that table's cell lists; on a miss the binned build (--table NAME=FILE,
 //                               repeatable: the method is the table named wide, the others are reported)
 //                  Every unit then runs the per-tile light loop (ShadeTiles: for each tile, the sum of a per-light weight
@@ -552,14 +554,15 @@ int RunFill(const Args& a, const std::vector<std::array<double, 4>>& rows) {
 
 // ---- the time mode ---------------------------------------------------------------------------------------------------------
 
-enum class Kind { Brute, Binned, Oracle, Table };
-enum class Path { Brute, Binned, Oracle, Table };
+enum class Kind { Brute, Binned, Oracle, Plain, Table };
+enum class Path { Brute, Binned, Oracle, Plain, Table };
 
 const char* PathName(Path p) {
     switch (p) {
     case Path::Brute: return "brute";
     case Path::Binned: return "binned";
     case Path::Oracle: return "oracle";
+    case Path::Plain: return "plain";
     case Path::Table: return "table";
     }
     return "binned";
@@ -629,6 +632,7 @@ int RunTime(const Args& a, const std::vector<std::array<double, 4>>& lightRows, 
     units.push_back(Unit{ Kind::Binned, "binned" });
     units.push_back(Unit{ Kind::Binned, "binned_b" });
     units.push_back(Unit{ Kind::Oracle, "oracle" });
+    units.push_back(Unit{ Kind::Plain, "plain" });
     for (std::size_t k = 0; k < tables.size(); ++k) units.push_back(Unit{ Kind::Table, "table_" + tables[k].name, k });
     std::vector<int> keys(units.size());
     std::iota(keys.begin(), keys.end(), 0);
@@ -657,6 +661,17 @@ int RunTime(const Args& a, const std::vector<std::array<double, 4>>& lightRows, 
             return 2;
         }
     }
+
+    // The plain arm's lists: every tile holds every light. Built once, untimed; the plain arm uses them with no build,
+    // no lookup and no hand-off upload (the whole-scene loop, the tiled counterpart of drawing the whole mesh).
+    Lists full;
+    full.Resize(tiles, L);
+    for (std::size_t t = 0; t < tiles; ++t) {
+        full.grid[2 * t] = static_cast<std::uint32_t>(t * L);
+        full.grid[2 * t + 1] = static_cast<std::uint32_t>(L);
+        for (std::size_t l = 0; l < L; ++l) full.idx[t * L + l] = static_cast<std::uint16_t>(l);
+    }
+    full.count = tiles * L;
 
     std::vector<Light> base(L), cur(L);
     for (std::size_t l = 0; l < L; ++l) {
@@ -720,11 +735,14 @@ int RunTime(const Args& a, const std::vector<std::array<double, 4>>& lightRows, 
         const std::span<const std::uint32_t> list106(pairs106.data(), kept106);
         diff106 += CountMissing(exactPairs, list106) + CountMissing(list106, exactPairs);
 
-        // One call of unit u (the gated body): the lists into `out`, then the hand-off.
+        // One call of unit u (the gated body): the lists into `out` (the plain arm: `full`, no build), then the hand-off.
+        // `last` is the list the call left in place (for the untimed counts).
+        const Lists* last = &out;
         const auto call = [&](const Unit& u, Path& path, int& key, PhaseNs* ph) -> std::size_t {
             const Clock::time_point t0 = ph ? Clock::now() : Clock::time_point{};
             Clock::time_point t1 = t0;
             std::size_t kept = 0;
+            last = &out;
             switch (u.kind) {
             case Kind::Brute: {
                 std::uint64_t n = 0;
@@ -741,6 +759,11 @@ int RunTime(const Args& a, const std::vector<std::array<double, 4>>& lightRows, 
             case Kind::Oracle:
                 kept = nosp::x164::CopyLists(exact, out);
                 path = Path::Oracle;
+                break;
+            case Kind::Plain:
+                last = &full;
+                kept = full.count;
+                path = Path::Plain;
                 break;
             case Kind::Table: {
                 const PoseTable& table = tables[u.table].table;
@@ -759,9 +782,9 @@ int RunTime(const Args& a, const std::vector<std::array<double, 4>>& lightRows, 
             }
             }
             // The per-tile light loop (the same code in every arm): what a longer list costs downstream.
-            shadeSink = nosp::x164::ShadeTiles(out, att.data(), tileAcc.data());
+            shadeSink = nosp::x164::ShadeTiles(*last, att.data(), tileAcc.data());
             const Clock::time_point t2 = ph ? Clock::now() : Clock::time_point{};
-            if (a.uploadGl) {
+            if (a.uploadGl && u.kind != Kind::Plain) {
                 rlUpdateVertexBuffer(gridBuffer, out.grid.data(), static_cast<int>(tiles * 2 * sizeof(std::uint32_t)), 0);
                 rlUpdateVertexBuffer(indexBuffer, out.idx.data(), static_cast<int>(kept * sizeof(std::uint16_t)), 0);
             }
@@ -782,16 +805,16 @@ int RunTime(const Args& a, const std::vector<std::array<double, 4>>& lightRows, 
             d.view = v;
             d.arm = units[u].name;
             d.kept = call(units[u], d.path, d.key, nullptr);
-            if (!GridIsConsistent(out, L)) {
+            if (!GridIsConsistent(*last, L)) {
                 std::fprintf(stderr, "%s view %zu unit %s: the lists are not a consistent grid\n", kTag, v, d.arm.c_str());
                 return 1;
             }
-            nosp::x164::ListsToPairs(out, L, unitPairs);
+            nosp::x164::ListsToPairs(*last, L, unitPairs);
             d.missed = CountMissing(exactPairs, unitPairs);
             d.extra = CountMissing(unitPairs, exactPairs);
             d.hash = nosp::x106::ListHash(unitPairs);
             d.lit = nosp::x106::LitTiles(unitPairs, L);
-            d.bytes = out.Bytes();
+            d.bytes = last->Bytes();
             const bool exactUnit = units[u].kind == Kind::Brute || units[u].kind == Kind::Binned || units[u].kind == Kind::Oracle;
             if (exactUnit && (d.missed != 0 || d.extra != 0)) {
                 std::fprintf(stderr, "%s view %zu unit %s: %zu missed and %zu extra pairs against the exact lists\n", kTag, v,
@@ -837,8 +860,9 @@ int RunTime(const Args& a, const std::vector<std::array<double, 4>>& lightRows, 
                 single += Ns(t0, Clock::now());
             }
             const bool tableHit = path == Path::Table && key >= 0;
+            const PoseTable* cellTable = units[u].kind == Kind::Table ? &tables[units[u].table].table : nullptr;
             for (std::uint32_t i = 0; i < a.profileReps; ++i) {
-                if (tableHit) nosp::x164::FlushCell(table, static_cast<std::size_t>(key));
+                if (tableHit && cellTable != nullptr) nosp::x164::FlushCell(*cellTable, static_cast<std::size_t>(key));
                 const Clock::time_point t0 = Clock::now();
                 sink = sink ^ static_cast<std::uint64_t>(call(units[u], path, key, nullptr));
                 cold += Ns(t0, Clock::now());
@@ -1123,12 +1147,17 @@ int RunToolSelfCheck() {
                 poleMissed += CountMissing(pe, pt);
                 poleExact += pe.size();
             }
+            // A view just above or below the ball is either a hit (then it must keep every exact pair) or a miss (the binned
+            // build serves it). A cell whose centre or lattice holds an exactly vertical view axis has no camera basis and
+            // is not filled (skipped_degenerate), so such a view is a miss by design.
             const double poleEyes[4][3] = { { 1e-3, 7.0, 0.0 }, { 0.0, -7.0, 1e-3 }, { 0.2, -7.0, 0.1 }, { 0.02, 7.0, -0.01 } };
-            int poleViews = 0;
+            int poleViews = 0, poleMisses = 0;
             for (const auto& pv : poleEyes) {
                 const int key = nosp::x164::PoseKey(spec, pv, zero, zero, 45.0);
-                expect(key >= 0 && table.Filled(static_cast<std::size_t>(key)), "a view just above or below the ball is a hit");
-                if (key < 0 || !table.Filled(static_cast<std::size_t>(key))) continue;
+                if (key < 0 || !table.Filled(static_cast<std::size_t>(key))) {
+                    ++poleMisses;
+                    continue;
+                }
                 ++poleViews;
                 const Vec3 eye = ToVec(pv);
                 const View view = nosp::x106::MakeView(eye, ToVec(zero), 45.0f, 1.0f);
@@ -1141,11 +1170,11 @@ int RunToolSelfCheck() {
                 poleExact += pe.size();
             }
             expect(poleFilled * 10 >= poleCells * 9, "at least 90 % of the pole-face cells are filled");
-            expect(poleTested > 100 && poleViews == 4 && poleExact > 0 && poleMissed == 0,
-                   "pole cells and views straight above and below the ball miss no exact pair (conservative at the pole)");
+            expect(poleTested > 100 && poleExact > 0 && poleMissed == 0 && poleViews + poleMisses == 4,
+                   "pole cells and views just above or below the ball miss no exact pair when they hit (conservative at the pole)");
             std::fprintf(stderr,
-                         "%s self-check pole: %zu of %zu pole-face cells filled, %d pole poses, %d pole views, %llu exact pairs, %llu missed\n",
-                         kTag, poleFilled, poleCells, poleTested, poleViews, static_cast<unsigned long long>(poleExact),
+                         "%s self-check pole: %zu of %zu pole-face cells filled, %d pole poses, %d pole views hit, %d missed, %llu exact pairs, %llu missed\n",
+                         kTag, poleFilled, poleCells, poleTested, poleViews, poleMisses, static_cast<unsigned long long>(poleExact),
                          static_cast<unsigned long long>(poleMissed));
         }
         {

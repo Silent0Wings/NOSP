@@ -13,6 +13,9 @@ Plan: .ignore/implementation/plan_tiled_lights_wide_pose_table.md.
     read_table, cell_mask              the table file and one cell's kept pairs
     read_time_csv, header_problems, arm_stats, read_phases, read_fill_stats   the tool's files
     room, hit_share, growth, pooled_share   the reported numbers
+    worst_seed_median_ci               the gate statistic: per mesh the worst of its seeds, each against its own baseline
+    scaled_run_seconds, scaled_fill_seconds, estimate_minutes   the full-run estimate, scaled from idea 148's full run
+    reported_arm_rows                  the rows of reported_arms.json (tools/runq/reported_arms.py)
     pin_problems                       the pinned inputs
 """
 from __future__ import annotations
@@ -57,52 +60,62 @@ def _load(name: str, path: Path) -> Any:
 
 Q106 = _load("idea106_core", CORE106)
 
-# -- the gate (declared 2026-11-17, before any run; the owner's to confirm) -------------------------------------------------
+# -- the gate (DECLARED by the owner 2026-11-19: the standard gate with the plain arm as its whole-frame counterpart) ------------
 
 ROOM_MIN = 0.02          # the pre-check: under this room in any tier the flow ends INCOMPLETE
 HIT_SHARE_MIN = 0.5      # the table must serve at least this share of a tier's held-out views
 GROWTH_UNEARNED = 0.10   # a PASS is unearned when the table lists hold more than this share of extra pairs
 
-GATE = ("for every size tier of idea 95 (T100k, T250k, T500k), on each of idea 96's 9 merged meshes with idea 106's synthetic "
-        "light set (128 point lights), on that mesh's held-out far cap views with idea 106's seeded per-view light offsets (the "
-        "scenes and views idea 140 ran, read from its recorded run and pinned), each mesh timed with 3 draw-order seeds: the "
-        "median over the tier's meshes of the pooled sum over views of the whole CPU cost per view of the table arm (the pose "
-        "key of the view; on a hit the cell's conservative per-tile light lists copied out, on a miss the binned build; then "
-        "the per-tile light loop over the lists; then the upload of the tile grid and the light index list to two GL buffers; "
-        "every cost counted) / the same of the binned build (the view's boundary planes, every light tested against them, the "
-        "per-tile lists from column and row bit sets, the same per-tile light loop, the same upload) is below 1, and the upper "
-        "end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109, resampled jointly across the tier's "
-        "meshes) is below 1, and the table arm misses no (tile, light) pair of the exact lists on any held-out view of the tier, "
-        "and the table serves at least half of the tier's held-out views. Each mesh enters with its worst of the 3 seeds. Per "
-        "tier, a pooled A/A control (the binned build timed twice, alternating) must have a CI half-width of at most 0.5 % and a "
-        "ratio within 0.25 % of 1, and the renderer must be the RTX 3080; if one of these fails, the verdict is INCOMPLETE. "
-        "A PASS is recorded unearned when a tier's table lists hold more than 10 % more pairs than the exact lists, or when its "
-        "table arm, timed as single calls with the cell evicted from the CPU cache before each call, is not faster than the "
-        "binned build timed as single calls. The list growth, the 16 x 4 x 4 layout, the narrow table of idea 148, the exact "
-        "lists (oracle), the table memory and the cold calls are reported only.")
-DECLARED = ("DECLARED 2026-11-18 under the owner's standard-gate authorisation (PLAYGROUND_RULES sections 16 and 17, "
-            "owner_decisions items 138 and 140): the whole-frame arm has no counterpart in this idea (see the README); the "
-            "main session takes it to the owner")
+GATE = ("the standard gate with the plain arm as its whole-frame counterpart: for every size tier (T100k, T250k, T500k), on "
+        "each of idea 96's 9 merged meshes with idea 106's light set (128 point lights) and the held-out far cap views of idea "
+        "140's run (read from its recorded run and pinned), each mesh entering with its worst of the 3 draw-order seeds, the "
+        "median over the tier's meshes of the method's whole cost (the table arm: the pose key of the view; on a hit the cell's "
+        "conservative per-tile light lists copied out, on a miss the binned build; then the per-tile light loop over the lists; "
+        "then the upload of the tile grid and the light index list to two GL buffers; every cost counted) is below 1 against "
+        "the binned baseline (the view's boundary planes, every light tested against them, the per-tile lists from column and "
+        "row bit sets, the same per-tile light loop, the same upload) AND below 1 against the plain arm (every tile's light loop "
+        "over all lights of the scene, with no list build, no lookup and no hand-off upload), and the upper end of the 95 % "
+        "bootstrap CI over whole directions (10000 resamples, seed 20261109, resampled jointly across the tier's meshes) is "
+        "below 1 against each of the two; the table arm misses no (tile, light) pair of the exact lists on any held-out view "
+        "of the tier; and the table serves at least half of the tier's held-out views, else INCOMPLETE. The pooled A/A control "
+        "(the binned build timed twice, alternating) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, "
+        "and the renderer must be the RTX 3080; if one of these fails, the verdict is INCOMPLETE. A PASS is recorded unearned "
+        "when a tier's table lists hold more than 10 % more pairs than the exact lists, or when its table arm, timed as single "
+        "calls with the cell evicted from the CPU cache before each call, is not faster than the binned build timed as single "
+        "calls. The 16 x 4 x 4 layout, the narrow table of idea 148, the exact lists (oracle), the table memory, the list growth "
+        "and the cold calls are reported only.")
+DECLARED = ("DECLARED by the owner 2026-11-19 (multiple choice: 'Add a plain arm'; the standard gate, PLAYGROUND_RULES sections 16 "
+            "and 17)")
 UNITS_EXPECTED = 3
 SEEDS = (1337, 2024, 7)           # the draw-order seeds of the timing; a mesh enters with its worst of these
 TABLE_MB_LIMIT = 512.0           # per mesh, MiB (the tool's --max-mb)
 ESTIMATE_LIMIT_MIN = 180.0       # a full run estimated over 3 hours is stopped loudly (owner, 2026-11-18)
 
+# The timed arms of the tool, in the tool's order (the flow's rows must hold exactly these).
+ARM_GATED = "table_wide"          # the method: the layout `table` of the config
+ARM_BINNED = "binned"             # the gated baseline
+ARM_CONTROL = "binned_b"          # the A/A twin of the binned build: a control, not a method
+ARM_EXACT = "oracle"              # the finished exact lists copied out: a lower bound, not a method
+ARM_PLAIN = "plain"               # the second baseline: no tiling at all
+ARMS = ("binned", "binned_b", "oracle", "plain", "table_wide", "table_16x4x4", "table_narrow148")
+
 GATE_SPEC = GateSpec(
     quantifier="every", unit="tier",
     criteria=(Criterion("median_ratio_vs_binned", "<", 1.0), Criterion("ci_upper_vs_binned", "<", 1.0),
+              Criterion("median_ratio_vs_plain", "<", 1.0), Criterion("ci_upper_vs_plain", "<", 1.0),
               Criterion("missed_pairs", "<=", 0.0)),
     quantifier_phrase="for every size tier",
     min_units=UNITS_EXPECTED,
     model_scored=False,
-    baseline="the binned tile light list build (boundary planes, column and row bit sets, CPU, single thread, AVX2) with the "
-             "same per-tile light loop and the same upload counted, on the same held-out views, timed in the same rounds",
-    notes="one row per size tier: the median over the tier's 3 merged meshes of the pooled whole-cost ratio (table arm) / "
-          "(binned build), each mesh at its worst of 3 draw-order seeds, with a percentile CI from resampling the shared cap "
-          "direction ids jointly across the tier's meshes (idea 56's draws, 10000, seed 20261109), and the table arm's missed "
-          "pairs summed over the tier's held-out views (must be 0); the tier's pooled A/A control (binned_b / binned) and the "
-          "table's hit share (at least 50 %) are read before the gate. The gated arm is a table built by geometry, not a "
-          "trained model (model_scored False); there is no network anywhere in this idea")
+    baseline="two baselines on the same held-out views, timed in the same rounds: the binned tile light list build (boundary "
+             "planes, column and row bit sets, CPU, single thread, AVX2) with the same per-tile light loop and upload, and the "
+             "plain arm (every tile's loop over all lights, no build, no lookup, no upload)",
+    notes="one row per size tier: the median over the tier's 3 merged meshes of the pooled whole-cost ratio of the table arm "
+          "against each baseline, each mesh at its worst of 3 draw-order seeds (per baseline), with a percentile CI from "
+          "resampling the shared cap direction ids jointly across the tier's meshes (10000, seed 20261109), and the table "
+          "arm's missed pairs summed over the tier's held-out views (must be 0). The tier's pooled A/A control and the table's "
+          "hit share (at least 50 %) are read before the gate. The gated arm is a table built by geometry, not a trained "
+          "model (model_scored False); there is no network anywhere in this idea")
 
 LIGHTS = Q106.LIGHTS
 WORLD_UP = np.array([0.0, 1.0, 0.0])
@@ -349,7 +362,7 @@ def cell_mask(table: Mapping[str, Any], key: int) -> np.ndarray:
 
 COLUMNS = ["view", "arm", "kept_pairs", "lit_tiles", "missed", "extra", "list_hash", "median_ns", "min_ns", "path", "key",
            "bytes"]
-PATHS = ("brute", "binned", "oracle", "table")
+PATHS = ("brute", "binned", "oracle", "plain", "table")
 _TOKEN = re.compile(r"(\w+)=(\S+)")
 
 
@@ -485,6 +498,37 @@ def pooled_share(num: Any, den: Any) -> float:
     return float(np.sum(np.asarray(num, np.float64))) / d if d > 0.0 else float("nan")
 
 
+def worst_seed_median_ci(num: Mapping[str, Sequence[np.ndarray]], den: Mapping[str, Sequence[np.ndarray]], draws: Any,
+                         level: float) -> Dict[str, Any]:
+    """The gate statistic against one baseline. `num[mesh]` and `den[mesh]` hold one per-direction sum array per seed (the
+    arm and its baseline, timed in the same run of that seed). Per mesh, the ratio of each seed is sum(num) / sum(den); the
+    mesh's value is its worst (largest) seed. The statistic is the median over meshes; its CI resamples the shared direction
+    ids jointly (`draws`: (resamples, directions) positions), so every resample recomputes each mesh's worst seed and then
+    the median. Percentile CI, as idea 93's pooled statistic. NaN everywhere when a sum is not finite or not positive."""
+    meshes = sorted(num)
+    if not meshes or sorted(den) != meshes:
+        raise ValueError(f"numerator meshes {meshes}, baseline meshes {sorted(den)}")
+    draws = np.asarray(draws)
+    nan = float("nan")
+    worst = np.empty(len(meshes))
+    resampled = np.empty((draws.shape[0], len(meshes)))
+    for j, mesh in enumerate(meshes):
+        nums = [np.asarray(n, np.float64) for n in num[mesh]]
+        dens = [np.asarray(d, np.float64) for d in den[mesh]]
+        if not nums or len(nums) != len(dens) or any(n.shape != d.shape for n, d in zip(nums, dens)):
+            raise ValueError(f"{mesh}: the seeds of the arm and of its baseline do not match")
+        if draws.ndim != 2 or draws.shape[1] != nums[0].size:
+            raise ValueError(f"the draws cover {draws.shape[-1] if draws.ndim else 0} directions, {mesh} has {nums[0].size}")
+        if not all(np.isfinite(x).all() and x.sum() > 0.0 for x in dens) or not all(np.isfinite(n).all() for n in nums):
+            return {"meshes": len(meshes), "median": nan, "ci_lower": nan, "ci_upper": nan, "half_width": nan, "per_mesh": {}}
+        worst[j] = max(float(n.sum() / d.sum()) for n, d in zip(nums, dens))
+        resampled[:, j] = np.max([n[draws].sum(axis=1) / d[draws].sum(axis=1) for n, d in zip(nums, dens)], axis=0)
+    tail = 100.0 * (1.0 - float(level)) / 2.0
+    lower, upper = (float(x) for x in np.percentile(np.median(resampled, axis=1), [tail, 100.0 - tail]))
+    return {"meshes": len(meshes), "median": float(np.median(worst)), "ci_lower": lower, "ci_upper": upper,
+            "half_width": 0.5 * (upper - lower), "per_mesh": {m: float(w) for m, w in zip(meshes, worst)}}
+
+
 def unearned_reasons(growth_share: float, cold_ratio: float, growth_max: float = GROWTH_UNEARNED) -> List[str]:
     """Why a tier's PASS would be unearned: lists that grew past `growth_max`, or a cold-cell call that is not faster."""
     out: List[str] = []
@@ -517,25 +561,64 @@ def coverage_problem(hit_share_value: float, minimum: float = 0.5) -> Any:
     return None
 
 
-def estimate_minutes(quick_run_seconds: float, quick_views: int, views_per_mesh: Sequence[int], seeds: int,
-                     fill_seconds_per_mesh: float) -> float:
-    """Full-run minutes scaled from a completed quick run: every mesh pays its table fills (the quick run's fills, one set
-    per mesh) and one timed run per seed, whose cost is the quick run's seconds per view times the mesh's views."""
-    if int(quick_views) <= 0 or not float(quick_run_seconds) > 0.0:
-        raise ValueError("the quick run has no timed views")
-    per_view = float(quick_run_seconds) / float(quick_views)
-    timed = sum(per_view * float(v) * int(seeds) for v in views_per_mesh)
-    fills = float(fill_seconds_per_mesh) * len(views_per_mesh)
-    return (timed + fills) / 60.0
+def scaled_run_seconds(src_seconds: float, src_views: int, views: int, src_picks: int, picks: int, src_arms: int,
+                       arms: int) -> float:
+    """One timed run of a mesh, scaled from a finished run's measured seconds: the rounds scale with the views, the calls
+    per round with the picks (the inner loop), the work per view with the timed arms (every arm counted)."""
+    if min(int(src_views), int(src_picks), int(src_arms)) <= 0 or not float(src_seconds) > 0.0:
+        raise ValueError("the finished run has no timed views, picks, arms or seconds")
+    return (float(src_seconds) * (float(views) / float(src_views)) * (float(picks) / float(src_picks))
+            * (float(arms) / float(src_arms)))
+
+
+def scaled_fill_seconds(src_seconds: float, src_cells: int, cells: int) -> float:
+    """A table fill, scaled by its cells from a finished fill of the same mesh (one pass over the cells)."""
+    if int(src_cells) <= 0 or not float(src_seconds) > 0.0:
+        raise ValueError("the finished fill has no cells or seconds")
+    return float(src_seconds) * float(cells) / float(src_cells)
+
+
+def estimate_minutes(run_seconds: Mapping[str, float], fill_seconds: Mapping[str, float], seeds: int) -> float:
+    """Full-run minutes: every mesh pays its table fills once (all layouts) and one timed run per draw-order seed."""
+    if not run_seconds or sorted(run_seconds) != sorted(fill_seconds):
+        raise ValueError("the timed runs and the fills must cover the same meshes")
+    total = sum(int(seeds) * float(run_seconds[m]) + float(fill_seconds[m]) for m in run_seconds)
+    return total / 60.0
 
 
 def estimate_problem(minutes: float, limit_min: float = ESTIMATE_LIMIT_MIN) -> Any:
     """None when the full run may start, else the loud reason (over 3 hours: it is not started)."""
     if not (np.isfinite(minutes) and float(minutes) <= float(limit_min)):
         return (f"ESTIMATE OVER 3 HOURS: the full run is estimated at {float(minutes):.0f} minutes "
-                f"(limit {float(limit_min):.0f}); it is NOT started, the owner decides")
+                f"(limit {float(limit_min):.0f}); it is NOT started, the owner decides. To bring it under the limit, drop the "
+                f"reported arm table_narrow148 first, then table_16x4x4 (both are reported only)")
     return None
 
+
+# -- the reported arms (tools/runq/reported_arms.py) -------------------------------------------------------------------------
+
+REAL_METHOD = {"binned": True, "binned_b": False, "oracle": False, "plain": True, "table_16x4x4": True,
+               "table_narrow148": True}
+ARM_NOTES = {"binned": "the gated baseline (the binned build, the same whole cost)",
+             "binned_b": "the A/A twin of the binned build: a control, not a method",
+             "oracle": "the finished exact lists copied out: a lower bound, not a method",
+             "plain": "no tiling: every tile's loop over all lights (no build, no lookup, no upload)",
+             "table_16x4x4": "a reported table layout (16 per side, 4 bands, 4 x 4 cells)",
+             "table_narrow148": "idea 148's own narrow table layout (8 per side, 6 bands, 6 x 6, cap 0.7)"}
+
+
+def reported_arm_rows(ratio_vs_gated: Mapping[str, Mapping[str, float]]) -> List[Dict[str, Any]]:
+    """The rows of reported_arms.json: every arm except the gated one, with its whole cost against the gated table arm per
+    tier. ratio_vs_gated[arm][tier] is the pooled whole time of the arm over the gated arm's, both over the tier's views."""
+    rows: List[Dict[str, Any]] = []
+    for arm in ARMS:
+        if arm == ARM_GATED:
+            continue
+        if arm not in ratio_vs_gated:
+            raise ValueError(f"no ratio for the reported arm {arm}")
+        rows.append({"name": arm, "ratio_vs_gated": {t: float(v) for t, v in ratio_vs_gated[arm].items()},
+                     "real_method": bool(REAL_METHOD.get(arm, False)), "winner": None, "note": ARM_NOTES[arm]})
+    return rows
 
 # -- the pins ---------------------------------------------------------------------------------------------------------------
 

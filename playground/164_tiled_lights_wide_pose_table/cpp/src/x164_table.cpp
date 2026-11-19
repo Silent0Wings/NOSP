@@ -422,7 +422,7 @@ void FlushCell(const PoseTable& table, std::size_t key) noexcept {
 std::vector<std::uint8_t> SerialiseTable(const PoseTable& t) {
     std::vector<std::uint8_t> out;
     out.reserve(96 + t.Bytes());
-    out.insert(out.end(), { 'X', '1', '4', '8' });
+    out.insert(out.end(), { 'X', '1', '6', '4' });
     Put(out, std::int32_t{ 1 });
     Put(out, static_cast<std::int32_t>(t.spec.perSide));
     Put(out, static_cast<std::int32_t>(t.spec.bands));

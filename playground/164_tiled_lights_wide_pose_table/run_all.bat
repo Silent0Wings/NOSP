@@ -7,7 +7,8 @@ rem Every arm runs the same per-tile light loop after its lists. NO network anyw
 rem   run_all.bat               full run: idea 140's scene (9 merged meshes, 3 seeds); refused unless quick/estimate.json says <= 3 h
 rem   run_all.bat --quick       smoke run: one real tier mesh (T100k_1), one seed, real layouts; writes the full-run estimate
 rem   run_all.bat --list        list the stages
-rem Needs idea 140's finished run (scene only, pinned), this idea's tool (cpp/build_tool.bat, pinned), the RTX 3080 on AC power.
+rem Needs idea 140's finished run (scene only, pinned), idea 148's finished full run (its seconds, the estimate only, pinned),
+rem this idea's tool (cpp/build_tool.bat, pinned), the RTX 3080 on AC power.
 
 setlocal
 
