@@ -17,7 +17,7 @@ Reported arms: the other grid points (K 1/4/16/64, zone 1/2/4, linear/bucketed),
 Network runs (GPU compute, on a cache miss only), lookup and bucket search, the cache upkeep (store, eviction), the hand-off to the GPU, the draw. Frame = max(GPU timer, host submit) + host decision, as idea 149 / 145.
 
 ## Tuning
-- Tuning views: 24 uniform random unit directions from the rig, seed 165, each at least 5 degrees from every held-out direction (`draw_tuning_directions`). Tuning reads views through `HeldOutGuard`.
+- Tuning views: 24 uniform random unit directions from the rig, seed 165, each at least 5 degrees from every held-out direction (`split_tuning_directions`). Tuning reads views through `HeldOutGuard`.
 - Grid: K {1, 4, 16, 64} x zone {1, 2, 4} x search {linear, bucketed}, per protocol (24 points each).
 - Target: whole frame time, every cost counted. One setting per protocol is chosen and frozen (sha256) before any held-out timing.
 - Quick mode: 2 grid points, one real mesh (T100k_1), real timing.
