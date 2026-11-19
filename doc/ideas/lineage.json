@@ -8,10 +8,10 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 157,
+  "ideas": 161,
   "roots": 51,
-  "variant_edges": 121,
-  "builds_on_edges": 96
+  "variant_edges": 125,
+  "builds_on_edges": 97
  },
  "roots": [
   "01_axis_split_model1",
@@ -3200,7 +3200,9 @@
    "backlog": [
     "shadow-caster-table-frustum"
    ],
-   "children": []
+   "children": [
+    "162_shadow_caster_table_tuned_baseline"
+   ]
   },
   {
    "id": "147_one_mesh_table_normal_bins",
@@ -3246,7 +3248,8 @@
     "new-148-tiled-lights-binned"
    ],
    "children": [
-    "153_tiled_lights_gpu_network"
+    "153_tiled_lights_gpu_network",
+    "164_tiled_lights_wide_pose_table"
    ]
   },
   {
@@ -3270,7 +3273,8 @@
     "all-gpu-learned-visibility"
    ],
    "children": [
-    "160_gpu_visibility_onion_cache"
+    "160_gpu_visibility_onion_cache",
+    "163_gpu_visibility_jumpy_camera"
    ]
   },
   {
@@ -3460,7 +3464,9 @@
    "backlog": [
     "v2-only-twin-of-149"
    ],
-   "children": []
+   "children": [
+    "165_configurable_onion_cache"
+   ]
   },
   {
    "id": "161_table_normal_bins_gpu",
@@ -3481,6 +3487,92 @@
    ],
    "backlog": [
     "table-normal-bins-all-gpu"
+   ],
+   "children": []
+  },
+  {
+   "id": "162_shadow_caster_table_tuned_baseline",
+   "number": 162,
+   "family": "culling",
+   "summary": "Idea 146's light-pose table tested against a tuned flat light-frustum test (structure-of-arrays, AVX2) and the whole-mesh draw, on the same meshes and light poses. Winner 146 beat flat light-frustum culling by 49 % to 55 %.",
+   "parent": "146_shadow_caster_table_frustum",
+   "parent_source": "one_line",
+   "parents": [
+    "146_shadow_caster_table_frustum"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_shadow_caster_table_tuned_baseline.md"
+   ],
+   "backlog": [
+    "build-162-146-tuned-baseline"
+   ],
+   "children": []
+  },
+  {
+   "id": "163_gpu_visibility_jumpy_camera",
+   "number": 163,
+   "family": "culling",
+   "summary": "Idea 149's caches under a jumpy camera: how the gain against the whole mesh shrinks with jump rate and turn speed (a measurement, no pass or fail). Idea 149's test walks smooth camera paths, which suits a cache: its network runs on under 7 % of frames.",
+   "parent": "149_gpu_resident_visibility",
+   "parent_source": "one_line",
+   "parents": [
+    "149_gpu_resident_visibility"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_gpu_visibility_jumpy_camera.md"
+   ],
+   "backlog": [
+    "build-163-jumpy-camera",
+    "stress-149-jumpy-camera",
+    "stress-149-measurement-only"
+   ],
+   "children": []
+  },
+  {
+   "id": "164_tiled_lights_wide_pose_table",
+   "number": 164,
+   "family": "culling",
+   "summary": "Idea 148's tile light lists with a wide pose table: the range cap lifted and the pole cells built, a per-tile light loop timed in every arm, no network. Idea 148's pose table answered only 33 % of the held-out views.",
+   "parent": "148_tiled_lights_binned_baseline",
+   "parent_source": "one_line",
+   "parents": [
+    "148_tiled_lights_binned_baseline"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_tiled_lights_wide_pose_table.md"
+   ],
+   "backlog": [
+    "build-164-wide-pose-table"
+   ],
+   "children": []
+  },
+  {
+   "id": "165_configurable_onion_cache",
+   "number": 165,
+   "family": "culling",
+   "summary": "Idea 160's onion cache made configurable: K anchors, zone size, an outer layer, linear or bucketed search, per-view or tour protocol, tuned on views apart from the held-out ones. The owner's idea: the onion as a configurable, tuned solution with spatial buckets, so a camera in one layer and quadrant searches only that area.",
+   "parent": "160_gpu_visibility_onion_cache",
+   "parent_source": "one_line",
+   "parents": [
+    "160_gpu_visibility_onion_cache"
+   ],
+   "builds_on": [
+    "149_gpu_resident_visibility"
+   ],
+   "status": "not run",
+   "plans": [
+    "plan_configurable_onion_cache.md"
+   ],
+   "backlog": [
+    "build-165-configurable-onion",
+    "adaptive-onion-configurable",
+    "onion-tuning-rules"
    ],
    "children": []
   }
@@ -4569,6 +4661,31 @@
   {
    "from": "145_table_vs_live_occlusion",
    "to": "161_table_normal_bins_gpu",
+   "kind": "builds_on"
+  },
+  {
+   "from": "146_shadow_caster_table_frustum",
+   "to": "162_shadow_caster_table_tuned_baseline",
+   "kind": "variant"
+  },
+  {
+   "from": "149_gpu_resident_visibility",
+   "to": "163_gpu_visibility_jumpy_camera",
+   "kind": "variant"
+  },
+  {
+   "from": "148_tiled_lights_binned_baseline",
+   "to": "164_tiled_lights_wide_pose_table",
+   "kind": "variant"
+  },
+  {
+   "from": "160_gpu_visibility_onion_cache",
+   "to": "165_configurable_onion_cache",
+   "kind": "variant"
+  },
+  {
+   "from": "149_gpu_resident_visibility",
+   "to": "165_configurable_onion_cache",
    "kind": "builds_on"
   }
  ]

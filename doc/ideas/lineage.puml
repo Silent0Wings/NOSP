@@ -168,6 +168,10 @@ package "culling" {
   rectangle "159 part lod table\n<size:9>not run</size>" as n159 #FFFFFF
   rectangle "160 gpu visibility onion cache\n<size:9>PASS</size>" as n160 #2E7D32
   rectangle "161 table normal bins gpu\n<size:9>not run</size>" as n161 #FFFFFF
+  rectangle "162 shadow caster table tuned baseline\n<size:9>not run</size>" as n162 #FFFFFF
+  rectangle "163 gpu visibility jumpy camera\n<size:9>not run</size>" as n163 #FFFFFF
+  rectangle "164 tiled lights wide pose table\n<size:9>not run</size>" as n164 #FFFFFF
+  rectangle "165 configurable onion cache\n<size:9>not run</size>" as n165 #FFFFFF
 }
 package "knn" {
   rectangle "28 knn warm start split search\n<size:9>FAIL</size>" as n28 #C62828
@@ -397,4 +401,9 @@ n145 --> n159
 n149 --> n160
 n147 --> n161
 n145 ..> n161
+n146 --> n162
+n149 --> n163
+n148 --> n164
+n160 --> n165
+n149 ..> n165
 @enduml

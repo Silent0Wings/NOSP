@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 157 ideas, 51 roots, 121 variant edges, 96 builds-on edges.
+Counts: 161 ideas, 51 roots, 125 variant edges, 97 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -211,6 +211,10 @@ graph LR
   n159["159 part lod table"]:::notrun
   n160["160 gpu visibility onion cache"]:::pass
   n161["161 table normal bins gpu"]:::notrun
+  n162["162 shadow caster table tuned baseline"]:::notrun
+  n163["163 gpu visibility jumpy camera"]:::notrun
+  n164["164 tiled lights wide pose table"]:::notrun
+  n165["165 configurable onion cache"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -332,6 +336,10 @@ graph LR
   n145 --> n159
   n149 --> n160
   n147 --> n161
+  n146 --> n162
+  n149 --> n163
+  n148 --> n164
+  n160 --> n165
 ```
 
 ## Nodes
@@ -481,10 +489,10 @@ graph LR
 | 143 structure table more meshes | gradient | not run | 65 | - | Idea 65's structure bucket table on more meshes, with a table sized by density and a headroom-aware gate. Idea 65 chose an acceleration structure from a table over view-direction cells on few meshes. |
 | 144 structure kmeans density | gradient | FAIL | 71 | - | Idea 71's k-means structure table with clusters sized by density and an abstain rule. Idea 71 swapped idea 65's fixed cells for k-means clusters. |
 | 145 table vs live occlusion | culling | PASS | 132 | 147, 149, 159 | Idea 132's bucket table of hidden groups, read each frame, against live GPU occlusion culling; whole frame, hardware back-face culling on both sides. Idea 132 compared its table with the every-frame network, never with live occlusion culling, which was the owner's goal. |
-| 146 shadow caster table frustum | culling | PASS | 109 | - | Idea 109's shadow-caster culling rebuilt as a light-pose table intersected with the light frustum, with decision and hand-off time counted. Idea 109's network lost: its keep list ignored the light frustum, it had 512 light poses, and its Python inference was not counted. |
+| 146 shadow caster table frustum | culling | PASS | 109 | 162 | Idea 109's shadow-caster culling rebuilt as a light-pose table intersected with the light frustum, with decision and hand-off time counted. Idea 109's network lost: its keep list ignored the light frustum, it had 512 light poses, and its Python inference was not counted. |
 | 147 one mesh table normal bins | culling | PASS | 121, 145 | 161 | Idea 121's one-mesh mask draw fixed with idea 145's table lookup and per-group normal-bin ranges that skip wholly back-facing bins, against the whole mesh with hardware back-face culling. Idea 121 failed against a baseline whose CPU back-face removal was untimed, sent back-facing triangles of kept cells, and paid 60-115 us of network inference. |
-| 148 tiled lights binned baseline | culling | BLOCKED | 140 | 153 | Idea 140's tiled light lists against a binned baseline, with a camera-pose table that covers the views. Idea 140 loses with inference counted and used a brute-force baseline. |
-| 149 gpu resident visibility | culling | PASS | 123, 125, 145 | 160 | The owner's GPU-resident visibility: a network and a cache that live on the GPU answer which mesh parts to draw (occlusion, frustum, back-face), four variants in one tool against the live GPU culls and the whole-mesh draw; follows ideas 123, 125 and 145. Idea 123 showed an idea's own tool can cull and draw on the GPU with compute passes and indirect draws; ideas 125 and 145 win by caching a network's answers. |
+| 148 tiled lights binned baseline | culling | BLOCKED | 140 | 153, 164 | Idea 140's tiled light lists against a binned baseline, with a camera-pose table that covers the views. Idea 140 loses with inference counted and used a brute-force baseline. |
+| 149 gpu resident visibility | culling | PASS | 123, 125, 145 | 160, 163 | The owner's GPU-resident visibility: a network and a cache that live on the GPU answer which mesh parts to draw (occlusion, frustum, back-face), four variants in one tool against the live GPU culls and the whole-mesh draw; follows ideas 123, 125 and 145. Idea 123 showed an idea's own tool can cull and draw on the GPU with compute passes and indirect draws; ideas 125 and 145 win by caching a network's answers. |
 | 150 shadow caster gpu network | culling | not run | 109 | - | Idea 109's shadow-caster culling with its live network evaluated on the GPU: a compute shader runs a 5-128-128 keep network per frame, the kept list (network AND light frustum) stays on the GPU and feeds an indirect draw. Idea 109 failed: its keep list was poor (it kept 31-76 % of groups and drew outside the light frustum) and its network ran from Python on the CPU. |
 | 153 tiled lights gpu network | culling | not run | 140, 148 | - | Idea 140's tiled light lists with the network evaluated on the GPU in a compute pass, inference inside the gate, against idea 148's binned assignment and the exact pass on the GPU. Idea 140 passed only with its inference left out of the gate. |
 | 154 part lod margin gpu | culling | not run | 124 | 159 | Idea 124 fixed: part level of detail with quality-margin labels, no visible part dropped, the finer level when unsure, a best-case arm first, and the network evaluated on the GPU inside the gated frame. Idea 124 failed 1 of 3 tiers: its levels fell under the 40 dB floor on 50-78 % of views of the larger meshes, and its inference (0.79 ms on the CPU) was outside the gate. |
@@ -493,5 +501,9 @@ graph LR
 | 157 grid classifier offset bins | predictors | PASS | 130 | - | Idea 130's grid classifier with the offset as 21 x 25 bin logits, decoded to a measured grid offset, features and network timed natively. Idea 130's offset head (a per-class sigmoid trained with SmoothL1, never snapped) cost 1.24 % against the best bin. |
 | 158 onion low latency gpu | culling | not run | 131, 125 | - | The onion as a low-latency inference layer on the GPU: idea 131's pre-measured anchors with winner idea 125's live-cache rule, the network, the cache and the draw all on the GPU. The owner asked for the onion as an advanced low-latency inference solution, and for a variant of idea 125 with idea 131's anchored onion; one build serves both. |
 | 159 part lod table | culling | not run | 154, 145 | - | Idea 154's level of detail per part taken from a table by camera region, as idea 145 stores answers, with no network at run time. Idea 154's live network was 7 times slower than the distance rule, while its best possible labels were 27 % faster. |
-| 160 gpu visibility onion cache | culling | PASS | 149 | - | Idea 149's V2 judged alone: the network with the onion cache on the GPU against the live GPU culls and the whole-mesh draw. The owner split idea 149 in two: 149 keeps its verdict on the best of its four variants, and this twin carries the verdict on V2 alone, where a stored visible list is reused while the camera stays inside its validity zone and the network runs only when the ca… |
+| 160 gpu visibility onion cache | culling | PASS | 149 | 165 | Idea 149's V2 judged alone: the network with the onion cache on the GPU against the live GPU culls and the whole-mesh draw. The owner split idea 149 in two: 149 keeps its verdict on the best of its four variants, and this twin carries the verdict on V2 alone, where a stored visible list is reused while the camera stays inside its validity zone and the network runs only when the ca… |
 | 161 table normal bins gpu | culling | not run | 147 | - | Idea 147's table plus normal bins with the row lookup, the bin test and the draw commands all done on the GPU; the CPU only starts the frame. Idea 147 passed its full run against the whole mesh, but its per-frame normal-bin test runs on the CPU and was the limiting step on 67 % of its quick-run views; it passes when a frame counts as the longer of GPU and CPU time and would lose if the two were add… |
+| 162 shadow caster table tuned baseline | culling | not run | 146 | - | Idea 146's light-pose table tested against a tuned flat light-frustum test (structure-of-arrays, AVX2) and the whole-mesh draw, on the same meshes and light poses. Winner 146 beat flat light-frustum culling by 49 % to 55 %. |
+| 163 gpu visibility jumpy camera | culling | not run | 149 | - | Idea 149's caches under a jumpy camera: how the gain against the whole mesh shrinks with jump rate and turn speed (a measurement, no pass or fail). Idea 149's test walks smooth camera paths, which suits a cache: its network runs on under 7 % of frames. |
+| 164 tiled lights wide pose table | culling | not run | 148 | - | Idea 148's tile light lists with a wide pose table: the range cap lifted and the pole cells built, a per-tile light loop timed in every arm, no network. Idea 148's pose table answered only 33 % of the held-out views. |
+| 165 configurable onion cache | culling | not run | 160 | - | Idea 160's onion cache made configurable: K anchors, zone size, an outer layer, linear or bucketed search, per-view or tour protocol, tuned on views apart from the held-out ones. The owner's idea: the onion as a configurable, tuned solution with spatial buckets, so a camera in one layer and quadrant searches only that area. |

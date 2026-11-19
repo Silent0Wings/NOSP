@@ -53,6 +53,31 @@ def results(idea: Path, static: bool = False) -> dict:
     return {r.check: r for r in integrity.check_idea(idea, static_only=static)}
 
 
+# known old records: ran before the shared code changed; owner decision 2026-11-18,
+# owner_decisions item 139; not re-run. Only the one check and one reason below are
+# allowed for these folders; any other failure, or this one for another idea, still fails.
+KNOWN_OLD_RECORDS = (
+    "02_view_depth_shift",
+    "03_camera_frame_split_family",
+    "04_free_oriented_split_family",
+    "05_pca_split_family",
+    "06_multi_level_mixed_family_labels",
+    "07_asymmetric_split_depth",
+)
+KNOWN_OLD_CHECK = "verdict-is-legitimate"
+KNOWN_OLD_REASON = "shared_sha256 differs from today's code"
+
+
+def is_known_old(idea_name: str, r) -> bool:
+    return (idea_name in KNOWN_OLD_RECORDS and r.check == KNOWN_OLD_CHECK
+            and r.status == "BROKEN" and r.reason.startswith(KNOWN_OLD_REASON))
+
+
+def still_blocking(idea_name: str, found: list) -> list:
+    """The BROKEN results left after the known-old allowance is applied."""
+    return [r for r in found if r.status == "BROKEN" and not is_known_old(idea_name, r)]
+
+
 def write_verdict(out_root: Path, idea: Path, *, mode: str = "full", stage_sha: str | None = None) -> None:
     now = code_hashes(idea)
     combined = hashlib.sha256((now["flow_sha256"] + now["shared_sha256"]).encode()).hexdigest()
@@ -122,7 +147,8 @@ def real_tree() -> None:
         d = idea(n)
         vf = integrity.OUTPUT / d.name / "full" / "verdict.json"
         v = json.loads(vf.read_text(encoding="utf-8"))["verdict"] if vf.is_file() else None
-        summary = integrity.summarize(integrity.check_idea(d))
+        blocking = still_blocking(d.name, integrity.check_idea(d))
+        summary = integrity.summarize(blocking)
         decided = v in ("PASS", "FAIL")
         expect(not decided or not summary.startswith("BROKEN"),
                f"I1: idea {n}: a full PASS/FAIL on disk is trusted  [full={v}, {summary}]")
@@ -131,6 +157,27 @@ def real_tree() -> None:
         expect(r.status == "OK", f"I1: idea {n} launcher OK  [got {r.text()}]")
     r11 = results(idea("11"), static=True)["verdict-matches-gate"]
     expect(r11.status == "OK", f"I1: idea 11 decides through a matching GateSpec  [got {r11.text()}]")
+
+
+def allowance_narrow() -> None:
+    """The known-old allowance covers only the stale shared hash of 02-07 (never another idea,
+    check or reason). Built from fake results, so it does not depend on the real tree."""
+    print("I1 allowance narrowness:")
+    stale = integrity.CheckResult(KNOWN_OLD_CHECK, "BROKEN", KNOWN_OLD_REASON + ": the verdict came from older code")
+    other_reason = integrity.CheckResult(KNOWN_OLD_CHECK, "BROKEN", "flow_sha256 differs from today's code")
+    other_check = integrity.CheckResult("launcher", "BROKEN", KNOWN_OLD_REASON)
+    review = integrity.CheckResult(KNOWN_OLD_CHECK, "REVIEW", KNOWN_OLD_REASON)
+    expect(still_blocking("02_view_depth_shift", [stale]) == [], "I1: 02 with the stale shared hash is allowed")
+    expect(still_blocking("08_not_listed", [stale]) == [stale],
+           "I1: an idea not in the list with the same stale hash still fails")
+    expect(still_blocking("02_view_depth_shift", [other_reason]) == [other_reason],
+           "I1: 02 with another failure reason still fails")
+    expect(still_blocking("02_view_depth_shift", [other_check]) == [other_check],
+           "I1: 02 with the same reason on another check still fails")
+    expect(still_blocking("02_view_depth_shift", [review]) == [],
+           "I1: REVIEW is never a failure (unchanged)")
+    expect(len(KNOWN_OLD_RECORDS) == 6 and KNOWN_OLD_RECORDS[0] == "02_view_depth_shift",
+           "I1: the known-old list holds exactly ideas 02-07")
 
 
 TOY_FLOW = '''import sys
@@ -199,6 +246,7 @@ def main() -> int:
         fixtures(Path(tmp) / "out")
         toy_resume(Path(tmp))
     real_tree()
+    allowance_narrow()
     perf()
     print(f"\n{'FAILED: ' + str(len(FAILURES)) if FAILURES else 'all integrity self-tests passed'}")
     return 1 if FAILURES else 0
