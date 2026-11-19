@@ -356,3 +356,7 @@ the live baseline, V4's exact path, its verification sample, the labels and the 
 Effect (labels on the nine meshes, training and held-out views): rows where an exact test hides a part with pixels: 0
 on every mesh. The baseline keeps more parts (all three exact tests): T100k_1 held-out 77.9 % -> 92.8 %, T100k_2 held-out
 71.0 % -> 78.5 %. Thin and degenerate parts are now kept. Not timed: no timed run in this wave.
+
+## Execution log
+
+- 2026-11-18 (tools/runq/record_verdict.py): full run PASS 3/3: pooled A/A ratio 0.9997-1.0003. Hardware record VALID. owner_decisions item 134.

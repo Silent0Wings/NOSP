@@ -118,3 +118,7 @@ Commands (not run yet):
 - Whether the calibrated networks hide enough, and the A/A spread under the limits (both are 149's open questions too).
 
 Correction, 2026-11-18 (main session): the caveat about host-side work no longer holds. Idea 149's tool now times the host-side validity test and decision for every arm, baselines included, and the flow gates on frame = max(GPU, host submit) + host decide (the rule of idea 145). In a probe the correction was 0.2 to 1.3 % of a frame and changed no ranking. Moving the test onto the GPU itself stays a possible next step.
+
+## Execution log
+
+- 2026-11-18 (tools/runq/record_verdict.py): full run PASS 3/3: pooled A/A ratio 0.9995-1.0002. Hardware record VALID. owner_decisions item 135.

@@ -156,17 +156,17 @@ package "culling" {
   rectangle "139 instance culling table\n<size:9>PASS (unearned)</size>" as n139 #F9A825
   rectangle "140 tiled light lists counted\n<size:9>PASS</size>" as n140 #2E7D32
   rectangle "145 table vs live occlusion\n<size:9>PASS</size>" as n145 #2E7D32
-  rectangle "146 shadow caster table frustum\n<size:9>not run</size>" as n146 #FFFFFF
+  rectangle "146 shadow caster table frustum\n<size:9>PASS</size>" as n146 #2E7D32
   rectangle "147 one mesh table normal bins\n<size:9>PASS</size>" as n147 #2E7D32
   rectangle "148 tiled lights binned baseline\n<size:9>BLOCKED</size>" as n148 #9E9E9E
-  rectangle "149 gpu resident visibility\n<size:9>ERROR</size>" as n149 #C62828
+  rectangle "149 gpu resident visibility\n<size:9>PASS</size>" as n149 #2E7D32
   rectangle "150 shadow caster gpu network\n<size:9>not run</size>" as n150 #FFFFFF
   rectangle "153 tiled lights gpu network\n<size:9>not run</size>" as n153 #FFFFFF
   rectangle "154 part lod margin gpu\n<size:9>not run</size>" as n154 #FFFFFF
   rectangle "155 pooled mask vs whole mesh\n<size:9>not run</size>" as n155 #FFFFFF
   rectangle "158 onion low latency gpu\n<size:9>not run</size>" as n158 #FFFFFF
   rectangle "159 part lod table\n<size:9>not run</size>" as n159 #FFFFFF
-  rectangle "160 gpu visibility onion cache\n<size:9>ERROR</size>" as n160 #C62828
+  rectangle "160 gpu visibility onion cache\n<size:9>PASS</size>" as n160 #2E7D32
   rectangle "161 table normal bins gpu\n<size:9>not run</size>" as n161 #FFFFFF
 }
 package "knn" {

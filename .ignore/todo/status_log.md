@@ -114,3 +114,20 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Pre-check of idea 161** (idea 147 with everything per frame on the GPU): not enough room. Removing the CPU work would save 1 to 3 millionths of a second per frame; the cheapest GPU compute pass measured on these meshes costs about 6. Not built. Parked in the inbox.
 
 **Running now:** no run. Two workers fixing: idea 149's exact test; ideas 146 and 159.
+
+## 2026-11-18 18:26 (machine clock)
+
+**Quick runs after the fixes** (quiet machine, valid records): idea 149 and its twin 160 ran cleanly and agree (control 0.05 %; at the small size V3 is 27 % and V2 6 % faster than the whole-mesh draw). Idea 146 on a real mesh: the table is 42 % faster than the plain frustum loop and 63 % faster than the tree-based test; control 0.06 %.
+
+**Running now:** full runs of 149 (fast setting), 160 and 146, one at a time.
+
+## 2026-11-18 20:45 (machine clock)
+
+**Three full runs ended, all PASS** (quiet machine, valid hardware records, controls within 0.05 %):
+- Idea 149 (fast setting): PASS 3 of 3. Its best variant, V3 (table, network on a miss), is 83 %, 68 % and 67 % faster than the live GPU culls and 37 %, 37 % and 52 % faster than the plain whole-mesh draw. V2 (onion cache) is 15 %, 29 % and 45 % faster than the whole mesh. V1 and V4 are slower than the whole mesh. Not graduated yet: the confirmation run at the middle setting comes first, as the owner ordered.
+- Idea 160 (V2 alone): PASS 3 of 3 with the same V2 numbers. Not a clean pass, because V3 is faster at every size. Parked in the inbox.
+- Idea 146: PASS 3 of 3: 49 %, 51 % and 55 % faster than plain light-frustum culling, 67 %, 71 % and 81 % faster than the tree-based version. Clean pass: GRADUATED, now frozen. Its page is still to be built.
+
+**Running next:** idea 149 again at the middle setting (256 frames per sample), about 2 hours.
+
+**Waits for the owner (inbox):** graduate 160? graduate 147? graduate 157? after 129's fail? the adaptive onion? gate and timing of 159? gate of 155? the structure family after 156? idea 148? idea 161 after its pre-check?

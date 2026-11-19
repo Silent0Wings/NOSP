@@ -71,3 +71,9 @@ Idea 147's full run (2026-11-18): PASS 3/3; median_ratio_vs_full 0.8180 at T100k
 Idea 156's full run (2026-11-18): FAIL 3/4; structures_not_timed 0 at bunny_A, 0 at bunny_B, 0 at dragon_res4_B, 0 at dragon_res3_B; views_missing 0 at bunny_A, 0 at bunny_B, 0 at dragon_res4_B, 0 at dragon_res3_B; hit_mismatch 0 at bunny_A, 0 at bunny_B, 0 at dragon_res4_B, 0 at dragon_res3_B; aa_abs_error 0.0008413 at bunny_A, 0.0004505 at bunny_B, 0.0003515 at dragon_res4_B, 0.0195 at dragon_res3_B; hardware record VALID (owner_decisions item 131).
 
 Idea 148's full run (2026-11-18): INCOMPLETE, BLOCKED (T100k: the table serves 33.02 % of the held-out views, under 50 % (it does not cover the views)); room 0.7336 at T100k, 1.9815 at us_T100k, 0.7344 at T250k, 2.0090 at us_T250k, 0.7332 at T500k, 2.0256 at us_T500k; brute_vs_binned 22.94 at T100k, 22.63 at T250k, 22.88 at T500k; pooled A/A ratio 1.0002-1.0004, half-width 0.0011-0.0013; hardware record VALID (owner_decisions item 132).
+
+Idea 149's full run (2026-11-18): PASS 3/3; pooled A/A ratio 0.9997-1.0003; hardware record VALID (owner_decisions item 134).
+
+Idea 160's full run (2026-11-18): PASS 3/3; pooled A/A ratio 0.9995-1.0002; hardware record VALID (owner_decisions item 135).
+
+Idea 146's full run (2026-11-18): PASS 3/3; median_ratio_vs_frustum 0.5133 at T100k, 0.3268 at tree_T100k, 0.4931 at T250k, 0.2919 at tree_T250k, 0.4535 at T500k, 0.1901 at tree_T500k; ci_upper_vs_frustum 0.5478 at T100k, 0.3462 at tree_T100k, 0.5195 at T250k, 0.3069 at tree_T250k, 0.4672 at T500k, 0.1966 at tree_T500k; median_ratio_vs_frustum_tree 0.3268 at T100k, 0.2919 at T250k, 0.1901 at T500k; ci_upper_vs_frustum_tree 0.3462 at T100k, 0.3069 at T250k, 0.1966 at T500k; pooled A/A ratio 1.0000-1.0001, half-width 0.0001266-0.0001552; hardware record VALID (owner_decisions item 136).

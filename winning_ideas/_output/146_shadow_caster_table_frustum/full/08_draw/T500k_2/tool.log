@@ -1,0 +1,3 @@
+[x146_shadow] wrote C:\Users\Gica\Github_Clones\NOSP-\playground\_output\146_shadow_caster_table_frustum\full\08_draw\T500k_2\run_shadow.csv (128 poses, 9 arms, renderer NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2)
+[x146_shadow] box tree equals the flat loop on 128 poses, differs on 0
+[x146_shadow] draw loop_seconds=82.673609 poses=128 arms=9 triangles=439678 draws=64 warmup=5 repeats=20

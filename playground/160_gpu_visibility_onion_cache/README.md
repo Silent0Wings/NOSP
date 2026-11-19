@@ -4,7 +4,7 @@
 
 **Abstract:** The owner split idea 149 in two: 149 keeps its verdict on the best of its four variants, and this twin carries the verdict on V2 alone, where a stored visible list is reused while the camera stays inside its validity zone and the network runs only when the camera leaves it. It uses idea 149's tool by a pinned hash and the same rules, but runs its own full flow, so the two verdicts come from independent runs. V1, V3 and V4 are reported beside it; if one of them is faster than V2 the summary says the pass is not clean. Also reported: the cache hit rate per path and tier, and the zone and path settings it depends on.
 
-**Current status:** **ERROR** (full run 2026-11-18).
+**Current status:** **PASS** (3/3 units, full run 2026-11-19).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -25,7 +25,7 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: the three live GPU culls (the live arm, run twice for the A/A control) AND the plain whole-mesh draw, on the same camera paths, timed in the same rounds; the judged variant is V2 in every tier.
 
-Note: Gate DECLARED 2026-11-18 under the owner's standard-gate authorisation and his split decision (owner_decisions item 129): per tier, V2's whole frame time below both the three live GPU culls and the plain whole-mesh draw, worst of 3 seeds, upper CI end below 1 against each, every cost counted, holes reported only; timing at the fast setting first. Built by a worker (16 tests, integrity OK); NOT RUN. Open at build time: in idea 149's tool the zone test and the reuse decision ran on the CPU outside the timed frame; a fix that counts that host time for every arm was in work.
+Note: Gate DECLARED 2026-11-18 under the owner's standard-gate authorisation and his split decision (owner_decisions item 129): per tier, V2's whole frame time below both the three live GPU culls and the plain whole-mesh draw, worst of 3 seeds, upper CI end below 1 against each, every cost counted, holes reported only; timing at the fast setting first. Built by a worker (16 tests, integrity OK); NOT RUN. Open at build time: in idea 149's tool the zone test and the reuse decision ran on the CPU outside the timed frame; a fix that counts that host time for every arm was in work; PASS 2026-11-18 (full run, hardware record VALID), 3/3: pooled A/A ratio 0.9995-1.0002 (owner_decisions item 135).
 
 - **Folder:** [`playground/160_gpu_visibility_onion_cache/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)

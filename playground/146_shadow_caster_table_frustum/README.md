@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 109's network lost: its keep list ignored the light frustum, it had 512 light poses, and its Python inference was not counted. Here a table over light poses (distance shell x 16 x 16 direction grid, 8192 training poses per seed) lists per cell the groups that own a shadow texel; each frame the cell's groups are tested against the light frustum and drawn as merged ranges of one resident buffer. A miss runs the frustum test alone; no network. Frame cost = GPU pass + CPU decision + CPU hand-off for both arms. A room pre-check ends the run early under 2 % of room. Holes are reported, not gated.
 
-**Current status:** No full run. Quick smoke run only: INCOMPLETE (wiring check, never a verdict).
+**Current status:** **PASS** (3/3 units, full run 2026-11-19).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -25,9 +25,10 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: two baselines, both exact light-frustum culling at the light pose, field of view 30 degrees, with their own decision and hand-off time counted, the same buffer, the same rounds, the same light poses: arm frustum (a flat loop over every group's box) and arm frustum_tree (the same test walked over a box hierarchy built once per mesh; the same kept groups as the flat loop, checked on every pose).
 
-Note: Declared 2026-11-17 before any run (owner's order, owner_decisions item 115); built and pinned by a worker, 45 tests pass, checked by the main session (item 119); NOT RUN. Notes: the baseline is a flat box loop; an indicative count on idea 109's old labels gives about 6.6 % holes (reported, never gated). 2026-11-18: quick run PASS as a wiring check (table 3.0 % faster than the flat frustum loop on the quick mesh). Gate DECLARED, confirmed by the owner (multiple choice): the table must beat BOTH the flat frustum baseline and a new box-tree frustum baseline (same kept set on every recorded pose of all 9 meshes), four criteria per tier. The labels stage is estimated at about 42 minutes on the GPU (one pose per pass, kept identical to idea 109's labels); quick again, then the full run (about 1 h).
+Note: Declared 2026-11-17 before any run (owner's order, owner_decisions item 115); built and pinned by a worker, 45 tests pass, checked by the main session (item 119); NOT RUN. Notes: the baseline is a flat box loop; an indicative count on idea 109's old labels gives about 6.6 % holes (reported, never gated). 2026-11-18: quick run PASS as a wiring check (table 3.0 % faster than the flat frustum loop on the quick mesh). Gate DECLARED, confirmed by the owner (multiple choice): the table must beat BOTH the flat frustum baseline and a new box-tree frustum baseline (same kept set on every recorded pose of all 9 meshes), four criteria per tier. The labels stage is estimated at about 42 minutes on the GPU (one pose per pass, kept identical to idea 109's labels); quick again, then the full run (about 1 h); PASS 2026-11-18 (full run, hardware record VALID), 3/3: median_ratio_vs_frustum 0.5133 at T100k, 0.3268 at tree_T100k, 0.4931 at T250k, 0.2919 at tree_T250k, 0.4535 at T500k, 0.1901 at tree_T500k; ci_upper_vs_frustum 0.5478 at T100k, 0.3462 at tree_T100k, 0.5195 at T250k, 0.3069 at tree_T250k, 0.4672 at T500k, 0.1966 at tree_T500k; median_ratio_vs_frustum_tree 0.3268 at T100k, 0.2919 at T250k, 0.1901 at T500k; ci_upper_vs_frustum_tree 0.3462 at T100k, 0.3069 at T250k, 0.1966 at T500k; pooled A/A ratio 1.0000-1.0001, half-width 0.0001266-0.0001552 (owner_decisions item 136).
 
 - **Folder:** [`playground/146_shadow_caster_table_frustum/`](./)
+- **Graduated:** [`winning_ideas/146_shadow_caster_table_frustum/`](../../winning_ideas/146_shadow_caster_table_frustum/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_shadow_caster_table_frustum.md`](../../.ignore/implementation/plan_shadow_caster_table_frustum.md)
 - **Backlog:** `shadow-caster-table-frustum` in `.ignore/todo/todo.md`

@@ -32,10 +32,13 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 141 selection calibrated fallback | FAIL 4/6 | pins_filled 5.0000, poses 6000, view_dependence_index 0.3955, oracle_gain_pct 5.6930, ratio_vs_global_best_interleaved_seed1337 0.9435, ratio_vs_selector_interleaved_seed1337 0.9999 | PREFLIGHT FAIL (P3 power), ran anyway |  | 78 |
 | 144 structure kmeans density | FAIL 1/3 | eye_gap_bunny 4.994e-09, eye_gap_dragon_res4 4.998e-09, eye_gap_dragon_res3 4.999e-09, views_per_mesh 6000, ceiling_vs_single_train_bunny_interleaved 0.9418, ceiling_vs_single_heldout_bunny_interleaved 0.9416 | VALID |  | 79 |
 | 145 table vs live occlusion | PASS 3/3 | 0.0105 / 0.0102 / 0.0097 | VALID | median_ratio_vs_live at T100k / T250k / T500k | 90 |
+| 146 shadow caster table frustum | PASS 3/3 | 0.5133 / 0.3268 / 0.4931 / 0.2919 / 0.4535 / 0.1901 | VALID | median_ratio_vs_frustum at T100k / tree_T100k / T250k / tree_T250k / T500k / tree_T500k | 136 |
 | 147 one mesh table normal bins | PASS 3/3 | 0.8180 / 0.7760 / 0.6664 | VALID | median_ratio_vs_full at T100k / T250k / T500k | 128 |
 | 148 tiled lights binned baseline | INCOMPLETE, BLOCKED | 0.7336 / 1.9815 / 0.7344 / 2.0090 / 0.7332 / 2.0256 | VALID | BLOCKED: T100k: the table serves 33.02 % of the held-out views, under 50 % (it does not cover the views); room at T100k / us_T100k / T250k / us_T250k / T500k / us_T500k | 132 |
+| 149 gpu resident visibility | PASS 3/3 | v1_vs_live_T100k 0.9755, v2_vs_live_T100k 0.2273, v3_vs_live_T100k 0.1702, v4_vs_live_T100k 0.7142, whole_vs_live_T100k 0.3072, aa_pooled_ratio_T100k 1.0003 | VALID |  | 134 |
 | 156 structure walk time check | FAIL 3/4 | 0 / 0 / 0 / 0 | VALID | structures_not_timed at bunny_A / bunny_B / dragon_res4_B / dragon_res3_B | 131 |
 | 157 grid classifier offset bins | PASS 1/1 | pca_lambda_max 0.0024, estimate_rows_train_bins 2.16e+06, estimate_rows_export_onnx 600, estimate_rows_guard 1200, estimate_rows_predict 1200, estimate_seconds_train_bins 602.4 | VALID |  | 126 |
+| 160 gpu visibility onion cache | PASS 3/3 | v1_vs_live_T100k 0.9713, v2_vs_live_T100k 0.2268, v3_vs_live_T100k 0.1696, v4_vs_live_T100k 0.7151, whole_vs_live_T100k 0.3080, aa_pooled_ratio_T100k 1.0002 | VALID |  | 135 |
 | 121 cell mask one mesh | BLOCKED | | VALID | idea 100's seed-1337 network | earlier |
 | 122 occlusion pooled masks async | FAIL 0/3 | 1.6292 / 1.2885 / 1.1682 | VALID | median_ratio_vs_backface at T100k / T250k / T500k | 110 |
 | 122 pooled masks async | BLOCKED | | INVALID end sample | same network | earlier |
