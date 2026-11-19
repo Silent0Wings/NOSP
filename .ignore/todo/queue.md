@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 10:29 by the machine's clock (THE QUEUE IS CLOSED. Nothing is running: no run, no worker, no watcher, no preview server. Every line below is done, at rest, or waiting for the owner; the waiting ones are listed in STATE AT CLOSE. Closing checks pass. Final report: `.ignore/todo/final_report_2026-11-19.md`.)
+Last update: 2026-11-19 10:29 by the machine's clock (THE QUEUE IS CLOSED; last check 10:31: pages verified at phone width and in dark theme, the session's artifact monitor stopped. Nothing is running: no run, no worker, no watcher, no preview server. Every line below is done, at rest, or waiting for the owner; the waiting ones are listed in STATE AT CLOSE. Closing checks pass. Final report: `.ignore/todo/final_report_2026-11-19.md`.)
 
 ## 1. Running now
 
@@ -34,7 +34,7 @@ Last update: 2026-11-19 10:29 by the machine's clock (THE QUEUE IS CLOSED. Nothi
   - [!] the tie outcome and the seven shared-code sub-tasks of the failure-breakdown standard (inbox queue-closed) (todo: topic-08-gate-rules-new-ideas, failure-breakdown-standard)
   - [!] the snapshot review sitting (inbox snapshot-sitting-when) (todo: topic-10-one-review-sitting)
   - [!] the RenderDoc checklist, the owner's hands only (todo: topic-11-owner-checklist)
-- NOT VERIFIED: the two new pages in dark theme and at phone width; the handbook's ten chapters line by line.
+- PAGES VERIFIED 2026-11-19 10:31: the page of 146 and the shared page of 149 / 160 / 165 checked in the browser at desktop and phone width (375 px) and in light and dark theme: no console errors, no sideways scroll; at phone width the read-out and the controls overlapped: fixed with one layout rule per page and checked again. NOT VERIFIED: the handbook's ten chapters line by line (offered to the owner, inbox handbook-fact-review).
 
 - [x] DONE 04:01 (fetch, merge with the ours strategy efa94eff, files unchanged, pushed, GitHub level and whole) **FIRST PRIORITY, the moment idea 165's timed run ends** (owner, 2026-11-19 03:07, his words: "as first priority after this timed run ends you will resolve this first recover the work git correctly"): RECOVER THE WORK IN GIT, before anything else: check the timed-run lock is free; `git fetch`; merge origin/master with the `ours` strategy (the owner: "you ignore what was put there and continue with your work as the baseline truth": every local file stays as it is; his commits 8ac4dc75 and 10edca66 are recorded as merged, nothing of them taken over; no force push, no history rewrite); verify: todo.md 5,000+ lines with sections O to S, todo_spatial_splitting.md whole, tonight's ids present, `git status` level with origin after the push; then record 165's verdict (todo: fix-owner-merge-todo-tail)
 

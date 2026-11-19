@@ -87,3 +87,9 @@ The closing checks pass. Everything is committed and pushed.
 - A standard "where did the time go" file per run (`tools/runq/breakdown.py`), shown first by the failure audit.
 - Rules sections 14 to 17 and the handbook's section 17: device rule, quick runs first, the standard gate,
   graduation of clean passes, frozen ideas, estimates, resumed runs, commits.
+
+## Added at the very end
+
+- The two new pages were checked at phone width and in dark theme. Dark theme was fine. At phone width the read-out and the
+  controls overlapped; one layout rule per page fixed it, and it was checked again. Neither page is published.
+- A monitor of an older published artifact that the session had re-armed on resume was stopped. Nothing is running.

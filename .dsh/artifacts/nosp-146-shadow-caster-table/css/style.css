@@ -313,3 +313,11 @@ h1 {
 .sw-out { background: var(--outside); }
 .dock-row .btn-big { flex: 0 0 auto; min-width: 110px; }
 .details-lead, .details-note { margin: 8px 0; }
+
+/* Phone width: a taller scene and a small read-out, so the read-out and the controls do not overlap. */
+@media (max-width: 600px) {
+  #app { grid-template-rows: minmax(600px, 78vh) auto; }
+  .hud { top: 10px; right: 10px; width: min(200px, calc(100% - 20px)); }
+  .hud-note, .legend { display: none; }
+  .dock { bottom: 10px; padding: 10px 12px; }
+}

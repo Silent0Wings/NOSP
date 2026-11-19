@@ -254,3 +254,11 @@ h1 { margin: 0 0 14px; font-size: 21px; line-height: 1.3; font-weight: 700; }
   .slide-label { display: none; }
   .speed-value { min-width: 0; }
 }
+
+/* Phone width: a taller scene and a small read-out, so the read-out and the controls do not overlap. */
+@media (max-width: 600px) {
+  #app { grid-template-rows: minmax(640px, 82vh) auto; }
+  .hud { top: 10px; right: 10px; width: min(200px, calc(100% - 20px)); }
+  .hud-caption, .hud-count { display: none; }
+  .dock { bottom: 10px; padding: 10px 12px; }
+}
