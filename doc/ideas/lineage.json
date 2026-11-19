@@ -3615,7 +3615,7 @@
     "165_configurable_onion_cache"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_scene_visibility_caches.md"
    ],

@@ -1,0 +1,10 @@
+# idea 167 mesh table, seed 7: index path max_group rig_x rig_y rig_z unit network
+0 playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj 64 1.04999995 0.5 0.490914166 3.79344463 playground/_output/149_gpu_resident_visibility/full/05_export/T100k_1/seed7_all.x149net
+1 playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_2.obj 64 0.925714493 0.5 0.799370766 3.97075367 playground/_output/149_gpu_resident_visibility/full/05_export/T100k_2/seed7_all.x149net
+2 playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj 64 0.831250012 0.5 0.897623479 3.97162175 playground/_output/149_gpu_resident_visibility/full/05_export/T100k_3/seed7_all.x149net
+3 playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_1.obj 64 1.04999995 0.5 0.832540572 4.29804564 playground/_output/149_gpu_resident_visibility/full/05_export/T250k_1/seed7_all.x149net
+4 playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_2.obj 64 1.51589644 0.5 1.36745358 6.31632853 playground/_output/149_gpu_resident_visibility/full/05_export/T250k_2/seed7_all.x149net
+5 playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_3.obj 64 2.01646638 0.5 1.60000002 7.88007641 playground/_output/149_gpu_resident_visibility/full/05_export/T250k_3/seed7_all.x149net
+6 playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_1.obj 64 2.1500001 0.5 1.60000002 8.19267368 playground/_output/149_gpu_resident_visibility/full/05_export/T500k_1/seed7_all.x149net
+7 playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj 64 2.1500001 0.5 2.1500001 9.25988674 playground/_output/149_gpu_resident_visibility/full/05_export/T500k_2/seed7_all.x149net
+8 playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj 64 2.1500001 0.5 2.02765393 9.00720787 playground/_output/149_gpu_resident_visibility/full/05_export/T500k_3/seed7_all.x149net

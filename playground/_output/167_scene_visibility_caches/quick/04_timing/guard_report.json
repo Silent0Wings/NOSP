@@ -1,0 +1,202 @@
+{
+ "schema": "nosp.guard_report/1",
+ "units": 6,
+ "guards": 24,
+ "passed": 24,
+ "failed": 0,
+ "all_passed": true,
+ "rows": [
+  {
+   "unit": "S10_walk_through_mix_1_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_walk_through_mix_1_seed1337",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_walk_through_mix_1_seed1337",
+   "guard": "timed rows",
+   "value": "all arms",
+   "limit": "15 per arm",
+   "ok": true,
+   "note": "every arm has its timed rounds"
+  },
+  {
+   "unit": "S10_walk_through_mix_1_seed1337",
+   "guard": "stats rows",
+   "value": "draw_all,obj_frustum,obj_frustum_b,onion4,v2,v3",
+   "limit": "draw_all,obj_frustum,obj_frustum_b,onion4,v2,v3",
+   "ok": true,
+   "note": "the stats pass has every arm"
+  },
+  {
+   "unit": "S10_walk_through_mix_2_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_walk_through_mix_2_seed1337",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_walk_through_mix_2_seed1337",
+   "guard": "timed rows",
+   "value": "all arms",
+   "limit": "15 per arm",
+   "ok": true,
+   "note": "every arm has its timed rounds"
+  },
+  {
+   "unit": "S10_walk_through_mix_2_seed1337",
+   "guard": "stats rows",
+   "value": "draw_all,obj_frustum,obj_frustum_b,onion4,v2,v3",
+   "limit": "draw_all,obj_frustum,obj_frustum_b,onion4,v2,v3",
+   "ok": true,
+   "note": "the stats pass has every arm"
+  },
+  {
+   "unit": "S10_walk_through_mix_3_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_walk_through_mix_3_seed1337",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_walk_through_mix_3_seed1337",
+   "guard": "timed rows",
+   "value": "all arms",
+   "limit": "15 per arm",
+   "ok": true,
+   "note": "every arm has its timed rounds"
+  },
+  {
+   "unit": "S10_walk_through_mix_3_seed1337",
+   "guard": "stats rows",
+   "value": "draw_all,obj_frustum,obj_frustum_b,onion4,v2,v3",
+   "limit": "draw_all,obj_frustum,obj_frustum_b,onion4,v2,v3",
+   "ok": true,
+   "note": "the stats pass has every arm"
+  },
+  {
+   "unit": "S10_walk_through_mix_4_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_walk_through_mix_4_seed1337",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_walk_through_mix_4_seed1337",
+   "guard": "timed rows",
+   "value": "all arms",
+   "limit": "15 per arm",
+   "ok": true,
+   "note": "every arm has its timed rounds"
+  },
+  {
+   "unit": "S10_walk_through_mix_4_seed1337",
+   "guard": "stats rows",
+   "value": "draw_all,obj_frustum,obj_frustum_b,onion4,v2,v3",
+   "limit": "draw_all,obj_frustum,obj_frustum_b,onion4,v2,v3",
+   "ok": true,
+   "note": "the stats pass has every arm"
+  },
+  {
+   "unit": "S10_slow_slow_5_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_slow_slow_5_seed1337",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_slow_slow_5_seed1337",
+   "guard": "timed rows",
+   "value": "all arms",
+   "limit": "15 per arm",
+   "ok": true,
+   "note": "every arm has its timed rounds"
+  },
+  {
+   "unit": "S10_slow_slow_5_seed1337",
+   "guard": "stats rows",
+   "value": "draw_all,obj_frustum,obj_frustum_b,onion4,v2,v3",
+   "limit": "draw_all,obj_frustum,obj_frustum_b,onion4,v2,v3",
+   "ok": true,
+   "note": "the stats pass has every arm"
+  },
+  {
+   "unit": "S10_slow_slow_6_seed1337",
+   "guard": "renderer",
+   "value": "NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2",
+   "limit": "RTX 3080",
+   "ok": true,
+   "note": "the RTX 3080 renders this run"
+  },
+  {
+   "unit": "S10_slow_slow_6_seed1337",
+   "guard": "scene loaded",
+   "value": "10 objects, 2258561 triangles",
+   "limit": "10 objects, 2258561 triangles",
+   "ok": true,
+   "note": "every object and triangle of the layout"
+  },
+  {
+   "unit": "S10_slow_slow_6_seed1337",
+   "guard": "timed rows",
+   "value": "all arms",
+   "limit": "15 per arm",
+   "ok": true,
+   "note": "every arm has its timed rounds"
+  },
+  {
+   "unit": "S10_slow_slow_6_seed1337",
+   "guard": "stats rows",
+   "value": "draw_all,obj_frustum,obj_frustum_b,onion4,v2,v3",
+   "limit": "draw_all,obj_frustum,obj_frustum_b,onion4,v2,v3",
+   "ok": true,
+   "note": "the stats pass has every arm"
+  }
+ ]
+}

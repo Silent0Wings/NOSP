@@ -1,0 +1,158 @@
+{
+  "idea": "167_scene_visibility_caches",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "DECLARED by the owner's scene-test answers (owner_decisions items 159 (o) and 161-167). At least one cache arm passes; each cache arm (v3, v2, onion4) judged apart: an arm passes when, at S10, S40 and S160, on the walk-through mix, its whole frame time is below obj_frustum AND below draw_all (median over paths below 1 and the 95 % bootstrap upper end below 1 against each, worst of the 3 seeds 1337, 2024, 7). The A/A twin must be within 0.25 % of 1 with a half-width of at most 0.5 % at every size, else INCOMPLETE. The renderer must be the RTX 3080, else ERROR. Holes (wrongly hidden parts) are reported only.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "quick run: wiring, the A/A control and the measured rates only; a quick run is never a result",
+  "finished_utc": "2026-11-19T23:31:18+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 1,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "d4c75a1d2ce9f8ee7825660c05cdc7a7a108c0e1438d7fe8dd4cc5697730e6ec",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "7f443fbdaf306e8af5db6e01f2ec6ac1c4eb51fe908269a9314521f46ddd36bb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "4516573050ff622b5f0810ea62360a518e0719a6",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x167/bin/nosp_x167_scene_visibility_caches.exe",
+        "sha256": "5aa0893e57dfab4e72808ae3e2040df106cecf8d7107ea7ec26d2ee95c99b05e",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x167/bin/nosp_x167_scene_visibility_caches.exe",
+        "sha256": "5aa0893e57dfab4e72808ae3e2040df106cecf8d7107ea7ec26d2ee95c99b05e",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "resumed",
+        "code_sha256": "9975f1bb7ea2d6b63dc253beba7e36c19446105e71c9a5ebecd0303627e279ec",
+        "finished_utc": "2026-11-19T23:25:41+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "resumed",
+        "code_sha256": "9975f1bb7ea2d6b63dc253beba7e36c19446105e71c9a5ebecd0303627e279ec",
+        "finished_utc": "2026-11-19T23:25:44+00:00"
+      },
+      {
+        "name": "estimate",
+        "status": "resumed",
+        "code_sha256": "9975f1bb7ea2d6b63dc253beba7e36c19446105e71c9a5ebecd0303627e279ec",
+        "finished_utc": "2026-11-19T23:25:44+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "resumed",
+        "code_sha256": "9975f1bb7ea2d6b63dc253beba7e36c19446105e71c9a5ebecd0303627e279ec",
+        "finished_utc": "2026-11-19T23:26:40+00:00"
+      },
+      {
+        "name": "score",
+        "status": "resumed",
+        "code_sha256": "9975f1bb7ea2d6b63dc253beba7e36c19446105e71c9a5ebecd0303627e279ec",
+        "finished_utc": "2026-11-19T23:26:41+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "9975f1bb7ea2d6b63dc253beba7e36c19446105e71c9a5ebecd0303627e279ec",
+        "resume_sha256": "9cc9edde240f944281a927e4d62afab3e4e6e697dcef8a9f323720deb32791e4",
+        "finished_utc": "2026-11-19T23:31:08+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "any",
+      "unit": "cache arm",
+      "criteria": [
+        {
+          "metric": "med_draw_all",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "hi_draw_all",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "med_obj_frustum",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "hi_obj_frustum",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "At least one cache arm passes",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "per-object frustum culling (obj_frustum, the strongest of the baselines at every size) and draw everything (draw_all), same tool, same device path, every cost of the cache inside the timed frame",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 9,
+      "min_seeds_full": 3,
+      "notes": "an arm passes when at every size, on the walk-through mix, the median over paths is below 1 and the 95 % bootstrap upper end is below 1 against each baseline, worst of the 3 seeds. The A/A control gates the whole run (INCOMPLETE), not an arm. Holes are reported, never a criterion. Slow, fast and in-place paths are conditional results only.",
+      "describe": "at least one cache arm: med_draw_all < 1 and hi_draw_all < 1 and med_obj_frustum < 1 and hi_obj_frustum < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

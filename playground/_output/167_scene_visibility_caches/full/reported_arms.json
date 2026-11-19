@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "gated": "obj_frustum",
+  "written_by": "flow",
+  "evidence": "full run: every arm timed on the gate's walk-through mix, ratio against obj_frustum",
+  "arms": [
+    {
+      "name": "draw_all",
+      "ratio_vs_gated": {
+        "S10": 1.5398340220898066,
+        "S40": 1.792367859682389,
+        "S160": 2.7336728773128747
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "median over paths and seeds, worst seed, at each size (conditional: walk-through mix)"
+    },
+    {
+      "name": "obj_frustum_b",
+      "ratio_vs_gated": {
+        "S10": 1.0000735289612197,
+        "S40": 1.0000199091347093,
+        "S160": 0.9996601810625005
+      },
+      "real_method": false,
+      "winner": null,
+      "note": "A/A twin of the gated arm: not a method"
+    },
+    {
+      "name": "v3",
+      "ratio_vs_gated": {
+        "S10": 0.6076054947954304,
+        "S40": 0.5184184692167259,
+        "S160": 0.6086315255488199
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "median over paths and seeds, worst seed, at each size (conditional: walk-through mix)"
+    },
+    {
+      "name": "v2",
+      "ratio_vs_gated": {
+        "S10": 0.6401270939560826,
+        "S40": 0.5224917057469891,
+        "S160": 0.5833906817885872
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "median over paths and seeds, worst seed, at each size (conditional: walk-through mix)"
+    },
+    {
+      "name": "onion4",
+      "ratio_vs_gated": {
+        "S10": 0.5712496073239444,
+        "S40": 0.47817773013579923,
+        "S160": 0.5849083152122793
+      },
+      "real_method": true,
+      "winner": null,
+      "note": "median over paths and seeds, worst seed, at each size (conditional: walk-through mix)"
+    }
+  ]
+}

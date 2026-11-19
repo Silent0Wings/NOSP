@@ -4,7 +4,7 @@
 
 **Abstract:** The three visibility caches that won on one object are tested in the owner's real scene: 10, 40 and 160 instanced objects. Each object decides its visible parts with the camera moved into its own frame; the mesh's network and table are shared and read only (idea 149's trained files), the cache state is per object, and a miss runs the network on the GPU. Each arm is judged apart against per-object frustum culling and against drawing everything, on the walk-through mix; slow, fast and in-place paths are reported beside it in a table of conditional results. No winner is changed: this is a new tool copied from the harness.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (3/3 units, full run 2026-11-19).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -25,7 +25,7 @@ Decided by `GateSpec`: **any** `cache arm`, minimum 3 unit(s).
 
 Baseline: per-object frustum culling (obj_frustum, the strongest of the baselines at every size) and draw everything (draw_all), same tool, same device path, every cost of the cache inside the timed frame.
 
-Note: Gate from the owner's scene-test answers (owner_decisions item 159 (o), 161-167): per arm, whole frame time below per-object frustum culling AND below draw-everything at S10, S40 and S160 on the walk-through mix, worst of 3 seeds, CI upper below 1; holes reported only; a pass on one path set only is a conditional result for the owner. BUILT 2026-11-19 by two workers, checked by the main session (23 tests, integrity OK, tool self-checks: object-frame camera gives the same part lists as idea 149's arm, 0 differing frames; 27 networks of idea 149 pinned, nine meshes x 3 seeds); NOT RUN.
+Note: Gate from the owner's scene-test answers (owner_decisions item 159 (o), 161-167): per arm, whole frame time below per-object frustum culling AND below draw-everything at S10, S40 and S160 on the walk-through mix, worst of 3 seeds, CI upper below 1; holes reported only; a pass on one path set only is a conditional result for the owner. BUILT 2026-11-19 by two workers, checked by the main session (23 tests, integrity OK, tool self-checks: object-frame camera gives the same part lists as idea 149's arm, 0 differing frames; 27 networks of idea 149 pinned, nine meshes x 3 seeds); NOT RUN; PASS 2026-11-19 (full run, hardware record VALID), 3/3: aa_abs_error_max 0.000603, aa_halfwidth_max 0.0025, v3_med_draw_all 0.4163, v3_med_obj_frustum 0.6086, v2_med_draw_all 0.4196, v2_med_obj_frustum 0.6401 (owner_decisions item 170).
 
 - **Folder:** [`playground/167_scene_visibility_caches/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
