@@ -8,9 +8,9 @@
   "summary": "the catalog's one-line description + the first sentence of the abstract"
  },
  "counts": {
-  "ideas": 162,
+  "ideas": 163,
   "roots": 51,
-  "variant_edges": 126,
+  "variant_edges": 130,
   "builds_on_edges": 98
  },
  "roots": [
@@ -3275,7 +3275,8 @@
    ],
    "children": [
     "160_gpu_visibility_onion_cache",
-    "163_gpu_visibility_jumpy_camera"
+    "163_gpu_visibility_jumpy_camera",
+    "167_scene_visibility_caches"
    ]
   },
   {
@@ -3466,7 +3467,8 @@
     "v2-only-twin-of-149"
    ],
    "children": [
-    "165_configurable_onion_cache"
+    "165_configurable_onion_cache",
+    "167_scene_visibility_caches"
    ]
   },
   {
@@ -3571,7 +3573,9 @@
    "backlog": [
     "build-165-configurable-onion"
    ],
-   "children": []
+   "children": [
+    "167_scene_visibility_caches"
+   ]
   },
   {
    "id": "166_real_scene_harness",
@@ -3592,6 +3596,31 @@
    ],
    "backlog": [
     "real-scene-test-answers"
+   ],
+   "children": [
+    "167_scene_visibility_caches"
+   ]
+  },
+  {
+   "id": "167_scene_visibility_caches",
+   "number": 167,
+   "family": "culling",
+   "summary": "Idea 166's scene with idea 149's table (V3), idea 160's onion (V2) and idea 165's tuned onion (4 anchors, 4 degrees), one cache per object in its own frame; the network on a miss. The three visibility caches that won on one object are tested in the owner's real scene: 10, 40 and 160 instanced objects.",
+   "parent": "166_real_scene_harness",
+   "parent_source": "one_line",
+   "parents": [
+    "166_real_scene_harness",
+    "149_gpu_resident_visibility",
+    "160_gpu_visibility_onion_cache",
+    "165_configurable_onion_cache"
+   ],
+   "builds_on": [],
+   "status": "not run",
+   "plans": [
+    "plan_scene_visibility_caches.md"
+   ],
+   "backlog": [
+    "build-167-scene-caches"
    ],
    "children": []
   }
@@ -4716,6 +4745,26 @@
    "from": "149_gpu_resident_visibility",
    "to": "166_real_scene_harness",
    "kind": "builds_on"
+  },
+  {
+   "from": "166_real_scene_harness",
+   "to": "167_scene_visibility_caches",
+   "kind": "variant"
+  },
+  {
+   "from": "149_gpu_resident_visibility",
+   "to": "167_scene_visibility_caches",
+   "kind": "variant"
+  },
+  {
+   "from": "160_gpu_visibility_onion_cache",
+   "to": "167_scene_visibility_caches",
+   "kind": "variant"
+  },
+  {
+   "from": "165_configurable_onion_cache",
+   "to": "167_scene_visibility_caches",
+   "kind": "variant"
   }
  ]
 }
