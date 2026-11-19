@@ -100,3 +100,7 @@ the room stage of the first run.
   timed with few rounds). Quick is a wiring check, never a verdict.
 - Full run: `playground/162_shadow_caster_table_tuned_baseline/run_all.bat` after the quick run is audited and the estimate
   (draw time, labels reused) is 3 h or less. Nothing starts without the owner's go-ahead in the queue.
+
+## Execution log
+
+- 2026-11-19 (tools/runq/record_verdict.py): full run PASS 3/3: median_ratio_vs_frustum_tuned 0.6726 at T100k, 0.6132 at T250k, 0.5368 at T500k; ci_upper_vs_frustum_tuned 0.7066 at T100k, 0.6414 at T250k, 0.5536 at T500k; median_ratio_vs_full 0.5419 at T100k, 0.4936 at T250k, 0.4167 at T500k; ci_upper_vs_full 0.5681 at T100k, 0.5235 at T250k, 0.4387 at T500k; pooled A/A ratio 0.9994-1.0000, half-width 0.0001633-0.000402. Hardware record VALID. owner_decisions item 146.

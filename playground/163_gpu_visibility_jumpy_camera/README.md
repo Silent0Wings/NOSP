@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 149's test walks smooth camera paths, which suits a cache: its network runs on under 7 % of frames. This idea measures the same V2 (network with the onion cache) and V3 (table, network on a miss) at six camera settings: 0.125, 0.5 and 2 degrees per frame, and teleports every 16 or 4 frames. It uses a copy of idea 149's tool with one added option, a camera path given per frame; on idea 149's own path the copy gives the same counts as idea 149's pinned tool. Idea 149's trained networks are read, not retrained. A pre-check by simulation predicts that V3 keeps 42 % to 50 % at a slow camera and turns into a loss on small meshes at 2 degrees per frame.
 
-**Current status:** No full run. Quick smoke run only: FAIL (wiring check, never a verdict).
+**Current status:** **PASS** (3/3 units, full run 2026-11-19).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -24,12 +24,12 @@ Decided by `GateSpec`: **every** `size tier`, minimum 3 unit(s).
 
 Baseline: none: a measurement. The A/A control (the live baseline timed twice, in shuffled rounds of the same run) is the noise control; the cache gains are reported, never gated.
 
-Note: MEASUREMENT ONLY, no pass or fail on the cache (owner, multiple choice, 2026-11-18, owner_decisions items 138 and 139). Its own gate only says whether the measurement is usable (control steady, all rows present), as idea 156. Built 2026-11-18 by a worker (26 tests, same-as-149 check, integrity OK); NOT RUN.
+Note: MEASUREMENT ONLY, no pass or fail on the cache (owner, multiple choice, 2026-11-18, owner_decisions items 138 and 139). Its own gate only says whether the measurement is usable (control steady, all rows present), as idea 156. Built 2026-11-18 by a worker (26 tests, same-as-149 check, integrity OK); NOT RUN; PASS 2026-11-19 (full run, hardware record VALID), 3/3: aa_abs_error 0.0014 at T100k, 0.0012 at T250k, 0.000438 at T500k (owner_decisions item 147).
 
 - **Folder:** [`playground/163_gpu_visibility_jumpy_camera/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_gpu_visibility_jumpy_camera.md`](../../.ignore/implementation/plan_gpu_visibility_jumpy_camera.md)
-- **Backlog:** `build-163-jumpy-camera`, `stress-149-jumpy-camera`, `stress-149-measurement-only` in `.ignore/todo/todo.md`
+- **Backlog:** `build-163-jumpy-camera` in `.ignore/todo/todo.md`
 
 All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 

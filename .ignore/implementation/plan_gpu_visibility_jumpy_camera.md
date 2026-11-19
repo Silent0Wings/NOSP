@@ -98,3 +98,7 @@ frame time; holes (reported only); the spread over the other seeds.
 
 No flow run, no timing, no training, no catalog or todo edit (the main session merges those). The flow's timing and scoring
 stages are coded and reviewed by reading, not executed. The verdict's usability gate is not confirmed by the owner.
+
+## Execution log
+
+- 2026-11-19 (tools/runq/record_verdict.py): full run PASS 3/3: aa_abs_error 0.0014 at T100k, 0.0012 at T250k, 0.000438 at T500k. Hardware record VALID. owner_decisions item 147.

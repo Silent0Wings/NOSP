@@ -197,3 +197,15 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** the block goes on: 157 (3 seeds), then 162, 163 and the confirmation of 149.
 
 **Waits for the owner (inbox):** graduate 165? graduate 149? compile and gate 164? which baseline for 155? 40 dB rule and run length of 159? 108 or 256 views? gates for 15 and 27? idea 63?
+
+## 2026-11-19 07:50 (machine clock)
+
+**The night's run block ended.**
+- Idea 162: PASS 3 of 3, clean, GRADUATED. Against a tuned baseline winner 146's table is 33 %, 39 % and 46 % faster, and 46 %, 51 % and 58 % faster than the whole mesh.
+- Idea 163 (measurement): the caches of 149 and 160 depend on a slow camera. V3 against the whole mesh: 31 %, 37 %, 46 % faster at 0.125 degrees per frame; 23 % slower, 13 % faster, 32 % faster at 0.5; 148 %, 47 % and 3 % slower at 2 degrees per frame.
+- Idea 157: did not run. It stopped itself because its training stage was estimated over its own 30-minute stage limit. To fix.
+- Idea 149: its confirmation was not re-timed (the flow only resumed old stages). A real re-timing is queued.
+
+**Running now:** no run. Workers start on the fixes.
+
+**Waits for the owner (inbox):** graduate 165? graduate 149? compile and gate 164? which baseline for 155? 40 dB rule and run length of 159? 108 or 256 views? gates for 15 and 27? idea 63?

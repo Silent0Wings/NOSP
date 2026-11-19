@@ -81,3 +81,7 @@ Idea 146's full run (2026-11-18): PASS 3/3; median_ratio_vs_frustum 0.5133 at T1
 Idea 149's full run (2026-11-18): PASS 3/3; pooled A/A ratio 0.9997-1.0002; hardware record INVALID (load samples #19, 35 over the 8 % limit (8.4-38.1 %, during stage timing)) (owner_decisions item 141).
 
 Idea 165's full run (2026-11-19): PASS 3/3; numbers unknown; hardware record INVALID (load samples #26 over the 8 % limit (8.5 %, during stage timing)) (owner_decisions item 144).
+
+Idea 162's full run (2026-11-19): PASS 3/3; median_ratio_vs_frustum_tuned 0.6726 at T100k, 0.6132 at T250k, 0.5368 at T500k; ci_upper_vs_frustum_tuned 0.7066 at T100k, 0.6414 at T250k, 0.5536 at T500k; median_ratio_vs_full 0.5419 at T100k, 0.4936 at T250k, 0.4167 at T500k; ci_upper_vs_full 0.5681 at T100k, 0.5235 at T250k, 0.4387 at T500k; pooled A/A ratio 0.9994-1.0000, half-width 0.0001633-0.000402; hardware record VALID (owner_decisions item 146).
+
+Idea 163's full run (2026-11-19): PASS 3/3; aa_abs_error 0.0014 at T100k, 0.0012 at T250k, 0.000438 at T500k; hardware record VALID (owner_decisions item 147).

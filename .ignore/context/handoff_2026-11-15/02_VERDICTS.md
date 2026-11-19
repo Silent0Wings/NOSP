@@ -40,6 +40,8 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 156 structure walk time check | FAIL 3/4 | 0 / 0 / 0 / 0 | VALID | structures_not_timed at bunny_A / bunny_B / dragon_res4_B / dragon_res3_B | 131 |
 | 157 grid classifier offset bins | PASS 1/1 | pca_lambda_max 0.0024, estimate_rows_train_bins 2.16e+06, estimate_rows_export_onnx 600, estimate_rows_guard 1200, estimate_rows_predict 1200, estimate_seconds_train_bins 602.4 | VALID |  | 126 |
 | 160 gpu visibility onion cache | PASS 3/3 | v1_vs_live_T100k 0.9713, v2_vs_live_T100k 0.2268, v3_vs_live_T100k 0.1696, v4_vs_live_T100k 0.7151, whole_vs_live_T100k 0.3080, aa_pooled_ratio_T100k 1.0002 | VALID |  | 135 |
+| 162 shadow caster table tuned baseline | PASS 3/3 | 0.6726 / 0.6132 / 0.5368 | VALID | median_ratio_vs_frustum_tuned at T100k / T250k / T500k | 146 |
+| 163 gpu visibility jumpy camera | PASS 3/3 | 0.0014 / 0.0012 / 0.000438 | VALID | aa_abs_error at T100k / T250k / T500k | 147 |
 | 165 configurable onion cache | PASS 3/3 | numbers unknown | INVALID (load samples #26 over the 8 % limit (8.5 %, during stage timing)) |  | 144 |
 | 121 cell mask one mesh | BLOCKED | | VALID | idea 100's seed-1337 network | earlier |
 | 122 occlusion pooled masks async | FAIL 0/3 | 1.6292 / 1.2885 / 1.1682 | VALID | median_ratio_vs_backface at T100k / T250k / T500k | 110 |

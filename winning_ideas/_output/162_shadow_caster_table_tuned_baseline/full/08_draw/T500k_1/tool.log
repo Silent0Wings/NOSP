@@ -1,0 +1,4 @@
+[x162_shadow] wrote C:\Users\Gica\Github_Clones\NOSP-\playground\_output\162_shadow_caster_table_tuned_baseline\full\08_draw\T500k_1\run_shadow.csv (128 poses, 9 arms, renderer NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2)
+[x162_shadow] box tree equals the flat loop on 128 poses, differs on 0
+[x162_shadow] tuned AVX2 equals the tuned scalar kernel on 640 arm-poses, differs on 0
+[x162_shadow] draw loop_seconds=71.512403 poses=128 arms=9 triangles=403068 draws=64 warmup=5 repeats=20
