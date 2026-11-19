@@ -1,0 +1,700 @@
+{
+  "idea": "149_gpu_resident_visibility",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "DECLARED by the owner on 2026-11-18 (multiple choice): the verdict is on the BEST of the four variants V1, V2, V3 and V4. Best = the lowest worst-seed median frame-time ratio against the live baseline, per tier, chosen on the same data it is judged on (the other three are reported beside it, so the selection is visible). The verdict, for every size tier (T100k, T250k, T500k), on idea 96's 9 merged meshes and the held-out far cap views ideas 125 and 145 use, each view walked as a camera path (cold pass then warm pass), taking each mesh's worst of 3 seeds: the median over the tier's meshes of the pooled sum over views of the best variant's whole frame time (max(GPU timer query, host submit) + host decision time, the rule of idea 145 applied to every arm, every cost of the method inside the frame) is below the three live GPU culls (frustum, back-face cone and depth pyramid per part, one indirect multi-draw, the pyramid of the frame) AND below the plain whole-mesh draw, and the upper end of the 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109, resampled jointly across the tier's meshes) is below 1 against each of the two baselines. Per tier, a pooled A/A control (the live baseline run twice) must be within the limits (ratio within 0.25 % of 1, CI half-width at most 0.5 %), else INCOMPLETE; also INCOMPLETE if the renderer is not the RTX 3080. Holes (visible parts a variant did not draw) are reported only, never pass or fail. The verdict names the best variant of each tier; a PASS where the best differs between tiers says so per tier.",
+  "passed": 3,
+  "total": 3,
+  "key_metrics": {
+    "v1_vs_live_T100k": 0.979686624,
+    "v2_vs_live_T100k": 0.227224245,
+    "v3_vs_live_T100k": 0.171403322,
+    "v4_vs_live_T100k": 0.75684416,
+    "whole_vs_live_T100k": 0.306455935,
+    "aa_pooled_ratio_T100k": 0.999676238,
+    "v1_vs_live_T250k": 0.943758726,
+    "v2_vs_live_T250k": 0.348583616,
+    "v3_vs_live_T250k": 0.312588467,
+    "v4_vs_live_T250k": 0.793410777,
+    "whole_vs_live_T250k": 0.484153062,
+    "aa_pooled_ratio_T250k": 0.999687998,
+    "v1_vs_live_T500k": 0.945163794,
+    "v2_vs_live_T500k": 0.376194535,
+    "v3_vs_live_T500k": 0.327337618,
+    "v4_vs_live_T500k": 0.846811751,
+    "whole_vs_live_T500k": 0.681745136,
+    "aa_pooled_ratio_T500k": 1.000169642
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "10_summary/gate_summary.md",
+  "detail": "every tier must satisfy median_ratio_vs_live < 1 and ci_upper_vs_live < 1 and median_ratio_vs_whole < 1 and ci_upper_vs_whole < 1: 3/3 pass; Gate declared 2026-11-18 by the owner (multiple choice: best of V1 to V4 on the same data it is judged on; plan_gpu_resident_visibility.md section 9); best variant per tier: T100k: best V3; T250k: best V3; T500k: best V3",
+  "finished_utc": "2026-11-19T04:28:24+00:00",
+  "provenance": {
+    "thermal": {
+      "limit_c": 78.0,
+      "resume_c": 47.0,
+      "poll_s": 60.0,
+      "max_wait_s": 14400.0,
+      "checks": 3,
+      "paused_s": 0.0,
+      "pauses": []
+    },
+    "flow_sha256": "f1975d93126772e008308b2b1ac06369650dddb9d0eb2744da8a9a5cda88bdeb",
+    "shared_sha256": "cc4dd83c21917a37c7971fbb2a0235e0b747b4ed21be475b9bc2ca023f39b4fb",
+    "imported_sha256": {},
+    "shared_scoped_sha256": "7f443fbdaf306e8af5db6e01f2ec6ac1c4eb51fe908269a9314521f46ddd36bb",
+    "shared_modules": [
+      "flow_common.py",
+      "gate_spec.py",
+      "gpu_train.py",
+      "import_scan.py",
+      "pipeline.py",
+      "predict_onnx.py",
+      "stages.py",
+      "thermal.py"
+    ],
+    "git_commit": "529e39c88c4278667bbf18c9fb07d5a788f41754",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Turbo",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+        "sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
+        "stage": "tool"
+      },
+      {
+        "path": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+        "sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
+        "stage": "labels"
+      },
+      {
+        "path": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+        "sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
+        "stage": "guard"
+      },
+      {
+        "path": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+        "sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "source",
+        "status": "resumed",
+        "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
+        "finished_utc": "2026-11-19T02:00:37+00:00"
+      },
+      {
+        "name": "tool",
+        "status": "resumed",
+        "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
+        "finished_utc": "2026-11-19T02:00:38+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "resumed",
+        "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
+        "finished_utc": "2026-11-19T02:01:01+00:00"
+      },
+      {
+        "name": "train",
+        "status": "resumed",
+        "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
+        "finished_utc": "2026-11-19T02:02:22+00:00"
+      },
+      {
+        "name": "export",
+        "status": "resumed",
+        "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
+        "finished_utc": "2026-11-19T02:02:23+00:00"
+      },
+      {
+        "name": "guard",
+        "status": "resumed",
+        "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
+        "finished_utc": "2026-11-19T02:03:21+00:00"
+      },
+      {
+        "name": "estimate",
+        "status": "resumed",
+        "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
+        "finished_utc": "2026-11-19T02:03:21+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
+        "resume_sha256": "b6051478d02a5c703ddc76da8235866d00a3686902157c594b02fdda170bdb05",
+        "finished_utc": "2026-11-19T04:28:05+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
+        "resume_sha256": "b6051478d02a5c703ddc76da8235866d00a3686902157c594b02fdda170bdb05",
+        "finished_utc": "2026-11-19T04:28:11+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
+        "resume_sha256": "b6051478d02a5c703ddc76da8235866d00a3686902157c594b02fdda170bdb05",
+        "finished_utc": "2026-11-19T04:28:13+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "tier",
+      "criteria": [
+        {
+          "metric": "median_ratio_vs_live",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_live",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "median_ratio_vs_whole",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper_vs_whole",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every size tier",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the three live GPU culls (the live arm, run twice for the A/A control) AND the plain whole-mesh draw, on the same camera paths, timed in the same rounds; the best variant of each tier is the one judged",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "one row per size tier: the best variant (lowest worst-seed median ratio against live, on the same data), its median and CI upper end against live and against the whole mesh; percentile CI from resampling the shared cap direction ids jointly across the tier's meshes; the other variants and holes are reported, not gated",
+      "describe": "every tier: median_ratio_vs_live < 1 and ci_upper_vs_live < 1 and median_ratio_vs_whole < 1 and ci_upper_vs_whole < 1"
+    },
+    "units": {
+      "views": 0,
+      "seeds": 3
+    },
+    "predictions": [
+      {
+        "model_sha256": "bff7b456987e3089dbb6f3f61e0fc7a9aca9a414a14c7074b4d3cf6ad7ba8c35",
+        "model": "05_export/T100k_1/seed1337_all.x149net",
+        "mesh": "T100k_1",
+        "seed": 1337,
+        "kind": "all",
+        "predictions": "06_guard/T100k_1/seed1337_all_logits.bin",
+        "predictions_sha256": "21d001a56937843239acc195c003363d921e3a0fa6e57b6db49e5d35e9d4ab43"
+      },
+      {
+        "model_sha256": "8f33f656e3efede6a91463fc9f16898c200b8e2b046f9ba754ff8fe892fe6aae",
+        "model": "05_export/T100k_1/seed1337_occ.x149net",
+        "mesh": "T100k_1",
+        "seed": 1337,
+        "kind": "occ",
+        "predictions": "06_guard/T100k_1/seed1337_occ_logits.bin",
+        "predictions_sha256": "403b78cef60a96c543042cc98eb45c6d75594888c5a54cc051ed5c1ecd76d20d"
+      },
+      {
+        "model_sha256": "0a74efffc76ab20e4ac4e1e1edec460e0667535f61ab08ce2e1503ae8703bdbe",
+        "model": "05_export/T100k_1/seed2024_all.x149net",
+        "mesh": "T100k_1",
+        "seed": 2024,
+        "kind": "all",
+        "predictions": "06_guard/T100k_1/seed2024_all_logits.bin",
+        "predictions_sha256": "b6a5261d28e2998201f4a12b3ea81cf441ce6b063601b81772ac5d239ea91312"
+      },
+      {
+        "model_sha256": "f850d929acfb0c10e68bee74ea497547d958032c0785a928b1d90d61c1f256ed",
+        "model": "05_export/T100k_1/seed2024_occ.x149net",
+        "mesh": "T100k_1",
+        "seed": 2024,
+        "kind": "occ",
+        "predictions": "06_guard/T100k_1/seed2024_occ_logits.bin",
+        "predictions_sha256": "3bab3d437d3a5796f52b1e9ca3b49d9d471d95a630ccad042fb4a60e9fd53734"
+      },
+      {
+        "model_sha256": "0a5f31cd05fb7f867bed7114748b9c0988eafef7d00f3679de080a405c5c64af",
+        "model": "05_export/T100k_1/seed7_all.x149net",
+        "mesh": "T100k_1",
+        "seed": 7,
+        "kind": "all",
+        "predictions": "06_guard/T100k_1/seed7_all_logits.bin",
+        "predictions_sha256": "aa8731bf3d11c030290ac20c101263af58c14479948e22101ad74742dfde5960"
+      },
+      {
+        "model_sha256": "2e34be2c7a3152c1f43a53d3752ccac6d03074be387cc9308b7aa22cce811775",
+        "model": "05_export/T100k_1/seed7_occ.x149net",
+        "mesh": "T100k_1",
+        "seed": 7,
+        "kind": "occ",
+        "predictions": "06_guard/T100k_1/seed7_occ_logits.bin",
+        "predictions_sha256": "9bace30eeccfab054c33991f4daec75b44470b7641a02856735e8ae123a484cc"
+      },
+      {
+        "model_sha256": "2f14b41553c7104e6a9dbdb235cbf7ebbc38bed9557888dd9dbc68ef6380b07f",
+        "model": "05_export/T100k_2/seed1337_all.x149net",
+        "mesh": "T100k_2",
+        "seed": 1337,
+        "kind": "all",
+        "predictions": "06_guard/T100k_2/seed1337_all_logits.bin",
+        "predictions_sha256": "d23ec6e8fc0a07b050feb32d5298786a7be0e375e6f85a78fa0a044c6c1718b8"
+      },
+      {
+        "model_sha256": "6708563a64994e4951899b5c10096bf7d56541715e43d31eb209bf8291bcb1ae",
+        "model": "05_export/T100k_2/seed1337_occ.x149net",
+        "mesh": "T100k_2",
+        "seed": 1337,
+        "kind": "occ",
+        "predictions": "06_guard/T100k_2/seed1337_occ_logits.bin",
+        "predictions_sha256": "14c171f46b6bc6f92937633cb2656185a7cb8e1259f598a59e0d46a91808ee2e"
+      },
+      {
+        "model_sha256": "50a66dfb535fbb0b91710c00377e7897c560f8a32df14d3c619dc554f6e9f0b3",
+        "model": "05_export/T100k_2/seed2024_all.x149net",
+        "mesh": "T100k_2",
+        "seed": 2024,
+        "kind": "all",
+        "predictions": "06_guard/T100k_2/seed2024_all_logits.bin",
+        "predictions_sha256": "09111f703098c26cf858ca9a3dd7134b636beae831a08eb231e1c7bb6749c704"
+      },
+      {
+        "model_sha256": "b8660de27337bc0c51a9e81701e865c0434e17e62edbcb5fc68f7ec567abab88",
+        "model": "05_export/T100k_2/seed2024_occ.x149net",
+        "mesh": "T100k_2",
+        "seed": 2024,
+        "kind": "occ",
+        "predictions": "06_guard/T100k_2/seed2024_occ_logits.bin",
+        "predictions_sha256": "788b48d4a7f680e3f38f4e49794f676fe009c4228c8f45f40be64061033e1e0e"
+      },
+      {
+        "model_sha256": "bd8fb4fe0e20732dd5a874ad24c1fbe90dddf838a3283491e1307393d937ec3b",
+        "model": "05_export/T100k_2/seed7_all.x149net",
+        "mesh": "T100k_2",
+        "seed": 7,
+        "kind": "all",
+        "predictions": "06_guard/T100k_2/seed7_all_logits.bin",
+        "predictions_sha256": "77e67b6080a9ff5e29f224cf8ba55c6fab38563d3661a07fe77f6213882bdafc"
+      },
+      {
+        "model_sha256": "62484e0e4b714fff4090d29bb23b9e3c4968c8af2b820f67ce27ee50c5a1ab2b",
+        "model": "05_export/T100k_2/seed7_occ.x149net",
+        "mesh": "T100k_2",
+        "seed": 7,
+        "kind": "occ",
+        "predictions": "06_guard/T100k_2/seed7_occ_logits.bin",
+        "predictions_sha256": "2fa66ef8a0be1cec3d67a631a3a2632da6cc2fdf460c66860d5fb17dc6da9727"
+      },
+      {
+        "model_sha256": "ea6e5ee71e44997465fd40b83ccd36905b0358510e0ce4139640a2b3eb713d4c",
+        "model": "05_export/T100k_3/seed1337_all.x149net",
+        "mesh": "T100k_3",
+        "seed": 1337,
+        "kind": "all",
+        "predictions": "06_guard/T100k_3/seed1337_all_logits.bin",
+        "predictions_sha256": "223f3fcefc1c8198d9b35faf82543e9188a9aa9bb90b4ae30d09fd22ec80f89a"
+      },
+      {
+        "model_sha256": "09c68b183d2fe268e1ca937094d71f70d4de3844f7b88818107eb4f8f8ff40f2",
+        "model": "05_export/T100k_3/seed1337_occ.x149net",
+        "mesh": "T100k_3",
+        "seed": 1337,
+        "kind": "occ",
+        "predictions": "06_guard/T100k_3/seed1337_occ_logits.bin",
+        "predictions_sha256": "c492b8cd9c28e0bd7be67f1b73a3155c0fae231207de46bddecea9a19fa9060f"
+      },
+      {
+        "model_sha256": "49cc16691869b8738a2a7b8999fc86518848e19e1dcbb814fbed0901fb966d61",
+        "model": "05_export/T100k_3/seed2024_all.x149net",
+        "mesh": "T100k_3",
+        "seed": 2024,
+        "kind": "all",
+        "predictions": "06_guard/T100k_3/seed2024_all_logits.bin",
+        "predictions_sha256": "ef18e9b992a370a744a79d91075c3b42ba69a89b6f7e378ffb5b61b04d3a0465"
+      },
+      {
+        "model_sha256": "9cf3e41d97ce1f9af686bc41d454c1b1b7ca728628fb7f4e2856e31d7a3a4cd6",
+        "model": "05_export/T100k_3/seed2024_occ.x149net",
+        "mesh": "T100k_3",
+        "seed": 2024,
+        "kind": "occ",
+        "predictions": "06_guard/T100k_3/seed2024_occ_logits.bin",
+        "predictions_sha256": "80d2b308e2349fe4d2876414207b49c95143acd119bca86ec99c5e0850cc1370"
+      },
+      {
+        "model_sha256": "472ed81e082424586f8e77d89d3b5975165ad0b849c13fed8a42192291cf5e62",
+        "model": "05_export/T100k_3/seed7_all.x149net",
+        "mesh": "T100k_3",
+        "seed": 7,
+        "kind": "all",
+        "predictions": "06_guard/T100k_3/seed7_all_logits.bin",
+        "predictions_sha256": "e6f0203b12c963fb1eed654eab506a7f6dd79d65dd5cd2c87452a5c11553c1cc"
+      },
+      {
+        "model_sha256": "d21f1068cb175bda41c81541f3a62004f9f366ce81d2aa59d2fe1b9abcae0d83",
+        "model": "05_export/T100k_3/seed7_occ.x149net",
+        "mesh": "T100k_3",
+        "seed": 7,
+        "kind": "occ",
+        "predictions": "06_guard/T100k_3/seed7_occ_logits.bin",
+        "predictions_sha256": "8d41e3a71701d62470881b7c14464c8a5a3abf75f392b8ec589effa428a4bc62"
+      },
+      {
+        "model_sha256": "08b09b5c035ed3068f2ce07652f1ecc76ac2986f2b7766f5ee6286f47362f44e",
+        "model": "05_export/T250k_1/seed1337_all.x149net",
+        "mesh": "T250k_1",
+        "seed": 1337,
+        "kind": "all",
+        "predictions": "06_guard/T250k_1/seed1337_all_logits.bin",
+        "predictions_sha256": "f399cf09f5f64b0869deb3a80ee3d960987451ed3d10eb7f497fc14c957b602f"
+      },
+      {
+        "model_sha256": "9ee7a7941251743ad73cea94318469bb91a21a67345e6b07b7c52b4b75494fb5",
+        "model": "05_export/T250k_1/seed1337_occ.x149net",
+        "mesh": "T250k_1",
+        "seed": 1337,
+        "kind": "occ",
+        "predictions": "06_guard/T250k_1/seed1337_occ_logits.bin",
+        "predictions_sha256": "356f6ed7aace523626e3ba7d63d3be15132edd149b32554015ce77803971b2bc"
+      },
+      {
+        "model_sha256": "e207e614c2cacd2cfbbabfbe6f4a16910469d832266c41e2cf51025cf8ec4f9b",
+        "model": "05_export/T250k_1/seed2024_all.x149net",
+        "mesh": "T250k_1",
+        "seed": 2024,
+        "kind": "all",
+        "predictions": "06_guard/T250k_1/seed2024_all_logits.bin",
+        "predictions_sha256": "25e780063d99a41906cc90e332945d049db3176eeca7f8927e264453fa119ff7"
+      },
+      {
+        "model_sha256": "c7b132653845abc3520fa6ec3792c61f7d3d7a647c6c9dbc9034d7012d0b2448",
+        "model": "05_export/T250k_1/seed2024_occ.x149net",
+        "mesh": "T250k_1",
+        "seed": 2024,
+        "kind": "occ",
+        "predictions": "06_guard/T250k_1/seed2024_occ_logits.bin",
+        "predictions_sha256": "06592c9e5f121c8d6e9a7885ef09151146605597014a198684be2115c61be7cd"
+      },
+      {
+        "model_sha256": "5382f0c3319fa11c0f7563a8d64452fd7a655e25e715b92884aeee29b199c8a9",
+        "model": "05_export/T250k_1/seed7_all.x149net",
+        "mesh": "T250k_1",
+        "seed": 7,
+        "kind": "all",
+        "predictions": "06_guard/T250k_1/seed7_all_logits.bin",
+        "predictions_sha256": "22eed90001a0c1d9d0f345e22be012026fee42b44056d10cb8f6d5da5c5b415d"
+      },
+      {
+        "model_sha256": "7c2cc3fbe6cd5be15129bba8e8a94e4df70007c2bf43ca851bea1efd3c61cb41",
+        "model": "05_export/T250k_1/seed7_occ.x149net",
+        "mesh": "T250k_1",
+        "seed": 7,
+        "kind": "occ",
+        "predictions": "06_guard/T250k_1/seed7_occ_logits.bin",
+        "predictions_sha256": "c8eb51a48a043ef366f85408673f822b09a65d1de6d11d04ccbb3cd03e0b3009"
+      },
+      {
+        "model_sha256": "9c11e7a41bb13ba6d9042de20c368767b98caff3640a0ecd3594a175332f482c",
+        "model": "05_export/T250k_2/seed1337_all.x149net",
+        "mesh": "T250k_2",
+        "seed": 1337,
+        "kind": "all",
+        "predictions": "06_guard/T250k_2/seed1337_all_logits.bin",
+        "predictions_sha256": "9903b4033a177ee5a8bb29b620dc85f50f692206fbf5f2b4682f254b6ff58d16"
+      },
+      {
+        "model_sha256": "2de56b022f60efed276bd88a74d6e93e72546cea06126f460be6dffdb7d08f59",
+        "model": "05_export/T250k_2/seed1337_occ.x149net",
+        "mesh": "T250k_2",
+        "seed": 1337,
+        "kind": "occ",
+        "predictions": "06_guard/T250k_2/seed1337_occ_logits.bin",
+        "predictions_sha256": "db4aef3f3830c0e9d56af4a277e8970670ec9386871d2347a58d422cf221409d"
+      },
+      {
+        "model_sha256": "68668d7ebfae1956af7784fb439a49b7a853b177cc9ab139f3f6be51aee4a39d",
+        "model": "05_export/T250k_2/seed2024_all.x149net",
+        "mesh": "T250k_2",
+        "seed": 2024,
+        "kind": "all",
+        "predictions": "06_guard/T250k_2/seed2024_all_logits.bin",
+        "predictions_sha256": "4318329d20add078f2c0b764b8639484bfd393a88979b3c18ba90296c2d2e746"
+      },
+      {
+        "model_sha256": "c511a917580c9435b01f77584801a525cdbddc2a2a403d5cfbe73d709f6ae25a",
+        "model": "05_export/T250k_2/seed2024_occ.x149net",
+        "mesh": "T250k_2",
+        "seed": 2024,
+        "kind": "occ",
+        "predictions": "06_guard/T250k_2/seed2024_occ_logits.bin",
+        "predictions_sha256": "65f1ebaff8f9fae952bc97aa2b1041e5406d96d50e05330cc81dfb21bfb875f2"
+      },
+      {
+        "model_sha256": "97c6767b38858e8dea2d01067f8d5585d7e0326bfd51e9e74f38b37bc0260162",
+        "model": "05_export/T250k_2/seed7_all.x149net",
+        "mesh": "T250k_2",
+        "seed": 7,
+        "kind": "all",
+        "predictions": "06_guard/T250k_2/seed7_all_logits.bin",
+        "predictions_sha256": "ebb99e208ee53d6a3a895a3a643afe4f242e672a6942b6badba3e6f99cbc29a0"
+      },
+      {
+        "model_sha256": "106eb1459ea88e98d8f67ea6c86b48fe9aba3d3dc752df5f744d14a4706366d4",
+        "model": "05_export/T250k_2/seed7_occ.x149net",
+        "mesh": "T250k_2",
+        "seed": 7,
+        "kind": "occ",
+        "predictions": "06_guard/T250k_2/seed7_occ_logits.bin",
+        "predictions_sha256": "085fa185857ce91b9b20650978e39167f663d1f9797028d2aea490956716d2b8"
+      },
+      {
+        "model_sha256": "09ddf5cab9074ef4c1ebe28278d6e16fce052d04ea33d93d699f975e4b37f14d",
+        "model": "05_export/T250k_3/seed1337_all.x149net",
+        "mesh": "T250k_3",
+        "seed": 1337,
+        "kind": "all",
+        "predictions": "06_guard/T250k_3/seed1337_all_logits.bin",
+        "predictions_sha256": "687bcee503dde16220a4ddb42694c31325cf4dcaeb4f019e1cd06b51143313a8"
+      },
+      {
+        "model_sha256": "d5dd7dc91c44fa70c88a5737f0a5735f079f9015a095f32486634d53f2cc999e",
+        "model": "05_export/T250k_3/seed1337_occ.x149net",
+        "mesh": "T250k_3",
+        "seed": 1337,
+        "kind": "occ",
+        "predictions": "06_guard/T250k_3/seed1337_occ_logits.bin",
+        "predictions_sha256": "246efc9e87d5a900d0f2917d5f153a97c893b1168b09389fdda66cb1872194f1"
+      },
+      {
+        "model_sha256": "8e0fbc406c1943dbdea9cf786e85dcbdbb1d0632d4578fdec26fd07ab0e5e24a",
+        "model": "05_export/T250k_3/seed2024_all.x149net",
+        "mesh": "T250k_3",
+        "seed": 2024,
+        "kind": "all",
+        "predictions": "06_guard/T250k_3/seed2024_all_logits.bin",
+        "predictions_sha256": "402e524a0af64c5f335cb629533c286343ba0e311d3bfa6613e143b69ef1f0f5"
+      },
+      {
+        "model_sha256": "2d5c5cadd8bc23aba913fcee65dc43b81849babe962c2c2f4ec2901169bf9bca",
+        "model": "05_export/T250k_3/seed2024_occ.x149net",
+        "mesh": "T250k_3",
+        "seed": 2024,
+        "kind": "occ",
+        "predictions": "06_guard/T250k_3/seed2024_occ_logits.bin",
+        "predictions_sha256": "3e487ee7aa16e6c5a3be49cc5ed6675016c9e9f43243088dfc7926f877de254a"
+      },
+      {
+        "model_sha256": "8af344104a279beea8966eda94199a09da9f9f800db456daff321489c9a5c526",
+        "model": "05_export/T250k_3/seed7_all.x149net",
+        "mesh": "T250k_3",
+        "seed": 7,
+        "kind": "all",
+        "predictions": "06_guard/T250k_3/seed7_all_logits.bin",
+        "predictions_sha256": "1af95238f75a1bdfa65964bbf9b272b25f61e5e8cd8a073e39ac97e18014458b"
+      },
+      {
+        "model_sha256": "6324f11c96f67ffa213d950f14237979e960b07b316e3d82cccf18763eaf1170",
+        "model": "05_export/T250k_3/seed7_occ.x149net",
+        "mesh": "T250k_3",
+        "seed": 7,
+        "kind": "occ",
+        "predictions": "06_guard/T250k_3/seed7_occ_logits.bin",
+        "predictions_sha256": "42e2130daf1a21b3ede095f5e0c2ad7ea9308c186606b23863cfb26756c0f696"
+      },
+      {
+        "model_sha256": "e382d02f6968095580505fcb2908b603d1ae62ceea45473de694d9fe68c7d31f",
+        "model": "05_export/T500k_1/seed1337_all.x149net",
+        "mesh": "T500k_1",
+        "seed": 1337,
+        "kind": "all",
+        "predictions": "06_guard/T500k_1/seed1337_all_logits.bin",
+        "predictions_sha256": "b51e34c71f7431b2b68f729304638d38b50d92fb8c3ee7b0e46d68ddd83b77a5"
+      },
+      {
+        "model_sha256": "77bb1b78963a881d853ad62a03cbbf79e26710a86b0c41899cc6f71bf5b0b00d",
+        "model": "05_export/T500k_1/seed1337_occ.x149net",
+        "mesh": "T500k_1",
+        "seed": 1337,
+        "kind": "occ",
+        "predictions": "06_guard/T500k_1/seed1337_occ_logits.bin",
+        "predictions_sha256": "ef8abf79a250c35cd8ec1812291ad092ff620da5c101f257320d083cc8b6ee52"
+      },
+      {
+        "model_sha256": "affcd2580d1d8b52a858c1f1fee438362f18b8493d527ac0f63d56d3a9094414",
+        "model": "05_export/T500k_1/seed2024_all.x149net",
+        "mesh": "T500k_1",
+        "seed": 2024,
+        "kind": "all",
+        "predictions": "06_guard/T500k_1/seed2024_all_logits.bin",
+        "predictions_sha256": "d13c5b229cb05b736ab3a44b891ce13e087ab437afb55755ca1bb07784929519"
+      },
+      {
+        "model_sha256": "b672fe3ec51ba3d623e0393e9d48b4db7dbca59054553aef7144efc02371c0b3",
+        "model": "05_export/T500k_1/seed2024_occ.x149net",
+        "mesh": "T500k_1",
+        "seed": 2024,
+        "kind": "occ",
+        "predictions": "06_guard/T500k_1/seed2024_occ_logits.bin",
+        "predictions_sha256": "2c8942a863e4f0e1803b89a0e1b2fe516bd77241a0a100412128f082438061bb"
+      },
+      {
+        "model_sha256": "076b7085453d4405501a91da1844be053f201e3e280b4f78507a7b6ef0cc1ac1",
+        "model": "05_export/T500k_1/seed7_all.x149net",
+        "mesh": "T500k_1",
+        "seed": 7,
+        "kind": "all",
+        "predictions": "06_guard/T500k_1/seed7_all_logits.bin",
+        "predictions_sha256": "74191da1474e8e4b1eead4feaed24698b66eee483d3f9d655a346d65ce7773ef"
+      },
+      {
+        "model_sha256": "df4a2261acf3937d695442f8cafe10d37fc0ef407adc9eedea009453efffe30b",
+        "model": "05_export/T500k_1/seed7_occ.x149net",
+        "mesh": "T500k_1",
+        "seed": 7,
+        "kind": "occ",
+        "predictions": "06_guard/T500k_1/seed7_occ_logits.bin",
+        "predictions_sha256": "0f8bc86df730225d6a5054aa336226a8d768151bfd179a58f784982e88537186"
+      },
+      {
+        "model_sha256": "df20cbc1ad1108cb785c093f610feca827c5aadc5f5150c9c881cb0b82df65f1",
+        "model": "05_export/T500k_2/seed1337_all.x149net",
+        "mesh": "T500k_2",
+        "seed": 1337,
+        "kind": "all",
+        "predictions": "06_guard/T500k_2/seed1337_all_logits.bin",
+        "predictions_sha256": "272a09bdfd47a702e160b9c6bbd5808ea6f0912c1c7813e647cb3c4493a6ab87"
+      },
+      {
+        "model_sha256": "b59280957c32dadd02c4158ac64cf8fbf80e985c87631156b021c9608bb02f5d",
+        "model": "05_export/T500k_2/seed1337_occ.x149net",
+        "mesh": "T500k_2",
+        "seed": 1337,
+        "kind": "occ",
+        "predictions": "06_guard/T500k_2/seed1337_occ_logits.bin",
+        "predictions_sha256": "6fcc5091dc92d4c0889ab3c5fbe208cd3f0af9c233b3d8136a8a632711803365"
+      },
+      {
+        "model_sha256": "1274bf8f8be85f67cdb13f3a508dbcf6d36bd27d09582b387d1fd5be8b7a7601",
+        "model": "05_export/T500k_2/seed2024_all.x149net",
+        "mesh": "T500k_2",
+        "seed": 2024,
+        "kind": "all",
+        "predictions": "06_guard/T500k_2/seed2024_all_logits.bin",
+        "predictions_sha256": "fa565b7b260fa3f62888b6fe6447539973a54ef50393a137c93b9fe0766a7b21"
+      },
+      {
+        "model_sha256": "62ad825e6d9b21db2c29688f5a29b5b9b5825e8a4861c5308546c8dc9cd2f488",
+        "model": "05_export/T500k_2/seed2024_occ.x149net",
+        "mesh": "T500k_2",
+        "seed": 2024,
+        "kind": "occ",
+        "predictions": "06_guard/T500k_2/seed2024_occ_logits.bin",
+        "predictions_sha256": "3d008d54c0306a4d8a0c8ee2233054d25d2a70544022ec9b272d716e268e7e5e"
+      },
+      {
+        "model_sha256": "67f121b9ebaf1923153be0d19c468c7fde1d36a91adf0e6570e273ae0aa74fae",
+        "model": "05_export/T500k_2/seed7_all.x149net",
+        "mesh": "T500k_2",
+        "seed": 7,
+        "kind": "all",
+        "predictions": "06_guard/T500k_2/seed7_all_logits.bin",
+        "predictions_sha256": "107ebbcc44e5ae2eed253cda9ec7c10fa1f49f42ca9f99015aba386934adbf03"
+      },
+      {
+        "model_sha256": "6acb93e726bc113ba3156c32ec55d231b9d149e2a7692e8384e5d2f37cfce2cf",
+        "model": "05_export/T500k_2/seed7_occ.x149net",
+        "mesh": "T500k_2",
+        "seed": 7,
+        "kind": "occ",
+        "predictions": "06_guard/T500k_2/seed7_occ_logits.bin",
+        "predictions_sha256": "4de8d85113684709fa3b8425bc8efc6cec5baa9a86e4b38d7bf3b866eabdb003"
+      },
+      {
+        "model_sha256": "3f9c41a380cddbef2bef6774f0c5a6d1e7dd248d50b6f2872d3d92caed928862",
+        "model": "05_export/T500k_3/seed1337_all.x149net",
+        "mesh": "T500k_3",
+        "seed": 1337,
+        "kind": "all",
+        "predictions": "06_guard/T500k_3/seed1337_all_logits.bin",
+        "predictions_sha256": "bf7b478fc91facd63f6dc5e9f5bb25491cbd6f054a07c80a524e0f0f2d6520d4"
+      },
+      {
+        "model_sha256": "3e621d81e5a71c31389143fd4210de9375b5b5ba4d85ddbc963377592162c4d5",
+        "model": "05_export/T500k_3/seed1337_occ.x149net",
+        "mesh": "T500k_3",
+        "seed": 1337,
+        "kind": "occ",
+        "predictions": "06_guard/T500k_3/seed1337_occ_logits.bin",
+        "predictions_sha256": "b96643c4c0819eacce1a1d74d0b995eb832938406e5b3e6d4edbc729e7abb105"
+      },
+      {
+        "model_sha256": "0b10da8223e282b993e640c0a9ce4dfa209d50e2d397218c4a69caa962254217",
+        "model": "05_export/T500k_3/seed2024_all.x149net",
+        "mesh": "T500k_3",
+        "seed": 2024,
+        "kind": "all",
+        "predictions": "06_guard/T500k_3/seed2024_all_logits.bin",
+        "predictions_sha256": "21b5a8b2ec897c603527bfbf9cd770948c09e8643ca1498354818d77aa32d60e"
+      },
+      {
+        "model_sha256": "feb7d6ed6585442f953d13393079d6645c7937c1b3e144a0a2e0c9e95cac3f6c",
+        "model": "05_export/T500k_3/seed2024_occ.x149net",
+        "mesh": "T500k_3",
+        "seed": 2024,
+        "kind": "occ",
+        "predictions": "06_guard/T500k_3/seed2024_occ_logits.bin",
+        "predictions_sha256": "e0b48cc77679d227cc981f96a3a4a23ed658bd7d4e2d319c33bc8f6a32902938"
+      },
+      {
+        "model_sha256": "b5703de5d8491d487df9431394a49a14e4259567127fe79bd12cc4eb97328255",
+        "model": "05_export/T500k_3/seed7_all.x149net",
+        "mesh": "T500k_3",
+        "seed": 7,
+        "kind": "all",
+        "predictions": "06_guard/T500k_3/seed7_all_logits.bin",
+        "predictions_sha256": "fd1cb3c52105a5727c1f9dca9332ae1e6b2eea87758cf43d3ef1eee766324a06"
+      },
+      {
+        "model_sha256": "dc5a41636066896263a93577fd6cea2a9023d638bcd984ddcbc75446cf87e17a",
+        "model": "05_export/T500k_3/seed7_occ.x149net",
+        "mesh": "T500k_3",
+        "seed": 7,
+        "kind": "occ",
+        "predictions": "06_guard/T500k_3/seed7_occ_logits.bin",
+        "predictions_sha256": "a164145b4100426a28117976e5591d243d86d4c2198b7b5433a406b63504620e"
+      }
+    ]
+  }
+}

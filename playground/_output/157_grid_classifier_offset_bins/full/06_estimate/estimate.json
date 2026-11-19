@@ -10,21 +10,45 @@
     "offset_bins",
     "grid_21x25"
   ],
+  "seeds": [
+    1337,
+    2024,
+    7
+  ],
   "network_rows": {
-    "train_bins": 2160000,
-    "export_onnx": 600,
-    "guard": 1200,
-    "predict": 1200
+    "train_bins": 6480000,
+    "export_onnx": 1800,
+    "guard": 3600,
+    "predict": 3600
   },
-  "seconds_per_network_row": 0.0002742355709876542,
-  "rate_source": "this idea's quick run (1296 rows in 0.355 s on NVIDIA GeForce RTX 3080 Laptop GPU; start-up dominated, so an upper estimate)",
+  "seconds_per_network_row": 0.00037530486111111056,
+  "rate_source": "this idea's quick run (1296 rows in 0.486 s on NVIDIA GeForce RTX 3080 Laptop GPU; start-up dominated, so an upper estimate)",
   "estimated_seconds": {
-    "train_bins": 602.348833333333,
-    "export_onnx": 0.1645413425925925,
-    "guard": 0.329082685185185,
-    "predict": 0.329082685185185
+    "train_bins": 2441.9754999999964,
+    "export_onnx": 0.675548749999999,
+    "guard": 1.351097499999998,
+    "predict": 1.351097499999998
   },
+  "estimated_seconds_per_seed_train": 820.6584999999988,
   "max_stage_seconds": 1800.0,
+  "one_seed_recorded_stage_seconds": {
+    "source": 0.0,
+    "dataset": 0.0,
+    "pca_dataset": 0.0,
+    "split": 0.1,
+    "geometry_features": 1.8,
+    "estimate": 0.0,
+    "train_bins": 61.9,
+    "export_onnx": 0.4,
+    "guard": 0.2,
+    "latency": 0.4,
+    "predict": 0.1,
+    "eval": 11.8,
+    "eval_baselines": 0.1,
+    "verdict": 0.0
+  },
+  "full_run_minutes_estimate": 41.7,
+  "max_full_run_minutes": 180.0,
   "device": {
     "train_bins": "GPU (gpu_train.resolve_device)",
     "export_onnx": "CPU (ONNX Runtime, one batch)",
@@ -32,5 +56,5 @@
     "predict": "CPU (ONNX Runtime, one batch)",
     "latency": "CPU (native tool; timed calls, not counted here)"
   },
-  "latency_calls": 8000
+  "latency_calls": 24000
 }

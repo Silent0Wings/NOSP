@@ -47,7 +47,7 @@ package "predictors" {
   rectangle "68 model tree onion cache\n<size:9>FAIL</size>" as n68 #C62828
   rectangle "130 view param grid classifier\n<size:9>FAIL</size>" as n130 #C62828
   rectangle "156 structure walk time check\n<size:9>FAIL</size>" as n156 #C62828
-  rectangle "157 grid classifier offset bins\n<size:9>PASS</size>" as n157 #2E7D32
+  rectangle "157 grid classifier offset bins\n<size:9>ERROR</size>" as n157 #C62828
 }
 package "gradient" {
   rectangle "10 partitioner gradient whole view\n<size:9>FAIL</size>" as n10 #C62828
@@ -168,8 +168,8 @@ package "culling" {
   rectangle "159 part lod table\n<size:9>not run</size>" as n159 #FFFFFF
   rectangle "160 gpu visibility onion cache\n<size:9>PASS</size>" as n160 #2E7D32
   rectangle "161 table normal bins gpu\n<size:9>not run</size>" as n161 #FFFFFF
-  rectangle "162 shadow caster table tuned baseline\n<size:9>not run</size>" as n162 #FFFFFF
-  rectangle "163 gpu visibility jumpy camera\n<size:9>not run</size>" as n163 #FFFFFF
+  rectangle "162 shadow caster table tuned baseline\n<size:9>PASS</size>" as n162 #2E7D32
+  rectangle "163 gpu visibility jumpy camera\n<size:9>PASS</size>" as n163 #2E7D32
   rectangle "164 tiled lights wide pose table\n<size:9>not run</size>" as n164 #FFFFFF
   rectangle "165 configurable onion cache\n<size:9>PASS</size>" as n165 #2E7D32
 }

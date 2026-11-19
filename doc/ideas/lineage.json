@@ -3394,7 +3394,7 @@
     "130_view_param_grid_classifier"
    ],
    "builds_on": [],
-   "status": "PASS",
+   "status": "ERROR",
    "plans": [
     "plan_grid_classifier_offset_bins.md"
    ],
@@ -3501,7 +3501,7 @@
     "146_shadow_caster_table_frustum"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_shadow_caster_table_tuned_baseline.md"
    ],
@@ -3521,14 +3521,12 @@
     "149_gpu_resident_visibility"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "PASS",
    "plans": [
     "plan_gpu_visibility_jumpy_camera.md"
    ],
    "backlog": [
-    "build-163-jumpy-camera",
-    "stress-149-jumpy-camera",
-    "stress-149-measurement-only"
+    "build-163-jumpy-camera"
    ],
    "children": []
   },

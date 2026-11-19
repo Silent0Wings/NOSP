@@ -1,0 +1,27 @@
+{
+ "formula": {
+  "meshes": 9,
+  "arms": 5,
+  "frames": 64,
+  "passes": 2,
+  "rounds": 25,
+  "views_per_mesh": "every held-out view (108 per mesh)",
+  "settings": 6,
+  "seeds_candidates": [
+   1337,
+   2024,
+   7
+  ]
+ },
+ "scaled_from": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\163_gpu_visibility_jumpy_camera\\quick\\quick_rates.json",
+ "timing_s_per_frame": 2.9599999999999998e-05,
+ "tool_start_s": 0.946,
+ "full_minutes_three_seeds": 231.9,
+ "full_minutes_one_seed": 115.9,
+ "seeds_used": [
+  1337
+ ],
+ "limit_minutes": 180.0,
+ "note": "scaled from the quick mesh (T100k_1) to every mesh: a lower bound, larger tiers draw longer",
+ "network_device": "gpu_compute_shader"
+}

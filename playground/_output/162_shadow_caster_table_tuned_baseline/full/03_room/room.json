@@ -1,0 +1,675 @@
+{
+ "tiers": {
+  "T100k": {
+   "meshes": [
+    "T100k_3",
+    "T100k_1",
+    "T100k_2"
+   ],
+   "oracle_over_frustum": {
+    "meshes": 3,
+    "median": 0.5203789844961416,
+    "ci_lower": 0.49243380245516993,
+    "ci_upper": 0.5508320417588424,
+    "half_width": 0.02919911965183622,
+    "per_mesh": {
+     "T100k_1": 0.5676806741273572,
+     "T100k_2": 0.5203789844961416,
+     "T100k_3": 0.47831649662765957
+    }
+   },
+   "room": 0.4796210155038584,
+   "scalar_over_tuned": {
+    "meshes": 3,
+    "median": 1.371365286382972,
+    "ci_lower": 1.3563589281176425,
+    "ci_upper": 1.3932446746292282,
+    "half_width": 0.018442873255792858,
+    "per_mesh": {
+     "T100k_1": 1.416724776972341,
+     "T100k_2": 1.371365286382972,
+     "T100k_3": 1.3581333706586003
+    }
+   },
+   "tree_over_frustum": {
+    "meshes": 3,
+    "median": 2.1807648578225254,
+    "ci_lower": 2.1337740701732733,
+    "ci_upper": 2.223333450852073,
+    "half_width": 0.04477969033939977,
+    "per_mesh": {
+     "T100k_1": 2.1807648578225254,
+     "T100k_2": 2.2370479776726935,
+     "T100k_3": 2.09280594401169
+    }
+   },
+   "oracle_over_tree": {
+    "meshes": 3,
+    "median": 0.23261860706157786,
+    "ci_lower": 0.22514895005545754,
+    "ci_upper": 0.24618494404844674,
+    "half_width": 0.010517996996494597,
+    "per_mesh": {
+     "T100k_1": 0.2603126476892063,
+     "T100k_2": 0.23261860706157786,
+     "T100k_3": 0.228552722719612
+    }
+   },
+   "room_vs_tree_reported": 0.7673813929384221
+  },
+  "T250k": {
+   "meshes": [
+    "T250k_3",
+    "T250k_2",
+    "T250k_1"
+   ],
+   "oracle_over_frustum": {
+    "meshes": 3,
+    "median": 0.4570804195554859,
+    "ci_lower": 0.4359039512508103,
+    "ci_upper": 0.4801858478519833,
+    "half_width": 0.02214094830058652,
+    "per_mesh": {
+     "T250k_1": 0.4934564574267872,
+     "T250k_2": 0.4409645608501447,
+     "T250k_3": 0.4570804195554859
+    }
+   },
+   "room": 0.5429195804445142,
+   "scalar_over_tuned": {
+    "meshes": 3,
+    "median": 1.3576228488789863,
+    "ci_lower": 1.3483763310606913,
+    "ci_upper": 1.3675516050625238,
+    "half_width": 0.00958763700091625,
+    "per_mesh": {
+     "T250k_1": 1.404278505947013,
+     "T250k_2": 1.3576228488789863,
+     "T250k_3": 1.3369661605126049
+    }
+   },
+   "tree_over_frustum": {
+    "meshes": 3,
+    "median": 2.382258507388268,
+    "ci_lower": 2.323678390078789,
+    "ci_upper": 2.4404915141915233,
+    "half_width": 0.058406562056367184,
+    "per_mesh": {
+     "T250k_1": 2.3105248778031053,
+     "T250k_2": 2.464208947469108,
+     "T250k_3": 2.382258507388268
+    }
+   },
+   "oracle_over_tree": {
+    "meshes": 3,
+    "median": 0.19186852230264256,
+    "ci_lower": 0.18170702762087895,
+    "ci_upper": 0.20233444031180994,
+    "half_width": 0.010313706345465495,
+    "per_mesh": {
+     "T250k_1": 0.2135689869290547,
+     "T250k_2": 0.17894771516962554,
+     "T250k_3": 0.19186852230264256
+    }
+   },
+   "room_vs_tree_reported": 0.8081314776973574
+  },
+  "T500k": {
+   "meshes": [
+    "T500k_3",
+    "T500k_1",
+    "T500k_2"
+   ],
+   "oracle_over_frustum": {
+    "meshes": 3,
+    "median": 0.3943856561823838,
+    "ci_lower": 0.37895477833767127,
+    "ci_upper": 0.40946988864206363,
+    "half_width": 0.015257555152196178,
+    "per_mesh": {
+     "T500k_1": 0.3193221715919163,
+     "T500k_2": 0.42384935181388456,
+     "T500k_3": 0.3943856561823838
+    }
+   },
+   "room": 0.6056143438176163,
+   "scalar_over_tuned": {
+    "meshes": 3,
+    "median": 1.3667295185238744,
+    "ci_lower": 1.3586921174957411,
+    "ci_upper": 1.3760674485800999,
+    "half_width": 0.008687665542179368,
+    "per_mesh": {
+     "T500k_1": 1.3667295185238744,
+     "T500k_2": 1.3926797491823555,
+     "T500k_3": 1.3451757308633618
+    }
+   },
+   "tree_over_frustum": {
+    "meshes": 3,
+    "median": 3.102713964040083,
+    "ci_lower": 3.0594976496095025,
+    "ci_upper": 3.13402822116527,
+    "half_width": 0.03726528577788368,
+    "per_mesh": {
+     "T500k_1": 3.1057869436144236,
+     "T500k_2": 3.102713964040083,
+     "T500k_3": 3.06980130926539
+    }
+   },
+   "oracle_over_tree": {
+    "meshes": 3,
+    "median": 0.12847269788830767,
+    "ci_lower": 0.12309836288463184,
+    "ci_upper": 0.13381643586103423,
+    "half_width": 0.005359036488201192,
+    "per_mesh": {
+     "T500k_1": 0.10281522119488934,
+     "T500k_2": 0.1366060025919969,
+     "T500k_3": 0.12847269788830767
+    }
+   },
+   "room_vs_tree_reported": 0.8715273021116923
+  }
+ },
+ "per_mesh": {
+  "T100k_3": {
+   "tier": "T100k",
+   "oracle_keep": "03_room/T100k_3/oracle_keep.bin",
+   "frustum_keep": "03_room/T100k_3/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.7761365706997084,
+   "frustum_tuned_keep": "03_room/T100k_3/run_keep_frustum_tuned.bin",
+   "frustum_tuned_kept_share": 0.7761365706997084,
+   "tuned_vs_146_scalar_groups": 0,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.6068353680758017,
+    "1.75": 0.9454377733236151
+   },
+   "oracle_kept_share": 0.0849239249271137,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 16386.5,
+     "pick": 0.0,
+     "submit": 140.24658203125,
+     "frame": 16526.74658203125
+    },
+    "frustum_tuned": {
+     "gpu": 13662.375,
+     "pick": 2640.576171875,
+     "submit": 382.43408203125,
+     "frame": 16685.38525390625
+    },
+    "frustum_tuned_b": {
+     "gpu": 13659.5,
+     "pick": 2638.90380859375,
+     "submit": 380.79833984375,
+     "frame": 16679.2021484375
+    },
+    "frustum": {
+     "gpu": 13667.375,
+     "pick": 8606.0791015625,
+     "submit": 387.5244140625,
+     "frame": 22660.978515625
+    },
+    "frustum_tree": {
+     "gpu": 13667.125,
+     "pick": 20845.83740234375,
+     "submit": 406.31103515625,
+     "frame": 34919.2734375
+    },
+    "oracle": {
+     "gpu": 6591.625,
+     "pick": 1090.36865234375,
+     "submit": 298.9013671875,
+     "frame": 7980.89501953125
+    }
+   },
+   "oracle_over_frustum": 0.47831649662765957
+  },
+  "T100k_1": {
+   "tier": "T100k",
+   "oracle_keep": "03_room/T100k_1/oracle_keep.bin",
+   "frustum_keep": "03_room/T100k_1/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.48398010587431695,
+   "frustum_tuned_keep": "03_room/T100k_1/run_keep_frustum_tuned.bin",
+   "frustum_tuned_kept_share": 0.48398010587431695,
+   "tuned_vs_146_scalar_groups": 0,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.4116611168032787,
+    "1.75": 0.5562990949453552
+   },
+   "oracle_kept_share": 0.14292499146174864,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 18022.125,
+     "pick": 0.0,
+     "submit": 140.95458984375,
+     "frame": 18163.07958984375
+    },
+    "frustum_tuned": {
+     "gpu": 9022.375,
+     "pick": 2289.16015625,
+     "submit": 398.974609375,
+     "frame": 11710.509765625
+    },
+    "frustum_tuned_b": {
+     "gpu": 9025.25,
+     "pick": 2291.68701171875,
+     "submit": 404.45556640625,
+     "frame": 11721.392578125
+    },
+    "frustum": {
+     "gpu": 9016.375,
+     "pick": 7171.2158203125,
+     "submit": 402.978515625,
+     "frame": 16590.5693359375
+    },
+    "frustum_tree": {
+     "gpu": 9023.0,
+     "pick": 16096.19140625,
+     "submit": 418.6767578125,
+     "frame": 25537.8681640625
+    },
+    "oracle": {
+     "gpu": 5109.5,
+     "pick": 1204.13818359375,
+     "submit": 334.19189453125,
+     "frame": 6647.830078125
+    }
+   },
+   "oracle_over_frustum": 0.5676806741273572
+  },
+  "T100k_2": {
+   "tier": "T100k",
+   "oracle_keep": "03_room/T100k_2/oracle_keep.bin",
+   "frustum_keep": "03_room/T100k_2/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.5594193611987381,
+   "frustum_tuned_keep": "03_room/T100k_2/run_keep_frustum_tuned.bin",
+   "frustum_tuned_kept_share": 0.5594193611987381,
+   "tuned_vs_146_scalar_groups": 0,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.4269518927444795,
+    "1.75": 0.6918868296529969
+   },
+   "oracle_kept_share": 0.1957068217665615,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 23963.5,
+     "pick": 0.0,
+     "submit": 144.37255859375,
+     "frame": 24107.87255859375
+    },
+    "frustum_tuned": {
+     "gpu": 14490.125,
+     "pick": 3489.70947265625,
+     "submit": 496.35009765625,
+     "frame": 18476.1845703125
+    },
+    "frustum_tuned_b": {
+     "gpu": 14495.625,
+     "pick": 3497.021484375,
+     "submit": 494.86083984375,
+     "frame": 18487.50732421875
+    },
+    "frustum": {
+     "gpu": 14499.5,
+     "pick": 10332.0556640625,
+     "submit": 506.04248046875,
+     "frame": 25337.59814453125
+    },
+    "frustum_tree": {
+     "gpu": 14499.25,
+     "pick": 26305.6396484375,
+     "submit": 527.2216796875,
+     "frame": 41332.111328125
+    },
+    "oracle": {
+     "gpu": 7571.625,
+     "pick": 1638.525390625,
+     "submit": 404.4677734375,
+     "frame": 9614.6181640625
+    }
+   },
+   "oracle_over_frustum": 0.5203789844961416
+  },
+  "T250k_3": {
+   "tier": "T250k",
+   "oracle_keep": "03_room/T250k_3/oracle_keep.bin",
+   "frustum_keep": "03_room/T250k_3/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.7803278446647781,
+   "frustum_tuned_keep": "03_room/T250k_3/run_keep_frustum_tuned.bin",
+   "frustum_tuned_kept_share": 0.7803278446647781,
+   "tuned_vs_146_scalar_groups": 0,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.7351766603714196,
+    "1.75": 0.8254790289581366
+   },
+   "oracle_kept_share": 0.26631600173119296,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 40464.375,
+     "pick": 0.0,
+     "submit": 150.146484375,
+     "frame": 40614.521484375
+    },
+    "frustum_tuned": {
+     "gpu": 33528.875,
+     "pick": 7012.09716796875,
+     "submit": 542.68798828125,
+     "frame": 41083.66015625
+    },
+    "frustum_tuned_b": {
+     "gpu": 33535.375,
+     "pick": 7008.251953125,
+     "submit": 541.29638671875,
+     "frame": 41084.92333984375
+    },
+    "frustum": {
+     "gpu": 33552.5,
+     "pick": 20814.6484375,
+     "submit": 560.31494140625,
+     "frame": 54927.46337890625
+    },
+    "frustum_tree": {
+     "gpu": 33541.125,
+     "pick": 63701.39159765625,
+     "submit": 629.38232421875,
+     "frame": 97871.89892187499
+    },
+    "oracle": {
+     "gpu": 15253.5,
+     "pick": 2910.107421875,
+     "submit": 614.92919921875,
+     "frame": 18778.53662109375
+    }
+   },
+   "oracle_over_frustum": 0.4570804195554859
+  },
+  "T250k_2": {
+   "tier": "T250k",
+   "oracle_keep": "03_room/T250k_2/oracle_keep.bin",
+   "frustum_keep": "03_room/T250k_2/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.6652472213763703,
+   "frustum_tuned_keep": "03_room/T250k_2/run_keep_frustum_tuned.bin",
+   "frustum_tuned_kept_share": 0.6652472213763703,
+   "tuned_vs_146_scalar_groups": 0,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.6124724040803897,
+    "1.75": 0.7180220386723508
+   },
+   "oracle_kept_share": 0.17094244823386115,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 40743.625,
+     "pick": 0.0,
+     "submit": 147.94921875,
+     "frame": 40891.57421875
+    },
+    "frustum_tuned": {
+     "gpu": 27334.25,
+     "pick": 6610.48583984375,
+     "submit": 594.05517578125,
+     "frame": 34538.791015625
+    },
+    "frustum_tuned_b": {
+     "gpu": 27352.625,
+     "pick": 6592.66357421875,
+     "submit": 594.71435546875,
+     "frame": 34540.0029296875
+    },
+    "frustum": {
+     "gpu": 27350.625,
+     "pick": 18931.38427734375,
+     "submit": 608.642578125,
+     "frame": 46890.65185546875
+    },
+    "frustum_tree": {
+     "gpu": 27343.0,
+     "pick": 57099.304203125,
+     "submit": 668.49365234375,
+     "frame": 85110.79785546876
+    },
+    "oracle": {
+     "gpu": 11763.0,
+     "pick": 2854.345703125,
+     "submit": 613.037109375,
+     "frame": 15230.3828125
+    }
+   },
+   "oracle_over_frustum": 0.4409645608501447
+  },
+  "T250k_1": {
+   "tier": "T250k",
+   "oracle_keep": "03_room/T250k_1/oracle_keep.bin",
+   "frustum_keep": "03_room/T250k_1/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.4461679864253394,
+   "frustum_tuned_keep": "03_room/T250k_1/run_keep_frustum_tuned.bin",
+   "frustum_tuned_kept_share": 0.4461679864253394,
+   "tuned_vs_146_scalar_groups": 0,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.33971059577677226,
+    "1.75": 0.5526253770739065
+   },
+   "oracle_kept_share": 0.1562358597285068,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 41305.5,
+     "pick": 0.0,
+     "submit": 143.9697265625,
+     "frame": 41449.4697265625
+    },
+    "frustum_tuned": {
+     "gpu": 19211.25,
+     "pick": 5593.02978515625,
+     "submit": 635.83984375,
+     "frame": 25440.11962890625
+    },
+    "frustum_tuned_b": {
+     "gpu": 19214.625,
+     "pick": 5596.49658203125,
+     "submit": 641.34521484375,
+     "frame": 25452.466796875
+    },
+    "frustum": {
+     "gpu": 19208.375,
+     "pick": 15864.7705078125,
+     "submit": 651.86767578125,
+     "frame": 35725.01318359375
+    },
+    "frustum_tree": {
+     "gpu": 19215.625,
+     "pick": 38873.974609375,
+     "submit": 690.4296875,
+     "frame": 58780.029296875
+    },
+    "oracle": {
+     "gpu": 9344.375,
+     "pick": 2748.33984375,
+     "submit": 460.87646484375,
+     "frame": 12553.59130859375
+    }
+   },
+   "oracle_over_frustum": 0.4934564574267872
+  },
+  "T500k_3": {
+   "tier": "T500k",
+   "oracle_keep": "03_room/T500k_3/oracle_keep.bin",
+   "frustum_keep": "03_room/T500k_3/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.7175721801680406,
+   "frustum_tuned_keep": "03_room/T500k_3/run_keep_frustum_tuned.bin",
+   "frustum_tuned_kept_share": 0.7175721801680406,
+   "tuned_vs_146_scalar_groups": 0,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.6270460129993659,
+    "1.75": 0.8080983473367153
+   },
+   "oracle_kept_share": 0.20749073597019657,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 79067.75,
+     "pick": 0.0,
+     "submit": 147.35107421875,
+     "frame": 79215.10107421875
+    },
+    "frustum_tuned": {
+     "gpu": 58139.0,
+     "pick": 12844.43359375,
+     "submit": 841.41845703125,
+     "frame": 71824.85205078125
+    },
+    "frustum_tuned_b": {
+     "gpu": 58157.75,
+     "pick": 12844.5556640625,
+     "submit": 824.91455078125,
+     "frame": 71827.22021484375
+    },
+    "frustum": {
+     "gpu": 58152.375,
+     "pick": 37600.45166015625,
+     "submit": 864.22119140625,
+     "frame": 96617.0478515625
+    },
+    "frustum_tree": {
+     "gpu": 58140.625,
+     "pick": 161380.84712890623,
+     "submit": 966.552734375,
+     "frame": 220488.02486328123
+    },
+    "oracle": {
+     "gpu": 21799.25,
+     "pick": 5548.6083984375,
+     "submit": 978.8330078125,
+     "frame": 28326.69140625
+    }
+   },
+   "oracle_over_frustum": 0.3943856561823838
+  },
+  "T500k_1": {
+   "tier": "T500k",
+   "oracle_keep": "03_room/T500k_1/oracle_keep.bin",
+   "frustum_keep": "03_room/T500k_1/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.6058582621082621,
+   "frustum_tuned_keep": "03_room/T500k_1/run_keep_frustum_tuned.bin",
+   "frustum_tuned_kept_share": 0.6058582621082621,
+   "tuned_vs_146_scalar_groups": 0,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.49115127413738524,
+    "1.75": 0.720565250079139
+   },
+   "oracle_kept_share": 0.13221401155428933,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 79408.125,
+     "pick": 0.0,
+     "submit": 148.9990234375,
+     "frame": 79557.1240234375
+    },
+    "frustum_tuned": {
+     "gpu": 48965.375,
+     "pick": 12200.32958984375,
+     "submit": 926.66015625,
+     "frame": 62092.36474609375
+    },
+    "frustum_tuned_b": {
+     "gpu": 48965.5,
+     "pick": 12158.30078125,
+     "submit": 913.3544921875,
+     "frame": 62037.1552734375
+    },
+    "frustum": {
+     "gpu": 48959.0,
+     "pick": 34946.4599609375,
+     "submit": 958.0078125,
+     "frame": 84863.4677734375
+    },
+    "frustum_tree": {
+     "gpu": 48979.75,
+     "pick": 142780.02926171874,
+     "submit": 1085.87646484375,
+     "frame": 192845.65572656252
+    },
+    "oracle": {
+     "gpu": 13750.125,
+     "pick": 5298.7548828125,
+     "submit": 778.5888671875,
+     "frame": 19827.46875
+    }
+   },
+   "oracle_over_frustum": 0.3193221715919163
+  },
+  "T500k_2": {
+   "tier": "T500k",
+   "oracle_keep": "03_room/T500k_2/oracle_keep.bin",
+   "frustum_keep": "03_room/T500k_2/run_keep_frustum.bin",
+   "frustum_numpy_agreement": 1.0,
+   "frustum_kept_share": 0.5168418402525766,
+   "frustum_tuned_keep": "03_room/T500k_2/run_keep_frustum_tuned.bin",
+   "frustum_tuned_kept_share": 0.5168418402525766,
+   "tuned_vs_146_scalar_groups": 0,
+   "frustum_kept_share_by_shell": {
+    "1.25": 0.39290218101320945,
+    "1.75": 0.6407814994919436
+   },
+   "oracle_kept_share": 0.16475427311656263,
+   "visible_outside_frustum_share": 0.0,
+   "mean_ns": {
+    "full": {
+     "gpu": 87335.5,
+     "pick": 0.0,
+     "submit": 149.4873046875,
+     "frame": 87484.9873046875
+    },
+    "frustum_tuned": {
+     "gpu": 46941.75,
+     "pick": 12277.40478515625,
+     "submit": 1085.02197265625,
+     "frame": 60304.1767578125
+    },
+    "frustum_tuned_b": {
+     "gpu": 46953.75,
+     "pick": 12297.83935546875,
+     "submit": 1082.421875,
+     "frame": 60334.01123046875
+    },
+    "frustum": {
+     "gpu": 46959.125,
+     "pick": 35922.52197265625,
+     "submit": 1102.7587890625,
+     "frame": 83984.40576171875
+    },
+    "frustum_tree": {
+     "gpu": 46961.25,
+     "pick": 138795.58104296876,
+     "submit": 1349.7802734375,
+     "frame": 187106.61131640626
+    },
+    "oracle": {
+     "gpu": 18617.125,
+     "pick": 5990.51513671875,
+     "submit": 952.24609375,
+     "frame": 25559.88623046875
+    }
+   },
+   "oracle_over_frustum": 0.42384935181388456
+  }
+ },
+ "room_min": 0.02,
+ "room_problems": [],
+ "baseline_guard_problems": []
+}

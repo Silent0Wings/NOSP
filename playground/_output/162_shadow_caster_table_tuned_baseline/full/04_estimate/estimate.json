@@ -1,0 +1,35 @@
+{
+ "mode": "full",
+ "estimated": true,
+ "labels_seconds": 0.0,
+ "draw_seconds": 167.14241092436973,
+ "total_seconds": 167.14241092436973,
+ "units_full": 840874752,
+ "slots_full": 259200,
+ "poses_per_mesh": {
+  "T100k_3": 24704,
+  "T100k_1": 24704,
+  "T100k_2": 24704,
+  "T250k_3": 24704,
+  "T250k_2": 24704,
+  "T250k_1": 24704,
+  "T500k_3": 24704,
+  "T500k_1": 24704,
+  "T500k_2": 24704
+ },
+ "quick_labels": {
+  "loop_seconds": 0.079463,
+  "poses": 32.0,
+  "pairs": 46848.0,
+  "runs": 1
+ },
+ "quick_draw": {
+  "loop_seconds": 2.455549,
+  "slots": 3808.0
+ },
+ "lines": [
+  "labels: reused from idea 146's full run (read only, pinned): 222,336 light poses, 0 min here (the held-out check of this tool only)",
+  "draw: 259,200 timed slots of 64 frames, estimated 2.8 min (a lower bound: the scale ignores the mesh's triangle count)",
+  "total of the two stages: 2.8 min; room, tables and scores add a few minutes"
+ ]
+}

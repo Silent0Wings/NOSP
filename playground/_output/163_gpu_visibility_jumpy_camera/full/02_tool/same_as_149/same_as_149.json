@@ -1,0 +1,73 @@
+{
+ "mesh": "T100k_1",
+ "views": [
+  924,
+  1439
+ ],
+ "frames": 64,
+ "columns": [
+  "live.audited_frames",
+  "live.false_keeps",
+  "live.hole_px_cold",
+  "live.hole_px_warm",
+  "live.holes_cold",
+  "live.holes_warm",
+  "live.kept_parts",
+  "live.net_runs_cold",
+  "live.net_runs_warm",
+  "live.pyr_builds_cold",
+  "live.pyr_builds_warm",
+  "live.visible_parts",
+  "live.visible_px",
+  "v2.audited_frames",
+  "v2.false_keeps",
+  "v2.hole_px_cold",
+  "v2.hole_px_warm",
+  "v2.holes_cold",
+  "v2.holes_warm",
+  "v2.kept_parts",
+  "v2.net_runs_cold",
+  "v2.net_runs_warm",
+  "v2.pyr_builds_cold",
+  "v2.pyr_builds_warm",
+  "v2.visible_parts",
+  "v2.visible_px",
+  "v3.audited_frames",
+  "v3.false_keeps",
+  "v3.hole_px_cold",
+  "v3.hole_px_warm",
+  "v3.holes_cold",
+  "v3.holes_warm",
+  "v3.kept_parts",
+  "v3.net_runs_cold",
+  "v3.net_runs_warm",
+  "v3.pyr_builds_cold",
+  "v3.pyr_builds_warm",
+  "v3.visible_parts",
+  "v3.visible_px"
+ ],
+ "mismatches": {
+  "b163": {},
+  "c163": {}
+ },
+ "same_as_149": true,
+ "startup_seconds": 0.892,
+ "sample": {
+  "live.kept_parts": [
+   42115.0,
+   44745.0
+  ],
+  "v2.net_runs_cold": [
+   7.0,
+   6.0
+  ],
+  "v3.net_runs_cold": [
+   4.0,
+   3.0
+  ],
+  "v3.holes_cold": [
+   91.0,
+   13.0
+  ]
+ }
+}

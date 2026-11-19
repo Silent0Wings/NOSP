@@ -1,0 +1,68 @@
+{
+ "idea": "163_gpu_visibility_jumpy_camera",
+ "mode": "full",
+ "verdict": "PASS",
+ "passed": 3,
+ "total": 3,
+ "detail": "every size tier must satisfy aa_abs_error <= 0.0025 and aa_halfwidth <= 0.005 and rows_missing == 0: 3/3 pass; MEASUREMENT ONLY, no pass or fail (owner, multiple choice, 2026-11-18, owner_decisions items 138 and 139). The decision below is the usability of the timing (A/A control, every row present), never a verdict on a cache.",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.1,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 6.4,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "paths",
+   "seconds": 20.9,
+   "category": "other"
+  },
+  {
+   "stage": "estimate",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "timing",
+   "seconds": 11515.1,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score",
+   "seconds": 3.1,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.1,
+  "build / structure / search": 6.4,
+  "other": 20.9,
+  "timed work (draw / traversal / decision)": 11515.1,
+  "scoring / report": 3.1
+ },
+ "seconds_total": 11545.6,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": false,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

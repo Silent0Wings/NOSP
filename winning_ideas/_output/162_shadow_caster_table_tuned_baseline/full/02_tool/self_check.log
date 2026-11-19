@@ -1,0 +1,3 @@
+[x162_shadow] tuned flat test: 200 frusta, AVX2 vs scalar differ on 0; idea 146's scalar test differs on 0 (reported)
+[x162_shadow] tuned table arm: 189 hits, 111 misses; AVX2 vs scalar differ on 0; table differs from (list AND frustum) on 0
+[x162_shadow] self-check ok

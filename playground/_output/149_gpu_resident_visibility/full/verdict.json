@@ -29,14 +29,14 @@
   "dataset": null,
   "report": "10_summary/gate_summary.md",
   "detail": "every tier must satisfy median_ratio_vs_live < 1 and ci_upper_vs_live < 1 and median_ratio_vs_whole < 1 and ci_upper_vs_whole < 1: 3/3 pass; Gate declared 2026-11-18 by the owner (multiple choice: best of V1 to V4 on the same data it is judged on; plan_gpu_resident_visibility.md section 9); best variant per tier: T100k: best V3; T250k: best V3; T500k: best V3",
-  "finished_utc": "2026-11-19T04:28:24+00:00",
+  "finished_utc": "2026-11-19T12:41:02+00:00",
   "provenance": {
     "thermal": {
       "limit_c": 78.0,
       "resume_c": 47.0,
       "poll_s": 60.0,
       "max_wait_s": 14400.0,
-      "checks": 3,
+      "checks": 0,
       "paused_s": 0.0,
       "pauses": []
     },
@@ -54,7 +54,7 @@
       "stages.py",
       "thermal.py"
     ],
-    "git_commit": "529e39c88c4278667bbf18c9fb07d5a788f41754",
+    "git_commit": "7d9d919feb864ab6fd3600ae5094f71a6b8362df",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -147,23 +147,20 @@
       },
       {
         "name": "timing",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
-        "resume_sha256": "b6051478d02a5c703ddc76da8235866d00a3686902157c594b02fdda170bdb05",
         "finished_utc": "2026-11-19T04:28:05+00:00"
       },
       {
         "name": "score",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
-        "resume_sha256": "b6051478d02a5c703ddc76da8235866d00a3686902157c594b02fdda170bdb05",
         "finished_utc": "2026-11-19T04:28:11+00:00"
       },
       {
         "name": "summary",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "d7cf72a7508929fdbbd7fd3ba77ff7337d290d5d982fcd47259f1561fbb9a40d",
-        "resume_sha256": "b6051478d02a5c703ddc76da8235866d00a3686902157c594b02fdda170bdb05",
         "finished_utc": "2026-11-19T04:28:13+00:00"
       }
     ],

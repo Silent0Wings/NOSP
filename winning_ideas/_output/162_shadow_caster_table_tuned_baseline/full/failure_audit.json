@@ -1,0 +1,83 @@
+{
+ "idea": "162_shadow_caster_table_tuned_baseline",
+ "mode": "full",
+ "verdict": "PASS",
+ "passed": 3,
+ "total": 3,
+ "detail": "every tier must satisfy median_ratio_vs_frustum_tuned < 1 and ci_upper_vs_frustum_tuned < 1 and median_ratio_vs_full < 1 and ci_upper_vs_full < 1: 3/3 pass; DECLARED under the owner's standard-gate authorisation (PLAYGROUND_RULES sections 16 and 17, owner_decisions items 138 and 140): the table must beat the tuned flat frustum AND the whole-mesh draw, per tier. The tuned loop has no data-dependent setting; it is frozen before any verdict run and tuned on no held-out pose. Declared before any run (plan_shadow_caster_table_tuned_baseline.md).",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.0,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 2.7,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "room",
+   "seconds": 113.0,
+   "category": "other"
+  },
+  {
+   "stage": "estimate",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "poses",
+   "seconds": 1.5,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "labels",
+   "seconds": 20.7,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "table",
+   "seconds": 6.6,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "draw",
+   "seconds": 438.8,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score",
+   "seconds": 0.3,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 22.2,
+  "build / structure / search": 9.3,
+  "other": 113.0,
+  "timed work (draw / traversal / decision)": 438.8,
+  "scoring / report": 0.3
+ },
+ "seconds_total": 583.5999999999999,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": false,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

@@ -4,7 +4,7 @@
 
 **Abstract:** Winner 146 beat flat light-frustum culling by 49 % to 55 %. A read-only audit found that baseline moderately weak: a scalar, branchy loop at about 5.4 ns per box. This variant keeps idea 146's table and labels and replaces the baseline by a tuned loop (boxes as structure-of-arrays, plane-outer, branchless, AVX2), used by the table arm too, so both arms get the same code. Its self-check proves that the tuned and the scalar test keep the same groups. Idea 146's scalar loop, its box tree and the per-pose best case are timed and reported beside the gate. No network anywhere. Idea 146 is not changed.
 
-**Current status:** No full run. Quick smoke run only: PASS (wiring check, never a verdict).
+**Current status:** **PASS** (3/3 units, full run 2026-11-19).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -25,9 +25,10 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
 Baseline: two baselines, both at the light pose, field of view 30 degrees, with their own decision and hand-off time counted, the same buffer, the same rounds, the same light poses: arm frustum_tuned (the tuned flat test, structure-of-arrays, plane-outer, AVX2, over every group's box) and arm full (the whole mesh in one multi-draw, no decision).
 
-Note: Gate DECLARED 2026-11-18 under the owner's standard-gate authorisation (owner_decisions items 138, 140, 143): per tier, worst of 3 seeds, the table's frame cost (GPU pass + CPU decision + hand-off) below the tuned flat frustum AND below the whole-mesh draw, CI upper below 1 against each; holes reported only. Built 2026-11-18 by a worker (64 tests, tool self-check, integrity OK); NOT RUN.
+Note: Gate DECLARED 2026-11-18 under the owner's standard-gate authorisation (owner_decisions items 138, 140, 143): per tier, worst of 3 seeds, the table's frame cost (GPU pass + CPU decision + hand-off) below the tuned flat frustum AND below the whole-mesh draw, CI upper below 1 against each; holes reported only. Built 2026-11-18 by a worker (64 tests, tool self-check, integrity OK); NOT RUN; PASS 2026-11-19 (full run, hardware record VALID), 3/3: median_ratio_vs_frustum_tuned 0.6726 at T100k, 0.6132 at T250k, 0.5368 at T500k; ci_upper_vs_frustum_tuned 0.7066 at T100k, 0.6414 at T250k, 0.5536 at T500k; median_ratio_vs_full 0.5419 at T100k, 0.4936 at T250k, 0.4167 at T500k; ci_upper_vs_full 0.5681 at T100k, 0.5235 at T250k, 0.4387 at T500k; pooled A/A ratio 0.9994-1.0000, half-width 0.0001633-0.000402 (owner_decisions item 146).
 
 - **Folder:** [`playground/162_shadow_caster_table_tuned_baseline/`](./)
+- **Graduated:** [`winning_ideas/162_shadow_caster_table_tuned_baseline/`](../../winning_ideas/162_shadow_caster_table_tuned_baseline/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_shadow_caster_table_tuned_baseline.md`](../../.ignore/implementation/plan_shadow_caster_table_tuned_baseline.md)
 - **Backlog:** `build-162-146-tuned-baseline` in `.ignore/todo/todo.md`

@@ -206,13 +206,13 @@ graph LR
   n154["154 part lod margin gpu"]:::notrun
   n155["155 pooled mask vs whole mesh"]:::notrun
   n156["156 structure walk time check"]:::fail
-  n157["157 grid classifier offset bins"]:::pass
+  n157["157 grid classifier offset bins"]:::fail
   n158["158 onion low latency gpu"]:::notrun
   n159["159 part lod table"]:::notrun
   n160["160 gpu visibility onion cache"]:::pass
   n161["161 table normal bins gpu"]:::notrun
-  n162["162 shadow caster table tuned baseline"]:::notrun
-  n163["163 gpu visibility jumpy camera"]:::notrun
+  n162["162 shadow caster table tuned baseline"]:::pass
+  n163["163 gpu visibility jumpy camera"]:::pass
   n164["164 tiled lights wide pose table"]:::notrun
   n165["165 configurable onion cache"]:::pass
   n1 --> n18
@@ -498,12 +498,12 @@ graph LR
 | 154 part lod margin gpu | culling | not run | 124 | 159 | Idea 124 fixed: part level of detail with quality-margin labels, no visible part dropped, the finer level when unsure, a best-case arm first, and the network evaluated on the GPU inside the gated frame. Idea 124 failed 1 of 3 tiers: its levels fell under the 40 dB floor on 50-78 % of views of the larger meshes, and its inference (0.79 ms on the CPU) was outside the gate. |
 | 155 pooled mask vs whole mesh | culling | not run | 122 | - | Idea 122's pooled region mask alone, no network at run time, against the whole mesh drawn with hardware back-face culling. Idea 122 failed against an untimed CPU back-face baseline, but its pooled-only arm was 14 % / 13 % / 18 % faster than the whole mesh. |
 | 156 structure walk time check | predictors | FAIL | 55 | - | Measures the real walk time per acceleration structure beside the counted operations, per view; a measurement for idea 55 and the structure-selection ideas, no model. The structure-selection ideas (14, 141-144 and others) gate on counted operations. |
-| 157 grid classifier offset bins | predictors | PASS | 130 | - | Idea 130's grid classifier with the offset as 21 x 25 bin logits, decoded to a measured grid offset, features and network timed natively. Idea 130's offset head (a per-class sigmoid trained with SmoothL1, never snapped) cost 1.24 % against the best bin. |
+| 157 grid classifier offset bins | predictors | ERROR | 130 | - | Idea 130's grid classifier with the offset as 21 x 25 bin logits, decoded to a measured grid offset, features and network timed natively. Idea 130's offset head (a per-class sigmoid trained with SmoothL1, never snapped) cost 1.24 % against the best bin. |
 | 158 onion low latency gpu | culling | not run | 131, 125 | - | The onion as a low-latency inference layer on the GPU: idea 131's pre-measured anchors with winner idea 125's live-cache rule, the network, the cache and the draw all on the GPU. The owner asked for the onion as an advanced low-latency inference solution, and for a variant of idea 125 with idea 131's anchored onion; one build serves both. |
 | 159 part lod table | culling | not run | 154, 145 | - | Idea 154's level of detail per part taken from a table by camera region, as idea 145 stores answers, with no network at run time. Idea 154's live network was 7 times slower than the distance rule, while its best possible labels were 27 % faster. |
 | 160 gpu visibility onion cache | culling | PASS | 149 | 165 | Idea 149's V2 judged alone: the network with the onion cache on the GPU against the live GPU culls and the whole-mesh draw. The owner split idea 149 in two: 149 keeps its verdict on the best of its four variants, and this twin carries the verdict on V2 alone, where a stored visible list is reused while the camera stays inside its validity zone and the network runs only when the ca… |
 | 161 table normal bins gpu | culling | not run | 147 | - | Idea 147's table plus normal bins with the row lookup, the bin test and the draw commands all done on the GPU; the CPU only starts the frame. Idea 147 passed its full run against the whole mesh, but its per-frame normal-bin test runs on the CPU and was the limiting step on 67 % of its quick-run views; it passes when a frame counts as the longer of GPU and CPU time and would lose if the two were add… |
-| 162 shadow caster table tuned baseline | culling | not run | 146 | - | Idea 146's light-pose table tested against a tuned flat light-frustum test (structure-of-arrays, AVX2) and the whole-mesh draw, on the same meshes and light poses. Winner 146 beat flat light-frustum culling by 49 % to 55 %. |
-| 163 gpu visibility jumpy camera | culling | not run | 149 | - | Idea 149's caches under a jumpy camera: how the gain against the whole mesh shrinks with jump rate and turn speed (a measurement, no pass or fail). Idea 149's test walks smooth camera paths, which suits a cache: its network runs on under 7 % of frames. |
+| 162 shadow caster table tuned baseline | culling | PASS | 146 | - | Idea 146's light-pose table tested against a tuned flat light-frustum test (structure-of-arrays, AVX2) and the whole-mesh draw, on the same meshes and light poses. Winner 146 beat flat light-frustum culling by 49 % to 55 %. |
+| 163 gpu visibility jumpy camera | culling | PASS | 149 | - | Idea 149's caches under a jumpy camera: how the gain against the whole mesh shrinks with jump rate and turn speed (a measurement, no pass or fail). Idea 149's test walks smooth camera paths, which suits a cache: its network runs on under 7 % of frames. |
 | 164 tiled lights wide pose table | culling | not run | 148 | - | Idea 148's tile light lists with a wide pose table: the range cap lifted and the pole cells built, a per-tile light loop timed in every arm, no network. Idea 148's pose table answered only 33 % of the held-out views. |
 | 165 configurable onion cache | culling | PASS | 160 | - | Idea 160's onion cache made configurable: K anchors, zone size, an outer layer, linear or bucketed search, per-view or tour protocol, tuned on views apart from the held-out ones. The owner's idea: the onion as a configurable, tuned solution with spatial buckets, so a camera in one layer and quadrant searches only that area. |
