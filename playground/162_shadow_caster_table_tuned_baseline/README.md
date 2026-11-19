@@ -4,7 +4,7 @@
 
 **Abstract:** Winner 146 beat flat light-frustum culling by 49 % to 55 %. A read-only audit found that baseline moderately weak: a scalar, branchy loop at about 5.4 ns per box. This variant keeps idea 146's table and labels and replaces the baseline by a tuned loop (boxes as structure-of-arrays, plane-outer, branchless, AVX2), used by the table arm too, so both arms get the same code. Its self-check proves that the tuned and the scalar test keep the same groups. Idea 146's scalar loop, its box tree and the per-pose best case are timed and reported beside the gate. No network anywhere. Idea 146 is not changed.
 
-**Current status:** No full run. Quick smoke run only: ERROR (wiring check, never a verdict).
+**Current status:** No full run. Quick smoke run only: PASS (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
