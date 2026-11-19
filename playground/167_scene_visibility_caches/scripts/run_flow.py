@@ -489,7 +489,9 @@ def summary_stage() -> Stage:
                                                "tool_sha256": CFG["tool_sha256"], "source": ctx.root.as_posix(),
                                                "sizes": ctx.p["sizes"], "note": "measured in the quick run at S10"},
                                               indent=1), encoding="utf-8")
-            triangles = {s: v["triangles"] for s, v in ctx.out["sizes"].items()}
+            # The quick run builds S10 only; the other sizes' triangle counts are idea 166's recorded ones (rough projection).
+            triangles = {"S10": 2258561, "S40": 9170000, "S160": 38100000}
+            triangles.update({s: v["triangles"] for s, v in ctx.out["sizes"].items()})
             full_plan = _plan("full", triangles, CFG["frames_per_sample"], fixed_s)
             est = F.estimate_minutes(full_plan, _rates_by_size(frame_ns, triangles))
             proj = {"tool_sha256": CFG["tool_sha256"], "minutes_unshrunk": round(est["minutes"], 1),
