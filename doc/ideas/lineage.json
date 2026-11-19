@@ -3542,7 +3542,7 @@
     "148_tiled_lights_binned_baseline"
    ],
    "builds_on": [],
-   "status": "INCOMPLETE",
+   "status": "PASS (unearned)",
    "plans": [
     "plan_tiled_lights_wide_pose_table.md"
    ],

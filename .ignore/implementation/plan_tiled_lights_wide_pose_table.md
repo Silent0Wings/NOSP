@@ -112,3 +112,7 @@ Room: the pre-check gives list-path numbers only (table-path list gain over binn
 - The estimate's fill part is scaled from idea 148's narrow table; the quick run's fills are the check.
 - The catalog card of the README is generated from `doc/ideas/catalog.json` and still reads "not declared" until the main
   session updates the catalog.
+
+## Execution log
+
+- 2026-11-19 (tools/runq/record_verdict.py): full run PASS 3/3: median_ratio_vs_binned 0.5620 at T100k, 0.5754 at T250k, 0.5798 at T500k; ci_upper_vs_binned 0.6098 at T100k, 0.6213 at T250k, 0.6317 at T500k; median_ratio_vs_plain 0.1300 at T100k, 0.1333 at T250k, 0.1351 at T500k; ci_upper_vs_plain 0.1410 at T100k, 0.1443 at T250k, 0.1470 at T500k; missed_pairs 0 at T100k, 0 at T250k, 0 at T500k; pooled A/A ratio 0.9997-1.0005, half-width 0.0005653-0.000726. Hardware record VALID. owner_decisions item 164.

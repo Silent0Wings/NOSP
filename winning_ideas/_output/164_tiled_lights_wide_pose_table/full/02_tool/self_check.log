@@ -1,0 +1,5 @@
+[nosp_x164_wide_pose_table] self-check: 10862400 pairs tested, 1470972 kept, 0 differ from idea 106's own frusta
+[nosp_x164_wide_pose_table] self-check pole: 560 of 576 pole-face cells filled, 1500 pole poses, 0 pole views hit, 4 missed, 224997 exact pairs, 0 missed
+[nosp_x164_wide_pose_table] self-check table: 1728 cells, 1712 filled, 6.49 MB, lists 11.74 x the exact pairs, growth mean 0.645 R
+[nosp_x164_wide_pose_table] simd: avx2
+[nosp_x164_wide_pose_table] self-check ok

@@ -281,3 +281,11 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Idea 159 investigated and put to rest by the owner.** On one mesh the table draws 72 % fewer triangles than the whole mesh, but its draws are only 2 millionths of a second cheaper, and the GPU pass that selects them costs 3.3. The picture floor fails even with perfect choices. The level-of-detail line (124, 154, 159) is at rest.
 
 **Running now:** no run. One worker on the scene harness.
+
+## 2026-11-19 16:42 (machine clock)
+
+**Idea 164: PASS 3 of 3, graduated on the owner's decision** (valid record; 30 minutes against an estimate of 87). The wide light table is 44 %, 42 % and 42 % faster than the binned baseline and 87 % faster than the plain arm; 98 % of views served; no missed lights. Its lists are 3.7 times longer than exact ones, with that cost counted. 19 winners now.
+
+**Scene harness (166):** its first quick run showed a slow pyramid baseline and camera paths that see almost nothing. Being repaired.
+
+**Running now:** no run. One worker on the harness.
