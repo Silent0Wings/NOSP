@@ -1,0 +1,9 @@
+# Graduated: 165_configurable_onion_cache
+
+This idea graduated to the winning ideas on 2026-11-19 (commit `d7de0df75b86d241b4a47bbc1a122c120050847d`).
+
+- **Frozen copy:** [`winning_ideas/165_configurable_onion_cache/`](../../winning_ideas/165_configurable_onion_cache/GRADUATION.md), with its full-run data in `winning_ideas/_output/165_configurable_onion_cache/full/`
+- **Verdict:** PASS 3/3; integrity REVIEW
+- **Evidence:** Full run 2026-11-19 PASS 3/3 under the standard gate (9 meshes, 108 held-out views per mesh, 3 seeds, worst seed; controls within 0.15 % of 1): the configurable onion cache, tuned on separate tuning views and frozen before the held-out timing (4 anchors, a 4-degree zone, linear search), is 31.1 % / 14.7 % / 12.1 % faster than winner 160's V2 setting timed in the same tool and 42.0 % / 40.3 % / 51.7 % faster than the plain whole-mesh draw at T100k / T250k / T500k (CI upper against V2 0.698 / 0.856 / 0.882, against the whole mesh 0.597 / 0.607 / 0.496); with the cache kept while the camera travels between views (tour protocol, reported): 46.7 % / 42.6 % / 53.1 % faster than the whole mesh. Holes 0.43 % / 0.59 % / 0.41 % of visible parts, reported only. Read-only audit of 2026-11-19 (.ignore/audit/audit_165_full_run_2026-11-19.md): no reported arm faster than the chosen setting on the held-out views, tuning and held-out views separate, settings frozen before the timing. NOT a clean pass by the rule: the hardware record is INVALID, one load sample of about 70 at 8.5 % against a limit of 8 % (OneDrive's sync). Graduated by the owner's decision of 2026-11-19 (multiple choice: 'Graduate 165 now'), after the same tool's idea 149 gave results within 0.5 % under foreign load and on a quiet machine. Limit to read with it (idea 163): cache gains hold for a slow camera. The timing rows (06_timing, 81 MB) are not copied; their hashes are in SKIPPED.sha256.
+
+This folder stays the runnable one: re-run the idea here. Nothing was removed.

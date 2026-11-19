@@ -37,7 +37,7 @@
  "_seed_comment": "There is no network, so a seed is the phase of the label poses' sphere lattice (Q.seed_phase). Full runs use three seeds; the worst of the three is gated per mesh.",
  "draws": 512,
  "warmup": 5,
- "repeats": 20,
+ "repeats": 12,
  "quick_repeats": 3,
  "order_seed": 20261320,
  "aa_half_width_max": 0.005,

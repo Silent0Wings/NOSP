@@ -28,6 +28,7 @@ Baseline: winner 160's V2 setting (same tool, same protocol) and the plain whole
 Note: Gate under the owner's standard-gate authorisation (items 138, 140): per tier, worst of 3 seeds, the tuned onion's whole frame time (per-view protocol) below winner 160's V2 setting in the same tool AND below the whole-mesh draw, CI upper below 1; the tour protocol reported beside it; holes and faults reported only. BUILD IN PROGRESS 2026-11-19: cache rule, gate arithmetic and 60 tests exist; the GPU tool and the flow are being built; NOT RUN; PASS 2026-11-19 (full run, hardware record INVALID (load samples #26 over the 8 % limit (8.5 %, during stage timing))), 3/3: numbers unknown (owner_decisions item 144).
 
 - **Folder:** [`playground/165_configurable_onion_cache/`](./)
+- **Graduated:** [`winning_ideas/165_configurable_onion_cache/`](../../winning_ideas/165_configurable_onion_cache/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_configurable_onion_cache.md`](../../.ignore/implementation/plan_configurable_onion_cache.md)
 - **Backlog:** `build-165-configurable-onion` in `.ignore/todo/todo.md`

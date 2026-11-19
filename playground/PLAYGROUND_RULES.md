@@ -396,3 +396,8 @@ open points list which rules still have no guard.
   arm timed on the gate's views, with its cost against the gated arm and whether it is a real method. `tools/runq/graduate_if_clean.py` reads it to decide "no faster
   reported arm". For a run without the file the main session answers that question from the gate summary and writes the evidence into the graduation record.
 - **Estimates are written down.** Before a full run starts, its estimate is written into `queue.md`, however short the run.
+- **Views per verdict (owner, 2026-11-19).** On the 9 merged meshes a verdict rests on 108 held-out views per mesh (972 in all). That is the accepted standard; a new idea
+  declares it in its gate, so the integrity check's default of 256 does not print a review note for it. Winners keep their note; nothing is re-run.
+- **Load rule stays strict (owner, 2026-11-19).** Any load sample over the limit makes a hardware record invalid; such a pass waits for the owner or is re-run quietly.
+- **Shared code (owner, 2026-11-19).** A change to `playground/_shared` is prepared as a patch with tests under `.ignore/patches/` and shown to the owner before it is
+  applied, one change at a time.

@@ -1,0 +1,35 @@
+# tool=nosp_x149_gpu_visibility
+# renderer=NVIDIA GeForce RTX 3080 Laptop GPU/PCIe/SSE2
+# gl_version=4.3
+# power=ac
+# net_precision=fp32
+# net_device=gpu_compute_shader
+# parts=1464
+# triangles=92507
+# width=1024
+# height=1024
+# frames=64
+# path_amp_deg=4
+# warmup=0
+# repeats=1
+# warm_cycles=4
+# order_seed=20261165
+# zone_deg=2
+# shells_per_octave=2
+# slots=64
+# verify_every=16
+# verify_mod=8
+# fallback_limit=64
+# hiz_base=512
+# hiz_levels=4
+# audit_stride=4
+# host_decide_reps=16
+# clock_tick_ns=100
+# views=2
+# arm v2 kind=v2
+# arm onion kind=onion
+view,arm,cold_ns,warm_ns,cold_min_ns,warm_min_ns,host_submit_ns,host_decide_ns,net_runs_cold,net_runs_warm,pyr_builds_cold,pyr_builds_warm,audited_frames,kept_parts,visible_parts,visible_px,holes_cold,holes_warm,hole_px_cold,hole_px_warm,false_keeps,verify_model_false_culls,verify_checked,verify_stale_exact
+924,v2,15568,15072,15568,15072,3199.61,76.9897,7,6,0,0,32,23525,12986,1039740,82,83,86,87,10704,0,0,0
+924,onion,15856,15092,15856,15092,2779.1,92.8955,7,6,0,0,32,23525,12986,1039740,82,83,86,87,10704,0,0,0
+924,v2,29776,22752,29776,22752,23720.9,69.519,7,6,0,0,32,23525,12986,1039740,82,83,86,87,10704,0,0,0
+924,onion,31488,22828,31488,22828,23715.2,92.334,7,6,0,0,32,23525,12986,1039740,82,83,86,87,10704,0,0,0

@@ -204,7 +204,7 @@ graph LR
   n150["150 shadow caster gpu network"]:::notrun
   n153["153 tiled lights gpu network"]:::notrun
   n154["154 part lod margin gpu"]:::notrun
-  n155["155 pooled mask vs whole mesh"]:::notrun
+  n155["155 pooled mask vs whole mesh"]:::fail
   n156["156 structure walk time check"]:::fail
   n157["157 grid classifier offset bins"]:::pass
   n158["158 onion low latency gpu"]:::notrun
@@ -496,7 +496,7 @@ graph LR
 | 150 shadow caster gpu network | culling | not run | 109 | - | Idea 109's shadow-caster culling with its live network evaluated on the GPU: a compute shader runs a 5-128-128 keep network per frame, the kept list (network AND light frustum) stays on the GPU and feeds an indirect draw. Idea 109 failed: its keep list was poor (it kept 31-76 % of groups and drew outside the light frustum) and its network ran from Python on the CPU. |
 | 153 tiled lights gpu network | culling | not run | 140, 148 | - | Idea 140's tiled light lists with the network evaluated on the GPU in a compute pass, inference inside the gate, against idea 148's binned assignment and the exact pass on the GPU. Idea 140 passed only with its inference left out of the gate. |
 | 154 part lod margin gpu | culling | not run | 124 | 159 | Idea 124 fixed: part level of detail with quality-margin labels, no visible part dropped, the finer level when unsure, a best-case arm first, and the network evaluated on the GPU inside the gated frame. Idea 124 failed 1 of 3 tiers: its levels fell under the 40 dB floor on 50-78 % of views of the larger meshes, and its inference (0.79 ms on the CPU) was outside the gate. |
-| 155 pooled mask vs whole mesh | culling | not run | 122 | - | Idea 122's pooled region mask alone, no network at run time, against the whole mesh drawn with hardware back-face culling. Idea 122 failed against an untimed CPU back-face baseline, but its pooled-only arm was 14 % / 13 % / 18 % faster than the whole mesh. |
+| 155 pooled mask vs whole mesh | culling | FAIL | 122 | - | Idea 122's pooled region mask alone, no network at run time, against the whole mesh drawn with hardware back-face culling. Idea 122 failed against an untimed CPU back-face baseline, but its pooled-only arm was 14 % / 13 % / 18 % faster than the whole mesh. |
 | 156 structure walk time check | predictors | FAIL | 55 | - | Measures the real walk time per acceleration structure beside the counted operations, per view; a measurement for idea 55 and the structure-selection ideas, no model. The structure-selection ideas (14, 141-144 and others) gate on counted operations. |
 | 157 grid classifier offset bins | predictors | PASS | 130 | - | Idea 130's grid classifier with the offset as 21 x 25 bin logits, decoded to a measured grid offset, features and network timed natively. Idea 130's offset head (a per-class sigmoid trained with SmoothL1, never snapped) cost 1.24 % against the best bin. |
 | 158 onion low latency gpu | culling | not run | 131, 125 | - | The onion as a low-latency inference layer on the GPU: idea 131's pre-measured anchors with winner idea 125's live-cache rule, the network, the cache and the draw all on the GPU. The owner asked for the onion as an advanced low-latency inference solution, and for a variant of idea 125 with idea 131's anchored onion; one build serves both. |

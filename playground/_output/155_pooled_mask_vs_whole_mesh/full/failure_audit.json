@@ -1,0 +1,90 @@
+{
+ "idea": "155_pooled_mask_vs_whole_mesh",
+ "mode": "full",
+ "verdict": "FAIL",
+ "passed": 0,
+ "total": 3,
+ "detail": "every tier must satisfy median_ratio_vs_full < 1 and ci_upper_vs_full < 1 and median_ratio_vs_fixed_mask < 1 and ci_upper_vs_fixed_mask < 1 and median_ratio_vs_gpu_cull < 1 and ci_upper_vs_gpu_cull < 1: 0/3 pass; DECLARED by the owner 2026-11-18 (multiple choice, owner_decisions item 138): the standard gate. Built 2026-11-18 from the owner's choice 'Yes, pooled-only variant' (owner_decisions item 111). The strongest baseline is the whole mesh or idea 125's fixed mask or the live GPU cull, whichever is fastest: each is gated (plan section 2).",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.2,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 2.5,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "estimate",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "tree",
+   "seconds": 0.9,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "pool",
+   "seconds": 14.1,
+   "category": "other"
+  },
+  {
+   "stage": "fixed",
+   "seconds": 0.1,
+   "category": "other"
+  },
+  {
+   "stage": "holes",
+   "seconds": 0.2,
+   "category": "other"
+  },
+  {
+   "stage": "paths",
+   "seconds": 0.3,
+   "category": "other"
+  },
+  {
+   "stage": "timing",
+   "seconds": 5675.6,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score",
+   "seconds": 1.0,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.2,
+  "build / structure / search": 3.4,
+  "other": 14.7,
+  "timed work (draw / traversal / decision)": 5675.6,
+  "scoring / report": 1.0
+ },
+ "seconds_total": 5694.900000000001,
+ "flags": [],
+ "cause_first_guess": [
+  "other"
+ ],
+ "needs_agent_audit": true,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

@@ -275,7 +275,7 @@ class EstimateAndGate(unittest.TestCase):
         self.assertEqual(cfg["quick_mesh"], "T100k_1")
         self.assertEqual(cfg["draws"], 512)
         self.assertEqual(cfg["warmup"], 5)
-        self.assertEqual(cfg["repeats"], 20)
+        self.assertEqual(cfg["repeats"], 12)  # owner, multiple choice, 2026-11-19: 12 rounds (about 2.9 h)
         self.assertEqual(cfg["seeds"], [1337, 2024, 7])
 
     def test_the_flow_file_parses_and_names_no_network_library(self):
