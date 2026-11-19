@@ -238,3 +238,10 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 - Passed and waiting for the owner: 165, the configurable onion (42 %, 40 %, 52 % faster than the whole mesh; one disturbed load sample).
 - The limit found: the caches of 149 and 160 win for a slow camera only (idea 163).
 - The full account is in `final_report_2026-11-19.md`; the open questions are in `owner_inbox.md`.
+
+## 2026-11-19 10:56 (machine clock): closed, with the last checks done
+
+- The handbook's ten chapters were fact-checked line by line and corrected (about 700 corrections, mostly stale numbers).
+- The two new pages were checked at phone width and in dark theme; an overlap was fixed.
+- Six gaps between rules and code were found and put to the owner as one question; the main one: the graduation checker cannot say "clean", so graduations were checked by hand.
+- Closing checks pass again. Nothing is running.

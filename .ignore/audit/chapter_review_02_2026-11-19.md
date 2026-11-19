@@ -1,0 +1,5 @@
+# Chapter review 02: `doc/workflow/chapters/02_queue_file.md` (2026-11-19)
+
+The worker reviewed and corrected the chapter but did not write this file; the main session wrote it from the worker's hand-back.
+
+about 270 statements checked; 162 text replacements; about 15 not verifiable. Nearly all corrections were line numbers and counts of `queue.md` and `tools/runq/lanes.py` (now 1,082 lines). One wrong claim removed: `test_todo_tick_consistency.py` does not read the "currently being worked on" marker. Added: the `--auto-graduate` flag, the timed-run lock, two checklist items (a resumed re-run re-times nothing; no code edit between a full run and the owner's decision). Four Mermaid blocks read for syntax, none broken, not rendered. Outside the chapter: `lanes.py` line 302 cites owner item 64 for the measured-run flags, which item 64 does not mention; `WORKFLOW.md` open point 1 was stale; a memory note says queue input files are generated from queue.md, and no generator exists. The exact replacement list is in the session scratchpad (`fix_ch02.py`).

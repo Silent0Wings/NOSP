@@ -11,19 +11,19 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 10:29 by the machine's clock (THE QUEUE IS CLOSED; last check 10:31: pages verified at phone width and in dark theme, the session's artifact monitor stopped. Nothing is running: no run, no worker, no watcher, no preview server. Every line below is done, at rest, or waiting for the owner; the waiting ones are listed in STATE AT CLOSE. Closing checks pass. Final report: `.ignore/todo/final_report_2026-11-19.md`.)
+Last update: 2026-11-19 10:56 by the machine's clock (THE QUEUE IS CLOSED. Nothing is running: no run, no worker, no watcher, no monitor, no preview server. Last steps: the handbook's ten chapters fact-checked and corrected (item 156), their follow-ups applied, pages re-checked, closing checks run again: 111 lints pass. Every line is done, at rest, or waiting for the owner: see STATE AT CLOSE. Final report: `.ignore/todo/final_report_2026-11-19.md`.)
 
 ## 1. Running now
 
 ### STATE AT CLOSE (2026-11-19 10:29)
 
-- RUNNING: nothing.
+- RUNNING: nothing. (The handbook review by ten workers ended 10:56: all ten chapters corrected; todo: workflow-map-file)
 - DONE AND GRADUATED since the goal was set: 146, 147, 149, 157, 160, 162.
 - DONE, measurement recorded: 163 (camera speed), 156 (structure walk time).
 - AT REST: 124 (failed), 126, 128, 129, 131, 133, 143, 144, 150, 153, 154, 158, 161, the variants of 120 and 102, ideas 16, 31, 78, the successors 104b and 105b, and the 88 older entries closed in todo.md.
 - WAITS FOR OWNER, each with facts, options and a recommendation in `owner_inbox.md`:
   - [!] idea 165: PASS 3/3, audited clean, hardware record invalid by one OneDrive sample: graduate or re-run quiet (inbox graduate-165) (todo: build-165-configurable-onion)
-  - [!] idea 164: built, tool NOT compiled (the build was refused for a worker), gate has no whole-mesh counterpart (inbox build-and-gate-164) (todo: build-164-wide-pose-table)
+  - [!] idea 164: WAITS FOR OWNER on two points that are his by the goal's own rules (inbox build-and-gate-164): (1) its gate: the idea has no whole-mesh arm, so the standard gate does not fit as written, and "anything else comes to me"; no full run may start before he declares it; (2) compiling its tool: the build command was refused by the permission check when a worker ran it; the main session does not run for a worker an action that was refused to it. Everything else of 164 is built and tested (23 tests, integrity OK) (todo: build-164-wide-pose-table)
   - [!] idea 155: quick clean, gate written in, full run NOT started: which baseline (inbox gate-155-which-baseline) (todo: full-run-155-standard-gate)
   - [!] idea 159: quick clean, gate written in, full run NOT started: the 40 dB rule and a 4.8-hour run (inbox gate-159-floor-and-length) (todo: full-run-159-distance-gate)
   - [!] 108 or 256 views per verdict (inbox views-256-or-108)
@@ -34,7 +34,8 @@ Last update: 2026-11-19 10:29 by the machine's clock (THE QUEUE IS CLOSED; last 
   - [!] the tie outcome and the seven shared-code sub-tasks of the failure-breakdown standard (inbox queue-closed) (todo: topic-08-gate-rules-new-ideas, failure-breakdown-standard)
   - [!] the snapshot review sitting (inbox snapshot-sitting-when) (todo: topic-10-one-review-sitting)
   - [!] the RenderDoc checklist, the owner's hands only (todo: topic-11-owner-checklist)
-- PAGES VERIFIED 2026-11-19 10:31: the page of 146 and the shared page of 149 / 160 / 165 checked in the browser at desktop and phone width (375 px) and in light and dark theme: no console errors, no sideways scroll; at phone width the read-out and the controls overlapped: fixed with one layout rule per page and checked again. NOT VERIFIED: the handbook's ten chapters line by line (offered to the owner, inbox handbook-fact-review).
+  - [!] six gaps between rules and code found by the handbook review, the graduation checker first (inbox review-findings-tools) (todo: handbook-gaps-enforcement)
+- PAGES VERIFIED 2026-11-19 10:31: the page of 146 and the shared page of 149 / 160 / 165 checked in the browser at desktop and phone width (375 px) and in light and dark theme: no console errors, no sideways scroll; at phone width the read-out and the controls overlapped: fixed with one layout rule per page and checked again. HANDBOOK VERIFIED 2026-11-19 10:56: ten chapters, about 2,900 statements checked, about 700 corrected, about 150 not verifiable (listed per chapter); Mermaid blocks read, not rendered.
 
 - [x] DONE 04:01 (fetch, merge with the ours strategy efa94eff, files unchanged, pushed, GitHub level and whole) **FIRST PRIORITY, the moment idea 165's timed run ends** (owner, 2026-11-19 03:07, his words: "as first priority after this timed run ends you will resolve this first recover the work git correctly"): RECOVER THE WORK IN GIT, before anything else: check the timed-run lock is free; `git fetch`; merge origin/master with the `ours` strategy (the owner: "you ignore what was put there and continue with your work as the baseline truth": every local file stays as it is; his commits 8ac4dc75 and 10edca66 are recorded as merged, nothing of them taken over; no force push, no history rewrite); verify: todo.md 5,000+ lines with sections O to S, todo_spatial_splitting.md whole, tonight's ids present, `git status` level with origin after the push; then record 165's verdict (todo: fix-owner-merge-todo-tail)
 

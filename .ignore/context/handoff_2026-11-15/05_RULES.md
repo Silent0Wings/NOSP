@@ -1,3 +1,5 @@
+> SUPERSEDED IN PART (2026-11-19): this file is a record of 2026-11-15. Two of its lines no longer hold: commits ARE pushed after each verdict (`playground/PLAYGROUND_RULES.md` section 15), and a full run is limited to an estimate of 3 hours, stopped at 150 % (sections 16 and 17), not 6 hours. The rules file is the source of truth.
+
 # Rules in force (owner, memory, resume file section 2)
 
 - Replies: plain, very short, simple % ("2 % faster"); open questions by multiple choice (AskUserQuestion); an unanswered MCQ takes the recommended option (note it in owner_decisions). The owner asked "Trigger mcq for the ones that need my answer" today: batch open owner decisions into MCQs.

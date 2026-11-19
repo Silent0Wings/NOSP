@@ -93,3 +93,8 @@ The closing checks pass. Everything is committed and pushed.
 - The two new pages were checked at phone width and in dark theme. Dark theme was fine. At phone width the read-out and the
   controls overlapped; one layout rule per page fixed it, and it was checked again. Neither page is published.
 - A monitor of an older published artifact that the session had re-armed on resume was stopped. Nothing is running.
+- The handbook's ten chapters were fact-checked line by line by ten workers: about 2,900 statements checked, about 700 corrected (mostly stale line
+  numbers and counts), about 150 not verifiable. Its diagrams were read for syntax, not rendered.
+- That review found six gaps between rules and code, the main one being that the graduation checker can never say "clean", so every graduation
+  of these two days was checked by hand. They are in the inbox as one question.
+- Closing checks run again after all of this: 111 lints pass; idea cards, idea graph and the winners test are fine.

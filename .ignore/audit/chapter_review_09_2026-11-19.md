@@ -1,0 +1,5 @@
+# Chapter review 09: `doc/workflow/chapters/09_records_docs_and_commits.md` (2026-11-19)
+
+The worker reviewed and corrected the chapter but did not write this file; the main session wrote it from the worker's hand-back.
+
+about 220 statements checked; about 70 edits; 3 not verifiable. Main corrections: `record_verdict.py` DOES rebuild the idea graph and the cards when it adds something; counts updated (161 ideas, 17 graduated, 338 plans); rule sections renumbered (room, quick-runs-first and CPU rules are section 14; commit and timed-run rules section 15); the sibling-winner rule and `graduate_if_clean.py` added; two lints the chapter called unregistered are registered. Five Mermaid blocks parse as written. Outside the chapter: the old handoff rules file still said "no push" and a 6-hour limit; the integrity snapshot on the idea cards is dated 2026-11-09; about 1,566 `.bin` files under `playground/_output` are still tracked in git from before the ignore rule; `owner_decisions.md` has three duplicate round headings and seven doubled full stops.

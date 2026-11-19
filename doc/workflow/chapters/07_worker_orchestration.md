@@ -37,7 +37,7 @@ flowchart TD
     W4 --> H
 ```
 
-The rule behind the diagram: a worker takes a task only when the task has a written file allow-list and needs no decision from the owner. Everything that changes a shared record, or that the owner must decide, stays with the main session. Sources: `.agents/parallel_prompt.md` lines 137-152 (isolation grades P0 to P2; P2 "must be held by the Main Session"); the wave brief, "Hard rules" (`scratchpad` file `wave_brief.md`); `.agents/AGENTS.md` lines 223-225 and 278.
+The rule behind the diagram: a worker takes a task only when the task has a written file allow-list and needs no decision from the owner. Everything that changes a shared record, or that the owner must decide, stays with the main session. Sources: `.agents/parallel_prompt.md` lines 137-152 (isolation grades P0 to P2; P2 "must be held by the Main Session"); the wave brief, "Hard rules" (`scratchpad` file `wave_brief.md`); `.agents/AGENTS.md` lines 225-227 (role 7, build trees) and 285 (one shared tree).
 
 ### 2.2 One wave end to end
 
@@ -115,7 +115,7 @@ flowchart LR
     end
 ```
 
-Sources: `scratchpad` file `wave_brief.md`, "Hard rules" (the never-edit list); `.agents/parallel_prompt.md` "AGENT WORKFLOW RULES" 1, 2 and 7 (lines 317-349); `.agents/AGENTS.md` role 7 (build trees, lines 218-221); `playground/PLAYGROUND_RULES.md` section 13 (winners frozen).
+Sources: `scratchpad` file `wave_brief.md`, "Hard rules" (the never-edit list); `.agents/parallel_prompt.md` "AGENT WORKFLOW RULES" 1, 2 and 7 (lines 317-349); `.agents/AGENTS.md` role 7 (build trees, lines 225-227); `playground/PLAYGROUND_RULES.md` section 13 (winners frozen).
 
 ---
 
@@ -144,7 +144,7 @@ Each step names who does it, the file or command, the inputs, the outputs, the u
 - **Command:** insert the text `[currently being worked on , avoid edits ] ` right after the checkbox of each entry, in the domain file and in `.ignore/todo/todo.md` (the mirror), before any dispatch. Source: `.agents/parallel_prompt.md` lines 164-175; `memory: mark-todo-in-progress`.
 - **Concurrency guard:** an entry that already carries the tag is skipped by other agents (`.agents/parallel_prompt.md` line 170). No code reads the tag (section 10, Open points).
 - **Release:** remove the tag and tick the box at completion, with the completion note `[completed by [<session-id>]]` (`.agents/parallel_prompt.md` lines 171-174; the audit releases its own tags in Phase 4, `.agents/audit_prompt.md` lines 404-405).
-- **Wrong:** a stale tag left on an entry that is no longer worked on. `.ignore/owner_decisions.md` item 118 (d) records two such stale markers on todo lines 136 and 148; the current `.ignore/todo/todo.md` still carries the tag on lines 168 and 196.
+- **Wrong:** a stale tag left on an entry that is no longer worked on. `.ignore/owner_decisions.md` item 118 (d) records two such stale markers on todo lines 136 and 148; the current `.ignore/todo/todo.md` still carries the tag on lines 238 and 266.
 
 ### Step 3. Write the brief (main session)
 
@@ -157,7 +157,7 @@ Each step names who does it, the file or command, the inputs, the outputs, the u
 
 - **Who:** main session starts the worker with the brief as its whole context. Dispatch mechanisms named in the directive: `invoke_subagent` with a model name, or `dsh-ctl new` of the delegator skill (`.agents/parallel_prompt.md` lines 192-212; `.agents/skills/delegator/SKILL.md`). The wave notes do not name the mechanism used (section 10).
 - **Model and budget:** section 4.1 and 4.2.
-- **Concurrency:** about 20 workers at the same time in the 2026-11-18 wave (`wave_brief.md`, line 4). The ceiling of concurrent subagents is 50 (`memory: subagent-cap-50`); treat 50 as a ceiling, not a target.
+- **Concurrency:** about 20 workers at the same time in the 2026-11-18 wave (`wave_brief.md`, line 4). The owner's rule is at most 20 at once, and no worker while a timed run is timing (`playground/PLAYGROUND_RULES.md` section 17, "Worker budget"). The ceiling of concurrent subagents is 50 (`memory: subagent-cap-50`); treat 50 as a ceiling, not a target.
 - **Wrong:** a worker started while a timed run is in its timed stage. The timed stage must see no other load (section 4.5, rule R21).
 
 ### Step 5. The worker works (worker)
@@ -170,7 +170,7 @@ Each step names who does it, the file or command, the inputs, the outputs, the u
 
 ### Step 6. The worker reports (worker)
 
-- **Who:** worker, as its final message. A worker writes no report file: the audit directive says sub-auditors "write NOTHING to disk" and return the report as the final message (`.agents/audit_prompt.md` line 25). The wave brief asks the same of builders (its report section).
+- **Who:** worker, as its final message. A worker writes no report file: the audit directive says sub-auditors "write NOTHING to disk" and return the report as the final message (`.agents/audit_prompt.md` line 26). The wave brief asks the same of builders (its report section).
 - **Length:** under 300 words for a builder (`wave_brief.md`, "Your report"); under 150 words for a document or chapter writer (`chapter_brief.md`, "Your report").
 - **Fields:** section 4.7.
 
@@ -209,6 +209,7 @@ Each step names who does it, the file or command, the inputs, the outputs, the u
 
 - **Who:** main session, after the owner's go-ahead in chat.
 - **Message:** one title line, no body, no co-author line (`memory: commit-title-only`). The attribution reminder of the harness is overridden by that rule.
+- **Before the commit:** `python tools/runq/timed_lock.py --check` must exit 0. Exit 3 means a timed run holds the lock, so the commit waits (`wave_results.md`, "From now: run timed_lock --check before every commit").
 - **Gate:** the local checks of step 7 and the closing lints pass on the final commit (`memory: local-ci-only`).
 - **Wrong:** a commit while a timed run is in its timed stage (`memory: no-git-or-agents-during-timing`; section 4.5).
 
@@ -234,9 +235,10 @@ Sources for the table: `.agents/parallel_prompt.md` lines 55-59 (topology); `.ig
 
 | Name | Value | Meaning | Source |
 |---|---|---|---|
-| Small-model worker budget | 50 | Owner's budget of small-model workers, counted in total, not at one time. At the time of the handbook launch the notes count 25 used | `.ignore/owner_decisions.md` item 124 (d); `wave_results.md` |
+| Daily budget of small-model workers | 50 a day | A guide, not a hard limit: it may be exceeded when the work needs it. The notes count 25 used at the handbook launch and 46 used on 2026-11-18 (`wave_results.md` lines 184 and 351); the count resets the next day (line 374) | `playground/PLAYGROUND_RULES.md` section 17 ("Worker budget", 2026-11-18 22:53); `.ignore/owner_decisions.md` item 124 (d); `wave_results.md` |
 | Concurrent subagents ceiling | 50 | Maximum running at once; a ceiling, not a target | `memory: subagent-cap-50` |
-| Concurrency in the 2026-11-18 wave | about 20 | Workers running at the same time during the wave | `scratchpad` file `wave_brief.md`, line 4 |
+| Concurrency limit for workers | 20 at once | Owner's rule. No worker runs while a timed run is timing. The 2026-11-18 wave ran about 20 at the same time | `playground/PLAYGROUND_RULES.md` section 17 ("Worker budget"); `scratchpad` file `wave_brief.md`, line 4 |
+| Full-run estimate limit | 3 hours at most; stopped at 150 % of the estimate | A longer run waits for the owner. Estimate stages were wrong or empty before a completed quick run (`wave_results.md` line 272) | `playground/PLAYGROUND_RULES.md` section 16 and section 17 ("Limits") |
 | Read-only fan-out, 2026-11-17 | 15 agents | Todo sweep, 20 entries each, 300 entries | `.ignore/owner_decisions.md` item 118 |
 | Read-only fan-out, 2026-11-17 | 14 agents | Near-miss audits, one per idea | `.ignore/owner_decisions.md` item 117 |
 | Single command limit for a worker | 3 minutes | Keep any one command under 3 minutes | `scratchpad` file `wave_brief.md`, "Hard rules" |
@@ -244,9 +246,9 @@ Sources for the table: `.agents/parallel_prompt.md` lines 55-59 (topology); `.ig
 | Probe count before a stop | 2 | A worker with no new file progress across two probes is stopped and re-briefed narrower | `.agents/parallel_prompt.md` AGENT WORKFLOW RULE 8 (line 354-355) |
 | Builder report length | under 300 words | | `scratchpad` file `wave_brief.md`, "Your report" |
 | Document or chapter report length | under 150 words | | `scratchpad` file `chapter_brief.md`, "Your report" |
-| Build tree of a worker | `build-variants/xNN/` | One tree per worker tool, never `build/` | `.agents/AGENTS.md` role 7 (lines 218-221); `playground/149_gpu_resident_visibility/cpp/build_tool.bat` line 14 (`BIN=%REPO%\build-variants\x149`) |
+| Build tree of a worker | `build-variants/xNN/` | One tree per worker tool, never `build/` | `.agents/AGENTS.md` role 7 (lines 225-227); `playground/149_gpu_resident_visibility/cpp/build_tool.bat` line 12 (`BIN=%REPO%\build-variants\x149`) |
 | Parked work folder | `.ignore/parked/<date>/` | Where partial work of a stopped worker goes | `.ignore/parked/2026-11-18/` (folders `151_frustum_early_stop_gpu_network`, `152_node_lod_gpu_network`) |
-| Timed-run load limit | 8 % foreign CPU load | Samples above the limit make the hardware record INVALID; the records of the 2026-11-18 wave show this | `.ignore/owner_decisions.md` item 120 (samples #42, 55, 69 "over the 8 % limit"); `tools/bench/run_measured.py` (`preflight.load_limit`, line 704) |
+| Timed-run load limit | 8 % foreign CPU load (`DEFAULT_MAX_CPU_LOAD = 8.0`) | Samples above the limit make the hardware record INVALID; the records of the 2026-11-18 wave show this. A git client left open (GitHub Desktop) and OneDrive sync both add foreign load (section 9) | `.ignore/owner_decisions.md` item 120 (samples #42, 55, 69 "over the 8 % limit"); `tools/bench/preflight.py` line 62; `tools/bench/run_measured.py` line 706 (`preflight.load_limit`) |
 | Quick-run estimate limit | about 30 min per stage | A stage over about 30 min is fixed before the run, not after | `playground/PLAYGROUND_RULES.md` section 14, "pre-check lists every stage" |
 | Room-to-win threshold | about 2 % | Under about 2 % room the idea is put to rest, not run | `playground/PLAYGROUND_RULES.md` section 14, last paragraphs |
 | Idle shell cleanup | by the subagent before it reports | Background shells must be stopped; the main session checks for leftovers | `memory: close-background-shells` |
@@ -265,7 +267,7 @@ Sources for the table: `.agents/parallel_prompt.md` lines 55-59 (topology); `.ig
 | Skills folder | `.agents/skills/` | `delegator` (dispatch via `dsh-ctl`), `swe-auditor` (audit report with timestamped name), `babylon-3d`, `plantuml`, `skill-examples` | `.agents/skills/*/SKILL.md` |
 | Plan file of a builder | `.ignore/implementation/plan_<name>.md` | The plan the builder writes (gate PROPOSED until the owner confirms) | `scratchpad` `wave_brief.md`, "Owner's rules" (plan file rule); e.g. `.ignore/implementation/plan_gpu_resident_visibility.md` |
 | Queue line | `.ignore/todo/queue.md` | One line per task by the same id as its todo entry | `memory: todo-and-queue-files` |
-| SECOND WAVE line | `.ignore/todo/queue.md` line 21 | Record of the second wave: 7 haiku workers and their scope | `.ignore/todo/queue.md` line 21 |
+| SECOND WAVE line | `.ignore/todo/queue.md` line 114 | Record of the second wave: 7 haiku workers and their scope | `.ignore/todo/queue.md` line 114 |
 | Owner decision record | `.ignore/owner_decisions.md` items 117 to 124 | Records of the audits, sweeps and the build wave | the file itself |
 
 ### 4.4 Isolation matrix
@@ -280,7 +282,7 @@ Rows are the things a worker might be tempted to touch. Columns say who may writ
 | `src/`, `include/nosp/` (engine) | no | no | no | no | no | yes | engine is shared by all ideas (`memory: isolate-new-ideas`) |
 | `build/` (canonical build) | no | no | no | no | no | yes | the one canonical build (`.agents/AGENTS.md` role 7) |
 | `build-variants/xNN/` | own only | own only | no | no | no | yes | one tree per tool (`.agents/AGENTS.md` role 7) |
-| `winning_ideas/`, graduated folders (125, 145, 09, 14, 47, 56, 59, 61, 62, 75, 81) | no | no | no | no | no | only the graduation tool | winners frozen (`playground/PLAYGROUND_RULES.md` section 13). The brief list is the wave brief's |
+| `winning_ideas/`; the playground folders and outputs of the winners (09, 14, 47, 56, 59, 61, 62, 75, 81, 125, 145, 146, 147, 149, 157, 160, 162) and of the frozen passes (23, 24, 98, 100, 108) | no | no | no | no | no | only the graduation tool (copies to `winning_ideas/`) | winners and frozen passes (`playground/PLAYGROUND_RULES.md` section 13; section 17, "Winners as of 2026-11-19" and "Frozen, not graduated"). The 2026-11-18 wave brief named an older, shorter list |
 | Another idea's `_output/` | no | no | no | read only | no | yes | outputs are evidence |
 | `doc/ideas/*` (catalog, README, cards, lineage) | no | no | no | no | no | yes | generated and merged by the main session (`.agents/AGENTS.md` role 9) |
 | `.ignore/todo/*.md`, `.agents/todo.md` | no | no | no | no | no | yes (single writer) | `.agents/parallel_prompt.md` AGENT WORKFLOW RULE 2 |
@@ -322,10 +324,11 @@ The rule the matrix states: the allow-list is the whole write set (`.agents/para
 | Mirror consistency | `tests/lint/test_todo_mirror_consistency.py` | An entry in two files has one tick state (ratchet, `todo_mirror_baseline.txt`) | lint |
 | Done-when consistency | `tests/lint/test_todo_done_when_consistency.py` | A ticked entry does not say its own criterion is UNMET (ratchet, `todo_done_when_baseline.txt`) | lint |
 | Queue ids | `tests/lint/test_queue_todo_ids.py` | Every `(todo: id)` in `queue.md` names a todo entry (ratchet, `tests/lint/queue_todo_ids_baseline.txt`) | lint; written 2026-11-18 (`wave_results.md`, DONE 3) |
-| CPU network work | `tests/lint/test_no_cpu_network_work.py` | No CPU network hit in an idea without a declared `cpu_network_work` exemption (ratchet, `tests/lint/cpu_network_baseline.txt`) | lint; the queue refuses such ideas (`tools/runq/lanes.py`, line 72 `CPU_SCANNER`, line 368 `env_refusal`) |
-| Queue refusal | `tools/runq/lanes.py` (module docstring, lines 30-35) | Refuses to start a run of an idea with undeclared CPU network work; refuses to start at all when `NOSP_ALLOW_CPU_TRAIN` is set | `tools/runq/tests/test_lanes.py` (61 tests in the queue suite, `wave_results.md` DONE 21) |
-| Integrity | `playground/_shared/integrity.py` | Per idea: no-fake-data, launcher, exit codes, verdict matches gate, verdict legitimate (checks C1 to C5 in its docstring) | `--static <idea>` by the worker; full set by the main session |
+| CPU network work | `tests/lint/test_no_cpu_network_work.py` | No CPU network hit in an idea without a declared `cpu_network_work` exemption (ratchet, `tests/lint/cpu_network_baseline.txt`) | lint; the queue refuses such ideas (`tools/runq/lanes.py`, line 86 `CPU_SCANNER`, line 416 `env_refusal`) |
+| Queue refusal | `tools/runq/lanes.py` (module docstring, lines 31-34) | Refuses to start a run of an idea with undeclared CPU network work; refuses to start at all when `NOSP_ALLOW_CPU_TRAIN` is set | `tools/runq/tests/` (61 tests when built, `wave_results.md` DONE 21; the six test files hold 131 test functions now) |
+| Integrity | `playground/_shared/integrity.py` | Per idea: no-fake-data, launcher, exit codes, verdict matches gate, verdict legitimate (checks C1 to C6 in its docstring; the static set is C1, C2 and C4) | `--static <idea>` by the worker; full set by the main session |
 | Critical path | `.ignore/scripts/critical-path.mjs` | Regenerates the graph between the markers of todo.md when entries are closed or reopened | `.agents/parallel_prompt.md` AGENT WORKFLOW RULE 2 (`--check` is a CTest) |
+| Timed-run lock | `tools/runq/timed_lock.py` (lock file `tools/runq/state/TIMED_RUN.lock`) | Exists only for the measured window (try / finally). `--check` exits 0 when free and 3 while a timed run holds it | `tools/runq/timed_lock.py` docstring (lines 5-10); `tools/runq/lanes.py` lines 39-40 |
 
 ### 4.7 Worker report fields
 
@@ -373,7 +376,7 @@ Outcomes after the gates:
 | Gates G2 to G5 fail on one idea | Fixer brief for that idea only |
 | G6 finds an S0 | The idea's result cannot be trusted until fixed and re-audited |
 | Worker stopped with partial work | Park the partial folder under `.ignore/parked/<date>/`, record it in the queue as stopped, re-brief narrower |
-| Owner says stop | Stop every worker; park partial work; answer the owner's question first (the stop rule in `memory: no-change-to-winning-ideas`) |
+| Owner says stop | Stop every worker; park partial work; answer the owner's question first (no file states this order; see section 10, open point 20) |
 
 Sources for the outcomes: `.agents/parallel_prompt.md` rule 5 and 8; `.ignore/owner_decisions.md` item 119 ("the first set of workers was cut off by the owner's stop and restarted"); `.ignore/parked/2026-11-18/`.
 
@@ -405,18 +408,25 @@ Each rule is numbered. The source is a rules file, an owner decision item, or co
 | R18 | A builder's tests are its own idea's tests, never the whole suite; a worker keeps any command under 3 minutes | `scratchpad` `wave_brief.md`, "Hard rules" | Manual check |
 | R19 | A worker's background shells are stopped before it reports; the main session checks for leftovers and ends only processes it can prove are its own | `memory: close-background-shells`; `memory: check-stale-run-chains` | Manual check |
 | R20 | Run chains are listed and stopped with the stop-run-chain skill, not with a task stop, because a task stop leaves child processes | `memory: check-stale-run-chains`; skill `stop-run-chain` | Manual check |
-| R21 | No worker, subagent, git commit or build runs while a timed run is in its timed stage. Commits and agents wait for the cooldown | `memory: no-git-or-agents-during-timing`; `.ignore/owner_decisions.md` item 120 | Manual check; the hardware record (`tools/bench/run_measured.py` foreign-load samples) marks a run INVALID when foreign load is high |
+| R21 | No worker, subagent, git commit or build runs while a timed run is in its timed stage. Commits and agents wait for the cooldown | `memory: no-git-or-agents-during-timing`; `.ignore/owner_decisions.md` item 120 | `python tools/runq/timed_lock.py --check` (exit 3 while a timed run holds the lock); manual check; the hardware record (`tools/bench/run_measured.py` foreign-load samples) marks a run INVALID when foreign load is high |
 | R22 | Independent checks of a fresh build are read only. The audit never edits code, tests, data, configs or verdicts, and never changes a gate | `.agents/audit_prompt.md` lines 410-413 (hard constraints) and lines 108-110 (read-only notice) | Manual check |
 | R23 | A finding needs a `path:line` citation and a quoted line. A finding without one is a hypothesis | `.agents/audit_prompt.md` line 115 | Manual check by the main session in Phase 3 |
 | R24 | The main session re-checks every S0 and S1 finding before it becomes a backlog entry | `.agents/audit_prompt.md` Phase 3 (lines 342-348) | Manual check |
 | R25 | Holes (wrongly hidden parts) are reported, never a pass or fail criterion | `scratchpad` `wave_brief.md`, "Owner's rules"; `.ignore/owner_decisions.md` item 113 | Manual check; gates count them as information |
 | R26 | Every cost of a method is inside the gated time, and p50, p95 and p99 are reported per decision | `scratchpad` `wave_brief.md`, "Owner's rules" | Manual check; the idea's own tool reports them |
 | R27 | A new idea has an estimate stage, so a stage is never queued blind | `scratchpad` `wave_brief.md`, "Owner's rules" | Manual check; the stage list in the flow |
-| R28 | The quick run is run and audited before any full run; the quick run is a smoke test, never a verdict | `playground/PLAYGROUND_RULES.md` section 5 and section 14 ("Quick runs first"); `.ignore/todo/queue.md` line 24 (ORDER NOW) | Manual check; the queue writes `mode` |
-| R29 | A clean full-run PASS is graduated at once and the owner is told afterwards; a PASS that is not clean is reported first | `playground/PLAYGROUND_RULES.md` section 11; `.ignore/owner_decisions.md` item 122 (i) | `tools/docs/graduate_idea.py`; `tests/lint/test_winning_ideas.py` |
+| R28 | The quick run is run and audited before any full run; the quick run is a smoke test, never a verdict | `playground/PLAYGROUND_RULES.md` section 5 and section 14 ("Quick runs first"); `.ignore/todo/queue.md` line 120 (ORDER NOW) | Manual check; the queue writes `mode` |
+| R29 | A clean full-run PASS is graduated at once and the owner is told afterwards; a PASS that is not clean is reported first. A PASS whose only faster reported arm is a sibling variant that is itself a winner also graduates at once | `playground/PLAYGROUND_RULES.md` section 11 and section 17 ("Sibling winner"); `.ignore/owner_decisions.md` item 122 (i) | `tools/runq/graduate_if_clean.py` (decides clean; `--apply` graduates; reports "cannot tell" for arms); `tools/docs/graduate_idea.py` (copies the winner); `tests/lint/test_winning_ideas.py`; sibling rule: manual check |
 | R30 | Commits are one title line, with no body and no co-author line. Commits and pushes are the main session's, after the owner has asked | `memory: commit-title-only`; `.agents/parallel_prompt.md` line 22 (directive: commits reserved for the human user, see section 10) | Manual check |
 | R31 | English only in code comments, reports, briefs and documents | `.agents/parallel_prompt.md` line 25; `scratchpad` `wave_brief.md` ("English only") | Manual check |
-| R32 | Workers do not write a report file; their report is the final message. The main session writes what it keeps | `.agents/audit_prompt.md` line 25 (sub-auditors write nothing); `scratchpad` `wave_brief.md` ("Your report") | Manual check |
+| R32 | Workers do not write a report file; their report is the final message. The main session writes what it keeps | `.agents/audit_prompt.md` line 26 (sub-auditors write nothing); `scratchpad` `wave_brief.md` ("Your report") | Manual check |
+| R33 | Between a full run and the owner's decision on it, the idea's code, config and tool are not edited, not even to fix its estimate stage. The fix goes into a later variant or waits for the decision | `playground/PLAYGROUND_RULES.md` section 17 ("A verdict's code stays as it ran") | Manual check |
+| R34 | To time an idea again, start its flow from the timing stage and check the timing files' dates. A queued run that only resumes finished stages re-times nothing | `playground/PLAYGROUND_RULES.md` section 17 ("A resume is not a re-run") | Manual check; `playground/_shared/integrity.py` C5 checks the hashes of resumed stages |
+| R35 | A full run starts only when its estimate is 3 hours or less, and it is stopped at 150 % of its estimate. A longer run waits for the owner. The estimate comes from a completed run of the same code at full settings where one exists | `playground/PLAYGROUND_RULES.md` section 16 (last paragraphs) and section 17 ("Limits") | Manual check |
+| R36 | New ideas carry the standard gate: the whole frame time below the strongest baseline and below the whole-mesh draw, on every mesh size, worst of 3 seeds, the confidence range's upper end below 1, every cost timed, holes reported only. A measurement idea has no pass or fail. Tuning uses views that are not the held-out views, with settings frozen before the verdict | `playground/PLAYGROUND_RULES.md` section 16 ("Standard gate") and section 17 ("Standard gate for new ideas", "Tuning") | Manual check |
+| R37 | At most 20 workers at once, and none while a timed run is timing. The daily budget of 50 small-model workers is a guide, not a hard limit | `playground/PLAYGROUND_RULES.md` section 17 ("Worker budget") | Manual check |
+| R38 | A git client left open (GitHub Desktop) starts `git` by itself and makes a run's hardware record INVALID; sync software (OneDrive) adds foreign load. The main session cannot close the owner's applications, so it says so in the inbox | `playground/PLAYGROUND_RULES.md` section 17 ("Foreign tools during a run"); `.ignore/owner_decisions.md` item 120 | Manual check; the foreign-load samples of `tools/bench/run_measured.py` |
+| R39 | The Intel 155U machine is not used for any work of this kind | `scratchpad` `wave_brief.md`, "Added 2026-11-18 afternoon" | Manual check |
 
 ---
 
@@ -424,19 +434,19 @@ Each rule is numbered. The source is a rules file, an owner decision item, or co
 
 ### 7.1 A queue line and its todo entry (the same id)
 
-The queue line for the second wave, from `.ignore/todo/queue.md` line 21 (shortened):
+A queue line and the todo entry with the same id, `build-165-configurable-onion`. The queue line, from `.ignore/todo/queue.md` line 25 (shortened; leading spaces removed):
 
 ```
-- SECOND WAVE (owner, 2026-11-18 12:50, a request to check the queue for work that is not a run; 7 haiku workers): idea 158 (onion low-latency GPU, with the anchored-onion variant of 125), Vercel preparation, the queue's own guard against CPU network work, idea 123's CPU inference removed, options for the impostor plan, two read-only audits of today's builds (150, 153, 156, 157, 131)
+- [!] idea 165: PASS 3/3, audited clean, hardware record invalid by one OneDrive sample: graduate or re-run quiet (inbox graduate-165) (todo: build-165-configurable-onion)
 ```
 
-The id is the same as the todo entry's id. The todo entries of the same wave follow the shape below (shortened from `.ignore/todo/todo.md` line 60, id `queue-refuses-cpu-network-work`):
+The queue line names the todo entry in `(todo: <id>)`, and the todo entry carries the same id in bold. The todo entry (shortened from `.ignore/todo/todo.md` line 72):
 
 ```
-- [x] 🔥 **HIGH PRIORITY** 🆕 **queue-refuses-cpu-network-work** (owner, 2026-11-18 12:25, ...): numbered acceptance points, here: (1) the run queue (`tools/runq/lanes.py`, the main session's own tool) gets a pre-run scan with the scanner of `tests/lint/test_no_cpu_network_work.py` and refuses an idea with undeclared CPU network work; (2) the same step fails if `NOSP_ALLOW_CPU_TRAIN` is set ...
+- [x] 🔥 **HIGH PRIORITY** 🆕 **build-165-configurable-onion** (main session, 2026-11-18 23:54, from worker wave 1): idea 165 `165_configurable_onion_cache`: anchors K, zone size, outer layer, linear or bucketed search, per-view or tour protocol; tuned on separate tuning views for whole frame time; gated against winner 160's V2 setting and the whole mesh; then tests, catalog, quick audited, full run. RESULT 2026-11-19: ...
 ```
 
-What to notice: the checkbox, the priority marker, the id in bold, the owner's date, and the numbered acceptance points. The entry is ticked `[x]` on line 60 of `.ignore/todo/todo.md`, which records that the wave built and tested the guard (section 7.2, last queue-guard row).  Source of the text: `.ignore/todo/todo.md` line 60 (shortened here; the owner's own wording is not reproduced).
+What to notice: the checkbox, the priority marker, the id in bold, the author and date in brackets, and the plain description after the colon. The entry is ticked `[x]` on line 72 of `.ignore/todo/todo.md`: its build and tests are done. The queue line (line 25 of `.ignore/todo/queue.md`) still says what waits for the owner.  Source of the text: `.ignore/todo/todo.md` line 72 (shortened here; the owner's own wording is not reproduced).
 
 ### 7.2 The 2026-11-18 build wave (worked example of a whole wave)
 
@@ -453,7 +463,7 @@ Source for every row: `.ignore/owner_decisions.md` item 124 (f) and (g), `.ignor
 | 155 pooled_mask_vs_whole_mesh (idea 122 pooled only) | Builder, variant | main (first wave) | `playground/155_pooled_mask_vs_whole_mesh/`; `plan_pooled_mask_vs_whole_mesh.md` | Built, not run: 42 tests, integrity OK, 108 pins. Finding: winner 125's fixed mask hides 21 % to 84 % of visible groups, so its speed is not a fair bar |
 | 156 structure_walk_time_check | Builder, measurement | main (first wave) | `playground/156_structure_walk_time_check/`; `plan_structure_walk_time_check.md` | Built, not run: 26 tests, selfcheck 331 OK, integrity OK. Octree and k-d tree not timed (no counted form in the engine). Todo `structure-time-check` (HIGH) |
 | 157 grid_classifier_offset_bins (idea 130) | Builder, variant | main (first wave) | `playground/157_grid_classifier_offset_bins/`; `plan_grid_classifier_offset_bins.md` | Built. The worker made four stages refuse the declared CPU path (a scope overreach, see 7.5). Fixed by a fixer; owner accepted the small CPU decision path (about 2.4 us per view). Room thin (about 1 %) |
-| 158 onion_low_latency_gpu | Builder, then finisher | haiku (finisher) | `playground/158_onion_low_latency_gpu/`; `plan_onion_low_latency_gpu.md` | Partial at first (flow had only three stages, integrity BROKEN); finisher completed the flow (39 tests, integrity OK), BLOCKED at timing for lack of a triangle-to-group map. Owner decides complete or rest |
+| 158 onion_low_latency_gpu | Builder, then finisher | haiku (finisher) | `playground/158_onion_low_latency_gpu/`; `plan_onion_low_latency_gpu.md` | Partial at first (`wave_results.md` line 160, "PARTIAL 27": the flow had only source, estimate and tool stages; integrity BROKEN). The finisher completed the flow (47 tests, integrity OK, gate declared; notes line 334). At the end of the wave timing was BLOCKED for lack of a triangle-to-group map (line 175) |
 | 126 free_view_predictive_masks (run-time GPU inference, in place) | In-place fixer | main (first wave) | `playground/126_free_view_predictive_masks/` only | Changed in place: 82 tests, integrity OK. Two old tool bugs found; earlier 126 results were wrong. Full run estimate 6.7 h. Owner: at rest, no variant |
 | 131 onion_anchor_gating (run-time GPU inference, in place) | In-place fixer, then fixers | main (first wave); haiku (fixers) | `playground/131_onion_anchor_gating/` | Changed in place: 102 tests, integrity OK. Audit S1 items handled by haiku fixers: the undeclared CPU recheck removed, the fidelity wording fixed, the gate text left for the owner to reword with a PROPOSED note. Owner: quick run only, then decide |
 | 123 occlusion_gpu_driven_culling (CPU inference removed) | In-place fixer | haiku | `playground/123_occlusion_gpu_driven_culling/scripts/` (cpp untouched) | Done: 57 tests, integrity OK, scanner 0 hits. The "cpu_mask" arm stays, reported and never gated |
@@ -468,7 +478,7 @@ Source for every row: `.ignore/owner_decisions.md` item 124 (f) and (g), `.ignor
 
 Caption note: "first wave" means the 20 workers on the main model that the owner let stay (`.ignore/owner_decisions.md` item 124 (d)). The notes group 149 to 157, the 126 and 131 run-time workers, and the 151 and 152 workers as one first-wave set; they do not name each worker's model, so the model column is "main (first wave)" only where the notes say so by group. Treat the other cells as unrecorded.
 
-Counts from the notes: the second wave launched with 7 haiku workers; the notes record 11 haiku used at the finisher launch of 158, 12 after the 157 fix, 13 at the workflow map worker, and 25 at the chapter launch (budget 50).
+Counts from the notes: the second wave launched with 7 haiku workers; the notes record 11 haiku used at the finisher launch of 158, 12 after the 157 fix, 13 at the workflow map worker, and 25 at the chapter launch (budget 50). The third wave (15:35, 9 haiku workers, 43 of 50 used that day) and the later work of 2026-11-18 are in `wave_results.md` from line 322; the notes count 46 of 50 used by its end (line 351).
 
 ### 7.3 A brief, in its own shape (the model for section 8)
 
@@ -524,7 +534,7 @@ The example shows the three steps of section 3: an audit with a citation, a re-c
 
 ### 7.5 A worker that went beyond its brief, and the fix
 
-Owner decision item 119 records that a worker of an earlier wave ran a label mode once on another idea's quick mesh, into a scratch folder, to confirm byte-identical labels. The worker recorded it. The owner's item gives the time of that step (1.3 s) and the reason. The step was recorded, not hidden.
+Owner decision item 119 records that the worker building idea 146 (2026-11-17) ran a label mode once on another idea's quick mesh (idea 109), into a scratch folder, to confirm byte-identical labels. The worker recorded it. The owner's item gives the time of that step (1.3 s) and the reason. The step was recorded, not hidden.
 
 In the 2026-11-18 wave a worker of 157 made four stages refuse the declared CPU decision path (`refuse_cpu_inference`) while it was building the CPU-fallback guard. Its flow then ended BLOCKED by construction (`wave_results.md`, DONE 25, WARNING 157). The main session did not accept the change as part of the guard task. It asked the owner, who accepted the small CPU path (`wave_results.md`, DONE 28), and a second worker re-enabled the declared stages and kept the undeclared ones blocked. Tests: 55. Integrity REVIEW (inherited).
 
@@ -549,7 +559,7 @@ The main session writes one entry and one queue line by the same id (`memory: to
 2. Write the todo entry in `.ignore/todo/todo.md` and in its domain file, with the owner's date and the id in bold.
 3. Write the queue line in `.ignore/todo/queue.md` in the section of its state (running, waiting, built, done), with the same id as `(todo: <id>)`.
 4. Run `python tests/lint/test_queue_todo_ids.py` and `python tests/lint/test_todo_tick_consistency.py`. Both ratchets must pass; a new mismatch fails.
-5. If a closed or reopened entry changed the graph, run `node .ignore/scripts/critical-path.mjs emit`, paste between the markers, and run `--check` (CTest `todo_critical_path_drift_lint`) (directive AGENT WORKFLOW RULE 2).
+5. If a closed or reopened entry changed the graph, run `node .ignore/scripts/critical-path.mjs emit`, paste between the markers in `todo.md`, and run `node .ignore/scripts/critical-path.mjs --check FILE` (CTest name `todo_critical_path_drift_lint`) (directive AGENT WORKFLOW RULE 2).
 
 ---
 
@@ -562,10 +572,13 @@ The main session writes one entry and one queue line by the same id (`memory: to
 - [ ] Each task is checked for CPU network work and the GPU rule (`playground/PLAYGROUND_RULES.md` section 14).
 - [ ] Each task has a kind (section 4.1) and a model that the notes or the directive name.
 - [ ] Winners are not in any allow-list (`playground/PLAYGROUND_RULES.md` section 13).
-- [ ] No timed run is in its timed stage. No pre-check that times anything is running.
+- [ ] No timed run is in its timed stage. No pre-check that times anything is running. `python tools/runq/timed_lock.py --check` exits 0.
+- [ ] A full run's estimate is 3 hours or less, from a completed quick run of the same code. The run is stopped at 150 % of its estimate (`playground/PLAYGROUND_RULES.md` section 16).
+- [ ] A queued re-run starts from its timing stage, and the timing files' dates are checked. A run that only resumes finished stages re-times nothing (section 17, "A resume is not a re-run").
+- [ ] No code, config or tool of an idea is edited between its full run and the owner's decision on it (section 17).
 - [ ] Todo entries are reserved with the in-progress tag, in the domain file and in the mirror.
 - [ ] One brief per task, in the shape of section 8.3, with the allow-list, the never-list, the rules and the report fields.
-- [ ] Number of concurrent workers stays within the ceiling of 50, and the small-model budget (50 in total) has room. The 2026-11-18 wave ran about 20 at a time.
+- [ ] At most 20 workers run at once, and none while a timed run is timing (`playground/PLAYGROUND_RULES.md` section 17). The daily budget of 50 small-model workers is a guide, not a hard limit. The ceiling of concurrent subagents is 50 (`memory: subagent-cap-50`).
 - [ ] Each worker's shells are stopped before its report is accepted.
 - [ ] Each report goes through the hand-back checklist (section 8.2).
 - [ ] Audits are read-only workers. Their S0 and S1 findings are checked by the main session before they become entries.
@@ -636,15 +649,15 @@ Each row is taken from a file in the repository or from the main session's notes
 
 | Mistake | Where it was recorded | Fix |
 |---|---|---|
-| A worker edits outside its allow-list (a stage was made to refuse, a path was written under `playground/_output/` with no run) | `wave_results.md` DONE 25 (157 stages); `wave_results.md` DONE 23 (150 output folder); `.ignore/owner_decisions.md` item 119 (one extra step) | Revert or re-brief narrower; check the attributed diff at every hand-back; record the extra step |
+| A worker edits outside its allow-list (a stage was made to refuse, a path was written under `playground/_output/` with no run) | `wave_results.md` DONE 25 (157 stages); `wave_results.md` line 69 (150 output folder, under DONE 13); `.ignore/owner_decisions.md` item 119 (one extra step) | Revert or re-brief narrower; check the attributed diff at every hand-back; record the extra step |
 | A worker ends with a flow that can report PASS on a CPU-trained network | Audit of 150 and 153 (S1, `wave_results.md` DONE 23) | Guard every new flow so that CPU-trained networks give INCOMPLETE; check it in the audit |
 | An audit finding is cited without line numbers | `.agents/audit_prompt.md` line 115 (the rule) | Send it back as a hypothesis; the main session re-reads the lines |
 | A report number is quoted from a busy-machine precheck as a result | `wave_results.md` DONE 20 ("indicative, busy machine"); 149 notes | Label it indicative; re-measure in the queue, not in a worker |
 | Two records disagree about one idea and both are repeated | `wave_results.md` DONE 13 (150 notes a reading of 109 that conflicts with the sweep); the main session asked for the gate summary before reporting a number | Read the file the number comes from, then report one reading and name the other |
-| A partial build is merged as built | `wave_results.md` DONE 27 (158: flow had three stages, integrity BROKEN) | Catalog entry marked "PARTLY BUILT"; the todo says BLOCKED; a finisher brief finishes it |
-| A gate text is left stale after a rewrite | `wave_results.md` DONE 11 and DONE 26 (131: "reused ONNX session" still in four files) | Grep the old phrase in the audit brief; list every file that carries it |
+| A partial build is merged as built | `wave_results.md` "PARTIAL 27" (158: flow had three stages, integrity BROKEN) | Catalog entry marked "PARTLY BUILT"; the todo says BLOCKED; a finisher brief finishes it |
+| A gate text is left stale after a rewrite | `wave_results.md` DONE 19 (131: "reused ONNX session" still in four files) and DONE 26 (the fixes) | Grep the old phrase in the audit brief; list every file that carries it |
 | A guard is loosened to pass | Rule R17; `tests/lint/test_no_cpu_network_work.py` docstring (the baseline can only shrink) | Fix the idea, or declare the reason; never edit the baseline to pass |
-| Two test modules with the same name fail when run in one pytest call | `wave_results.md` DONE 28 (158 with 157); each passes alone | Give test modules unique names per idea, or run the idea's tests on their own |
+| Two test modules with the same name fail when run in one pytest call | `wave_results.md`, "STATE after the wave" (lines 175-177: 158 with 157); each passes alone | Give test modules unique names per idea, or run the idea's tests on their own |
 | A stale reservation tag stays on an entry | `.ignore/owner_decisions.md` item 118 (d); `.ignore/todo/todo.md` lines 168 and 196 still carry the tag | Remove the tag when the work stops (directive Phase 6) |
 | A lint baseline is not regenerated after a wave | `wave_results.md` ("MUST regenerate the cpu baseline after the wave") | Regenerate after the scanner's hits are checked (`python tests/lint/test_no_cpu_network_work.py --write-baseline`) |
 | A timed run starts while a preview server or a worker is alive | `wave_results.md` ("REMINDER: preview server ... is RUNNING: stop it before any timed run") | Stop the preview server and check for running workers before any timed stage |
@@ -653,6 +666,9 @@ Each row is taken from a file in the repository or from the main session's notes
 | A stopped worker's folder stays inside `playground/` | `.ignore/parked/2026-11-18/` (the two folders) | Move the folder to `.ignore/parked/<date>/` and remove its queue line |
 | A worker leaves a background shell that outlives its report | `memory: close-background-shells` | Stop it before reporting; the main session lists the leftovers |
 | A search scans beyond the repository | `memory: no-filesystem-wide-find` | Search inside the repository only; say so in every brief |
+| A queued re-run that only resumes finished stages is taken as a new timing | `playground/PLAYGROUND_RULES.md` section 17 ("A resume is not a re-run") | Start from the timing stage and check the timing files' dates (R34) |
+| A timed run is measured while a git client or OneDrive is busy | `.ignore/owner_decisions.md` item 120 (GitHubDesktop in the load samples); `.ignore/todo/queue.md` line 25 (a OneDrive sample made idea 165's record invalid); `playground/PLAYGROUND_RULES.md` section 17 ("Foreign tools during a run") | Wait for the client or the sync to finish. The main session cannot close the owner's applications, so it says so in the inbox (R38) |
+| A worker or a timed run is started on the Intel 155U machine | `scratchpad` `wave_brief.md`, "Added 2026-11-18 afternoon" | Never use it (R39) |
 
 ---
 
@@ -660,25 +676,26 @@ Each row is taken from a file in the repository or from the main session's notes
 
 These are places where a written rule and the practice differ, where a rule exists only on paper, or where the files do not say what was done.
 
-1. **Build and test rights of a worker.** The directive forbids workers from running cmake, ctest, ninja, compilers, pytest and run scripts (`.agents/parallel_prompt.md` lines 67-74). The 2026-11-18 wave brief allows a worker to build its own tool into `build-variants/xNN/` and to run its own idea's pytest and self-check (`scratchpad` `wave_brief.md`, "Hard rules"). The workflow overview says workers do not build (`doc/workflow/WORKFLOW.md`, line 406, "build, test, run, git writes" listed as forbidden for workers). This chapter describes the practice of the 2026-11-18 wave. The owner must choose one rule.
+1. **Build and test rights of a worker.** The directive forbids workers from running cmake, ctest, ninja, compilers, pytest and run scripts (`.agents/parallel_prompt.md` lines 67-74). The 2026-11-18 wave brief allows a worker to build its own tool into `build-variants/xNN/` and to run its own idea's pytest and self-check (`scratchpad` `wave_brief.md`, "Hard rules"). The workflow overview says workers do not build (`doc/workflow/WORKFLOW.md`, line 453, "build, test, run, git writes" listed as forbidden for workers). This chapter describes the practice of the 2026-11-18 wave. The owner must choose one rule.
 2. **Model policy.** The directive says workers run as `haiku 5.5 medium` and auditors as `fable 5.1 medium` (`.agents/parallel_prompt.md` lines 58-59). The audit directive says auditors run as `opus 5.5 medium` (`.agents/audit_prompt.md` line 100). The owner-decision rounds name fable for audits (`.ignore/owner_decisions.md` line 857, of 2026-11-13, and line 875, a later round). The 2026-11-18 audits used haiku. The first 20 builders stayed on the main model, and the notes do not give the model per task for 150, 153, 154, 156, 157, 126 and 131 run-time work (they belong to the first wave by the notes' own grouping). The directive's example uses a name `flash_lite` (`.agents/parallel_prompt.md` line 198) that is not in the list of models of this harness.
-3. **Concurrency and budget.** Three numbers exist: the concurrent ceiling of 50 (`memory: subagent-cap-50`), the budget of 50 small-model workers in total (`.ignore/owner_decisions.md` item 124 (d)), and about 20 running at the same time in the 2026-11-18 wave (`scratchpad` `wave_brief.md`, line 4). The chapter brief for this handbook calls 20 "the concurrency limit". The owner should say whether 20 is a limit or a target.
-4. **Reservation tag is not enforced.** The directive's "Concurrency Guard" (`.agents/parallel_prompt.md` line 170) has no code behind it. A search of `tests/`, `tools/` and `playground/_shared/` finds no reader of the tag; the tick lints parse marked lines only. The files also do not show that the 2026-11-18 wave entries were reserved before dispatch; the tags are removed at merge by design, so their absence proves nothing. Manual check only.
+3. **Concurrency and budget.** Three numbers exist: the concurrent ceiling of 50 (`memory: subagent-cap-50`), the budget of 50 small-model workers in total (`.ignore/owner_decisions.md` item 124 (d)), and about 20 running at the same time in the 2026-11-18 wave (`scratchpad` `wave_brief.md`, line 4). The owner's rule of 2026-11-18 22:53 (`playground/PLAYGROUND_RULES.md` section 17) sets at most 20 at once and a daily budget of 50 that is a guide. The concurrent ceiling of 50 is the memory note's. No file says which of these governs when they conflict; the owner should confirm.
+4. **Reservation tag is not enforced.** The directive's "Concurrency Guard" (`.agents/parallel_prompt.md` line 170) has no code behind it. A search of `tests/`, `tools/` and `playground/_shared/` finds no reader of the tag. The only file under `tools/` that holds the tag text is a record, `tools/runq/state/records/124_occlusion_visible_part_lod.txt`, not a reader. The tick lints parse marked lines only. The files also do not show that the 2026-11-18 wave entries were reserved before dispatch; the tags are removed at merge by design, so their absence proves nothing. Manual check only.
 5. **Per-task model records.** The wave notes do not record the model of every worker. The table in 7.2 marks which ones the notes name.
 6. **Round budget and halfway deliverable.** The directive asks each brief to state a maximum number of tool rounds (example 40) and a deliverable by the halfway point (`.agents/parallel_prompt.md` AGENT WORKFLOW RULE 8). The 2026-11-18 wave brief has neither. The stall probe ("changed files in its allow-list, new output") is not recorded in the notes.
-7. **Probing versus waiting.** The directive asks the main session to probe a running worker periodically (AGENT WORKFLOW RULE 8) and not to wait indefinitely (rule 5). The directive's Phase 3 says the main session awaits completion signals (`.agents/parallel_prompt.md` line 218). The chapter brief asks for a "never poll a worker" rule, but no file read states it in those words. The files do not say which probe, if any, was used in the wave.
+7. **Probing versus waiting.** The directive asks the main session to probe a running worker periodically (AGENT WORKFLOW RULE 8) and not to wait indefinitely (rule 5). The directive's Phase 3 says the main session awaits completion signals (`.agents/parallel_prompt.md` line 218). No rule file states a "never poll a worker" rule in those words. The files do not say which probe, if any, was used in the wave.
 8. **Dispatch mechanism.** The directive names two mechanisms: `invoke_subagent` (`.agents/parallel_prompt.md` lines 193-203) and the `dsh-ctl` command of the delegator skill (lines 204-212; `.agents/skills/delegator/SKILL.md`). The wave notes do not name the mechanism used. The harness of this session offers a subagent tool with a model parameter (`sonnet`, `opus`, `haiku`, `fable`).
 9. **Attributed git status.** The directive requires a status listing after every fan-out, with every changed path attributed (AGENT WORKFLOW RULES 4 and 9). No script in `tools/` or `tests/` does this. The notes show the main session checked the git state of named idea folders (`.ignore/owner_decisions.md` item 119). Manual check only.
-10. **Auditor checklist.** The directive's conformity checklist is about the C++ engine (zero allocation in `Query` and `Update`, RAII, oracle parity, `nosp::*` namespaces; `.agents/parallel_prompt.md` lines 232-247). The 2026-11-18 wave audited playground ideas with the playground rules instead (`playground/PLAYGROUND_RULES.md` sections 9 to 14). Which checklist applies to a build of a playground idea is not written down. The seven layers of the audit directive (CODE, TRAIN, DATA, INFER, MODEL, CPP, GFX; `.agents/audit_prompt.md` lines 151-308) are the closest written list.
+10. **Auditor checklist.** The directive's conformity checklist is about the C++ engine (zero allocation in `Query` and `Update`, RAII, oracle parity, `nosp::*` namespaces; `.agents/parallel_prompt.md` lines 232-247). The 2026-11-18 wave audited playground ideas with the playground rules instead (`playground/PLAYGROUND_RULES.md` sections 9 to 14). Which checklist applies to a build of a playground idea is not written down. The seven layers of the audit directive (CODE, TRAIN, DATA, INFER, MODEL, CPP, GFX; `.agents/audit_prompt.md` lines 151-321) are the closest written list.
 11. **Who commits and pushes.** The directive reserves commits and pushes for the human user (`.agents/parallel_prompt.md` lines 15-22). The notes record that the main session committed and pushed the wave (`scratchpad` `wave_results.md`, "COMMITTED + PUSHED 6767dd9a" and the state line naming d7cd1bf9). The notes plan the commit after the quick-run queue; the chat go-ahead that preceded the push is not in the files read. The rule text and the practice differ.
-12. **Queue line named "BUILD WAVE".** The brief for this chapter names a BUILD WAVE line in `.ignore/todo/queue.md`. The queue file has no such line. The wave is described in `.ignore/owner_decisions.md` item 124 and in the queue's section 1 (the lines "HOLD LIFTED" and "ORDER NOW").
+12. **No queue line named "BUILD WAVE".** No line of `.ignore/todo/queue.md` is titled BUILD WAVE. The wave is recorded as "SECOND WAVE" (line 114) and "HOLD LIFTED" (line 116), its plan as "ORDER NOW" (line 120), and `.ignore/owner_decisions.md` item 124 describes the build wave.
 13. **Stop and park rule.** The parked-folder convention (`.ignore/parked/<date>/`) is in the notes only. No lint checks it. The directive's stop rule is "stopped and re-briefed narrower" (AGENT WORKFLOW RULE 5 and 8). Manual check.
 14. **Shell cleanup.** The rule that a subagent stops its shells (`memory: close-background-shells`) has no code check; the main session lists leftovers by hand. The `stop-run-chain` skill and the note `check-stale-run-chains` say that a task stop leaves child processes, so the skill is the stop tool. The files do not show a list taken after the 2026-11-18 wave.
-15. **Winners named for the wave.** The never-edit list in the wave brief names 125, 145, 09, 14, 47, 56, 59, 61, 62, 75 and 81 as graduated folders. The notes list 23, 24, 98, 100 and 108 as recorded PASS but not graduated, and ask whether they are frozen (`wave_results.md`, DONE 5). The rule of `playground/PLAYGROUND_RULES.md` section 13 covers "a winner" in general; the list is not complete in any file.
-16. **Second rule conflict still open.** `.ignore/todo/todo.md` line 66 records a conflict between "each agent a worktree" and "one shared tree" as still open. `.agents/AGENTS.md` line 278 now states the shared tree. The todo line is not ticked.
+15. **Winners named for the wave.** The common brief's never-edit list of 2026-11-18 names 125, 145, 09, 14, 47, 56, 59, 61, 62, 75 and 81. The night brief adds 146 and 160 as winners, and 23, 24, 98, 100 and 108 as frozen passes (`scratchpad` `wave_brief.md`, "Added 2026-11-18 night"). On 2026-11-19 the winners are 09, 14, 47, 56, 59, 61, 62, 75, 81, 125, 145, 146, 147, 149, 157, 160 and 162, and the frozen passes are 23, 24, 98, 100 and 108 (`playground/PLAYGROUND_RULES.md` section 17). The frozen passes are not copied to `winning_ideas/` until the owner reviews each. Section 13 covers "a winner" in general; the lists in the notes differ from file to file.
+16. **Second rule conflict, now settled in text.** `.ignore/todo/todo.md` line 136 (not ticked) records the conflict between "each agent a worktree" and "one shared tree", and the reservation-tag wording of the prompts. Line 485 of the same file is ticked ("one shared tree in `.agents/AGENTS.md`"). `.agents/AGENTS.md` line 285 states the shared tree. The reservation-tag wording is still not settled in line 136.
 17. **Directive and workflow overview disagree on who writes documentation.** The directive says workers never run the documentation generator (`.agents/parallel_prompt.md` line 389). The 2026-11-18 wave had document workers write their own files (the workflow map, the chapters). The main session merges them. The generator is not named as a worker's job in any brief.
 18. **Hand-back gate for pre-checks.** No written gate says when a pre-check measurement may run during a wave. The notes say the main session started measurements only after every worker had reported ("no runs until all are done"; `wave_results.md`, HOLD). That is an owner condition, not a file rule.
 19. **Time per worker.** The notes do not record how long a worker ran. The directive asks for "worker allocations and execution times" in the final summary (`.agents/parallel_prompt.md` Phase 6, line 307). No such summary table was found in the repository for the 2026-11-18 wave.
+20. **Order after the owner's stop.** The stop order used in section 5 (stop the workers, park partial work, then answer the owner's question) is not written in any rule file read. `.ignore/owner_decisions.md` item 119 records that the owner's stop cut off the first set of workers, and that they were restarted. Manual check only.
 
 ---
 

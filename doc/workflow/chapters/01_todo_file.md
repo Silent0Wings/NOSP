@@ -1,6 +1,6 @@
 # Chapter 1. The todo file (`.ignore/todo/todo.md`)
 
-Status of this chapter: written 2026-11-18 from the repository state of that day. Every statement cites the file it came from. Counts were taken by reading the files, not by running the lints or the tools (except two pure functions of the lints, evaluated with one `python -c` each, see section 4.6). Where a rule exists only on paper, or two sources disagree, it is listed in section 10 (Open points).
+Status of this chapter: written 2026-11-18 from the repository state of that day, and checked line by line against the repository on 2026-11-19. Counts and line numbers are those of 2026-11-19 unless a line says otherwise. Every statement cites the file it came from. Counts were taken by reading or grepping the files; the lints' pure functions were evaluated with one `python` call each (see sections 4.6 and 4.7), no lint was run as a test. Where a rule exists only on paper, or two sources disagree, it is listed in section 10 (Open points).
 
 Companion chapters: `doc/workflow/chapters/02_queue_file.md` (the queue, `.ignore/todo/queue.md`), `doc/workflow/WORKFLOW.md` (the overview).
 
@@ -18,7 +18,7 @@ The todo file is the single master list of everything the project intends to do:
 
 ```mermaid
 flowchart LR
-    TODO["todo.md: master tracker, 5006 lines"]
+    TODO["todo.md: master tracker, 5076 lines"]
     DOM["todo_*.md domain files: camera rig, spatial splitting, models ML, raylib, benchmarking, visual confirmation"]
     AMB["todo/ambiguity/ambiguity_*.md: six decision notes"]
     AG["agents todo.md: agent backlog, 198 lines"]
@@ -54,13 +54,13 @@ flowchart LR
 
 | File | What it is | Source |
 |---|---|---|
-| `.ignore/todo/todo.md` | The master tracker. Header, legend, index, priority section, dependency graph, phases, per-idea entries, findings sections. 5006 lines. | `.ignore/todo/todo.md` lines 1-22 |
+| `.ignore/todo/todo.md` | The master tracker. Header, legend, index, priority section, dependency graph, phases, per-idea entries, findings sections. 5076 lines. | `.ignore/todo/todo.md` lines 1-22 |
 | `.ignore/todo/todo_camera_rig.md`, `todo_spatial_splitting.md`, `todo_models_ml.md`, `todo_raylib_integration.md`, `todo_benchmarking.md`, `todo_visual_confirmation.md` | Domain (sub-category) files. Each entry is meant to be mirrored in `todo.md`. | Index: `.ignore/todo/todo.md` lines 14-20 |
 | `.ignore/todo/ambiguity/ambiguity_*.md` (six files: `ambiguity_hierarchical_recursion.md`, `ambiguity_interactive_demos.md`, `ambiguity_model1_architecture.md`, `ambiguity_model2_lut_generalization.md`, `ambiguity_oriented_split_strategy.md`, `ambiguity_user_task.md`) | Decision notes for open design questions. The index links `ambiguity_user_task.md` as "Architectural Ambiguities & Design Decisions". | index line 14 (`.ignore/todo/todo.md`), folder listing |
 | `.agents/todo.md` | The agent backlog: operating directives plus its own checkbox list (59 open, 47 done by count). Named by the execute, loop, parallel and audit prompts as a place to reserve and tick entries. It is not a `todo*.md` file in `.ignore/todo/`, so the tick lint does not read it (see 4.6). | `.agents/todo.md` (198 lines); `.agents/execute_prompt.md` lines 120, 131 |
 | `.ignore/todo/queue.md` | The ordered queue: what runs, what waits, what is done. Lines that point to a task carry `(todo: <id>)`. | `.ignore/todo/queue.md` lines 1-12; chapter 02 |
 | `.ignore/todo/queue_task.md`, `goal_execution_tracker.md`, `queue.md` history | Older queue and tracker files. `queue_task.md` is "a past queue, kept as history" (queue.md line 4). | `.ignore/todo/queue.md` line 4 |
-| `doc/ideas/catalog.json` | One object per research idea (154 ideas). Each has a `backlog` array of todo ids (every idea has at least one; 161 links in total). | `doc/ideas/catalog.json`; `tools/docs/build_ideas_docs.py` line 177 |
+| `doc/ideas/catalog.json` | One object per research idea (161 ideas; the 7 families are kept apart under `families`). Each has a `backlog` array of todo ids (every idea has at least one; 168 links in total, 147 distinct ids). | `doc/ideas/catalog.json`; `tools/docs/build_ideas_docs.py` line 177 |
 
 The header of `todo.md` (line 5) states the two standing rules that connect the files: the winning ideas are frozen, and every task here is also one line in `queue.md` by the same id.
 
@@ -140,7 +140,7 @@ flowchart TD
     I -->|no| K["pass"]
 ```
 
-CTest registration: `CMakeLists.txt` lines 2397 (`todo_tick_consistency_lint`), 2414 (`todo_mirror_consistency_lint`), 2423 (`todo_done_when_consistency_lint`), 2460 (`todo_critical_path_drift_lint`, only when `node` is found). `test_queue_todo_ids.py` is not registered in `CMakeLists.txt` (no match in the file), see section 10.
+CTest registration: `CMakeLists.txt` lines 2397 (`todo_tick_consistency_lint`), 2414 (`todo_mirror_consistency_lint`), 2423 (`todo_done_when_consistency_lint`), 2460 (`todo_critical_path_drift_lint`, only when `node` is found), 2611 (`queue_todo_ids_lint`, runs `test_queue_todo_ids.py`).
 
 ---
 
@@ -152,7 +152,7 @@ Each step names who does it, the exact file or command, what goes in, what comes
 
 - **Who:** main session.
 - **Input:** an owner message in chat, a finding from an audit, or a sweep row.
-- **Do:** find the right place in `todo.md`. Entries sit in section order: "Highest Priority" (line 24), "Findings ... 2026-10-16" (577), "Blocker: fake data" (777), "Per-idea entries" (873), "Master Feature Roadmap" phases (1049 onward), and the dated "Findings from ..." sections (2681 onward). New work goes to the top section with a `🔥 **HIGH PRIORITY**` marker when the owner asked for it first, otherwise to the matching dated section.
+- **Do:** find the right place in `todo.md`. Entries sit in section order: "Highest Priority" (line 24), "Findings ... 2026-10-16" (647), "Blocker: fake data" (847), "Per-idea entries" (943), "Master Feature Roadmap" phases (1119 onward), and the dated "Findings from ..." sections (2751 onward). New work goes to the top section with a `🔥 **HIGH PRIORITY**` marker when the owner asked for it first, otherwise to the matching dated section.
 - **Check first:** does an entry for this id already exist? Search the file for `**id**` and for the id in backticks. Ids are kebab-case words (`table-vs-live-occlusion`).
 - **Output:** a new or edited entry (step 2).
 - **Source of the rule:** `.agents/execute_prompt.md` line 131 ("read the entry ... and reserve the entry you take") and `.agents/parallel_prompt.md` line 384.
@@ -162,7 +162,7 @@ Each step names who does it, the exact file or command, what goes in, what comes
 - Write the checkbox `- [ ]` at column 0 for a top-level entry, two spaces for a child.
 - Add the markers that apply (section 4.3): `🆕` for a new entry, `🔥 **HIGH PRIORITY**` for owner-prioritised work.
 - Write the bold id `**id**` (top-level) or a backtick id (children, and some top-level entries such as `new-148-tiled-lights-binned`; see section 4.2 and the Worked example E1).
-- Write the provenance in parentheses directly after the id: who asked, when, and which owner items. Patterns in use: `(owner, 2026-11-17, owner items 88-89; ...)`, `(owner round 22)`, `(found by the 2026-11-09 sweep ...)`, `(from idea 124's audit, owner_decisions item 121; CONFIRMED by the owner 2026-11-18 ...)`. The string `(owner` occurs on 200 lines of `todo.md`.
+- Write the provenance in parentheses directly after the id: who asked, when, and which owner items. Patterns in use: `(owner, 2026-11-17, owner items 88-89; ...)`, `(owner round 22)`, `(found by the 2026-11-09 sweep ...)`, `(from idea 124's audit, owner_decisions item 121; CONFIRMED by the owner 2026-11-18 ...)`. The string `(owner` occurs on 324 lines of `todo.md` (2026-11-19).
 - Write the body: what to build or run, the idea number, the plan path (`plan_*.md`), the playground folder (`**Playground:** \`playground/NN_name/\``), and what is done when.
 - For a run, write the child line with the `run-` id (Step 6).
 - Add `Depends on:` where the work waits for another entry (162 lines use the phrase).
@@ -174,7 +174,7 @@ Each step names who does it, the exact file or command, what goes in, what comes
   `- [ ] [currently being worked on , avoid edits ] **<feature-id>**: ...`
 - **Sources:** `.agents/execute_prompt.md` lines 59-61; `.agents/loop_prompt.md` lines 34-37 and 51; `.agents/parallel_prompt.md` lines 164-170 (concurrency guard: other agents skip a reserved entry); `.agents/audit_prompt.md` lines 70-71; owner memory note `mark-todo-in-progress`.
 - **Remove it** when the work stops, in the same edit that ticks or hands back the entry (`.agents/execute_prompt.md` line 104, `.agents/audit_prompt.md` line 404).
-- **Count in the file right now:** 4 lines contain the phrase. Two are real reservations (see Worked example E8). The other two mention the tag inside a rule text (line 66) or a finished rule-fix note (line 415). Section 10 explains.
+- **Count in the file right now:** 4 lines contain the phrase (2026-11-19). Two are real reservations (lines 238 and 266, see Worked example E8). The other two mention the tag inside a rule text (line 136) or a finished rule-fix note (line 485). Section 10 explains.
 
 ### Step 4. Plan and register the idea (only for an idea)
 
@@ -197,7 +197,7 @@ Each step names who does it, the exact file or command, what goes in, what comes
 ### Step 7. Run, then record
 
 - **Who runs:** `tools/runq/lanes.py` (lane A runs the timed flow through `playground\run_measured.bat`; lane B does builds, pins, tests and untimed stages on the CPU). The full recipe is in chapter 02 and `tools/runq/lanes.py` lines 1-40.
-- **After a full run:** lanes.py calls `tools/runq/record_verdict.py <idea> --dry-run` and writes the draft to `tools/runq/state/records/<idea>.txt` (lanes.py `record()`, around line 735-749). The main session then applies it without `--dry-run`.
+- **After a full run:** lanes.py calls `tools/runq/record_verdict.py <idea> --dry-run` and writes the draft to `tools/runq/state/records/<idea>.txt` (lanes.py `record()`, lines 783-797). The main session then applies it without `--dry-run`.
 - **What the recorder writes (six targets):** section 4.4.
 - **Time:** not stated in the files for the recorder itself. The full runs take between minutes and hours (for example "the full run (1-2 h)" in the entry for `shadow-caster-table-frustum`, todo.md line 32).
 
@@ -209,16 +209,16 @@ Each step names who does it, the exact file or command, what goes in, what comes
 
 ### Step 9. Tick, close or hand back
 
-- **Tick a done entry:** `- [x]`, with the completion note. Two forms are in use: `DONE <date>: ...` (382 lines carry `DONE` followed by a year) and `[completed by [<session id>]]` (58 lines).
+- **Tick a done entry:** `- [x]`, with the completion note. Two forms are in use: `DONE <date>: ...` (406 lines carry `DONE` followed by a year) and `[completed by [<session id>]]` (73 lines contain `completed by [`).
 - **Close without a result:** `CLOSED <date>` or `SWEEP 2026-11-17: CLOSED, no longer valid (...)` (39 entries closed by the sweep, owner_decisions item 118).
 - **Parent rule:** a parent may not be `[x]` while it has an open child (`.agents/parallel_prompt.md` lines 324-328; lint 4.6.1).
-- **Dependency graph:** closing or reopening entries changes the generated critical path. Run `node .ignore/scripts/critical-path.mjs emit`, paste the output between the markers `<!-- critical-path:begin -->` (todo.md line 740) and `<!-- critical-path:end -->` (line 763), then `--check` (CTest `todo_critical_path_drift_lint`). Source: `.agents/parallel_prompt.md` lines 329-332.
+- **Dependency graph:** closing or reopening entries changes the generated critical path. Run `node .ignore/scripts/critical-path.mjs emit`, paste the output between the markers `<!-- critical-path:begin -->` (todo.md line 810) and `<!-- critical-path:end -->` (line 833), then `--check` (CTest `todo_critical_path_drift_lint`). Source: `.agents/parallel_prompt.md` lines 329-332.
 - **Queue line:** move it to the done section of `queue.md` with the one-line verdict. Update both at each queue pause, never during a timed run (section 6, rule R-17).
 - **Validate:** `node .ignore/scripts/validate-tracker.mjs` "run after EVERY tracker edit" (header of that file). It runs the orphan-reference check, the orphan-plan check and a stats snapshot. Not run by this chapter.
 
 ### Step 10. Reopen when needed
 
-- Write `REOPENED <date>` in the entry text and set the box back to `- [ ]`. 11 entries carry `REOPENED` (example: `.agents/todo.md` line 152, `raylib-instanced-renderer`).
+- Write `REOPENED <date>` in the entry text and set the box back to `- [ ]`. 11 lines of `todo.md` carry `REOPENED` (2026-11-19; none in `.agents/todo.md`).
 
 ---
 
@@ -226,25 +226,25 @@ Each step names who does it, the exact file or command, what goes in, what comes
 
 ### 4.1 The sections of `todo.md`
 
-| Lines (at 2026-11-18) | Section heading | What it holds |
+| Lines (at 2026-11-19) | Section heading | What it holds |
 |---|---|---|
 | 1-10 | title, design intent, repo rule, queue rule | Header: the design-intent and traceability links, the frozen-winners rule (line 5), the queue rule (line 7) |
 | 12-22 | `## Sub-Category Index` | Links to the six domain files and the ambiguity folder, with a one-line topic each |
-| 24-576 | `## 🔴 Highest Priority (added 2026-10-16, owner halt) — start here` | The newest owner-prioritised work, newest first. Each entry is `- [ ] 🆕` or `- [x] 🔥 **HIGH PRIORITY**` and most carry a `**Playground:**` line |
-| 577-659 | `### Findings, bugs and open questions from 2026-10-16` | Open findings from one audit |
-| 660-676 | `## How to Read This Tracker` | The legend (table in 4.3) and the granularity and modularity rules |
-| 677-776 | `## Dependency Graph & Critical Path` | Prose critical path (superseded note at line 731), generated block between markers at 740 and 763, `Milestone Exit Gates` (765) |
-| 777-872 | `## 🚨 BLOCKER: Fake data in playground flows (2026-10-09)` | Blocker list, plus the rule that fake-data verdicts are void (`PLAYGROUND_RULES.md` section 9) |
-| 873-1048 | `### Per-idea entries (one per playground idea)` | One entry per idea, with `Fix:` and state sub-lists (for example `fake-data-idea-02`, line 875) |
-| 1049-2292 | `## Master Feature Roadmap` with Phase 0 (1051), Phase 1 (1277), Phase 1B (1798), Phase 2 (1873), Phase 3 (2129) | The original roadmap of 2026-10 (large, mostly done) |
-| 2293-2680 | Phase 4 (2293), Phase 5 (2378), Phase 6 tracker hygiene (2565) | Benchmarks, research extensions, documentation hygiene |
-| 2681-4615 | Dated findings sections: mesh-asset pipeline (2681), test-local-BVH (2799), view-depth (2904), `## Real-Data Pipeline Runners & Architectural Remediation` (2993) with sub-parts A to L2 (3031 to 4615) | Audit remediations and their follow-ups; `Heightened Test Protocol` (3015) |
-| 4616-4670 | Session notes 2026-10-14 and 2026-10-15 | Pause notes and open questions for the owner |
-| 4671-4806 | Parts M to R (2026-10-17 to 2026-11-02) | Path-specialised partitions, scheduler, directional buckets, k-means gate, onion solver, per-instance bucket |
-| 4807-4939 | Part S, a series of 32 ideas (38 to 55) | Series entry with sub-tasks |
-| 4940-end | `### Second-machine session findings (2026-10-11)` | Late findings |
+| 24-646 | `## 🔴 Highest Priority (added 2026-10-16, owner halt) — start here` | The newest owner-prioritised work, newest first. Each entry is `- [ ] 🆕` or `- [x] 🔥 **HIGH PRIORITY**` and most carry a `**Playground:**` line |
+| 647-729 | `### Findings, bugs and open questions from 2026-10-16` | Open findings from one audit |
+| 730-746 | `## How to Read This Tracker` | The legend (table in 4.3) and the granularity and modularity rules |
+| 747-846 | `## Dependency Graph & Critical Path` | Prose critical path (superseded note at line 801), generated block between markers at 810 and 833, `Milestone Exit Gates` (835) |
+| 847-942 | `## 🚨 BLOCKER: Fake data in playground flows (2026-10-09)` | Blocker list, plus the rule that fake-data verdicts are void (`PLAYGROUND_RULES.md` section 9) |
+| 943-1118 | `### Per-idea entries (one per playground idea)` | One entry per idea, with `Fix:` and state sub-lists (for example `fake-data-idea-02`) |
+| 1119-2362 | `## Master Feature Roadmap` with Phase 0 (1121), Phase 1 (1347), Phase 1B (1868), Phase 2 (1943), Phase 3 (2199) | The original roadmap of 2026-10 (large, mostly done) |
+| 2363-2750 | Phase 4 (2363), Phase 5 (2448), Phase 6 tracker hygiene (2635) | Benchmarks, research extensions, documentation hygiene |
+| 2751-4685 | Dated findings sections: mesh-asset pipeline (2751), test-local-BVH (2869), view-depth criterion closure (2974), `## Real-Data Pipeline Runners & Architectural Remediation` (3063) with sub-parts A to L2 (3101 to 4685) | Audit remediations and their follow-ups; `Heightened Test Protocol` (3085) |
+| 4686-4731 | Session notes 2026-10-14 (4686) and session pause 2026-10-15 (4724) | Pause notes and open questions for the owner |
+| 4741-4876 | Parts M to R (2026-10-17 to 2026-11-02) | Path-specialised partitions, scheduler, directional buckets, k-means gate, onion solver, per-instance bucket |
+| 4877-5009 | Part S, a series of 32 ideas (38 to 55) | Series entry with sub-tasks |
+| 5010-end | `### Second-machine session findings (2026-10-11)` | Late findings |
 
-(Section boundaries come from the `^#` heading list of the file. The line numbers are those of 2026-11-18 and move with every edit.)
+(Section boundaries come from the `^#` heading list of the file. The line numbers are those of 2026-11-19 and move with every edit.)
 
 ### 4.2 Anatomy of one entry
 
@@ -255,70 +255,70 @@ Worked example: section 7, E3 (top-level) and E5 (child). The fields, in the ord
 | 1 | Indent | 0 spaces for a top-level entry, 2 spaces per level below it | yes | Nesting. Children sit under the nearest less-indented checkbox | `tests/lint/test_todo_tick_consistency.py` (sub-task = indented checkbox up to the next top-level checkbox or heading) |
 | 2 | Checkbox | `- [ ]` open, `- [x]` done | yes | The state. No other checkbox states occur in `todo.md` (`[~]`, `[-]`, `[X]` have zero occurrences) | count, section 4.5 |
 | 3 | Reservation tag | `[currently being worked on , avoid edits ] ` right after the checkbox | while work is open | Concurrency guard | section 3 step 3 |
-| 4 | Priority | `🔥 **HIGH PRIORITY**` | optional | Owner-prioritised; 113 lines carry 🔥 | legend and usage |
-| 5 | New marker | `🆕` | optional | Used for new entries (297 lines). Legend meaning is stale (section 10) | `.ignore/todo/todo.md` line 663 (legend) |
+| 4 | Priority | `🔥 **HIGH PRIORITY**` | optional | Owner-prioritised; 177 lines carry 🔥 | legend and usage |
+| 5 | New marker | `🆕` | optional | Used for new entries (367 lines). Legend meaning is stale (section 10) | `.ignore/todo/todo.md` line 735 (legend) |
 | 6 | Id | `**id**` (bold, top-level) or `` `id` `` (backtick, children, some top-level) | yes | The key. Used by the catalog `backlog`, the queue `(todo: id)`, the lints | `tests/lint/test_todo_tick_consistency.py` PARENT regex needs `**name**`; `test_queue_todo_ids.py` accepts both |
 | 7 | Colon | `**id**:` or `**id** (` | yes | Separator | usage |
 | 8 | Provenance | parenthesis right after the id: who, when, owner items, idea number, plan | strongly recommended | Why the work exists and who asked | usage, 200 `(owner` lines |
 | 9 | Body | free text: what to build or run, measured gate, the idea number, the plan | yes | The work | legend (Granularity rule) |
 | 10 | Plan link | `` `plan_<name>.md` `` (sometimes with path `.ignore/implementation/`) | for ideas | Plan file | `PLAYGROUND_RULES.md` section 4; `plan_path()` in `tools/runq/record_verdict.py` reads it |
 | 11 | Playground | `**Playground:** \`playground/NN_name/\`` | for ideas | The folder the work happens in | `.agents/AGENTS.md` line 210; `PLAYGROUND_RULES.md` section 7; 68 lines |
-| 12 | Depends on | `**Depends on:**` or `Depends on:` | when waiting | Hard prerequisite | legend (line 666); 162 lines |
-| 13 | Spec | `**Spec**` | optional | Design document | legend (line 668); 21 lines |
-| 14 | Done when | `**Done when:**` (sub-entries) or `Done when` in the body | strongly recommended | Measurable exit criterion. The checkbox may be ticked only when it holds | legend (line 669); 269 lines; lint 4.6.3 |
-| 15 | Status line | `Status: built ..., never run` or `Built <date>, NOT RUN` | optional | State of the code and the run | usage (`BUILT` 20 lines, `NOT RUN` 24 lines) |
+| 12 | Depends on | `**Depends on:**` or `Depends on:` | when waiting | Hard prerequisite | legend (line 736); 162 lines |
+| 13 | Spec | `**Spec**` | optional | Design document | legend (line 737); 1 line |
+| 14 | Done when | `**Done when:**` (sub-entries) or `Done when` in the body | strongly recommended | Measurable exit criterion. The checkbox may be ticked only when it holds | legend (line 738); 269 lines; lint 4.7 |
+| 15 | Status line | `Status: built ..., never run` or `Built <date>, NOT RUN` | optional | State of the code and the run | usage (`BUILT` 26 lines, `NOT RUN` 25 lines) |
 | 16 | Result | `RESULT <date>: **<label>** (hardware record <VALID/INVALID>): <numbers>; owner_decisions item <n>.` | after a run | Written by `record_verdict.py` (4.4) | `record_verdict.py` `todo_tick` |
 | 17 | Done note | `DONE <date>: ...` or `[completed by [<session id>]]` | when ticked | Completion | counts in 4.5 |
 | 18 | Audit line | `🔎 **AUDIT <date>:** ...` sub-line | after an audit | The audit's verdict | 13 lines |
 | 19 | Side benefit | `⭐ **SIDE BENEFIT:** ... (details: .ignore/implementation/secondary_benefits_findings.md)` | when a measured gain exists outside the target | Visibility of gains | memory `mark-side-benefits`; 14 lines |
 | 20 | Sub-entries | indented checkboxes with a backtick id, each with `Parallel Rating`, `Exclusive File Ownership`, `Done when` | for multi-step work | Steps. Each step has its own box | example E5 |
 | 21 | Parallel rating | `**Parallel Rating:** P0 (Isolated)`, `P1 (Interface Frozen)`, `P2 (Sequential)` | sub-entries of planned work | Parallel grading | `.agents/grade_prompt.md` lines 44-48; 5 lines in `todo.md` |
-| 22 | Ambiguity tag | `[ambigious] [need revision]` (misspelling kept on purpose; `parallel_prompt.md` line 314 uses the same spelling) | when a decision is open | Entry cannot be worked until the owner decides | 28 and 27 lines |
+| 22 | Ambiguity tag | `[ambigious] [need revision]` (misspelling kept on purpose; `parallel_prompt.md` line 314 uses the same spelling) | when a decision is open | Entry cannot be worked until the owner decides | 28 and 29 lines |
 
 Sub-entries also appear as bullets with bold ids, e.g. `  - **Owner decisions 2026-10-15 (recorded):** ...` (line 873 area) and `  - **Evidence ...:**` bullets. These have no checkbox and are not checked by any lint.
 
 ### 4.3 Every marker and tag in use, with its count
 
-Counts are lines of `todo.md` containing the string at 2026-11-18, taken by `grep -c`. A line can carry more than one marker.
+Counts are lines of `todo.md` containing the string at 2026-11-19, taken by `grep -c`. A line can carry more than one marker.
 
 | Marker or tag | Meaning | Lines | Where it is defined or used |
 |---|---|---|---|
-| `- [ ]` (top-level) | open top-level entry | 70 | legend line 663 |
-| `- [x]` (top-level) | done top-level entry | 491 | legend line 663 |
-| `- [ ]` (indented, any level) | open child | 174 (244 counting top-level) | lint 4.6.1 |
-| `- [x]` (indented, any level) | done child | 1441 (1932 counting top-level) | |
-| list lines with an open box and a bold name | a count of open bold entries | 188 | `grep -c '- \[ \] .*\*\*.*\*\*'` |
+| `- [ ]` (top-level) | open top-level entry | 73 | legend line 735 |
+| `- [x]` (top-level) | done top-level entry | 558 | legend line 735 |
+| `- [ ]` (indented, any level) | open child | 96 (169 counting top-level) | lint 4.7 |
+| `- [x]` (indented, any level) | done child | 1519 (2077 counting top-level) | |
+| list lines with an open box and a bold name | a count of open bold entries | 128 | `grep -c '- \[ \] .*\*\*.*\*\*'` |
 | `[currently being worked on , avoid edits ]` | reservation | 4 (2 real, see E8) | `.agents/execute_prompt.md` 61; `loop_prompt.md` 36; `parallel_prompt.md` 168; `audit_prompt.md` 70 |
-| `task occupied by` | an older reservation wording | 1 (in a rule note, line 66) | line 66 only; no match in `.agents/` |
-| `🆕` | new entry | 297 | legend 663 says it means "added in the 2026-10-01 expansion", stale (section 10) |
-| `🔥` / `🔥 **HIGH PRIORITY**` | owner-prioritised work | 113 | usage; the "Highest Priority" heading is at line 24 |
+| `task occupied by` | an older reservation wording | 1 (in a rule note, line 136) | line 136 only; no match in `.agents/` |
+| `🆕` | new entry | 367 | legend 735 says it means "added in the 2026-10-01 expansion", stale (section 10) |
+| `🔥` / `🔥 **HIGH PRIORITY**` | owner-prioritised work | 177 (171 with `**HIGH PRIORITY**`) | usage; the "Highest Priority" heading is at line 24 |
 | `🔴` | section heading "Highest Priority" | (heading at line 24) | line 24 |
-| `[ambigious] [need revision]` | decision open, rework needed | 28 (`[ambigious]`), 27 (`[need revision]`) | `.agents/parallel_prompt.md` line 314; see E7 |
+| `[ambigious] [need revision]` | decision open, rework needed | 28 (`[ambigious]`), 29 (`[need revision]`) | `.agents/parallel_prompt.md` line 314; see E7 |
 | `ambiguity` folder entries | open design question notes | 6 files in `.ignore/todo/ambiguity/` | index line 14 |
 | `⭐ **SIDE BENEFIT:**` | a measured gain outside the target | 14 | memory `mark-side-benefits`; `.ignore/implementation/secondary_benefits_findings.md` |
-| `RESULT <YYYY-MM-DD>:` | verdict line written by the recorder | 101 (`RESULT:` in another form: 4) | `record_verdict.py` `todo_tick()` |
-| `RESULT` (any use of the word) | | 115 | |
-| `DONE <YYYY-MM-DD>` | completion note | 382 (`DONE` in any use: 496) | usage |
-| `CLOSED <YYYY-MM-DD>` | closed with a note | 98 (`CLOSED` in any use: 144) | usage |
-| `[completed by [<session id>]]` | completion note from a session | 58 | `.agents/execute_prompt.md` line 104; `loop_prompt.md` line 75 |
+| `RESULT <YYYY-MM-DD>:` | verdict line written by the recorder | 112 (`RESULT:` in another form: 4) | `record_verdict.py` `todo_tick()` |
+| `RESULT` (any use of the word) | | 126 | |
+| `DONE <YYYY-MM-DD>` | completion note | 406 (`DONE` in any use: 526) | usage |
+| `CLOSED <YYYY-MM-DD>` | closed with a note | 177 (`CLOSED` in any use: 223) | usage |
+| `[completed by [<session id>]]` | completion note from a session | 73 (lines containing `completed by [`) | `.agents/execute_prompt.md` line 104; `loop_prompt.md` line 75 |
 | `SWEEP 2026-11-17` | a note written by the sweep | 67 (65 on `[x]` lines) | owner_decisions item 118 |
 | `no longer valid` | sweep class `invalid` wording | 39 | item 118 |
-| `superseded` | closed in favour of another idea | 23 | usage |
+| `superseded` | closed in favour of another idea | 34 | usage |
 | `DROP` | audit decision: drop the idea | 28 | owner_decisions items 117 and others |
-| `REITERATE` | audit decision: a new variant | 5 | owner_decisions item 121 |
-| `INCOMPLETE` | verdict word | 62 | `PLAYGROUND_RULES.md` section 2 (exit 3) |
-| `FAIL <n>` / `PASS <n>` | verdict words with counts | 79 / 55 | `record_verdict.py` `label` |
-| `NOT RUN` | built, never run | 24 | usage |
-| `BUILT` (uppercase, with date) | built, not run or run | 20 | usage |
-| `Built <date>` (any case) | built | 41 | usage |
-| `CONFIRMED` | owner confirmed a gate or a request | 11 | usage |
-| `GATE CONFIRMED` | the gate is fixed and the owner agreed | 1 | line 34 |
+| `REITERATE` | audit decision: a new variant | 5 | owner_decisions audit records, items 76 to 130 (for example item 84) |
+| `INCOMPLETE` | verdict word | 65 | `PLAYGROUND_RULES.md` section 2 (exit 3) |
+| `FAIL <n>` / `PASS <n>` | verdict words with counts | 83 / 66 | `record_verdict.py` `label` |
+| `NOT RUN` | built, never run | 25 | usage |
+| `BUILT` (uppercase, with date) | built, not run or run | 26 | usage |
+| `Built <date>` (any case) | built | 32 | usage |
+| `CONFIRMED` | owner confirmed a gate or a request | 12 | usage |
+| `GATE CONFIRMED` | the gate is fixed and the owner agreed | 2 | line 34 and one other entry |
 | `OWNER DECIDED` | owner decision note | 299 (in long notes) | usage |
-| `PUT TO REST` | the owner put an idea to rest | 3 (lines 55-57) | owner decision wording in the entry |
+| `PUT TO REST` | the owner put an idea to rest | 4 | owner decision wording in the entry |
 | `REOPENED` | reopened entry | 11 | usage |
 | `🔎 **AUDIT` | audit sub-line | 13 | usage |
 | `**Playground:**` | folder link | 68 | `PLAYGROUND_RULES.md` section 7 |
-| `**Spec**` | design doc link | 21 | legend |
+| `**Spec**` | design doc link | 1 | legend |
 | `**Depends on:**` / `Depends on` | prerequisite | 162 | legend 666 |
 | `Done when` | exit criterion | 269 | legend 669 |
 | `Parallel Rating` | parallel grade | 5 | `.agents/grade_prompt.md` |
@@ -326,12 +326,12 @@ Counts are lines of `todo.md` containing the string at 2026-11-18, taken by `gre
 | `Targeted Goals` | goals list | 72 | `.agents/grade_prompt.md` triage schema |
 | `Behaviors to Implement` | behaviour list | 13 | `.agents/grade_prompt.md` triage schema |
 | `Sub-Tasks` | sub-tasks heading | 227 | `.agents/grade_prompt.md` triage schema |
-| `owner_decisions item <n>` | reference to a numbered owner item | 58 | `record_verdict.py`; manual |
-| `owner item <n>` | reference (manual wording) | 4 | |
-| `(owner ...)` | provenance | 200 | usage |
+| `owner_decisions item <n>` | reference to a numbered owner item | 65 | `record_verdict.py`; manual |
+| `owner item <n>` | reference (manual wording) | 3 | |
+| `(owner ...)` | provenance | 324 | usage |
 | `[PAUSED]`, `WINNER`, `CANDIDATE`, `[~]`, `[-]`, `[X]` | | 0 each | not used |
-| `critical-path:begin` / `critical-path:end` | generated block markers | 1 each | `todo.md` lines 740 and 763 |
-| `multiple choice` | an owner question asked by choice | 38 (`owner, multiple choice` 15) | `.ignore/todo/todo.md` usage; memory `mcq-for-open-questions` |
+| `critical-path:begin` / `critical-path:end` | generated block markers | 1 each | `todo.md` lines 810 and 833 |
+| `multiple choice` | an owner question asked by choice | 94 (`owner, multiple choice` 72) | `.ignore/todo/todo.md` usage; memory `mcq-for-open-questions` |
 | `no answer` | owner did not answer | 6 | usage; memory `no-change-to-winning-ideas`: no answer is not a yes for winners |
 
 ### 4.4 What `tools/runq/record_verdict.py` writes (the six targets)
@@ -347,17 +347,17 @@ Source: the docstring of `tools/runq/record_verdict.py` (lines 1-22) and the fun
 | 5 | `02_VERDICTS.md` in both handoff copies | one table row: `| <idea> | <label> | <numbers> | <hardware> | <criterion note> | <item> |`, inserted after the row of the closest lower idea | `verdict_row()` | a row with the same idea, word and numbers |
 | 6 | `11_STATE_AT_STOP.md` in both handoff copies | one note: `Idea N's <mode> run (<date>): <result>; <metrics>; <hardware> (owner_decisions item N).` | `state_note()` | same note start and numbers |
 
-Afterwards the recorder runs `tools/docs/build_ideas_docs.py` (uses `tools/training/.venv/Scripts/python.exe` if present) and prints a commit title in the form `idea <num>: <mode> run <label> recorded (owner item <n>)`. It never runs git. It runs only on a full verdict: `load_run()` reads `playground/_output/<idea>/<mode>/verdict.json`. The handoff copies are one folder inside `.ignore/context/` and one folder in the owner's profile outside the repo (`HOME_HANDOFF` constant, `record_verdict.py` line 36).
+Afterwards the recorder runs `tools/docs/build_idea_lineage.py` and then `tools/docs/build_ideas_docs.py` (both skipped by `--no-docs`; the docs script uses `tools/training/.venv/Scripts/python.exe` if present) and prints a commit title in the form `idea <num>: <mode> run <label> recorded (owner item <n>)` (`commit_title()`, line 659). It never runs git. The mode defaults to `full` (`--mode full|quick`): `load_run()` reads `playground/_output/<idea>/<mode>/verdict.json`. The handoff copies are one folder inside `.ignore/context/` and one folder in the owner's profile outside the repo (`HOME_HANDOFF` constant, `record_verdict.py` line 38).
 
 Number format written by `fmt()` (`record_verdict.py`): 4 decimals for values between 0.001 and 10, otherwise 4 significant digits; integers as they are.
 
-### 4.5 Counts of the tracker at 2026-11-18 (for orientation)
+### 4.5 Counts of the tracker at 2026-11-19 (for orientation)
 
 | Scope | Open | Done | Source of count |
 |---|---|---|---|
-| `todo.md`, top-level entries | 70 | 491 | `grep -c '^- \[ \]'` and `'^- \[x\]'` |
-| `todo.md`, all checkboxes (any indent) | 244 | 1932 | `grep -c '^ *- \[ \]'` and `'^ *- \[x\]'` |
-| `todo_benchmarking.md` | 33 | 118 | same grep |
+| `todo.md`, top-level entries | 73 | 558 | `grep -c '^- \[ \]'` and `'^- \[x\]'` |
+| `todo.md`, all checkboxes (any indent) | 169 | 2077 | `grep -c '^ *- \[ \]'` and `'^ *- \[x\]'` |
+| `todo_benchmarking.md` | 23 | 128 | same grep |
 | `todo_camera_rig.md` | 1 | 66 | same |
 | `todo_models_ml.md` | 19 | 237 | same |
 | `todo_raylib_integration.md` | 86 | 171 | same |
@@ -412,10 +412,10 @@ What a failure looks like: `FAIL test_no_new_tick_violations: parent ticked [x] 
 | Placeholders | `pending` only (`PLACEHOLDERS = {"pending"}`); counted, not checked | line 32 |
 | Known ids | every `**id**` or `` `id` `` on a list line (`-`, `*`, `+` or `1.`) of `todo.md` | `todo_ids()` line 47; `LIST_LINE` line 30; `MARKED` line 31 |
 | Baseline | `tests/lint/queue_todo_ids_baseline.txt`, header only, 0 rows at 2026-11-18 | |
-| Current state | 31 references in `queue.md`, 6 placeholders, 0 mismatches, 0 baseline rows (checked with a one-line evaluation of `queue_refs`, `todo_ids` and `mismatches`) | |
+| Current state (2026-11-19) | 122 references in `queue.md`, 6 placeholders (counted apart), 0 mismatches, 0 baseline rows (checked by calling `queue_refs`, `todo_ids` and `mismatches` from the test file in one `python` call) | |
 | Failure message | `queue.md references a todo id that todo.md does not have (write the entry or fix the id; do not baseline new ones): queue.md::<id>` | inside `test_no_new_queue_id_without_todo_entry` (function at line 76) |
 | Stale baseline message | `baseline lists ids that no longer mismatch -- remove them (python tests/lint/test_queue_todo_ids.py --write-baseline): ...` | inside `test_baseline_only_shrinks` (function at line 84) |
-| Run | `python tests/lint/test_queue_todo_ids.py` (it calls pytest on itself). Not in `CMakeLists.txt`. | section 10 |
+| Run | `python tests/lint/test_queue_todo_ids.py` (it calls pytest on itself); CTest `queue_todo_ids_lint` (`CMakeLists.txt` line 2611). | section 10 |
 
 **`tests/lint/test_todo_mirror_consistency.py`** (ratchet, 1 baseline row). An entry keyed by its first backtick slug or bold name, after markers such as `[ambigious]`, `🆕`, `🔥`, `🔴`, `**HIGH PRIORITY**` and `(...)` are skipped (`ITEM` line 26, `LEADING` line 28, `NAME` line 29). Mirrored entries must have the same tick state in every file. A key that occurs twice in one file is ignored. Baseline: `tests/lint/todo_mirror_baseline.txt` (a header and one row, `classify::.ignore/todo/todo.md=open,.ignore/todo/todo_benchmarking.md=x,.ignore/todo/todo_raylib_integration.md=open`). CTest: `CMakeLists.txt` line 2414.
 
@@ -423,15 +423,15 @@ What a failure looks like: `FAIL test_no_new_tick_violations: parent ticked [x] 
 
 **`.ignore/scripts/critical-path.mjs`** (CTest `todo_critical_path_drift_lint`, `CMakeLists.txt` line 2460): the generated block between the markers must equal the output of `emit` from the `Depends on` and `Blocks` data.
 
-**`.ignore/scripts/todo-entries.mjs`**: read-only dump of checklist entries as JSON (statuses `open`, `closed`, `both`; flags `--file`, `--top`, `--stats`, `--plan with|without|any`). Its header says it reads `.ignore/todo/todo_*.md`. The legend uses `--file todo.md` (todo.md line 674). Not run for this chapter.
+**`.ignore/scripts/todo-entries.mjs`**: read-only dump of checklist entries as JSON (statuses `open`, `closed`, `both`; flags `--file`, `--top`, `--stats`, `--plan with|without|any`). Its header says it reads `.ignore/todo/todo_*.md`. The legend uses `--file todo.md` (todo.md line 743). Not run for this chapter.
 
 ### 4.8 Ids and links (catalog to todo)
 
 | Fact | Value | Source |
 |---|---|---|
-| Ideas in `doc/ideas/catalog.json` | 154 (family objects are separate under `families`) | catalog key `ideas` |
-| Ideas with at least one backlog id | 154 of 154 | counted with `python -c` from the catalog |
-| Backlog links (idea to id) | 161 | same |
+| Ideas in `doc/ideas/catalog.json` | 161 (family objects are separate under `families`, 7 of them) | catalog key `ideas` |
+| Ideas with at least one backlog id | 161 of 161 | counted with `python` from the catalog |
+| Backlog links (idea to id) | 168 (147 distinct ids) | same |
 | Links whose id is not found in `todo.md` as a bold or backtick id on a list line | 0 | same |
 | Ids shared by more than one idea | 7 (for example `passing-ideas-review` for ideas 59, 60, 61, 62, 63 and 64; `root-bvh-practical`; `model1-3bands-confirmation`) | same |
 | How the id is rendered on the idea card | `- **Backlog:** \`<id>\` in \`.ignore/todo/todo.md\`` | `tools/docs/build_ideas_docs.py` line 177 |
@@ -442,9 +442,9 @@ What a failure looks like: `FAIL test_no_new_tick_violations: parent ticked [x] 
 | Name | Value | Where |
 |---|---|---|
 | Reservation tag | `[currently being worked on , avoid edits ]` | prompts, memory |
-| Critical-path markers | `<!-- critical-path:begin -->`, `<!-- critical-path:end -->` | `todo.md` 740, 763 |
-| Owner item counter | highest item is 124 (`.ignore/owner_decisions.md`), so the next recorded item is 125 | `owner_decisions.md` end; `record_verdict.py` `owner_item()` |
-| Verdict exit codes | 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 environment | `.agents/AGENTS.md` section 5 |
+| Critical-path markers | `<!-- critical-path:begin -->`, `<!-- critical-path:end -->` | `todo.md` 810, 833 |
+| Owner item counter | highest item is 155 (`.ignore/owner_decisions.md`, 2026-11-19), so the next recorded item is 156 | `owner_decisions.md` end; `record_verdict.py` `owner_item()` |
+| Verdict exit codes | 0 PASS, 4 FAIL, 3 INCOMPLETE / NOT_IMPLEMENTED, 1 ERROR, 2 environment | `playground/PLAYGROUND_RULES.md` section 2; also `.agents/AGENTS.md` "Directory Roles", item 5 |
 | Hardware load limit | from `hardware_run.md` row `P4 load (during)`, parsed by `parse_hardware()` | `record_verdict.py` |
 | Timed-run cooldown temperature | 47 C (`--temp-limit` default) | `tools/runq/lanes.py` docstring |
 | Cooldown after a timed run | 50 min (memory `thermal-cooldown`) | memory note |
@@ -468,7 +468,7 @@ What a failure looks like: `FAIL test_no_new_tick_violations: parent ticked [x] 
 
 ### 5.2 A result line is written when
 
-`record_verdict.py` writes a RESULT line only when all of these hold (code of `todo_tick()`): a `verdict.json` exists for the mode (`load_run()`), a `run-...` line or a backlog entry is found for the idea's backlog ids, and no existing line already carries the same date, verdict and numbers. If no candidate is found, the target status is `missing` and nothing is written (`todo_tick()` returns "no todo entry found for ...").
+`record_verdict.py` writes a RESULT line only when all of these hold (code of `todo_tick()`): a `verdict.json` exists for the mode (`load_run()`), a `run-...` line or a backlog entry is found for the idea's backlog ids, and no existing line already carries the same date, verdict and numbers. If no candidate is found, the target status is `missing` and nothing is written (`todo_tick()` returns "no todo entry found for ..."). If the backlog id starts two or more checkbox lines, or no line starts with it and two or more lines mention it, the recorder stops with `AmbiguousEntry` and writes nothing (`own_entries()` and `todo_tick()`, `record_verdict.py` lines 454-514).
 
 ### 5.3 What each outcome leads to
 
@@ -488,7 +488,7 @@ Each rule is numbered (R-n) with its source and its enforcement. "Manual" means 
 
 | No. | Rule | Source | Enforcement |
 |---|---|---|---|
-| R-1 | Every task is an entry in `todo.md` with its full description and id, and is also one line in `queue.md` by the same id, in execution order. | `.ignore/todo/todo.md` line 5; `.ignore/todo/queue.md` lines 3-5; owner memory `todo-and-queue-files` | queue id lint (`test_queue_todo_ids.py`, not in CTest); manual for the entry itself |
+| R-1 | Every task is an entry in `todo.md` with its full description and id, and is also one line in `queue.md` by the same id, in execution order. | `.ignore/todo/todo.md` line 5; `.ignore/todo/queue.md` lines 3-5; owner memory `todo-and-queue-files` | queue id lint (`test_queue_todo_ids.py`, CTest `queue_todo_ids_lint`); manual for the entry itself |
 | R-2 | Reserve an entry before work: insert `[currently being worked on , avoid edits ]` after the checkbox, in the domain file and `todo.md`. | `.agents/execute_prompt.md` lines 59-61; `loop_prompt.md` 34-37; `parallel_prompt.md` 164-170; `audit_prompt.md` 70-71 | manual |
 | R-3 | Other agents skip a reserved entry. | `parallel_prompt.md` line 170; `loop_prompt.md` line 37 | manual |
 | R-4 | Remove the reservation tag when the work ends, in the same edit as the tick or the hand-back. | `execute_prompt.md` 104; `audit_prompt.md` 404; `parallel_prompt.md` 305 | manual |
@@ -506,7 +506,7 @@ Each rule is numbered (R-n) with its source and its enforcement. "Manual" means 
 | R-16 | Lint messages: never baseline a new violation; the baseline may only shrink. | `test_todo_tick_consistency.py` docstring; `test_queue_todo_ids.py` docstring | the tests themselves |
 | R-17 | Update the queue and the tracker only at a queue pause, never during a timed run. | memory `todo-and-queue-files`; `.ignore/context/handoff_2026-11-15/05_RULES.md` line 8 | manual; the rule says "file changes in the repo" are not allowed during a timed run |
 | R-18 | No git commit, subagent, build or test while a timed stage runs. | memory `no-git-or-agents-during-timing`; `05_RULES.md` line 8 | manual; a silent watcher is the only background process allowed |
-| R-19 | Every idea that runs a network trains on the GPU; no CPU training. | `PLAYGROUND_RULES.md` section 14 (lines 235-299) | `test_no_cpu_network_work.py`; run queue `tools/runq/lanes.py` refuses the idea |
+| R-19 | Every idea that runs a network trains on the GPU; no CPU training. | `PLAYGROUND_RULES.md` section 14 (lines 235-301) | `test_no_cpu_network_work.py`; run queue `tools/runq/lanes.py` refuses the idea |
 | R-20 | Quick runs first; no full run before its quick run is audited. | `PLAYGROUND_RULES.md` section 14, last paragraph | run queue order (queue.md section 1); manual |
 | R-21 | A clean full-run PASS graduates at once, unchanged, and the owner is told afterwards. | `PLAYGROUND_RULES.md` section 11 | `test_winning_ideas.py` for the copy |
 | R-22 | Every new idea and variant is a node in the lineage graph before its folder is committed. | `PLAYGROUND_RULES.md` section 12 | `test_idea_lineage.py` |
@@ -515,18 +515,18 @@ Each rule is numbered (R-n) with its source and its enforcement. "Manual" means 
 | R-25 | Every commit is a title line only, no attribution lines, when the owner's memory rule applies. | memory `commit-title-only` | manual (not a tracker rule; listed for the commit step) |
 | R-26 | A stale "currently being worked on" marker is removed once its work ended. | owner_decisions item 118 (d) | manual; 2 real reservations exist now (E8) |
 | R-27 | The catalog `backlog` ids must exist as entries. | `build_ideas_docs.py` line 177 renders them; `test_idea_lineage.py` checks links | the docs check `build_ideas_docs.py --check` (a closing check in section 6 of `queue.md`); no lint was found that checks the ids themselves; the id check in section 4.8 was done by hand |
-| R-28 | Entries are kept in granular sub-tasks, each one focused session, touching one module. | `todo.md` legend lines 671-672 | manual |
+| R-28 | Entries are kept in granular sub-tasks, each one focused session, touching one module. | `todo.md` legend lines 740-741 | manual |
 | R-29 | Each standing rule of the repo is repeated in the header of the todo file. | `todo.md` lines 5 and 7 | manual |
 
 ---
 
 ## 7. Worked examples
 
-Each example is taken from `.ignore/todo/todo.md` at 2026-11-18 and shortened with "..." where the entry is long. Owner remarks are paraphrased on purpose, because the document lives in the repository. Line numbers can move.
+Each example is taken from `.ignore/todo/todo.md` (text as of 2026-11-18; line numbers are those of 2026-11-19 unless the example says otherwise) and shortened with "..." where the entry is long. Owner remarks are paraphrased on purpose, because the document lives in the repository. Line numbers can move.
 
 ### E1. A new idea, reserved by its id in backticks (kind: new idea, not yet run)
 
-Path: `.ignore/todo/todo.md`, line 34.
+Path: `.ignore/todo/todo.md`, line 34. The quote is the entry as it stood on 2026-11-18, when its box was still open. On 2026-11-19 the box is ticked, the run was made (quick and full, INCOMPLETE, BLOCKED) and a RESULT line was added at the end of the line; the shape of the entry is unchanged.
 
 ```
 - [ ] 🔥 **HIGH PRIORITY** 🆕 `new-148-tiled-lights-binned` (owner order 2026-11-17, owner_decisions items 115 and 119; idea 148, variant of idea 140; plan `plan_tiled_lights_binned_baseline.md`): a binned light-to-tile baseline first with the room reported, then a camera-pose table gated against it, whole cost counted. Built 2026-11-17 (tool pinned, self-check and 19 tests pass), NOT RUN. Next: quick run (1-2 min), then the full run (25-35 min). **Playground:** `playground/148_tiled_lights_binned_baseline/` GATE CONFIRMED as written (owner, multiple choice, 2026-11-18).
@@ -534,11 +534,11 @@ Path: `.ignore/todo/todo.md`, line 34.
 
 What to see: priority marker, new marker, id in backticks (not bold, so the tick lint's PARENT regex does not see it; the queue lint does), provenance with owner items, idea number and variant parent, plan name, status "Built ... NOT RUN", the next steps, the Playground line, and the gate confirmation with its date.
 
-The matching queue line is in `.ignore/todo/queue.md` section 3 (Builds waiting), line 52, as `(todo: new-148-tiled-lights-binned)` (the queue is in chapter 02).
+The matching queue line is in `.ignore/todo/queue.md` section 3 (Builds waiting), as `(todo: new-148-tiled-lights-binned)` (the queue is in chapter 02; its line number moves with each queue pause).
 
 ### E2. A run entry with its result (kind: run, RESULT written by the recorder)
 
-Path: `.ignore/todo/todo.md`, line 239 (a child of `onion-127`, inside the section of "Follow-ups from the 2026-10-07 audit remediation"; indentation two spaces).
+Path: `.ignore/todo/todo.md`, line 309 (2026-11-19; line 239 on 2026-11-18; a child of `onion-127`, inside the section of "Follow-ups from the 2026-10-07 audit remediation"; indentation two spaces).
 
 ```
   - [x] 🔥 **HIGH PRIORITY** `run-onion-inference-hysteresis`: RESULT 2026-11-17: **INCOMPLETE (degenerate envelopes, timing not run: node_100|T100k_3|1337 DEGENERATE_NEVER_REUSES)** (hardware record VALID): numbers unknown; owner_decisions item 92. Was: build, pin, self-check, tests, quick, full; record the verdict.
@@ -572,7 +572,7 @@ What to see: the provenance includes the date and the source of the request (her
 
 ### E5. A closed sub-entry by the sweep (kind: closed, no longer needed)
 
-Path: `.ignore/todo/todo.md`, line 238 (child of the entry `onion-127`).
+Path: `.ignore/todo/todo.md`, line 308 (2026-11-19; child of the entry `onion-127`).
 
 ```
   - [x] **onion-127-gate**: the owner confirms the gate (multiple choice; no answer = the recommended option). SWEEP 2026-11-17: CLOSED, no longer valid (read-only agent audit, applied by the main session): Idea 127 is DROP with no re-run (item 93), so the gate confirmation is moot (verdict.json still carries PROPOSED [ambigious] [need revision]).
@@ -594,27 +594,27 @@ What to see: the box stays open, the entry says what the owner must decide, and 
 
 ### E7. An ambiguity entry (kind: decision open)
 
-Path: `.ignore/todo/todo.md`, line 65.
+Path: `.ignore/todo/todo.md`, line 135.
 
 ```
 - [ ] 🆕 **docs-sweep-followups** (found by the 2026-11-09 sweep; each needs an owner decision, nothing was changed): [ambigious] [need revision]
 ```
 
-Its sub-bullets (unnamed, seven of them, under the entry) are the questions. The sweep lists two of them as `docs-sweep-followups/...` ids (rows 33 and 34 of the TSV).
+Its seven indented sub-entries (lines 136 to 142, checkboxes with no id) are the questions. The sweep lists the parent on row 33 of the TSV and its sub-ids `docs-sweep-followups/...` on rows 34 to 41.
 
 ### E8. A reserved entry in progress (kind: reserved)
 
-Path: `.ignore/todo/todo.md`, line 196.
+Path: `.ignore/todo/todo.md`, line 266.
 
 ```
 - [ ] [currently being worked on , avoid edits ] 🆕 **free-view-predictive-masks** (owner, 2026-11-15; idea 126, plan `plan_free_view_predictive_masks.md`, folder `playground/126_free_view_predictive_masks/`): a network reads the free camera's position and rotation and predicts a per-cell keep mask ...
 ```
 
-What to see: the reservation tag right after the checkbox, then the marker and the id. Whether it is still true must be checked: `queue.md` section 1 (line 17) says idea 126 is "AT REST" (2026-11-18). The tag stays until the work ends (R-4). This is a case where the tag may be stale (section 10).
+What to see: the reservation tag right after the checkbox, then the marker and the id. Whether it is still true must be checked: `queue.md` (the STATE AT CLOSE block, line 23 on 2026-11-19) lists idea 126 as AT REST. The tag stays until the work ends (R-4). This is a case where the tag may be stale (section 10).
 
 ### E9. A top-level entry with two sub-bullets: rating and exit criterion (kind: planned step)
 
-Path: `.ignore/todo/todo.md`, line 427 (a top-level entry in the section of the view-culled imposter work, after the parent `view-culled-imposter-buckets` at line 423, whose own children at lines 425 and 426 are both `[x]`).
+Path: `.ignore/todo/todo.md`, line 497 (a top-level entry in the section of the view-culled imposter work, after the parent `view-culled-imposter-buckets` at line 493, whose own children at lines 494 and 495 are both `[x]`).
 
 ```
 - [x] **x79-open-meshes-precheck**: Decide whether meshes with nothing removable are gated units or reported beside the gate. Bunny and dragon_res4 are open, so the pre-check ends the full flow as FAIL "NOTHING TO LEARN" before training; also move `quick_mesh` ...
@@ -622,11 +622,11 @@ Path: `.ignore/todo/todo.md`, line 427 (a top-level entry in the section of the 
   - **Done when:** the plan and owner decisions state the rule, before any run.
 ```
 
-What to see: a bold id with a colon and a one-sentence step, then two indented bullets: the parallel rating and the exit criterion. The entry is top-level, so the tick lint (section 4.7) reads it as a parent: it passes because the two bullets are not checkboxes, and no open checkbox sits under it. The sibling entries `x79-calibration-set`, `x79-network-arm-design`, `x79-far-shell-ray-grid` and `x79-audit-minor-findings` follow it at lines 428 onward in the same format.
+What to see: a bold id with a colon and a one-sentence step, then two indented bullets: the parallel rating and the exit criterion. The entry is top-level, so the tick lint (section 4.7) reads it as a parent: it passes because the two bullets are not checkboxes, and no open checkbox sits under it. The sibling entries `x79-calibration-set`, `x79-network-arm-design`, `x79-far-shell-ray-grid` and `x79-audit-minor-findings` follow it at lines 499 onward in the same format.
 
 ### E10. A DONE sweep tick on a sub-entry (kind: done, applied by the sweep)
 
-Path: `.ignore/todo/todo.md`, line 70.
+Path: `.ignore/todo/todo.md`, line 140 (2026-11-19; a child of `docs-sweep-followups`, line 135).
 
 ```
   - [x] `playground/01_axis_split_model1/reports/verdict.json` is an old 2026-10-09 ERROR record; consider removing it. SWEEP 2026-11-17: DONE (read-only agent audit, applied by the main session): ...
@@ -672,8 +672,8 @@ Each mistake is taken from files in the repository (the reference is given).
 |---|---|---|---|
 | M-1 | A parent ticked `[x]` while a child stays `- [ ]` | tick lint baseline (13 rows); `parallel_prompt.md` 326-328 | reopen the parent or tick the child; never baseline a new one |
 | M-2 | A verdict was recorded but its owner item was not, or the other way round | owner_decisions item 118 (sweep findings); `record_verdict.py` docstring "idempotent" | run the recorder; the next item is the record |
-| M-3 | The recorder's RESULT line lands on a shared backlog id that belongs to another entry | Code path: `todo_tick()`; in the data, 28 backlog ids name more than one checkbox line, for example `passing-ideas-review` (todo.md lines 501 and 503). Section 10 | check the line after the apply; move the line to the right entry by hand |
-| M-4 | A stale reservation tag stays after the work ended | owner_decisions item 118 (d): "stale 'currently being worked on' markers"; `todo.md` lines 168 and 196 today | remove the tag in the same edit as the tick |
+| M-3 | The recorder's RESULT line lands on a shared backlog id that belongs to another entry | Code path: `todo_tick()`, now guarded (it stops with `AmbiguousEntry`, see 5.2). In the data (2026-11-19), 23 backlog ids name more than one checkbox line, for example `passing-ideas-review` (todo.md lines 571 and 573). Section 10 | check the line after the apply; move the line to the right entry by hand |
+| M-4 | A stale reservation tag stays after the work ended | owner_decisions item 118 (d): "stale 'currently being worked on' markers"; `todo.md` lines 238 and 266 on 2026-11-19 | remove the tag in the same edit as the tick |
 | M-5 | A verdict line claims a number that is not in the verdict file | `record_verdict.py` docstring: numbers come from the verdict and hardware files only | take the numbers from `verdict.json` and `hardware_run.md`, never from memory |
 | M-6 | A winner was edited, rebuilt or re-run without the owner's answer | owner_decisions item 112; memory `no-change-to-winning-ideas` (incident 2026-11-17) | ask by multiple choice with the exact question; "no answer" is not yes |
 | M-7 | A row was added to a baseline to silence a lint | `test_todo_tick_consistency.py` lines 1-12; `test_queue_todo_ids.py` docstring | fix the entry; baselines may only shrink |
@@ -683,7 +683,7 @@ Each mistake is taken from files in the repository (the reference is given).
 | M-11 | A record was drafted with a number from memory, not from the files, or the wrong run was named | `record_verdict.py` docstring: "numbers come from these files only" | rerun with `--dry-run` and read the draft |
 | M-12 | An entry was mirrored with a different tick state in `todo.md` and its domain file | mirror lint (baseline has 1 row, `classify::...`) | make the states equal |
 | M-13 | Idea 79 was left with open entries after it was paused and then closed | owner_decisions item 118 (not applied on purpose for idea 79's three entries); todo.md line 46 (`close-idea-79`, DONE 2026-11-18) | close all its entries with a note and the catalog note |
-| M-14 | A closed entry kept a claim that a criterion is UNMET | done-when lint (9 baseline rows) | reopen the entry or correct the text with the measured result |
+| M-14 | A closed entry kept a claim that a criterion is UNMET | done-when lint (8 baseline rows) | reopen the entry or correct the text with the measured result |
 | M-15 | A queue line names an id that does not exist | queue lint message | write the entry or fix the id |
 
 ---
@@ -692,28 +692,28 @@ Each mistake is taken from files in the repository (the reference is given).
 
 Each point is a place where two sources disagree, a rule exists only on paper, or a claim could not be checked.
 
-1. **Legend of `🆕` is stale.** `todo.md` line 663 says 🆕 means "Entry added in the 2026-10-01 expansion; not yet mirrored ... (`plan: _pending_`)". In use, 297 lines carry 🆕, and many carry a plan (for example line 28, `table-vs-live-occlusion`, with `plan_table_vs_live_occlusion.md`). The meaning in use is "a recent entry". Not resolved here.
+1. **Legend of `🆕` is stale.** `todo.md` line 735 says 🆕 means "Entry added in the 2026-10-01 expansion; not yet mirrored ... (`plan: _pending_`)". In use, 367 lines carry 🆕, and many carry a plan (for example line 28, `table-vs-live-occlusion`, with `plan_table_vs_live_occlusion.md`). The meaning in use is "a recent entry". Not resolved here.
 2. **Grades A, B, C in the sweep.** Column 4 of `todo_sweep_2026-11-17.tsv` gives `A` (6 rows), `B` (47 rows, of which 3 are `small-fix`), `C` (52 rows) for `keep` rows. The grade prompt (`.agents/grade_prompt.md`) defines Difficulty (Low, Medium, High) and Parallelizability (P0, P1, P2), not A, B, C. The meaning of the letters is not stated in the files read.
 3. **Sweep TSV has no header.** The columns are documented only in owner_decisions item 118 ("line, id, class, grade, evidence"). Column 1 is the line number at 2026-11-17 and is now out of date.
-4. **Possible mis-targeting by the recorder (code reading, not run).** `todo_tick()` looks for the backlog id as `**id**` or `` `id` `` on any checkbox line of the whole file (`record_verdict.py`, the `for bid in backlog` loop). Counted with `python -c` on the catalog and `todo.md`: 28 backlog ids are named on more than one checkbox line. Example: `passing-ideas-review` is the backlog id of six ideas (59, 60, 61, 62, 63 and 64); it is named on line 501 (`graduate-winners`, in backticks) and on line 503 (its own entry, bold). When no `run-` child is found, the RESULT goes to the first parent in file order, which is line 501. The files read contain no recorded incident of this; the risk is from the code. Not tested with `--dry-run`, because this chapter does not run tools.
+4. **Mis-targeting by the recorder: now guarded in the code (checked 2026-11-19, not run).** On 2026-11-19 the backlog id must start a checkbox line (`own_entries()`); if two lines start with it, or none does and two lines mention it, `todo_tick()` raises `AmbiguousEntry` and writes nothing. Counted with `python` on the catalog and `todo.md`: 23 backlog ids are named on more than one checkbox line (before the guard the tool took the first one in file order). Example: `passing-ideas-review` is the backlog id of six ideas (59, 60, 61, 62, 63 and 64); it is named on line 571 (`graduate-winners`, bold) and on line 573 (its own entry, bold). The guard was not exercised with `--dry-run` here, because this chapter does not run tools; the 2026-11-17 incident is in the review note at the end of this chapter.
 5. **`record_verdict.py` path to the handoff folders.** `HOME_HANDOFF` is a fixed path in the owner's user profile outside the repository (`record_verdict.py` line 36). A second machine will fail or write elsewhere. Not addressed in the files read.
 6. **Known double period in recorded items.** The recorder writes `...pass)..` (for example owner_decisions line 1048, item 90, and `todo.md` for the same ideas). Cosmetic; no file says whether it is intended.
-7. **Reservation wording.** Owner_decisions item 118 (d) mentions stale markers on lines 136 and 148 of `todo.md`. The current file has no marker on those lines; the current real reservations are on lines 168 and 196. Two more lines mention the tag inside text (66, 415).
-8. **`task occupied by` wording.** `todo.md` line 66 says the execute, loop and parallel prompts use the tag `[task occupied by ...]`. The prompts use `[currently being worked on , avoid edits ]` (`execute_prompt.md` line 61, `loop_prompt.md` line 36, `parallel_prompt.md` line 168). A search of `.agents/` for `task occupied` found no match, so the note in `todo.md` line 66 is stale.
-9. **`test_queue_todo_ids.py` is not in CTest.** `CMakeLists.txt` registers the tick, mirror, done-when and critical-path checks (lines 2397-2460) but has no reference to the queue lint. The queue lint runs only by hand or by pytest. Its baseline is empty.
-10. **No code reads `queue.md` except the lint.** The owner memory `todo-and-queue-files` says "run-queue input files are generated from queue.md". Search of `tools/`, `scripts/`, `.ignore/scripts/` and `tests/` found no generator. The run queue `tools/runq/lanes.py` reads its own input (one idea folder per line). Not resolved.
-11. **Owner item 125 is not written.** The last item in `.ignore/owner_decisions.md` is 124. A commit title of the day says "owner item 125 to write" (git log, not read here). The recorder uses max plus one, so the next record gets 125.
+7. **Reservation wording.** Owner_decisions item 118 (d) mentions stale markers on lines 136 and 148 of `todo.md` (2026-11-17 numbering). On 2026-11-19 line 136 mentions the tag only inside a rule text, line 148 is a ticked entry with no tag, and the real reservations are on lines 238 and 266. Line 485 mentions the tag inside a finished rule-fix note.
+8. **`task occupied by` wording.** `todo.md` line 136 says the execute, loop and parallel prompts use the tag `[task occupied by ...]`. The prompts use `[currently being worked on , avoid edits ]` (`execute_prompt.md` line 61, `loop_prompt.md` line 36, `parallel_prompt.md` line 168). A search of `.agents/` for `task occupied` found no match, so the note in `todo.md` line 66 is stale.
+9. **`test_queue_todo_ids.py` is in CTest (resolved 2026-11-19).** `CMakeLists.txt` line 2611 registers `queue_todo_ids_lint` (lines 2611-2615, label `lint`), next to the tick, mirror, done-when and critical-path checks (lines 2397-2460). Its baseline is empty.
+10. **No code reads `queue.md` except the lint.** The owner memory `todo-and-queue-files` says "run-queue input files are generated from queue.md". Search of `tools/`, `scripts/`, `.ignore/scripts/` and `tests/` on 2026-11-19 found no generator and no reader other than `test_queue_todo_ids.py`. The run queue `tools/runq/lanes.py` reads its own input (one idea folder per line). Not resolved.
+11. **Next owner item number (resolved as a question of numbering).** The last item in `.ignore/owner_decisions.md` on 2026-11-19 is 155 (the closing of the queue, 10:20). The recorder uses the highest number plus one, so the next record gets 156.
 12. **Timing of the recorder inside lanes.** `lanes.py` `record()` calls the recorder in dry-run mode and writes the draft into `tools/runq/state/records/` (inside the repo). Whether this write can happen during a timed window is not stated in the files read; the rule says no file changes in the repo during a timed run (`05_RULES.md` line 8). Check in the queue chapter.
 13. **Which edits are allowed during a timed run.** A common reading is that only the todo and queue files may change during a timed run, with no git. The files say otherwise: `05_RULES.md` line 8 forbids "file changes in the repo" during a timed run and says drafts go outside the repo; memory `todo-and-queue-files` says todo and queue updates happen at queue pauses, never during a timed run. This chapter follows the files: no tracker edit during timing. The only allowed background process is a silent watcher (memory `no-git-or-agents-during-timing`).
 14. **`validate-tracker.mjs`.** Its header says it runs after every tracker edit. Not run here. It is not in CTest (not checked in `CMakeLists.txt`).
-15. **`todo-entries.mjs` file filter.** Its header says it reads `.ignore/todo/todo_*.md`; the legend uses `--file todo.md` (line 673). Not run here; the answer depends on whether `todo.md` matches its glob.
-16. **Two different counts of "open entries".** Sweep item 118 says "all 300 open entries covered". The counts in section 4.5 (244 open checkboxes in `todo.md`, 174 indented plus 70 top-level) come from a different scope. Do not reconcile the two without the sweep's scope definition.
+15. **`todo-entries.mjs` file filter.** Its header says it reads `.ignore/todo/todo_*.md`; the legend uses `--file todo.md` (line 743). Not run here; the answer depends on whether `todo.md` matches its glob.
+16. **Two different counts of "open entries".** Sweep item 118 says "all 300 open entries covered". The counts in section 4.5 (169 open checkboxes in `todo.md` on 2026-11-19: 96 indented plus 73 top-level) come from a different scope. Do not reconcile the two without the sweep's scope definition.
 17. **Parent-only ids.** The tick lint's PARENT regex needs a bold name (`**name**`) on the parent line. Entries whose id is only in backticks, such as `new-148-tiled-lights-binned` (line 34), are not checked by the tick lint. Whether this is intended is not stated.
 18. **Reservation of the `[->current<-]` queue marker.** `queue.md` section 1 uses `[~]` for running and `[->current<-]` for the position. The todo file has no equivalent. Not a conflict, but the two files use different markers for "running".
 19. **Recorder and ideas without a `run-` child.** Entries such as `table-vs-live-occlusion` (E3) receive the RESULT on the parent. The files give no rule for when a run needs its own child. Manual choice.
 20. **Owner-gated list is a snapshot.** `owner_gated_groups_2026-11-18.md` lists 121 entries and says "Now ticked `[x]` in todo.md: 0". Later ticks will make the count stale. The file is a dated audit, not a live list.
-21. **Dependency graph text.** `todo.md` line 731 says the prose critical path is "SUPERSEDED — kept for history only" and points to a 2026-10-06 note. The generated block at line 740 is the one the drift check reads. Not a conflict, but two critical paths exist in the file.
-22. **Lines and counts move.** Every number in this chapter is from 2026-11-18. Re-count before quoting.
+21. **Dependency graph text.** `todo.md` line 801 says the prose critical path is "SUPERSEDED — kept for history only" and points to a 2026-10-06 note. The generated block at line 810 is the one the drift check reads. Not a conflict, but two critical paths exist in the file.
+22. **Lines and counts move.** Every number in this chapter is from 2026-11-19 (checked that day; before that, 2026-11-18). Re-count before quoting.
 
 ## Review notes by the main session (2026-11-18)
 

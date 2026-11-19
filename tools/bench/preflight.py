@@ -20,7 +20,7 @@ Checks (each PASS / WARN / FAIL; any FAIL -> exit 4):
                 must be on that plan (FAIL otherwise; "the same plan every time").
   P4 load       FOREIGN CPU load (every process outside this tool's own process
                 tree, measured over 2 s) above the machine's max_cpu_load_pct
-                (registry; default 15 %, PROVISIONAL): FAIL. The top foreign
+                (registry; default 8 %, PROVISIONAL; the Intel 155U row says 15): FAIL. The top foreign
                 processes are recorded, so a FAIL names its cause.
   P5 bottleneck only with --report and --claim: for a nosp_neural_index_demo
                 --bench-gpu timer report, GPU Bunnies <= CPU Draw Submit means the
@@ -480,7 +480,7 @@ def main(argv=None):
     ap.add_argument("--report", type=Path, metavar="FILE")
     ap.add_argument("--claim", choices=["gpu", "cpu", "frame"])
     ap.add_argument("--max-cpu-load", type=float, default=None,
-                    help="override the machine's max_cpu_load_pct (default 15 %%, provisional)")
+                    help="override the machine's max_cpu_load_pct (default 8 %%, provisional)")
     ap.add_argument("--json", type=Path, metavar="OUT")
     ap.add_argument("--md", type=Path, metavar="OUT")
     ap.add_argument("--print", action="store_true", help="print the machine facts and exit")
