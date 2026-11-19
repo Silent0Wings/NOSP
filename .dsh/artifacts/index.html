@@ -190,6 +190,12 @@ ul.examples a:focus-visible { outline: 2px solid var(--accent); outline-offset: 
       </div>
       <div class="what">Shadow caster table with the light frustum (PASS, graduated; 49-55 % faster than plain light-frustum culling, 67-81 % faster than box-tree culling).</div>
     </li>
+    <li>
+      <div>
+        <a href="nosp-149-160-gpu-visibility-caches/index.html">nosp-149-160-gpu-visibility-caches/</a><span class="ideas">ideas 149 + 160 + 165</span>
+      </div>
+      <div class="what">GPU visibility caches: network every frame, onion cache, table + network on a miss, tuned onion (table 37-52 % faster and tuned onion 40-52 % faster than the whole mesh; hardware records of the tuned run not yet final).</div>
+    </li>
   </ul>
 </main>
 <script>

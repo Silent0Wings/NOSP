@@ -346,6 +346,29 @@ def estimate_seconds(rows: Dict[str, int], seconds_per_row: Optional[float],
     return out
 
 
+def measured_row_rate(summaries: Sequence[Dict[str, Any]]) -> Optional[float]:
+    """Seconds per network row, measured by finished training runs: the sum of their train seconds over the sum of
+    their network rows (the arm summaries of one run). None when the summaries hold no measurement."""
+    secs = sum(float(s.get("train_seconds") or 0.0) for s in summaries)
+    rows = sum(int(s.get("network_rows") or 0) for s in summaries)
+    return secs / rows if rows > 0 and secs > 0.0 else None
+
+
+def train_cap_problems(per_seed_train_s: Optional[float], total_train_s: Optional[float], *, nseeds: int,
+                       per_seed_limit_s: float, total_limit_s: float) -> List[str]:
+    """The training limits of a run. The per-stage limit applies to ONE seed's training (both arms: one training
+    run); the total limit applies to the whole train_bins stage, all seeds together. A 3-seed run is checked against
+    both, so neither limit is hit by mistake through the other."""
+    problems: List[str] = []
+    if per_seed_train_s is not None and per_seed_train_s > per_seed_limit_s:
+        problems.append(f"train_bins for one seed ({per_seed_train_s:.0f} s) is over the per-seed limit "
+                        f"{per_seed_limit_s:.0f} s")
+    if total_train_s is not None and total_train_s > total_limit_s:
+        problems.append(f"train_bins for {nseeds} seed(s) ({total_train_s:.0f} s) is over the total limit "
+                        f"{total_limit_s:.0f} s")
+    return problems
+
+
 # -- networks (torch imported inside the functions) --------------------------------------------------
 
 def build_net(arm: str, in_dim: int, hidden: int, offset_count: int):

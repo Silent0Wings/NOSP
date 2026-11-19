@@ -454,3 +454,50 @@ def test_every_cpu_inference_call_in_the_flow_is_declared():
     assert sorted(calls) == ["export_onnx", "guard", "latency", "predict"]
     for stage in calls:
         CR.require_declared_cpu_inference(stage, "the flow")
+
+
+# -- the estimate from the measured one-seed run, and the two training caps -------------------------------------------
+
+KEPT = REPO / CFG["estimate"]["one_seed_full_run_dir"] / "07_train_bins"
+ONE_SEED_SUMMARIES = [{"train_seconds": 35.919, "network_rows": 1080000},   # offset_bins, 2026-11-18 full run
+                      {"train_seconds": 24.192, "network_rows": 1080000}]  # grid_21x25
+
+
+def test_row_rate_is_measured_from_the_train_summaries():
+    assert G.measured_row_rate(ONE_SEED_SUMMARIES) == pytest.approx((35.919 + 24.192) / 2160000)
+    assert G.measured_row_rate([]) is None
+    assert G.measured_row_rate([{"train_seconds": 0.0, "network_rows": 5}]) is None
+
+
+def test_three_seed_estimate_from_the_one_seed_numbers_is_minutes():
+    rows_per_seed = G.estimate_rows(4800, 600, 600, 100, arms=2, smooth=True)["train_bins"]
+    assert rows_per_seed == 2160000
+    rate = G.measured_row_rate(ONE_SEED_SUMMARIES)
+    per_seed = G.estimate_seconds({"train_bins": rows_per_seed}, rate, 10.0)["train_bins"]
+    assert per_seed == pytest.approx(60.111 + 10.0, rel=1e-3)
+    assert 3 * per_seed < 5 * 60                                  # three seeds: a few minutes, not 40
+
+
+def test_kept_one_seed_run_gives_a_three_seed_estimate_of_minutes():
+    if not KEPT.is_dir():
+        pytest.skip("the kept one-seed run is not on disk")
+    summaries = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(KEPT.glob("*_train_summary.json"))]
+    rate = G.measured_row_rate(summaries)
+    assert rate is not None and 1e-6 < rate < 1e-4
+    rows = G.estimate_rows(4800, 600, 600, 100, arms=2, smooth=True)["train_bins"]
+    assert 3 * G.estimate_seconds({"train_bins": rows}, rate, 10.0)["train_bins"] < 10 * 60
+
+
+def test_caps_are_per_seed_and_total_and_never_mixed():
+    kw = dict(nseeds=3, per_seed_limit_s=1800.0, total_limit_s=3600.0)
+    # the 2026-11-19 failure: a 3-seed total (2442 s) was compared with the per-seed cap; here it passes
+    assert G.train_cap_problems(814.0, 2442.0, **kw) == []
+    assert G.train_cap_problems(1900.0, 2442.0, **kw)[0].startswith("train_bins for one seed")
+    assert G.train_cap_problems(800.0, 4000.0, **kw)[0].startswith("train_bins for 3 seed")
+    assert G.train_cap_problems(None, None, **kw) == []
+
+
+def test_flow_applies_the_caps_through_the_helper():
+    flow = (IDEA / "scripts" / "run_flow.py").read_text(encoding="utf-8")
+    assert "train_cap_problems(per_seed_train, seconds[\"train_bins\"]" in flow
+    assert "max_train_total_seconds" in flow and "measured_row_rate" in flow

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSP · GPU visibility caches</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <main class="side" id="side">
+    <div class="side-head">
+      <span class="tag">Ideas 149 · 160 · 165 · GPU visibility caches</span>
+      <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
+    </div>
+    <h1>A small network picks the parts to draw, and its answer is kept while the camera barely moves.</h1>
+
+    <section class="tour" aria-live="polite">
+      <div class="tour-steps" id="tourDots"></div>
+      <h2 id="tourTitle"></h2>
+      <p id="tourText"></p>
+      <p class="tour-try" id="tourTry"></p>
+      <div class="tour-nav">
+        <button type="button" class="btn-big" id="backBtn" title="Previous step of the tour.">← Back</button>
+        <button type="button" class="btn-big btn-primary" id="nextBtn" title="Next step of the tour.">Next →</button>
+      </div>
+    </section>
+
+    <div class="headline">
+      <div class="headline-num" id="headlineNum">-</div>
+      <div class="headline-text" id="headlineText"></div>
+    </div>
+
+    <div class="size-row">
+      <span class="size-label">Mesh size</span>
+      <div class="switch" id="sizeSwitch" role="group" aria-label="Mesh size of the recorded numbers"></div>
+    </div>
+    <p class="limit" id="limitText"></p>
+
+    <details class="details" id="details">
+      <summary title="Open or close the numbers, how they were made and the limits.">Details</summary>
+      <div id="detailsBody"></div>
+    </details>
+  </main>
+
+  <div class="stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="hud-run">
+        <span class="hud-big" id="hudRuns">-</span><span class="hud-unit"> % of the last 100 frames</span>
+      </div>
+      <div class="hud-caption">the network ran on this share of frames</div>
+      <div class="hud-bar"><span id="hudFill"></span></div>
+      <div class="hud-frame" id="hudFrame"></div>
+      <div class="hud-count"><span class="hud-label">Drawn</span> <span id="hudDrawn">-</span> <span class="hud-of">of <span id="hudTotal">-</span> parts</span></div>
+      <div class="hud-count"><span class="hud-label" id="hudStoredLabel"></span> <span id="hudStored">-</span></div>
+      <div class="hud-note">Wrongly skipped, reported only: <span id="hudHoles">-</span></div>
+      <div class="legend" aria-label="Colours of the parts">
+        <div><span class="sw sw-cached"></span>Drawn from a stored answer</div>
+        <div><span class="sw sw-fresh"></span>Drawn from a fresh answer this frame</div>
+        <div><span class="sw sw-skip"></span>Skipped</div>
+        <div><span class="sw sw-cone"></span>Zone of a stored answer (cone)</div>
+      </div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-slide">
+        <label class="slide-label" for="speedSlider">Camera speed</label>
+        <input type="range" id="speedSlider" min="0" max="160" step="1" value="5" title="How far the camera turns each frame. Drag to change; 0 holds the camera still.">
+        <span class="speed-value" id="speedValue"></span>
+      </div>
+      <div class="dock-row">
+        <label class="variant-label" for="variantSel">Variant</label>
+        <select id="variantSel" title="Which way the visible parts are chosen: each variant keeps its own stored answers."></select>
+      </div>
+      <div class="dock-row">
+        <button type="button" class="btn-big" id="teleportBtn" title="Jump the camera to the next of four views.">Teleport</button>
+        <button type="button" class="btn-big" id="playBtn" aria-pressed="true" title="Stop or restart the camera's own movement.">Pause camera</button>
+      </div>
+      <div class="dock-hint">Drag the scene to look around. Push the speed up to see the cache miss.</div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script src="../common/nav.js" defer></script>
+</body>
+</html>

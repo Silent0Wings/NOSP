@@ -157,8 +157,7 @@ measured rate (this idea's quick run when present, else idea 130's recorded full
 
 A stage estimated above 30 min stops the run (per seed: one training run of both arms). Full mode also prints the
 FULL-RUN MINUTES for its seeds and stops the run above 180 min. The one-seed full run of 2026-11-18 took 76.8 s of
-stage time (`train_bins` 61.9 s, `eval` 11.8 s, `latency` 0.4 s; command 91.3 s). Estimate for 3 seeds from the
-quick-run rate: about 31 min (training about 30 min at that upper-bound rate); the real cost should be far less.
+stage time (`train_bins` 61.9 s, `eval` 11.8 s, `latency` 0.4 s; command 91.3 s). Estimate for 3 seeds from the measured rate of the kept one-seed run: about 4.2 min (training about 190 s). The 2026-11-19 queue run stopped at the estimate: the quick-run rate was start-up dominated, and the cap compared the 3-seed total with the per-seed cap.
 Full mode stops, saying so, when the kept one-seed record or a measured rate is missing.
 
 ## 9. Files

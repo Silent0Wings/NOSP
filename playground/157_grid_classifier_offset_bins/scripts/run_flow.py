@@ -276,15 +276,23 @@ def stage_estimate(ctx: Context) -> Dict[str, Any]:
     fixed = float(est["fixed_train_seconds"])
     rows = G.estimate_rows(int(sizes["train"]), int(sizes["val"]), int(sizes["test"]), int(ctx.p["epochs"]),
                            arms=len(ARMS), smooth=float(CFG["network"]["lambda_smooth"]) > 0.0, seeds=nseeds)
-    rate, source = None, "no measured rate yet (run --quick first)"
+    # The rate is MEASURED by the kept one-seed full run (its arm summaries: train seconds over network rows, on this
+    # GPU). The quick run is start-up dominated (about 10 times too slow per row), so it is only a fallback.
+    rate, source = None, "no measured rate yet (keep the one-seed full run, or run --quick first)"
+    kept_dir = fc.REPO / est["one_seed_full_run_dir"] / "07_train_bins"
+    kept = [s for s in (_read_json(p) for p in sorted(kept_dir.glob("*_train_summary.json"))) if s] if kept_dir.is_dir() else []
+    rate = G.measured_row_rate(kept)
+    if rate is not None:
+        source = (f"the kept one-seed full run ({sum(int(s['network_rows']) for s in kept)} rows in "
+                  f"{sum(float(s['train_seconds']) for s in kept):.1f} s, measured on this machine)")
     quick_root = fc.output_root(ctx.idea, "quick")
     own = sorted(quick_root.glob(f"*_train_bins/{G.ARM_BINS}_s*_train_summary.json"))
-    summary = _read_json(own[0]) if own else None
+    summary = _read_json(own[0]) if own and rate is None else None
     if summary and summary.get("seconds_per_network_row"):
         rate = float(summary["seconds_per_network_row"])
         source = (f"this idea's quick run ({summary.get('network_rows')} rows in {summary.get('train_seconds')} s on "
                   f"{summary.get('device_name')}; start-up dominated, so an upper estimate)")
-    else:
+    elif rate is None:
         parent = _read_json(fc.REPO / CFG["reference"]["parent_train_summary"])
         if parent and parent.get("train_seconds") and parent.get("train_views"):
             parent_rows = int(parent["epochs"]) * (2 * int(parent["train_views"]) + int(parent["val_views"]))
@@ -330,11 +338,15 @@ def stage_estimate(ctx: Context) -> Dict[str, Any]:
         if minutes > float(est["max_full_run_minutes"]):
             print(f"  estimate: !!! OVER {est['max_full_run_minutes'] / 60:.0f} HOURS: {minutes / 60:.2f} h, "
                   "the full run is NOT started")
-    slow = [f"{k} ({v:.0f} s)" for k, v in seconds.items() if v is not None and v > float(est["max_stage_seconds"])]
-    if per_seed_train is not None and per_seed_train > float(est["max_stage_seconds"]):
-        slow.append(f"train_bins per seed ({per_seed_train:.0f} s)")
-    if slow:
-        raise fc.StepFailed("estimated above the limit of " + str(est["max_stage_seconds"]) + " s: " + ", ".join(slow)
+    # Caps: the per-stage limit is per seed for train_bins (one training run of both arms); the total limit covers the
+    # whole train_bins stage. The other stages are one call each: their total is checked against the per-stage limit.
+    problems = G.train_cap_problems(per_seed_train, seconds["train_bins"], nseeds=nseeds,
+                                    per_seed_limit_s=float(est["max_stage_seconds"]),
+                                    total_limit_s=float(est["max_train_total_seconds"]))
+    problems += [f"{k} ({v:.0f} s)" for k, v in seconds.items()
+                 if k != "train_bins" and v is not None and v > float(est["max_stage_seconds"])]
+    if problems:
+        raise fc.StepFailed("estimate over a stage limit: " + "; ".join(problems)
                             + "; fix the stage before the run")
     if ctx.mode == "full":
         if minutes is None:
