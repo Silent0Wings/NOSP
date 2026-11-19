@@ -4,7 +4,7 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 157 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 161 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
@@ -13,8 +13,8 @@ This index covers all 157 ideas. Project overview: [root README](../../README.md
 | PASS | 43 |
 | FAIL | 81 |
 | INCOMPLETE | 18 |
-| NOT RUN | 14 |
-| NOT IMPLEMENTED | 1 |
+| NOT RUN | 17 |
+| NOT IMPLEMENTED | 2 |
 
 **0 of the 142 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
@@ -229,6 +229,10 @@ Skipping work behind visible content, with curved surfaces or a pose-to-depth-cu
 | 15 | [_pooled_mask_vs_whole_mesh](../../playground/155_pooled_mask_vs_whole_mesh/README.md) | Idea 122's pooled region mask alone, no network at run time, against the whole mesh drawn with hardware back-face culling. | Not run (smoke: PASS) | not checked | [folder](../../playground/155_pooled_mask_vs_whole_mesh/) | [plan](../../.ignore/implementation/plan_pooled_mask_vs_whole_mesh.md) |
 | 15 | [_onion_low_latency_gpu](../../playground/158_onion_low_latency_gpu/README.md) | The onion as a low-latency inference layer on the GPU: idea 131's pre-measured anchors with winner idea 125's live-cache rule, the network, the cache and the draw all on the GPU. | Not run (smoke: INCOMPLETE) | not checked | [folder](../../playground/158_onion_low_latency_gpu/) | [plan](../../.ignore/implementation/plan_onion_low_latency_gpu.md) |
 | 16 | [_gpu_visibility_onion_cache](../../playground/160_gpu_visibility_onion_cache/README.md) | Idea 149's V2 judged alone: the network with the onion cache on the GPU against the live GPU culls and the whole-mesh draw. | **PASS** (3/3 units), [graduated](../../winning_ideas/160_gpu_visibility_onion_cache/GRADUATION.md) | not checked | [folder](../../playground/160_gpu_visibility_onion_cache/) | [plan](../../.ignore/implementation/plan_gpu_visibility_onion_cache.md) |
+| 16 | [_shadow_caster_table_tuned_baseline](../../playground/162_shadow_caster_table_tuned_baseline/README.md) | Idea 146's light-pose table tested against a tuned flat light-frustum test (structure-of-arrays, AVX2) and the whole-mesh draw, on the same meshes and light poses. | Not run | not checked | [folder](../../playground/162_shadow_caster_table_tuned_baseline/) | [plan](../../.ignore/implementation/plan_shadow_caster_table_tuned_baseline.md) |
+| 16 | [_gpu_visibility_jumpy_camera](../../playground/163_gpu_visibility_jumpy_camera/README.md) | Idea 149's caches under a jumpy camera: how the gain against the whole mesh shrinks with jump rate and turn speed (a measurement, no pass or fail). | Not run | not checked | [folder](../../playground/163_gpu_visibility_jumpy_camera/) | [plan](../../.ignore/implementation/plan_gpu_visibility_jumpy_camera.md) |
+| 16 | [_tiled_lights_wide_pose_table](../../playground/164_tiled_lights_wide_pose_table/README.md) | Idea 148's tile light lists with a wide pose table: the range cap lifted and the pole cells built, a per-tile light loop timed in every arm, no network. | Not run | not checked | [folder](../../playground/164_tiled_lights_wide_pose_table/) | [plan](../../.ignore/implementation/plan_tiled_lights_wide_pose_table.md) |
+| 16 | [_configurable_onion_cache](../../playground/165_configurable_onion_cache/README.md) | Idea 160's onion cache made configurable: K anchors, zone size, an outer layer, linear or bucketed search, per-view or tour protocol, tuned on views apart from the held-out ones. | Not implemented | not checked | [folder](../../playground/165_configurable_onion_cache/) | [plan](../../.ignore/implementation/plan_configurable_onion_cache.md) |
 | 15 | [_part_lod_table](../../playground/159_part_lod_table/README.md) | Idea 154's level of detail per part taken from a table by camera region, as idea 145 stores answers, with no network at run time. | Not run | not checked | [folder](../../playground/159_part_lod_table/) | [plan](../../.ignore/implementation/plan_part_lod_table.md) |
 | 16 | [_table_normal_bins_gpu](../../playground/161_table_normal_bins_gpu/README.md) | Idea 147's table plus normal bins with the row lookup, the bin test and the draw commands all done on the GPU; the CPU only starts the frame. | Not implemented | not checked | [folder](../../playground/161_table_normal_bins_gpu/) | [plan](../../.ignore/implementation/plan_table_normal_bins_gpu.md) |
 
