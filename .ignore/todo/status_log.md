@@ -298,3 +298,13 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Owner's ruling:** a win under a stated condition counts as a win when the condition is stated with it.
 
 **Running now:** no run. A worker builds the first winner variant in the scene: the visibility caches (idea 167).
+
+## 2026-11-19 17:59 (machine clock)
+
+- The workflow handbook is updated to today (owner's request), committed and pushed. Its diagrams were read for syntax, not rendered.
+- Open point of the scene harness answered from stored data: the depth-pyramid arm does remove a few objects (roughly 5 % to 14 % fewer drawn, never a visible one), but that saves less than the test costs. Per-object frustum culling stays the strongest baseline. The 'objects drawn' column of that arm showed the frustum count, not what the GPU drew.
+- Idea 167 (the visibility caches in the scene): tool and self-checks built and committed. A second worker builds the timed loop and the flow.
+
+**Running now:** no run. One worker.
+
+**Waits for the owner:** nothing new (snapshot sitting, RenderDoc checklist).

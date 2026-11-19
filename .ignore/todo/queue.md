@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 17:50 by the machine's clock (step ended: idea 167's first worker reported PARTLY BUILT: tool and self-checks done and checked by the main session (5 tests, catalog entry, docs); the timed scene loop and the flow are missing; a second worker builds them next; no run timing.)
+Last update: 2026-11-19 17:59 by the machine's clock (step ended: the pyramid arm's drawn count read from stored data (item 168): it removes about 5 to 14 % of the objects, less than it costs; the timing column showed the frustum count; idea 167 part-built and committed; a second worker builds its timed loop and flow; no run timing.)
 
 ## 1. Running now
 
