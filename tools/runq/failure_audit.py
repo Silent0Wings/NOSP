@@ -7,7 +7,10 @@ disappears once the decision cost is counted, little headroom, a degenerate netw
 cause. The cause and the drop / reiterate decision belong to the read-only agent audit that follows (lanes.py pauses
 for it when `needs_agent_audit` is true); this script never decides them.
 
-Usage: python failure_audit.py <idea> [--mode full] [--repo PATH] [--print]
+If the run folder holds a breakdown.json (tools/runq/breakdown.py), its table is printed first and gives the first
+guess; without it the report says so in one line.
+
+Usage: python failure_audit.py <idea> [--mode full] [--repo PATH] [--print] [--out DIR]
 Exit 0 always when the run's records are readable (the flags are data, not errors); 2 when they are not.
 """
 from __future__ import annotations
@@ -19,6 +22,8 @@ import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+import breakdown as BD  # tools/runq/breakdown.py: the per-run breakdown.json (same folder as this file)
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -164,6 +169,18 @@ def first_guess(verdict: str, flags: List[Dict[str, str]], by_cat: Dict[str, flo
     return order
 
 
+def breakdown_of(run: Path) -> Tuple[str, Any]:
+    """('valid', object) | ('invalid', problems) | ('missing', None) for the run's breakdown.json."""
+    if not (run / BD.FILE_NAME).is_file():
+        return "missing", None
+    try:
+        obj = BD.read_breakdown(run)
+    except ValueError as e:
+        return "invalid", [str(e)]
+    problems = BD.validate(obj)
+    return ("invalid", problems) if problems else ("valid", obj)
+
+
 def audit(idea: str, mode: str = "full", repo: Path = REPO) -> Dict[str, Any]:
     run = repo / "playground" / "_output" / idea / mode
     verdict_path, state_path = run / "verdict.json", run / "state.json"
@@ -180,16 +197,44 @@ def audit(idea: str, mode: str = "full", repo: Path = REPO) -> Dict[str, Any]:
     flags = metric_flags(km, detail)
     guess = first_guess(verdict, flags, by_cat, total)
     needs = verdict in ("FAIL", "INCOMPLETE", "BLOCKED", "ERROR", "UNKNOWN") or bool(flags)
-    return {"idea": idea, "mode": mode, "verdict": verdict, "passed": v.get("passed"), "total": v.get("total"),
-            "detail": detail, "stage_seconds": [{"stage": n, "seconds": s, "category": c} for n, s, c in rows],
-            "seconds_by_category": by_cat, "seconds_total": total, "flags": flags, "cause_first_guess": guess,
-            "needs_agent_audit": needs, "causes_vocabulary": list(CAUSES)}
+    res = {"idea": idea, "mode": mode, "verdict": verdict, "passed": v.get("passed"), "total": v.get("total"),
+           "detail": detail, "stage_seconds": [{"stage": n, "seconds": s, "category": c} for n, s, c in rows],
+           "seconds_by_category": by_cat, "seconds_total": total, "flags": flags, "cause_first_guess": guess,
+           "needs_agent_audit": needs, "causes_vocabulary": list(CAUSES)}
+    status, payload = breakdown_of(run)
+    if status == "valid":
+        res["breakdown"] = payload
+        largest = max(payload["budget_us"].items(), key=lambda kv: kv[1] or 0.0)
+        res["breakdown_first_guess"] = largest[0] if (largest[1] or 0.0) > 0 else None
+        share = payload["oracle_gap"]["possible_gain_pct"] if payload["oracle_gap"] else None
+        if share is not None and share < NO_HEADROOM_PCT:
+            res["cause_first_guess"] = ["no_headroom"] + [c for c in guess if c != "no_headroom"]
+    elif status == "invalid":
+        res["breakdown_problems"] = payload
+    return res
+
+
+def render_breakdown(a: Dict[str, Any]) -> List[str]:
+    """The breakdown section, printed before the stage-seconds table."""
+    if "breakdown" in a:
+        bd = a["breakdown"]
+        out = ["## Breakdown (breakdown.json)", "", BD.render_markdown(bd), ""]
+        if a.get("breakdown_first_guess"):
+            out.append(f"First guess from the breakdown: largest category `{a['breakdown_first_guess']}`.")
+        share = bd["oracle_gap"]["possible_gain_pct"] if bd["oracle_gap"] else None
+        if share is not None and share < NO_HEADROOM_PCT:
+            out.append(f"Possible gain against the baseline {share:.1f} % (under {NO_HEADROOM_PCT:g} %): no headroom.")
+        return out + [""]
+    if "breakdown_problems" in a:
+        return ["breakdown.json present but INVALID: " + "; ".join(a["breakdown_problems"])]
+    return ["no breakdown.json (required for new ideas: tools/runq/breakdown.py)"]
 
 
 def render(a: Dict[str, Any]) -> str:
     out = [f"# Failure audit (automatic first pass): {a['idea']} ({a['mode']})", "",
-           f"Verdict: **{a['verdict']}** ({a['passed']} / {a['total']})  ", f"Detail: {a['detail'][:600]}", "",
-           "## Where the run's time went", "", "| stage | seconds | share | category |", "|---|---:|---:|---|"]
+           f"Verdict: **{a['verdict']}** ({a['passed']} / {a['total']})  ", f"Detail: {a['detail'][:600]}", ""]
+    out += render_breakdown(a)
+    out += ["## Where the run's time went", "", "| stage | seconds | share | category |", "|---|---:|---:|---|"]
     tot = a["seconds_total"] or 0.0
     for r in a["stage_seconds"]:
         share = f"{100 * r['seconds'] / tot:.1f} %" if tot else "-"
@@ -209,12 +254,13 @@ def render(a: Dict[str, Any]) -> str:
     return "\n".join(out)
 
 
-def write_audit(idea: str, mode: str = "full", repo: Path = REPO) -> Dict[str, Any]:
-    """audit() plus the two files next to the run's records; returns the result."""
+def write_audit(idea: str, mode: str = "full", repo: Path = REPO, out_dir: Optional[Path] = None) -> Dict[str, Any]:
+    """audit() plus the two files next to the run's records (or in out_dir); returns the result."""
     res = audit(idea, mode, repo)
-    run = repo / "playground" / "_output" / idea / mode
-    (run / "failure_audit.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
-    (run / "failure_audit.md").write_text(render(res), encoding="utf-8")
+    dest = Path(out_dir) if out_dir else repo / "playground" / "_output" / idea / mode
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / "failure_audit.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    (dest / "failure_audit.md").write_text(render(res), encoding="utf-8")
     return res
 
 
@@ -224,9 +270,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--mode", default="full", choices=("full", "quick"))
     ap.add_argument("--repo", type=Path, default=REPO)
     ap.add_argument("--print", action="store_true", help="print the report too")
+    ap.add_argument("--out", type=Path, default=None, help="write the two files to DIR instead of the run folder")
     a = ap.parse_args(argv)
     try:
-        res = write_audit(a.idea, a.mode, a.repo)
+        res = write_audit(a.idea, a.mode, a.repo, a.out)
     except (OSError, ValueError) as e:
         print(f"failure_audit: {e}")
         return 2
