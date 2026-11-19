@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 130's offset head (a per-class sigmoid trained with SmoothL1, never snapped) cost 1.24 % against the best bin. This variant predicts 21 normal logits and 21 x 25 offset-bin logits and takes the picked bin's grid offset. Training is on the GPU. The run-time decision is a small native path on the CPU (AVX2), because its answer feeds the CPU tree builder once per view rebuild; feature building and the network are both inside the gate, timed apart.
 
-**Current status:** **PASS** (1/1 units, full run 2026-11-18).
+**Current status:** **ERROR** (full run 2026-11-19).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -118,13 +118,13 @@ tests/                        test_offset_bins.py, test_native_infer.py
 
 ## Estimate (before a run is queued)
 
-Stage `estimate` prints network rows, seconds per stage and the FULL-RUN MINUTES for the seeds of the mode. The rate is this idea's quick run (`offset_bins_s*_train_summary.json`), an upper estimate because the quick run is start-up dominated. The fixed overhead and the latency and scoring time of one seed come from the kept one-seed full run (`full_1seed_2026-11-18/state.json`). Full mode stops, saying so, when the kept run or the quick rate is missing, when one seed's training is over `max_stage_seconds` (1800 s), or when the full run is over `max_full_run_minutes` (180, three hours).
+Stage `estimate` prints network rows, seconds per stage and the FULL-RUN MINUTES for the seeds of the mode. The rate is measured by the kept one-seed full run (its arm summaries: train seconds over network rows, about 2.8e-5 s per row). The quick run is start-up dominated (about 10 times too slow per row), so it is only a fallback. The fixed overhead and the latency and scoring time of one seed come from the kept one-seed full run (`full_1seed_2026-11-18/state.json`). Full mode stops, saying so, when the kept run or the quick rate is missing, when one seed's training is over `max_stage_seconds` (1800 s), or when the full run is over `max_full_run_minutes` (180, three hours).
 
 Full run, 3 seeds: 2 arms x 100 epochs x (2 x 4800 + 2 x 600) rows per seed, 3 seeds = 6.48 million training rows in `train_bins`.
 
 Recorded one-seed full run (2026-11-18, hardware record VALID): command wall time 91.3 s; stage seconds sum 76.8 s (`train_bins` 61.9 s, `eval` 11.8 s, `latency` 0.4 s).
 
-Estimate for 3 seeds from the quick-run rate: about 31 min (`train_bins` about 10 min per seed). The measured one-seed training (62 s) is far below that estimate, so the real run should be much shorter; the estimate is an upper bound.
+Estimate for 3 seeds from the measured rate: training about 190 s (about 70 s per seed incl. start-up), full run about 4.2 min. Caps: `max_stage_seconds` (1800 s) applies to one seed's training; `max_train_total_seconds` (3600 s) to the whole train_bins stage; `max_full_run_minutes` (180) to the whole run.
 
 ## Run
 

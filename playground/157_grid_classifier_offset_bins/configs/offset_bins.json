@@ -67,8 +67,9 @@
   "precision": "fp32"
  },
  "estimate": {
-  "_comment": "Rule 14: network rows and seconds per stage before the heavy stages. The rate is this idea's quick run when it exists, else idea 130's recorded full run (labelled). max_stage_seconds applies to ONE seed's training (both arms), since each seed is one training run; the estimate of all seeds is printed as the full-run minutes. A full run whose estimate is over max_full_run_minutes is not started (owner: 3 hours at most).",
+  "_comment": "Rule 14: network rows and seconds per stage before the heavy stages. The rate is this idea's quick run when it exists, else idea 130's recorded full run (labelled). max_stage_seconds applies to ONE seed's training (both arms), since each seed is one training run; max_train_total_seconds caps the whole train_bins stage (all seeds); the rate is measured by the kept one-seed full run; the estimate of all seeds is printed as the full-run minutes. A full run whose estimate is over max_full_run_minutes is not started (owner: 3 hours at most).",
   "max_stage_seconds": 1800,
+  "max_train_total_seconds": 3600,
   "max_full_run_minutes": 180,
   "one_seed_full_run_dir": "playground/_output/157_grid_classifier_offset_bins/full_1seed_2026-11-18",
   "fixed_train_seconds": 10
