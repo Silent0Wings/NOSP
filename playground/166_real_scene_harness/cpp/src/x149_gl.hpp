@@ -73,6 +73,8 @@ using GLsizeiptr = std::ptrdiff_t;
     X(void, DispatchCompute, (GLuint, GLuint, GLuint)) \
     X(void, MemoryBarrier, (GLbitfield)) \
     X(void, GenQueries, (GLsizei, GLuint*)) \
+    X(void, DeleteQueries, (GLsizei, const GLuint*)) \
+    X(void, GetTexImage, (GLenum, GLint, GLenum, GLenum, void*)) \
     X(void, BeginQuery, (GLenum, GLuint)) \
     X(void, EndQuery, (GLenum)) \
     X(void, GetQueryObjectui64v, (GLuint, GLenum, std::uint64_t*)) \
