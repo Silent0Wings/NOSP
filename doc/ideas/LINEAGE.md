@@ -38,7 +38,7 @@ its family, its full-run status and its parent, children and builds-on lists.
 - `doc/ideas/lineage.puml`: the same graph as PlantUML (render: `java -jar plantuml.jar -tsvg doc/ideas/lineage.puml`).
 - `tools/docs/build_idea_lineage.py`: rebuilds all three files from the catalog (`--check` reports stale files).
 
-Counts: 161 ideas, 51 roots, 125 variant edges, 97 builds-on edges.
+Counts: 162 ideas, 51 roots, 126 variant edges, 98 builds-on edges.
 
 Parent detection is a text rule (see the JSON's `rules`): it reads which earlier idea a description names first. A
 description that names a reused idea before its real parent gets the wrong parent; correct it in the catalog text.
@@ -215,6 +215,7 @@ graph LR
   n163["163 gpu visibility jumpy camera"]:::pass
   n164["164 tiled lights wide pose table"]:::notrun
   n165["165 configurable onion cache"]:::pass
+  n166["166 real scene harness"]:::notrun
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -340,6 +341,7 @@ graph LR
   n149 --> n163
   n148 --> n164
   n160 --> n165
+  n95 --> n166
 ```
 
 ## Nodes
@@ -440,7 +442,7 @@ graph LR
 | 92 gpu draw batched | gradient | BLOCKED | 87 | 93, 98, 101 | Idea 87's GPU draw-time question with 512 draws per timer query, so the A/A control can hold. Idea 87 was blocked because one GPU draw per timer query lasts a few microseconds. |
 | 93 pooled gpu draw | culling | PASS | 92 | 95 | Idea 92's GPU draw question re-timed fresh and decided by one pooled statistic, with one pooled A/A control instead of 35. Ideas 91 and 92 were blocked because, with 35 separate per-mesh A/A controls, one to three fail by chance in every run. |
 | 94 pooled culled wide tree | culling | PASS | 91 | - | Idea 91's BVH8_CPU question re-timed fresh and decided by one pooled statistic, with one pooled A/A control instead of 35. Idea 91 was blocked because, with 35 separate per-mesh A/A controls, two to four fail by chance in every run. |
-| 95 occlusion mesh size tiers | culling | BLOCKED | 93 | 96, 98 | Idea 93's GPU draw question per mesh size tier: 3 merged meshes each at about 100k, 250k and 500k triangles. Ideas 89 to 94 used 35 meshes of 192 to 86k triangles, half under 9k, so idea 93's pooled median is pulled down by tiny meshes. |
+| 95 occlusion mesh size tiers | culling | BLOCKED | 93 | 96, 98, 166 | Idea 93's GPU draw question per mesh size tier: 3 merged meshes each at about 100k, 250k and 500k triangles. Ideas 89 to 94 used 35 meshes of 192 to 86k triangles, half under 9k, so idea 93's pooled median is pulled down by tiny meshes. |
 | 96 occlusion size tiers all meshes | culling | PASS | 95, 89 | 97, 98, 121 | Idea 95's size tiers with all 9 merged meshes drawn on the GPU, idea 89's back-face hole demotion dropped. Idea 95 ended BLOCKED because idea 89's back-face hole rule demoted 2 of its 9 merged meshes. |
 | 97 occlusion pick cost | culling | PASS | 96 | - | Idea 96's GPU gain with the CPU pick counted: find each view's entry and bind its kept mesh, per size tier. Idea 96 timed only the GPU draw. |
 | 98 occlusion real model | culling | PASS | 96, 95, 92 | - | Idea 96's GPU question on one real model: an Objaverse scan of 290k triangles, idea 95's recipe and idea 92's draw. Idea 96's meshes are scenes of separate objects on a grid. |
@@ -507,3 +509,4 @@ graph LR
 | 163 gpu visibility jumpy camera | culling | PASS | 149 | - | Idea 149's caches under a jumpy camera: how the gain against the whole mesh shrinks with jump rate and turn speed (a measurement, no pass or fail). Idea 149's test walks smooth camera paths, which suits a cache: its network runs on under 7 % of frames. |
 | 164 tiled lights wide pose table | culling | not run | 148 | - | Idea 148's tile light lists with a wide pose table: the range cap lifted and the pole cells built, a per-tile light loop timed in every arm, no network. Idea 148's pose table answered only 33 % of the held-out views. |
 | 165 configurable onion cache | culling | PASS | 160 | - | Idea 160's onion cache made configurable: K anchors, zone size, an outer layer, linear or bucketed search, per-view or tour protocol, tuned on views apart from the held-out ones. The owner's idea: the onion as a configurable, tuned solution with spatial buckets, so a camera in one layer and quadrant searches only that area. |
+| 166 real scene harness | culling | not run | 95 | - | A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. Every winner so far was measured on one object with mostly smooth cameras. |

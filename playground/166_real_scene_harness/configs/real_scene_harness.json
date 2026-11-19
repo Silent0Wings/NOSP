@@ -1,0 +1,95 @@
+{
+ "_comment": "Idea 166 (real scene harness, PROPOSED 2026-11-19; owner's answers to the plan's open questions). The harness: many instances of the nine merged meshes of idea 95 in three scene sizes (S10, S40, S160), one seeded layout per size, nine camera paths per size, and the baseline arms (draw_all, obj_frustum, obj_frustum_pyr, aa). MEASUREMENT ONLY: it decides nothing about a winner. Plan: .ignore/implementation/plan_real_scene_harness.md. Pins are filled by .ignore/context/tools/pin_config.py.",
+ "gate_status": "MEASUREMENT ONLY, PROPOSED (not declared; the owner confirms). Timing usability only, as idea 156 and 163 do it.",
+ "gate": "MEASUREMENT ONLY: the timing is usable when, per scene size, the A/A control is within 0.25 % of 1 with a half-width of at most 0.5 % and every row is present",
+ "aa_ratio_max": 0.0025,
+ "aa_half_width_max": 0.005,
+ "renderer_required": "RTX 3080",
+ "allow_battery": false,
+ "min_free_gb": 5,
+ "seeds": [
+  1337,
+  2024,
+  7
+ ],
+ "quick_seeds": [
+  1337
+ ],
+ "quick_size": "S10",
+ "quick_path_sets": [
+  "mix",
+  "slow"
+ ],
+ "sizes": [
+  "S10",
+  "S40",
+  "S160"
+ ],
+ "objects": {
+  "S10": 10,
+  "S40": 40,
+  "S160": 160
+ },
+ "pool": [
+  "T100k_1",
+  "T100k_2",
+  "T100k_3",
+  "T250k_1",
+  "T250k_2",
+  "T250k_3",
+  "T500k_1",
+  "T500k_2",
+  "T500k_3"
+ ],
+ "layout_seed": 20261119,
+ "path_frames": 600,
+ "path_blocks": {
+  "mix": 4,
+  "slow": 2,
+  "fast": 2,
+  "inplace": 1
+ },
+ "frames_per_sample": {
+  "S10": 128,
+  "S40": 32,
+  "S160": 8
+ },
+ "rounds": {
+  "S10": 20,
+  "S40": 20,
+  "S160": 10
+ },
+ "quick_rounds": 20,
+ "warmup": 5,
+ "order_seed": 20261119,
+ "estimate_limit_min": 180,
+ "estimate_basis": "idea 149 stored whole-mesh microseconds per frame x triangles drawn; replaced by the quick run's measured rate",
+ "arms": [
+  "draw_all",
+  "obj_frustum",
+  "obj_frustum_pyr",
+  "aa"
+ ],
+ "strongest_baseline_default": "obj_frustum_pyr",
+ "frozen_tool": "build-variants/x149/bin/nosp_x149_gpu_visibility.exe",
+ "frozen_tool_sha256": "97aff2287767b6e3cdeaeebb37418b5d21a40a45abb4bc8af21a62dae67c3c6c",
+ "pins": {
+  "playground/_output/101_occlusion_query_skip/full/state.json": "ca363b69540045804be3affd7cf604a3ff5219650c450bb6e1a988ca085161ae",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/manifest.json": "fd041f4c819c1fabb9aacb394e7f545cb1e1ff7d523e0fc3844fa26ff9a2d25d",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_1.obj": "c16e05c943273d3f8de5d28b0d64d9d2a63f46c10e48511075fa9a96090244e2",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_2.obj": "6a0afc01441766657620b5b19478d91ba2657e8e2609989eec44edb94834d98b",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T100k_3.obj": "7130aabcd8263ff44908e5a949e7bb0e9ff8876a3b19abd3c571cf88caae38de",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_1.obj": "c43d3e3048b551566364b1e5f04e8966056acfc37a1deee28bc671bc8ef1411a",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_2.obj": "c2650b17d68e95cca9fc4e9194d4e2e463105e8ca47c3da855de3c26311f2d29",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T250k_3.obj": "9b7b4d168aff1479d7b9fbb45a5556c90a6eb470259f1ce1ed0fc7443ad0b79f",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_1.obj": "9d90a52001b679fe7cae6d01f74e0f2290eafa222af1a49fd19c05d0b74a2a53",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_2.obj": "bd11e5eba3cab0bf29b443f4929b76660a01e9f5fb3ba87b9dafaebed92bed29",
+  "playground/_output/95_occlusion_mesh_size_tiers/full/04_merge/T500k_3.obj": "7e615a266170c6bb5b6f55fe058a8298cc5b7f31a37c68d26a293ab07cea290d",
+  "playground/_output/166_real_scene_harness/scene_build/S10.json": "b0b453a97a6ec27a6d99c9747e850ae9fb7d13482a716d5ca7fe363c7f561d91",
+  "playground/_output/166_real_scene_harness/scene_build/paths_S10.json": "2f698d227a3c2d6be3b42dcc79b40c5659e1e9db332a266397e960b8ac3e3432",
+  "playground/_output/166_real_scene_harness/scene_build/S40.json": "8ba39cbf22b740f41d3015dd103329487c9f1bfcefc92d4b8dba21a31bce68ac",
+  "playground/_output/166_real_scene_harness/scene_build/paths_S40.json": "b04bdec5ee23110bd80a13c169300fd1dbfb000eef028641f458b4405edf2625",
+  "playground/_output/166_real_scene_harness/scene_build/S160.json": "d2dfec256546c8e73a68992720812ebab55de635093276c825adfccf683260b8",
+  "playground/_output/166_real_scene_harness/scene_build/paths_S160.json": "d60694b487e9b644df9954453d8335a88979616d1341d578953d342862bd3ab0"
+ }
+}
