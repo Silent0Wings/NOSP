@@ -6,16 +6,16 @@ MEASUREMENT ONLY. This idea decides nothing about a winner. The decision is the 
 
 | size | arm | ratio | range | frame us | objects drawn | triangles drawn | paths |
 |---|---|---:|---:|---:|---:|---:|---:|
-| S10 | draw_all | 1.0000 | 1.0000 .. 1.0000 | 184.0 | 10.00 | 2258560 | 2 |
-| S10 | obj_frustum | 0.1468 | 0.0009 .. 0.2927 | 28.1 | 1.30 | 248180 | 2 |
-| S10 | obj_frustum_pyr | 2.8730 | 2.7841 .. 2.9619 | 529.3 | 1.30 | 248180 | 2 |
-| S10 | obj_frustum_pyr_b | 2.8517 | 2.7633 .. 2.9401 | 525.3 | 1.30 | 248180 | 2 |
+| S10 | draw_all | 1.0000 | 1.0000 .. 1.0000 | 219.0 | 10.00 | 2258560 | 6 |
+| S10 | obj_frustum | 0.5883 | 0.4904 .. 0.6812 | 130.4 | 4.91 | 1157368 | 6 |
+| S10 | obj_frustum_pyr | 0.8898 | 0.8118 .. 0.9667 | 196.0 | 4.91 | 1157368 | 6 |
+| S10 | obj_frustum_pyr_b | 0.8884 | 0.8083 .. 0.9651 | 195.7 | 4.91 | 1157368 | 6 |
 
 ## A/A control (obj_frustum_pyr_b against obj_frustum_pyr)
 
 | size | ratio | error from 1 | half-width | paths |
 |---|---:|---:|---:|---:|
-| S10 | 0.99258 | 0.00742 | 0.00005 | 2 |
+| S10 | 0.99816 | 0.00184 | 0.00431 | 6 |
 
 ## Strongest baseline per size (lowest mean frame time of the three)
 
@@ -23,11 +23,11 @@ MEASUREMENT ONLY. This idea decides nothing about a winner. The decision is the 
 
 ## Share of objects removed
 
-- S10: by the frustum 87.0 %; by the pyramid (of the frustum's kept) 0.0 %
+- S10: by the frustum 50.9 %; by the pyramid (of the frustum's kept) 0.0 %
 
 ## Wrongly dropped by the pyramid arm (reference: an untimed render, reported only)
 
-- S10: 0 object-frames of 1030 visible (0.000 %)
+- S10: 0 object-frames of 7354 visible (0.000 %)
 
 ## Rows missing
 

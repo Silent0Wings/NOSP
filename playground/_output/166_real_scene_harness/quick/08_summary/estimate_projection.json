@@ -1,0 +1,19 @@
+{
+ "tool_sha256": "a4f238d0164fd941c87e64a5e89c5ec759a4b8c71b5602dd4184b4a688cae38e",
+ "minutes": 9.8,
+ "per_size_minutes": {
+  "S10": 3.3,
+  "S40": 3.3,
+  "S160": 3.3
+ },
+ "runs": 81,
+ "arms": [
+  "draw_all",
+  "obj_frustum",
+  "obj_frustum_pyr",
+  "obj_frustum_pyr_b"
+ ],
+ "shrink_notes": [],
+ "limit_minutes": 180.0,
+ "from": "this quick run's rates (S10), scaled by each size's triangle total (rough)"
+}
