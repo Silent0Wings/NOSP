@@ -336,6 +336,11 @@ export function createResultsPanel(container, ctl) {
             ' – ' +
             RUN62.constantVsSahCi[1].toFixed(5) +
             ').'
+        ),
+        el(
+          'p',
+          'r-note',
+          'Confirmed by idea 62. It re-scores idea 56\'s trees on new jittered rays (four jitter seeds, 972 views pooled), and all three seeds still pass. The classifier stays 0.2-0.5 % cheaper than SAH.'
         )
       ])
     )

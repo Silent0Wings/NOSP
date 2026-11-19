@@ -325,6 +325,14 @@ export function createViewPanel(container, cb) {
   // Section: limits, collapsed at the bottom.
   const limitsSec = section('Limits of this page', 'read before quoting', false)
   const limitsBody = limitsSec.inner
+  limitsSec.node.insertBefore(
+    el(
+      'p',
+      'b3d-note-block',
+      'Confirmed by idea 59. It repeats this model and gate on 1024 generated views with 256 held out, where idea 09 used 240 views and 60 held out. Every seed still passes, at 6.1-6.8 % less traversal cost than the longest-axis rule.'
+    ),
+    limitsBody
+  )
   root.appendChild(limitsSec.node)
 
   container.appendChild(root)

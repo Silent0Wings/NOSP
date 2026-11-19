@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSP · idea 81 · a faster first cut for the search tree</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <main class="side" id="side">
+    <div class="side-head">
+      <span class="tag">Idea 81 · root cut timing</span>
+      <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
+    </div>
+    <h1>For each view, this idea picks a better first cut for a search tree, and on 26 of 26 test meshes the search took less time than with the default tree.</h1>
+    <p class="net-line" id="netLine"><strong>Run time: a lookup for each view, no neural network.</strong> The trees are built before the run.</p>
+
+    <section class="tour" aria-live="polite">
+      <div class="tour-steps" id="tourDots"></div>
+      <h2 id="tourTitle"></h2>
+      <p id="tourText"></p>
+      <p class="tour-try" id="tourTry"></p>
+      <div class="tour-nav">
+        <button type="button" class="btn-big" id="backBtn" title="Previous step of the tour.">← Back</button>
+        <button type="button" class="btn-big btn-primary" id="nextBtn" title="Next step of the tour.">Next →</button>
+      </div>
+    </section>
+
+    <div class="headline">
+      <div class="headline-num" id="headlineNum">-</div>
+      <div class="headline-text" id="headlineText"></div>
+    </div>
+    <div class="chips" id="typeBtns" role="group" aria-label="Choose the result to show"></div>
+
+    <details class="details" id="details">
+      <summary title="Open or close the method, the numbers, the gate and the limits.">Details</summary>
+
+      <h4>How the first cut is chosen</h4>
+      <p class="details-lead">A search tree is built by cutting the scene in two. This idea builds a set of trees with different first cuts ahead of time. For each view, a nearest-neighbour lookup picks the first cut from those trees. The search then runs on the chosen tree. The default is the standard tree with the standard first cut.</p>
+      <p class="details-note">Source: winning_ideas/81_root_bvh_time_wider/README.md (Idea) and winning_ideas/75_root_split_bvh_index/README.md (Abstract).</p>
+
+      <h4>The numbers (recorded timing run)</h4>
+      <p class="details-lead" id="passText"></p>
+      <p class="details-lead">Median time of the picked cut divided by the default tree, by scene type. "Faster" is 1 minus that ratio. Each scene type has only 3 or 4 meshes.</p>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr><th>Scene type</th><th>Time ratio</th><th>Faster</th></tr>
+          </thead>
+          <tbody id="sceneBody"></tbody>
+        </table>
+      </div>
+      <p class="details-lead" id="rangeText"></p>
+      <p class="details-note" id="aaText"></p>
+
+      <h4 id="plainSummary"></h4>
+      <p class="details-lead">Plain bvh-index is the same tree without the per-view choice. This comparison is reported, not gated.</p>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr><th>Scene type</th><th>Time ratio</th><th>Faster</th></tr>
+          </thead>
+          <tbody id="plainBody"></tbody>
+        </table>
+      </div>
+
+      <h4>The gate</h4>
+      <ul class="plain-list">
+        <li>On every mesh, the picked cut must take less time than the default tree (ratio below 1), on held-out views.</li>
+        <li>On every mesh, the upper end of the 95 % range must also be below 1.</li>
+        <li>The control of two copies of the default tree must show a range half-width of at most 0.5 % and a ratio within 0.25 % of 1. If it did not, the result would be recorded as blocked.</li>
+      </ul>
+
+      <h4>Limits</h4>
+      <ul class="plain-list">
+        <li>The record measures traversal time, not frame time. The timing needs a quiet machine.</li>
+        <li>The prebuilt trees are not part of the timing (see winning_ideas/75_root_split_bvh_index/README.md).</li>
+        <li>The gain is small on some scene types (about 2 % on low-poly meshes, median) and each type has only 3 or 4 meshes.</li>
+        <li>On the mesh where the default tree is poorest (ratio 0.133), plain bvh-index is almost as fast (0.960 of the picked time). The gain there comes mostly from the default tree being slow.</li>
+        <li>Against plain bvh-index the picked cut is below 1 on 25 of 26 meshes; the gain is smaller than against the default tree.</li>
+        <li>The 3D scene on this page is an illustration made from boxes. It does not use the idea's trees, the lookup or the test meshes, and its counts are not the measured times. The "picked cut" here is a simple stand-in rule.</li>
+      </ul>
+
+      <h4>Sources</h4>
+      <dl class="sources">
+        <dt>Record</dt><dd>winning_ideas/81_root_bvh_time_wider/GRADUATION.md (lines 4, 8, 11, 13)</dd>
+        <dt>Numbers by scene type and limits</dt><dd>winning_ideas/81_root_bvh_time_wider/README.md (Outcome, line 39)</dd>
+        <dt>Method and parent idea</dt><dd>winning_ideas/75_root_split_bvh_index/README.md (Abstract)</dd>
+        <dt>Gate text</dt><dd>doc/ideas/catalog.json, entry 81_root_bvh_time_wider</dd>
+      </dl>
+    </details>
+  </main>
+
+  <div class="stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="hud-title">Boxes on each side of the cut</div>
+      <div class="hud-cut" id="hudCut">-</div>
+      <div class="hud-count"><span class="sw sw-front"></span><span class="hud-label">Near side</span> <span id="hudNear">-</span></div>
+      <div class="hud-count"><span class="sw sw-cross"></span><span class="hud-label">Crossed</span> <span id="hudCrossed">-</span></div>
+      <div class="hud-count"><span class="sw sw-behind"></span><span class="hud-label">Far side</span> <span id="hudFar">-</span></div>
+      <div class="hud-bar" id="hudBar" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="hud-note">Few crossed boxes and an even split are a common sign of a cheap cut. This is an illustration; the timings are in Details.</div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-slide">
+        <label class="slide-label" for="candSlider">Candidate cut</label>
+        <input type="range" id="candSlider" min="1" max="20" value="10" title="Move the cut to one of the 20 candidate cuts.">
+        <span class="slide-out" id="candOut"></span>
+      </div>
+      <div class="dock-row">
+        <div class="switch" role="group" aria-label="Which cut is shown">
+          <button type="button" class="btn-big" id="btnDefault" aria-pressed="false" title="Show the default cut the standard tree would use.">Default cut</button>
+          <button type="button" class="btn-big" id="btnPicked" aria-pressed="false" title="Show the cut the stand-in rule picks.">Picked cut</button>
+        </div>
+        <button type="button" class="btn-big" id="btnNext" title="Move to the next candidate cut.">Next cut</button>
+      </div>
+      <div class="dock-hint">Drag the scene to look around. The scene is an illustration; the timings are the recorded measurements.</div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script src="../common/nav.js" defer></script>
+</body>
+</html>

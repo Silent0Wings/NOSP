@@ -388,6 +388,11 @@ export function createResults(container, handlers) {
   noteBox.appendChild(
     line('Only the root cut and the triangle shares come from the mesh. The local cuts and a moved root slider are illustrations, not the trained model\'s splits.')
   )
+  noteBox.appendChild(
+    line(
+      'Confirmed by idea 61. It repeats this flow on 1024 generated views with 256 held out, where idea 47 held out 60, and trains the fully node-wise control for 120 epochs, not 60. Every seed still passes: H1 is 1.8-1.9 % cheaper than the longest-axis rule and 0.8-1.0 % cheaper than the fully node-wise control.'
+    )
+  )
   root.appendChild(section('Limits of this page', 'SAH, counts, illustration', [noteBox], false))
 
   const footer = el('div', 'b3d-footer')

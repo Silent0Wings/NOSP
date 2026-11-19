@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 18:52 by the machine's clock (step: the owner answered by multiple choice (item 172): 167 not graduated, audit then a retrained variant 171; pages for 75 and 81, notes for 59/61/62; workers started: the hole audit of 167, the pre-check of idea 168, pages 75 and 81, the notes; no run timing.)
+Last update: 2026-11-19 18:57 by the machine's clock (step ended: pages for winners 75 and 81 and the notes for 59, 61, 62 built, browser-checked (no console errors, phone width), numbers cross-checked against the records, linked, committed, pushed: every winner now has a page or a note; two workers still out: the hole audit of 167, the pre-check of 168; no run timing.)
 
 ## 1. Running now
 
@@ -46,7 +46,8 @@ Last update: 2026-11-19 18:52 by the machine's clock (step: the owner answered b
 - [x] 166 FULL RUN 17:11-17:23 (13 min; the main session's estimate of 100 min was 8 times too high; valid record): usable at all sizes (controls within 0.13 %): draw everything / per-object frustum / frustum + pyramid, us per frame: S10 217 / 132 / 197; S40 885 / 477 / 541; S160 3,420 / 1,222 / 1,292: STRONGEST BASELINE = per-object frustum culling at every size (40 / 47 / 65 % faster than drawing everything); the pyramid arm removed no further object: to check whether that is true or a reporting fault; no table per path set yet (todo: real-scene-test-answers)
 - [x] 167 QUICK RUN 18:23-18:25 read (item 169): control within 0.09 %, half-width 0.44 %; hardware valid; holes 17-23 % reported only
 - [x] 167 FULL RUN 18:34-18:47 (12.4 min; estimate 25): PASS 3/3, hardware valid; v3 / v2 / onion4 39 / 36 / 42 % faster than per-object frustum culling in the worst size; holes 16-41 % reported only; NOT GRADUATED, check not clean: ANSWERED 18:52: not graduated; audit, then variant 171 (inbox: graduate-167; todo: build-167-scene-caches)
-- [~] **[->current<-]** RUNNING: no run. Workers: (1) read-only audit of idea 167's wrongly hidden parts (todo: audit-167-holes); (2) pre-check and plan of idea 168, the stored tables of 145 and 147 in the scene (todo: real-scene-test-answers); (3) pages for 75 and 81, (4) notes on pages 09, 47, 56 (todo: pages-75-81-notes)
+- [x] pages for 75 and 81, notes for 59, 61, 62: DONE 18:57 (todo: pages-75-81-notes)
+- [~] **[->current<-]** RUNNING: no run. Workers: (1) read-only audit of idea 167's wrongly hidden parts (todo: audit-167-holes); (2) pre-check and plan of idea 168, the stored tables in the scene (todo: real-scene-test-answers)
 - [ ] idea 171: the caches of 167 with networks retrained on scene-like poses (GPU), same gate; built after the audit (todo: build-171-scene-retrained)
 - [x] pages for the new winners 147, 157, 162, 164, 165: DONE 18:20: built, browser-checked (no console errors, phone width, dark), linked in the overview; not published (todo: pages-for-new-winners)
 - STANDING (owner 17:20: "conditional win is still a wining edge case in my book"): a win under a stated condition counts, the condition written beside every statement of it; scene-test variants that pass only on one path set are reported as conditional results and brought to him; the rules file and handbook get the line when no run is timing (todo: conditional-win-counts)

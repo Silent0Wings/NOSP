@@ -226,6 +226,18 @@ ul.examples a:focus-visible { outline: 2px solid var(--accent); outline-offset: 
       </div>
       <div class="what">Configurable onion cache: several stored answers with a zone around each (PASS, graduated on the owner's decision; 40-52 % faster than the whole mesh; holds for a slow camera).</div>
     </li>
+    <li>
+      <div>
+        <a href="nosp-75-root-split-bvh/index.html">nosp-75-root-split-bvh/</a><span class="ideas">idea 75</span>
+      </div>
+      <div class="what">A first split of the search tree picked for each view (PASS 9 of 9 on counted cost; 2-7 % gain over the plain tree at the median; held in time by ideas 80 and 81).</div>
+    </li>
+    <li>
+      <div>
+        <a href="nosp-81-root-bvh-time-wider/index.html">nosp-81-root-bvh-time-wider/</a><span class="ideas">idea 81</span>
+      </div>
+      <div class="what">The per-view first cut timed on 26 meshes (PASS 26 of 26; 2-16 % faster than the default tree at the median, by scene type).</div>
+    </li>
   </ul>
 </main>
 <script>

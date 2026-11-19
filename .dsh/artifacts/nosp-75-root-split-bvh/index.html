@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOSP · idea 75 · a root split for each view</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <main class="side" id="side">
+    <div class="side-head">
+      <span class="tag">Idea 75 · root split</span>
+      <button type="button" class="btn-small" id="themeBtn" title="Switch between the dark and the light theme (remembered).">Light</button>
+    </div>
+    <h1>For each view, pick the first split of a search tree so the rays test the fewest boxes.</h1>
+    <p class="net-line" id="netLine"><strong>Network at run time: none.</strong> Counted, not timed. The scene is an illustration.</p>
+
+    <section class="tour" aria-live="polite">
+      <div class="tour-steps" id="tourDots"></div>
+      <h2 id="tourTitle"></h2>
+      <p id="tourText"></p>
+      <p class="tour-try" id="tourTry"></p>
+      <div class="tour-nav">
+        <button type="button" class="btn-big" id="backBtn" title="Previous step of the tour.">← Back</button>
+        <button type="button" class="btn-big btn-primary" id="nextBtn" title="Next step of the tour.">Next →</button>
+      </div>
+    </section>
+
+    <div class="headline">
+      <div class="headline-num">2 % to 7 %</div>
+      <div class="headline-text" id="headlineText"></div>
+    </div>
+
+    <details class="details" id="details">
+      <summary title="Open or close the numbers, how they were made and the limits.">Details</summary>
+      <div id="detailsBody"></div>
+    </details>
+  </main>
+
+  <div class="stage" id="stage">
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="hud-count"><span class="hud-label">Tests</span> <span id="hudTests">-</span> <span class="hud-of">box tests (demo count)</span></div>
+      <div class="hud-bar"><span id="hudFill"></span></div>
+      <div class="hud-count"><span class="hud-label">Skipped</span> <span id="hudSkipped">-</span> <span class="hud-of">of <span id="hudTotal">-</span> blocks</span></div>
+      <div class="hud-compare" id="hudCompare"></div>
+      <div class="hud-note" id="hudNote"></div>
+      <div class="legend" aria-label="Colours of the blocks">
+        <div><span class="sw sw-a"></span>Blue: first half, entered by a ray</div>
+        <div><span class="sw sw-b"></span>Amber: second half, entered by a ray</div>
+        <div><span class="sw sw-skip"></span>Grey: no ray enters this half, never tested</div>
+        <div><span class="sw sw-plane"></span>Wall: the root split</div>
+      </div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-slide two">
+        <label class="slide-label" for="azSlider">Rays come from</label>
+        <input type="range" id="azSlider" min="0" max="359" value="40" title="Turn the direction the rays come from, around the scene.">
+      </div>
+      <div class="dock-slide two">
+        <label class="slide-label" for="elSlider">Rays from above</label>
+        <input type="range" id="elSlider" min="5" max="60" value="25" title="Raise or lower the direction the rays come from.">
+      </div>
+      <div class="dock-row">
+        <button type="button" class="btn-big" id="playBtn" aria-pressed="false" title="Turn the rays around the scene by themselves.">Play</button>
+        <div class="switch" role="group" aria-label="Which root split is used">
+          <button type="button" id="modeMiddle" aria-pressed="true" title="Cut the scene at its middle, as the default tree does.">Middle split</button>
+          <button type="button" id="modePicked" aria-pressed="false" title="Try 14 planes for these rays and keep the one with the fewest tests.">Picked for this view</button>
+        </div>
+      </div>
+      <div class="dock-hint" id="dockHint"></div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script src="../common/nav.js" defer></script>
+</body>
+</html>
