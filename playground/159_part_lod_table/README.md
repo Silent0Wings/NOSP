@@ -147,3 +147,5 @@ next to it. Lookup p50 / p95 / p99 are reported over views (the per-view median 
 - The table is a function of the label poses. A view whose region had no label pose uses the nearest row (counted).
 - Holes (a visible part dropped) are possible for parts no label pose saw; they are counted and reported, never pass / fail.
 - The lookup's clock reads are part of its measured time; the correction uses one calibrated clock pair.
+
+Owner, multiple choice, 2026-11-19 (owner_decisions item 159): the full run uses 12 timing rounds (about 2.9 hours; 20 rounds would be 4.8 hours, over the 3-hour limit), and the 40 dB floor is read as: at most 10 % of a size tier's table views fall under 40 dB. Both are his decisions; the gate itself is unchanged.

@@ -3354,7 +3354,7 @@
     "122_occlusion_pooled_masks_async"
    ],
    "builds_on": [],
-   "status": "not run",
+   "status": "FAIL",
    "plans": [
     "plan_pooled_mask_vs_whole_mesh.md"
    ],

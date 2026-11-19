@@ -1,0 +1,73 @@
+{
+ "idea": "165_configurable_onion_cache",
+ "mode": "full",
+ "verdict": "PASS",
+ "passed": 3,
+ "total": 3,
+ "detail": "every tier must satisfy median_ratio_vs_v2 < 1 and ci_upper_vs_v2 < 1 and median_ratio_vs_whole < 1 and ci_upper_vs_whole < 1: 3/3 pass",
+ "stage_seconds": [
+  {
+   "stage": "source",
+   "seconds": 0.1,
+   "category": "data / inputs"
+  },
+  {
+   "stage": "tool",
+   "seconds": 2.8,
+   "category": "build / structure / search"
+  },
+  {
+   "stage": "split",
+   "seconds": 0.1,
+   "category": "other"
+  },
+  {
+   "stage": "tune",
+   "seconds": 764.2,
+   "category": "other"
+  },
+  {
+   "stage": "estimate",
+   "seconds": 0.0,
+   "category": "other"
+  },
+  {
+   "stage": "timing",
+   "seconds": 7985.3,
+   "category": "timed work (draw / traversal / decision)"
+  },
+  {
+   "stage": "score",
+   "seconds": 4.7,
+   "category": "scoring / report"
+  },
+  {
+   "stage": "summary",
+   "seconds": 0.0,
+   "category": "scoring / report"
+  }
+ ],
+ "seconds_by_category": {
+  "data / inputs": 0.1,
+  "build / structure / search": 2.8,
+  "other": 764.3000000000001,
+  "timed work (draw / traversal / decision)": 7985.3,
+  "scoring / report": 4.7
+ },
+ "seconds_total": 8757.2,
+ "flags": [],
+ "cause_first_guess": [],
+ "needs_agent_audit": false,
+ "causes_vocabulary": [
+  "inference",
+  "search",
+  "traversal",
+  "complexity",
+  "training_data",
+  "gate_baseline",
+  "harness_bug",
+  "no_headroom",
+  "external",
+  "other"
+ ]
+}

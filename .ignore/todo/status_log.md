@@ -251,3 +251,16 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 - The graduation checker can now decide whether a faster arm exists, from a small standard file per run. Until now that question was answered by hand for every graduation.
 - The final report has a ledger of all 19 full runs since the goal: estimate, actual time, hardware record, verdict, where reported. It says where the rules were not met: four short runs without a written estimate, three wrong estimates, one run 13 minutes over the limit.
 - Nothing is running. Closing checks pass.
+
+## 2026-11-19 13:28 (machine clock)
+
+**Idea 155, full run under the standard gate: FAIL 0 of 3** (valid record; 95 minutes against an estimate of 140).
+- It is 15 %, 14 % and 26 % faster than the whole mesh, but 3 to 9 times slower than winner 125's mask, which the standard gate includes. At rest, as the owner chose.
+
+**Idea 165 graduated** on the owner's decision ("Graduate 165 now"). 18 winners now.
+
+**The owner answered 24 questions today** (decisions file, item 159). In work: idea 164 (compile fix, plain arm), idea 159 set to 12 rounds, run limits in code, the plan of the real scene test, the first shared-code patch (prepared, not applied).
+
+**Running now:** no run. Four workers.
+
+**Waits for the owner:** his review of the shared-code patch when it is ready; the snapshot sitting; the RenderDoc checklist.

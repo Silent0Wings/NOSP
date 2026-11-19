@@ -89,3 +89,5 @@ Idea 163's full run (2026-11-19): PASS 3/3; aa_abs_error 0.0014 at T100k, 0.0012
 Idea 157's full run (2026-11-19): PASS 3/3; pca_lambda_max 0.0024, estimate_rows_train_bins 6.48e+06, estimate_rows_export_onnx 1800, estimate_rows_guard 3600, estimate_rows_predict 3600, estimate_seconds_train_bins 190.3; hardware record VALID (owner_decisions item 150).
 
 Idea 149's full run (2026-11-19): PASS 3/3; pooled A/A ratio 0.9996-0.9999; hardware record VALID (owner_decisions item 152).
+
+Idea 155's full run (2026-11-19): FAIL 0/3; median_ratio_vs_full 0.8506 at T100k, 0.8612 at T250k, 0.7362 at T500k; ci_upper_vs_full 0.8575 at T100k, 0.8738 at T250k, 0.7435 at T500k; median_ratio_vs_fixed_mask 3.3336 at T100k, 8.6398 at T250k, 4.2899 at T500k; ci_upper_vs_fixed_mask 3.4703 at T100k, 8.9017 at T250k, 4.3187 at T500k; median_ratio_vs_gpu_cull 0.4178 at T100k, 0.5866 at T250k, 0.7130 at T500k; ci_upper_vs_gpu_cull 0.4251 at T100k, 0.5917 at T250k, 0.7233 at T500k; pooled A/A ratio 1.0001-1.0003, half-width 3.142e-05-6.992e-05; hardware record VALID (owner_decisions item 158).

@@ -1,0 +1,389 @@
+{
+ "T100k_3": {
+  "views": 108,
+  "inside_a_ball_share": 0.9907407407407407,
+  "pooled": {
+   "1337": {
+    "views": 108,
+    "hole_share_groups": 0.0007230657989877079,
+    "hole_share_triangles": 0.0007394964780035906,
+    "views_with_a_hole": 0.07407407407407407,
+    "worst_view_hole_share_groups": 0.0125,
+    "drawn_share_triangles": 0.44964608891614244,
+    "visible_share_triangles": 0.07417209703137205
+   },
+   "2024": {
+    "views": 108,
+    "hole_share_groups": 0.0009038322487346348,
+    "hole_share_triangles": 0.0009243705975044883,
+    "views_with_a_hole": 0.09259259259259259,
+    "worst_view_hole_share_groups": 0.0125,
+    "drawn_share_triangles": 0.4436371209404033,
+    "visible_share_triangles": 0.07417209703137205
+   },
+   "7": {
+    "views": 108,
+    "hole_share_groups": 0.0004519161243673174,
+    "hole_share_triangles": 0.00046218529875224413,
+    "views_with_a_hole": 0.046296296296296294,
+    "worst_view_hole_share_groups": 0.010869565217391304,
+    "drawn_share_triangles": 0.48675093855642504,
+    "visible_share_triangles": 0.07417209703137205
+   }
+  },
+  "fixed_mask": {
+   "views": 108,
+   "hole_share_groups": 0.5469088937093276,
+   "hole_share_triangles": 0.558844132340983,
+   "views_with_a_hole": 1.0,
+   "worst_view_hole_share_groups": 0.7920792079207921,
+   "drawn_share_triangles": 0.22947784938274463,
+   "visible_share_triangles": 0.07417209703137205
+  },
+  "pooled_worst_seed_hole_share_groups": 0.0009038322487346348
+ },
+ "T100k_1": {
+  "views": 108,
+  "inside_a_ball_share": 0.9907407407407407,
+  "pooled": {
+   "1337": {
+    "views": 108,
+    "hole_share_groups": 0.0,
+    "hole_share_triangles": 0.0,
+    "views_with_a_hole": 0.0,
+    "worst_view_hole_share_groups": 0.0,
+    "drawn_share_triangles": 1.0,
+    "visible_share_triangles": 0.16631364032912024
+   },
+   "2024": {
+    "views": 108,
+    "hole_share_groups": 0.0,
+    "hole_share_triangles": 0.0,
+    "views_with_a_hole": 0.0,
+    "worst_view_hole_share_groups": 0.0,
+    "drawn_share_triangles": 0.9999359407836604,
+    "visible_share_triangles": 0.16631364032912024
+   },
+   "7": {
+    "views": 108,
+    "hole_share_groups": 3.831858067977162e-05,
+    "hole_share_triangles": 3.8517115140295584e-05,
+    "views_with_a_hole": 0.009259259259259259,
+    "worst_view_hole_share_groups": 0.004166666666666667,
+    "drawn_share_triangles": 0.9888175629551957,
+    "visible_share_triangles": 0.16631364032912024
+   }
+  },
+  "fixed_mask": {
+   "views": 108,
+   "hole_share_groups": 0.21308962716021,
+   "hole_share_triangles": 0.21419367729518374,
+   "views_with_a_hole": 1.0,
+   "worst_view_hole_share_groups": 0.252212389380531,
+   "drawn_share_triangles": 0.2629314538359259,
+   "visible_share_triangles": 0.16631364032912024
+  },
+  "pooled_worst_seed_hole_share_groups": 3.831858067977162e-05
+ },
+ "T100k_2": {
+  "views": 108,
+  "inside_a_ball_share": 0.9907407407407407,
+  "pooled": {
+   "1337": {
+    "views": 108,
+    "hole_share_groups": 0.0008542854197045351,
+    "hole_share_triangles": 0.0008639517974479906,
+    "views_with_a_hole": 0.35185185185185186,
+    "worst_view_hole_share_groups": 0.005822416302765648,
+    "drawn_share_triangles": 0.7642323797712707,
+    "visible_share_triangles": 0.33038301809374937
+   },
+   "2024": {
+    "views": 108,
+    "hole_share_groups": 0.0013403443653984947,
+    "hole_share_triangles": 0.001355510578754606,
+    "views_with_a_hole": 0.42592592592592593,
+    "worst_view_hole_share_groups": 0.00744047619047619,
+    "drawn_share_triangles": 0.7597741495544076,
+    "visible_share_triangles": 0.33038301809374937
+   },
+   "7": {
+    "views": 108,
+    "hole_share_groups": 0.0006480785942586129,
+    "hole_share_triangles": 0.0006554117084088205,
+    "views_with_a_hole": 0.2962962962962963,
+    "worst_view_hole_share_groups": 0.004909983633387889,
+    "drawn_share_triangles": 0.7857724184895444,
+    "visible_share_triangles": 0.33038301809374937
+   }
+  },
+  "fixed_mask": {
+   "views": 108,
+   "hole_share_groups": 0.8315732107875627,
+   "hole_share_triangles": 0.8369998529047586,
+   "views_with_a_hole": 1.0,
+   "worst_view_hole_share_groups": 0.8598726114649682,
+   "drawn_share_triangles": 0.1453153287823675,
+   "visible_share_triangles": 0.33038301809374937
+  },
+  "pooled_worst_seed_hole_share_groups": 0.0013403443653984947
+ },
+ "T250k_3": {
+  "views": 108,
+  "inside_a_ball_share": 0.9907407407407407,
+  "pooled": {
+   "1337": {
+    "views": 108,
+    "hole_share_groups": 0.00029077570009841637,
+    "hole_share_triangles": 0.00029563196662769914,
+    "views_with_a_hole": 0.1111111111111111,
+    "worst_view_hole_share_groups": 0.0045871559633027525,
+    "drawn_share_triangles": 0.8502371978516255,
+    "visible_share_triangles": 0.1289848679925254
+   },
+   "2024": {
+    "views": 108,
+    "hole_share_groups": 0.00029077570009841637,
+    "hole_share_triangles": 0.00029563196662769914,
+    "views_with_a_hole": 0.12037037037037036,
+    "worst_view_hole_share_groups": 0.0029585798816568047,
+    "drawn_share_triangles": 0.8493530567696397,
+    "visible_share_triangles": 0.1289848679925254
+   },
+   "7": {
+    "views": 108,
+    "hole_share_groups": 0.00031314306164444844,
+    "hole_share_triangles": 0.00031837288713752217,
+    "views_with_a_hole": 0.1111111111111111,
+    "worst_view_hole_share_groups": 0.005509641873278237,
+    "drawn_share_triangles": 0.8631365096231178,
+    "visible_share_triangles": 0.1289848679925254
+   }
+  },
+  "fixed_mask": {
+   "views": 108,
+   "hole_share_groups": 0.7819853270108258,
+   "hole_share_triangles": 0.785228706148221,
+   "views_with_a_hole": 1.0,
+   "worst_view_hole_share_groups": 0.8308026030368764,
+   "drawn_share_triangles": 0.0781479703207987,
+   "visible_share_triangles": 0.1289848679925254
+  },
+  "pooled_worst_seed_hole_share_groups": 0.00031314306164444844
+ },
+ "T250k_2": {
+  "views": 108,
+  "inside_a_ball_share": 0.9907407407407407,
+  "pooled": {
+   "1337": {
+    "views": 108,
+    "hole_share_groups": 0.0006852191596118565,
+    "hole_share_triangles": 0.0006857494422237084,
+    "views_with_a_hole": 0.25925925925925924,
+    "worst_view_hole_share_groups": 0.004761904761904762,
+    "drawn_share_triangles": 0.8266996282616268,
+    "visible_share_triangles": 0.12833610393841113
+   },
+   "2024": {
+    "views": 108,
+    "hole_share_groups": 0.0005525960964611746,
+    "hole_share_triangles": 0.0005530237437287971,
+    "views_with_a_hole": 0.2037037037037037,
+    "worst_view_hole_share_groups": 0.004761904761904762,
+    "drawn_share_triangles": 0.8427653672768386,
+    "visible_share_triangles": 0.12833610393841113
+   },
+   "7": {
+    "views": 108,
+    "hole_share_groups": 0.0006631153157534096,
+    "hole_share_triangles": 0.0006636284924745566,
+    "views_with_a_hole": 0.24074074074074073,
+    "worst_view_hole_share_groups": 0.004819277108433735,
+    "drawn_share_triangles": 0.8319084190375612,
+    "visible_share_triangles": 0.12833610393841113
+   }
+  },
+  "fixed_mask": {
+   "views": 108,
+   "hole_share_groups": 0.6047611679671094,
+   "hole_share_triangles": 0.6045327208595371,
+   "views_with_a_hole": 1.0,
+   "worst_view_hole_share_groups": 0.6701570680628273,
+   "drawn_share_triangles": 0.15527045736541806,
+   "visible_share_triangles": 0.12833610393841113
+  },
+  "pooled_worst_seed_hole_share_groups": 0.0006852191596118565
+ },
+ "T250k_1": {
+  "views": 108,
+  "inside_a_ball_share": 0.9907407407407407,
+  "pooled": {
+   "1337": {
+    "views": 108,
+    "hole_share_groups": 0.0006070580617310598,
+    "hole_share_triangles": 0.000606347394153915,
+    "views_with_a_hole": 0.37962962962962965,
+    "worst_view_hole_share_groups": 0.002902757619738752,
+    "drawn_share_triangles": 0.8473445209552698,
+    "visible_share_triangles": 0.20781829074289287
+   },
+   "2024": {
+    "views": 108,
+    "hole_share_groups": 0.0005935678825814807,
+    "hole_share_triangles": 0.0005928213456262571,
+    "views_with_a_hole": 0.37037037037037035,
+    "worst_view_hole_share_groups": 0.0029498525073746312,
+    "drawn_share_triangles": 0.8395762565212083,
+    "visible_share_triangles": 0.20781829074289287
+   },
+   "7": {
+    "views": 108,
+    "hole_share_groups": 0.0006610187783293762,
+    "hole_share_triangles": 0.0006604515882645467,
+    "views_with_a_hole": 0.4166666666666667,
+    "worst_view_hole_share_groups": 0.0030627871362940277,
+    "drawn_share_triangles": 0.8274545173449426,
+    "visible_share_triangles": 0.20781829074289287
+   }
+  },
+  "fixed_mask": {
+   "views": 108,
+   "hole_share_groups": 0.8068476149363264,
+   "hole_share_triangles": 0.8089906376496293,
+   "views_with_a_hole": 1.0,
+   "worst_view_hole_share_groups": 0.8456260720411664,
+   "drawn_share_triangles": 0.0909754998458364,
+   "visible_share_triangles": 0.20781829074289287
+  },
+  "pooled_worst_seed_hole_share_groups": 0.0006610187783293762
+ },
+ "T500k_3": {
+  "views": 108,
+  "inside_a_ball_share": 0.9907407407407407,
+  "pooled": {
+   "1337": {
+    "views": 108,
+    "hole_share_groups": 0.0006641760066417601,
+    "hole_share_triangles": 0.000667207382649689,
+    "views_with_a_hole": 0.3148148148148148,
+    "worst_view_hole_share_groups": 0.003816793893129771,
+    "drawn_share_triangles": 0.6497950824387606,
+    "visible_share_triangles": 0.08829261445353398
+   },
+   "2024": {
+    "views": 108,
+    "hole_share_groups": 0.000481527604815276,
+    "hole_share_triangles": 0.00048372535242102455,
+    "views_with_a_hole": 0.2222222222222222,
+    "worst_view_hole_share_groups": 0.003816793893129771,
+    "drawn_share_triangles": 0.6582544843694269,
+    "visible_share_triangles": 0.08829261445353398
+   },
+   "7": {
+    "views": 108,
+    "hole_share_groups": 0.0006475716064757161,
+    "hole_share_triangles": 0.0006505271980834468,
+    "views_with_a_hole": 0.28703703703703703,
+    "worst_view_hole_share_groups": 0.003861003861003861,
+    "drawn_share_triangles": 0.648649292971132,
+    "visible_share_triangles": 0.08829261445353398
+   }
+  },
+  "fixed_mask": {
+   "views": 108,
+   "hole_share_groups": 0.5318389373183894,
+   "hole_share_triangles": 0.5342663116567384,
+   "views_with_a_hole": 1.0,
+   "worst_view_hole_share_groups": 0.5874769797421732,
+   "drawn_share_triangles": 0.28032805219012114,
+   "visible_share_triangles": 0.08829261445353398
+  },
+  "pooled_worst_seed_hole_share_groups": 0.0006641760066417601
+ },
+ "T500k_1": {
+  "views": 108,
+  "inside_a_ball_share": 0.9907407407407407,
+  "pooled": {
+   "1337": {
+    "views": 108,
+    "hole_share_groups": 0.0007230400872389351,
+    "hole_share_triangles": 0.0007245963910867962,
+    "views_with_a_hole": 0.42592592592592593,
+    "worst_view_hole_share_groups": 0.00351288056206089,
+    "drawn_share_triangles": 0.7418614045088983,
+    "visible_share_triangles": 0.12376891005249
+   },
+   "2024": {
+    "views": 108,
+    "hole_share_groups": 0.0007585994357916697,
+    "hole_share_triangles": 0.0007602322791730321,
+    "views_with_a_hole": 0.4537037037037037,
+    "worst_view_hole_share_groups": 0.00351288056206089,
+    "drawn_share_triangles": 0.7408704863327904,
+    "visible_share_triangles": 0.12376891005249
+   },
+   "7": {
+    "views": 108,
+    "hole_share_groups": 0.0011260460375032595,
+    "hole_share_triangles": 0.0011284697893974695,
+    "views_with_a_hole": 0.5925925925925926,
+    "worst_view_hole_share_groups": 0.005044136191677175,
+    "drawn_share_triangles": 0.6954566346492771,
+    "visible_share_triangles": 0.12376891005249
+   }
+  },
+  "fixed_mask": {
+   "views": 108,
+   "hole_share_groups": 0.7348457909584429,
+   "hole_share_triangles": 0.7348428225330917,
+   "views_with_a_hole": 1.0,
+   "worst_view_hole_share_groups": 0.7834224598930482,
+   "drawn_share_triangles": 0.16222572866116883,
+   "visible_share_triangles": 0.12376891005249
+  },
+  "pooled_worst_seed_hole_share_groups": 0.0011260460375032595
+ },
+ "T500k_2": {
+  "views": 108,
+  "inside_a_ball_share": 0.9907407407407407,
+  "pooled": {
+   "1337": {
+    "views": 108,
+    "hole_share_groups": 0.0005174527824336029,
+    "hole_share_triangles": 0.0005194867527348931,
+    "views_with_a_hole": 0.3333333333333333,
+    "worst_view_hole_share_groups": 0.0035671819262782403,
+    "drawn_share_triangles": 0.8328498987390266,
+    "visible_share_triangles": 0.11934516724613113
+   },
+   "2024": {
+    "views": 108,
+    "hole_share_groups": 0.000798677120712735,
+    "hole_share_triangles": 0.0008018165096560306,
+    "views_with_a_hole": 0.46296296296296297,
+    "worst_view_hole_share_groups": 0.0047562425683709865,
+    "drawn_share_triangles": 0.808581381020757,
+    "visible_share_triangles": 0.11934516724613113
+   },
+   "7": {
+    "views": 108,
+    "hole_share_groups": 0.0006974363589322475,
+    "hole_share_triangles": 0.0007001777971644211,
+    "views_with_a_hole": 0.4537037037037037,
+    "worst_view_hole_share_groups": 0.0035671819262782403,
+    "drawn_share_triangles": 0.8039022833713494,
+    "visible_share_triangles": 0.11934516724613113
+   }
+  },
+  "fixed_mask": {
+   "views": 108,
+   "hole_share_groups": 0.6576712374995781,
+   "hole_share_triangles": 0.6602563695357723,
+   "views_with_a_hole": 1.0,
+   "worst_view_hole_share_groups": 0.6825775656324582,
+   "drawn_share_triangles": 0.2015383985553064,
+   "visible_share_triangles": 0.11934516724613113
+  },
+  "pooled_worst_seed_hole_share_groups": 0.000798677120712735
+ }
+}

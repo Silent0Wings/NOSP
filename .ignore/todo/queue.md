@@ -11,20 +11,34 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 11:43 by the machine's clock (step: idea 155's FULL RUN started 11:43 under the gate the owner's goal names for it ("155 the standard gate"); ESTIMATE written before the start: about 140 minutes (planned 8,379 s of timing plus 8 s of pooling; from its flow's estimate), under the 3-hour limit; stop at 210 minutes (150 %); no workers, commits or file changes meanwhile except the todo files.)
+Last update: 2026-11-19 13:28 by the machine's clock (step ended: idea 155's full run read and recorded (items 158-160): FAIL 0/3, at rest; idea 165 graduated on the owner's decision; 159 set to 12 rounds; 1,133 old .bin outputs untracked; four workers running: finish 164, run limits and commit check, the scene-test plan, the guard-report patch; no run timing.)
 
 ## 1. Running now
 
+### ORDER AFTER IDEA 155's RUN (owner's answers, multiple choice, 2026-11-19 12:34)
+
+- [x] 1. DONE 13:28: idea 155 FAIL 0/3 recorded (items 158, 160); at rest (todo: record-155-as-is)
+- [x] 1b. DONE 13:28: idea 165 GRADUATED on the owner's decision; frozen; 18 winners (todo: graduate-165-now)
+- [~] 2. the main session ran idea 164's build script 13:28: it started normally; the compile failed on never-compiled code (line 841); a worker is fixing the code, adding the plain arm and declaring the gate (todo: build-164-owner-yes, gate-164-plain-arm)
+- [ ] 3. builds and edits while no run is timing: 164 gets a plain arm and the standard gate (worker); 159 gets 12 rounds and the 10 % reading of the 40 dB floor; the four rule gaps (limits in code, run-queue tests registered, old .bin files untracked, rules text); rules and handbook: 108 views per mesh is the standard; rest notes for 15, 27, 63 and the impostor idea (todo: gate-164-plain-arm, run-159-12-rounds, rule-gaps-four, views-108-standard, rest-15-27-63, rest-impostor, leave-32-36-closed)
+- [ ] 4. quick runs of what changed (159, 164), each audited by the main session
+- [ ] 5. full runs, one at a time, each with its estimate written here first: 159 (about 2.9 h); 164 (estimate from its quick run and from idea 148's full run). NO re-run of 165: the owner chose "Graduate 165 now" (todo: run-159-12-rounds, gate-164-plain-arm)
+- [ ] 6. shared-code patches (order chosen by the owner: guard report, phase timing, then the tie outcome and the failure section): each prepared with tests and SHOWN TO THE OWNER before it is applied: WAITS FOR OWNER per patch (todo: shared-code-one-at-a-time)
+  - 13:30: guard report: patch prepared and NOT applied (it would mark all 146 verdicts as from older code); the same helper placed in `tools/runq/guard_report.py` (11 tests), which changes no record; the owner informed (inbox guard-report-not-in-shared-code); next: phase timing, in the run-queue tools where possible (todo: patch-order-guard-report-first)
+- [ ] 7. NEXT DIRECTION (owner 12:36: "A real scene test"): plan and pre-check of a many-object scene with camera paths at several speeds; then the winners measured there as new variants under the standard gate ; design fixed by the owner: three sizes (about 1, 4, 16 million triangles), a walk-through camera mix for the gate, all four winner groups, baseline frustum plus occlusion culling per object ; copies are instances with shared geometry; no stop after the plan (plan into the status log); 3-hour limit kept by shrinking runs; order: caches, stored tables, shadow tables, build-time winners (todo: real-scene-test, real-scene-test-design, real-scene-test-rules)
+- WAITS FOR OWNER, no work now: the snapshot review sitting (he says when); the RenderDoc checklist (todo: snapshots-later, topic-11-owner-checklist)
+- STANDING: any load sample over the limit keeps a hardware record invalid (todo: load-rule-strict)
+
 ### STATE AT CLOSE (2026-11-19 10:29)
 
-- [~] **[->current<-]** RUNNING: idea 155 full run, started 11:43, estimate about 140 min, stop at 210 min; expected to fail against winner 125's fixed mask (quick run: 2 times slower), which the standard gate includes; a fail is audited and recorded; a pass that is clean graduates (todo: full-run-155-standard-gate)
+- [~] **[->current<-]** RUNNING: no run. Four workers: finish 164; run limits and commit check; the scene-test plan; the guard-report patch (todo: gate-164-plain-arm, rule-gaps-four, real-scene-test, shared-code-one-at-a-time)
 - DONE AND GRADUATED since the goal was set: 146, 147, 149, 157, 160, 162.
 - DONE, measurement recorded: 163 (camera speed), 156 (structure walk time).
 - AT REST: 124 (failed), 126, 128, 129, 131, 133, 143, 144, 150, 153, 154, 158, 161, the variants of 120 and 102, ideas 16, 31, 78, the successors 104b and 105b, and the 88 older entries closed in todo.md.
 - WAITS FOR OWNER, each with facts, options and a recommendation in `owner_inbox.md`:
   - [!] idea 165: PASS 3/3, audited clean, hardware record invalid by one OneDrive sample: graduate or re-run quiet (inbox graduate-165) (todo: build-165-configurable-onion)
-  - [!] idea 164: WAITS FOR OWNER on two points that are his by the goal's own rules (inbox build-and-gate-164): (1) its gate: the idea has no whole-mesh arm, so the standard gate does not fit as written, and "anything else comes to me"; no full run may start before he declares it; (2) compiling its tool: the build command was refused by the permission check when a worker ran it; the main session does not run for a worker an action that was refused to it. Everything else of 164 is built and tested (23 tests, integrity OK) (todo: build-164-wide-pose-table) UPDATE 11:42: a second route (a new worker to build it and to add a plain arm) was refused by the permission check as well; not retried.
-  - [~] idea 155: full run RUNNING since 11:43 under the standard gate as the owner's goal names it; the question which baseline he meant stays in the inbox (gate-155-which-baseline) (todo: full-run-155-standard-gate)
+  - [ ] idea 164: OWNER SAID YES TO THE BUILD (11:45: "Yes, build 164"): NEXT after idea 155's run: the main session compiles the tool with the idea's own script, runs the selfcheck, pins, tests, commits; then its quick run. Its GATE still WAITS FOR OWNER (binned baseline only, or a plain arm added): no full run before that (inbox build-and-gate-164) (todo: build-164-owner-yes)
+  - [x] idea 155: full run DONE: FAIL 0/3 under the standard gate; at rest (todo: full-run-155-standard-gate)
   - [!] idea 159: quick clean, gate written in, full run NOT started: the 40 dB rule and a 4.8-hour run (inbox gate-159-floor-and-length) (todo: full-run-159-distance-gate) Not started on purpose: the run is planned at 4.8 h against the 3-hour limit, and cutting its timing rounds to fit, or fixing the meaning of the 40 dB floor, would be the main session deciding two points that were put to him.
   - [!] 108 or 256 views per verdict (inbox views-256-or-108)
   - [!] ideas 15 and 27: the standard gate does not fit (inbox gates-15-and-27) (todo: topic-03-wider-mesh-best-four)

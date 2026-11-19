@@ -177,3 +177,7 @@ counted as the whole mesh). No completed quick run: no number is printed and the
   elsewhere), the fixed mask 8 to 28 %, so the pooled arm cannot beat the fixed mask under the standard template. Owner
   options: (1) gate against the whole mesh only, a PASS then being "not clean"; (2) gate against the fixed mask, an
   expected FAIL in every tier.
+
+## Execution log
+
+- 2026-11-19 (tools/runq/record_verdict.py): full run FAIL 0/3: median_ratio_vs_full 0.8506 at T100k, 0.8612 at T250k, 0.7362 at T500k; ci_upper_vs_full 0.8575 at T100k, 0.8738 at T250k, 0.7435 at T500k; median_ratio_vs_fixed_mask 3.3336 at T100k, 8.6398 at T250k, 4.2899 at T500k; ci_upper_vs_fixed_mask 3.4703 at T100k, 8.9017 at T250k, 4.3187 at T500k; median_ratio_vs_gpu_cull 0.4178 at T100k, 0.5866 at T250k, 0.7130 at T500k; ci_upper_vs_gpu_cull 0.4251 at T100k, 0.5917 at T250k, 0.7233 at T500k; pooled A/A ratio 1.0001-1.0003, half-width 3.142e-05-6.992e-05. Hardware record VALID. owner_decisions item 158.

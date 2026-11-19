@@ -163,7 +163,7 @@ package "culling" {
   rectangle "150 shadow caster gpu network\n<size:9>not run</size>" as n150 #FFFFFF
   rectangle "153 tiled lights gpu network\n<size:9>not run</size>" as n153 #FFFFFF
   rectangle "154 part lod margin gpu\n<size:9>not run</size>" as n154 #FFFFFF
-  rectangle "155 pooled mask vs whole mesh\n<size:9>not run</size>" as n155 #FFFFFF
+  rectangle "155 pooled mask vs whole mesh\n<size:9>FAIL</size>" as n155 #C62828
   rectangle "158 onion low latency gpu\n<size:9>not run</size>" as n158 #FFFFFF
   rectangle "159 part lod table\n<size:9>not run</size>" as n159 #FFFFFF
   rectangle "160 gpu visibility onion cache\n<size:9>PASS</size>" as n160 #2E7D32
