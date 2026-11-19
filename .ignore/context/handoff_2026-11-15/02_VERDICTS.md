@@ -48,6 +48,7 @@ All recorded in catalog gate_note, `.ignore/todo/todo.md` (ticked), `doc/RESUME_
 | 164 tiled lights wide pose table | PASS 3/3 | 0.5620 / 0.5754 / 0.5798 | VALID | median_ratio_vs_binned at T100k / T250k / T500k | 164 |
 | 165 configurable onion cache | PASS 3/3 | numbers unknown | INVALID (load samples #26 over the 8 % limit (8.5 %, during stage timing)) |  | 144 |
 | 166 real scene harness | PASS 3/3 | 0.000727 / 0.000672 / 0.0013 | VALID | aa_abs_error at S10 / S40 / S160 | 166 |
+| 167 scene visibility caches | PASS 3/3 | aa_abs_error_max 0.000603, aa_halfwidth_max 0.0025, v3_med_draw_all 0.4163, v3_med_obj_frustum 0.6086, v2_med_draw_all 0.4196, v2_med_obj_frustum 0.6401 | VALID |  | 170 |
 | 121 cell mask one mesh | BLOCKED | | VALID | idea 100's seed-1337 network | earlier |
 | 122 occlusion pooled masks async | FAIL 0/3 | 1.6292 / 1.2885 / 1.1682 | VALID | median_ratio_vs_backface at T100k / T250k / T500k | 110 |
 | 122 pooled masks async | BLOCKED | | INVALID end sample | same network | earlier |

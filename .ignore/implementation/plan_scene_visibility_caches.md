@@ -78,3 +78,7 @@ Not done: the quick run and the full run (no timing in this step, so no measured
 against idea 149's own hole numbers (the smoke shows 25 % to 38 % of visible parts hidden: unexplained, reported only);
 per-decision p50 / p95 / p99 (the flow gives per-frame percentiles); batched miss dispatch; a float64 object-frame
 transform; the catalog entry, the todo and queue lines (main session).
+
+## Execution log
+
+- 2026-11-19 (tools/runq/record_verdict.py): full run PASS 3/3: aa_abs_error_max 0.000603, aa_halfwidth_max 0.0025, v3_med_draw_all 0.4163, v3_med_obj_frustum 0.6086, v2_med_draw_all 0.4196, v2_med_obj_frustum 0.6401. Hardware record VALID. owner_decisions item 170.

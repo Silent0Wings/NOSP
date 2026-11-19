@@ -1,0 +1,17 @@
+{
+ "frame_ns": {
+  "draw_all": 223009.5,
+  "obj_frustum": 138490.0,
+  "obj_frustum_b": 139183.5,
+  "v3": 82051.55,
+  "v2": 88245.95000000001,
+  "onion4": 77320.55
+ },
+ "fixed_s_per_run": 6.9086,
+ "tool_sha256": "5aa0893e57dfab4e72808ae3e2040df106cecf8d7107ea7ec26d2ee95c99b05e",
+ "source": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/167_scene_visibility_caches/quick",
+ "sizes": [
+  "S10"
+ ],
+ "note": "measured in the quick run at S10"
+}

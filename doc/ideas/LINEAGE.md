@@ -216,7 +216,7 @@ graph LR
   n164["164 tiled lights wide pose table"]:::unearned
   n165["165 configurable onion cache"]:::pass
   n166["166 real scene harness"]:::pass
-  n167["167 scene visibility caches"]:::notrun
+  n167["167 scene visibility caches"]:::pass
   n1 --> n18
   n18 --> n19
   n18 --> n20
@@ -515,4 +515,4 @@ graph LR
 | 164 tiled lights wide pose table | culling | PASS (unearned) | 148 | - | Idea 148's tile light lists with a wide pose table: the range cap lifted and the pole cells built, a per-tile light loop timed in every arm, no network. Idea 148's pose table answered only 33 % of the held-out views. |
 | 165 configurable onion cache | culling | PASS | 160 | 167 | Idea 160's onion cache made configurable: K anchors, zone size, an outer layer, linear or bucketed search, per-view or tour protocol, tuned on views apart from the held-out ones. The owner's idea: the onion as a configurable, tuned solution with spatial buckets, so a camera in one layer and quadrant searches only that area. |
 | 166 real scene harness | culling | PASS | 95 | 167 | A real scene for the winners: 10, 40 and 160 instanced objects (2.3, 9.2 and 38 million triangles), seeded walk-through camera paths, per-object frustum and depth-pyramid baselines, and a control. Every winner so far was measured on one object with mostly smooth cameras. |
-| 167 scene visibility caches | culling | not run | 166, 149, 160, 165 | - | Idea 166's scene with idea 149's table (V3), idea 160's onion (V2) and idea 165's tuned onion (4 anchors, 4 degrees), one cache per object in its own frame; the network on a miss. The three visibility caches that won on one object are tested in the owner's real scene: 10, 40 and 160 instanced objects. |
+| 167 scene visibility caches | culling | PASS | 166, 149, 160, 165 | - | Idea 166's scene with idea 149's table (V3), idea 160's onion (V2) and idea 165's tuned onion (4 anchors, 4 degrees), one cache per object in its own frame; the network on a miss. The three visibility caches that won on one object are tested in the owner's real scene: 10, 40 and 160 instanced objects. |

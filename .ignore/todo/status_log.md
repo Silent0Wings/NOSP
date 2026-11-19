@@ -308,3 +308,16 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running now:** no run. One worker.
 
 **Waits for the owner:** nothing new (snapshot sitting, RenderDoc checklist).
+
+## 2026-11-19 18:50 (machine clock)
+
+**Idea 167, the visibility caches in the real scene: full run PASS 3 of 3** (valid record; 12 minutes against an estimate of 25).
+- All three caches are 36 % to 42 % faster than per-object frustum culling and about 60 % faster than drawing everything, at 10, 40 and 160 objects, on every camera path set.
+- Reported beside it: the caches wrongly hide 16 % to 41 % of the visible parts in the scene (about 0.5 % on one object). The speed is not at an equal picture. Cause not verified; probably camera distances the networks never saw in training.
+- Not graduated: the automatic check is not clean because of a wrongly written file in the run (the baseline named as the gated arm). Waits for the owner (inbox: graduate-167).
+
+**Also today:** pages for winners 147, 157, 162, 164, 165 built, browser-checked, linked; not published.
+
+**Running now:** nothing.
+
+**Waits for the owner:** graduate-167; pages for 75 and 81 and notes for 59, 61, 62 (say the word); snapshot sitting; RenderDoc checklist.
