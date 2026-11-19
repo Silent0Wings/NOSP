@@ -58,6 +58,7 @@ The closing checks pass. Everything is committed and pushed.
 6. Ideas 15 and 27: the standard gate does not fit them.
 7. Idea 63; the leftovers of the doc review (ideas 32 and 36 never ran their own method); the impostor idea.
 8. The "tie" outcome change in shared code; the snapshot review sitting; the RenderDoc checklist.
+9. Seven sub-tasks of the failure-breakdown standard that need shared code (phase timing, guard report and others): open them or leave them as backlog?
 
 ## What went wrong on the way, and what was done about it
 
