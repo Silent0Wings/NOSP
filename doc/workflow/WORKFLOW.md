@@ -957,6 +957,23 @@ flowchart TD
 
 ---
 
+## 17. Rules of 2026-11-18, evening
+
+The owner answered about thirty multiple-choice questions in one evening (owner_decisions items 138 to 140;
+`playground/PLAYGROUND_RULES.md` section 17). What changes in how we work:
+
+1. **Order.** Records and docs first, whenever no run is timing. Then read-only audits and pre-checks. Then builds, only where a
+   pre-check shows room. Then quick runs, each audited. Then the full runs in one quiet block. Then a page per new winner.
+2. **Graduation.** A clean pass graduates at once. A pass whose only faster arm is a sibling winner also graduates. Any other pass
+   that is not clean goes to the inbox.
+3. **Frozen.** Everything under `winning_ideas/`, and ideas 23, 24, 98, 100, 108. New work on them is a new variant in a new folder.
+4. **Gates.** New ideas born from that evening's answers carry the standard gate. A measurement has no pass or fail.
+5. **Tuning.** Separate tuning views; settings frozen before the verdict; target is the whole frame time.
+6. **Limits.** 3 hours per full run, stopped at 150 % of the estimate. 50 small workers a day, 20 at once, none during a run.
+7. **A commit while a run is timing.** Not done. If the owner orders a commit then, the run is stopped first (only the queue's own
+   process tree), the commit and push are made, and the run starts again from the beginning.
+8. **Stopping.** Only when every queue item is run, at rest, or waiting for the owner.
+
 ## Open points
 
 Where the files disagree, are silent, or only the instructions say so. Nothing here was resolved by guessing.

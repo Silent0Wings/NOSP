@@ -131,3 +131,15 @@ onion pre-check, the table variant of 154 (pre-check), completing 158, the run-q
 **Running next:** idea 149 again at the middle setting (256 frames per sample), about 2 hours.
 
 **Waits for the owner (inbox):** graduate 160? graduate 147? graduate 157? after 129's fail? the adaptive onion? gate and timing of 159? gate of 155? the structure family after 156? idea 148? idea 161 after its pre-check?
+
+## 2026-11-18 21:51 (machine clock)
+
+**The owner answered about 30 decisions by multiple choice** (decisions file, items 138 to 140) and set a new goal.
+- Idea 160 graduated on his decision; it is frozen. Idea 161 and the structure-selection family (129, 143, 133) are at rest.
+- Gates declared by him: 159 against the distance rule only; 155 the standard gate; 157 confirmed on 3 seeds.
+- New work ordered: the configurable onion, a jumpy-camera measurement of 149, a wider table for 148, audits of 146 and 147, four wider-mesh ideas, pre-checks of older ideas.
+- On his order idea 149's confirmation run was stopped 46 minutes in so that a commit could be pushed; it produced no result and was started again.
+
+**Running now:** idea 149's confirmation run at the middle setting, from the beginning, about 2 hours.
+
+**Waits for the owner:** the shared-code change for a tie outcome (to be shown to him first); one sitting to look through regenerated snapshots; his hands-on checklist.

@@ -28,6 +28,7 @@ Baseline: the three live GPU culls (the live arm, run twice for the A/A control)
 Note: Gate DECLARED 2026-11-18 under the owner's standard-gate authorisation and his split decision (owner_decisions item 129): per tier, V2's whole frame time below both the three live GPU culls and the plain whole-mesh draw, worst of 3 seeds, upper CI end below 1 against each, every cost counted, holes reported only; timing at the fast setting first. Built by a worker (16 tests, integrity OK); NOT RUN. Open at build time: in idea 149's tool the zone test and the reuse decision ran on the CPU outside the timed frame; a fix that counts that host time for every arm was in work; PASS 2026-11-18 (full run, hardware record VALID), 3/3: pooled A/A ratio 0.9995-1.0002 (owner_decisions item 135).
 
 - **Folder:** [`playground/160_gpu_visibility_onion_cache/`](./)
+- **Graduated:** [`winning_ideas/160_gpu_visibility_onion_cache/`](../../winning_ideas/160_gpu_visibility_onion_cache/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_gpu_visibility_onion_cache.md`](../../.ignore/implementation/plan_gpu_visibility_onion_cache.md)
 - **Backlog:** `v2-only-twin-of-149` in `.ignore/todo/todo.md`
