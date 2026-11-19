@@ -11,7 +11,7 @@ will happen. The marker `[->current<-]` shows where the session is. Updated at e
 Status: `[ ]` waiting, `[~]` running, `[x]` done, `[!]` stopped, `(todo: ...)` = the todo.md id; `(todo: pending)` = the
 todo.md entry is still to be written at the next pause.
 
-Last update: 2026-11-19 18:58 by the machine's clock (step ended: pre-check of idea 168 read (item 173): ROOM, about 15 % expected; its build worker started; pages complete; one more worker out: the hole audit of 167; no run timing.)
+Last update: 2026-11-19 18:59 by the machine's clock (step ended: the hole audit of 167 read (item 174): the count is probably inflated by one-pixel parts and the scene's cameras differ from the training cameras; idea 168's first worker only copied the tool, a second worker builds its table arms; a worker starts idea 171 with a pixel-weighted hole report first; no run timing.)
 
 ## 1. Running now
 
@@ -47,8 +47,9 @@ Last update: 2026-11-19 18:58 by the machine's clock (step ended: pre-check of i
 - [x] 167 QUICK RUN 18:23-18:25 read (item 169): control within 0.09 %, half-width 0.44 %; hardware valid; holes 17-23 % reported only
 - [x] 167 FULL RUN 18:34-18:47 (12.4 min; estimate 25): PASS 3/3, hardware valid; v3 / v2 / onion4 39 / 36 / 42 % faster than per-object frustum culling in the worst size; holes 16-41 % reported only; NOT GRADUATED, check not clean: ANSWERED 18:52: not graduated; audit, then variant 171 (inbox: graduate-167; todo: build-167-scene-caches)
 - [x] pages for 75 and 81, notes for 59, 61, 62: DONE 18:57 (todo: pages-75-81-notes)
-- [~] **[->current<-]** RUNNING: no run. Workers: (1) read-only audit of idea 167's wrongly hidden parts (todo: audit-167-holes); (2) BUILD of idea 168, the stored tables of 145 and 147 in the scene; pre-check ROOM (todo: build-168-scene-tables)
-- [ ] idea 171: the caches of 167 with networks retrained on scene-like poses (GPU), same gate; built after the audit (todo: build-171-scene-retrained)
+- [x] audit of idea 167's wrongly hidden parts: DONE 18:59 (item 174; todo: audit-167-holes)
+- [~] **[->current<-]** RUNNING: no run. Workers: (1) idea 168's tool: table arms t145 and t147 with self-checks (the flow follows) (todo: build-168-scene-tables); (2) idea 171, step 1: plan and tool with holes by pixels and per object (todo: build-171-scene-retrained)
+- [~] idea 171: step 1 with a worker (pixel-weighted hole report with 149's networks); then the retraining on scene-like poses (GPU), same gate as 167 (todo: build-171-scene-retrained)
 - [x] pages for the new winners 147, 157, 162, 164, 165: DONE 18:20: built, browser-checked (no console errors, phone width, dark), linked in the overview; not published (todo: pages-for-new-winners)
 - STANDING (owner 17:20: "conditional win is still a wining edge case in my book"): a win under a stated condition counts, the condition written beside every statement of it; scene-test variants that pass only on one path set are reported as conditional results and brought to him; the rules file and handbook get the line when no run is timing (todo: conditional-win-counts)
 - [ ] AFTER 159's run (owner's answers 14:54): (a) record its verdict; then INVESTIGATE why it is slower than the whole mesh: which part (lookup, upload, compute pass, indirect draws, CPU or GPU overhead); report to the owner; no graduation before he has read it; (b) quick mode with about 36 views for a steady control: apply to 164, then its quick run, audit and full run (--estimate-min 87); (c) the pole self-check of 164 is accepted; the 433 .bin files of winners and their inputs stay tracked (todo: investigate-159-slower-than-whole, quick-mode-more-views, accept-164-pole-test, keep-433-bins-tracked)
