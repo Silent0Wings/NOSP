@@ -1,5 +1,5 @@
 {
- "_comment": "Idea 164 (built 2026-11-18, idea 148 with a wide pose table; no network anywhere): idea 148's scene pins kept (idea 140's finished run is read for the scene only: its state.json and idea 106's files; its networks are not used). Three table layouts: `table` = the method (12 per cube face side, 6 bands, 6 x 6 angle cells, cap_y_max 1.0, poles built), `table_16x4x4` = reported, `table_narrow148` = idea 148's own layout (8 x 6 x 6, cap 0.7) reported. tool_sha256 is empty until the tool is built and pinned; the flow stops INCOMPLETE until then. Plan: .ignore/implementation/plan_tiled_lights_wide_pose_table.md.",
+ "_comment": "Idea 164 (built 2026-11-18, idea 148 with a wide pose table; no network anywhere). DECLARED by the owner 2026-11-19 ('Add a plain arm': the standard gate with the plain arm as its whole-frame counterpart; PLAYGROUND_RULES sections 16 and 17). Idea 140's finished run is read for the scene only (its state.json and idea 106's files, pinned); its networks are not used. Layouts: `table` = the gated method (12 per cube face side, 6 bands, 6 x 6 angle cells, cap_y_max 1.0), `table_16x4x4` and `table_narrow148` reported. The timed arms: binned, binned_b (A/A control), oracle, plain (no tiling), and the three layouts. tool_sha256 is the build of 2026-11-19 (the tool built by cpp/build_tool.bat, pinned with pin_config.py); a rebuild needs a new pin. Plan: .ignore/implementation/plan_tiled_lights_wide_pose_table.md.",
  "idea106_flow": "playground/106_tiled_light_lists/scripts/run_flow.py",
  "source_runs": {
   "full": {
@@ -78,7 +78,7 @@
   "src/tools/PowerStatusWin.cpp": "6ec50e738b29056bd9db03f91ffb8c1b9a093ccd3e2cf2b5078eff223736964f"
  },
  "tool": "build-variants/x164/bin/nosp_x164_wide_pose_table.exe",
- "tool_sha256": "",
+ "tool_sha256": "01af91be617bdf7183bef39c5a579fab116918d75c44d4361c0b665d442d344b",
  "image": {
   "width": 1024,
   "height": 1024,
@@ -153,5 +153,16 @@
  "kept_share_max": 0.5,
  "estimate_limit_min": 180,
  "estimate_stop_share": 1.5,
- "_estimate_comment": "A full run starts only from a completed quick run's estimate (quick/estimate.json) and only when the estimate is 180 minutes or less. Passing 150 % of the estimate stops the run (owner, 2026-11-18): the runner does not enforce this yet, the main session watches it."
+ "_estimate_comment": "A full run starts only from a completed quick run's estimate (quick/estimate.json) and only when the estimate is 180 minutes or less. Passing 150 % of the estimate stops the run (owner, 2026-11-18): the runner does not enforce this yet, the main session watches it.",
+ "declared": true,
+ "declared_note": "DECLARED by the owner 2026-11-19 (multiple choice: 'Add a plain arm'; the standard gate, PLAYGROUND_RULES sections 16 and 17)",
+ "estimate_source": {
+  "idea": "148_tiled_lights_binned_baseline",
+  "state": "playground/_output/148_tiled_lights_binned_baseline/full/state.json",
+  "state_sha256": "c608629a523164ee622ec411cf1231f4527a1f97e594dfc6fc4dc5cfce065e0c",
+  "_comment": "Idea 148's COMPLETED full run (time and table fill seconds per mesh; 108 views, 256 picks, 7 arms, 20 rounds, warm-up 5). Read only: the full-run estimate scales its measured seconds (playground/164.../scripts/binned_core.py). Its table fills are one layout per mesh (82944 cells)."
+ },
+ "quick_views": 12,
+ "quick_views_comment": "quick mode times the first 12 held-out views of T100k_1 with the full-run rounds (warm-up 5, 20 rounds, inner 512).",
+ "reported_arms_gated": "table_wide"
 }

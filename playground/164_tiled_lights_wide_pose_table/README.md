@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every size tier of idea 95 (T100k, T250k, T500k), on each of idea 96's 9 merged meshes with idea 106's synthetic light set (128 point lights), on that mesh's held-out far cap views with idea 106's seeded per-view light offsets (the scenes and views idea 140 ran, read from its recorded run and pinned), each mesh timed with 3 draw-order seeds: the median over the tier's meshes of the pooled sum over views of the whole CPU cost per view of the table arm (the pose key of the view; on a hit the cell's conservative per-tile light lists copied out, on a miss the binned build; then the per-tile light loop over the lists; then the upload of the tile grid and the light index list to two GL buffers; every cost counted) / the same of the binned build (the view's boundary planes, every light tested against them, the per-tile lists from column and row bit sets, the same per-tile light loop, the same upload) is below 1, and the upper end of its 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109, resampled jointly across the tier's meshes) is below 1, and the table arm misses no (tile, light) pair of the exact lists on any held-out view of the tier, and the table serves at least half of the tier's held-out views. Each mesh enters with its worst of the 3 seeds. Per tier, a pooled A/A control (the binned build timed twice, alternating) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, and the renderer must be the RTX 3080; if one of these fails, the verdict is INCOMPLETE. A PASS is recorded unearned when a tier's table lists hold more than 10 % more pairs than the exact lists, or when its table arm, timed as single calls with the cell evicted from the CPU cache before each call, is not faster than the binned build timed as single calls. The list growth, the 16 x 4 x 4 layout, the narrow table of idea 148, the exact lists (oracle), the table memory and the cold calls are reported only.
+> the standard gate with the plain arm as its whole-frame counterpart: for every size tier (T100k, T250k, T500k), on each of idea 96's 9 merged meshes with idea 106's light set (128 point lights) and the held-out far cap views of idea 140's run (read from its recorded run and pinned), each mesh entering with its worst of the 3 draw-order seeds, the median over the tier's meshes of the method's whole cost (the table arm: the pose key of the view; on a hit the cell's conservative per-tile light lists copied out, on a miss the binned build; then the per-tile light loop over the lists; then the upload of the tile grid and the light index list to two GL buffers; every cost counted) is below 1 against the binned baseline (the view's boundary planes, every light tested against them, the per-tile lists from column and row bit sets, the same per-tile light loop, the same upload) AND below 1 against the plain arm (every tile's light loop over all lights of the scene, with no list build, no lookup and no hand-off upload), and the upper end of the 95 % bootstrap CI over whole directions (10000 resamples, seed 20261109, resampled jointly across the tier's meshes) is below 1 against each of the two; the table arm misses no (tile, light) pair of the exact lists on any held-out view of the tier; and the table serves at least half of the tier's held-out views, else INCOMPLETE. The pooled A/A control (the binned build timed twice, alternating) must have a CI half-width of at most 0.5 % and a ratio within 0.25 % of 1, and the renderer must be the RTX 3080; if one of these fails, the verdict is INCOMPLETE. A PASS is recorded unearned when a tier's table lists hold more than 10 % more pairs than the exact lists, or when its table arm, timed as single calls with the cell evicted from the CPU cache before each call, is not faster than the binned build timed as single calls. The 16 x 4 x 4 layout, the narrow table of idea 148, the exact lists (oracle), the table memory, the list growth and the cold calls are reported only.
 
 Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 
@@ -20,11 +20,13 @@ Decided by `GateSpec`: **every** `tier`, minimum 3 unit(s).
 |---|---|
 | `median_ratio_vs_binned` | `< 1` |
 | `ci_upper_vs_binned` | `< 1` |
+| `median_ratio_vs_plain` | `< 1` |
+| `ci_upper_vs_plain` | `< 1` |
 | `missed_pairs` | `<= 0` |
 
-Baseline: the binned tile light list build (boundary planes, column and row bit sets, CPU, single thread, AVX2) with the same per-tile light loop and the same upload counted, on the same held-out views, timed in the same rounds.
+Baseline: two baselines on the same held-out views, timed in the same rounds: the binned tile light list build (boundary planes, column and row bit sets, CPU, single thread, AVX2) with the same per-tile light loop and upload, and the plain arm (every tile's loop over all lights, no build, no lookup, no upload).
 
-Note: Gate PROPOSED under the standard gate, NOT yet declared: the idea has no plain whole-frame arm, so the standard gate's whole-mesh half has no counterpart; the owner confirms the gate against the binned baseline only (inbox: build-and-gate-164). Built in part 2026-11-18 by a worker (23 tests, integrity OK); the tool is NOT compiled (the worker's build command was refused by the permission check; waits for the owner); NOT RUN.
+Note: Gate DECLARED by the owner 2026-11-19 (multiple choice: "Add a plain arm"; owner_decisions item 159): the standard gate with a plain no-tiling arm as its whole-frame counterpart: per tier, worst of 3 seeds, the wide table's whole cost below the binned baseline AND below the plain arm, CI upper below 1 against each; zero missed light-tile pairs; at least 50 % of the held-out views served. Tool compiled 2026-11-19 on the owner's yes ("Yes, build 164"); a compile error and two self-check faults fixed by a worker; 40 tests, self-check ok, integrity OK; NOT RUN yet.
 
 - **Folder:** [`playground/164_tiled_lights_wide_pose_table/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
@@ -35,64 +37,90 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status:** implementation only. **Nothing has been run, timed or measured.** The C++ tool is not built yet (the build step
-was refused by the auto-mode permission check in this session), so the tool's self-check has not run. The Python tests pass
-(23). The gate below is PROPOSED and declared under the owner's standard-gate authorisation (PLAYGROUND_RULES sections 16
-and 17); the main session confirms it.
+**Status (2026-11-19): built, tested, NOT RUN.** The C++ tool compiles (`build-variants/x164`, by `cpp/build_tool.bat`) and
+passes its `--self-check`. The tool is pinned in the config. 40 Python tests pass, and `integrity.py --static` is OK. No quick
+run, no full run and no timed benchmark has been made. The owner decided both open points on 2026-11-19 (owner_decisions
+item 159): "Yes, build 164", and for the gate "Add a plain arm".
 
-**No network anywhere in this idea.** No ONNX, no MLP, no model, no training, no download. The table is built by geometry.
+**Gate: DECLARED by the owner 2026-11-19** (multiple choice: 'Add a plain arm'; the standard gate, PLAYGROUND_RULES sections 16
+and 17). The full sentence is `GATE` in `scripts/binned_core.py` and the flow's gate summary. In short: the standard gate
+with the plain arm as its whole-frame counterpart. For every size tier (T100k, T250k, T500k), each mesh at its worst of 3
+draw-order seeds, the method's whole cost (lookup or miss-path build, the per-tile light loop, hand-off) is below the binned
+baseline AND below the plain arm. The median over the tier's meshes is below 1 and the CI upper end is below 1 against each.
+Zero missed light-tile pairs on the held-out views. The table serves at least 50 % of the held-out views, else INCOMPLETE.
+The A/A and renderer checks give INCOMPLETE when they fail. Holes are not a criterion.
 
-- **Parent:** idea 148 (`playground/148_tiled_lights_binned_baseline/`, read and copied only). Idea 140 is read for the
-  scene only (pinned).
-- **Plan:** [`plan_tiled_lights_wide_pose_table.md`](../../.ignore/implementation/plan_tiled_lights_wide_pose_table.md)
-- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py); **tool:** [`cpp/`](./cpp/) (target `nosp_x164_wide_pose_table`,
-  `build-variants/x164`)
+## Arms
 
-## Why
+| arm | what it times | role |
+|---|---|---|
+| `table_wide` | the pose key; on a hit the cell's conservative lists copied out, on a miss the binned build; the per-tile loop; the upload | the method (gated) |
+| `binned` | the boundary planes, the binned build, the per-tile loop, the upload | gated baseline 1 |
+| `plain` | no tiling: every tile's loop over all 128 lights; no build, no lookup, no hand-off upload (the lists are fixed and prepared once, untimed) | gated baseline 2 (the tiled counterpart of the whole mesh) |
+| `binned_b` | the binned build, timed twice, alternating | A/A control, not a method |
+| `oracle` | the finished exact lists copied out, the loop, the upload | lower bound, not a method |
+| `table_16x4x4` | the 16 x 4 x 4 layout | reported |
+| `table_narrow148` | idea 148's own narrow layout (8 x 6 x 6, cap 0.7) | reported |
 
-Idea 148's table served 33 % of the held-out views. The pre-check (`.ignore/audit/precheck_148_wider_table_2026-11-18.md`)
-found the cause: the direction range stopped at cap_y_max 0.7 and pole cells were skipped (the world-up tangent frame is
-undefined at the poles). 53.3 % of held-out views sit above the cap and 13.7 % at a pole. With the cap lifted to 1.0,
-12 x 6 x 6 covers 94.1 % (about 406 MB per mesh, limit 512 MB) and 16 x 4 x 4 covers 95.3 % (about 269 MB).
+Every arm except `plain` builds or looks up its lists, then runs the same per-tile light loop (`ShadeTiles`), then the
+hand-off. Each mesh enters with its worst seed, once per baseline. The gate statistic and its CI are in
+`binned_core.worst_seed_median_ci` (the percentile CI of idea 93's pooled statistic, resampled jointly across the tier's meshes).
 
-## What changed from 148
+## What the self-check measured
 
-1. **Poles.** The view axis is parametrised with the tangent frame of the view direction's cube face (`Tangents(u, axis)`),
-   which needs no world up. Pole cells are built. Only cells with a lattice point whose view axis is exactly vertical (no
-   camera basis) are skipped, counted as `skipped_degenerate`.
-2. **Wider table.** `cap_y_max` 1.0. Method layout `table`: 12 per cube face side, 6 bands, 6 x 6 angle cells. Reported:
-   `table_16x4x4` (16, 4, 4) and `table_narrow148` (8, 6, 6, cap 0.7, idea 148's own).
-3. **Earned pass.** Every arm runs the same per-tile light loop after its lists (`ShadeTiles`), then the hand-off upload.
-   Longer lists cost time in the gated number. Idea 148's unearned rules stay.
-4. **Arms.** Gated baseline: the binned build. Method: the wide table with the binned build on a miss. Reported: the two
-   other layouts, the exact lists (oracle), an A/A twin (binned timed twice, alternating).
+`--self-check` passes: the binned build equals the brute-force build pair for pair (AVX2 and scalar); the table never misses
+an exact pair on random poses of its cells; 560 of 576 pole-face cells are filled, and 1500 random pole poses keep every
+exact pair (224 997 pairs); the four pole views of the check all miss (their cells are not filled), so the binned build serves them; the per-tile loop sums each tile's list; the table file round trips. The check builds one small table
+(4 x 2 x 3 cells per face, 64 lights, 256 tiles): 1728 cells, 1712 filled, **6.49 MB**. That is not a layout of this idea,
+so no per-layout size is measured here. The pre-check estimated about 406 MB for `table` and about 269 MB for `table_16x4x4`
+per mesh (limit 512 MB); the flow measures them per mesh in the run.
 
-## Gate (PROPOSED; the main session confirms)
+Two corrections came with the build. The table file was written with the magic `X148` and read as `X164` (fixed). A pole
+view that falls in a cell whose centre or lattice holds an exactly vertical view axis has no camera basis, so that cell is
+not filled (`skipped_degenerate`) and the view is served by the binned build. The self-check now expects exactly that:
+a pole view either misses, or hits and keeps every exact pair.
 
-For every size tier (T100k, T250k, T500k), on idea 96's 9 merged meshes, each mesh at its worst of 3 draw-order seeds: the
-median over the tier's meshes of the whole cost of the wide table arm (key, lists or miss path, per-tile loop, hand-off)
-divided by the binned build's whole cost is below 1; the upper end of the 95 % CI (10 000 resamples, seed 20261109) is
-below 1; zero missed (tile, light) pairs on the held-out views; the table serves at least 50 % of them. A/A half-width at
-most 0.5 %, ratio within 0.25 % of 1, renderer RTX 3080; otherwise INCOMPLETE. Unearned if lists grow more than 10 % or the
-cold call is not faster.
+## Full-run estimate
 
-**No whole-frame plain arm.** The standard gate's whole-mesh draw has no counterpart here (this idea has no untiled
-arm). The main session takes this to the owner.
+The estimate stage (quick mode) scales idea 148's completed full run (`playground/_output/148_tiled_lights_binned_baseline/
+full/state.json`, pinned): its measured seconds per mesh (108 views, 256 picks, 7 arms) and its table fill per mesh. It
+counts all 7 timed arms, all 9 meshes and 3 seeds, and the fills of the 3 layouts. Computed from that record (the flow's
+functions, not a flow run): about **87 minutes** (timed runs about 78 min, fills about 8 min). Each timed run is about 166 to
+182 s per mesh and seed; each mesh's three fills take about 56 s. Under the 3-hour limit; a run passing 150 % of it (about
+130 min) is stopped and parked. Basis and caveats: the rate is 148's, scaled by views, picks (256 to 512, so x2), arms and cells;
+148's table units are the same kind of work as the method; the fills are scaled by cells from 148's narrow table. The quick run
+writes `quick/estimate.json` with its own measured times as a cross-check (start-up included; not used for the rate).
 
-## Verification so far
-
-- `tests/test_wide.py`: 23 tests pass (`tools/training/.venv/Scripts/python.exe -m pytest playground/164_tiled_lights_wide_pose_table/tests -q`).
-  They cover the face frame at the poles, pole keys round trip, a numpy mirror of the fill keeping every exact pair at and
-  near the pole, the memory formula and limit, the estimate and its 3-hour stop, the gate's pass, fail, missed-pair and CI
-  cases, the coverage guard, and the config layouts and pins.
-- Not yet: the C++ build, the tool's `--self-check` (its pole checks are written), the pin of the tool, the quick run.
+If a full run is ever estimated over 3 hours, the flow says so loudly and names the arms to drop first: `table_narrow148`,
+then `table_16x4x4` (both reported only).
 
 ## Quick and full runs (not started)
 
-- Quick: `run_all.bat --quick` (one real tier mesh, T100k_1, real layouts, one seed; writes `quick/estimate.json`).
-- Full: `run_all.bat` (starts only when the quick estimate is 180 minutes or less; otherwise it stops loudly).
-- Before either: build (`cpp/build_tool.bat`), pin the tool (`tool_sha256` in `configs/tiled_wide_pose_table.json`), and
-  run `python .ignore/context/tools/pin_config.py` on the config.
+- Quick: `playground\164_tiled_lights_wide_pose_table\run_all.bat --quick` (one real tier mesh, T100k_1, 12 views, the full-run
+  rounds: warm-up 5, 20 rounds, inner 512; the real layouts and all 7 arms; writes `quick/estimate.json` and
+  `quick/reported_arms.json` from the summary stage).
+- Full: `playground\164_tiled_lights_wide_pose_table\run_all.bat` (9 meshes, 3 seeds; starts only when the quick estimate is
+  180 minutes or less). Run on the RTX 3080 on AC power (the flow checks the renderer and the power).
+- The main session starts both. Nothing here starts a run.
+
+## Reported arms
+
+The flow writes `reported_arms.json` into its run folder through `tools/runq/reported_arms.py` (gated arm `table_wide`; every
+other timed arm with its whole time against the gated arm per tier; `real_method` false for `binned_b` and `oracle`). The
+per-arm cost split (`breakdown.json`) is not written: its fixed category list (decision inference, feature building, search,
+traversal, draw, fallback, scoring) does not match this idea's phases (lookup, build, shade, upload), so the phase means stay
+in the flow's `phases_view` CSV.
+
+## Verification so far
+
+- `tests/test_wide.py`: 40 tests pass (`tools/training/.venv/Scripts/python.exe -m pytest playground/164_tiled_lights_wide_pose_table/tests -q`).
+  They cover the face frame at the poles, pole key round trips, the numpy mirror of the fill keeping every exact pair at and
+  near the pole, the memory formula and limit, the estimate (every arm counted, cells, the 3-hour stop with the arms to drop),
+  the gate with two baselines (pass, fail against each, CI upper against each, missed pairs, too few tiers), the worst-seed
+  statistic, the plain arm's rows and reported arms (validated by `reported_arms.validate`), the table magic, and the config.
+- The C++ tool: built (`build_tool.bat`, exit 0, no warnings); `--self-check` ok (AVX2 path).
+- Pins: `pin_config.py --check`, 62 keys, 0 changed, 0 problems. The tool's pin is the built exe's sha256.
+- `playground/_shared/integrity.py --static 164_tiled_lights_wide_pose_table`: OK (no-fake-data, launcher, verdict-matches-gate).
 
 ## Known limits
 
@@ -100,18 +128,19 @@ arm). The main session takes this to the owner.
 - The gated sample reuses one view's cell (warm cache); cold calls are reported separately.
 - Growth above 10 % makes a PASS unearned.
 - Conservativeness is by the lattice bound and the count on held-out views, not a proof over every pose.
-- No depth bins; no pole-cell proof beyond the self-check and the Python mirror.
+- No depth bins. Pole cells whose centre or lattice holds an exactly vertical view are not filled (served by the binned build).
+- The estimate's fill part is scaled from idea 148's narrow table; the quick run's fills are the check.
 
 ## Files
 
 - `scripts/run_flow.py` (stages: source, tool, guard, time, verify, score, summary, estimate); `scripts/binned_core.py`
 - `cpp/src/nosp_x164_wide_pose_table.cpp`, `cpp/src/x164_table.cpp`, `cpp/src/x164_table.hpp`, `cpp/CMakeLists.txt`, `cpp/build_tool.bat`
-- `configs/tiled_wide_pose_table.json` (layouts, pins, seeds, limits)
+- `configs/tiled_wide_pose_table.json` (layouts, pins, seeds, limits, the declared gate, the estimate source)
 - `tests/test_wide.py`, `run_all.bat`
 
 ## Open items (main session)
 
-- Build and pin the tool; run its `--self-check`; run the pytest suite and `integrity.py --static`.
-- Catalog entry (id 164, family culling, parent 148), lineage graph, todo and queue entries.
-- The owner confirms the gate and the whole-frame question.
-- Quick run, audit, then the full run (estimate first).
+- The catalog card above is generated: its gate text and "not declared" note come from `doc/ideas/catalog.json`; the main
+  session updates them to the declared gate and regenerates the docs.
+- Catalog entry (id 164, parent 148), lineage graph, todo and queue entries.
+- Quick run, audit, then the full run (the estimate first).
