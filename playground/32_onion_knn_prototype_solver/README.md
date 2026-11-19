@@ -88,7 +88,7 @@ The owner has confirmed the two readings below (round 25, 2026-11-10), as for id
 | 03 | `calibrate` | `nosp_knn_prototype signals --fold calib` at the gate k = 5, order seed 0. Then `calibrate_hit.py` (target 0.97, CP 95 %) writes `thresholds.json` (arm `knn_proto`), the precision / hit-rate curve (`curve.csv`, targets 0.90 - 0.99) and the chosen fit's stats. |
 | 04 | `heldout_cpp` | `nosp_knn_prototype heldout` per unit: live re-measurement of every test view on the real mesh, arms `knn_proto` (the hit rule), `nearest_proto` (1-NN Voronoi label, always hits) and `constant` (most frequent calib-fold bin). |
 | 05 | `paths` | `nosp_validity_heatmap` radius map on the dataset's mesh (anchors 64 / rays 32 full; 4 / 16 quick), when that binary is built. Then `nosp_knn_prototype paths` per unit with `--radius-map` (duration 10 s full, 1 s quick; rays 32 / 16). Arms `every_frame`, `knn_proto`, `constant`, `radius_map`. |
-| 06 | `gate` | The one deciding stage. Writes `06_gate/reports/knn_prototype_summary.md` and returns `ctx.decide_gate(GATE_SPEC.evaluate(rows, expected=...))`. Full runs also copy the summary and per-unit CSVs to a benchmark folder, `onion_knn_prototype_solver`, which is not in the repository. Quick runs never publish. |
+| 06 | `gate` | The one deciding stage. Writes `06_gate/reports/knn_prototype_summary.md` and returns `ctx.decide_gate(GATE_SPEC.evaluate(rows, expected=...))`. Full runs also copy the summary and per-unit CSVs to an external benchmark folder that is not in the repository. Quick runs never publish. |
 
 ### Calibration (`scripts/calibrate_hit.py`)
 
@@ -155,4 +155,4 @@ python -m pytest tests\playground\test_onion_knn_prototype_solver.py
 
 ## Results
 
-Full run, 2026-11-05: **FAIL, 0/6 units pass** (exit 4). The worst unit had a non-flat hit rate of 0.0 (limit 0.35), and the worst path skip gain was -80.33 pp (limit 10 pp). The summary is `playground/_output/32_onion_knn_prototype_solver/full/06_gate/reports/knn_prototype_summary.md`. The benchmark copy named in Stage 06 is not in the repository.
+Full run, 2026-11-05: **FAIL, 0/6 units pass** (exit 4). The worst unit had a non-flat hit rate of 0.0 (limit 0.35), and the worst path skip gain was -80.33 pp (limit 10 pp). The summary is `playground/_output/32_onion_knn_prototype_solver/full/06_gate/reports/knn_prototype_summary.md`. The external benchmark copy named in Stage 06 is not in the repository.

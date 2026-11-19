@@ -67,7 +67,7 @@ Thresholds were proposed by an agent and are accepted as run by the owner. Decla
 > for every seed x split: pooled policy cost / pooled global-best cost on the held-out views <= 0.985, and pooled policy cost / pooled selector-only cost <= 1.0
 
 - **GateSpec:** every seed x split, min 6 units, `ratio_vs_global_best <= 0.985` and `ratio_vs_selector <= 1.0`, baseline: global best entrant (uniform-grid on the bunny).
-- **Pre-check:** None: idea 46's result decides whether this is worth running.
+- **Pre-check:** none was run. The flow has run in full (2026-11-07, FAIL 0/6 units), so no decision on whether it runs is open.
 
 ## How it works
 
