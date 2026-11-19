@@ -620,6 +620,8 @@ but the reading says the win is not real. The reasons in the files:
 
 The owner's rule on holes (item 113) removed holes as a reason for this mark.
 
+**Conditional wins and graduation on the owner's decision (added 2026-11-19).** A win that holds under a stated condition counts as a win when the condition is written beside every statement of it (owner, item 167). It never replaces a declared gate. A variant that passes only on part of the gate's data (for example one path set) is reported to the owner as a conditional result. A PASS that is not clean goes to the owner. If he says "graduate it", the graduation record states why the pass was not clean before the copy is made; ideas 147, 160, 164 and 165 are the recorded cases. The faster-arm question is read from `reported_arms.json` by `tools/runq/graduate_if_clean.py`: a faster real arm sends the pass to the owner, a faster best case does not block, and a faster graduated sibling of the same family is named and does not block. Sources: `playground/PLAYGROUND_RULES.md` section 17; `.ignore/owner_decisions.md` items 159 (c), 164, 165, 167. Graph: `DEC_CONDITIONAL`, `DEC_ARMS_FASTER`, `ACT_GRAD_REASON`.
+
 ### 5.5 What counts as a cost
 
 The files name these costs. A gate that leaves one out is "not clean" (rule R18):

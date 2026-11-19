@@ -309,6 +309,8 @@ The parser's test cases, `tools/runq/tests/test_lanes.py` (lines 111-137), show 
 
 Stage names are the names in each idea's flow, for example the `STAGES` list of idea 147 (`playground/147_one_mesh_table_normal_bins/scripts/run_flow.py`, line 486): `source`, `tool`, `masks`, `timing`, `score`, `summary`. Of these, `source`, `tool` and `masks` pass the name check; `timing`, `score` and `summary` are refused.
 
+**Estimate on the full-run line (added 2026-11-19).** A full run's line must carry `--estimate-min N`, a positive number of minutes written by the main session. `tools/runq/lanes.py` reads it in `parse_queue` and uses that figure alone: a full-run line without it is refused before the cooldown with `REFUSE <idea> full: no estimate in the queue file`, and a figure over `--max-full-min` (default 180) is refused the same way. Quick-only lines need no estimate. A value that is not a positive number stops the queue at parse time (exit 2). The quick run's estimate file is only logged beside it. Sources: `tools/runq/lanes.py` docstring (queue file), `parse_queue`, `full_allowed`; `.ignore/owner_decisions.md` item 162 (d). Graph: `ART_QUEUE_LINE`, `ACT_READ_ESTIMATE`, `DEC_RUN_LIMIT_ESTIMATE`.
+
 ### 4.4 Global flags
 
 Every flag of `main` (`tools/runq/lanes.py`, lines 1034-1064). The defaults are those of the `Config` dataclass (lines 288-324) where they differ from the argument default.

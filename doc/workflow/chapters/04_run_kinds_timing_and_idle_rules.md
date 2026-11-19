@@ -456,6 +456,8 @@ says `needs_agent_audit` (FAIL, INCOMPLETE, BLOCKED, ERROR, UNKNOWN, or any flag
 `tools/runq/state/AUDIT_PENDING.json` and waits. Lane A does not start another window until the main session deletes that
 file. Section 5.6 has the full rules.
 
+**Run limits and the overrun stop (added 2026-11-19).** A full run is timed only inside its limits. Before its cooldown the queue reads the line's `--estimate-min` (chapter 02): a missing or over-limit estimate refuses the run and blocks the idea. While the run is timing, the queue stops it at `--overrun-factor` (default 1.5) times the estimate, by taskkill of its own process tree, and records it as stopped on overrun (exit 124). That is not a FAIL: the half-written files get no verdict record, no audit and no graduation. The two checks apply to full boxes; `--no-run-limits` turns them off and is for the owner's own runs. The overrun stop was tested on a test process only (`WORKFLOW.md` open point 36). Sources: `tools/runq/lanes.py` (`full_allowed`, `overrun_due`, `OVERRUN_EXIT`); `playground/PLAYGROUND_RULES.md` section 17 (Limits). Graph: `GRD_RUN_LIMIT`, `GRD_OVERRUN_STOP`, `ACT_OVERRUN_STOP`.
+
 ### 3.5 Kind 5: untimed stages inside a flow
 
 **Purpose.** Prepare everything a timed stage needs: source data, tool builds, labels, training, exports, guards,

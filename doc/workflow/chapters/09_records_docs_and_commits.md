@@ -95,6 +95,8 @@ flowchart TD
 ```
 
 ### 2.5 Commit and session close
+**Commit check before every commit (added 2026-11-19).** Before each `git commit` the main session runs `tools/runq/commit_check.py`. It exits 1, with one `PROBLEM` line each, when a timed run is live (the `timed_lock.py` state), when a staged file is over 20 MB (`--max-mb`), when a staged path is under `.ignore/audit/scratch_` or a heavy data type is staged under `playground/_output`, or when the message has a body or a `Co-Authored-By` line (`--message` or `--message-file`). Exit 2 means git could not be read. The check reads git state and file sizes and changes nothing. The 100 MB host limit is not checked here (`WORKFLOW.md` open point 29). Graph: `GRD_COMMIT_CHECK`, `ACT_COMMIT`.
+
 
 ```mermaid
 flowchart TD
