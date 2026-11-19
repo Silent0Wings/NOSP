@@ -25,9 +25,16 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PARTLY BUILT (2026-11-19).** Built and tested: the scene layout, the camera paths, the configs with pins,
-the launcher. NOT built: the native tool (`cpp/`) and the flow (`scripts/run_flow.py`). Until the flow exists,
-`run_all.bat` writes NOT_IMPLEMENTED (exit 3). No flow run, no timed run, no gate is declared.
+**Status: PARTLY BUILT (2026-11-19).** Built and tested: the scene layout, the camera paths, the scene text files, the
+configs with pins, the native tool through step 3 (below). NOT built: step 4 (the depth-pyramid arms) and the flow
+(`scripts/run_flow.py`). Until the flow exists, `run_all.bat` writes NOT_IMPLEMENTED (exit 3). No flow run, no timed
+benchmark, no gate is declared.
+
+Tool steps: 1 the copy of idea 149's source builds unchanged (`--mode selfcheck` ok). 2 `--mode scene` draws every
+object with a model matrix (`draw_all`); `--mode scene_selfcheck` proves one identity object draws the same primitives
+as the whole-mesh arm (6 = 6, GL_PRIMITIVES_GENERATED). 3 `obj_frustum`: the box test runs on the CPU per frame
+(counted in the frame's decide time) and only kept objects are drawn; the selfcheck gives 0 differences from an
+independent corner-based reference on 200 poses x 40 boxes, and 0 boxes with an inside sample dropped. 4 not done.
 
 **Family:** the harness (root: a new test set). **Plan:** `.ignore/implementation/plan_real_scene_harness.md`.
 **Parent for variants:** 167 to 170 (plan section 4), with 149 as the tool they copy.
@@ -68,9 +75,18 @@ No network anywhere in this idea. No training, no inference.
 
 ## Copied source
 
-The planned native tool copies idea 149's tool source (`playground/149_gpu_resident_visibility/cpp/`, frozen) under a
-new binary name. Pins of that copy will be written here when it is built. The frozen 149 binary is pinned in
-`configs/real_scene_harness.json` (`frozen_tool_sha256`).
+The native tool (`cpp/`) is a copy of idea 149's tool source (`playground/149_gpu_resident_visibility/cpp/`, frozen,
+read and copied only) under the binary name `nosp_x166_scene_harness`, built into `build-variants/x166`. The copy adds
+the scene mode in `src/nosp_x166_scene_harness.cpp` (before the closing namespace line); the existing modes are unchanged.
+The frozen 149 binary is pinned in `configs/real_scene_harness.json` (`frozen_tool_sha256`).
+
+Tool command (from the repo root, after `cppuild_tool.bat`):
+`build-variants6in
+osp_x166_scene_harness.exe --mode scene --scene playground/_output/166_real_scene_harness/scene_build/S10.scene.txt --path playground/_output/166_real_scene_harness/scene_build/S10.mix_1.path.txt --arms draw_all,obj_frustum --frames 128 --warmup 5 --repeats 20 --order-seed 20261119 --out OUT.csv`
+(`scripts/scene_text.py` writes the `.scene.txt` and `.path.txt` files from the JSON scene files.)
+
+Indicative only (one short call on the RTX 3080, not a benchmark): S10, mix_1, 128 frames per sample: draw_all about
+0.28 ms GPU per frame; obj_frustum about 0.10 ms per frame with about 3.8 of 10 objects kept.
 
 ## Files
 
@@ -78,6 +94,7 @@ new binary name. Pins of that copy will be written here when it is built. The fr
 - `scripts/camera_paths.py`: the seeded camera paths and their limits.
 - `scripts/seeded.py`: the SHA-256 counter stream both use.
 - `scripts/make_scene.py`: writes the scene files to `playground/_output/166_real_scene_harness/scene_build/`.
+- `scripts/scene_text.py`: writes the text files the tool reads (scene objects and per-frame camera paths).
 - `configs/real_scene_harness.json`: the pool, seeds, timing settings and the pins (`pin_config.py`).
 - `tests/`: layout and path tests (25 tests; the real-pool test reads the nine meshes).
 - `run_all.bat`: the launcher (integrity check first, then the flow when it exists).
