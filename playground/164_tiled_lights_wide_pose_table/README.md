@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 148's pose table answered only 33 % of the held-out views. A pre-check found the cause: the table stops at a direction cap that 99.7 % of the held-out views lie above, and it skips pole cells. This variant lifts the cap, builds the pole cells with a face-based frame, and uses a 12 x 6 x 6 layout that should cover about 94 % of the views in about 406 MB per mesh. Idea 148's lists hold about 4 times the exact light-tile pairs and that cost was never timed, so here every arm also runs the per-tile light loop inside the timed work. Zero missed light-tile pairs stays a hard condition. No network.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **INCOMPLETE** (full run 2026-11-19).
 
 **Integrity check (2026-11-09):** not checked
 
@@ -96,7 +96,7 @@ then `table_16x4x4` (both reported only).
 
 ## Quick and full runs (not started)
 
-- Quick: `playground\164_tiled_lights_wide_pose_table\run_all.bat --quick` (one real tier mesh, T100k_1, 12 views, the full-run
+- Quick: `playground\164_tiled_lights_wide_pose_table\run_all.bat --quick` (one real tier mesh, T100k_1, 36 views, the full-run
   rounds: warm-up 5, 20 rounds, inner 512; the real layouts and all 7 arms; writes `quick/estimate.json` and
   `quick/reported_arms.json` from the summary stage).
 - Full: `playground\164_tiled_lights_wide_pose_table\run_all.bat` (9 meshes, 3 seeds; starts only when the quick estimate is

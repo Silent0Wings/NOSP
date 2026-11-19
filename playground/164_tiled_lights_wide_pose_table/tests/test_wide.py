@@ -356,7 +356,7 @@ class ConfigTests(unittest.TestCase):
         self.assertNotIn("onnx", text)
         self.assertEqual(CFG["seeds"], [1337, 2024, 7])
         self.assertEqual(CFG["quick_mesh"], "T100k_1")
-        self.assertEqual(CFG["quick_views"], 12)
+        self.assertEqual(CFG["quick_views"], 36)
 
     def test_the_timing_settings_are_the_full_run_rounds(self):
         self.assertEqual((CFG["warmup"], CFG["repeats"], CFG["inner"]), (5, 20, 512))
@@ -413,6 +413,33 @@ class SourceDependencyTests(unittest.TestCase):
             C.quick_units({"quick_mesh": "quick_pair"})
         with self.assertRaises(ValueError):
             C.quick_units({"quick_mesh": "toy"})
+
+class QuickRunTests(unittest.TestCase):
+    def test_quick_views_are_36_seeded_and_spread_over_the_directions(self):
+        dirs = np.arange(108)
+        idx = C.split_quick_views(dirs, 36, 164)
+        self.assertEqual(len(idx), 36)
+        self.assertEqual(len(set(idx.tolist())), 36)
+        self.assertTrue(np.all(np.diff(idx) > 0))
+        self.assertEqual(sorted(set((idx // 3).tolist())), list(range(36)))      # one view per run of 3 directions
+        self.assertTrue(np.array_equal(idx, C.split_quick_views(dirs, 36, 164)))  # fixed by the seed
+
+    def test_quick_views_cannot_exceed_the_held_out_views(self):
+        with self.assertRaises(ValueError):
+            C.split_quick_views(np.arange(10), 11, 164)
+
+    def test_the_full_run_refuses_only_without_a_measured_rate_or_over_the_limit(self):
+        self.assertIn("NO MEASURED RATE", C.full_start_problem(False, float("nan")))
+        self.assertIsNone(C.full_start_problem(True, 86.6))
+        self.assertIn("OVER 3 HOURS", C.full_start_problem(True, 200.0))
+
+    def test_the_estimate_is_written_before_the_control_is_judged(self):
+        """The stage list of the flow: the estimate follows the timing stage and comes before the score (which judges the
+        control), so a quick run whose control fails still leaves its measured rate."""
+        text = (IDEA / "scripts" / "run_flow.py").read_text(encoding="utf-8")
+        stages = text[text.index("STAGES = ["):text.index("PIPE = Pipeline")]
+        order = [name for name in ("time_stage()", "estimate_stage()", "verify_stage()", "score_stage()") if name in stages]
+        self.assertEqual(order, ["time_stage()", "estimate_stage()", "verify_stage()", "score_stage()"])
 
 if __name__ == "__main__":
     unittest.main()

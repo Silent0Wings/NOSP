@@ -150,17 +150,23 @@ def _held_out_files(ctx: Context, mesh: str, folder: Path) -> Tuple[Path, Path, 
     n = int(sc["views"])
     if ctx.mode != "quick":
         return cams, offs, n
-    k = int(CFG["quick_views"])
-    if not 0 < k <= n:
-        raise fc.StepFailed(f"quick_views {k} is not in 1..{n}")
+    idx = _quick_sample(ctx, mesh)
     folder.mkdir(parents=True, exist_ok=True)
     out: List[Path] = []
     for src in (cams, offs):
         lines = [ln for ln in src.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        if len(lines) - 1 != n:
+            raise fc.StepFailed(f"{src.name}: {len(lines) - 1} rows, the scene says {n} views")
         dst = folder / f"quick_{src.name}"
-        dst.write_text("\n".join(lines[: k + 1]) + "\n", encoding="utf-8")
+        dst.write_text("\n".join([lines[0]] + [lines[1 + int(i)] for i in idx]) + "\n", encoding="utf-8")
         out.append(dst)
-    return out[0], out[1], k
+    return out[0], out[1], len(idx)
+
+
+def _quick_sample(ctx: Context, mesh: str) -> np.ndarray:
+    """The quick run's views of a mesh: quick_views held-out views spread over the directions, seeded (binned_core)."""
+    dirs = np.asarray(ctx.out["src"]["meshes"][mesh]["direction_id"], np.int64)
+    return C.split_quick_views(dirs, int(CFG["quick_views"]), int(CFG["quick_seed"]))
 
 
 def _full_src() -> Dict[str, Any]:
@@ -254,11 +260,8 @@ def guard_stage() -> Stage:
         if ctx.mode == "quick":
             return {"guard": "quick mode: the estimate is written by the last stage"}
         path = fc.output_root(IDEA, "quick") / ESTIMATE_FILE
-        if not path.is_file():
-            raise Incomplete("NO COMPLETED QUICK RUN: the full run is not started (run the quick mode first, it writes "
-                             f"{ESTIMATE_FILE})")
-        est = json.loads(path.read_text(encoding="utf-8"))
-        problem = C.estimate_problem(float(est["minutes"]), float(CFG["estimate_limit_min"]))
+        est = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"minutes": float("nan")}
+        problem = C.full_start_problem(path.is_file(), float(est["minutes"]), float(CFG["estimate_limit_min"]))
         if problem:
             print("!" * 78)
             print("!! " + problem)
@@ -385,7 +388,8 @@ def verify_stage() -> Stage:
             _, radius = _geometry(ctx, mesh)
             cams, balls = _views(ctx, mesh, "held_out")
             n = int(t["views"])
-            want = C.pose_key(cams[:n], balls[:n], radius, ctx.out["tables"][mesh]["wide"]["spec"])
+            pick = _quick_sample(ctx, mesh) if ctx.mode == "quick" else np.arange(n)
+            want = C.pose_key(cams[pick], balls[pick], radius, ctx.out["tables"][mesh]["wide"]["spec"])
             got = C.arm_stats(rows, GATED, n)["key"]
             mismatch = int((got != want).sum())
             if mismatch > float(CFG["key_mismatch_max"]) * n:
@@ -406,10 +410,11 @@ def verify_stage() -> Stage:
 def _direction_ids(ctx: Context, mesh: str, views: int) -> Tuple[np.ndarray, np.ndarray]:
     """(the view's direction id per timed view, the shared direction ids). Full mode: idea 140's ids (every view's direction
     is one of them, every id has a view). Quick mode: the ids the quick views hold (one mesh, one run)."""
-    directions = np.asarray(ctx.out["src"]["meshes"][mesh]["direction_id"], np.int64)[:views]
+    dirs = np.asarray(ctx.out["src"]["meshes"][mesh]["direction_id"], np.int64)
     if ctx.mode == "quick":
+        directions = dirs[_quick_sample(ctx, mesh)]
         return directions, np.unique(directions)
-    return directions, np.asarray(ctx.out["src"]["direction_ids"], np.int64)
+    return dirs[:views], np.asarray(ctx.out["src"]["direction_ids"], np.int64)
 
 
 def _direction_sums(ctx: Context, mesh: str, rel: str, views: int) -> Tuple[Dict[str, np.ndarray], Dict[str, Any], np.ndarray]:
@@ -705,8 +710,9 @@ PARAMS = Params(
                seeds=list(CFG["quick_seeds"]), repeats=int(CFG["quick_repeats"])),
 )
 
-STAGES = [source_stage(), tool_stage(), guard_stage(), time_stage(), verify_stage(), score_stage(), summary_stage(),
-          estimate_stage()]
+# The estimate follows the timing stage: a quick run writes its measured rate even when its control fails in score.
+STAGES = [source_stage(), tool_stage(), guard_stage(), time_stage(), estimate_stage(), verify_stage(), score_stage(),
+          summary_stage()]
 
 PIPE = Pipeline(IDEA, gate=GATE, params=PARAMS, stages=STAGES, gate_spec=GATE_SPEC)
 
