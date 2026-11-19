@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 122 failed against an untimed CPU back-face baseline, but its pooled-only arm was 14 % / 13 % / 18 % faster than the whole mesh. This variant runs that arm as the idea: one pooled mask per camera region, built ahead of time (the network work of the build on the GPU), no network at run time. Reported beside it: a live GPU back-face and frustum cull, and winner 125's fixed mask.
 
-**Current status:** No full run. Quick smoke run only: PASS (wiring check, never a verdict).
+**Current status:** No full run. Quick smoke run only: FAIL (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 

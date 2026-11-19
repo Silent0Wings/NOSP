@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 154's live network was 7 times slower than the distance rule, while its best possible labels were 27 % faster. This variant stores fitted levels (full, about half, about a fifth, dropped) in a 108-row table (36 directions by 3 distance bands) built ahead of time: per row and part the finest level any label pose asks for, and a part that any training pose sees is never dropped. At run time a CPU lookup inside the frame picks the row and the GPU draws the row's levels through indirect draws; no network runs at all. Label poses cover the whole sphere, including the top where the held-out views lie. Baselines: the distance rule on the same GPU path and the whole mesh; the per-view best case is reported and drawn first.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** No full run. Quick smoke run only: PASS (wiring check, never a verdict).
 
 **Integrity check (2026-11-09):** not checked
 
